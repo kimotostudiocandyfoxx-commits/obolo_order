@@ -176,7 +176,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       'KIMORIN:え？　そうなの？　魔法って、例えば、どんな魔法ですか？',
       'OBOLON:そうだな、、、せっかく、宇宙旅行に来たんだ。',
       'OBOLON:宇宙旅行にぴったりな姿に、変身する魔法でも、唱えてみよう。',
-      'OBOLON:KIMORIN、、、この魔法の水の前に、こい。',
+      'OBOLON:では、KIMORIN、この魔法の水の前に来てほしい。',
     ]);
     // the reason lines and his lab boast are gone
     expect(JSON.stringify(steps)).not.toMatch(/そのままの姿では、外で話せない|新しい姿に、なってもらう|研究所の方が、広い|この月の神殿なら/);
@@ -231,7 +231,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       at((s) => s.t === 'caption' && s.text === 'マナジェムを手に入れた'),
       say('あなた、{name}、という名前なのですね。'),
       say('ジョークじゃない。{name}たちも、魔法を使えるようになる。'),
-      say('KIMORIN、、、この魔法の水の前に、こい。'),
+      say('では、KIMORIN、この魔法の水の前に来てほしい。'),
       at((s) => s.t === 'video' && s.motion === 'd2-dragon'),
       say('やっぱり、戻してください。'),
       say('よし、、、{name}も、宇宙での姿に、なろう。'),

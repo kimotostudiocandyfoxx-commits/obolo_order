@@ -353,7 +353,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'そうだな、、、せっかく、宇宙旅行に来たんだ。' },
   { t: 'say', who: 'OBOLON', text: '宇宙旅行にぴったりな姿に、変身する魔法でも、唱えてみよう。' },
   // 黒い球が、KIMORINのほうへ向く
-  { t: 'say', who: 'OBOLON', text: 'KIMORIN、、、この魔法の水の前に、こい。' },
+  { t: 'say', who: 'OBOLON', text: 'では、KIMORIN、この魔法の水の前に来てほしい。' },
   // KIMORINが、白衣の裾をひるがえして、水の器の前に立つ
   { t: 'say', who: 'OBOLON', text: 'どんな姿になりたい？　言ってくれたら、、、魔法で、その姿にする。' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-talk', fade: 0.12 },
