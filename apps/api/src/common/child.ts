@@ -1,16 +1,17 @@
 import { CHILD_AGE, seesOnlyDachi, type PlanetWorkKind } from '@obolo/shared';
 import { sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { REVIEWER_EMAIL } from '../auth/reviewer';
 import { users } from '../db/schema';
 
 /**
  * M-R150: under CHILD_AGE, people meet only their dachi — they never come up in 〔名前で探す〕 and their posts never
  * show on a みんな sky or in a ひろば. The year lives in onboarding_json.birthYear (set once). The viewer always sees
- * their own posts.
+ * their own posts. The payment providers' reviewer (auth/reviewer.ts) never comes up either.
  */
 export const notChild = (viewerId?: string): SQL =>
   viewerId
-    ? sql`(${users.id} = ${viewerId} OR COALESCE(NULLIF(${users.onboardingJson}->>'birthYear', '')::int, 0) <= EXTRACT(YEAR FROM now())::int - ${CHILD_AGE})`
-    : sql`COALESCE(NULLIF(${users.onboardingJson}->>'birthYear', '')::int, 0) <= EXTRACT(YEAR FROM now())::int - ${CHILD_AGE}`;
+    ? sql`(${users.id} = ${viewerId} OR (COALESCE(NULLIF(${users.onboardingJson}->>'birthYear', '')::int, 0) <= EXTRACT(YEAR FROM now())::int - ${CHILD_AGE} AND ${users.email} <> ${REVIEWER_EMAIL}))`
+    : sql`(COALESCE(NULLIF(${users.onboardingJson}->>'birthYear', '')::int, 0) <= EXTRACT(YEAR FROM now())::int - ${CHILD_AGE} AND ${users.email} <> ${REVIEWER_EMAIL})`;
 
 /**
  * M-R213: a viewer under CHILD_AGE — or with no birth year yet (asked on day 1) — sees only their dachi's works (and

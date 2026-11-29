@@ -780,6 +780,12 @@ export class DemoApi implements Api {
     return { sent: true as const, kind: member ? ('member' as const) : ('invited' as const), devCode: code };
   }
 
+  /** the review login exists only on the real API (the payment providers reach the real Stripe checkout) */
+  async reviewLogin(): Promise<never> {
+    await sleep(300);
+    throw new ApiError(404, 'NOT_FOUND', 'Not found');
+  }
+
   async verify(email: string, code: string) {
     await sleep(300);
     const e = email.toLowerCase();

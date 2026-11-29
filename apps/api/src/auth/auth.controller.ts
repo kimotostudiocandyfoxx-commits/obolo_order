@@ -1,5 +1,6 @@
-import { Body, Controller, Headers, HttpCode, Ip, Post } from '@nestjs/common';
-import { LOCALES, Locale, RequestCodeBody, VerifyCodeBody } from '@obolo/shared';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
+import { apiError } from '../common/errors';
+import { LOCALES, Locale, RequestCodeBody, ReviewLoginBody, VerifyCodeBody } from '@obolo/shared';
 import { Inject } from '@nestjs/common';
 import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
@@ -35,6 +36,17 @@ export class AuthController {
     await rateLimit(this.kv, `verify-ip:${ip}`, 60, 3600);
     void lang;
     return this.auth.verify(email, code);
+  }
+
+  /** the payment providers' review login (auth/reviewer.ts): 5 tries per 10 minutes per address, 30 an hour in all */
+  @Post('review-login')
+  @HttpCode(200)
+  async reviewLogin(@Body() body: unknown, @Ip() ip: string) {
+    if (!this.auth.reviewLoginOn) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
+    await rateLimit(this.kv, `review-ip:${ip}`, 5, 600);
+    await rateLimit(this.kv, 'review-all', 30, 3600);
+    const { username, password } = parseBody(ReviewLoginBody, body);
+    return this.auth.reviewLogin(username, password);
   }
 
   @Post('logout')

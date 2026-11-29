@@ -57,6 +57,9 @@ export class HttpApi implements Api {
   verify(email: string, code: string) {
     return this.req<Awaited<ReturnType<Api['verify']>>>('POST', '/auth/verify', { email, code });
   }
+  reviewLogin(username: string, password: string) {
+    return this.req<Awaited<ReturnType<Api['reviewLogin']>>>('POST', '/auth/review-login', { username, password });
+  }
   async logout() {
     await this.req<void>('POST', '/auth/logout').catch(() => undefined);
     tokenStore.clear();

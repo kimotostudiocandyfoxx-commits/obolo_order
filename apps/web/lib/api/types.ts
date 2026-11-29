@@ -106,6 +106,8 @@ export interface Api {
   requestCode(email: string): Promise<{ sent: true; kind: EntryKind; devCode?: string }>;
   /** Members get a session; invited people get their invitation (account is created on Day 1). */
   verify(email: string, code: string): Promise<VerifyResult>;
+  /** /review: the payment providers' reviewer (a fixed username and the server's password); 404 when it is off */
+  reviewLogin(username: string, password: string): Promise<VerifyResult & { kind: 'member' }>;
   logout(): Promise<void>;
   me(): Promise<Me>;
   updateMe(body: UpdateProfileBody): Promise<Me>;

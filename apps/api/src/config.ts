@@ -54,6 +54,12 @@ const Env = z.object({
   TESTER_EMAILS: z.string().default(''),
   /** the same by account id (users.id, comma-separated) */
   TESTER_ACCOUNT_IDS: z.string().default(''),
+  /**
+   * The payment providers' review login (POST /auth/review-login, page /review; auth/reviewer.ts): the password for the
+   * fixed username obolo-review. From the GitHub Actions secret REVIEW_LOGIN_PASSWORD (deploy-api.yml). Unset = the
+   * review login answers 404.
+   */
+  REVIEW_LOGIN_PASSWORD: secret(),
   /** PLACEHOLDER (P-INV-2): invitation validity. */
   INVITE_TTL_DAYS: z.coerce.number().default(14),
   /** Web origin used in invitation emails, e.g. https://obolo-order-web.vercel.app */
