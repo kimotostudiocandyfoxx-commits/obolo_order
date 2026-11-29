@@ -1,5 +1,5 @@
 # one Cloud Logging filter per line (comment lines start with #); freshness in FRESHNESS below
-FRESHNESS=2d
-timestamp>="2026-11-28T09:00:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND (textPayload:"mic-diag" OR textPayload:"dictate" OR textPayload:"stt")
-timestamp>="2026-11-28T09:00:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND httpRequest.requestUrl:"/voice/dictate"
-timestamp>="2026-11-28T09:00:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND httpRequest.requestUrl:"/diag/mic"
+FRESHNESS=1d
+timestamp>="2026-11-29T03:50:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND severity>=ERROR
+timestamp>="2026-11-29T03:50:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND (textPayload:"migrat" OR textPayload:"Nest application successfully started" OR textPayload:"review")
+timestamp>="2026-11-29T03:50:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND httpRequest.status>=500
