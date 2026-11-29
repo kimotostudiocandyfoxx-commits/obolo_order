@@ -1,5 +1,6 @@
 'use client';
 
+import { phraseBreaks } from '@/lib/story/phrases';
 import { fastTap } from '@/lib/story/fastTap';
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { MicAllowed } from '@/components/onboarding/StoryExtras';
@@ -194,9 +195,8 @@ function PremiumLine({ entry, fresh, reveal, live }: { entry: Extract<ChatEntry,
             ))}
           </span>
         ) : (
-          <p lang="ja" className="whitespace-pre-line text-center [line-break:strict] [word-break:auto-phrase] [text-wrap:balance]" style={{ fontFamily: SERIF, textShadow: '0 1px 8px rgba(0,0,0,0.6)' }}>
-            {chars.slice(0, n).join('')}
-            {phase === 'typing' && <span className="invisible">{chars.slice(n).join('')}</span>}
+          <p lang="ja" className="whitespace-pre-line text-center [line-break:strict] [word-break:keep-all] [overflow-wrap:anywhere] [text-wrap:balance]" style={{ fontFamily: SERIF, textShadow: '0 1px 8px rgba(0,0,0,0.6)' }}>
+            <Phrased chars={chars} n={n} typing={phase === 'typing'} />
             {live && phase === 'done' && <span className="ml-1 inline-block h-1.5 w-1.5 animate-[cueBlink_1.1s_ease-in-out_infinite] rounded-full bg-amber-200 align-middle shadow-[0_0_6px_rgba(255,214,140,0.9)]" />}
           </p>
         )}
@@ -269,9 +269,8 @@ function TheirLine({
               ))}
             </span>
           ) : (
-            <p className="whitespace-pre-line [word-break:normal] [line-break:strict]">
-              {chars.slice(0, n).join('')}
-              {phase === 'typing' && <span className="invisible">{chars.slice(n).join('')}</span>}
+            <p lang="ja" className="whitespace-pre-line [word-break:keep-all] [overflow-wrap:anywhere] [line-break:strict] [text-wrap:pretty]">
+              <Phrased chars={chars} n={n} typing={phase === 'typing'} />
               {live && phase === 'done' && <span className="ml-1 inline-block h-1.5 w-1.5 animate-[cueBlink_1.1s_ease-in-out_infinite] rounded-full bg-amber-200 align-middle shadow-[0_0_6px_rgba(255,214,140,0.9)]" />}
             </p>
           )}
@@ -453,5 +452,32 @@ export function MessageBar({
         )}
       </div>
     </form>
+  );
+}
+
+/**
+ * The words of a bubble with line breaks allowed only between phrases (lib/story/phrases.ts, client 2026-11-29): the
+ * typed part, then the rest invisible so the bubble keeps its final shape while it types.
+ */
+function Phrased({ chars, n, typing }: { chars: string[]; n: number; typing: boolean }) {
+  const breaks = phraseBreaks(chars.join(''));
+  const run = (from: number, to: number) => {
+    const out: React.ReactNode[] = [];
+    let buf = '';
+    for (let k = from; k < to; k++) {
+      buf += chars[k];
+      if (breaks.has(k) && chars[k] !== '\n') {
+        out.push(buf, <wbr key={k} />);
+        buf = '';
+      }
+    }
+    if (buf) out.push(buf);
+    return out;
+  };
+  return (
+    <>
+      {run(0, n)}
+      {typing && <span className="invisible">{run(n, chars.length)}</span>}
+    </>
   );
 }
