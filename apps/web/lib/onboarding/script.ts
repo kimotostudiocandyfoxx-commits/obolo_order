@@ -431,6 +431,8 @@ export interface StoryVars {
   lookChibi?: string;
   /** the visitor standing, without a background (M-R149): behind the DJ deck on Venus (R21b) */
   lookStandee?: string;
+  /** the visitor's look from behind (GET /me lookBack): the '@me-back' layer of a shot (day 3's morning, over the shoulder) */
+  lookBack?: string;
 }
 
 export function fill(text: string, v: StoryVars): string {

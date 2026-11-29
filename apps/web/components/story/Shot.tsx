@@ -37,28 +37,14 @@ const camTransform = (c: ShotCam) => {
   return `scale(${c.s}) translate(${dx.toFixed(2)}%, ${dy.toFixed(2)}%)`;
 };
 
-/** a layer's picture: onboarding/<src>.webp, or a dynamic one ('@me': the member's own look) through `resolve` */
-export function layerUrl(src: string, resolve?: (src: string) => string | null | undefined): string | null {
-  if (src.startsWith('@')) return resolve?.(src) ?? null;
-  return spriteUrl(src);
-}
+/**
+ * a layer's picture: a cut-out's name (onboarding/<src>.webp), or a dynamic layer — '@me' (the visitor's look), '@me-back'
+ * (their look's back view, or the stand-in back), '@bati' — resolved by the player (`resolve`); null leaves it out
+ */
+export type ShotResolve = (src: string) => string | null | undefined;
+const layerUrl = (src: string, resolve?: ShotResolve) => (src.startsWith('@') ? (resolve?.(src) ?? null) : spriteUrl(src));
 
-export function ShotView({
-  src,
-  spec,
-  mouth,
-  under,
-  reduced: forced,
-  resolve,
-}: {
-  src: string;
-  spec: ShotSpec;
-  mouth?: ReactNode;
-  under?: boolean;
-  reduced?: boolean;
-  /** the pictures of dynamic layers ('@me' → the member's look); a layer with none is left out */
-  resolve?: (src: string) => string | null | undefined;
-}) {
+export function ShotView({ src, spec, mouth, under, reduced: forced, resolve }: { src: string; spec: ShotSpec; mouth?: ReactNode; under?: boolean; reduced?: boolean; resolve?: ShotResolve }) {
   const rm = useReducedMotion();
   const reduced = forced ?? rm;
   // the camera: set to `from` on the first frame, then moved to `to`; a later spec on the same picture (a reframe)
@@ -91,12 +77,14 @@ export function ShotView({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
           {mouth}
-          {(spec.layers ?? []).map((l, k) => {
-            const url = layerUrl(l.src, resolve);
-            return url ? <Layer key={`${l.src}-${k}`} l={l} url={url} dur={spec.dur} reduced={reduced} epoch={epoch} /> : null;
-          })}
+          {/* a pillar of light stands behind the figures (OBOLON in his) */}
+          {(spec.fx ?? []).filter((f) => f.k === 'pillar').map((f, k) => <Fx key={`p-${k}`} f={f} still={reduced} />)}
+          {(spec.layers ?? []).map((l, k) => (
+            <Layer key={`${l.src}-${k}`} l={l} dur={spec.dur} reduced={reduced} epoch={epoch} resolve={resolve} />
+          ))}
+          {/* a grade over the picture and its figures (the answer on the Moon's moonlight) */}
           {spec.grade && <div className="absolute inset-0" style={{ background: spec.grade.bg, mixBlendMode: spec.grade.blend ?? 'multiply' }} />}
-          {!reduced && (spec.fx ?? []).map((f, k) => <Fx key={`${epoch}-${k}`} f={f} />)}
+          {!reduced && (spec.fx ?? []).filter((f) => f.k !== 'pillar').map((f, k) => <Fx key={`${epoch}-${k}`} f={f} />)}
           {reduced && (spec.fx ?? []).filter((f) => f.k === 'ring' || f.k === 'glow').map((f, k) => <Fx key={k} f={f} still />)}
         </div>
       </div>
@@ -121,7 +109,7 @@ export function ForegroundView({ layers, dur = 8 }: { layers: ShotLayer[]; dur?:
       <style>{SHOT_CSS}</style>
       <div className="shot-box absolute left-1/2 top-1/2" style={{ translate: '-50% -50%' }}>
         {layers.map((l, k) => (
-          <Layer key={`${l.src}-${k}`} l={l} url={spriteUrl(l.src)} dur={dur} reduced={reduced} epoch={0} />
+          <Layer key={`${l.src}-${k}`} l={l} dur={dur} reduced={reduced} epoch={0} />
         ))}
       </div>
     </div>
@@ -135,7 +123,8 @@ const ENTER: Record<NonNullable<ShotSpec['enter']>, string> = {
   settle: 'shotFade 0.12s linear both',
 };
 
-function Layer({ l, url, dur, reduced, epoch }: { l: ShotLayer; url: string; dur: number; reduced: boolean; epoch: number }) {
+function Layer({ l, dur, reduced, epoch, resolve }: { l: ShotLayer; dur: number; reduced: boolean; epoch: number; resolve?: ShotResolve }) {
+  const url = layerUrl(l.src, resolve) ?? '';
   const [drift, setDrift] = useState(false);
   useEffect(() => {
     setDrift(false);
@@ -185,6 +174,8 @@ function Layer({ l, url, dur, reduced, epoch }: { l: ShotLayer; url: string; dur
   };
   // the plate's key light, laid over the figure only (masked by the cut-out itself)
   const mask = `url("${url}") center / 100% 100% no-repeat`;
+  // a dynamic layer with no picture (no {bati} yet …) is left out
+  if (!url) return null;
   return (
     <div key={epoch} className="absolute" style={{ ...box, animation: anim, transformOrigin: '50% 100%' }}>
       <div className="relative h-full" style={{ animation: !reduced && l.float ? 'shotFloat 6s ease-in-out infinite' : !reduced && l.anim === 'walk-away' ? `shotStep 0.4s ease-in-out ${Math.round((l.animDur ?? 3.2) / 0.4)}` : undefined }}>
@@ -223,6 +214,13 @@ function Fx({ f, still }: { f: ShotFx; still?: boolean }) {
       <div className="absolute" style={{ left: `${f.x}%`, top: 0, width: `${f.w}%`, height: `${f.y}%`, translate: '-50% 0' }}>
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(255,240,200,0) 0%, rgba(255,236,190,.55) 30%, rgba(255,250,235,.95) 100%)', maskImage: 'linear-gradient(to right, transparent, #000 35%, #000 65%, transparent)', WebkitMaskImage: 'linear-gradient(to right, transparent, #000 35%, #000 65%, transparent)', transformOrigin: '50% 0', transform: 'scaleY(0)', animation: `shotBeam 0.9s cubic-bezier(.5,0,.8,.4) ${delay} forwards, shotFadeOut 1.2s ease-in calc(${delay} + 1.4s) forwards`, mixBlendMode: 'screen' }} />
         <div className="absolute left-1/2 top-full h-[24cqw] w-[60cqw] rounded-full" style={{ translate: '-50% -50%', background: 'radial-gradient(ellipse, rgba(255,246,220,.95), rgba(255,210,120,.4) 40%, transparent 70%)', opacity: 0, animation: `shotFlare 1.6s ease-out calc(${delay} + 0.85s) forwards`, mixBlendMode: 'screen' }} />
+      </div>
+    );
+  if (f.k === 'pillar')
+    return (
+      <div className="absolute" style={{ left: `${f.x}%`, top: 0, width: `${f.w}%`, height: `${f.y}%`, translate: '-50% 0' }}>
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(210,225,255,0) 0%, rgba(215,228,255,.28) 35%, rgba(235,242,255,.6) 100%)', maskImage: 'linear-gradient(to right, transparent, #000 30%, #000 70%, transparent)', WebkitMaskImage: 'linear-gradient(to right, transparent, #000 30%, #000 70%, transparent)', animation: still ? undefined : 'shotBreathe 5s ease-in-out infinite', mixBlendMode: 'screen' }} />
+        <div className="absolute left-1/2 top-full h-[10cqw] w-[34cqw] rounded-full" style={{ translate: '-50% -50%', background: 'radial-gradient(ellipse, rgba(235,242,255,.85), rgba(170,195,255,.35) 45%, transparent 72%)', mixBlendMode: 'screen' }} />
       </div>
     );
   if (f.k === 'glint') {

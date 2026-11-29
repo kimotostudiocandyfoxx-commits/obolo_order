@@ -8,6 +8,7 @@ import { MvPlayer } from '@/components/story/MvPlayer';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasMotion, motionUrl, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
+import { viewsOf } from '@/lib/story/views';
 import { Bgm } from '@/lib/onboarding/bgm';
 import { MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
 import { DualVideo } from '@/lib/onboarding/dualVideo';
@@ -540,6 +541,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   /** '@bati' / '@egg' / '@me' sprites are the visitor's own pictures ('@bati-weak': out of mana). */
   const spriteSrc = (n: string) =>
     !n ? null : n === '@bati' ? (expressions['@bati'] && v.batiFaces?.[expressions['@bati']]) || v.batiImage : n === '@bati-weak' ? v.batiImage : n === '@egg' ? eggSvg(v.batiFood ?? '') : n === '@me' ? v.look : n === '@inviter' ? v.inviterLook || spriteUrl('av-pen_lady') : spriteUrl(n);
+  /** a shot's dynamic layers (lib/onboarding/shots.ts): '@me-back' is the visitor's look from behind (GET /me lookBack), else the talk's stand-in back */
+  const shotSrc = (n: string) => (n === '@me-back' ? v.lookBack || viewsOf('talk-user')?.back || '/planets/back.webp' : spriteSrc(n));
   /** Remember an answer (saved with the progress) without moving on. */
   const remember = (key: string, value: string) => {
     const a = { ...stateRef.current.answers, [key]: value };
@@ -1566,6 +1569,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
               <ShotView
                 src={stillUrl(img)}
                 spec={spec}
+                resolve={shotSrc}
                 under={img !== still}
                 mouth={
                   img === still && STILL_MOUTH[img] && !sprite ? (

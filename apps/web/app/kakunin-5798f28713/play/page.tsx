@@ -213,6 +213,7 @@ function PreviewPlay() {
           look: live ? (me?.avatarUrl ?? undefined) : q.get('look') === '1' ? DEMO_LOOK : undefined,
           lookChibi: live ? (me?.lookChibi ?? undefined) : undefined,
           lookStandee: live ? (me?.lookStandee ?? undefined) : q.get('look') === '1' ? DEMO_LOOK : undefined,
+          lookBack: live ? (me?.lookBack ?? undefined) : undefined,
           talkLook: live ? (me?.talk ?? null) : null,
           batiTalk: live ? (me?.bati?.talk ?? null) : null,
           kimorinStar: kimorinStarOf(day),
