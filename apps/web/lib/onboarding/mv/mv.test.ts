@@ -62,8 +62,8 @@ describe('the rocket MV as still cuts (M-R358)', () => {
   it('the subtitles at their seconds (the six lines before the chorus), fading in and out; none in the chorus', () => {
     expect(subtitleAt(mv, 6)).toEqual({ text: '待て　秘密結社', opacity: 1 });
     expect(subtitleAt(mv, 5.0)).toBeNull();
-    expect(subtitleAt(mv, 5.3)?.opacity).toBeCloseTo(0.4);
-    expect(subtitleAt(mv, 6.6)?.opacity).toBeCloseTo(0.4);
+    expect(subtitleAt(mv, 5.25)?.opacity).toBeCloseTo(5 / 12); // a 0.12 s fade (client 2026-11-29: in time with the voice)
+    expect(subtitleAt(mv, 6.65)?.opacity).toBeCloseTo(5 / 12);
     expect(subtitleAt(mv, 19.5)?.text).toBe('いく');
     expect(subtitleAt(mv, 14)?.text).toBe('やっぱりわたしは　宇宙には行きません');
     for (const t of [21, 25, 30, 37, 40]) expect(subtitleAt(mv, t), String(t)).toBeNull();

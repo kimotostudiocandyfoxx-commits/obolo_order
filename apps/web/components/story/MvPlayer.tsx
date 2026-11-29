@@ -186,8 +186,8 @@ export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvD
           style={{
             opacity: sub.opacity,
             fontFamily: '"Shippori Mincho", serif',
-            WebkitTextStroke: '0.6px rgba(0,0,0,0.85)',
-            textShadow: '0 0 2px #000, 0 0 2px #000, 1px 1px 2px rgba(0,0,0,0.9), -1px -1px 2px rgba(0,0,0,0.9), 0 2px 10px rgba(0,0,0,0.75)',
+            // a thin soft shadow only (client 2026-11-29: the black outline was too heavy to read)
+            textShadow: '0 1px 2px rgba(0,0,0,0.8), 0 0 6px rgba(0,0,0,0.45)',
           }}
         >
           {sub.text}

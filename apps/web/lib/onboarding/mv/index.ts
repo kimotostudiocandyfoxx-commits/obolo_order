@@ -101,7 +101,7 @@ export function mvFrame(mv: MvData, t: number): { cut: number; under: number | n
 }
 
 /** the subtitle at second t and its opacity (a short fade in and out), or null */
-export function subtitleAt(mv: MvData, t: number, fade = 0.25): { text: string; opacity: number } | null {
+export function subtitleAt(mv: MvData, t: number, fade = 0.12): { text: string; opacity: number } | null {
   const l = mv.subtitles.find((x) => t >= x.s && t < x.e);
   if (!l) return null;
   return { text: l.text, opacity: clamp01(Math.min((t - l.s) / fade, (l.e - t) / fade)) };
