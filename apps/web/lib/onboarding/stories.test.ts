@@ -207,7 +207,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const c = steps.find((s) => s.t === 'choice' && s.key === 'egg');
     expect(c?.t === 'choice' && c.options.map((o) => o.label)).toEqual(['月のたまご', '太陽のたまご']);
     const k = steps.findIndex((s) => s.t === 'choice' && s.key === 'egg');
-    expect(steps[k - 1]).toEqual({ t: 'notice', text: 'どちらのたまごからも、旅の相方が生まれます。生まれたあとの姿は、魔法で自由に変えられます' });
+    expect(steps.some((s) => s.t === 'notice' && s.text.startsWith('どちらのたまごからも'))).toBe(false); // the note is gone (client 2026-11-29)
     // nothing of the day says girl-leaning / boy-leaning, and no line or note carries the mark (it is drawn by the screen)
     expect(JSON.stringify(steps)).not.toMatch(/女の子寄り|男の子寄り|♀|♂/);
     expect(steps.filter((s) => s.t === 'set' && s.key === 'f_egg').map((s) => s.t === 'set' && s.value)).toEqual(['moon', 'sun']);

@@ -469,7 +469,7 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/d2-altar' },
   { t: 'say', who: 'OBOLON', text: '月と、太陽。、、、陰と陽の力で、このたまごは、生まれた。' },
   { t: 'say', who: 'OBOLON', text: 'どちらか好きな方を選べ' },
-  { t: 'notice', text: 'どちらのたまごからも、旅の相方が生まれます。生まれたあとの姿は、魔法で自由に変えられます' },
+  // (client 2026-11-29: no note under 「たまごをタップして選ぼう」 any more)
   // the egg itself is tapped (client 2026-10-29); f_egg = moon / sun (the script's ids)
   { t: 'choice', key: 'egg', pics: ['/onboarding/egg-pick-earth.webp', '/onboarding/egg-pick-sun.webp'], options: [{ label: '月のたまご', goto: 'egg-moon' }, { label: '太陽のたまご', goto: 'egg-sun' }] },
   // KIMORIN names the one left (client 2026-10-29)
