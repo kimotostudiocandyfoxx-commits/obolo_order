@@ -41,13 +41,13 @@ export interface StoryFirstGameView {
  * The homes' residents (the cast who are oshi: the seven Sushimon and the eleven residents of the planets — apps/web
  * lib/planetTemplate/roster.ts). They are the app's own characters, not accounts: every one in the member's roster
  * starts as oshi (♡ on). What the member changes is kept per member (cast_choices): the residents they took the ♡ from
- * and the residents' works they ☆-saved to Bluena. KIMORIN⭐︎ / MIKIE⭐︎DRILL are ダチ, not oshi: not here.
+ * and the residents' works they ☆-saved to Bluena. KIMORIN⭐︎ is a ダチ, not an oshi: not here. MIKIE⭐︎DRILL (M-R351) is Mars's oshi until the member is an Obolo Order (then a ダチ).
  */
-export const CAST_OSHI_KEYS = ['sapon', 'gari', 'ebi', 'uni', 'ika', 'shari', 'kani', 'brother', 'sister', 'kaiser', 'freezy', 'hipokin', 'bossg', 'longg', 'hatg', 'croco', 'onimonk', 'monban'] as const;
+export const CAST_OSHI_KEYS = ['sapon', 'gari', 'ebi', 'uni', 'ika', 'shari', 'kani', 'brother', 'sister', 'kaiser', 'freezy', 'hipokin', 'bossg', 'longg', 'hatg', 'croco', 'onimonk', 'monban', 'mikie'] as const;
 export type CastOshiKey = (typeof CAST_OSHI_KEYS)[number];
 export const isCastOshiKey = (k: unknown): k is CastOshiKey => typeof k === 'string' && (CAST_OSHI_KEYS as readonly string[]).includes(k);
 /** every cast member with works (the oshi and the two ダチ): whose work may be ☆-saved */
-export const CAST_WORK_KEYS: readonly string[] = [...CAST_OSHI_KEYS, 'kimorin', 'mikie'];
+export const CAST_WORK_KEYS: readonly string[] = [...CAST_OSHI_KEYS, 'kimorin'];
 /** a cast work's id on a home: cast-<key>-<planet> (lib/planetTemplate/castWorks.ts castWorkId) */
 export const isCastWorkId = (id: unknown): id is string => {
   const m = typeof id === 'string' ? /^cast-([a-z]+)-([a-z]+)$/.exec(id) : null;

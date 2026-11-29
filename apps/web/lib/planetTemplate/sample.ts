@@ -28,7 +28,7 @@ export interface SampleCast {
 export function sampleCast(o: SampleCast = {}): [name: string, pic: string, rel: HomeRel][] {
   const ordered = o.ordered ?? o.day === undefined;
   // MIKIE⭐︎DRILL first when she is there (the newest arrival, as the sample always had her)
-  return [...dachiOf(ordered).reverse().map((p): [string, string, HomeRel] => [p.name, p.pic, 'dachi']), ...oshiOn(o.day ?? ROSTER_LAST_DAY).map((p): [string, string, HomeRel] => [p.name, p.pic, 'oshi'])];
+  return [...dachiOf(ordered).reverse().map((p): [string, string, HomeRel] => [p.name, p.pic, 'dachi']), ...oshiOn(o.day ?? ROSTER_LAST_DAY, ordered).map((p): [string, string, HomeRel] => [p.name, p.pic, 'oshi'])];
 }
 const WORDS = ['明日もがんばるZE', 'うまいラーメン見つけた', 'ねむい…でも楽しい', '新曲できたかも', '空がきれいだった', 'たこ焼き食べたい。', 'きょうは晴れ'];
 export const SAMPLE_OWN_FIGURE = (planet: HomePlanet) => `/planets/sample/fig-${planet}-user.webp`;

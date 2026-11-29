@@ -4,6 +4,7 @@ import type { DachiMessageView, DachiThreadView, DachiWorkCard } from '@obolo/sh
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { kimorinName, kimorinStarOfMe } from '@/lib/story/kimorinStar';
 import { CHARACTER_AVATAR } from '@/lib/dachi/useDachiThreads';
 import { loadBluenaWorks, workCard, WORK_WORD, type BluenaWork } from '@/lib/dachi/works';
 import { Wave } from './HoldMic';
@@ -273,13 +274,14 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     setWorks(await loadBluenaWorks(me.id).catch(() => []));
   };
 
-  const name = thread?.name ?? CHAR_NAME[id] ?? '';
+  const charName = (c: string) => (c === 'kimorin' ? kimorinName(kimorinStarOfMe(me)) : (CHAR_NAME[c] ?? c));
+  const name = (thread?.kind ?? id) === 'kimorin' ? charName('kimorin') : (thread?.name ?? CHAR_NAME[id] ?? '');
   const pic = thread?.pic ?? CHARACTER_AVATAR[thread?.kind ?? id];
   const kind = thread?.kind ?? (id === 'kimorin' || id === 'mikie' ? id : 'dachi');
   // the people: the dachi (their own look, or a character's story art), a character speaking in their thread, you
   const people: TalkPerson[] = [
     { id: 'them', name, look: thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined },
-    ...[...new Set((msgs ?? []).filter((m) => m.character && m.character !== kind).map((m) => m.character!))].map((c) => ({ id: c, name: CHAR_NAME[c] ?? c, look: characterLook(c), color: colorOf(c, 3) })),
+    ...[...new Set((msgs ?? []).filter((m) => m.character && m.character !== kind).map((m) => m.character!))].map((c) => ({ id: c, name: charName(c), look: characterLook(c), color: colorOf(c, 3) })),
     // client 2026-11-24: you stand beside them, side by side, as in the story (no look yet: the talk cast's stand-in)
     { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon },
   ];

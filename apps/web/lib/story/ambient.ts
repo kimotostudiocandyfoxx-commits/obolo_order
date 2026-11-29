@@ -254,6 +254,8 @@ const SATURN_LANTERNS: [number, number, number][] = [
 export const STILL_AMBIENT: Record<string, StillAmbient> = {
   // the Moon temple: the Earth in the round window (float), space only through the window
   'moon-temple': { planet: 'moon', skyMask: { y: 0.6, keep: 'dark', t: 0.2 }, regions: [{ at: [0.505, 0.37], r: 0.07, motion: 'float', amp: 1.6, period: 14 }], addSky: [{ kind: 'glow', color: '#8fc4ff', speed: 0.1, at: [0.505, 0.37], radius: 0.09, alpha: 0.12, mask: false }] },
+  // M-R351: the Moon's rocket plaza (day 6, MIKIE⭐︎DRILL at the rocket): the black sky and the Earth above, the white sand below
+  'moon-surface': { planet: 'moon', skyMask: { y: 0.55, keep: 'dark', t: 0.2 } },
   'moon-night': { planet: 'moon', night: true, skyMask: { y: 0.66, keep: 'dark', t: 0.2 }, regions: [{ at: [0.51, 0.43], r: 0.15, motion: 'float', amp: 1.8, period: 16 }], addSky: [{ kind: 'glow', color: '#8fc4ff', speed: 0.1, at: [0.51, 0.43], radius: 0.18, alpha: 0.12, mask: false }] },
   bluena: { planet: 'moon' },
   // Pluto's ice plain (M-R251 review): the far library's warm windows glow softly

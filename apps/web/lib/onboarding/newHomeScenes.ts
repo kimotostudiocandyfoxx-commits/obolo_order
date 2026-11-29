@@ -1,4 +1,5 @@
 import type { Step } from './script';
+import { KIMORIN_STAR_FLAG } from '../story/kimorinStar';
 
 /**
  * Story days 3–7 on the NEW planet homes (story session M-R330, 2026-11-27; wip/P02/c03.md D04-S005, P03/c02.md
@@ -97,7 +98,11 @@ export function withOshi(steps: readonly Step[], o: { scene: string; who: string
  */
 export function journeyNotes(day: 3 | 4 | 5 | 6 | 7, steps: readonly Step[]): Step[] {
   const base = day === 3 ? steps.flatMap((s): Step[] => (s.t === 'action' && s.label === D3_BOARD ? [s, ...D3_SUSHIMON] : [s])) : steps;
-  return withOshi(base, OSHI_NOTES[day]);
+  const noted = withOshi(base, OSHI_NOTES[day]);
+  // M-R351: on Mars, right after ヒポキン's oshi screen, MIKIE⭐︎DRILL's new MV and her own oshi screen
+  if (day !== 6) return noted;
+  const at = noted.findIndex((s) => s.t === 'notice' && s.text === oshiNote(OSHI_NOTES[6].who));
+  return at < 0 ? noted : [...noted.slice(0, at + 1), ...D6_MIKIE_MARS, ...noted.slice(at + 1)];
 }
 
 // ───────────────────────────── day 3: the Sushimon board the rocket (M-R336, D04-S002b) ─────────────────────────────
@@ -259,6 +264,82 @@ export const D5_NEW: Record<string, Step[]> = {
     { t: 'say', who: 'フリージー', text: '{neo}の日常も、立派な歌になる。また聴かせてくれ。' },
   ],
 };
+
+// ───────────────────────────── day 6: MIKIE⭐︎DRILL (M-R351) ─────────────────────────────
+/**
+ * The MV of 『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』 played inside the story (components/lap2/MikieDrillMv: the video at
+ * MIKIE_DRILL_MV.video once it is made, until then the song over her poster with its lines; 〔スキップ〕 either way).
+ */
+export const MIKIE_MV_STEP: Step = { t: 'song', id: 'mikie-drill' };
+/** her oshi screen (the script's 〔画面：…〕; tapping her on the Mars home plays the MV — lib/planetTemplate/castWorks.ts) */
+export const MIKIE_OSHI_NOTE = 'MIKIE⭐︎DRILLも、{neo}の推しになった｜火星のホームで、MIKIE⭐︎DRILLをタップすると、『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』が観られます｜ダチになれるのは、Obolo Orderになってから';
+/**
+ * D07-S001 after OBOLON 「、、、火星へ、遊びに行け。」: at the rocket, 「待ちなさい。」 from behind — MIKIE⭐︎DRILL. She names
+ * him KIMORIN⭐︎; the caption sets the flag (from here his name plate, dachi thread and name tags carry the star). OBOLON
+ * only narrows his eyes. Both versions of day 6 play it (the scene is the day's own). Pictures: the Moon's rocket plaza
+ * (s/moon-surface) and her standing picture until her own stills are drawn (design/mikie-art-queue.json).
+ */
+export const D6_MIKIE_MOON: Step[] = [
+  // ロケットの前。{bati}とうんちピンポンくんが、先にタラップを駆け上がる。KIMORINが、タラップに足をかける
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/moon-surface', fade: 0.8 }, // ← d6-mikie-rocket (queued)
+  { t: 'se', sound: 'footsteps' },
+  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  { t: 'say', who: '？？？', text: '待ちなさい。', voice: 'MIKIE⭐︎DRILL' }, // 後ろから
+  // ふり返る。白い砂の上に、ひとりの女性。黒いボブ、丸いサングラス、ピンクのブラウス。腰に手を当てて仁王立ち。背中で青い地球が後光のように
+  { t: 'se', sound: 'glint' },
+  { t: 'sprite', image: ['mikie', 'kimorin-sun'] }, // ← d6-mikie-reveal (queued)
+  { t: 'say', who: 'KIMORIN', text: 'あれは、、、私の母、ミキエじゃありませんか。' },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: '私はミキエじゃない。MIKIE⭐︎DRILLよ。' },
+  { t: 'se', sound: 'sparkle' }, // サングラスを指でくいっと下げて、ウインク。きらーん ← d6-mikie-wink (queued)
+  { t: 'say', who: 'KIMORIN', text: 'いや、どう見ても、母です。なぜ、月に、、、どういう仕組みで、、、' },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: '仕組みなんて、どうでもいいの。大事なのは、ノリよ。' },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: '私も、そのロケットに乗るわ。' },
+  { t: 'se', sound: 'footsteps' }, // 返事を待たずに、MIKIEが、タラップをずんずん上がっていく
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: 'それから、あんた。名前に、星くらい、付けなさい。地味なのよ。' }, // タラップの上から
+  { t: 'say', who: 'KIMORIN', text: '……星？' },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: 'KIMORIN⭐︎。ほら、売れそうになった。' },
+  { t: 'say', who: 'KIMORIN', text: '……悪くありませんね。今日から、私は、KIMORIN⭐︎です。' },
+  { t: 'se', sound: 'sparkle' },
+  { t: 'caption', text: 'KIMORINが、KIMORIN⭐︎になった' },
+  { t: 'set', key: KIMORIN_STAR_FLAG, value: 'true' },
+  // 光の柱の中で、黒い球の白い三日月の目が、MIKIEを見て、ほんの少しだけ細くなる。何も言わない
+  { t: 'still', image: 's/moon-temple', fade: 0.6 },
+  { t: 'sprite', image: ['obolon'] },
+  { t: 'wait', s: 1.6 },
+];
+/**
+ * D07-S002 after ヒポキン's oshi screen (journeyNotes puts it there, on both versions of day 6): her new song is out —
+ * everyone watches the MV on the towers' screens (MIKIE_MV_STEP), she moves to Mars and becomes an oshi too.
+ */
+export const D6_MIKIE_MARS: Step[] = [
+  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
+  { t: 'say', who: 'ヒポキン', text: '……そうだ。今日は、MIKIE⭐︎DRILLの新曲が、公開されたんだ！' },
+  // ヒポキンが、メガホンを放り投げて、目を輝かせる。塔の壁の大画面が、いっせいにピンクに光る ← d6-mars-pink (queued)
+  { t: 'se', sound: 'sparkle' },
+  { t: 'sprite', image: ['hipokin', 'mikie'] },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: 'あら、もう出たの。' },
+  { t: 'say', who: 'ヒポキン', text: '……え？　ほ、本人！？' },
+  // 映像（約108秒・〔スキップ〕あり）：『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』のMV。火星の塔の大画面いっぱいに。みんなで見上げる
+  { t: 'sprite', image: null },
+  { t: 'bgm', track: null, fade: 1 },
+  MIKIE_MV_STEP,
+  { t: 'bgm', track: 'mars-play' },
+  { t: 'sprite', image: ['mikie', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: '……なぜ、私が、出ているのですか。こんなの、撮った覚えが、、、' },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: 'ノリよ。' },
+  { t: 'say', who: 'KIMORIN', text: '……でも、ちょっと、かっこいいですね。' },
+  // ヒポキンが、大画面に向かって、メガホンで「アンコール！」と叫んでいる
+  { t: 'sprite', image: ['hipokin', 'mikie'] },
+  { t: 'se', sound: 'crackers' },
+  { t: 'wait', s: 1.2 },
+  { t: 'sprite', image: ['mikie', 'kimorin-sun'] },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: '火星、いいじゃない。派手で。私、ここに住むわ。' },
+  { t: 'say', who: 'KIMORIN', text: '……母さん、本当に、何者なんですか。' },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: 'MIKIE⭐︎DRILLよ。それ以上でも、それ以下でもないわ。' },
+  { t: 'se', sound: 'sparkle' },
+  { t: 'notice', text: MIKIE_OSHI_NOTE },
+];
 
 // ───────────────────────────── day 6: Mars ─────────────────────────────
 /** D07-S002 from 「火星は、映像の星だ。」 on (the flight and the arrival before it stay the day's own steps) */

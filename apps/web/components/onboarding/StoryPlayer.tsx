@@ -2,8 +2,8 @@
 
 import { L2Step } from '@/components/lap2/L2Step';
 import { BatiChat } from './BatiChat';
-import { SongShow } from '@/components/lap2/SongShow';
-import { MIKIE_DRILL } from '@/lib/onboarding/lap2';
+import { KIMORIN_STAR_FLAG } from '@/lib/story/kimorinStar';
+import { MikieDrillMv } from '@/components/lap2/MikieDrillMv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasMotion, motionUrl, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
 import { Bgm } from '@/lib/onboarding/bgm';
@@ -502,8 +502,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // what earlier days made, with today's pieces on top
   const todayMade = madeFrom(undefined, answers);
   v.made = { ...vars.made, ...Object.fromEntries(Object.entries(todayMade).filter(([, x]) => x !== undefined)) };
-  // KIMORIN is "KIMORIN⭐︎" from his naming on the Moon (a day that starts later passes kimorinStar)
-  const starAt = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && s.text.includes('KIMORIN⭐︎。'));
+  // KIMORIN is "KIMORIN⭐︎" from day 6's caption on (M-R351: MIKIE⭐︎DRILL names him; its 'set' step; a later day passes kimorinStar)
+  const starAt = steps.findIndex((s) => s.t === 'set' && s.key === KIMORIN_STAR_FLAG);
   if (starAt >= 0 && i > starAt) v.kimorinStar = true;
   // the riddle book: seals known from earlier days + this day's
   const knownSeals = [...new Set([...(seals?.known ?? []), ...(answers.book ? DAY1_SEALS : []), ...Object.keys(answers).flatMap((k) => (/^seal\.\d$/.test(k) ? [Number(k.slice(5))] : []))])];
@@ -968,6 +968,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     return null;
   };
   const kimorinLook = lookBefore(i);
+  // in the robe from day 2's change on (a day after it passes kimorinRobe; M-R351: his star comes later, on day 6)
+  const kimorinRobe = v.kimorinRobe ?? v.kimorinStar;
   // where today's look is made (answers after it show the visitor's look)
   const lookStepAt = steps.findIndex((x) => x.t === 'look' || x.t === 'pick4');
   // the inventor (day 2 until the Moon), then the round sunglasses over his eyes (story M-R112)
@@ -975,12 +977,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const kimorinAvatar: Avatar | undefined =
     kimorinLook === 'kimorin-i' || kimorinLook === 'kimorin-iu'
       ? { src: `/story/avatars/${kimorinLook}.webp` }
-      : kimorinLook === 'kimorin-sun' || (!kimorinLook && v.kimorinStar)
+      : kimorinLook === 'kimorin-sun' || (!kimorinLook && kimorinRobe)
         ? { src: '/story/avatars/kimorin-glasses.webp' }
         : { src: '/story/avatars/kimorin-i.webp' };
   /** the picture a speaker comes up close with in the cinema (their plain one; KIMORIN in today's look) */
   const cinemaSprite = (who: Speaker): string | null => {
-    if (talkId(who) === 'KIMORIN') return lookBefore(i - 1) ?? (v.kimorinStar ? 'kimorin-sun' : 'kimorin-i');
+    if (talkId(who) === 'KIMORIN') return lookBefore(i - 1) ?? (kimorinRobe ? 'kimorin-sun' : 'kimorin-i');
     if (who === 'バティ') return spriteSrc('@bati') ? '@bati' : null;
     return defaultSprite(who);
   };
@@ -1323,7 +1325,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const charsOnStage = spriteNames.filter((n) => speakerOfSprite(n));
   // your look: none on day 1 and on day 2 until it is made on the Moon (M-R249: first person until then)
   const lookUrl = answers.look ?? (lookStepAt >= 0 && i <= lookStepAt ? undefined : (v.lookStandee ?? v.look));
-  const lookMade = !!answers.look || (lookStepAt >= 0 ? i > lookStepAt : !!(v.kimorinStar || v.story?.['d2.look']));
+  const lookMade = !!answers.look || (lookStepAt >= 0 ? i > lookStepAt : !!(kimorinRobe || v.story?.['d2.look']));
   // the talk look made for you (its faces) unless a new look was made today; else the standee, else the look itself
   const selfTalkLook = !answers.look && lookMade && v.talkLook ? v.talkLook : storySelfLook(lookUrl, lookMade);
   const threadEntries = log;
@@ -1350,7 +1352,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     self: selfTalkLook,
     name: v.neo || v.name || 'あなた',
     speakerName: (who) => speakerName(who, v),
-    kimorinSprite: kimorinLook ?? (v.kimorinStar ? 'kimorin-sun' : 'kimorin-i'),
+    kimorinSprite: kimorinLook ?? (kimorinRobe ? 'kimorin-sun' : 'kimorin-i'),
     // MONBAN on the rocket's screen speaks from it (he is not in the cabin)
     heard: screen ? ['MONBAN'] : [],
   });
@@ -1835,7 +1837,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {started && step?.t === 'song' && (
-        <SongShow key={i} src={MIKIE_DRILL.src} title={MIKIE_DRILL.title} poster="/onboarding/mikie.webp" lines={MIKIE_DRILL.lines} muted={muted} onDone={next} />
+        <MikieDrillMv key={i} muted={muted} onDone={next} />
       )}
       {started && step?.t === 'made' && step.what === 'film' && <FilmReel made={v.made ?? {}} neo={v.neo || v.name} muted={muted} onDone={next} />}
       {started && step?.t === 'made' && step.what === 'mv' && (

@@ -4,6 +4,7 @@ import type { DachiThreadView } from '@obolo/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { kimorinName, kimorinStarOfMe } from '@/lib/story/kimorinStar';
 
 /** the faces of the story characters' threads */
 export const CHARACTER_AVATAR: Record<string, string> = { kimorin: '/story/avatars/kimorin.webp', mikie: '/onboarding/mikie.webp' };
@@ -46,7 +47,10 @@ export function useDachiThreads() {
   }, [reload, on]);
 
   // KIMORIN⭐︎ always (even when the server's list is empty or could not be read)
-  const all: DachiThreadView[] = on && !list.some((t) => t.id === 'kimorin') ? [...list, { id: 'kimorin', kind: 'kimorin', name: 'KIMORIN⭐︎', pic: null, unread: false, lastAt: null }] : list;
+  // M-R351: his thread reads 「KIMORIN」 until day 6's caption, 「KIMORIN⭐︎」 from it
+  const kimorin = kimorinName(kimorinStarOfMe(me));
+  const named = list.map((t) => (t.kind === 'kimorin' ? { ...t, name: kimorin } : t));
+  const all: DachiThreadView[] = on && !named.some((t) => t.id === 'kimorin') ? [...named, { id: 'kimorin', kind: 'kimorin', name: kimorin, pic: null, unread: false, lastAt: null }] : named;
   const threads: DachiThreadInfo[] = all.map((t) => ({ id: t.id, name: t.name, avatar: t.pic ?? CHARACTER_AVATAR[t.kind], unread: t.unread ? 1 : 0, stand: t.talk?.stand, recent: t.recent ?? 0, lastAt: t.lastAt }));
   /** a thread was opened and heard: its dot goes */
   const markRead = useCallback((id: string) => setList((l) => l.map((t) => (t.id === id ? { ...t, unread: false } : t))), []);

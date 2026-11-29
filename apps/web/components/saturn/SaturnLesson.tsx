@@ -45,7 +45,7 @@ type Beat =
   | { k: 'done' };
 
 const SPEAKER: Record<Who, string> = { brother: 'たこ焼きブラザー', sister: 'たこ焼きシスター', kimorin: 'KIMORIN', pinpon: 'うんちピンポンくん', bati: 'バティ', guide: '' };
-const NAMES: Record<Who, string> = { brother: 'たこ焼きブラザー', sister: 'たこ焼きシスター', kimorin: 'KIMORIN⭐︎', pinpon: 'うんちピンポンくん', bati: 'バティ', guide: '' };
+const NAMES: Record<Who, string> = { brother: 'たこ焼きブラザー', sister: 'たこ焼きシスター', kimorin: 'KIMORIN', pinpon: 'うんちピンポンくん', bati: 'バティ', guide: '' };
 const SPRITES: Partial<Record<Who, string>> = { brother: 'takoyaki-brother', sister: 'takoyaki-sister', kimorin: 'kimorin-sun', pinpon: 'unchi-pinpon' };
 
 /** MONBAN's kororin, always on the plaza (M-R176 addendum: so the plaza is never lonely) */
@@ -89,7 +89,7 @@ const BEATS: Beat[] = [
   { k: 'say', who: 'brother', text: '土星では、作ったものを届け合う仲間を、ダチって呼ぶZE。' },
   { k: 'say', who: 'brother', text: 'ダチは、本当に知ってる奴とだけ、なるもんだZE。' }, // M-R175
   { k: 'say', who: 'kimorin', text: 'では、ダチに、なりましょう。……というか、もう、ダチですよね？' },
-  { k: 'note', text: 'KIMORIN⭐︎がダチになった' }, // 握手。扇の尾が、ぱたぱた
+  { k: 'note', text: 'KIMORINがダチになった' }, // 握手。扇の尾が、ぱたぱた
   { k: 'say', who: 'brother', text: '招待者の、{inviter}だZE。' },
   { k: 'say', who: 'sister', text: '{neo}を、ここに招いてくれた人だワ。' },
   { k: 'note', text: '{inviter}がダチになった' },
@@ -112,7 +112,7 @@ const BEATS: Beat[] = [
 const FLOWN: Beat[] = [
   { k: 'note', text: 'コロリンが、広場へ飛んでいった' },
   { k: 'say', who: 'brother', text: '広場のコロリンは、88時間たつと、自分の器に戻ってくるZE。' },
-  { k: 'note', text: '上へ飛ばしたコロリンは、神殿の外の土星の広場に届き、ダチ（{inviter}・KIMORIN⭐︎）の広場にも並びます。広場には、ダチと自分のコロリンが集まります。飛ばすのに、マナは使いません' },
+  { k: 'note', text: '上へ飛ばしたコロリンは、神殿の外の土星の広場に届き、ダチ（{inviter}・KIMORIN）の広場にも並びます。広場には、ダチと自分のコロリンが集まります。飛ばすのに、マナは使いません' },
 ];
 const NOT_FLOWN: Beat[] = [{ k: 'say', who: 'sister', text: '飛ばしたくなったら、いつでも飛ばせるワ。' }];
 /** every spoken line of the practice, as story steps: the ones with names in them are voiced per member (useNameVoices) */
@@ -418,7 +418,7 @@ export function SaturnLesson({
     }
     if (beat.k === 'drop') {
       const n = kimorinK.length + 1;
-      void story('kimorin', `kimorin-${n}`, 'KIMORIN⭐︎', spriteUrl('kimorin-face'), beat.text, 'KIMORIN').then((k) => {
+      void story('kimorin', `kimorin-${n}`, 'KIMORIN', spriteUrl('kimorin-face'), beat.text, 'KIMORIN').then((k) => {
         setKimorinK((x) => [...x, k]);
         if (beat.sing) setTimeout(() => void singThenNext(k, at), 900);
         else setTimeout(() => setI((m) => (m === at ? m + 1 : m)), 1100);
@@ -593,7 +593,7 @@ export function SaturnLesson({
               </button>
             )}
             {beat?.k === 'note' && beat.text.endsWith('がダチになった') && (
-              <DachiCard who={beat.text.startsWith('KIMORIN') ? 'kimorin' : 'inviter'} name={beat.text.startsWith('KIMORIN') ? 'KIMORIN⭐︎' : inviter} message={beat.text.startsWith('KIMORIN') ? undefined : inviterMessage} />
+              <DachiCard who={beat.text.startsWith('KIMORIN') ? 'kimorin' : 'inviter'} name={beat.text.startsWith('KIMORIN') ? 'KIMORIN' : inviter} message={beat.text.startsWith('KIMORIN') ? undefined : inviterMessage} />
             )}
             {hint && <p className="pointer-events-none absolute inset-x-0 bottom-[calc(120px+env(safe-area-inset-bottom))] z-[205] text-center"><span className="rounded-full bg-[rgba(20,12,36,0.75)] px-4 py-2 text-[13px] text-amber-100">{hint}</span></p>}
 

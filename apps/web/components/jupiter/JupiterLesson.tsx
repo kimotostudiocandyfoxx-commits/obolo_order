@@ -130,7 +130,7 @@ const SPELL_LINES: Line[] = [
 ];
 
 const SPEAKER: Record<Who, string> = { kaiser: '大根カイザー', kimorin: 'KIMORIN', pinpon: 'うんちピンポンくん', bati: 'バティ', guide: '' };
-const NAMES: Record<Who, string> = { kaiser: '大根カイザー', kimorin: 'KIMORIN⭐︎', pinpon: 'うんちピンポンくん', bati: 'バティ', guide: '' };
+const NAMES: Record<Who, string> = { kaiser: '大根カイザー', kimorin: 'KIMORIN', pinpon: 'うんちピンポンくん', bati: 'バティ', guide: '' };
 const SPRITES: Partial<Record<Who, string>> = { kaiser: 'kaiser1-x-talk', kimorin: 'kimorin-sun', pinpon: 'unchi-pinpon' };
 
 /** Words → small spell cards, one word each (M-R145); the art's shape card closes the spell. */
@@ -836,7 +836,7 @@ export function JupiterLesson({
         <Panel>
           <div className="space-y-3">
             <p className="text-center text-[13px] text-slate-500">行き先</p>
-            <div className="rounded-2xl bg-sky-50 p-3 text-center text-[14px] font-bold text-sky-700 ring-2 ring-sky-300">✓ ダチへ（{inviter}・KIMORIN⭐︎）</div>
+            <div className="rounded-2xl bg-sky-50 p-3 text-center text-[14px] font-bold text-sky-700 ring-2 ring-sky-300">✓ ダチへ（{inviter}・KIMORIN）</div>
             <p className="text-center text-[11px] text-slate-400">Bluenaから木星に映すと、蝶がアートを抱えて、88時間、ダチの空を飛び、あなたのアトリエに帰ります</p>
             <Big
               tone="sky"
@@ -856,7 +856,7 @@ export function JupiterLesson({
           <span className="rounded-full bg-black/40 px-4 py-1 text-[13px] font-bold text-amber-100">推し</span>
           <button onClick={() => oshi === 'here' && setOshi('open')} className={`mt-2 flex flex-col items-center transition-all duration-[1600ms] ${oshi === 'coming' ? 'translate-x-[60vw] opacity-0' : 'translate-x-0 opacity-100'}`}>
             {oshi === 'open' ? <Sticker s={KIMORIN_JACKET} size={200} /> : <NeoButterfly face={spriteUrl('kimorin-face')} art={KIMORIN_JACKET} size={96} shades hue={200} />}
-            <span className="mt-1 rounded-full bg-white/80 px-2 text-[10px] font-bold text-stone-600">@KIMORIN⭐︎</span>
+            <span className="mt-1 rounded-full bg-white/80 px-2 text-[10px] font-bold text-stone-600">@KIMORIN</span>
           </button>
           {oshi === 'open' && (
             <div className="mt-3">

@@ -160,6 +160,7 @@ const SPEAKER: Record<string, string[]> = {
   大根カイザー: ['kaiser1', 'daikon-kaiser'],
   フリージー: ['freezy'],
   ヒポキン: ['hipokin'],
+  'MIKIE⭐︎DRILL': ['mikie'],
   うんちピンポンくん: ['unchi-pinpon'],
   ボスG: ['bossg'],
   ハットG: ['hatg'],

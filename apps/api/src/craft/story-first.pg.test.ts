@@ -40,7 +40,7 @@ describe('the story-first book and game, and the cast choices (always run: the c
     expect(ABSORBED_FEATURES).toContain('storyFirst');
   });
   it('the residents are the eighteen oshi (not the two ダチ); only a cast work’s home id can be ☆-saved', () => {
-    expect(CAST_OSHI_KEYS).toHaveLength(18);
+    expect(CAST_OSHI_KEYS).toHaveLength(19);
     expect(CAST_OSHI_KEYS).not.toContain('kimorin');
     expect(CastSaveBody.safeParse({ id: 'cast-croco-pluto', on: true }).success).toBe(true);
     expect(CastSaveBody.safeParse({ id: 'cast-kimorin-saturn', on: true }).success).toBe(true);

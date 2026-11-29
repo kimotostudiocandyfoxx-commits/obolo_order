@@ -1,15 +1,17 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
-import { D6_NEW, D6_STUDIOS, D6_STUDIOS_FROM, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
+import { D6_MIKIE_MOON, D6_NEW, D6_STUDIOS, D6_STUDIOS_FROM, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
 import { fromWorkshop, TOLD, toWorkshop } from './workshop';
 import { kimorinBack } from './kimorinBack';
 
 /**
  * DAY 6 【月 → 火星 → 月の工房 → 火星】 — wip/P04/c01.md D07-S001 → S002 → S004 → S005 → S005b → S007 (M-R349, the planet
  * first; S003 and S006 are cut; the scene ids say D07 but it is day 6).
- *  - the Moon morning, short: OBOLON 「、、、火星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88 minutes
- *    start here ('clock', SYS-S001 ①)
- *  - Mars: ヒポキン and the city of screens with the UFOs (D07-S002: a stranger's UFO), {bati}「工房に行こう！」
+ *  - the Moon morning, short: OBOLON 「、、、火星へ、遊びに行け。」; at the rocket MIKIE⭐︎DRILL (M-R351) — she names
+ *    him KIMORIN⭐︎ (the caption sets the flag: lib/story/kimorinStar.ts) and rides along; the rocket leaves the Moon —
+ *    the day's 88 minutes start here ('clock', SYS-S001 ①)
+ *  - Mars: ヒポキン and the city of screens with the UFOs (D07-S002: a stranger's UFO); after his oshi screen her new MV
+ *    on the towers and she stays on Mars as an oshi (D6_MIKIE_MARS); {bati}「工房に行こう！」
  *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、映像を、
  *    作れるようになる。」 (TOLD, ⑥); Bluena gains the play-triangle shelf; KIMORIN⭐︎'s 「全部です」 and his slide MV in his
  *    chat, then {neo}'s MV in {bati}'s chat (the 'atelier' step) and 〔火星へ飛ばす〕 or 〔今は飛ばさない〕
@@ -29,6 +31,7 @@ const DAY6_OLD: Step[] = [
   ...kimorinBack(6), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。' },
   { t: 'say', who: 'OBOLON', text: '、、、火星へ、遊びに行け。' },
+  ...D6_MIKIE_MOON, // M-R351: MIKIE⭐︎DRILL at the rocket — KIMORIN becomes KIMORIN⭐︎
   { t: 'action', label: 'ロケットで火星へ' },
 
   // D07-S002 ヒポキン／UFOの町

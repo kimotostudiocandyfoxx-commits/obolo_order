@@ -18,6 +18,7 @@ import { TomorrowScreen } from '@/components/onboarding/TomorrowScreen';
 import { ReviewBar } from '@/components/review/ReviewBar';
 import { SYS002_ALONE } from '@/lib/onboarding/sys002';
 import { joinFlags } from '@/lib/onboarding/joinFlags';
+import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { AFTER_DAYS } from '@/lib/onboarding/after';
 import { SYS003 } from '@/lib/onboarding/sys003';
 
@@ -212,7 +213,8 @@ function PreviewPlay() {
           lookStandee: live ? (me?.lookStandee ?? undefined) : undefined,
           talkLook: live ? (me?.talk ?? null) : null,
           batiTalk: live ? (me?.bati?.talk ?? null) : null,
-          kimorinStar: day >= 3,
+          kimorinStar: kimorinStarOf(day),
+          kimorinRobe: day >= 3,
           made: previewMade(day),
           story: (() => {
             const st = { 'd1.choice1': '行きたい', 'd1.f_d01_talk': '話を聞いてみる', ...reviewStory, ...(eggN ? { 'sys3.nth': String(eggN) } : {}) };

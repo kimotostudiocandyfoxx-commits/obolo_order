@@ -4,6 +4,7 @@ import { neoForm, JOURNEY_PAYMENT } from '@obolo/shared';
 import { useEffect, useState } from 'react';
 import { DemoDay } from '@/components/onboarding/DemoDay';
 import { madeFrom } from '@/lib/onboarding/made';
+import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { STORIES } from '@/lib/onboarding/stories';
 
 /**
@@ -72,7 +73,8 @@ export default function TesterPage() {
           bati: j.bati,
           batiFood: j.batiFood,
           batiImage: j.batiImage,
-          kimorinStar: j.day >= 3,
+          kimorinStar: kimorinStarOf(j.day, j.story),
+          kimorinRobe: j.day >= 3,
           story: j.story,
           made: madeFrom(j.story),
         }}

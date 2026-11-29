@@ -1,0 +1,99 @@
+{
+ "note": "6日目の台本 M-R351（依頼主 2026-11-29、追記 cb558016 まで）で新しく入った台詞：月のロケットの前で MIKIE⭐︎DRILL が現れ KIMORIN に星をつける（D07-S001）、火星で新曲のMVをみんなで観て MIKIE が火星に住む（D07-S002）。MIKIE⭐︎DRILL の声は、住人の投稿と同じ Fish の「陽気なシニア女性」（design/home/res/res.json の mikie、model a9b1d760c740482cbee9ff294ef1bdad）。下の chosen を design/story-voices.json の chosen に足すと（それだけで有料の Story voices が回る。依頼主がよい時に）話者として加わる。Actions の「Story voices」を only=design/story-voices-round6-mikie.json で回すと、これだけを作る。「？？？」の「待ちなさい。」は MIKIE⭐︎DRILL の声（画面では名前を隠す：voice）。3〜10日目の声はまだ作らない。",
+ "chosen": {
+  "MIKIE⭐︎DRILL": {
+   "fish": "fixed",
+   "model": "a9b1d760c740482cbee9ff294ef1bdad",
+   "label": "陽気なシニア女性"
+  }
+ },
+ "special": [
+  {
+   "who": "？？？",
+   "text": "待ちなさい。",
+   "as": "MIKIE⭐︎DRILL",
+   "spec": {}
+  }
+ ],
+ "lines": [
+  {
+   "who": "？？？",
+   "text": "待ちなさい。",
+   "act": "後ろから",
+   "voice": "MIKIE⭐︎DRILL"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "あれは、、、私の母、ミキエじゃありませんか。"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "私はミキエじゃない。MIKIE⭐︎DRILLよ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "いや、どう見ても、母です。なぜ、月に、、、どういう仕組みで、、、"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "仕組みなんて、どうでもいいの。大事なのは、ノリよ。"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "私も、そのロケットに乗るわ。"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "それから、あんた。名前に、星くらい、付けなさい。地味なのよ。",
+   "act": "タラップの上から"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "……星？"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "KIMORIN⭐︎。ほら、売れそうになった。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "……悪くありませんね。今日から、私は、KIMORIN⭐︎です。"
+  },
+  {
+   "who": "ヒポキン",
+   "text": "……そうだ。今日は、MIKIE⭐︎DRILLの新曲が、公開されたんだ！"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "あら、もう出たの。"
+  },
+  {
+   "who": "ヒポキン",
+   "text": "……え？　ほ、本人！？"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "……なぜ、私が、出ているのですか。こんなの、撮った覚えが、、、"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "ノリよ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "……でも、ちょっと、かっこいいですね。"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "火星、いいじゃない。派手で。私、ここに住むわ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "……母さん、本当に、何者なんですか。"
+  },
+  {
+   "who": "MIKIE⭐︎DRILL",
+   "text": "MIKIE⭐︎DRILLよ。それ以上でも、それ以下でもないわ。"
+  }
+ ]
+}

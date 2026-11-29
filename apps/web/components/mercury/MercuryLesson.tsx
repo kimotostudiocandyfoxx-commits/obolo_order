@@ -81,7 +81,7 @@ const INTRO: (Line & { scene?: Scene; cards?: string[]; choices?: { label: strin
   { who: 'bati', text: '工房に行こう！', scene: 'bar-glow', tap: true },
 ];
 const SPEAKER: Record<Who, string> = { freezy: 'フリージー', kimorin: 'KIMORIN', bati: 'バティ', guide: '', song: '', pinpon: 'うんちピンポンくん' };
-const NAMES: Record<Who, string> = { freezy: 'フリージー', kimorin: 'KIMORIN⭐︎', bati: 'バティ', guide: '', song: 'KIMORIN⭐︎の曲', pinpon: 'うんちピンポンくん' };
+const NAMES: Record<Who, string> = { freezy: 'フリージー', kimorin: 'KIMORIN', bati: 'バティ', guide: '', song: 'KIMORINの曲', pinpon: 'うんちピンポンくん' };
 /** the client's two songs for KIMORIN⭐︎ (M-R133); the first is heard from its chorus */
 const KIMORIN_SONG_1 = { src: '/onboarding/kimorin-mercury-1.m4a', from: 22 };
 const KIMORIN_SONG_2 = { src: '/onboarding/kimorin-mercury-2.m4a', from: 0 };
@@ -387,7 +387,7 @@ export function MercuryLesson({
       { k: 'line', l: { who: 'bati', text: 'Bluenaに、しまったよ！' } },
       gd('曲を、Bluenaの中の水星のフォルダ（〔土の中の曲〕）にしまいました。{neo}だけの作品集です。誰にも送られていません。Bluenaから、いつでも聴けます'),
       { k: 'line', l: { who: 'freezy', text: '次は、出航だ。お前の曲を、ダチの海に出す。' } },
-      gd('〔公開する〕を押すと、Bluenaから曲がこの海に映され、船になって、ダチの海を88時間めぐり、このあと作るmyアイランドの桟橋に戻ります（届くのはダチだけ。いまのダチは、{inviter}とKIMORIN⭐︎です）'),
+      gd('〔公開する〕を押すと、Bluenaから曲がこの海に映され、船になって、ダチの海を88時間めぐり、このあと作るmyアイランドの桟橋に戻ります（届くのはダチだけ。いまのダチは、{inviter}とKIMORINです）'),
       { k: 'sail' },
     ]);
     setAk(0);

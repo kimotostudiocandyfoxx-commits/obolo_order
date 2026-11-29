@@ -4,6 +4,7 @@ import type { HomePlanet, HomeWork } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { narrate, stopNarration } from '@/lib/planetTemplate/castAudio';
 import { castAsset, castMv, castOfWork, castTapVoice, type CastWorks } from '@/lib/planetTemplate/castWorks';
+import { MIKIE_DRILL_MV } from '@/lib/onboarding/lap2/mars';
 import { soundScope } from '@/lib/planetTemplate/sfx';
 import { CUP_MS } from '@/lib/planetTemplate/sound';
 import c from './Cast.module.css';
@@ -66,6 +67,7 @@ export function CastViewer({ planet, cast, className, screenClass, style, playin
   // the book reads itself (title, then page after page): PictureBook owns its voice, so none is asked for here
   useCastVoice(planet, { id: planet === 'pluto' ? '' : `cast-${cast.key}-${planet}` });
 
+  if (planet === 'mars' && cast.key === 'mikie') return <MikieDrillScreen className={className} screenClass={screenClass} style={style} playing={playing} onDone={() => done.current?.()} title={title} />;
   if (planet === 'mars') {
     const mv = castMv(cast);
     const art = castAsset(cast.key, 'art.webp');
@@ -98,6 +100,50 @@ export function CastViewer({ planet, cast, className, screenClass, style, playin
   return (
     <div className={`${className} ${c.gameWrap} ${playing ? '' : c.live}`} style={style} data-testid="five-viewer" data-kind="game" data-cast={cast.key}>
       <TapGame cast={cast} touch={!playing} />
+      {title}
+    </div>
+  );
+}
+
+/**
+ * M-R351: MIKIE⭐︎DRILL on Mars — her MV 『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』 on the square screen (MIKIE_DRILL_MV: the video
+ * once it is made; until then the song over her poster, its lines going by as in the story's SongShow). ▶: once, to its
+ * end, then `onDone`.
+ */
+function MikieDrillScreen({ className, screenClass, style, playing, onDone, title }: { className: string; screenClass?: string; style: CSSProperties; playing: boolean; onDone: () => void; title: ReactNode }) {
+  const mv = MIKIE_DRILL_MV;
+  const [t, setT] = useState(0);
+  const [dur, setDur] = useState(108);
+  const intro = 4;
+  const k = Math.min(mv.lines.length - 1, Math.max(0, Math.floor(((t - intro) / Math.max(1, dur - intro - 6)) * mv.lines.length)));
+  const line = t >= intro ? mv.lines[k] : null;
+  return (
+    <div className={className} style={style} data-testid="five-viewer" data-kind="mv" data-cast="mikie">
+      <div className={screenClass} data-testid="mv-screen" style={{ position: 'relative' }}>
+        {mv.video ? (
+          <video src={mv.video} poster={mv.poster} autoPlay playsInline loop={!playing} onEnded={onDone} onError={onDone} data-testid="mikie-mv" />
+        ) : (
+          <>
+            <i className={c.kb} style={{ backgroundImage: `url(${mv.poster})` }} data-testid="cast-mv-still" />
+            {line && (
+              <span key={k} style={{ position: 'absolute', left: '6%', right: '6%', bottom: '6%', padding: '4px 6px', borderRadius: 8, background: 'rgba(0,0,0,0.6)', color: '#fff', fontSize: 12, fontWeight: 700, lineHeight: 1.35, textAlign: 'center' }} data-testid="mikie-line">
+                {line.text.replaceAll('／', ' ')}
+              </span>
+            )}
+          </>
+        )}
+      </div>
+      {!mv.video && (
+        <audio
+          src={mv.src}
+          autoPlay
+          loop={!playing}
+          onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setDur(e.currentTarget.duration)}
+          onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
+          onEnded={onDone}
+          onError={onDone}
+        />
+      )}
       {title}
     </div>
   );

@@ -2,7 +2,7 @@ import { LAP2 } from '@obolo/shared';
 import { AFTER_DAYS } from '../after';
 import type { Step } from '../script';
 
-export { MIKIE_DRILL } from './mars';
+export { MIKIE_DRILL, MIKIE_DRILL_MV } from './mars';
 
 /**
  * What an Obolo Order of the eight-day journey plays after it (shared LAP2, lap2Applies): the three days after joining

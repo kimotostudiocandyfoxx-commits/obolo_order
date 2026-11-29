@@ -1,6 +1,6 @@
 import type { HomePlanet, HomeWork, PlanetHomeView } from '@obolo/shared';
-import { castAround, castByKey, castWork } from './castWorks';
-import { KIMORIN, rosterDayOf } from './roster';
+import { castAround, castByKey, castWork, withKimorinName } from './castWorks';
+import { KIMORIN, MIKIE, rosterDayOf } from './roster';
 import { templateSample } from './sample';
 
 /**
@@ -33,7 +33,8 @@ const KIMORIN_WORK: Record<StoryPlanet, { title?: string; text?: string }> = {
   neptune: {},
   uranus: {},
 };
-// MONBAN's line in the script (D04-S005). MIKIE⭐︎DRILL is never in the story's places: they are all before Order (M-R343)
+// MONBAN's line in the script (D04-S005). MIKIE⭐︎DRILL is never a ダチ in the story's places (they are all before Order,
+// M-R343); from Mars on (M-R351) she comes as one of the oshi
 const SATURN_WORDS: Record<string, string> = { MONBAN: '……今日も、異常なし…。' };
 /** the two hosts of Saturn's record share one place */
 const HOST_NAMES: Record<StoryPlanet, string[]> = { saturn: ['たこ焼きブラザー', 'たこ焼きシスター'], jupiter: ['大根カイザー'], mercury: ['フリージー'], mars: ['ヒポキン'], venus: ['ボスG', 'ロングG', 'ハットG'], pluto: ['クロコパトラ'], neptune: ['オニモンク'], uranus: ['MONBAN'] };
@@ -74,7 +75,8 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
   const day = rosterDayOf(planet as HomePlanet);
   const sample = templateSample(planet as HomePlanet, now, { day, ordered: false });
   const k = KIMORIN_WORK[planet];
-  const kimorin = (rel: HomeWork['rel'], n = '') => scripted(planet, KIMORIN.pic, `st-${planet}-kimorin${n}`, rel, k, now);
+  // his name tag: 「KIMORIN」 on days 3–5, 「KIMORIN⭐︎」 from Mars on (M-R351)
+  const kimorin = (rel: HomeWork['rel'], n = '') => withKimorinName(scripted(planet, KIMORIN.pic, `st-${planet}-kimorin${n}`, rel, k, now), day);
   /** one work each of the day's oshi, in the roster's order (their own) */
   const oshi = (skip: string[] = []) => castAround(planet as HomePlanet, { day, ordered: false }, now - 2 * 3600_000).filter((w) => w.rel === 'oshi' && !skip.includes(w.author.name));
   if (place !== 'neo') {
@@ -88,7 +90,8 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
         // D04-S005: MONBAN's kororin, the siblings' ダチ (the script's own words)
         ...(planet === 'saturn' ? [scripted(planet, 'monban', `st-${planet}-monban`, 'dachi', { text: SATURN_WORDS.MONBAN }, now)] : []),
         ...(planet === 'saturn' ? [kimorin('oshi', '-2')] : []),
-        ...oshi(HOST_NAMES[planet]),
+        // M-R351: on Mars MIKIE⭐︎DRILL is not an oshi yet at ヒポキン's studio (her oshi screen comes after it)
+        ...oshi(planet === 'mars' ? [...HOST_NAMES[planet], MIKIE.name] : HOST_NAMES[planet]),
       ],
       far: [],
     };

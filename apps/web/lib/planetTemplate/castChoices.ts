@@ -5,7 +5,8 @@ import { isCastOshiKey, isCastWorkId, type CastChoicesView, type CastOshiKey, ty
  * roster.ts) are the member's oshi from the start: ♡ on. The member can take the ♡ off one of them — then they no longer
  * come to the member's homes (any planet) and stay only on the profile's row, dimmed, where the ♡ gives them back.
  * Their works can be ☆-saved to Bluena like a member's work. The choices are the member's, kept on the server
- * (GET/PUT /me/cast: cast_choices); the cast stay the app's own static files. KIMORIN⭐︎ / MIKIE⭐︎DRILL are ダチ: no ♡ here.
+ * (GET/PUT /me/cast: cast_choices); the cast stay the app's own static files. KIMORIN⭐︎ is a ダチ: no ♡ here. MIKIE⭐︎DRILL
+ * (M-R351) is Mars's oshi with a ♡ until the member is an Obolo Order, then a ダチ (no ♡).
  * There is no report for the cast: they are the app's own characters.
  */
 
@@ -20,7 +21,8 @@ export function withoutUnoshi(view: PlanetHomeView, unoshi: ReadonlySet<string>)
   if (!unoshi.size) return view;
   const around = view.around.filter((w) => {
     const k = residentOf(w.author.id);
-    return !(k && unoshi.has(k));
+    // only as an oshi (MIKIE⭐︎DRILL is a ダチ once an Obolo Order: her ♡ does not apply then)
+    return !(k && w.rel === 'oshi' && unoshi.has(k));
   });
   return around.length === view.around.length ? view : { ...view, around };
 }
@@ -30,7 +32,7 @@ export function unoshiAround(view: PlanetHomeView, unoshi: ReadonlySet<string>):
   if (!unoshi.size) return [];
   return view.around.filter((w) => {
     const k = residentOf(w.author.id);
-    return !!k && unoshi.has(k);
+    return !!k && w.rel === 'oshi' && unoshi.has(k);
   });
 }
 

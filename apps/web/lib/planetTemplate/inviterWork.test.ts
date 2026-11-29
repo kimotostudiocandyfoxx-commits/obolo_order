@@ -34,9 +34,9 @@ describe('inside the story the inviter comes with their REAL work of that planet
   it('{neo}’s place: the inviter first when their work is there; without it the spot is simply left out', () => {
     const withWork = storyHome('jupiter', 'neo', { neo: 'ミナト', inviter: 'さくら', inviterWork: work('w2') });
     expect(withWork.around[0]).toMatchObject({ id: 'w2', rel: 'dachi', author: { name: 'さくら' } });
-    expect(withWork.around[1].author.name).toBe('KIMORIN⭐︎');
+    expect(withWork.around[1].author.name).toBe('KIMORIN');
     const without = storyHome('jupiter', 'neo', { neo: 'ミナト', inviter: 'さくら' });
-    expect(without.around[0].author.name).toBe('KIMORIN⭐︎');
+    expect(without.around[0].author.name).toBe('KIMORIN');
     expect(without.around.map((w) => w.author.name)).not.toContain('さくら');
     for (const w of without.around) expect(w.id.startsWith('cast-') || w.id.startsWith('st-')).toBe(true);
   });

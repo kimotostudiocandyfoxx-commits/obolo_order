@@ -425,7 +425,8 @@ export function PlanetTemplateHome({
   const heart = cast
     ? (p: ProfilePerson) => {
         const key = residentOf(p.id);
-        if (!key) return null;
+        // a ダチ has no ♡ (MIKIE⭐︎DRILL once an Obolo Order)
+        if (!key || (p.works.length > 0 && p.works.every((w) => w.rel === 'dachi'))) return null;
         const on = !cast.choices.unoshi.has(key);
         return {
           on,

@@ -18,3 +18,17 @@ export const MIKIE_DRILL = {
     { who: 'MIKIE⭐︎', text: '間に合った　これがMIKIE⭐︎Style' },
   ],
 };
+
+/**
+ * The MV of 『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』 (script M-R351, client 2026-11-29): what plays when MIKIE⭐︎DRILL is
+ * tapped on the Mars home, and in the story (`{ t: 'song', id: 'mikie-drill' }`). The video is not made yet: `video`
+ * stays null and the song plays over her poster with its lines (components/lap2/MikieDrillMv). When the MV is made,
+ * put its URL here — every place that plays it picks it up.
+ */
+export const MIKIE_DRILL_MV: { video: string | null; poster: string; src: string; title: string; lines: { who: string; text: string }[] } = {
+  video: null,
+  poster: '/onboarding/mikie.webp',
+  src: MIKIE_DRILL.src,
+  title: MIKIE_DRILL.title,
+  lines: MIKIE_DRILL.lines,
+};

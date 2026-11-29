@@ -372,8 +372,10 @@ export interface StoryVars {
   batiTalk?: import('@obolo/shared').TalkLook | null;
   /** the year they were born, when already asked (the start screen): the seal does not ask it again */
   birthYear?: number | null;
-  /** KIMORIN is shown as "KIMORIN⭐︎" (his NEO name, from the Moon's naming on). */
+  /** KIMORIN is shown as "KIMORIN⭐︎" (M-R351: from day 6's caption on, when MIKIE⭐︎DRILL names him — lib/story/kimorinStar.ts). */
   kimorinStar?: boolean;
+  /** KIMORIN is in the red robe already (a day after day 2's change); missing: as kimorinStar */
+  kimorinRobe?: boolean;
   /**
    * M-R248 / M-R250: the photo and the voice may be used (Me.mediaOk: the agreement; never under 13; 13〜15 with the
    * guardian's consent). false → the look from the animal only (no photo passage) and the egg scene records nothing.

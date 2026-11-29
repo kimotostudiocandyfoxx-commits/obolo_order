@@ -6,7 +6,7 @@ import { DAY4, DAY4_BEFORE, DAY4_NEW_HOME } from './day4';
 import { DAY5, DAY5_BEFORE, DAY5_NEW_HOME } from './day5';
 import { DAY6, DAY6_BEFORE, DAY6_NEW_HOME } from './day6';
 import { DAY7, DAY7_BEFORE, DAY7_NEW_HOME } from './day7';
-import { D3_GROOVE_BEFORE, D3_GROOVE_NOTE, D3_GROOVE_NOW, D3_PLAY_ALL_NOTE, D3_SUSHIMON, OSHI_NOTES, oshiNote } from './newHomeScenes';
+import { D3_GROOVE_BEFORE, D3_GROOVE_NOTE, D3_GROOVE_NOW, D3_PLAY_ALL_NOTE, D3_SUSHIMON, D6_MIKIE_MARS, MIKIE_OSHI_NOTE, OSHI_NOTES, oshiNote } from './newHomeScenes';
 import { HOME_CAST, oshiOn } from '../planetTemplate/roster';
 import type { Step } from './script';
 import { STORIES, STORIES_NEW_HOMES } from './stories';
@@ -75,13 +75,18 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
 
   it('the cast (M-R341 / M-R342): the resident’s place has KIMORIN⭐︎ (pushed) and the story’s cast met so far; {neo}’s has the inviter (when someone invited), KIMORIN⭐︎ and that day’s oshi — nobody else', () => {
     const DAY = { saturn: 3, jupiter: 4, mercury: 5, mars: 6, venus: 7, pluto: 8, neptune: 9, uranus: 10 } as const;
-    const COUNT = { saturn: 9, jupiter: 10, mercury: 11, mars: 12, venus: 15, pluto: 16, neptune: 17, uranus: 18 } as const;
+    // M-R351: MIKIE⭐︎DRILL joins the oshi on Mars (13 from day 6)
+    const COUNT = { saturn: 9, jupiter: 10, mercury: 11, mars: 13, venus: 16, pluto: 17, neptune: 18, uranus: 19 } as const;
+    // M-R351: his name tag is the plain KIMORIN until his star on day 6
+    const KIM = (planet: string) => (['saturn', 'jupiter', 'mercury'].includes(planet) ? 'KIMORIN' : 'KIMORIN⭐︎');
     const HOSTS = { saturn: ['たこ焼きブラザー', 'たこ焼きシスター'], jupiter: ['大根カイザー'], mercury: ['フリージー'], mars: ['ヒポキン'], venus: ['ボスG', 'ロングG', 'ハットG'], pluto: ['クロコパトラ'], neptune: ['オニモンク'], uranus: ['MONBAN'] } as const;
     for (const planet of ['saturn', 'jupiter', 'mercury', 'mars', 'venus', 'pluto', 'neptune', 'uranus'] as const) {
       const host = storyHome(planet, planet === 'saturn' ? 'takoyaki' : 'host', { neo: 'ミナト' });
       expect(host.own).toEqual([]);
       const there = host.around.map((w) => w.author.name);
-      expect(there[0]).toBe('KIMORIN⭐︎');
+      expect(there[0]).toBe(KIM(planet));
+      // MIKIE⭐︎DRILL is not an oshi yet at ヒポキン's studio (her oshi screen comes after it)
+      if (planet === 'mars') expect(there).not.toContain('MIKIE⭐︎DRILL');
       // the script's own: MONBAN's kororin on the takoyaki siblings' record (D04-S005); on no other host's place
       expect(there.includes('MONBAN')).toBe(planet === 'saturn');
       for (const h of HOSTS[planet]) expect(there).not.toContain(h);
@@ -91,8 +96,8 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       expect(alone.owner.name).toBe('ミナト');
       const came = alone.around.map((w) => w.author.name);
       // M-R343: nobody invited → nobody in the inviter's spot (no MIKIE⭐︎DRILL stand-in before Order)
-      expect(came[0]).toBe('KIMORIN⭐︎');
-      expect(came).not.toContain('MIKIE⭐︎DRILL');
+      expect(came[0]).toBe(KIM(planet));
+      expect(alone.around.filter((w) => w.rel === 'dachi').map((w) => w.author.name)).not.toContain('MIKIE⭐︎DRILL');
       expect(storyHome(planet, 'neo', { neo: 'ミナト', inviter: 'MIKIE⭐︎DRILL' }).around.map((w) => w.author.name)).toEqual(came);
       // the oshi of the day this planet is visited on (the handoff's table), each once, each on this planet's figure
       expect(came.slice(1)).toEqual(oshiOn(DAY[planet]).map((p) => p.name));
@@ -106,7 +111,7 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       const invited = storyHome(planet, 'neo', { neo: 'ミナト', inviter: 'さくら', sent: true, own: { title: 'あさ', text: 'おはよう' } });
       // story 2026-11-28: the inviter comes only with their REAL work of this planet (lib/planetTemplate/inviterWork.ts); none given: not there
       expect(invited.around.map((w) => w.author.name)).not.toContain('さくら');
-      expect(invited.around[0].author.name).toBe('KIMORIN⭐︎');
+      expect(invited.around[0].author.name).toBe(KIM(planet));
       expect(invited.own).toHaveLength(1);
       expect(invited.own[0].author.name).toBe('ミナト');
     }
@@ -125,11 +130,14 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
         expect(notes(d).filter((t) => t === note)).toHaveLength(1);
         // the last thing of its scene: the next step starts another scene — or, M-R349, {bati}'s 「工房に行こう！」 closes it
         const at = d.findIndex((s) => s.t === 'notice' && s.text === note);
-        const next = d.slice(at + 1).find((s) => s.t !== 'sprite');
+        // M-R351: on Mars MIKIE⭐︎DRILL's part (D6_MIKIE_MARS, her MV and her own oshi screen) follows ヒポキン's
+        const after = day === 6 ? d.findIndex((s) => s.t === 'notice' && s.text === MIKIE_OSHI_NOTE) : at;
+        if (day === 6) expect(d.slice(at + 1, after + 1)).toEqual(D6_MIKIE_MARS);
+        const next = d.slice(after + 1).find((s) => s.t !== 'sprite');
         if (next?.t === 'say') {
           expect(next).toMatchObject({ who: 'バティ', text: '工房に行こう！' });
           expect(d[d.indexOf(next) + 1].t).toBe('scene');
-        } else expect(d[at + 1].t).toBe('scene');
+        } else expect(d[after + 1].t).toBe('scene');
         expect(d.slice(0, at).reverse().find((s) => s.t === 'scene')).toMatchObject({ id: OSHI_NOTES[day].scene });
       }
     }

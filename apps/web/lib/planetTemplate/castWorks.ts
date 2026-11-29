@@ -1,6 +1,8 @@
 import { JOURNEY_LAST_DAY, PLANET_HOMES, type HomePlanet, type HomeRel, type HomeWork, type PlanetHomeView, type PlanetSongView } from '@obolo/shared';
 import data from './castWorks.json';
 import { dachiOf, KIMORIN, MIKIE, oshiOn, ROSTER_FIRST_DAY, ROSTER_LAST_DAY, type RosterPerson } from './roster';
+import { MIKIE_DRILL_MV } from '../onboarding/lap2/mars';
+import { kimorinName, KIMORIN_STAR_DAY } from '../story/kimorinStar';
 
 /**
  * The works of the homes' cast on all eight planets (story M-R344, handoff planets-08 chapters 3 and 6): the seven
@@ -13,7 +15,8 @@ import { dachiOf, KIMORIN, MIKIE, oshiOn, ROSTER_FIRST_DAY, ROSTER_LAST_DAY, typ
  * The cast are characters, not members: their works are not rows of any store. A home shows them as HomeWork items
  * (`demo`: no 〔推す〕〔外す〕〔通報〕, nothing is asked of the API) whose id says whose and where: `cast-<key>-<planet>`.
  * MIKIE⭐︎DRILL's works came with the story's f66e3a1e (res.json `mikie`): she is a ダチ ONLY once the member is an Obolo
- * Order (M-R342 / M-R343 — `orderedAt` set, the same rule as the server's MIKIE ダチ thread); before that she never comes.
+ * Order (M-R342 / M-R343 — `orderedAt` set, the same rule as the server's MIKIE ダチ thread). M-R351: she lives on Mars
+ * from day 6 and is one of the oshi until then; her Mars work is 『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』 (MIKIE_DRILL_MV).
  */
 export type CastGameKind = 'wobble' | 'puff' | 'jump' | 'spin' | 'ink' | 'scatter' | 'snap';
 export interface CastWorks {
@@ -122,6 +125,8 @@ export function castWork(planet: HomePlanet, c: CastWorks, rel: HomeRel, flownAt
     case 'mercury':
       return { ...base, text: '', title: c.song, url: castAsset(c.key, 'song.mp3') };
     case 'mars':
+      // M-R351: MIKIE⭐︎DRILL's is her MV 『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』 (the song over her poster until the video is made)
+      if (c.key === MIKIE.pic) return { ...base, text: '', title: MIKIE_DRILL_MV.title, url: MIKIE_DRILL_MV.video ?? MIKIE_DRILL_MV.src, thumbUrl: MIKIE_DRILL_MV.poster };
       // the Sushimon's MV loops without sound under their song; the others' is their art moving slowly under the song
       return { ...base, text: '', title: c.song, url: castAsset(c.key, 'song.mp3') };
     case 'venus':
@@ -183,7 +188,8 @@ export function castDayOfMember(me: { journeyDay: number; journeyCompletedAt: st
 export function castOn(o: CastDay): { person: RosterPerson; rel: HomeRel; cast: CastWorks }[] {
   if (o.day < ROSTER_FIRST_DAY) return [];
   const dachi = dachiOf(o.ordered).map((p) => ({ person: p, rel: 'dachi' as HomeRel }));
-  const oshi = oshiOn(o.day).map((p) => ({ person: p, rel: 'oshi' as HomeRel }));
+  // M-R351: MIKIE⭐︎DRILL is one of the oshi from Mars on — a ダチ instead once an Obolo Order (never both)
+  const oshi = oshiOn(o.day, o.ordered).map((p) => ({ person: p, rel: 'oshi' as HomeRel }));
   return [...dachi, ...oshi].flatMap((x) => {
     const cast = BY_KEY.get(x.person.pic);
     return cast ? [{ ...x, cast }] : [];
@@ -192,7 +198,16 @@ export function castOn(o: CastDay): { person: RosterPerson; rel: HomeRel; cast: 
 
 /** the cast's works on `planet` that day, newest first from `before` (one minute apart, in the order they come around) */
 export function castAround(planet: HomePlanet, o: CastDay, before = Date.now()): HomeWork[] {
-  return castOn(o).map((x, i) => castWork(planet, x.cast, x.rel, new Date(before - (i + 1) * 60_000).toISOString()));
+  return castOn(o).map((x, i) => withKimorinName(castWork(planet, x.cast, x.rel, new Date(before - (i + 1) * 60_000).toISOString()), o.day));
+}
+
+/**
+ * M-R351: KIMORIN's name tag reads 「KIMORIN」 until his star (day 6, MIKIE⭐︎DRILL names him): on a roster day before it
+ * (days 3–5 finished) his work carries the plain name.
+ */
+export function withKimorinName(w: HomeWork, rosterDay: number): HomeWork {
+  if (w.author.id !== castAuthorId(KIMORIN.pic) || rosterDay >= KIMORIN_STAR_DAY) return w;
+  return { ...w, author: { ...w.author, name: kimorinName(false) } };
 }
 
 /**

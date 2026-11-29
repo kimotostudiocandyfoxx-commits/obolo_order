@@ -8,13 +8,19 @@ const real = (id: string, rel: HomeWork['rel'] = 'oshi'): HomeWork => ({ id: `w-
 const view = (around: HomeWork[]): PlanetHomeView => ({ planet: 'pluto', live: true, owner: { id: 'me', name: 'me' }, own: [], around, far: [] }) as unknown as PlanetHomeView;
 
 describe('client 2026-11-28: the residents are oshi from the start; ♡ off sends one away; ☆ keeps a cast work', () => {
-  it('the residents are the roster’s oshi (the eighteen, after the journey) — the two ダチ are not', () => {
+  it('the residents are the roster’s oshi (the nineteen with MIKIE⭐︎DRILL, after the journey) — KIMORIN⭐︎ is not', () => {
     expect([...CAST_OSHI_KEYS].sort()).toEqual(oshiOn(ROSTER_LAST_DAY).map((p) => p.pic).sort());
-    for (const d of dachiOf(true)) expect(residentOf(`cast-${d.pic}`), d.name).toBeNull();
+    expect(residentOf('cast-kimorin')).toBeNull();
+    // M-R351: MIKIE⭐︎DRILL is Mars's oshi (her ♡ applies only while she is one — a ダチ once an Obolo Order)
+    expect(residentOf('cast-mikie')).toBe('mikie');
+    expect(dachiOf(true).map((d) => d.pic)).toContain('mikie');
+    const dachiMikie = { ...real('cast-mikie', 'dachi') };
+    expect(withoutUnoshi(view([dachiMikie]), new Set(['mikie'])).around).toHaveLength(1);
     expect(residentOf('cast-croco')).toBe('croco');
     expect(residentOf('some-member-uuid')).toBeNull();
     // every resident in the roster comes as oshi (♡ on) until the member says otherwise
-    expect(castOn({ day: ROSTER_LAST_DAY, ordered: false }).filter((x) => x.rel === 'oshi')).toHaveLength(18);
+    expect(castOn({ day: ROSTER_LAST_DAY, ordered: false }).filter((x) => x.rel === 'oshi')).toHaveLength(19);
+    expect(castOn({ day: ROSTER_LAST_DAY, ordered: true }).filter((x) => x.rel === 'oshi')).toHaveLength(18);
   });
 
   it('♡ off: the resident’s work leaves the home; real friends and the other cast stay, in their order', () => {

@@ -35,8 +35,8 @@ export function takoyakiRecord(now = Date.now()): PlanetHomeView {
     own: [],
     around: [
       w('tk-monban', 'MONBAN', 'dachi', '♪……今日も、異常なし…。♪', 30, now, '/puni-test/gray.png', CHIBI('monban')),
-      w('tk-kimorin-1', 'KIMORIN⭐︎', 'oshi', '♪うんち。♪', 20, now, '/puni-test/green.png', CHIBI('kimorin')),
-      w('tk-kimorin-2', 'KIMORIN⭐︎', 'oshi', '♪うんち。♪', 19, now, '/puni-test/green.png', CHIBI('kimorin')),
+      w('tk-kimorin-1', 'KIMORIN', 'oshi', '♪うんち。♪', 20, now, '/puni-test/green.png', CHIBI('kimorin')),
+      w('tk-kimorin-2', 'KIMORIN', 'oshi', '♪うんち。♪', 19, now, '/puni-test/green.png', CHIBI('kimorin')),
     ],
     far: [],
   };
@@ -52,7 +52,7 @@ export function neoRecord(o: { neo: string; inviter: string; fly: boolean; words
     young: false,
     lastVisitAt: ago(600, now),
     own: o.fly ? [w('neo-own', o.neo, 'own', o.words || '……', 120, now, null, CHIBI('user'))] : [],
-    around: [...(inviter ? [w('neo-inviter', inviter, 'dachi', '♪ようこそ。♪', 3, now, '/puni-test/purple.png', null)] : []), w('neo-kimorin', 'KIMORIN⭐︎', 'dachi', '♪うんち。♪', 1, now, '/puni-test/green.png', CHIBI('kimorin'))],
+    around: [...(inviter ? [w('neo-inviter', inviter, 'dachi', '♪ようこそ。♪', 3, now, '/puni-test/purple.png', null)] : []), w('neo-kimorin', 'KIMORIN', 'dachi', '♪うんち。♪', 1, now, '/puni-test/green.png', CHIBI('kimorin'))],
     far: [],
   };
 }
