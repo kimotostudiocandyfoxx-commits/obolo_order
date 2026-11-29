@@ -36,16 +36,21 @@ const STEP_RULES =
 
 /**
  * One evolve / transform step: the picture it has now (the first image) changed ONLY by what was said; `withRef`: a second
- * image was sent — a reference for the shape or the colours of that change only, never a face to copy.
+ * image was sent — a reference for the shape or the colours of that change only, never a face to copy. `part` (client
+ * 2026-11-29): which part of the second image to use (「この髪型」「この服の色」) — only that part is taken from it.
  * `key`: the flat key colour it stands on, kept so it can be cut out again (every picture of a round is cut out).
  */
-export function lookStepPrompt(who: LookStepWho, wish: string, withRef = false, key?: string): string {
+export function lookStepPrompt(who: LookStepWho, wish: string, withRef = false, key?: string, part?: string): string {
   const w = wish.trim();
+  const pt = withRef ? (part ?? '').trim() : '';
   const change = w
     ? `Change ONLY this, starting from how it looks now: "${w}".`
-    : 'Change ONLY this, starting from how it looks now: make the part the second image shows look like it does there.';
+    : pt
+      ? `Change ONLY this, starting from how it looks now: make its "${pt}" like the "${pt}" in the second picture.`
+      : 'Change ONLY this, starting from how it looks now: make the part the second image shows look like it does there.';
+  const only = pt ? ` Use only the "${pt}" from the second picture.` : '';
   const ref = withRef
-    ? ' The second image is only a reference for the shape and the colours of that change: take nothing else from it, and never copy a face or a person from it.'
+    ? `${only} The second image is only a reference for the shape and the colours of that change: take nothing else from it, and never copy a face or a person from it.`
     : '';
   const bg = key ? ` It stays on ${keyedBackground(key)}.` : '';
   const kept = who === 'bati' ? ' It stays the same small, cute mascot character (the same eyes, cheeks and charm).' : ' It stays the same person-like character with the same face and likeness.';

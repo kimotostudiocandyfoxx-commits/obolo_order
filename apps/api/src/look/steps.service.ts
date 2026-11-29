@@ -145,9 +145,13 @@ export class LookStepsService {
     const from = s.url ?? this.worn(u, who);
     if (!from) throw apiError(HttpStatus.CONFLICT, who === 'bati' ? 'NO_BATI' : 'NO_LOOK', 'Nothing to change yet');
     // a reference picture is only handed to the painter, never stored; not for an account whose pictures may not be used (M-R250)
+    // (the same rules as the photo of the four first pictures: canUseMedia — the agreement, never under 13, 13〜15 only
+    // with the guardian's consent, never after the start screen's 'no photo' branch)
     if (body.image && !canUseMedia(u)) throw apiError(HttpStatus.FORBIDDEN, 'PHOTO_NOT_ALLOWED', 'A picture cannot be used for this account');
-    if (wish) {
-      const m = await moderateLookWish(wish, this.llm);
+    // which part of the reference picture to use (「この髪型」): only with a picture; checked like the wish
+    const part = body.image ? (body.part ?? '').trim() : '';
+    for (const said of [wish, part].filter(Boolean)) {
+      const m = await moderateLookWish(said, this.llm);
       if (m.flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'MODERATION', 'その姿には、できません');
     }
     const src = await this.media.bytesByUrl(userId, from);
@@ -164,7 +168,7 @@ export class LookStepsService {
       // retry ladder of the planet figures)
       const key = await chooseKey(src);
       const on = await onKey(src, key);
-      const img = await this.painter.generate(lookStepPrompt(who, wish, ref.length > 0, KEY_WORDS[key]), s.used, [on, ...ref]);
+      const img = await this.painter.generate(lookStepPrompt(who, wish, ref.length > 0, KEY_WORDS[key], part || undefined), s.used, [on, ...ref]);
       const cut = await this.look.cutOrNothing(img, 768, key, `look step (${who}) of ${userId}`);
       // client 2026-11-27: no try cut it cleanly — a badly cut picture is never shown: the step's mana goes back, the step
       // does not count, and the screen asks to try again (logged at error level by cutOrNothing, with every step's checks)

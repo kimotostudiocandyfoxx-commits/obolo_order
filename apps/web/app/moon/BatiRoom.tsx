@@ -115,12 +115,11 @@ function StepsRoom({ mode, onClose, onDone }: { mode: RoomMode; onClose: () => v
           counter={who === 'bati' ? '進化' : '変身'}
           ok={who === 'bati' ? `${bati}の姿はこれだ` : 'この姿にする'}
           more={who === 'bati' ? '進化させる' : '変身させる'}
-          example={who === 'bati' ? '翼を生やして' : '髪を銀色にして'}
           limit={{ name: bati, text: batiLine(LINES.limit, batiLineVoiceOf(me?.bati)), face: me?.bati?.imageUrl ?? undefined }}
           image={who === 'bati' ? me?.bati?.imageUrl : me?.avatarUrl}
           egg={who === 'bati' ? me?.bati?.egg : undefined}
+          batiName={bati}
           noImage={me?.mediaOk === false}
-          fixNote
           onDone={({ used }) => {
             void getApi()
               .me()

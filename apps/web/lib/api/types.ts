@@ -340,7 +340,7 @@ export interface Api {
   // --- client 2026-11-27 (story M-R334; shared lookSteps.ts): a look changed step by step — {bati}'s 進化, one's own 変身
   lookStepsInfo(): Promise<import('@obolo/shared').LookStepsInfo>;
   /** one step: how to change it from the look it has now (words and / or a reference picture); one step's mana */
-  lookStep(body: { who: import('@obolo/shared').LookStepWho; wish: string; image?: { mime: 'image/jpeg' | 'image/png' | 'image/webp'; data: string } }): Promise<import('@obolo/shared').LookStepResult>;
+  lookStep(body: { who: import('@obolo/shared').LookStepWho; wish: string; image?: { mime: 'image/jpeg' | 'image/png' | 'image/webp'; data: string }; part?: string }): Promise<import('@obolo/shared').LookStepResult>;
   /** the four first pictures of one's own look (from the photo, or from the wish when no photo may be used) */
   lookPick4(body: { photo?: { mime: 'image/jpeg' | 'image/png' | 'image/webp'; data: string }; wish?: string; via?: 'folder' | 'camera' }): Promise<import('@obolo/shared').LookPick4Result>;
   lookStepBase(mediaId: string): Promise<import('@obolo/shared').LookStepResult>;

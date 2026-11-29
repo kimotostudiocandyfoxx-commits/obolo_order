@@ -116,5 +116,8 @@ describe('the step body', () => {
     expect(LookStepBody.parse({ who: 'bati', wish: ' 翼を生やして ' })).toEqual({ who: 'bati', wish: '翼を生やして' });
     expect(LookStepBody.parse({ who: 'self', image: { mime: 'image/jpeg', data: 'x'.repeat(200) } }).wish).toBe('');
     expect(() => LookStepBody.parse({ who: 'kimorin', wish: 'x' })).toThrow();
+    // which part of the reference picture to use (client 2026-11-29), short
+    expect(LookStepBody.parse({ who: 'self', image: { mime: 'image/jpeg', data: 'x'.repeat(200) }, part: ' この髪型 ' }).part).toBe('この髪型');
+    expect(() => LookStepBody.parse({ who: 'self', part: 'x'.repeat(61) })).toThrow();
   });
 });

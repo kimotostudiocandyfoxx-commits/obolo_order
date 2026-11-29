@@ -110,11 +110,16 @@ export function foodNameByRules(said: string): string {
 
 const Picture = z.object({ mime: z.enum(['image/jpeg', 'image/png', 'image/webp']), data: z.string().min(100).max(2_000_000) });
 
-/** one step: whose look, how to change it from the look it has now, and (optional) a reference picture — never stored */
+/**
+ * one step: whose look, how to change it from the look it has now, and (optional) a reference picture — never stored —
+ * with `part`, which part of it to use (client 2026-11-29: 「この髪型」「この服の色」, said after OBOLON's
+ * 「、、、この画像の、どの部分を、参照すればいい？」; only with a picture)
+ */
 export const LookStepBody = z.object({
   who: z.enum(LOOK_STEP_WHOS),
   wish: z.string().trim().max(120).default(''),
   image: Picture.optional(),
+  part: z.string().trim().max(60).optional(),
 });
 export type LookStepBody = z.infer<typeof LookStepBody>;
 
