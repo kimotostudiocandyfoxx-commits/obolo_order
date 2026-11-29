@@ -695,3 +695,12 @@ export interface PlanetReplyView {
   text: string;
   createdAt: string;
 }
+
+/** M-R352 (D04-S007): GET /me/inviter — the inviter as they walk across the Moon plaza */
+export interface InviterView {
+  name: string;
+  /** their space look (standing picture when made, else the look); null = none yet */
+  look: string | null;
+  /** the note they wrote on the invitation (null = none) */
+  note: string | null;
+}

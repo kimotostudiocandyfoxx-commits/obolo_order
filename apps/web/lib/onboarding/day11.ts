@@ -101,7 +101,7 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'MONBAN', text: '……ここには、勝手に流れてくる広告もない…。知らない誰かの『おすすめ』も、流れてこない…。あるのは、誰かが自分の言葉で作ったものだけだ…。灯りは、みんなの88円で、ともしている…。' },
   { t: 'sprite', image: ['', 'kimorin-sun'] },
   // M-R274: the price was first heard on Jupiter (D05-S006) — KIMORIN looks back on it
-  { t: 'say', who: 'KIMORIN', text: '……88円の話ですね。木星で、聞きました。超高額入会費です。' },
+  { t: 'say', who: 'KIMORIN', text: '……88円の話ですね。火星の夜に、聞きました。超高額入会費です。' },
   { t: 'say', who: 'OBOLON', text: '、、、88円だ。' },
   { t: 'say', who: 'OBOLON', text: 'エクリプスを受けると、、、毎月、体から、88マナが湧く。その分が、、、月に、88円だ。' },
   { t: 'say', who: 'OBOLON', text: 'マナが湧けば、、、{bati}と、何度でも、作れる。' },

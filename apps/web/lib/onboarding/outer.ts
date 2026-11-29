@@ -1,7 +1,8 @@
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { kimorinBack } from './kimorinBack';
 import { oshiNote } from './newHomeScenes';
-import { fromWorkshop, TOLD, toWorkshop } from './workshop';
+import { SEND_SCOPE_FLAGS } from '@obolo/shared';
+import { moonNight, onlyPlanet, projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from './workshop';
 import type { Speaker, Step } from './script';
 
 /**
@@ -30,7 +31,7 @@ import type { Speaker, Step } from './script';
  */
 
 /** day 8's screen note of the stills-version: it names 〔本の空〕〔my図書館〕 and the balloon ride, which the new home does not have */
-const PLUTO_OLD_NOTE = '冥王星｜下に〔本の空〕〔my図書館〕。行きたい場所をタップすると、気球でそこまで渡ります。図書館の形は、あとで{bati}と話して変えられます';
+const PLUTO_OLD_NOTE = '冥王星｜下に〔本の空〕〔マイライブラリー〕。行きたい場所をタップすると、気球でそこまで渡ります。図書館の形は、あとで{bati}と話して変えられます';
 /** M-R349: Pluto's sample — one of the sky's lights is read (the script's 〔画面〕) */
 const PLUTO_SKY_NOTE = '空の灯りをタップすると、その物語が読めます';
 const NEPTUNE_BYE = 'よう遊んだのう。明日は、天王星じゃ。最後の星じゃな。';
@@ -91,10 +92,13 @@ function rocket(arrive: string, image: string): Step[] {
   ];
 }
 
-/** 〔今日はここで終わる〕 → the 24 hours (TomorrowScreen), as days 3–7 end */
-function goodnight(): Step[] {
-  return [{ t: 'sprite', image: null }, { t: 'wait', s: 1.2 }, { t: 'bgm', track: 'farewell' }, { t: 'caption', text: 'また明日' }, { t: 'end' }];
-}
+/** M-R352: the three sends' screens of days 8–10 (〔画面：飛ばし先は3つ｜…〕) */
+const PLUTO_SEND_NOTE =
+  '飛ばし先は3つ｜〔冥王星に飛ばす〕みんなが読めます（お話が氷の結晶の本になり、冥王星の空に灯りがひとつともり、冥王星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが読めます｜〔マイライブラリーに飛ばす〕{neo}だけが読めます｜どれを選んでも、冥王星の{neo}のマイライブラリー（{neo}の図書館）の棚に並びます。〔冥王星〕と〔ダチ〕の本は、{neo}の顔のフクロウが抱えて、ダチの空をとび、また棚に戻ります。{neo}は全部、ダチは〔冥王星〕と〔ダチ〕のもの、ダチでない人は〔冥王星〕のものだけが読めます｜読める範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
+const NEPTUNE_SEND_NOTE =
+  '飛ばし先は3つ｜〔海王星に飛ばす〕みんなが遊べます（深海の都のゲームセンターに、{neo}の館が並び、海王星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが遊べます｜〔マイパレスに飛ばす〕{neo}だけが遊べます｜どれを選んでも、海王星の{neo}のマイパレス（{neo}の館）に入ります。{neo}は全部、ダチは〔海王星〕と〔ダチ〕のもの、ダチでない人は〔海王星〕のものだけが遊べます｜遊べる範囲は、あとからプロフィールで変えられます｜遊ぶのにも、飛ばすのにも、マナは使いません。点数の順位や、人と比べる数は出ません';
+const URANUS_SEND_NOTE =
+  '飛ばし先は3つ｜〔天王星に飛ばす〕みんなが見られます（天王星の町に並び、天王星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが見られます（〔ダチの店〕から訪ねてきたダチに見えます）｜〔マイショップに飛ばす〕{neo}だけが見られます｜どれを選んでも、天王星の{neo}のマイショップ（{neo}のお店）の棚に並びます。注文はしません。{neo}は全部、ダチは〔天王星〕と〔ダチ〕のもの、ダチでない人は〔天王星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
 
 // ---------------------------------------------------------------------------------------------------------------
 // 8日目 — 冥王星（物語の星）
@@ -115,7 +119,7 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'caption', text: '冥王星が開いた' },
   // 太陽からいちばん遠い、小さな冥王星→白い氷の平原、六角形の結晶に眠る本→暗い空の小さな灯り→三輪のバイカ（s/pluto-plain, M-R251 review）
   ...rocket('冥王星に着いた', 's/pluto-plain'),
-  ...stamp('pluto'),
+  // M-R352: the arrival stamp is pressed after the send, in the workshop
   { t: 'bgm', track: 'night' },
   // 氷の平原に、気球が一つ降りてくる。かごから、ワインレッドのドレスのワニの貴婦人が、扇子をひらいて降りてくる。頭に小さなティアラ
   { t: 'sprite', image: 'crocopatra' },
@@ -200,51 +204,45 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
   { t: 'sprite', image: null },
-  ...fromWorkshop('s/pluto-plain', 'night'), // スクリーンが閉じて、氷の平原へ戻る
+  // M-R352: 工房の白い壁に、Bluenaのスクリーン。スクリーンの中に、冥王星の氷の平原。クロコパトラが、扇子をひらいて立っている
+  ...projection('s/pluto-plain', 'night'),
   { t: 'sprite', image: 'crocopatra' },
   { t: 'say', who: CROCO, text: '次は、公開ですわ。' },
   { t: 'sprite', image: null },
-  {
-    t: 'notice',
-    text: 'Bluenaのお話の〔公開する〕（行き先：冥王星）を押すと、お話が氷の結晶の本になって{neo}の図書館の棚に並び、冥王星の空に灯りがひとつともります。{neo}の顔のフクロウが本を抱えて、ダチの空をとび、また棚に戻ります',
-  },
-  { t: 'choice', key: 'pluto_send', options: [{ label: '公開する', goto: 'p-send' }, { label: '今は、Bluenaにしまっておく', goto: 'p-keep' }] },
-  { t: 'label', id: 'p-send' },
-  { t: 'set', key: 'f_m_pluto_publish', value: 'send' },
-  // レンズの光→氷の結晶の本が棚に（絵本ならとなりに絵本の結晶）→暗い空に灯りがひとつ→{neo}の顔のフクロウが本を抱えて飛んでいく
+  // チャットのお話のカードの下に、ボタンが三つ光る：〔冥王星に飛ばす〕〔ダチに飛ばす〕〔マイライブラリーに飛ばす〕
+  { t: 'notice', text: PLUTO_SEND_NOTE },
+  ...sendSteps('pluto'),
+  // ボタンを押す。レンズの光がスクリーンの中の{neo}の図書館の棚に届き、お話が氷の結晶の本になって棚に収まる（絵本ならとなりに絵本の結晶）
   { t: 'l2', what: 'm-publish-book' },
-  { t: 'sprite', image: 'crocopatra' },
-  { t: 'say', who: CROCO, text: 'まあ、灯りましたわ！' }, // 扇子をひらいて
-  { t: 'goto', id: 'p-kimorin' },
-  { t: 'label', id: 'p-keep' },
-  { t: 'set', key: 'f_m_pluto_publish', value: 'keep' },
-  { t: 'sprite', image: 'crocopatra' },
-  { t: 'say', who: CROCO, text: '公開するのは、いつでもよろしくてよ。' },
-  { t: 'notice', text: '〔公開する〕は、Bluenaから、いつでも押せます' },
+  // （planet）暗い空に、小さな灯りが、ひとつ、ともる。（planet・dachi）{neo}の顔のフクロウが本を抱えて、暗い空へ
+  ...unlessMine('pluto', 'p-owl', [{ t: 'se', sound: 'whoosh' }]),
+  ...onlyPlanet('pluto', 'p-lit', [{ t: 'se', sound: 'sparkle' }, { t: 'sprite', image: 'crocopatra' }, { t: 'say', who: CROCO, text: 'まあ、灯りましたわ！' }]),
   { t: 'goto', id: 'p-kimorin' },
   { t: 'label', id: 'p-none' },
   { t: 'set', key: 'f_m_pluto_story', value: 'none' },
-  { t: 'set', key: 'f_m_pluto_publish', value: 'nobook' },
-  ...fromWorkshop('s/pluto-plain', 'night'), // スクリーンが閉じて、氷の平原へ戻る
+  { t: 'set', key: SEND_SCOPE_FLAGS.pluto.key, value: 'nobook' },
+  ...projection('s/pluto-plain', 'night'), // スクリーンの中に、冥王星の氷の平原。クロコパトラ
   { t: 'sprite', image: 'crocopatra' },
   { t: 'say', who: CROCO, text: 'お書きにならない日も、あってよろしくてよ。ページは、逃げませんわ。' },
   { t: 'label', id: 'p-kimorin' },
-  // となりの氷の台の前で、KIMORINが、Bluenaの正方形のスクリーンに向かって、長いこと話している。身ぶり手ぶりも、ついている
+  // となりの作業台で、KIMORINが、うんちピンポンくんとのチャットに向かって、長いこと話している
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'bgm', track: 'comedy' },
   { t: 'say', who: 'KIMORIN', text: '……では、私も、一冊。自伝です。題は『天才の一生』。' },
-  { t: 'l2', what: 'kimorin-life' }, // 字が浮かぶ。三行で、止まる。『KIMORIN⭐︎は、生まれた。／天才だった。／今も、天才である。』
+  { t: 'l2', what: 'kimorin-life' }, // KIMORINのチャットに、字が浮かぶ。三行で、止まる
   // サングラスが、鼻先までずり落ちる
   { t: 'say', who: 'KIMORIN', text: '……三行やん。なんやこれ。' },
   // こほん。サングラスを、指でかけ直す
   { t: 'say', who: 'KIMORIN', text: '……失礼。要点だけに、なりましたね。' },
   { t: 'bgm', track: 'night' },
+  ...stamp('pluto'), // {neo}の金色の切符に、冥王星のスタンプが、ぽん、と押される
   { t: 'sprite', image: ['crocopatra', 'kimorin-sun'] },
   { t: 'say', who: CROCO, text: '次は、海王星ですわ。' },
-  { t: 'notice', text: '海王星は、明日ひらきます。冥王星で、お話や絵本を公開する、図書館を見て回ることは、このあとも自由にできます' },
+  ...screenGone('pluto', '海王星は、明日ひらきます。冥王星で、お話や絵本を公開する、図書館を見て回ることは、このあとも自由にできます。冥王星の{neo}のマイライブラリーには、ホームの地図から、いつでも遊びに行けます'),
+  { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'では、私も今日はここまで。' },
   { t: 'set', key: 'f_m_pluto_done', value: 'true' },
-  ...goodnight(),
+  ...moonNight(),
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -266,7 +264,7 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'caption', text: '海王星が開いた' },
   // 深い青の海王星、白い嵐の渦→潜水艇が沈んでいく→海の底のネオン→沈んだ都（s/neptune-town stands in: no deep-sea picture yet）
   ...rocket('海王星に着いた', 's/neptune-town'),
-  ...stamp('neptune'),
+  // M-R352: the arrival stamp is pressed after the send, in the workshop
   { t: 'bgm', track: 'night' },
   // 都のまん中に、巻き貝の形の建物。入口のまわりだけ、ネオンが灯っている。看板『ナガレを越えて』
   // 巻き貝の館の入口に、背の高い鬼のお坊さん。青いうろこの肌に、青く光る目。笠にまるいゴーグル。肩に、画面のついた古いラジカセ
@@ -353,45 +351,42 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
   { t: 'sprite', image: null },
-  ...fromWorkshop('s/neptune-town', 'night'), // スクリーンが閉じて、潜水艇へ戻る
-  { t: 'notice', text: 'Bluenaのゲームの〔公開する〕（行き先：海王星）を押すと、深海の都のゲームセンターに、{neo}の館が並びます。遊ぶのに、マナは使いません。点数の順位や、人と比べる数は出ません' },
-  { t: 'choice', key: 'neptune_send', options: [{ label: '公開する', goto: 'n-send' }, { label: '今は、Bluenaにしまっておく', goto: 'n-keep' }] },
-  { t: 'label', id: 'n-send' },
-  { t: 'set', key: 'f_m_neptune_publish', value: 'send' },
-  // レンズの光が海の底へ。灯りの入っていなかった貝の建物に、ネオンが灯る。看板に〈{neo}のゲームの題〉
+  // M-R352: 工房の白い壁に、Bluenaのスクリーン。海王星の深海の都。巻き貝の館の前に、オニモンク。まわりに、灯りの入っていない貝の建物
+  ...projection('s/neptune-town', 'night'),
+  // チャットのゲームのカードの下に、ボタンが三つ光る：〔海王星に飛ばす〕〔ダチに飛ばす〕〔マイパレスに飛ばす〕
+  { t: 'notice', text: NEPTUNE_SEND_NOTE },
+  ...sendSteps('neptune'),
+  // ボタンを押す。レンズの光がスクリーンの中の海の底へ。貝の建物に、ネオンが灯る。看板に〈{neo}のゲームの題〉
   { t: 'l2', what: 'm-publish-game' },
-  // KIMORINが、潜水艇を貝の館に寄せる
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'bgm', track: 'comedy' },
-  { t: 'say', who: 'KIMORIN', text: '……では、遊ばせていただきます。' },
-  // KIMORINの小さな姿が、音符を一つ、受けそこなう。また一つ。また一つ
-  { t: 'se', sound: 'boing' },
-  { t: 'say', who: 'KIMORIN', text: '……もう一回。' },
-  { t: 'se', sound: 'boing' }, // また受けそこなう
-  { t: 'say', who: 'KIMORIN', text: '……もう一回だけ、やらせてほしいケン。' },
-  // こほん
-  { t: 'say', who: 'KIMORIN', text: '……失礼。研究の、ためです。' },
-  { t: 'goto', id: 'n-end' },
-  { t: 'label', id: 'n-keep' },
-  { t: 'set', key: 'f_m_neptune_publish', value: 'keep' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……公開するのは、いつでも、ですね。' },
-  { t: 'notice', text: '〔公開する〕は、Bluenaから、いつでも押せます' },
+  // （planet・dachi）となりの作業台で、KIMORINが、スクリーンの中の{neo}の館をタップする
+  ...unlessMine('neptune', 'n-play', [
+    { t: 'sprite', image: 'kimorin-sun' },
+    { t: 'bgm', track: 'comedy' },
+    { t: 'say', who: 'KIMORIN', text: '……では、遊ばせていただきます。' },
+    // KIMORINの小さな姿が、音符を一つ、受けそこなう。また一つ。また一つ
+    { t: 'se', sound: 'boing' },
+    { t: 'say', who: 'KIMORIN', text: '……もう一回。' },
+    { t: 'se', sound: 'boing' }, // また受けそこなう
+    { t: 'say', who: 'KIMORIN', text: '……もう一回だけ、やらせてほしいケン。' },
+    // こほん
+    { t: 'say', who: 'KIMORIN', text: '……失礼。研究の、ためです。' },
+    { t: 'bgm', track: 'night' },
+  ]),
   { t: 'goto', id: 'n-end' },
   { t: 'label', id: 'n-nogame' },
   { t: 'set', key: 'f_m_neptune_game', value: 'none' },
-  { t: 'set', key: 'f_m_neptune_publish', value: 'nogame' },
-  ...fromWorkshop('s/neptune-town', 'night'), // スクリーンが閉じて、潜水艇へ戻る
+  { t: 'set', key: SEND_SCOPE_FLAGS.neptune.key, value: 'nogame' },
+  ...projection('s/neptune-town', 'night'), // スクリーンの中に、海王星の深海の都。巻き貝の館の前に、オニモンク
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……作るのは、いつでも。都は、逃げませんね。' },
   { t: 'label', id: 'n-end' },
   { t: 'set', key: 'f_m_neptune_done', value: 'true' },
   { t: 'sprite', image: null },
-  // M-R343: the day's closing words
+  ...stamp('neptune'), // {neo}の金色の切符に、海王星のスタンプが、ぽん、と押される
   { t: 'sprite', image: 'onimonk' },
   { t: 'say', who: 'オニモンク', text: NEPTUNE_BYE },
-  { t: 'notice', text: '天王星は、明日ひらきます。海王星で、ゲームを作って公開する、館を見て回ることは、このあとも自由にできます' },
-  ...goodnight(),
+  ...screenGone('neptune', '天王星は、明日ひらきます。海王星で、ゲームを作って公開する、館を見て回ることは、このあとも自由にできます。海王星の{neo}のマイパレスには、ホームの地図から、いつでも遊びに行けます'),
+  ...moonNight(),
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -413,7 +408,7 @@ export const DAY10_BEFORE: Step[] = [
   { t: 'caption', text: '天王星が開いた' },
   // 青緑にかすむ天王星→雲の上の野原、点々と並ぶ小さな店→縄の橋を渡る気球→まん中の浮島に看板『obolo商店』
   ...rocket('天王星に着いた', 's/uranus-field'),
-  ...stamp('uranus'),
+  // M-R352: the arrival stamp is pressed in the workshop, after making
   { t: 'bgm', track: 'monban' },
   // 雲の上の野原に、黒い煙が湧く。黒いフードの長いローブ。額に金色の目がひとつ。MONBANが現れる
   { t: 'se', sound: 'smoke' },
@@ -479,14 +474,9 @@ export const DAY10_BEFORE: Step[] = [
   { t: 'say', who: 'MONBAN', text: 'お前の店だ…。形を選んで…絵をのせて…ハンドルを回すだけだ…。作るのは…月の工房だ…。' },
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '工房に行こう！' },
-  { t: 'sprite', image: null },
-  { t: 'action', label: 'つくる' }, // 〔画面：〔🌙 つくる〕〕
-  // Bluenaのレンズから光がのび、正方形のスクリーンが広がる。{bati}が、スクリーンをくぐって、黒い鉄の大きな刷り台に、ぴょんと跳びのる
-  { t: 'clock', on: false }, // in the Moon workshop (through the screen) the day's 88 minutes stop (SYS-S001 ⑤)
-  { t: 'se', sound: 'portal' },
+  // M-R352: ほかの日とそろえて、Bluenaの門で月の工房へ。{bati}が、黒い鉄の大きな刷り台に、ぴょんと跳びのる。刷り台に、ハンドルが一本
+  ...toWorkshop(),
   { t: 'still', image: 's/uranus-press', fade: 0.8 }, // the iron press with its handle (the workshop itself opens in the m-goods screen)
-  { t: 'caption', text: '月の工房につながった' },
-  // スクリーンの向こう、工房の奥に、光の柱。黒い球のOBOLON
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、グッズを、作れるようになる。' },
   TOLD, // ⑥: from here the goods can be made (the Moon atelier too)
@@ -504,58 +494,48 @@ export const DAY10_BEFORE: Step[] = [
     t: 'choice',
     key: 'uranus_pick',
     options: [
-      { label: '一つ作って、店に並べる', goto: 'u-display' },
-      { label: '作って、Bluenaにしまうだけ', goto: 'u-enough' },
+      { label: '一つ作る', goto: 'u-make' },
       { label: '今は作らない', goto: 'u-none' },
     ],
   },
-  { t: 'label', id: 'u-display' },
-  { t: 'set', key: 'f_m_uranus_goods', value: 'displayed' },
-  { t: 'goto', id: 'u-make' },
-  { t: 'label', id: 'u-enough' },
-  { t: 'set', key: 'f_m_uranus_goods', value: 'enough' },
   { t: 'label', id: 'u-make' },
+  { t: 'set', key: 'f_m_uranus_goods', value: 'made' },
   // {neo}がハンドルを回す。刷り台の上に、〈選んだ絵〉の〈選んだ形〉の見本が浮かぶ — shape, art, handle (sets f_m_uranus_template)
   { t: 'l2', what: 'm-goods' },
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
   { t: 'sprite', image: null },
-  // 見本が、スクリーンのこちら側へ流れて、Bluenaの中へ。{bati}が戻ってくる。スクリーンが閉じる
-  { t: 'se', sound: 'whoosh' },
-  { t: 'still', image: 's/uranus-shop', fade: 0.6 },
-  { t: 'clock', on: true }, // the screen closes: back in the town, the 88 minutes go on
-  { t: 'branch', key: 'f_m_uranus_goods', cases: { displayed: 'u-show' }, otherwise: 'u-kept' },
-  { t: 'label', id: 'u-show' },
-  { t: 'notice', text: '〔公開する〕（行き先：天王星）｜{neo}のお店に並びます。注文はしません' },
-  { t: 'action', label: '公開する' },
-  // Bluenaの側面の小さなレンズが光り、光が{neo}のお店の窓に届く。見本が形になって棚に収まる。店の小窓に、灯りがつく
+  { t: 'se', sound: 'whoosh' }, // 見本が、すうっと、{neo}のBluenaの中へ吸いこまれる
+  // 工房の白い壁に、Bluenaのスクリーン。スクリーンの中に、天王星の町のはしの、{neo}のお店。そばに、MONBAN
+  ...projection('s/uranus-shop', 'city'),
+  // 見本のカードの下に、ボタンが三つ光る：〔天王星に飛ばす〕〔ダチに飛ばす〕〔マイショップに飛ばす〕
+  { t: 'notice', text: URANUS_SEND_NOTE },
+  ...sendSteps('uranus'),
+  // ボタンを押す。レンズの光がスクリーンの中の{neo}のお店の窓に届く。見本が形になって棚に収まる。店の小窓に、灯りがつく
   { t: 'l2', what: 'm-publish-goods' },
-  { t: 'notice', text: '{neo}のお店に並べました。注文はしていません' },
+  { t: 'notice', text: '{neo}のマイショップに並べました。注文はしていません' },
   { t: 'sprite', image: 'monban' },
   { t: 'say', who: 'MONBAN', text: '……悪くない…。' },
   { t: 'sprite', image: null },
   { t: 'goto', id: 'u-join' },
-  { t: 'label', id: 'u-kept' },
-  { t: 'notice', text: 'Bluenaの天王星のフォルダにしまいました。誰にも見えていません。〔公開する〕は、Bluenaから、いつでも押せます' },
-  { t: 'goto', id: 'u-join' },
   { t: 'label', id: 'u-none' },
   { t: 'set', key: 'f_m_uranus_goods', value: 'none' },
-  { t: 'still', image: 's/uranus-shop', fade: 0.6 }, // スクリーンが閉じる
-  { t: 'clock', on: true },
+  ...projection('s/uranus-shop', 'city'), // スクリーンの中に、天王星の町のはしの、{neo}のお店。そばに、MONBAN
   { t: 'sprite', image: 'monban' },
   { t: 'say', who: 'MONBAN', text: '作るのは…いつでもいい…。' },
   { t: 'sprite', image: null },
   { t: 'label', id: 'u-join' },
   { t: 'notice', text: '〔ダチの店〕の札を押すと、ダチのお店を訪ねられます。気球で渡ります' },
+  ...stamp('uranus'), // {neo}の金色の切符に、天王星のスタンプが、ぽん、と押される
   { t: 'sprite', image: ['monban', 'kimorin-sun'] },
   { t: 'say', who: 'MONBAN', text: 'これで…星は…ぜんぶだ…。' },
   { t: 'say', who: 'MONBAN', text: '明日は…地球へ帰れ…。OBOLONが…待っている…。' },
   { t: 'say', who: 'KIMORIN', text: '……いよいよ、ですね。' },
-  { t: 'notice', text: '明日は、地球へ帰ります。天王星で、グッズを作ってお店に並べる、ダチのお店やobolo商店を見て回ることは、このあとも自由にできます' },
+  ...screenGone('uranus', '明日は、地球へ帰ります。天王星で、グッズを作ってお店に並べる、ダチのお店やobolo商店を見て回ることは、このあとも自由にできます。天王星の{neo}のマイショップには、ホームの地図から、いつでも遊びに行けます'),
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'では、私も今日はここまで。' },
   { t: 'set', key: 'f_m_uranus_done', value: 'true' },
-  ...goodnight(),
+  ...moonNight(),
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -599,7 +579,7 @@ export const DAY8_NEW_HOME: Step[] = afterSay(
 export const DAY9_NEW_HOME: Step[] = beforeSay(
   afterSay(DAY9_BEFORE, '海王星は、ゲームの星。月の工房で作った遊びが、ここで館になって、灯りがともるのじゃ。', [{ t: 'home', planet: 'neptune', place: 'host' }, { t: 'sprite', image: 'onimonk' }]),
   NEPTUNE_BYE,
-  [{ t: 'sprite', image: null }, ...homeNotes('neptune'), { t: 'home', planet: 'neptune', place: 'neo', until: 'door', sent: { key: 'f_m_neptune_publish', value: 'send' } }, { t: 'sprite', image: 'onimonk' }],
+  [{ t: 'sprite', image: null }, ...homeNotes('neptune'), { t: 'home', planet: 'neptune', place: 'neo', until: 'door', sent: true }, { t: 'sprite', image: 'onimonk' }],
 );
 /** 天王星：MONBANの店 →「お前の店だ…。」→ {neo}の店（扉） */
 export const DAY10_NEW_HOME: Step[] = afterSay(

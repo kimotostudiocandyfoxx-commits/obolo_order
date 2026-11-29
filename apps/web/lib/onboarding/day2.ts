@@ -1,3 +1,4 @@
+import { INVITER_NOTE } from './inviterNote';
 import { formatMana, MAKE_COST } from '@obolo/shared';
 import type { Step } from './script';
 
@@ -271,6 +272,15 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'gem-hum', after: 0.4 },
   { t: 'say', who: 'MONBAN', text: 'マナジェムだ…。' },
   { t: 'caption', text: 'マナジェムを手に入れた' },
+  // M-R354: the inviter's letter comes with the gem — only when they wrote a note (the invitation no longer shows it)
+  { t: 'branch', key: INVITER_NOTE, cases: { yes: 'inviter-letter' }, otherwise: 'inviter-letter-end' },
+  { t: 'label', id: 'inviter-letter' },
+  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
+  { t: 'say', who: 'MONBAN', text: '……それと、手紙も、預かっている…。' },
+  // 小さな封筒。羅針盤の形の金の封印。開くと、{inviter}の字で
+  { t: 'se', sound: 'paper' },
+  { t: 'letter', text: '「{inviter_message}」\n差出人　{inviter}' },
+  { t: 'label', id: 'inviter-letter-end' },
   // M-R350: KIMORIN hears the name on the gift — he learns it here, and introduces himself
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.25 },
   { t: 'say', who: 'KIMORIN', text: 'あなた、{name}、という名前なのですね。' },

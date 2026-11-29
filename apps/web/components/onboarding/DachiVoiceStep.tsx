@@ -15,7 +15,7 @@ import { getApi } from '@/lib/api';
  * Works in the demo too (lib/api/demo.ts keeps the threads in this browser). `test` (the review page with no account):
  * no thread can be read, so the fallback gets the mic and the take is sent nowhere.
  */
-export function DachiVoiceStep({ fallback, onDone, test = false }: { fallback: { name: string; text: string }; onDone: (answer: 'reply' | 'later') => void; test?: boolean }) {
+export function DachiVoiceStep({ fallback, onDone, onOpen, test = false }: { fallback?: { name: string; text: string }; onDone: (answer: 'reply' | 'later') => void; /** M-R352: the talk is open (the オボロカード unlock point) */ onOpen?: () => void; test?: boolean }) {
   const [thread, setThread] = useState<DachiThreadView | null | undefined>(undefined);
 
   useEffect(() => {
@@ -24,7 +24,9 @@ export function DachiVoiceStep({ fallback, onDone, test = false }: { fallback: {
       const api = getApi();
       await api.befriendInviter().catch(() => null);
       const list = await api.dachiThreads().catch(() => [] as DachiThreadView[]);
-      if (live) setThread(list.find((t) => t.kind !== 'kimorin' && t.kind !== 'mikie') ?? null);
+      if (!live) return;
+      setThread(list.find((t) => t.kind !== 'kimorin' && t.kind !== 'mikie') ?? null);
+      onOpen?.();
     })();
     return () => {
       live = false;
@@ -46,14 +48,14 @@ export function DachiVoiceStep({ fallback, onDone, test = false }: { fallback: {
         </button>
       </div>
       {thread === undefined && <p className="py-8 text-center text-xs text-white/40">…</p>}
-      {thread === null && (
+      {thread === null && fallback && (
         // no thread to open: the script's fallback, as a bubble
         <div className="px-4 pt-2">
           <p className="text-[11px] text-amber-100/70">{fallback.name}</p>
           <p className="mt-1 inline-block rounded-2xl rounded-tl-sm bg-white/10 px-3 py-2 text-[15px] text-amber-50">{fallback.text}</p>
         </div>
       )}
-      {thread === null && test && (
+      {thread === null && (test || !fallback) && (
         <div className="mt-auto">
           <HoldMic onSend={async () => onDone('reply')} />
         </div>

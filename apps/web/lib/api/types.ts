@@ -1,3 +1,4 @@
+import type { WorkScope } from '@obolo/shared';
 import type { LinkPreview } from '@obolo/shared';
 import type { ContinentLandingView, ContinentSkyView, ContinentView, FavouriteSlots, PlanetPersonView, PlanetSongView } from '@obolo/shared';
 import type { IncantBody, IncantView } from '@obolo/shared';
@@ -206,8 +207,9 @@ export interface Api {
   /** the version did not run in the sandbox: its mana back (soon after it was built, a few a day) */
   gameBroken(id: string, body: GameBrokenBody): Promise<{ refunded: number }>;
   /** 05: a book to Pluto / a game to Neptune ({on: false}: back to the Moon) */
-  flyBook(id: string, on?: boolean): Promise<{ id: string; flownAt: string | null }>;
-  flyGame(id: string, on?: boolean): Promise<{ id: string; flownAt: string | null }>;
+  /** M-R352: `scope` who may see it (planet | dachi | mine; missing: planet) */
+  flyBook(id: string, on?: boolean, scope?: WorkScope): Promise<{ id: string; flownAt: string | null }>;
+  flyGame(id: string, on?: boolean, scope?: WorkScope): Promise<{ id: string; flownAt: string | null }>;
   /** story 2026-11-25: a game's case picture — one of your own arts (a Jupiter root), or null for the neon face */
   setGameCover(id: string, rootId: string | null): Promise<GameView>;
   /** story 2026-11-25 (グッズ): a kind + one of your own arts (free, made at once) */
@@ -225,7 +227,7 @@ export interface Api {
   goodsList(): Promise<GoodsView[]>;
   goodsOne(id: string): Promise<GoodsView>;
   /** to the Uranus home ({on: false}: back to the Moon) */
-  flyGoods(id: string, on?: boolean): Promise<{ id: string; flownAt: string | null }>;
+  flyGoods(id: string, on?: boolean, scope?: WorkScope): Promise<{ id: string; flownAt: string | null }>;
   /** M-R253: the Moon atelier's works — tries inside one work, the face, material, where it was made */
   moonWorks(ids?: string[]): Promise<MoonWorkView[]>;
   createMoonWork(body: CreateMoonWorkBody): Promise<MoonWorkView>;
@@ -271,7 +273,7 @@ export interface Api {
   createSaturnPost(body: CreateSaturnPostBody): Promise<SaturnPostView>;
   deleteSaturnPost(id: string): Promise<void>;
   /** 〔公開する〕: a kororin kept in your room (Bluena's Saturn folder) flies out to Saturn; its 88 hours start now (M-R208) */
-  publishSaturnPost(id: string): Promise<SaturnPostView>;
+  publishSaturnPost(id: string, scope?: WorkScope): Promise<SaturnPostView>;
   starSaturnPost(id: string, on: boolean): Promise<{ starCount: number; starredByMe: boolean }>;
   // --- Invite-only onboarding
   getInvite(code: string): Promise<InviteView>;
@@ -518,7 +520,7 @@ export interface Api {
   myRadioShows(): Promise<RadioShowView[]>;
   /** someone's booth: their public shows back home after 88 hours on the air (M-R208) */
   radioHostShows(hostId: string): Promise<RadioShowView[]>;
-  publishRadioShow(id: string, on: boolean): Promise<RadioShowView>;
+  publishRadioShow(id: string, on: boolean, scope?: WorkScope): Promise<RadioShowView>;
   removeRadioShow(id: string): Promise<void>;
   radioShow(id: string): Promise<RadioShowView>;
   startRadioLive(body: StartRadioLiveBody): Promise<RadioLiveView>;
@@ -571,6 +573,10 @@ export interface Api {
   planetHome(planet: HomePlanet): Promise<PlanetHomeView>;
   /** 04 §3: a person's past works on a planet for their profile (yourself, a dachi, a 推し you may see) */
   planetPerson(planet: HomePlanet, id: string): Promise<PlanetPersonView>;
+  /** M-R352 (D04-S007): the one who invited you — name, space look, note (null: nobody) */
+  inviter(): Promise<import('@obolo/shared').InviterView | null>;
+  /** M-R352: the owner changes who may see a work (from the profile) */
+  setWorkScope(kind: PlanetWorkKind, id: string, scope: WorkScope): Promise<{ kind: PlanetWorkKind; id: string; scope: WorkScope }>;
   /** opened now (the next visit sparkles what came after); answers the visit before */
   planetHomeVisit(planet: HomePlanet): Promise<{ lastVisitAt: string | null }>;
   /** 並べかえ: your own works in your place */

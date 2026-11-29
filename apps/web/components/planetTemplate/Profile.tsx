@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { templateConfig } from '@/lib/planetTemplate/config';
 import { swallowNextClick } from '@/lib/planetTemplate/pinch';
 import s from './PlanetTemplate.module.css';
+import { ScopeChips } from './ScopeChips';
 
 /** one person on the profile's top row (the first is always じぶん) */
 export interface ProfilePerson {
@@ -112,6 +113,8 @@ export function Profile({
         </div>
       </div>
       <div className={`${s.profMid} ${full ? s.profFull : ''}`}>{middle({ planet, person: who, open: (w) => onOpen(who, w), current: openedId })}</div>
+      {/* M-R352: one's own works — who may see each (みんな / ダチ / 自分だけ), changed here */}
+      {who.mine && <ScopeChips works={who.works} />}
       <div className={s.profWho}>
         {who.figure ? <img src={who.figure} alt="" draggable={false} /> : null}
         <span>{who.name}</span>

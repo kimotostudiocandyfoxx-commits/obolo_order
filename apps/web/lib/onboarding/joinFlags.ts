@@ -17,11 +17,11 @@ export function joinFlags(story: Record<string, string> | null | undefined): Rec
 }
 
 /**
- * M-R274: 〔先にObolo Orderになる〕 in the settings — from the end of day 4 (Jupiter, where OBOLON first says the price)
- * to the day before the Eclipse (day 10 since M-R341; day 7 while the journey was eight days); not once a member (the
+ * M-R274 / M-R354: 〔先にObolo Orderになる〕 in the settings — from the end of day 6 (Mars: OBOLON first tells of Obolo
+ * Order and its price that night, D07-S007; until M-R354 it was the end of day 4, Jupiter) to the day before the Eclipse (day 10 since M-R341; day 7 while the journey was eight days); not once a member (the
  * Eclipse day decides it in the story itself).
  */
 export function canJoinEarly(me: { orderedAt?: string | null; journeyDay: number; journeyCompletedAt: string | null }): boolean {
   if (me.orderedAt) return false;
-  return (me.journeyDay > 4 || (me.journeyDay === 4 && !!me.journeyCompletedAt)) && me.journeyDay < JOURNEY_PAYMENT;
+  return (me.journeyDay > 6 || (me.journeyDay === 6 && !!me.journeyCompletedAt)) && me.journeyDay < JOURNEY_PAYMENT;
 }

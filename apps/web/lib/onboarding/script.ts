@@ -225,8 +225,11 @@ export type Step =
   | { t: 'ticket'; stamp?: 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'pluto' | 'neptune' | 'uranus'; flip?: boolean; dest?: string; unlock?: 'pluto' | 'neptune' | 'uranus' | 'all' }
   /** The day's 88 minutes (M-R22): on from the first rocket departure, off in the temples of Earth and the Moon. */
   | { t: 'clock'; on: boolean }
-  /** Bluena projects (open) or closes the square screen: MONBAN at the HQ gate. */
-  | { t: 'screen'; open: boolean }
+  /**
+   * Bluena projects (open) or closes the square screen: MONBAN at the HQ gate. `image` (M-R352): the planet seen on the
+   * Moon workshop's white wall instead (its still: the residents speak 「スクリーンの中」)
+   */
+  | { t: 'screen'; open: boolean; image?: string }
   /** A sound effect (synthesised). Continues immediately. */
   /** after: seconds later (the story goes on meanwhile), to land on a moment of a shot */
   | { t: 'se'; sound: SoundFx; after?: number }
@@ -287,7 +290,16 @@ export type Step =
    * 〔あとで〕 at the top. Sending → f_d04_voice_reply = 'reply', 〔あとで〕 → 'later'. `fallback`: shown when there is
    * no thread to open ({inviter}'s 「ようこそ。……」 as a text message, M-R343; the step is not reached when nobody invited).
    */
-  | { t: 'dachivoice'; fallback: ScriptLine }
+  | {
+      t: 'dachivoice';
+      /** shown when there is no thread to open (none since M-R352: the inviter's words are the plaza's 「やぁ！」) */
+      fallback?: ScriptLine;
+      /**
+       * M-R352 / オボロカード: the dachi talk has opened — the story flag DACHI_CHAT_OPEN is set and the card sheet is shown
+       * with {bati}'s one line (lib/oboloCard/unlock.ts introduceOboloCard)
+       */
+      card?: { line: string };
+    }
   /**
    * 星のホーム inside the story (M-R257 / M-R258 / M-R259): the planet home full screen with a scripted place
    * (lib/planetHome/storyHomes) — `takoyaki`: the takoyaki siblings' record (D04-S005), `neo`: {neo}'s record with the
@@ -306,8 +318,8 @@ export type Step =
       place: 'takoyaki' | 'host' | 'neo';
       /** what lets the story go on: 〔次へ〕 (the default), or opening {neo}'s own place (`door`: then 〔次へ〕 appears) */
       until?: 'next' | 'door';
-      /** the flag that says {neo}'s work of this morning flew (then it is in {neo}'s own place) */
-      sent?: { key: string; value: string };
+      /** M-R352: today's work is in {neo}'s own place once it was sent (any scope: SEND_SCOPE_FLAGS of the planet) */
+      sent?: boolean;
     }
   /**
    * D04-S005c (M-R263): {neo}'s record's colour, chosen on the first arrival — the record full screen and the six colours
@@ -365,6 +377,8 @@ export interface StoryVars {
   name: string;
   /** The inviter's own words on the invitation ({inviter_message}); empty = not shown. */
   inviterMessage?: string;
+  /** M-R352 (D04-S007): the inviter's own space look, walking across the Moon plaza (the '@inviter' sprite) */
+  inviterLook?: string;
   /** Times round the Sun ({age}). */
   age?: string;
   /** the talk looks made for the side-by-side talk (Me.talk, BatiView.talk): yours and {bati}'s, with their faces */

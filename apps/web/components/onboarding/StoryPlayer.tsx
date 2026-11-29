@@ -31,6 +31,10 @@ import { BatiRoleStep, NewBatiStep } from '@/components/bati/NewBatiSteps';
 import { batiLine, batiLineVaried } from '@/lib/onboarding/batiLine';
 import { eggOf } from '@/lib/onboarding/egg';
 import type { BatiEggKind } from '@obolo/shared';
+import { SEND_SCOPE_FLAGS, sendScopeOf, type WorkScope } from '@obolo/shared';
+import { DACHI_CHAT_OPEN } from '@/lib/onboarding/dachiChat';
+import { INVITER_NOTE } from '@/lib/onboarding/inviterNote';
+import { introduceOboloCard } from '@/lib/oboloCard/unlock';
 import { Shell as AtelierShell } from '@/components/atelier/Shell';
 import type { StoryMode as AtelierStory } from '@/components/atelier/story';
 import type { Work as AtelierWork } from '@/components/atelier/work';
@@ -171,7 +175,9 @@ type ChatRaw = { id: string; kind: 'them'; who: Speaker; text: string } | { id: 
 /** the day's fly-or-keep choices (days 3–7): made on the atelier's cards (〔星へ飛ばす〕 / 〔今は飛ばさない〕) */
 /** seconds a background motion dissolves into the next (bgvideo, its `then` chain): client 2026-11-28 */
 const BG_DISSOLVE = 0.8;
-const FLY_CHOICES = new Set(['f_d04_fly', 'f_d05_sent_jacket', 'f_d06_sent_song', 'f_d07_sent_mv', 'f_d07v_show']);
+// M-R352: the day's send — 〔〇〇に飛ばす〕〔ダチに飛ばす〕〔マイ〇〇に飛ばす〕 on the made work's card (its options: planet, dachi, mine)
+const FLY_CHOICES = new Set(Object.values(SEND_SCOPE_FLAGS).map((f) => f.key));
+const SCOPE_INDEX: Record<WorkScope, number> = { planet: 0, dachi: 1, mine: 2 };
 
 const AVATARS: Partial<Record<Speaker, Avatar>> = {
   MONBAN: { src: '/story/avatars/monban.webp', dark: true },
@@ -449,6 +455,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   /** Picture effect ('fx' steps) and Bluena's square screen ('screen' steps). */
   const [fx, setFx] = useState<PictureFx | null>(null);
   const [screen, setScreen] = useState(false);
+  // M-R352: the planet on the workshop's wall (the screen's picture; none: MONBAN)
+  const [screenImage, setScreenImage] = useState<string | undefined>(undefined);
   const [bookOpen, setBookOpen] = useState(false);
   const [paused, setPaused] = useState(false);
   const [timeUpShown, setTimeUpShown] = useState(false);
@@ -512,7 +520,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const stampList = [...new Set([...(stamps ?? []), ...Object.keys(answers).flatMap((k) => (k.startsWith('stamp.') ? [k.slice(6) as StampId] : []))])];
   /** '@bati' / '@egg' / '@me' sprites are the visitor's own pictures ('@bati-weak': out of mana). */
   const spriteSrc = (n: string) =>
-    !n ? null : n === '@bati' ? (expressions['@bati'] && v.batiFaces?.[expressions['@bati']]) || v.batiImage : n === '@bati-weak' ? v.batiImage : n === '@egg' ? eggSvg(v.batiFood ?? '') : n === '@me' ? v.look : spriteUrl(n);
+    !n ? null : n === '@bati' ? (expressions['@bati'] && v.batiFaces?.[expressions['@bati']]) || v.batiImage : n === '@bati-weak' ? v.batiImage : n === '@egg' ? eggSvg(v.batiFood ?? '') : n === '@me' ? v.look : n === '@inviter' ? v.inviterLook || spriteUrl('av-pen_lady') : spriteUrl(n);
   /** Remember an answer (saved with the progress) without moving on. */
   const remember = (key: string, value: string) => {
     const a = { ...stateRef.current.answers, [key]: value };
@@ -579,7 +587,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         }
         else if (s.t === 'goto') n = labelIndex(steps, s.id);
         // an answer given earlier today first (the egg), else one from an earlier day
-        else if (s.t === 'branch') n = labelIndex(steps, s.cases[s.key === 'f_media' ? (varsRef.current.mediaOk === false ? 'no' : 'yes') : (stateRef.current.answers[s.key] ?? varsRef.current.story?.[s.key] ?? '')] ?? s.otherwise);
+        else if (s.t === 'branch') n = labelIndex(steps, s.cases[s.key === 'f_media' ? (varsRef.current.mediaOk === false ? 'no' : 'yes') : s.key === INVITER_NOTE ? (varsRef.current.inviterMessage?.trim() ? 'yes' : 'no') : (stateRef.current.answers[s.key] ?? varsRef.current.story?.[s.key] ?? '')] ?? s.otherwise);
         else if (s.t === 'ticket' && !s.stamp && !s.flip) {
           setTicketArt({ dest: s.dest });
           setReady(true);
@@ -666,6 +674,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           n++;
         } else if (s.t === 'screen') {
           setScreen(s.open);
+          if (s.open) setScreenImage(s.image);
           n++;
         } else if (s.t === 'clock') {
           onClock?.(s.on);
@@ -1157,7 +1166,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     const lastFx = before.find((s) => s.t === 'fx');
     if (lastFx?.t === 'fx') setFx(lastFx.fx);
     const lastScreen = before.find((s) => s.t === 'screen');
-    if (lastScreen?.t === 'screen') setScreen(lastScreen.open);
+    if (lastScreen?.t === 'screen') {
+      setScreen(lastScreen.open);
+      setScreenImage(lastScreen.open ? lastScreen.image : undefined);
+    }
     const lastClock = before.find((s) => s.t === 'clock');
     if (lastClock?.t === 'clock') onClock?.(lastClock.on);
     const lastBack = before.find((s) => s.t === 'still' || s.t === 'video' || s.t === 'loop' || s.t === 'bgvideo' || s.t === 'black');
@@ -1525,7 +1537,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {cutin && spriteSrc(cutin) && <CutIn key={cutin} url={spriteSrc(cutin)!} onDone={() => setCutin(null)} />}
       {spark && <Spark key={spark} url={stillUrl(spark)} />}
       <FxLayer fx={fx} />
-      <BluenaScreen open={screen} />
+      <BluenaScreen open={screen} image={screenImage} />
       {overlayCaption && (
         <div className="pointer-events-none absolute inset-x-0 bottom-[calc(18vh+env(safe-area-inset-bottom))] z-[6] flex animate-[fadeUp_0.8s_ease-out] justify-center">
           <Telop text={fill(overlayCaption, v)} />
@@ -1599,7 +1611,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         started && interactiveTap && <TapLine key={i} step={step} vars={v} onNext={next} />
       )}
       {ticketArt && <TicketArt dest={ticketArt.dest} leaving={ticketArt.leaving} stamped={(id) => stampList.includes(id)} />}
-      {invite && <Invitation inviter={v.inviter} message={v.inviterMessage} settled={step?.t !== 'invitation'} leaving={inviteLeaving} fromMotion={steps.slice(0, i + 1).reverse().find((x) => x.t === 'invitation')?.t === 'invitation' && (steps.slice(0, i + 1).reverse().find((x) => x.t === 'invitation') as { fromMotion?: boolean }).fromMotion} onOpened={() => run(iRef.current + 1)} />}
+      {invite && <Invitation inviter={v.inviter} /* M-R354: only 「招待者　{inviter}」 on the card; the note is day 2's letter */ settled={step?.t !== 'invitation'} leaving={inviteLeaving} fromMotion={steps.slice(0, i + 1).reverse().find((x) => x.t === 'invitation')?.t === 'invitation' && (steps.slice(0, i + 1).reverse().find((x) => x.t === 'invitation') as { fromMotion?: boolean }).fromMotion} onOpened={() => run(iRef.current + 1)} />}
       {ownStage && (chatOn || chatLeaving || chatWas.current) && (
         // cinema (days 1–2): the story's thread. It and its shade fade out over 0.3 s when they go (QA 12 R35), with
         // what they showed last (chatWas keeps it mounted the frame it went out on: QA 13 R35)
@@ -1893,7 +1905,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         <DachiVoiceStep
           key={i}
           test={atelierTest}
-          fallback={{ name: speakerName(step.fallback.who, v), text: fill(step.fallback.text, v) }}
+          fallback={step.fallback ? { name: speakerName(step.fallback.who, v), text: fill(step.fallback.text, v) } : undefined}
+          onOpen={() => {
+            // M-R352 / オボロカード: the dachi talk is open — the unlock point (dachiAt is set by befriendInviter just before)
+            if (!step.card) return;
+            remember(DACHI_CHAT_OPEN, 'true');
+            introduceOboloCard({ line: sayText('バティ', step.card.line, v), speaker: speakerName('バティ', v) });
+          }}
           onDone={(answer) => {
             remember('f_d04_voice_reply', answer);
             run(iRef.current + 1);
@@ -1910,7 +1928,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           until={step.until ?? 'next'}
           neo={v.neo || v.name || ''}
           inviter={v.inviter}
-          sent={step.planet === 'saturn' ? (stateRef.current.answers.f_d04_fly ?? v.story?.f_d04_fly) === 'fly' : !!step.sent && (stateRef.current.answers[step.sent.key] ?? v.story?.[step.sent.key]) === step.sent.value}
+          sent={(step.planet === 'saturn' || !!step.sent) && sendScopeOf(step.planet, stateRef.current.answers, v.story) !== null}
           own={storyOwnWork(step.planet, atelierWorks.current, stateRef.current.answers.kororinWords ?? v.story?.['d3.kororinWords'])}
           onDone={() => run(iRef.current + 1)}
         />
@@ -1921,7 +1939,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           place={step.place}
           neo={v.neo || v.name || ''}
           inviter={v.inviter}
-          fly={(stateRef.current.answers.f_d04_fly ?? v.story?.f_d04_fly) === 'fly'}
+          fly={sendScopeOf('saturn', stateRef.current.answers, v.story) !== null}
           words={stateRef.current.answers.kororinWords ?? v.story?.['d3.kororinWords']}
           onDone={() => run(iRef.current + 1)}
         />
@@ -1977,9 +1995,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
               first={null}
               story={atelierStory('fly', {
                 works: flyable,
-                onFly: () => {
-                  addLine({ id: `c${i}`, kind: 'me', text: step.options[0].label });
-                  choose(step.key, step.options[0].label, step.options[0].goto);
+                onFly: (_planet, scope) => {
+                  const o = step.options[SCOPE_INDEX[scope] ?? 0] ?? step.options[0];
+                  addLine({ id: `c${i}`, kind: 'me', text: o.label });
+                  choose(step.key, o.label, o.goto);
                 },
                 onSkip: () => {
                   addLine({ id: `c${i}`, kind: 'me', text: step.options[1]?.label ?? '' });

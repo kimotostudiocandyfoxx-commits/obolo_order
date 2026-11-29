@@ -3,7 +3,7 @@ import type { Step } from './script';
 /**
  * DAY 1 【地球の本部】 — the story of 2026-10-15 (review/DAY1.md, story 3b44a0b; M-R44〜M-R61).
  * From the invitation to MONBAN's 「わかった、それではまた明日会おう。」. The invitation carries the inviter's
- * own words ({inviter_message}) when they wrote some. OBOLON asks the name (no age, no "shall I talk"),
+ * own words (M-R354: no more — the note is read on day 2, as a letter with the mana gem). OBOLON asks the name (no age, no "shall I talk"),
  * talks until 「oboloとは、、、」 and MONBAN stops him; MONBAN offers the ticket ［切符を受け取る／受け取らない］
  * (受け取らない stops the day at the choice). The riddles, the gem and the letter moved to day 2.
  * The client's Day-1 motions are kept where they match the story: 1–4 invitation, 5–6 HQ, 7/9 MONBAN,
@@ -28,7 +28,7 @@ export const DAY1: Step[] = [
   { t: 'se', sound: 'magic' },
   { t: 'video', motion: 'd1-open' }, // 封印が光って回り、封筒が開いて、白紙の招待状が出てくる
   { t: 'se', sound: 'chime' }, // 文字がにじみ出る
-  { t: 'invitation', fromMotion: true }, // 招待状の文字（招待者と「{inviter_message}」もカードの中）
+  { t: 'invitation', fromMotion: true }, // 招待状の文字（M-R354: 「招待者　{inviter}」だけ。招待者のひとことは2日目の手紙で）
   { t: 'action', label: '本部へ向かう' },
 
   { t: 'scene', id: 'D01-S003' },

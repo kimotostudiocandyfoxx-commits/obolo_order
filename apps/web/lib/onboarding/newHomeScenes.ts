@@ -1,5 +1,6 @@
 import type { Step } from './script';
 import { KIMORIN_STAR_FLAG } from '../story/kimorinStar';
+import { moonNight, projection, screenGone } from './workshop';
 
 /**
  * Story days 3–7 on the NEW planet homes (story session M-R330, 2026-11-27; wip/P02/c03.md D04-S005, P03/c02.md
@@ -167,42 +168,58 @@ export const D4_NEW: Record<string, Step[]> = {
     { t: 'sprite', image: '@bati' },
     { t: 'say', who: 'バティ', text: '工房に行こう！' },
   ],
-  // D05-S008b {neo}の木とアトリエ（M-R349: 工房から戻ると、KIMORINの蝶が大根カイザーの木に）
-  'D05-S008b': [
+  // D05-S008b {neo}の木とマイアトリエ（M-R352: 工房のスクリーンで）
+  'D05-S008b': d4Atelier(true),
+};
+
+/**
+ * D05-S008b (M-R352): Jupiter on Bluena's screen on the workshop's wall — KIMORIN's butterfly at 大根カイザー's tree, {neo}'s
+ * tree, the door into {neo}'s マイアトリエ. `home`: the planet's new home opens for the door (the day on the new homes);
+ * without it the stills of before stand in.
+ */
+export function d4Atelier(home: boolean): Step[] {
+  return [
     { t: 'scene', id: 'D05-S008b' },
-    { t: 'bgm', track: 'jupiter-mm' },
+    { t: 'sprite', image: null },
+    ...projection('s/jupiter-forest', 'jupiter-mm'), // スクリーンの中に、木星の森の、大根カイザーの木
     // 大根カイザーの木のまわりに、丸いサングラスの蝶が一羽、パタパタと舞いこんでくる。羽の模様は『プリプリ・ボカン』
     { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
     { t: 'say', who: 'KIMORIN', text: '……おや。私の蝶が、なぜ大根さんの木に？' },
     { t: 'say', who: '大根カイザー', text: '推しているからダ。' },
     { t: 'say', who: 'KIMORIN', text: '……私、また、推されていましたか。' },
-    { t: 'still', image: 's/jupiter-daikon' }, // 大根カイザーの木のとなりに、まだ若い一本の木。名札『{neo}』
-    { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
     { t: 'say', who: '大根カイザー', text: 'こっちが、{neo}の木ダ。' },
-    // ひらり。羅針盤の封印の蝶（招待者。いなければ、出さない：M-R343）。続いて、丸いサングラスの蝶
+    { t: 'screen', open: true, image: 's/jupiter-daikon' }, // 大根カイザーの木のとなりに、まだ若い一本の木。名札『{neo}』。となりに『KIMORIN』の木
+    // ひらり。羅針盤の封印の蝶（招待者）。続いて、丸いサングラスの蝶
     { t: 'say', who: 'KIMORIN', text: '……ダチですから。当然、来ますね。' },
     { t: 'notice', text: '{neo}の木のまわりには、ダチと推しのアートが、蝶になって88時間あつまります' },
     { t: 'say', who: '大根カイザー', text: '森の上から見わたすと、まだ知らない誰かのアートが集まる広場が、いっぱいあるダ。気に入ったら、推すといいダ。次から、{neo}の木にも飛んでくるダ。' },
     { t: 'notice', text: '2本の指でつまむと、空から森を見わたせます。広場に降りると、知らない人のアートを見られます。♡を押すと、その人の蝶が、{neo}の木にも飛んでくるようになります' },
     { t: 'say', who: '大根カイザー', text: 'そして、木の扉を開けてみるダ。' },
-    { t: 'notice', text: '{neo}の木の扉をタップする' },
-    // 新しいホーム：{neo}の木。扉（自分の場所）をタップすると、木の中のアトリエ
-    { t: 'home', planet: 'jupiter', place: 'neo', until: 'door', sent: { key: 'f_d05_sent_jacket', value: 'send' } },
+    { t: 'notice', text: 'スクリーンの中の{neo}の木の扉をタップする' },
+    // 扉が開く。木の中は、木の香りのする、丸いアトリエ。壁に、額が、いくつも並んでいる
+    ...(home ? [{ t: 'home', planet: 'jupiter', place: 'neo', until: 'door', sent: true } as Step] : [{ t: 'action', label: '扉をタップする' } as Step]),
     { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
     { t: 'say', who: '大根カイザー', text: 'ここが、{neo}のアトリエダ。{neo}の作ったアートは、ここに、ずっと飾られるダ。' },
-    { t: 'branch', key: 'f_d05_sent_jacket', cases: { send: 'home-send' }, otherwise: 'home-keep' },
-    { t: 'label', id: 'home-send' },
-    // いちばん大きな額に、今、{neo}が月から飛ばしたアートが、もう飾られている
+    { t: 'notice', text: '木星の{neo}の場所は、マイアトリエ。{neo}が飛ばしたアートは、飛ばし先がどれでも、ここに飾られます（〔ダチに飛ばす〕〔マイアトリエに飛ばす〕のアートは、木星のホームには並びません）' },
+    // いちばん大きな額に、今、{neo}が月から飛ばしたアートが、もう飾られている（どの飛ばし先でも）
     { t: 'say', who: 'KIMORIN', text: '……悪くないですね。私の次くらいには。' },
-    { t: 'goto', id: 'home-end' },
-    { t: 'label', id: 'home-keep' },
-    { t: 'say', who: '大根カイザー', text: '飛ばすのは、いつでもいいダ。アートは、Bluenaの中で、待っているダ。' },
-    { t: 'label', id: 'home-end' },
+    // となりの作業台のスクリーンで、KIMORINも、自分の木の扉を開けている
     { t: 'say', who: 'KIMORIN', text: '……私のアトリエの額は、もっと大きいのが、よろしいかと。' },
     { t: 'say', who: '大根カイザー', text: '同じ大きさダ。' },
     { t: 'notice', text: '木のまわりの蝶はダチと推しのアート（88時間）、木の中のアトリエは{neo}のアート（ずっと）。アトリエの見た目は、あとで月の工房で{bati}と話して変えられます' },
-  ],
-};
+  ];
+}
+
+/** D05-S009 木星のスタンプ (M-R352: on the workshop's screen) → the screen goes → the night on the Moon */
+export const D4_STAMP: Step[] = [
+  { t: 'scene', id: 'D05-S009' },
+  { t: 'say', who: '大根カイザー', text: '明日は、水星へ行くダ。' },
+  { t: 'se', sound: 'stamp' },
+  { t: 'ticket', stamp: 'jupiter' },
+  { t: 'caption', text: '切符に、木星のスタンプが押された' },
+  ...screenGone('jupiter'),
+  ...moonNight(),
+];
 
 // ───────────────────────────── day 5: Mercury ─────────────────────────────
 export const D5_NEW: Record<string, Step[]> = {
@@ -227,43 +244,57 @@ export const D5_NEW: Record<string, Step[]> = {
     { t: 'sprite', image: '@bati' },
     { t: 'say', who: 'バティ', text: '工房に行こう！' },
   ],
-  // D06-S007b {neo}の島（M-R349: 工房から戻ると、KIMORINの船がフリージーの島に）
-  'D06-S007b': [
+  // D06-S007b {neo}のマイアイランド（M-R352: 工房のスクリーンで）
+  'D06-S007b': d5Island(true),
+};
+
+/** D06-S007b (M-R352): Mercury on Bluena's screen on the workshop's wall — KIMORIN's ship, {neo}'s island, マイアイランド */
+export function d5Island(home: boolean): Step[] {
+  return [
     { t: 'scene', id: 'D06-S007b' },
-    { t: 'bgm', track: 'mercury' },
-    // フリージーの島のまわりに、帆に『プリプリ・ボカン』のジャケットの船。KIMORINの曲（2）が鳴りだす。サングラスの下から、また涙が一筋
+    { t: 'sprite', image: null },
+    ...projection('s/mercury-port', 'mercury'), // スクリーンの中に、水星の海の、フリージーの島
+    // 帆に『プリプリ・ボカン』のジャケットの船。KIMORINがスクリーンの船をタップすると、KIMORINの曲（2）。サングラスの下から、涙が一筋
     { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
     { t: 'say', who: 'KIMORIN', text: '……二回目でも、泣けますね。……ところで、なぜ私の船が、冷蔵庫の島に？' },
     { t: 'say', who: 'フリージー', text: '推してるからだ。' },
     { t: 'say', who: 'KIMORIN', text: '……私、どの星でも、推されていますね。' },
     { t: 'say', who: 'フリージー', text: '次は、{neo}の島だ。' },
-    { t: 'se', sound: 'whoosh' }, // 汽笛。海の底から五線の輪。白い砂とヤシの木の、小さな島がせり上がる。浜の立て札に『{neo}』
+    { t: 'se', sound: 'whoosh' }, // スクリーンの中で汽笛。海の底から五線の輪。白い砂とヤシの木の、小さな島がせり上がる。浜の立て札に『{neo}』
     { t: 'say', who: 'KIMORIN', text: '……島とは、生えるものだったのですね。' },
-    // ぽう、と汽笛。羅針盤の封印の船（招待者。いなければ、出さない：M-R343）。続いて、帆に『プリプリ・ボカン』の船
+    // ぽう、と汽笛。羅針盤の封印の船（招待者）。続いて、帆に『プリプリ・ボカン』の船
     { t: 'say', who: 'KIMORIN', text: '……ダチですから。当然、来ますね。' },
     { t: 'notice', text: '{neo}の島のまわりには、ダチと推しの曲が、音船になって88時間やってきます' },
     { t: 'say', who: 'フリージー', text: '空から見ろ。まだ知らない誰かの曲が流れ着く島が、いくらでもある。気に入ったら推せ。次から、{neo}の島にも来る。' },
     { t: 'notice', text: '2本の指でつまむと、空から海を見わたせます。島に降りると、知らない人の曲を聴けます。♡を押すと、その人の船が、{neo}の島にもやってくるようになります' },
     { t: 'say', who: 'フリージー', text: '家に入ってみろ。' },
-    { t: 'notice', text: '島の小さな家をタップする' },
-    // 新しいホーム：{neo}の島。家（自分の場所）をタップすると、レコードの並ぶ浜
-    { t: 'home', planet: 'mercury', place: 'neo', until: 'door', sent: { key: 'f_d06_sent_song', value: 'sail' } },
+    { t: 'notice', text: 'スクリーンの中の、島の小さな家をタップする' },
+    ...(home ? [{ t: 'home', planet: 'mercury', place: 'neo', until: 'door', sent: true } as Step] : [{ t: 'action', label: '家をタップする' } as Step]),
     { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
     { t: 'say', who: 'フリージー', text: '{neo}の作った曲は、ここに、レコードになって、ずっと並ぶ。' },
-    { t: 'branch', key: 'f_d06_sent_song', cases: { sail: 'isle-sail' }, otherwise: 'isle-keep' },
-    { t: 'label', id: 'isle-sail' },
-    // 棚のいちばん手前に、今、{neo}が月から飛ばした曲のレコードが、もう一枚、立っている
+    { t: 'notice', text: '水星の{neo}の場所は、マイアイランド。{neo}が飛ばした曲は、飛ばし先がどれでも、ここに並びます（〔ダチに飛ばす〕〔マイアイランドに飛ばす〕の曲は、水星のホームには並びません）' },
+    // 棚のいちばん手前に、今、{neo}が月から飛ばした曲のレコード。ジャケットに、船長の帽子をかぶった小さな{neo}
     { t: 'sprite', image: '@bati' },
     { t: 'say', who: 'バティ', text: 'ボクたちの歌、ちゃんと並んでる！' },
-    { t: 'goto', id: 'isle-end' },
-    { t: 'label', id: 'isle-keep' },
-    { t: 'say', who: 'フリージー', text: '飛ばすのは、いつでもいい。' },
-    { t: 'label', id: 'isle-end' },
     { t: 'notice', text: '島のまわりの船はダチと推しの曲（88時間）、島の家の棚は{neo}の曲（ずっと）。島の見た目は、あとで月の工房で{bati}と話して変えられます' },
     { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
     { t: 'say', who: 'フリージー', text: '{neo}の日常も、立派な歌になる。また聴かせてくれ。' },
-  ],
-};
+  ];
+}
+
+/** D06-S008 水星のスタンプ (M-R352: on the workshop's screen) → the screen goes → the night on the Moon */
+export const D5_STAMP: Step[] = [
+  { t: 'scene', id: 'D06-S008' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '{bati}、よく頑張りましたね。' },
+  { t: 'se', sound: 'stamp' },
+  { t: 'ticket', stamp: 'mercury' },
+  { t: 'caption', text: '切符に、水星のスタンプが押された' },
+  { t: 'sprite', image: 'kimorin-sun' }, // 切符の次の空いた欄を見て、丸いサングラスを、指でくいっとかけ直す
+  { t: 'say', who: 'KIMORIN', text: '明日は、火星。' },
+  ...screenGone('mercury'),
+  ...moonNight(),
+];
 
 // ───────────────────────────── day 6: MIKIE⭐︎DRILL (M-R351) ─────────────────────────────
 /**
@@ -359,44 +390,120 @@ export const D6_STUDIOS: Step[] = [
   { t: 'say', who: 'バティ', text: '工房に行こう！' },
 ];
 export const D6_NEW: Record<string, Step[]> = {
-  // D07-S005b {neo}のスタジオ
-  'D07-S005b': [
+  // D07-S005b {neo}のマイスタジオ（M-R352: 工房のスクリーンで）
+  'D07-S005b': d6Studio(true),
+};
+
+/** D07-S005b (M-R352): Mars on Bluena's screen on the workshop's wall — KIMORIN's UFO, {neo}'s studio, マイスタジオ */
+export function d6Studio(home: boolean): Step[] {
+  return [
     { t: 'scene', id: 'D07-S005b' },
-    // M-R349: back from the workshop — ヒポキンのスタジオの空に、金色の滑り台のマークのUFO（KIMORIN⭐︎）。空いっぱいに、金色の滑り台
+    { t: 'sprite', image: null },
+    ...projection('s/mars-screens', 'mars-play'), // スクリーンの中に、火星の町の、ヒポキンのスタジオの空
+    // 金色の滑り台のマークのUFO（KIMORIN）。KIMORINがスクリーンのUFOをタップすると、空いっぱいに、金色の滑り台
     { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
     { t: 'say', who: 'KIMORIN', text: '……空じゅうの、注目の的ですね。……ところで、なぜ私のUFOが、カバのスタジオに？' },
     { t: 'say', who: 'ヒポキン', text: '推してるからだ。' },
     { t: 'say', who: 'KIMORIN', text: '……私、全部の星で、推されていますね。' },
     { t: 'bgm', track: 'mars' },
-    { t: 'still', image: 's/arr-mars-city' }, // ヒポキンのスタジオのとなりに、まだ新しい四角いスタジオ。屋根の名札に『{neo}』
-    { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
     { t: 'say', who: 'ヒポキン', text: 'ここが、{neo}のスタジオだ。' },
-    // ひゅうん。羅針盤の封印のUFO（招待者。いなければ、出さない：M-R343）。続いて、金色の滑り台のマークのUFO
+    { t: 'screen', open: true, image: 's/arr-mars-city' }, // スクリーンの中。ヒポキンのスタジオのとなりに、まだ新しい四角いスタジオ。屋根の名札に『{neo}』
+    // ひゅうん。羅針盤の封印のUFO（招待者）。続いて、金色の滑り台のマークのUFO
     { t: 'say', who: 'KIMORIN', text: '……ダチですから。当然、来ますね。' },
     { t: 'notice', text: '{neo}のスタジオの空には、ダチと推しが、映像を連れて、UFOで88時間やってきます' },
     { t: 'say', who: 'ヒポキン', text: '上から見りゃ、まだ知らないやつの映像が集まる地区が、いくつもある。気に入ったら推せ。次から、{neo}の空にも来る。' },
     { t: 'notice', text: '2本の指でつまむと、空から街を見わたせます。地区に降りると、知らない人の映像を見られます。♡を押すと、その人のUFOが、{neo}のスタジオにも来るようになります' },
     { t: 'say', who: 'ヒポキン', text: '中に入れ。' },
-    { t: 'notice', text: '{neo}のスタジオの扉をタップする' },
-    // 新しいホーム：{neo}のスタジオ。扉（自分の場所）をタップすると、中の上映室
-    { t: 'home', planet: 'mars', place: 'neo', until: 'door', sent: { key: 'f_d07_sent_mv', value: 'send' } },
+    { t: 'notice', text: 'スクリーンの中の{neo}のスタジオの扉をタップする' },
+    ...(home ? [{ t: 'home', planet: 'mars', place: 'neo', until: 'door', sent: true } as Step] : [{ t: 'action', label: '扉をタップする' } as Step]),
     { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
     { t: 'say', who: 'ヒポキン', text: '{neo}の作った映像は、ここに、ずっとある。Bluenaで、映せ。' },
-    { t: 'branch', key: 'f_d07_sent_mv', cases: { send: 'studio-send' }, otherwise: 'studio-keep' },
-    { t: 'label', id: 'studio-send' },
-    // KIMORINがBluenaを光らせる。今、{neo}が月から飛ばした一本が、壁いっぱいに映る
+    { t: 'notice', text: '火星の{neo}の場所は、マイスタジオ。{neo}が飛ばした映像は、飛ばし先がどれでも、ここにかかります（〔ダチに飛ばす〕〔マイスタジオに飛ばす〕の映像は、火星のホームには並びません）' },
+    // KIMORINがBluenaを光らせる。スクリーンの中の白い壁に、今、{neo}が月から飛ばした一本が、壁いっぱいに映る
     { t: 'say', who: 'ヒポキン', text: '……いい画だ。' },
-    { t: 'goto', id: 'studio-end' },
-    { t: 'label', id: 'studio-keep' },
-    { t: 'say', who: 'ヒポキン', text: '飛ばすのは、いつでもいい。' },
-    { t: 'label', id: 'studio-end' },
     { t: 'notice', text: 'スタジオの空のUFOはダチと推しの映像（88時間）、スタジオの中の上映室は{neo}の映像（ずっと）。スタジオの見た目は、あとで月の工房で{bati}と話して変えられます' },
     { t: 'say', who: 'KIMORIN', text: 'ご覧なさい。土星、木星、水星、火星。四つの星に、作って、飛ばしきりました。……飛ばしきったケン!!' },
     { t: 'say', who: 'KIMORIN', text: '……失礼。少々、熱くなりました。' },
-    { t: 'se', sound: 'knock' }, // ヒポキンが、指を鳴らす。パチン
+    { t: 'se', sound: 'knock' }, // スクリーンの中で、ヒポキンが、指を鳴らす。パチン
     { t: 'say', who: 'ヒポキン', text: '{neo}の毎日も、一本の映画になる。\nまた見せに来い。' },
-  ],
-};
+  ];
+}
+
+/** M-R354: OBOLON's talk of Obolo Order was heard (day 6's night); SYS-S002 opens from here */
+export const ORDER_TALK_HEARD = 'f_d07_order_talk';
+/** M-R354: the Obolo Order talk of day 6's night (D07-S007), in the Moon temple */
+export const D6_ORDER_NOTE = 'Obolo Orderになると、毎月、体からマナが湧きます（月額88円）。ならなくても、ダチとの会話・星に遊びに行くこと・作ったものは、ずっとそのままです。決めるのは、旅の終わり（太陽）でも、設定からいつでもでも、かまいません';
+
+/**
+ * D07-S007 (M-R352 / M-R354): the stamp and the star map on the workshop's screen, the screen goes, then in the Moon
+ * temple the talk of Obolo Order (月に88円) — from here SYS-S002 (joining early from the settings) is open — and the night
+ */
+export const D6_NIGHT: Step[] = [
+  { t: 'scene', id: 'D07-S007' },
+  { t: 'bgm', track: 'night' },
+  { t: 'caption', text: 'その夜' },
+  { t: 'branch', key: 'f_join_early', cases: { true: 'night-early' }, otherwise: 'night-new' },
+  { t: 'label', id: 'night-new' },
+  // 工房の作業台の上で、{bati}が、スクリーンの中のスタジオの1枠を見上げている。光の体が、少しだけ透けている
+  { t: 'sprite', image: ['@bati-weak'] },
+  { t: 'wait', s: 2.5 },
+  { t: 'goto', id: 'night-stamp' },
+  { t: 'label', id: 'night-early' },
+  { t: 'sprite', image: ['@bati'] }, // 先にObolo Orderになった人は、透けない
+  { t: 'wait', s: 2.5 },
+  { t: 'label', id: 'night-stamp' },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'stamp' },
+  // 火星の欄に、ぽん、とスタンプ。4つの欄が全部うまる → 5つ目の欄『金星』 → ひとりでに裏返る：星図
+  { t: 'ticket', stamp: 'mars', flip: true },
+  { t: 'caption', text: '4つの星を、まわった' },
+  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: '……金星には、錠が、ありませんね。' },
+  { t: 'say', who: 'ヒポキン', text: '次は、金星だ。明日の朝、ロケットに乗れ。' },
+  // 切符の星図の火星の印のそばに、小さな金色の幕の絵。錠がかかっている（先にObolo Orderになった人は、錠が外れている）
+  { t: 'branch', key: 'f_join_early', cases: { true: 'theater-early' }, otherwise: 'theater-new' },
+  { t: 'label', id: 'theater-new' },
+  { t: 'notice', text: '火星シアター（Obolo Orderのみ）' },
+  { t: 'say', who: 'KIMORIN', text: '……この幕の絵は？' },
+  { t: 'say', who: 'ヒポキン', text: '火星シアターだ。町の奥にある。……結社の、昔の話がかかっている。' },
+  { t: 'say', who: 'KIMORIN', text: '……その先の三つの星も、そのシアターも、Obolo Orderになってから。ほら、やっぱり、お金です。' },
+  { t: 'goto', id: 'night-end' },
+  { t: 'label', id: 'theater-early' },
+  { t: 'notice', text: '火星シアター' },
+  { t: 'say', who: 'KIMORIN', text: '……この幕の絵は？' },
+  { t: 'say', who: 'ヒポキン', text: '火星シアターだ。町の奥にある。……結社の、昔の話がかかっている。' },
+  { t: 'say', who: 'KIMORIN', text: '……{neo}の幕は、もう錠が外れていますね。私のは、錠つきです。……ほら、やっぱり、お金です。' },
+  { t: 'label', id: 'night-end' },
+  ...screenGone('mars'),
+  // M-R354: 月の神殿。光の柱の中に、黒い球のOBOLON。KIMORINが、マナジェムを、手のひらで転がしている
+  { t: 'still', image: 's/moon-temple', fade: 0.8 },
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: 'OBOLONさん。マナジェムのマナを、全部使い切ったら、どうなるんですか？' },
+  { t: 'say', who: 'OBOLON', text: '、、、ダチと話すのも、星に遊びに行くのも、、、マナは、いらない。ずっと、できる。' },
+  { t: 'say', who: 'OBOLON', text: 'だが、、、魔法は、使えなくなる。新しく、作れなくなる。' },
+  { t: 'say', who: 'KIMORIN', text: 'では、マナを増やすには？' },
+  { t: 'say', who: 'OBOLON', text: '、、、Obolo Orderになれば、、、毎月、体から、マナが湧いてくる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、月に、88円だ。' },
+  { t: 'say', who: 'KIMORIN', text: 'はい、化けの皮が剥がれました。超高額入会費です。' },
+  { t: 'say', who: 'KIMORIN', text: 'バカバカしい。私は、地球に帰らせてもらいます。' },
+  { t: 'sprite', image: ['obolon', ''] }, // KIMORINが、ローブの裾をひるがえして、神殿の出口へ歩きだす
+  { t: 'se', sound: 'footsteps' },
+  { t: 'say', who: 'OBOLON', text: '、、、別に、今、決める必要は、ない。' },
+  { t: 'say', who: 'OBOLON', text: '明日も、明後日も、、、違う星に行く。全部見てから、決めればいいさ。' },
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // KIMORINが、足を止める
+  { t: 'say', who: 'KIMORIN', text: '、、、そうですか。確かに。' },
+  { t: 'say', who: 'KIMORIN', text: '全部の星を見てから決めるのも、悪くないですね。' },
+  { t: 'notice', text: D6_ORDER_NOTE },
+  { t: 'set', key: ORDER_TALK_HEARD, value: 'true' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッドで、KIMORIN⭐︎とうんちピンポンくんが、寝息を立てている
+  { t: 'sprite', image: ['kimorin-sun', '@bati'] },
+  { t: 'wait', s: 1.6 },
+  { t: 'sprite', image: null },
+  { t: 'caption', text: 'また明日' },
+  { t: 'end' },
+];
+
 /** D07-S002's steps of before from 「火星は、映像の星だ。……見てみろ。」 to the scene's end are replaced by D6_STUDIOS */
 export const D6_STUDIOS_FROM = '火星は、映像の星だ。……見てみろ。';
 
@@ -417,45 +524,60 @@ export const D7_BOOTHS: Step[] = [
   { t: 'say', who: 'バティ', text: '工房に行こう！' },
 ];
 export const D7_BOOTHS_FROM = 'ここは、ラジオの星だ。……近づけば、聞こえる。';
-/** D07V-S004 up to 「……生で、やりたくなったら、いつでも来い。」 (the stamp and the night after it stay the day's own steps) */
-export const D7_BOOTH: Step[] = [
-  { t: 'scene', id: 'D07V-S004' },
-  // M-R349: back from the workshop — ボスGのブースのまわりに、ひときわ大きな声の輪（KIMORIN⭐︎：すね毛、すね毛、すね毛楽しい！）
-  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '……遠くからでも、聞こえますね。さすが、私です。……ところで、なぜ私の番組が、ゴリラさんのブースに？' },
-  { t: 'say', who: 'ボスG', text: '推してるからだ。' },
-  { t: 'sprite', image: ['hatg', 'bossg', 'longg'] },
-  { t: 'say', who: 'ハットG', text: '推してる。' },
-  { t: 'say', who: 'ロングG', text: '推してるわ。' },
-  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '……私、宇宙じゅうで、推されていますね。' },
-  { t: 'say', who: 'ボスG', text: '……音量は、みんな、同じだ。' },
-  { t: 'bgm', track: 'night' },
-  { t: 'still', image: 's/venus-night' }, // ボスGのブースのとなりに、まるいガラスの小さなブース。屋根の名札に『{neo}』
-  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'say', who: 'ボスG', text: 'ここが、{neo}のブースだ。' },
-  // ふわり。羅針盤の封印の電波の輪（招待者。いなければ、出さない：M-R343）。続いて、すね毛の声の輪
-  { t: 'say', who: 'KIMORIN', text: '……ダチですから。当然、来ますね。' },
-  { t: 'notice', text: '{neo}のブースのまわりには、ダチと推しの番組が、電波の輪になって88時間漂ってきます' },
-  { t: 'say', who: 'ボスG', text: '雲の上には、まだ知らないやつの番組が集まる放送局が、いくつもある。気に入ったら推せ。次から、{neo}のブースにも来る。' },
-  { t: 'notice', text: '2本の指でつまむと、空から雲の海を見わたせます。放送局に降りると、知らない人の番組を聴けます。♡を押すと、その人の電波が、{neo}のブースにも漂ってくるようになります' },
-  { t: 'say', who: 'ボスG', text: '中に入れ。' },
-  { t: 'notice', text: '{neo}のブースの扉をタップする' },
-  // 新しいホーム：{neo}のブース。扉（自分の場所）をタップすると、マイクと棚
-  { t: 'home', planet: 'venus', place: 'neo', until: 'door', sent: { key: 'f_d07v_show', value: 'send' } },
-  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'say', who: 'ボスG', text: '{neo}の作った番組は、この棚に、ずっと並ぶ。いつでも、聴き返せる。' },
-  { t: 'branch', key: 'f_d07v_show', cases: { send: 'booth-send' }, otherwise: 'booth-keep' },
-  { t: 'label', id: 'booth-send' },
-  // 棚のいちばん手前に、今、{neo}が月から飛ばした番組のテープが、もう一本、立っている
-  { t: 'say', who: 'ボスG', text: '……いい番組だ。' },
-  { t: 'goto', id: 'booth-end' },
-  { t: 'label', id: 'booth-keep' },
-  { t: 'say', who: 'ボスG', text: '飛ばすのは、いつでもいい。' },
-  { t: 'label', id: 'booth-end' },
-  { t: 'notice', text: 'ブースのまわりの電波はダチと推しの番組（88時間）、ブースの中の棚は{neo}の番組（ずっと）。ブースの見た目は、あとで月の工房で{bati}と話して変えられます' },
-];
-export const D7_BOOTH_UNTIL = '……生で、やりたくなったら、いつでも来い。';
+/**
+ * D07V-S004 (M-R352): Venus on Bluena's screen on the workshop's wall — KIMORIN's show at ボスG's booth, {neo}'s booth and
+ * マイブース, the fifth stamp; the screen goes and the night is on the Moon. `home`: the new home opens for the door.
+ */
+export function d7Booth(home: boolean): Step[] {
+  return [
+    { t: 'scene', id: 'D07V-S004' },
+    { t: 'sprite', image: null },
+    ...projection('s/venus-stage', 'venus'), // スクリーンの中に、金星の雲の上の、ボスGのブース
+    // ボスGのブースのまわりに、ひときわ大きな声の輪（KIMORIN⭐︎：すね毛、すね毛、すね毛楽しい！）
+    { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
+    { t: 'say', who: 'KIMORIN', text: '……遠くからでも、聞こえますね。さすが、私です。……ところで、なぜ私の番組が、ゴリラさんのブースに？' },
+    { t: 'say', who: 'ボスG', text: '推してるからだ。' },
+    { t: 'sprite', image: ['hatg', 'bossg', 'longg'] },
+    { t: 'say', who: 'ハットG', text: '推してる。' },
+    { t: 'say', who: 'ロングG', text: '推してるわ。' },
+    { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
+    { t: 'say', who: 'KIMORIN', text: '……私、宇宙じゅうで、推されていますね。' },
+    { t: 'say', who: 'ボスG', text: '……音量は、みんな、同じだ。' },
+    { t: 'say', who: 'ボスG', text: 'ここが、{neo}のブースだ。' },
+    { t: 'bgm', track: 'night' },
+    { t: 'screen', open: true, image: 's/venus-night' }, // スクリーンの中。まるいガラスの小さなブース。屋根の名札に『{neo}』。『ON AIR』は消えている
+    // ふわり。羅針盤の封印の電波の輪（招待者）。続いて、すね毛の声の輪
+    { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
+    { t: 'say', who: 'KIMORIN', text: '……ダチですから。当然、来ますね。' },
+    { t: 'notice', text: '{neo}のブースのまわりには、ダチと推しの番組が、電波の輪になって88時間漂ってきます' },
+    { t: 'say', who: 'ボスG', text: '雲の上には、まだ知らないやつの番組が集まる放送局が、いくつもある。気に入ったら推せ。次から、{neo}のブースにも来る。' },
+    { t: 'notice', text: '2本の指でつまむと、空から雲の海を見わたせます。放送局に降りると、知らない人の番組を聴けます。♡を押すと、その人の電波が、{neo}のブースにも漂ってくるようになります' },
+    { t: 'say', who: 'ボスG', text: '中に入れ。' },
+    { t: 'notice', text: 'スクリーンの中の{neo}のブースの扉をタップする' },
+    ...(home ? [{ t: 'home', planet: 'venus', place: 'neo', until: 'door', sent: true } as Step] : [{ t: 'action', label: '扉をタップする' } as Step]),
+    { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
+    { t: 'say', who: 'ボスG', text: '{neo}の作った番組は、この棚に、ずっと並ぶ。いつでも、聴き返せる。' },
+    { t: 'notice', text: '金星の{neo}の場所は、マイブース。{neo}が飛ばした番組は、飛ばし先がどれでも、ここに並びます（〔ダチに飛ばす〕〔マイブースに飛ばす〕の番組は、金星のホームには並びません）' },
+    // 棚のいちばん手前に、今、{neo}が月から飛ばした番組のテープが、もう一本、立っている
+    { t: 'say', who: 'ボスG', text: '……いい番組だ。' },
+    { t: 'notice', text: 'ブースのまわりの電波はダチと推しの番組（88時間）、ブースの中の棚は{neo}の番組（ずっと）。ブースの見た目は、あとで月の工房で{bati}と話して変えられます' },
+    { t: 'say', who: 'ボスG', text: '……生で、やりたくなったら、いつでも来い。' },
+    { t: 'say', who: 'KIMORIN', text: '生、ですか。……心の準備が、要りますね。' },
+    { t: 'notice', text: '生配信は、Obolo Orderになったあと、金星の放送ブースから始められます' },
+    { t: 'se', sound: 'stamp' },
+    { t: 'ticket', stamp: 'venus' }, // 5つの欄が、全部うまる。切符が、金色に光る
+    { t: 'caption', text: '5つの星を、まわった' },
+    { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
+    // M-R341: the journey goes on — Pluto is tomorrow
+    { t: 'say', who: 'ボスG', text: '明日は、冥王星だ。いちばん遠くて、暗い星だ。' },
+    { t: 'say', who: 'KIMORIN', text: '……まだ、星めぐりは続くのですね。' },
+    { t: 'sprite', image: 'kimorin-sun' },
+    { t: 'say', who: 'KIMORIN', text: '……{neo}の曲が、まだ耳に残っています。……すね毛の、次くらいに。' },
+    { t: 'set', key: 'f_d07v_done', value: 'true' },
+    ...screenGone('venus'),
+    ...moonNight(),
+  ];
+}
 
 /**
  * A scene's steps of before with a stretch replaced: from the 'say' whose text is `from` (that step too) up to the 'say'

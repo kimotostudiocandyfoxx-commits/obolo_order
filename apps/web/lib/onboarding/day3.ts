@@ -1,10 +1,11 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { day3NewHomes, journeyNotes } from './newHomeScenes';
-import { fromWorkshop, TOLD, toWorkshop } from './workshop';
+import { OBOLO_CARD_INTRO } from './dachiChat';
+import { projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from './workshop';
 
 /**
- * DAY 3 【月 → 土星 → 月の工房 → 土星】 — wip/P02/c02.md D04-S002, c03.md D04-S003 → S005 → S002b → S005c → S007 (M-R349,
+ * DAY 3 【月 → 土星 → 月の工房（→ 月の広場）】 — wip/P02/c02.md D04-S002, c03.md D04-S003 → S005 → S002b → S005c → S007 (M-R349,
  * the planet first; the scene ids say D04 but it is day 3).
  *  - the Moon morning: Obolo Neo, Bluena (f_d04_bluena), 「作るのは、月。しまうのは、Bluena。見せるのは、、、星だ。」, the
  *    gate's 88 minutes (MONBAN on Bluena's screen), OBOLON 「、、、コロリンが、どう生きているか。土星へ、遊びに行け。」, the
@@ -13,14 +14,20 @@ import { fromWorkshop, TOLD, toWorkshop } from './workshop';
  *    (D04-S005, the 'home' step: 星のホーム), then {bati}「工房に行こう！」
  *  - D04-S002b, through Bluena's gate in the Moon workshop (the 88 minutes stop there, workshop.ts): OBOLON shows the
  *    workshop and teaches the kororin (TOLD, ⑥); Bluena gains the sound-wave shelf; KIMORIN⭐︎'s 「うんち。」 kororin
- *    sings; {neo}'s two kororins are made in {bati}'s chat (the 'atelier' step: cards, in Bluena at once); 〔土星へ飛ばす〕
- *    or 〔今は飛ばさない〕 (f_d04_fly = fly / skip); the gate back to the siblings' record
- *  - D04-S005c: KIMORIN⭐︎'s kororins fall on the siblings' record (the sister pushes him), the dachi with KIMORIN⭐︎ and
- *    {inviter}, {neo}'s own record with their kororins falling in, touched until all are heard ('home'), the first voice
- *    message in the inviter's dachi thread ('dachivoice': f_d04_voice_reply = reply / later)
- *  - the night: the Saturn stamp, back to the Moon to sleep
+ *    sings; {neo}'s two kororins are made in {bati}'s chat (the 'atelier' step: cards, in Bluena at once); M-R352: sent with
+ *    the cards' three buttons 〔土星に飛ばす〕〔ダチに飛ばす〕〔マイレコードに飛ばす〕 (f_send_scope_d04 = planet / dachi / mine)
+ *  - D04-S005c (M-R352: still in the workshop): Saturn on Bluena's screen on the white wall — KIMORIN's kororins on the
+ *    siblings' record, {neo}'s マイレコード, the kororin and the record's colour, the dachi with KIMORIN, {neo}'s record
+ *    touched until all are heard ('home'), the Saturn stamp, the brother's 「明日は木星だZE!!」; the screen goes
+ *  - D04-S007: out on the Moon plaza the inviter walks up in their own space look, 「やぁ！」 as text only, 〔{inviter}が
+ *    ダチになった〕, the dachi talk opens ('dachivoice': the オボロカード unlock point, DACHI_CHAT_OPEN; f_d04_voice_reply
+ *    = reply / later); the night in the Moon temple. Invite-only: no branch for nobody having invited
  * Nothing is made on Saturn itself (M-R208): the making is in the Moon workshop.
  */
+/** D04-S002b's 〔画面：飛ばし先は3つ｜…〕 (M-R352) */
+export const D3_SEND_NOTE =
+  '飛ばし先は3つ｜〔土星に飛ばす〕みんなが見られます（88時間、土星の巨大なDJレコードの上で、みんなのコロリンとサイファーし、土星のホームにも並びます。知らない人に推されることもあります。{neo}が土星にいない間も続きます）｜〔ダチに飛ばす〕ダチだけが見られます｜〔マイレコードに飛ばす〕{neo}だけが見られます｜どれを選んでも、土星の{neo}のマイレコードに並びます（Bluenaの中のコロリンと同じ物です）。{neo}は全部、ダチは〔土星〕と〔ダチ〕のもの、ダチでない人は〔土星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
+
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY3_OLD: Step[] = [
   // D04-S002 おはようございます／Bluena（M-R207：{bati}は2日目に生まれている。Bluenaと月の工房はここで）
@@ -218,99 +225,63 @@ const DAY3_OLD: Step[] = [
   { t: 'say', who: 'バティ', text: 'ぜんぶ、Bluenaに、しまってあるよ！' },
   { t: 'notice', text: 'コロリンは、できたらすぐ、Bluenaの音の波の棚に、日付と時刻つきでしまわれます。{neo}だけが見られます。コロリンは、いつでも、このチャットで作れます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、見せたいコロリンは、土星へ、飛ばせる。' },
-  { t: 'notice', text: 'カードの〔飛ばす〕を押すと、コロリンが土星へ飛びます（何個でも。飛ばさなくてもいい）。飛ばしたコロリンは、88時間、土星の巨大なDJレコードの上で、みんなのコロリンとサイファーします' },
-  { t: 'say', who: 'KIMORIN', text: 'では、全部。……全部、名作ですので。' }, // 〔飛ばす〕を二つとも。コロリンが二つ、天井の窓から宇宙へ
+  { t: 'say', who: 'OBOLON', text: '、、、作ったコロリンは、飛ばせる。誰に見せるかは、お前が、選べ。' },
+  // チャットのコロリンのカードの下に、ボタンが三つ光る：〔土星に飛ばす〕〔ダチに飛ばす〕〔マイレコードに飛ばす〕
+  { t: 'notice', text: D3_SEND_NOTE },
+  { t: 'say', who: 'KIMORIN', text: 'では、全部。……全部、名作ですので。' }, // 二つのカードの〔土星に飛ばす〕。KIMORINのコロリンが二つ、天井の窓から宇宙へ
   { t: 'se', sound: 'whoosh' },
-  {
-    t: 'choice',
-    key: 'f_d04_fly',
-    options: [
-      { label: '土星へ飛ばす', goto: 'fly' },
-      { label: '今は飛ばさない', goto: 'skip' },
-    ],
-  },
-  { t: 'label', id: 'fly' },
-  { t: 'set', key: 'f_d04_fly', value: 'fly' },
-  { t: 'se', sound: 'whoosh' },
-  { t: 'caption', text: 'コロリンが、土星へ飛んでいった' },
-  { t: 'goto', id: 'flown' },
-  { t: 'label', id: 'skip' },
-  { t: 'set', key: 'f_d04_fly', value: 'skip' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
-  { t: 'label', id: 'flown' },
-  // 〔門が閉じて、土星の、兄妹のレコードの前へ戻る〕
-  ...fromWorkshop('s/saturn-takoyaki-record', 'saturn'),
+  // M-R352: カードごとに一つ選ぶ — the cards' three buttons (the atelier's fly mode); the day's flag f_send_scope_d04
+  ...sendSteps('saturn', {
+    planet: [{ t: 'se', sound: 'whoosh' }, { t: 'caption', text: 'コロリンが、土星へ飛んでいった' }],
+    dachi: [{ t: 'se', sound: 'sparkle' }, { t: 'caption', text: 'コロリンが、ダチのところへ飛んでいった' }],
+    mine: [{ t: 'se', sound: 'sparkle' }, { t: 'caption', text: 'コロリンが、マイレコードへ飛んでいった' }],
+  }),
 
-  // D04-S005c ダチになる／自分のレコード／はじめての声のメッセージ（M-R257 / M-R259: {neo}のレコードで、転がるコロリンを自分で触って聞く）
+  // D04-S005c 土星のマイレコード／KIMORINとダチになる（M-R352: 工房のまま、Bluenaのスクリーンで土星を見る。土星へは戻らない）
   { t: 'scene', id: 'D04-S005c' },
-  { t: 'sprite', image: null }, // 白い狐の顔のコロリンが二つ、空から、兄妹のレコードに、ころころ降ってくる。シスターが、ひょいと投げる
+  { t: 'sprite', image: null },
+  // {neo}のBluenaの側面の小さなレンズが光り、工房の白い壁に正方形のスクリーン。スクリーンの中に、土星の、たこ焼き兄妹の派手なレコード
+  ...projection('s/saturn-takoyaki-record', 'saturn'),
+  // 白い狐の顔のコロリンが二つ、空から、兄妹のレコードに、ころころ降ってくる。シスターが、ひょいと投げる
   { t: 'say', who: 'コロリン', text: '♪うんち。♪', voice: 'KIMORIN' },
-  { t: 'wait', s: 1.2, keepChat: true }, // シーン……。たこ焼きの二人が、一瞬だけ、固まる
+  { t: 'wait', s: 1.2, keepChat: true }, // シーン……。スクリーンの中で、たこ焼きの二人が、一瞬だけ、固まる
   { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
   { t: 'say', who: 'たこ焼きシスター', text: '……今、KIMORINが月から飛ばしたのね。私、KIMORINを推してるの。' },
   { t: 'say', who: 'KIMORIN', text: '……私、推されていたのですね。……さすが、私です。' },
   { t: 'say', who: 'たこ焼きブラザー', text: '次は、{neo}のレコードだZE!!' },
-  { t: 'still', image: 's/saturn-my-record' }, // まっさらなレコードが一枚。ふちの名札に『{neo}』。となりに白いふちの『KIMORIN⭐︎』のレコード
-  { t: 'branch', key: 'f_d04_fly', cases: { fly: 'own-fly' }, otherwise: 'own-skip' },
-  { t: 'label', id: 'own-fly' },
-  // {neo}のレコードの溝に、{neo}のコロリンが一つ。ふちが、金色に光っている
-  { t: 'say', who: 'たこ焼きシスター', text: '今、月から飛ばしたコロリンね。自分のコロリンは、ずっと、自分のレコードにいるワ。' },
-  { t: 'goto', id: 'own-end' },
-  { t: 'label', id: 'own-skip' },
-  // {neo}のレコードの溝は、まだ、からっぽ
-  { t: 'say', who: 'たこ焼きシスター', text: '{neo}のコロリンは、まだBluenaの中ね。飛ばしたら、ここに降ってくるワ。' },
-  { t: 'label', id: 'own-end' },
+  // スクリーンの中。まっさらなレコードが一枚。ふちの名札に『{neo}』。となりに白いふちの『KIMORIN』のレコード。{neo}のコロリンが溝に
+  { t: 'screen', open: true, image: 's/saturn-my-record' },
+  { t: 'notice', text: '土星の{neo}の場所は、マイレコード。{neo}が飛ばしたコロリンは、飛ばし先がどれでも、ここに並びます（〔ダチに飛ばす〕〔マイレコードに飛ばす〕のコロリンは、土星のホームには並びません）' },
+  // M-R353: 住人の「今、月から飛ばした〜」は planet・dachi の時だけ
+  ...unlessMine('saturn', 'own-flown', [{ t: 'say', who: 'たこ焼きシスター', text: '今、月から飛ばしたコロリンね。自分のコロリンは、ずっと、自分のレコードにいるワ。' }]),
   // M-R266: まず{neo}のコロリンを8体から選ぶ。M-R263: それから、レコードの色（変えたくなったら、月で{bati}に頼む）
   { t: 'say', who: 'たこ焼きシスター', text: 'そうだワ。まずは、{neo}のコロリンを決めないとね。' },
   { t: 'kororin' }, // あなたのコロリンを選んでね（8体：しろもち・きんぴか・もも・みんと・ぷらむ・そら・ぴーち・よぞら）
   { t: 'say', who: 'たこ焼きシスター', text: 'かわいいワ。これから{neo}が飛ばすコロリンは、みんなこの子の中に入って届くのよ。' },
   { t: 'say', who: 'たこ焼きシスター', text: 'それから、{neo}のレコード、何色にする？' },
-  { t: 'recordcolour' }, // レコードの色を選ぶ（黒・ピンク・ラベンダー・ミント・ゴールド・空色）。選ぶと、{neo}のレコードが、その色にふわっと変わる
+  { t: 'recordcolour' }, // レコードの色を選ぶ。選ぶと、スクリーンの中の{neo}のレコードが、その色にふわっと変わる
   { t: 'say', who: 'たこ焼きシスター', text: '似合ってるワ。コロリンもレコードも、変えたくなったら、月で{bati}に言えば、いつでも変えてくれるワ。' },
-  // M-R343: nobody invited {name} (an operator invitation) → the inviter's kororin, name card and message are not shown
-  { t: 'branch', key: 'f_inviter', cases: { none: 'inv-a-end' }, otherwise: 'inv-a' },
-  { t: 'label', id: 'inv-a' },
-  { t: 'fx', fx: 'ring-drop' }, // ひゅう。羅針盤の形の金の封印がついたコロリンが一つ、{neo}のレコードの上に、ぽとん
-  { t: 'say', who: 'たこ焼きブラザー', text: '今のは、招待者の、{inviter}のだZE。' },
-  { t: 'say', who: 'たこ焼きシスター', text: '{neo}を、ここに招いてくれた人だワ。' },
-  { t: 'fx', fx: null },
-  { t: 'label', id: 'inv-a-end' },
   { t: 'say', who: 'たこ焼きブラザー', text: '土星では、作ったものを届け合う仲間を、ダチって呼ぶZE。' },
   { t: 'say', who: 'たこ焼きブラザー', text: 'ダチは、本当に知ってる奴とだけ、なるもんだZE。' },
   { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: 'では、ダチに、なりましょう。……というか、もう、ダチですよね？' }, // 手を差し出す。{neo}と、握手
+  { t: 'say', who: 'KIMORIN', text: 'では、ダチに、なりましょう。……というか、もう、ダチですよね？' }, // となりの作業台から、手を差し出す。{neo}と、握手
   { t: 'se', sound: 'chime' },
-  { t: 'caption', text: 'KIMORIN⭐︎がダチになった' },
+  { t: 'caption', text: 'KIMORINがダチになった' },
   { t: 'set', key: 'f_dachi_kimorin', value: 'true' },
-  // ひゅう、ぽとん。{neo}のレコードに、白い狐の顔のコロリンが、もう一つ降ってくる
-  { t: 'say', who: 'KIMORIN', text: '……さっそく、私のが、行きましたね。' }, // KIMORIN⭐︎の扇の尾が、ぱたぱた揺れている
-  // 右上の〔ダチ〕がひらく。名札が二つ。『ダチ　KIMORIN⭐︎』と、羅針盤の封印の{inviter}の名札。招待状のひとことが金色の字で
-  { t: 'branch', key: 'f_inviter', cases: { none: 'inv-b-end' }, otherwise: 'inv-b' },
-  { t: 'label', id: 'inv-b' },
-  { t: 'caption', text: '「{inviter_message}」', when: 'inviterMessage' },
-  { t: 'se', sound: 'chime' },
-  { t: 'caption', text: '{inviter}がダチになった' },
-  { t: 'set', key: 'f_dachi_inviter', value: 'true' },
-  { t: 'set', key: 'f_d04_dachi_inviter', value: 'true' },
-  { t: 'label', id: 'inv-b-end' },
+  // スクリーンの中。ひゅう、ぽとん。{neo}のレコードに、白い狐の顔のコロリンが、もう一つ降ってくる
+  { t: 'say', who: 'KIMORIN', text: '……さっそく、私のが、行きましたね。' }, // KIMORINの扇の尾が、ぱたぱた揺れている
   { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
   { t: 'say', who: 'たこ焼きシスター', text: 'ダチや、{neo}が推した人がコロリンを飛ばすと、{neo}のレコードに降ってくるの。降ってきたコロリンは、88時間ここで歌って、その人のレコードに帰っていくワ。' },
   { t: 'say', who: 'KIMORIN', text: '推し、ですか。……私は、ずっと、自分推しです。' },
   { t: 'notice', text: 'ダチになれるのは、招待状でつながった、本当に知っている人だけです。知らない人から、ダチの申しこみが来ることはありません。ほかの星で見かけた作品の人は、〔推す〕で推せます' },
   { t: 'say', who: 'たこ焼きブラザー', text: 'さあ、{neo}も、触ってみるZE!!' },
-  // 星のホーム：{neo}のレコード。降ってきたコロリンたちが、ころころ転がっている。全部聞くと、次へ
+  // 星のホーム：スクリーンの中の{neo}のレコード（スクリーンの中のコロリンも、指で触れます）。全部聞くと、次へ
   { t: 'home', planet: 'saturn', place: 'neo' },
-  { t: 'branch', key: 'f_d04_fly', cases: { fly: 'touch-fly' }, otherwise: 'touch-end' },
-  { t: 'label', id: 'touch-fly' },
-  { t: 'sprite', image: null }, // {neo}のコロリン。サングラスがシャキーンと落ち、{neo}の声のまま歌う
+  { t: 'sprite', image: null }, // {neo}のコロリン。サングラスがシャキーンと落ち、{neo}の声のまま歌う（どの飛ばし先でも、マイレコードにいる）
   { t: 'say', who: 'コロリン', text: '♪〈{neo}が吹き込んだ言葉、そのまま〉♪' },
   { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] },
   { t: 'say', who: 'たこ焼きシスター', text: '……いい声だワ。' },
-  { t: 'label', id: 'touch-end' },
-  // 羅針盤の封印のコロリンを、はじく。{inviter}の声で、短く歌って、溝へ。白い狐の顔のコロリンを、投げる
-  { t: 'sprite', image: null },
+  { t: 'sprite', image: null }, // 白い狐の顔のコロリンを、投げる
   { t: 'say', who: 'コロリン', text: '♪うんち。♪', voice: 'KIMORIN' },
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……大舞台でも、堂々としていますね。さすが、私です。' },
@@ -318,44 +289,52 @@ const DAY3_OLD: Step[] = [
   { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] },
   { t: 'say', who: 'たこ焼きシスター', text: '全部、聞いたワね。新しいコロリンが降ってきたら、また転がってるワ。' },
   { t: 'notice', text: '転がっているコロリンは、前に開いてから降ってきた新しいコロリンです。つつく・はじく・投げると喋って、溝にしまわれます。〔▶ 全部流す〕で、溝のコロリンを、針のマイクの前でまとめて聞けます' },
-  // ピロン。チャットの画面の左のバナーが光る。{bati}の下に『{inviter}』と『KIMORIN⭐︎』の会話。『{inviter}』に声のメッセージ
-  { t: 'branch', key: 'f_inviter', cases: { none: 'reply-end' }, otherwise: 'inv-c' },
-  { t: 'label', id: 'inv-c' },
-  { t: 'se', sound: 'blip' },
-  { t: 'notice', text: '左のバナーを開いて、『{inviter}』を押す。声のメッセージを再生する' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '{neo}、声で、返してみよう！' },
-  { t: 'notice', text: 'ダチとの会話も、{bati}とのチャットと同じ画面です。マイクのボタンを押している間だけ録音され、離すと送る前に聞き直せます。Bluenaの作品も、カードで送れます' },
-  // the inviter's thread full screen: their recorded voice message — or, when they recorded none, their words as a text
-  // message (M-R343: no MIKIE⭐︎DRILL stand-in before Order) — 〔声で返す〕 by the mic, 〔あとで〕
-  {
-    t: 'dachivoice',
-    fallback: { t: 'say', who: '{inviter}', text: 'ようこそ。……あなたのつぶやき、聞こえたよ。' },
-  },
-  { t: 'branch', key: 'f_d04_voice_reply', cases: { reply: 'reply' }, otherwise: 'reply-later' },
-  { t: 'label', id: 'reply' },
-  { t: 'caption', text: 'はじめての声のメッセージを送った' },
-  { t: 'goto', id: 'reply-end' },
-  { t: 'label', id: 'reply-later' },
-  { t: 'say', who: 'バティ', text: 'いつでも、左のバナーから、返せるよ！' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……私にも、送っていいですよ。返事は、気が向いたら、しますので。' },
-  { t: 'notice', text: '声のメッセージは、ダチどうしの間だけで届きます。知らない人からは届きません。困った時は、会話の右上から、ブロックや通報ができます' },
-  { t: 'label', id: 'reply-end' },
-  { t: 'sprite', image: null },
-
-  // D04-S007 土星の夜 → 月へ帰って眠る
-  { t: 'scene', id: 'D04-S007' },
-  { t: 'bgm', track: 'night' },
-  { t: 'caption', text: 'その夜' },
-  { t: 'still', image: 's/saturn-my-record' }, // {neo}のレコードのふちに、腰かける。頭上で、輪が、ごう、と回る。あちこちのコロリンが、小さく歌っている
   { t: 'se', sound: 'stamp' },
   { t: 'ticket', stamp: 'saturn' },
   { t: 'caption', text: '切符に、土星のスタンプが押された' },
   { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] },
   { t: 'say', who: 'たこ焼きブラザー', text: '明日は木星だZE!!　遅れるんじゃねぇZE!!' },
+  ...screenGone('saturn'), // スクリーンが消える〔画面：土星の{neo}のマイレコードには、ホームの地図から、いつでも遊びに行けます〕
+
+  // D04-S007 月の広場の招待者／月の夜（M-R352: 工房を出て月の広場へ。招待者が、本人の選んだ宇宙での姿で歩いてくる）
+  { t: 'scene', id: 'D04-S007' },
+  { t: 'cam', move: 'out' },
+  { t: 'still', image: 's/moon-surface', fade: 0.8 }, // 月の神殿の外の、月の広場。白い砂の上に、ロケットの発射台。空に、青い地球
+  { t: 'se', sound: 'footsteps' },
+  // 広場の向こうから、{inviter}が自分で選んだ宇宙での姿で歩いてくる。胸もとに、羅針盤の形の金の封印。{neo}の前で、足を止める
+  { t: 'sprite', image: '@inviter' },
+  { t: 'wait', s: 1.4 },
+  // 頭の上に、名札『{inviter}』。文字だけの「やぁ！」（声は出さない：M-R353）
+  { t: 'say', who: '{inviter}', text: 'やぁ！' },
+  // M-R354: the invitation's note is read on day 2 (the letter with the mana gem), not under the name tag any more
+  { t: 'se', sound: 'chime' },
+  { t: 'caption', text: '{inviter}がダチになった' },
+  { t: 'set', key: 'f_dachi_inviter', value: 'true' },
+  { t: 'set', key: 'f_d04_dachi_inviter', value: 'true' },
   { t: 'sprite', image: null },
-  { t: 'se', sound: 'rocket' }, // ロケットが、土星から月へ帰る
+  // ピロン。チャットの画面が開く。左のバナーの会話の一覧の、{bati}の下に、『{inviter}』と『KIMORIN』の会話
+  { t: 'se', sound: 'blip' },
+  { t: 'notice', text: '右上の〔ダチ〕に、名札が二つ並ぶ。白い狐の顔の『ダチ　KIMORIN』と、羅針盤の封印の『ダチ　{inviter}』' },
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '{neo}、声で、返してみよう！' },
+  { t: 'notice', text: 'ダチとの会話も、{bati}とのチャットと同じ画面です。マイクのボタンを押している間だけ録音され、離すと送る前に聞き直せます。Bluenaの作品も、カードで送れます' },
+  // the inviter's dachi talk full screen (POST /dachi/inviter sets Me.dachiAt) — the オボロカード unlock point
+  // (DACHI_CHAT_OPEN); 〔声で返す〕 by the mic, 〔あとで〕. M-R353: no voice message from the inviter here
+  { t: 'dachivoice', card: { line: OBOLO_CARD_INTRO } },
+  { t: 'branch', key: 'f_d04_voice_reply', cases: { reply: 'reply' }, otherwise: 'reply-later' },
+  { t: 'label', id: 'reply' },
+  { t: 'caption', text: 'はじめての声のメッセージを送った' },
+  { t: 'goto', id: 'reply-end' },
+  { t: 'label', id: 'reply-later' },
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: 'いつでも、左のバナーから、返せるよ！' },
+  { t: 'label', id: 'reply-end' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '……私にも、送っていいですよ。返事は、気が向いたら、しますので。' },
+  { t: 'notice', text: '声のメッセージは、ダチどうしの間だけで届きます。知らない人からは届きません。困った時は、会話の右上から、ブロックや通報ができます' },
+  { t: 'sprite', image: null },
+  { t: 'bgm', track: 'night' },
+  { t: 'caption', text: 'その夜' },
   { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッド。{bati}は、{neo}の枕もとで丸くなる。光の糸が一本、木星の方角へ
   { t: 'sprite', image: ['kimorin-sun', '@bati'] },
   { t: 'say', who: 'KIMORIN', text: '……明日は、あっちですね。' }, // 寝ぼけて、丸いサングラスを押し上げて、光の糸の先を、じっと見る

@@ -27,6 +27,12 @@ export class UsersController {
     return this.users.getMe(userId);
   }
 
+  /** M-R352 (D04-S007): the one who invited you, as they walk across the Moon plaza — their name and space look */
+  @Get('inviter')
+  inviter(@UserId() userId: string) {
+    return this.users.inviter(userId);
+  }
+
   @Patch()
   update(@UserId() userId: string, @Body() body: unknown) {
     return this.users.updateMe(userId, parseBody(UpdateProfileBody, body));
