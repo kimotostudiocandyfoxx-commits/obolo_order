@@ -258,7 +258,7 @@ describe('2-3 a report is kept per work and the reporter stops seeing that perso
     const one = /NOT EXISTS \(SELECT 1 FROM person_hides ph WHERE ph\.user_id = \$\d+ AND ph\.hidden_id = "(\w+)"\."user_id"\)/;
     const since = flyingSince(new Date('2026-11-25T00:00:00Z'));
     const s = storeOf('saturn')!;
-    for (const q1 of [aroundWhere(s, 'me', 'saturn_post', since), farWhere(s, 'me', 'saturn_post', since), continentWhere('me', 'saturn')!, planetWorkScope('me', saturnPosts.userId, 'saturn_post', saturnPosts.id)]) {
+    for (const q1 of [aroundWhere(s, 'me', 'saturn_post', since), farWhere(s, 'me', 'saturn_post', since), continentWhere('me', 'saturn')!, planetWorkScope('me', saturnPosts.userId, 'saturn_post', saturnPosts.id, saturnPosts.scope)]) {
       const r = render(q1);
       expect(r.sql).toMatch(one);
       expect(r.params).toContain('me');
@@ -324,6 +324,8 @@ describe('2-5 ☆ a work into Bluena', () => {
     const m = memDb(q([userBlocks, [[], [{ x: 'b' }], []]], [personHides, [[], [{ x: 'me' }]]]));
     const svc = new PlanetWorksService(m.db as never, mockLlm);
     (svc as unknown as Record<string, unknown>).facts = async () => ({ userId: 'stranger', planet: 'jupiter', tags: { main: null, moods: [] }, words: '' });
+    // M-R352: the scope rule itself is pinned on Postgres (work-scope.pg.test.ts); here the work is one 'me' may see
+    (svc as unknown as Record<string, unknown>).canSee = async () => true;
     expect(await svc.save('me', 'jupiter_post', 'j1', true)).toEqual({ saved: true });
     expect(m.writes[0]).toMatchObject({ v: { userId: 'me', kind: 'jupiter_post', postId: 'j1' } });
     await expect(svc.save('me', 'jupiter_post', 'j1', true)).rejects.toThrow();

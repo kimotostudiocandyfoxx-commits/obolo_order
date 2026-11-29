@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { type ChatTurn, type LlmProvider, moderateText } from '@obolo/ai';
-import { demoGame, gameFromTemplate, gameTemplateSystem, gameTemplateUser, gameTierOf, KIND_HOME_PLANET, GAME_REFUNDS_PER_DAY, gameSystem, gameUser, jstDay, MAKE_COST, validateGameCode, type GameBrokenBody, type GameMakeKind, type GameTemplateId, type GameView, type MakeConfirm, type SpellTag } from '@obolo/shared';
+import { DEFAULT_WORK_SCOPE, type WorkScope, demoGame, gameFromTemplate, gameTemplateSystem, gameTemplateUser, gameTierOf, KIND_HOME_PLANET, GAME_REFUNDS_PER_DAY, gameSystem, gameUser, jstDay, MAKE_COST, validateGameCode, type GameBrokenBody, type GameMakeKind, type GameTemplateId, type GameView, type MakeConfirm, type SpellTag } from '@obolo/shared';
 import { Script } from 'node:vm';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -111,10 +111,10 @@ export class GameService {
   }
 
   /** 05: the game flies to Neptune (its 88 hours start now); `on: false` brings it back to the Moon */
-  async fly(userId: string, id: string, on = true): Promise<{ id: string; flownAt: string | null }> {
+  async fly(userId: string, id: string, on = true, scope: WorkScope = DEFAULT_WORK_SCOPE): Promise<{ id: string; flownAt: string | null }> {
     const row = await this.own(userId, id);
     const flownAt = on ? new Date() : null;
-    await this.db.write.update(games).set({ flownAt, updatedAt: new Date() }).where(eq(games.id, row.id));
+    await this.db.write.update(games).set({ flownAt, ...(on ? { scope } : {}), updatedAt: new Date() }).where(eq(games.id, row.id));
     if (on) await this.works?.tag('game', row.id, gameFacts(row));
     return { id: row.id, flownAt: flownAt?.toISOString() ?? null };
   }

@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { CreatePlazaBody, CreateSaturnPostBody } from '@obolo/shared';
+import { CreatePlazaBody, CreateSaturnPostBody, SendScopeBody } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
@@ -49,9 +49,9 @@ export class SaturnController {
   /** a kororin kept in your room (Bluena's Saturn folder) flies out to Saturn (M-R208) */
   @Post(':id/publish')
   @HttpCode(200)
-  async publish(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string) {
+  async publish(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
     await rateLimit(this.kv, `saturn-post:${userId}`, 10, 600);
-    return this.saturn.publish(userId, id);
+    return this.saturn.publish(userId, id, parseBody(SendScopeBody, body).scope);
   }
 
   @Delete(':id')

@@ -477,6 +477,13 @@
       "when": 1795917103125,
       "tag": "0067_obolo_card",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1795918262493,
+      "tag": "0068_work_scope",
+      "breakpoints": true
     }
   ]
 }

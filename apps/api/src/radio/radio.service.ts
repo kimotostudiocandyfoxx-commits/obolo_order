@@ -20,9 +20,11 @@ import {
   type RadioReportBody,
   type RadioShowView,
   type StartRadioLiveBody,
+  DEFAULT_WORK_SCOPE,
+  type WorkScope,
 } from '@obolo/shared';
 import { and, desc, eq, gt, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
-import { notChild, planetWorkScope, viewerSeesAuthor } from '../common/child';
+import { notChild, planetWorkScope, scopePlanet, scopeSeen, viewerSeesAuthor } from '../common/child';
 import { apiError } from '../common/errors';
 import { AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
@@ -261,7 +263,7 @@ export class RadioService {
           isNull(users.suspendedAt),
           notChild(viewer),
           lt(radioShows.publishedAt, flyingSince()),
-          planetWorkScope(viewer, radioShows.userId, 'radio_show', radioShows.id),
+          planetWorkScope(viewer, radioShows.userId, 'radio_show', radioShows.id, radioShows.scope),
         ),
       )
       .orderBy(desc(radioShows.publishedAt))
@@ -273,10 +275,11 @@ export class RadioService {
    * 〔星へ飛ばす〕 / back to private. M-R326 audit: a show flown AGAIN (it was private) starts its 88 hours again, like every
    * other kind (M-R208); one already public keeps its time.
    */
-  async publishShow(userId: string, id: string, on: boolean): Promise<RadioShowView> {
+  async publishShow(userId: string, id: string, on: boolean, scope: WorkScope = DEFAULT_WORK_SCOPE): Promise<RadioShowView> {
+    // M-R352: sent with its scope — in the maker's own booth whatever it is; others see it by the scope
     const [r] = await this.db.write
       .update(radioShows)
-      .set(on ? { status: 'public', publishedAt: sql`CASE WHEN ${radioShows.status} = 'public' THEN coalesce(${radioShows.publishedAt}, now()) ELSE now() END`, updatedAt: new Date() } : { status: 'private', updatedAt: new Date() })
+      .set(on ? { status: 'public', scope, publishedAt: sql`CASE WHEN ${radioShows.status} = 'public' THEN coalesce(${radioShows.publishedAt}, now()) ELSE now() END`, updatedAt: new Date() } : { status: 'private', updatedAt: new Date() })
       .where(and(eq(radioShows.id, id), eq(radioShows.userId, userId), isNull(radioShows.deletedAt), isNull(radioShows.removedAt)))
       .returning();
     if (!r) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
@@ -297,7 +300,7 @@ export class RadioService {
     const [r] = await this.db.read
       .select()
       .from(radioShows)
-      .where(and(eq(radioShows.id, id), isNull(radioShows.deletedAt), isNull(radioShows.removedAt), or(eq(radioShows.status, 'public'), eq(radioShows.userId, viewer)), viewerSeesAuthor(viewer, radioShows.userId)));
+      .where(and(eq(radioShows.id, id), isNull(radioShows.deletedAt), isNull(radioShows.removedAt), or(eq(radioShows.status, 'public'), eq(radioShows.userId, viewer)), viewerSeesAuthor(viewer, radioShows.userId), scopeSeen(viewer, radioShows.userId, radioShows.scope)));
     if (!r || blocked.has(r.userId)) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
     return (await this.showView([r], viewer))[0];
   }
@@ -320,7 +323,7 @@ export class RadioService {
       .from(radioShows)
       .innerJoin(users, eq(users.id, radioShows.userId))
       // a published show drifts above the clouds for 88 hours, then goes back to its owner's booth
-      .where(and(eq(radioShows.status, 'public'), gt(radioShows.publishedAt, flyingSince()), isNull(radioShows.deletedAt), isNull(radioShows.removedAt), notBlocked(radioShows.userId), isNull(users.suspendedAt), notChild(viewer), planetWorkScope(viewer, radioShows.userId, 'radio_show', radioShows.id)))
+      .where(and(eq(radioShows.status, 'public'), gt(radioShows.publishedAt, flyingSince()), isNull(radioShows.deletedAt), isNull(radioShows.removedAt), notBlocked(radioShows.userId), isNull(users.suspendedAt), notChild(viewer), planetWorkScope(viewer, radioShows.userId, 'radio_show', radioShows.id, radioShows.scope)))
       .orderBy(desc(radioShows.publishedAt))
       .limit(60);
     return { live: await this.liveView(lives.map((x) => x.l), viewer), shows: await this.showView(shows.map((x) => x.s), viewer) };
@@ -449,7 +452,8 @@ export class RadioService {
         .select({ id: planetPosts.id })
         .from(planetPosts)
         .innerJoin(songs, eq(songs.id, planetPosts.sourceId))
-        .where(and(eq(planetPosts.id, body.postId), eq(planetPosts.planet, 'mercury'), isNull(planetPosts.deletedAt), eq(songs.allowRadio, true)));
+        // M-R352: a song goes on someone else's air only when it is for everyone (planet scope)
+        .where(and(eq(planetPosts.id, body.postId), eq(planetPosts.planet, 'mercury'), isNull(planetPosts.deletedAt), eq(songs.allowRadio, true), scopePlanet(planetPosts.scope)));
       if (!p) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'SONG_NOT_ALLOWED', 'That song cannot be requested');
       postId = p.id;
     }
@@ -554,7 +558,7 @@ export class RadioService {
       const [p] = await this.db.read
         .select({ id: planetPosts.id, owner: planetPosts.userId })
         .from(planetPosts)
-        .where(and(eq(planetPosts.id, postId), isNull(planetPosts.deletedAt), gt(sql`length(${planetPosts.url})`, 0)));
+        .where(and(eq(planetPosts.id, postId), isNull(planetPosts.deletedAt), gt(sql`length(${planetPosts.url})`, 0), scopeSeen(userId, planetPosts.userId, planetPosts.scope)));
       if (!p || (await this.blockedWith(userId)).has(p.owner)) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
       await this.db.write.insert(bluenaSaves).values({ userId, postId }).onConflictDoNothing();
     } else {

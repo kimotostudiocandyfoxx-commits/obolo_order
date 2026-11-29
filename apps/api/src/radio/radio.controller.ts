@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Ip, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
-import { CreateRadioShowBody, RadioMessageBody, RadioNowBody, RadioReportBody, RadioSongPermissionBody, StartRadioLiveBody } from '@obolo/shared';
+import { CreateRadioShowBody, RadioMessageBody, RadioNowBody, RadioReportBody, RadioSongPermissionBody, StartRadioLiveBody, SendScopeField } from '@obolo/shared';
 import { z } from 'zod';
 import { assertAdmin } from '../admin/admin.guard';
 import { AuthGuard, UserId } from '../auth/auth.guard';
@@ -12,6 +12,8 @@ import { moonOnly } from '../planets/moon-only';
 import { RadioService } from './radio.service';
 
 const OnBody = z.object({ on: z.boolean() });
+/** M-R352: a show sent with its scope (planet | dachi | mine; missing: planet) */
+const PublishBody = z.object({ on: z.boolean(), ...SendScopeField });
 const StopBody = z.object({ reason: z.string().trim().max(200).default('') });
 
 /** Venus — the radio planet (docs/工房とブルーナ_設計.md §9–10). */
@@ -66,7 +68,8 @@ export class RadioController {
 
   @Post('shows/:id/publish')
   publish(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
-    return this.radio.publishShow(userId, id, parseBody(OnBody, body).on);
+    const b = parseBody(PublishBody, body);
+    return this.radio.publishShow(userId, id, b.on, b.scope);
   }
 
   @Delete('shows/:id')

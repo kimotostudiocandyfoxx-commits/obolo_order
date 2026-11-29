@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SendScopeField } from './workScope';
 import type { BluenaPlanet } from './finds';
 import { MakeConfirm } from './makeConfirm';
 import { spellPrompt, SpellTags, type SpellGroup, type SpellTag } from './spell';
@@ -140,7 +141,8 @@ export type GameBuildBody = z.infer<typeof GameBuildBody>;
 export const GameBrokenBody = z.object({ version: z.number().int().min(0).max(99), reason: z.string().trim().max(200).default('') });
 export type GameBrokenBody = z.infer<typeof GameBrokenBody>;
 /** 05: POST /moon/books/:id/fly · /moon/games/:id/fly — to its home planet (Pluto / Neptune), or back (`on: false`) */
-export const CraftFlyBody = z.object({ on: z.boolean().default(true) });
+/** M-R352: `scope` — who may see it once flown (planet | dachi | mine; missing: planet) */
+export const CraftFlyBody = z.object({ on: z.boolean().default(true), ...SendScopeField });
 export type CraftFlyBody = z.infer<typeof CraftFlyBody>;
 /** story 2026-11-25: PUT /moon/games/:id/cover — one of the member's own arts (a Jupiter root of theirs) on the case; null: the neon face */
 export const GameCoverBody = z.object({ rootId: z.string().uuid().nullable() });

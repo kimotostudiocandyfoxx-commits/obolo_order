@@ -3,6 +3,7 @@ import { LlmProvider, moderateText } from '@obolo/ai';
 import { flyingSince, type CreatePlazaBody, type PlazaView } from '@obolo/shared';
 import { and, count, desc, eq, gt, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 import { apiError } from '../common/errors';
+import { scopeSeen } from '../common/child';
 import { Database } from '../db/db';
 import { saturnPlazaMembers, saturnPlazas, saturnPosts, users } from '../db/schema';
 import { LLM } from '../infra/tokens';
@@ -98,7 +99,8 @@ export class PlazaService {
     const ids = rows.map((r) => r.id);
     if (!ids.length) return [];
     const since = flyingSince();
-    const live = and(inArray(saturnPosts.plazaId, ids), isNull(saturnPosts.deletedAt), isNull(saturnPosts.replyToId), gt(saturnPosts.createdAt, since));
+    // M-R352: the counts and faces come from the works this viewer may see (scope)
+    const live = and(inArray(saturnPosts.plazaId, ids), isNull(saturnPosts.deletedAt), isNull(saturnPosts.replyToId), gt(saturnPosts.createdAt, since), scopeSeen(viewerId, saturnPosts.userId, saturnPosts.scope));
     const [mine, counts, recent] = await Promise.all([
       db
         .select({ id: saturnPlazaMembers.plazaId })

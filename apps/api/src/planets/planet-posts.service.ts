@@ -14,6 +14,7 @@ import {
   type PlanetProfileView,
   type PlanetReplyView,
   type TimelinePlanet,
+  DEFAULT_WORK_SCOPE,
 } from '@obolo/shared';
 import { and, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -21,7 +22,7 @@ import { Database } from '../db/db';
 import { follows, marsBackstage, mvProjects, planetPosts, planetReplies, songs, starEvents, users } from '../db/schema';
 import { LLM } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
-import { notChild, planetWorkScope } from '../common/child';
+import { notChild, planetWorkScope, scopeSeen } from '../common/child';
 import { postOfSource } from './one-post';
 import { PlanetWorksService } from './planet-works.service';
 import { SongTitleVoiceService, titleKey, titleVoiceOf } from '../compose/song-title-voice.service';
@@ -65,7 +66,7 @@ export class PlanetPostsService {
         .from(songs)
         .where(and(eq(songs.id, body.sourceId), eq(songs.userId, userId), isNull(songs.deletedAt)));
       if (!s) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Song not found');
-      values = { planet, userId, kind: 'song', sourceId: s.id, title: body.title || s.title, text: body.text, url: s.mixUrl, seconds: s.seconds };
+      values = { planet, userId, kind: 'song', sourceId: s.id, title: body.title || s.title, text: body.text, url: s.mixUrl, seconds: s.seconds, scope: body.scope ?? DEFAULT_WORK_SCOPE };
       tags = songTags(s.designJson);
       song = s;
     } else {
@@ -84,7 +85,7 @@ export class PlanetPostsService {
       if (mv) tags = mvTags(mv.design);
       // other Mars posts are square: a centre-cropped copy; the original stays in the 裏スタジオ
       const sq = mv ? { url: v.url, posterUrl: v.posterUrl, seconds: v.seconds } : await this.media.squareCopy(userId, v.url, MARS_VIDEO_SECONDS, origin);
-      values = { planet, userId, kind: 'video', sourceId: v.id, title: body.title || v.title || '', text: body.text, url: sq.url, posterUrl: sq.posterUrl, seconds: sq.seconds };
+      values = { planet, userId, kind: 'video', sourceId: v.id, title: body.title || v.title || '', text: body.text, url: sq.url, posterUrl: sq.posterUrl, seconds: sq.seconds, scope: body.scope ?? DEFAULT_WORK_SCOPE };
     }
     // story 2026-11-27 (one work = one post): a song / a video that flew before flies as the same post — what it is now
     // (title, sound, film), its 88 hours from now (also when it was taken out: 外す) — never a second one
@@ -93,7 +94,7 @@ export class PlanetPostsService {
     const [p] = prev
       ? await this.db.write
           .update(planetPosts)
-          .set({ kind: values.kind, title: values.title, text: values.text, url: values.url, posterUrl: values.posterUrl ?? null, seconds: values.seconds ?? null, createdAt: now, updatedAt: now, deletedAt: null })
+          .set({ kind: values.kind, title: values.title, text: values.text, url: values.url, posterUrl: values.posterUrl ?? null, seconds: values.seconds ?? null, scope: values.scope ?? DEFAULT_WORK_SCOPE, createdAt: now, updatedAt: now, deletedAt: null })
           .where(eq(planetPosts.id, prev.id))
           .returning()
       : await this.db.write.insert(planetPosts).values(values).returning();
@@ -128,7 +129,7 @@ export class PlanetPostsService {
       .from(planetPosts)
       .innerJoin(users, eq(users.id, planetPosts.userId))
       // M-R213: strangers too, except for a viewer under 15 (dachi only); never a work this viewer hid
-      .where(and(eq(planetPosts.planet, planet), isNull(planetPosts.deletedAt), isNull(users.deletedAt), gt(planetPosts.createdAt, since()), scope, planetWorkScope(viewerId, planetPosts.userId, 'planet_post', planetPosts.id)))
+      .where(and(eq(planetPosts.planet, planet), isNull(planetPosts.deletedAt), isNull(users.deletedAt), gt(planetPosts.createdAt, since()), scope, planetWorkScope(viewerId, planetPosts.userId, 'planet_post', planetPosts.id, planetPosts.scope)))
       .orderBy(desc(planetPosts.createdAt))
       .limit(300);
     const views = await this.views(viewerId, rows);
@@ -152,7 +153,7 @@ export class PlanetPostsService {
         .select({ p: planetPosts, u: authorCols })
         .from(planetPosts)
         .innerJoin(users, eq(users.id, planetPosts.userId))
-        .where(and(eq(planetPosts.planet, planet), eq(planetPosts.userId, userId), isNull(planetPosts.deletedAt), planetWorkScope(viewerId, planetPosts.userId, 'planet_post', planetPosts.id)))
+        .where(and(eq(planetPosts.planet, planet), eq(planetPosts.userId, userId), isNull(planetPosts.deletedAt), planetWorkScope(viewerId, planetPosts.userId, 'planet_post', planetPosts.id, planetPosts.scope)))
         .orderBy(desc(planetPosts.createdAt))
         .limit(120),
       this.db.read
@@ -176,7 +177,7 @@ export class PlanetPostsService {
       const [post] = await tx
         .select({ id: planetPosts.id })
         .from(planetPosts)
-        .where(and(eq(planetPosts.id, postId), isNull(planetPosts.deletedAt)));
+        .where(and(eq(planetPosts.id, postId), isNull(planetPosts.deletedAt), scopeSeen(userId, planetPosts.userId, planetPosts.scope)));
       if (!post) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Post not found');
       const delta = on
         ? (await tx.insert(starEvents).values({ userId, targetType: 'planet_post', targetId: postId, tier: 1 }).onConflictDoNothing().returning({ id: starEvents.id })).length
@@ -210,7 +211,7 @@ export class PlanetPostsService {
     const [post] = await this.db.write
       .select({ id: planetPosts.id })
       .from(planetPosts)
-      .where(and(eq(planetPosts.id, postId), isNull(planetPosts.deletedAt)));
+      .where(and(eq(planetPosts.id, postId), isNull(planetPosts.deletedAt), scopeSeen(userId, planetPosts.userId, planetPosts.scope)));
     if (!post) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Post not found');
     const mod = await moderateText(text, this.llm);
     if (mod.flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'MODERATION', 'This reply breaks the community rules');

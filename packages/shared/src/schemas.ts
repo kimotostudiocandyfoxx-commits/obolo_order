@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SendScopeField } from './workScope';
 import { BirthYear } from './birthYear';
 import { JOURNEY_DONE, JOURNEY_PAYMENT } from './journey';
 import { NAME_READING_MAX, toKatakana } from './nameReading';
@@ -600,6 +601,8 @@ export const CreateJupiterPostBody = z.object({
   branch: z.number().int().min(0).max(3),
   /** story 2026-11-27: the Moon's own call (〔星へ飛ばす〕); the screens of before send none (refused once the planet has its new home) */
   via: z.literal('moon').optional(),
+  /** M-R352: who may see it (planet | dachi | mine; missing: planet) */
+  ...SendScopeField,
 });
 export type CreateJupiterPostBody = z.infer<typeof CreateJupiterPostBody>;
 
@@ -647,6 +650,8 @@ export const CreatePlanetPostBody = z.object({
   text: z.string().trim().max(60).default(''),
   /** story 2026-11-27: the Moon's own call (〔星へ飛ばす〕); the screens of before send none (refused once the planet has its new home) */
   via: z.literal('moon').optional(),
+  /** M-R352: who may see it (planet | dachi | mine; missing: planet) */
+  ...SendScopeField,
 });
 export type CreatePlanetPostBody = z.infer<typeof CreatePlanetPostBody>;
 

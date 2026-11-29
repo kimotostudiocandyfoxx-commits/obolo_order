@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { LlmProvider, moderateText } from '@obolo/ai';
-import { flyingSince, genericTags, neoVoiceUrl, type CreateSaturnPostBody, type PuniLook, type Paged, type SaturnPostRef, type SaturnPostView, type SaturnProfileView } from '@obolo/shared';
+import { DEFAULT_WORK_SCOPE, flyingSince, genericTags, neoVoiceUrl, type CreateSaturnPostBody, type PuniLook, type Paged, type SaturnPostRef, type SaturnPostView, type SaturnProfileView, type WorkScope } from '@obolo/shared';
 import { and, asc, count, desc, eq, gt, inArray, isNull, lt, or, sql, sum, type SQL } from 'drizzle-orm';
 import { decodeCursor, encodeCursor } from '../common/cursor';
 import { apiError } from '../common/errors';
@@ -10,7 +10,7 @@ import { LLM } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { VoiceService } from '../voice/voice.service';
 import { PlazaService } from './plaza.service';
-import { notChild, planetWorkScope } from '../common/child';
+import { notChild, planetWorkScope, scopeSeen } from '../common/child';
 import { PlanetWorksService } from '../planets/planet-works.service';
 
 type PostRow = typeof saturnPosts.$inferSelect;
@@ -66,7 +66,7 @@ export class SaturnService {
   }
 
   private seen(viewerId: string) {
-    return planetWorkScope(viewerId, saturnPosts.userId, 'saturn_post', saturnPosts.id);
+    return planetWorkScope(viewerId, saturnPosts.userId, 'saturn_post', saturnPosts.id, saturnPosts.scope);
   }
 
   /** The voice replies under a post, oldest first (they line up as little balls under it). */
@@ -240,10 +240,11 @@ export class SaturnService {
    * or on the first journey) flies out to Saturn. Its 88 hours start now, so the post's time is reset to now.
    * The words were checked when it was made.
    */
-  async publish(userId: string, postId: string): Promise<SaturnPostView> {
+  async publish(userId: string, postId: string, scope: WorkScope = DEFAULT_WORK_SCOPE): Promise<SaturnPostView> {
+    // M-R352: whatever the scope, it is in the maker's own record (room 0); others see it by its scope
     const [p] = await this.db.write
       .update(saturnPosts)
-      .set({ room: 0, createdAt: new Date(), updatedAt: new Date() })
+      .set({ room: 0, scope, createdAt: new Date(), updatedAt: new Date() })
       .where(and(eq(saturnPosts.id, postId), eq(saturnPosts.userId, userId), eq(saturnPosts.room, 1), isNull(saturnPosts.replyToId), isNull(saturnPosts.deletedAt)))
       .returning();
     if (!p) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Kept kororin not found');
@@ -299,10 +300,11 @@ export class SaturnService {
 
   async setStar(userId: string, postId: string, on: boolean): Promise<{ starCount: number; starredByMe: boolean }> {
     return this.db.write.transaction(async (tx) => {
+      // M-R352: only a work this viewer may see can be starred (a stranger: planet scope only)
       const [post] = await tx
         .select({ id: saturnPosts.id })
         .from(saturnPosts)
-        .where(and(eq(saturnPosts.id, postId), isNull(saturnPosts.deletedAt)));
+        .where(and(eq(saturnPosts.id, postId), isNull(saturnPosts.deletedAt), scopeSeen(userId, saturnPosts.userId, saturnPosts.scope)));
       if (!post) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Post not found');
       let delta = 0;
       if (on) {

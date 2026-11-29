@@ -1,3 +1,4 @@
+import type { WorkScope } from './workScope';
 import { z } from 'zod';
 import { PLANET_FLY_MS, type PlanetWorkKind } from './flying';
 import { seesOnlyDachi } from './schemas';
@@ -45,6 +46,8 @@ export interface HomeWork {
   visibility?: WorkVisibility;
   /** 2-3: own works only — why the automatic check keeps it dachi */
   heldReason?: string | null;
+  /** M-R352: who may see it (planet | dachi | mine); missing = planet */
+  scope?: WorkScope;
 }
 
 export interface HomeOshi {
