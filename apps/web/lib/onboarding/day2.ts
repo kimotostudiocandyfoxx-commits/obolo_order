@@ -13,9 +13,9 @@ import type { Step } from './script';
  *  - the Earth temple, the rocket plaza and the Moon temple are back to the longer conversations (KIMORIN's 24-hour skip,
  *    「魔法、使えるのですか？」, the 「引っかけ問題」)
  *  - on the Moon (M-R350, client 2026-11-29; script P02/c01.md): why the new look (D03-S003), then KIMORIN's dragon as the
- *    quick example (OBOLON casts; he comes back in the red robe, hood, round sunglasses and one dragon wing and stays so
- *    for the rest of the day), the visitor's own look cast by OBOLON (D03-S004: photo → four pictures → up to 8
- *    transformations → confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕), the eggs (moon = ♀, sun = ♂, shown
+ *    quick example (OBOLON casts; he comes back in the lab coat), the visitor's own look cast by OBOLON (D03-S004: photo →
+ *    four pictures → up to 8 transformations → confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
+ *    turns KIMORIN into the red robe, hood and round sunglasses, no wing, for the rest of the day), the eggs (moon = ♀, sun = ♂, shown
  *    only as a small mark once {bati} is born), うんちピンポンくん, {bati} born from the food's name and named, the voice,
  *    {bati}'s evolution (D03-S005b), {bati}'s chat (D03-S008) and sleep on the Moon (D03-S009). No name is asked on
  *    day 2 any more: the name told on day 1 is {neo} too (the old D03-S004c is gone). Bluena comes on the morning of day 3.
@@ -354,13 +354,12 @@ export const DAY2: Step[] = [
   { t: 'video', motion: 'd2-dragon' }, // 腕80本のドラゴン。いっせいにクラッカー、紙吹雪
   { t: 'bgm', track: null, fade: 1.5 }, // シーン……
   { t: 'say', who: 'KIMORIN', text: '……やっぱり、戻してください。' },
+  // 光が引く。KIMORINは、もとの白衣とゴーグルの姿に戻っている (M-R350 addendum: he changes into the robe only with the
+  // visitor's own look, D03-S004d)
   { t: 'se', sound: 'magic' },
-  // 光が引いて、白衣とゴーグルは消え、深い赤のローブとフードに丸いサングラス。尾のあいだに小さなドラゴンの羽が一枚。
-  // 頭の上のピンポン2.5も、手の押しボタンも、光の中にほどけて消えている — from here on KIMORIN is in the robe all day
-  { t: 'video', motion: 'd2-kimorin-back-normal' },
+  { t: 'still', image: 's/d2-moon-kimorin', fade: 0.6 },
   { t: 'bgm', track: 'moon' },
-  { t: 'still', image: 's/d2-kimorin-after' },
-  { t: 'say', who: 'KIMORIN', text: '……たった2工程で、最高の姿になれました。成功です。' },
+  { t: 'wait', s: 1.2 },
   // 黒い球が、くるりと、こちらへ向く
   { t: 'still', image: 's/moon-bowl', fade: 0.4 },
   { t: 'sprite', image: 'obolon' },
@@ -409,6 +408,17 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'magic' },
   { t: 'sprite', image: '@me' },
   { t: 'wait', s: 2.4 },
+  // M-R350 addendum: the splash catches KIMORIN too — the lab coat and goggles turn into the deep-red robe and hood with
+  // round sunglasses (white face, fox ears and fan tail stay; NO dragon wing); the ピンポン2.5 on his head and the push
+  // button melt into light. From here on he is in the robe for the rest of the day. (The film and the still below still
+  // show the old dragon wing: repainted in the art queue, design/playtest-art-queue.json.)
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'magic' },
+  { t: 'video', motion: 'd2-kimorin-back-normal' },
+  { t: 'still', image: 's/d2-kimorin-after' },
+  { t: 'wait', s: 1.2 },
+  { t: 'still', image: 's/moon-bowl', fade: 0.4 },
+  { t: 'sprite', image: ['@me', 'kimorin-sun'] },
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: '宇宙での姿になった' },
   { t: 'set', key: 'f_neo_created', value: 'true' },
@@ -416,7 +426,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: '、、、いい姿だ。' },
   { t: 'say', who: 'OBOLON', text: 'この姿で、、、宇宙へ行く。' },
   { t: 'sprite', image: ['kimorin-sun', '@me'] },
-  { t: 'say', who: 'KIMORIN', text: 'ほう。なかなか、似合ってますね。' },
+  { t: 'say', who: 'KIMORIN', text: 'あなたの姿、とてもいいですね。、、、私も、この姿、とっても気に入っております。' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、ただし。今のは、、、最初だけの、特別だ。' },
   { t: 'say', who: 'OBOLON', text: 'ここから先は、、、バティと一緒に、魔法を唱えるんだ。' },

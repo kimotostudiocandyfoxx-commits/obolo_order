@@ -1,5 +1,5 @@
 {
- "note": "2日目の台本 M-R350（依頼主 2026-11-29）で新しく入った・変わった、名前の入らない台詞（scripts/voice-coverage.ts --days 2 --only design/story-voices-round5-day2.json から、名前の入る行そのものを除いたもの。名前の入る行の決まった言葉は残す）。名前の入る行（MONBAN「そうだ、{inviter}から、{name}宛てに…」、KIMORIN「あなた、{name}、という名前なのですね。」、OBOLON「今度は、、、{bati}と一緒に…」）は、name-lines.json に載せたので会員ごとに作られる。Actions の「Story voices」を only=design/story-voices-round5-day2.json で回すと、これだけを作る。",
+ "note": "2日目の台本 M-R350（依頼主 2026-11-29、追記 e3904ed4 まで）で新しく入った・変わった、名前の入らない台詞（scripts/voice-coverage.ts --days 2 --only design/story-voices-round5-day2.json から、名前の入る行そのものを除いたもの。名前の入る行の決まった言葉は残す）。名前の入る行（MONBAN「そうだ、{inviter}から、{name}宛てに…」、KIMORIN「あなた、{name}、という名前なのですね。」、OBOLON「今度は、、、{bati}と一緒に…」）は、name-lines.json に載せたので会員ごとに作られる。Actions の「Story voices」を only=design/story-voices-round5-day2.json で回すと、これだけを作る。",
  "lines": [
   {
    "who": "MONBAN",
@@ -46,10 +46,6 @@
    "text": "わかりました。それでは、、、腕80本の、パーティーが大好きなドラゴンにしてください。"
   },
   {
-   "who": "KIMORIN",
-   "text": "……たった2工程で、最高の姿になれました。成功です。"
-  },
-  {
    "who": "OBOLON",
    "text": "よし、、、お前も、宇宙での姿に、なろう。"
   },
@@ -71,7 +67,7 @@
   },
   {
    "who": "KIMORIN",
-   "text": "ほう。なかなか、似合ってますね。"
+   "text": "あなたの姿、とてもいいですね。、、、私も、この姿、とっても気に入っております。"
   },
   {
    "who": "OBOLON",

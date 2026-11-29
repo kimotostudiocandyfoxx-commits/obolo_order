@@ -195,13 +195,13 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       say('、、、KIMORIN。器の前に、来い。'),
       at((s) => s.t === 'video' && s.motion === 'd2-dragon'),
       say('……やっぱり、戻してください。'),
-      at((s) => s.t === 'video' && s.motion === 'd2-kimorin-back-normal'),
-      say('……たった2工程で、最高の姿になれました。成功です。'),
       say('よし、、、お前も、宇宙での姿に、なろう。'),
       t.indexOf('pick4'),
       say('気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。'),
       evolve('self'),
+      at((s) => s.t === 'video' && s.motion === 'd2-kimorin-back-normal'),
       at((s) => s.t === 'caption' && s.text === '宇宙での姿になった'),
+      say('あなたの姿、とてもいいですね。、、、私も、この姿、とっても気に入っております。'),
       say('それでは、、、魔法の相方、バティを、誕生させよう。'),
       say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。'),
       say('……うんち。'),
@@ -227,7 +227,12 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(order.every((x, k, a) => x > -1 && (k === 0 || x > a[k - 1])), JSON.stringify(order)).toBe(true);
     // M-R350: no name is asked on day 2 (the day-1 name is {neo}); the old naming scene and KIMORIN's later look are gone
     expect(t).not.toContain('neoname');
-    expect(JSON.stringify(steps)).not.toMatch(/秘密結社用の、名前|KIMORIN⭐︎。|あなたも、よく似合っていますね/);
+    expect(JSON.stringify(steps)).not.toMatch(/秘密結社用の、名前|KIMORIN⭐︎。|あなたも、よく似合っていますね|たった2工程で/);
+    // M-R350 addendum: back from the dragon in the lab coat; the robe (kimorin-sun) only from the visitor's own look on
+    const robe = steps.findIndex((s) => s.t === 'sprite' && [s.image].flat().includes('kimorin-sun'));
+    expect(robe).toBeGreaterThan(evolve('self'));
+    const back = say('……やっぱり、戻してください。');
+    expect(steps.slice(back, say('よし、、、お前も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/d2-moon-kimorin')).toBe(true);
     // うんちピンポンくん is not born yet at the dragon: OBOLON casts, nobody says ピンポーン before the egg
     expect(steps.slice(0, say('……うんち。')).some((s) => s.t === 'say' && s.who === 'うんちピンポンくん')).toBe(false);
     // M-R348: the food question right after the mana gem (no 「ア、、、アイ//？」 / 「愛、と言っても…」); 「何と話しかければ」 is gone
