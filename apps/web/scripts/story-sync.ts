@@ -14,6 +14,7 @@ import { SCENE_DAY } from '../lib/onboarding/sceneDays';
 import { SYS002_ALONE } from '../lib/onboarding/sys002';
 import { SYS003 } from '../lib/onboarding/sys003';
 import { SYS004 } from '../lib/onboarding/sys004';
+import { MVS } from '../lib/onboarding/mv';
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = join(ROOT, 'apps/web/public/story');
@@ -70,6 +71,8 @@ function sayLines(steps: unknown): L[] {
     if (Array.isArray(x)) return x.forEach(visit);
     const o = x as Record<string, unknown>;
     if (o.t === 'say' && typeof o.who === 'string' && typeof o.text === 'string') app.push({ who: o.who, text: o.text });
+    // an MV (M-R358) plays its sung lines in the song itself (lib/onboarding/mv/<id>.json `sung`)
+    if (o.t === 'mv' && typeof o.id === 'string' && o.id in MVS) app.push(...MVS[o.id as keyof typeof MVS].sung);
     Object.values(o).forEach(visit);
   };
   visit(steps);

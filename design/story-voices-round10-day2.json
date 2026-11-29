@@ -1,0 +1,21 @@
+{
+ "note": "2日目の新しい・変わった台詞（2026-11-29：M-R358 のロケットの歌と「宇宙へ！」、キリンの答えを二つに分けた行）。Actions の「Story voices」を only=design/story-voices-round10-day2.json で回すと、これだけを作る。",
+ "lines": [
+  {
+   "who": "KIMORIN",
+   "text": "見てわかりませんか？　どっからどう見ても、、、"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "キリンです。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "それでは私たちも行きましょう。。。宇宙へ！"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "ロケットの中、広すぎませんか？　2人で乗るのもったいないですよ。"
+  }
+ ]
+}

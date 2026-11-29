@@ -4,6 +4,8 @@ import { L2Step } from '@/components/lap2/L2Step';
 import { BatiChat } from './BatiChat';
 import { KIMORIN_STAR_FLAG } from '@/lib/story/kimorinStar';
 import { MikieDrillMv } from '@/components/lap2/MikieDrillMv';
+import { MvPlayer } from '@/components/story/MvPlayer';
+import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasMotion, motionUrl, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
 import { Bgm } from '@/lib/onboarding/bgm';
@@ -452,6 +454,14 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   }, []);
   const bgm = useRef<Bgm | null>(null);
   bgm.current ??= new Bgm();
+  /**
+   * The MV of an `mv` step (M-R358): over everything until its hold cut, then behind the lines while its song plays out;
+   * gone with the next picture step. `silent`: reopened after the MV, only its last picture.
+   */
+  const [mvShow, setMvShow] = useState<{ id: MvId; key: number; silent?: boolean } | null>(null);
+  const mvOn = useRef(false);
+  /** the MV's song has ended (or none is playing): an `mvend` step goes straight on */
+  const mvEnded = useRef(true);
   /** Picture effect ('fx' steps) and Bluena's square screen ('screen' steps). */
   const [fx, setFx] = useState<PictureFx | null>(null);
   const [screen, setScreen] = useState(false);
@@ -538,7 +548,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   );
 
   /** Show a motion. freeze = jump to its last frame without playing (used when resuming). */
-  const playMedia = useCallback((motion: MotionId, loop: boolean, freeze = false, xfade = 0, rate = 1) => {
+  const playMedia = useCallback((motion: MotionId, loop: boolean, freeze = false, xfade = 0, rate = 1, until: number | null = null, from = 0) => {
     const d = dual.current;
     if (!d) return;
     if (placeholderTimer.current) clearTimeout(placeholderTimer.current);
@@ -555,7 +565,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       return;
     }
     setPlaceholder(null);
-    d.show(motionUrl(motion), loop, freeze, xfade, rate);
+    d.show(motionUrl(motion), loop, freeze, xfade, rate, until, from);
   }, []);
 
   /** Advance from step `from`, running non-interactive steps until something needs the visitor. */
@@ -565,6 +575,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       for (let guard = 0; guard < 500; guard++) {
         const s = steps[n];
         if (!s) return;
+        // a new picture takes the MV's last picture away (its song, if still playing, fades out with it)
+        if (mvOn.current && ['still', 'video', 'film', 'bgvideo', 'loop', 'black', 'arrive', 'whiteout', 'invitation', 'mv'].includes(s.t)) {
+          mvOn.current = false;
+          mvEnded.current = true;
+          setMvShow(null);
+        }
         if (s.t === 'label') n++;
         else if (s.t === 'set') {
           remember(s.key, s.value);
@@ -748,6 +764,27 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             runRef.current(after);
           }, sec * 1000);
           return;
+        } else if (s.t === 'mv') {
+          // the song is the music now: the BGM stops (and one about to come in does not)
+          clearTimeout(bgmLater.current);
+          bgm.current?.fadeOut(0.8);
+          setSprite(null);
+          setCam(null);
+          setFore(null);
+          clearLog();
+          leaveTicket();
+          clearCaptions();
+          mvOn.current = true;
+          mvEnded.current = false;
+          setMvShow({ id: s.id, key: n });
+          setI(n);
+          return;
+        } else if (s.t === 'mvend') {
+          if (mvEnded.current) n++;
+          else {
+            setI(n);
+            return;
+          }
         } else if (s.t === 'wait') {
           setI(n);
           const after = n + 1;
@@ -794,7 +831,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           clearCaptions();
           pendingCaptions.current = s.captions ?? [];
           pendingBgm.current = s.bgmAt ?? null;
-          playMedia(s.motion, false);
+          playMedia(s.motion, false, false, 0, 1, s.until ?? null, s.from ?? 0);
           setI(n);
           return;
         } else {
@@ -1022,7 +1059,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     const st = steps[i];
     // once the look is made, answering puts the visitor's own look big on screen (client 2026-11-22)
     if (st && ['choice', 'name', 'neoname', 'batiname', 'egg'].includes(st.t) && v.look && (stateRef.current.answers.look || v.story?.['d2.look'] || i > lookStepAt)) return sprite ? null : '@me';
-    if (st?.t !== 'say' || sprite || screen || placeholder) return null;
+    if (st?.t !== 'say' || sprite || screen || placeholder || mvShow) return null;
     // the cinema (days 1–2, client review of M-R251): whoever speaks comes up close — over a still or a motion alike —
     // unless the still is itself their painted close-up (its mouth moves) or the screen is black (a voice in the dark)
     if (stageOf(sceneIdAt(steps, i)) === 'cinema') {
@@ -1119,6 +1156,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   useEffect(() => {
     for (let k = i + 1; k < Math.min(steps.length, i + 12); k++) {
       const s = steps[k];
+      // an MV coming up: its pictures and its song into the cache
+      if (s.t === 'mv') {
+        const m = MVS[s.id];
+        for (const c of m.cuts) new Image().src = mvImage(m, c.image);
+        void fetch(m.src).catch(() => undefined);
+      }
       const img = s.t === 'still' || s.t === 'arrive' ? s.image : null;
       if (img) void loadStill(img);
       if (s.t === 'still' && s.shot) for (const l of SHOTS[s.shot]?.layers ?? []) new Image().src = spriteUrl(l.src);
@@ -1179,8 +1222,15 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     }
     const lastClock = before.find((s) => s.t === 'clock');
     if (lastClock?.t === 'clock') onClock?.(lastClock.on);
-    const lastBack = before.find((s) => s.t === 'still' || s.t === 'video' || s.t === 'loop' || s.t === 'bgvideo' || s.t === 'black');
-    const onStill = lastBack?.t === 'still';
+    const lastBack = before.find((s) => s.t === 'still' || s.t === 'video' || s.t === 'loop' || s.t === 'bgvideo' || s.t === 'black' || s.t === 'mv');
+    const onStill = lastBack?.t === 'still' || lastBack?.t === 'mv';
+    // reopened in the lines after an MV: its last picture, without the song
+    if (lastBack?.t === 'mv' && cur?.t !== 'mv') {
+      mvOn.current = true;
+      setMvShow({ id: lastBack.id, key: -1, silent: true });
+      dual.current?.pauseAll();
+      setReady(true);
+    }
     // landing on a still step itself: that step puts its picture (and its shot) up — the one before, decoded late, must not
     // come back over it (it did: the cut's shot was lost and a speaker's close-up covered the plate)
     if (lastBack?.t === 'still' && cur?.t !== 'still') {
@@ -1219,7 +1269,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     // a foreground over the motion behind (a 'fore' step since the last still or black)
     const lastFore = before.find((s) => s.t === 'fore' || s.t === 'still' || s.t === 'black' || s.t === 'arrive');
     setFore(lastFore?.t === 'fore' ? lastFore.layers : null);
-    if (['video', 'bgvideo', 'black', 'bgm', 'loop', 'label', 'scene', 'set', 'magic', 'goto', 'still', 'sprite', 'fore', 'whiteout', 'wait', 'vanish', 'se', 'spark', 'fx', 'screen', 'pause', 'clock', 'branch', 'invitation'].includes(cur.t)) {
+    if (['video', 'bgvideo', 'black', 'bgm', 'loop', 'label', 'scene', 'set', 'magic', 'goto', 'still', 'sprite', 'fore', 'whiteout', 'wait', 'vanish', 'se', 'spark', 'fx', 'screen', 'pause', 'clock', 'branch', 'invitation', 'mv', 'mvend'].includes(cur.t)) {
       run(i);
       return;
     }
@@ -1518,6 +1568,21 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       )}
       <style>{'@keyframes stillIn{from{opacity:0}to{opacity:1}}'}</style>
       </Camera>
+      {mvShow && (
+        <MvPlayer
+          key={mvShow.key}
+          mv={MVS[mvShow.id]}
+          muted={muted}
+          silent={mvShow.silent}
+          onHold={() => {
+            if (steps[iRef.current]?.t === 'mv') run(iRef.current + 1);
+          }}
+          onEnd={() => {
+            mvEnded.current = true;
+            if (steps[iRef.current]?.t === 'mvend') run(iRef.current + 1);
+          }}
+        />
+      )}
       {!sprite && autoStandee && !talkOn && (
         <Cast names={[autoStandee]} src={(n) => spriteSrc(n) ?? null} speaking={autoStandee} talking={talking} expressions={sayExpressions({}, [autoStandee])} mirror={sayMirror([autoStandee])} level={voiceLevel} react={sayReact} slot={spriteSlot} cinema={cinema} shot={cineShot} />
       )}

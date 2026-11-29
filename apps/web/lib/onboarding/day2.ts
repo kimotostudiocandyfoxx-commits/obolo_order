@@ -71,23 +71,19 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'MONBAN', text: '地球の神殿に行け…その奥に、ロケットがある…' },
   // ── 「待ちなさい。」 to 〔ロケットに乗る〕 told with pictures (client 2026-11-28, design/refs/2026-11-28-rocket/storyboard.md):
   // no generated video any more — painted stills and plates moved by the stage (lib/onboarding/shots.ts), effects, sounds.
-  // A1 門をくぐろうとした、その時 — we start through the open gate toward the Earth temple (a push past MONBAN), and in
-  // the middle of it his voice comes from behind: the picture cuts to pitch black, only his bubble (client playtest
-  // 2026-11-28, design/refs/2026-11-28-playtest/README.md 2)
-  { t: 'still', image: 's/d2-gate-open', shot: 'gate-go' },
-  { t: 'wait', s: 1.3 },
+  // A1 門をくぐった、その時 — the film day 1 walks through the gate with (motion 12, client 2026-11-29), cut just past the
+  // archway (2.3 s: its sides still frame us; 2.6 s: we are through, the avenue to the temple ahead); there his voice comes
+  // from behind: the picture cuts to pitch black, only his bubble (client playtest 2026-11-28,
+  // design/refs/2026-11-28-playtest/README.md 2)
+  { t: 'video', motion: 12, until: 2.6 },
   { t: 'black' },
   { t: 'say', who: 'KIMORIN', text: '待ちなさい。' }, // 後ろから
   // the client's KIMORIN theme (2026-11-28) from his appearance until just before the Earth temple: it crossfades from
   // MONBAN's theme as we look back, and replaces the pause, MONBAN's theme and the comedy theme that played here
   { t: 'bgm', track: 'd2-kimorin' },
-  // A2 ふり返る: a whip pan to the avenue behind us — a small figure against the light, the goggles glint
-  { t: 'se', sound: 'whip' },
-  { t: 'still', image: 's/d2-reveal-end', shot: 'reveal-whip', clear: true },
-  { t: 'se', sound: 'glint', after: 0.5 },
-  { t: 'wait', s: 1 },
-  // A3 black again, only his mouth in a pool of light, moving with his voice — his eyes are not seen yet (playtest 3)
-  { t: 'still', image: 's/d2-kimorin-mouth-only', fade: 0.5 },
+  // A2 (client 2026-11-29: his full figure is not shown at all — the whip pan to s/d2-reveal-end is gone) from the black
+  // straight to only his mouth in a pool of light, moving with his voice — his eyes are not seen yet (playtest 3)
+  { t: 'still', image: 's/d2-kimorin-mouth-only', clear: true, fade: 0.5 },
   { t: 'say', who: 'KIMORIN', text: 'なんですか、この怪しい建物は。' }, // こちらの横まで歩いてきて、本部の建物を、下から上まで、じろじろと見上げる
   // A4 shot / reverse shot (playtest 2026-11-28, story M-R347): MONBAN over KIMORIN's shoulder, then KIMORIN
   { t: 'still', image: 's/d2-gate-near', shot: 'gate-ots-monban', fade: 0.35 },
@@ -95,8 +91,10 @@ export const DAY2: Step[] = [
   // M-R348 (the client's shortened day 2): KIMORIN walks right up to MONBAN — 「…キリンです。」 — and presses Pinpon 2.5:
   // ピンポン♪, the two cut-ins (the paw on the button, the ○ on the box on his head; playtest 2026-11-28), シーン……
   { t: 'still', image: 's/rv-kimorin', shot: 'gate-rv-kimorin', fade: 0.1 },
-  { t: 'say', who: 'KIMORIN', text: '見てわかりませんか？　どっからどう見ても、、、キリンです。' },
+  // client 2026-11-29: split in two — the music stops just before 「キリンです。」 so it lands in silence
+  { t: 'say', who: 'KIMORIN', text: '見てわかりませんか？　どっからどう見ても、、、' },
   { t: 'bgm', track: null, fade: 0.3 },
+  { t: 'say', who: 'KIMORIN', text: 'キリンです。' },
   { t: 'se', sound: 'pinpon' }, // ポチッ。ピンポンピンポン♪　頭の上の本体の画面に、◎が光る
   { t: 'sprite', image: null },
   { t: 'still', image: 's/pp-hand', shot: 'pp-hand', fade: 0.08 },
@@ -133,30 +131,23 @@ export const DAY2: Step[] = [
   // M-R201/M-R207: his mother gave him the invitation; he came to expose them (her name and face are never shown)
   { t: 'say', who: 'KIMORIN', text: '実は、私の母が、この怪しい組織に、入れ込んでしまっておりましてね。' },
   { t: 'say', who: 'KIMORIN', text: 'ついに、私にまで、この招待状を渡してきたのです。『あなたも来なさい』と。' },
-  { t: 'still', image: 's/d2-gate-two-inside', fade: 0.5 }, // MONBANの金色の目が、少しだけ細くなる（ミキエを知っている匂わせ）
-  { t: 'cam', move: 'in', focus: '30% 40%' },
-  { t: 'wait', s: 1.2 },
-  { t: 'cam', move: 'out' },
-  { t: 'still', image: 's/d2-gate-kimorin-face' },
+  // client 2026-11-29: no flash of s/d2-gate-two-inside (MONBAN's narrowing eyes) here — his face stays on through the line
   { t: 'say', who: 'KIMORIN', text: '母が悪徳商法に引っかかっているなら、この天才発明家KIMORINが、こいつらの正体を暴いてみせましょう。' },
   { t: 'action', label: '地球の神殿に向かう' },
   { t: 'bgm', track: null, fade: 2 },
-  // A9 門をくぐり、神殿の奥へ: through the arch into a warm bloom (replaces the motion 12-a)
-  { t: 'still', image: 's/d2-gate-inside', shot: 'gate-through', clear: true, fade: 0.4 },
-  { t: 'se', sound: 'into-light', after: 1.2 },
-  { t: 'wait', s: 2.4 },
 
   { t: 'scene', id: 'D02-S004' }, // お金は、かからない（M-R207：削る前の形に戻した）
-  // the client's day-2 temple music (2026-11-28) from the dark hall until KIMORIN catches on (the 〔ピンとくる〕 after
-  // 「はい！ぜひ！」): it replaces OBOLON's theme and its pause under 「……めちゃくちゃすごい！」
+  // the client's day-2 temple music (2026-11-28) from the walk into the temple until KIMORIN catches on (the 〔ピンとくる〕
+  // after 「はい！ぜひ！」): it replaces OBOLON's theme and its pause under 「……めちゃくちゃすごい！」
   { t: 'bgm', track: 'd2-temple' },
-  // B1–B2 天球儀の大広間（暗い）. The pillar of light drops to the floor circle and OBOLON is in it (replaces d2-obolon-appear)
-  { t: 'still', image: 's/d2-hall-dark-kimorin', shot: 'temple-dark', clear: true, fade: 1.0 },
-  { t: 'se', sound: 'beam', after: 0.8 },
-  { t: 'wait', s: 2.2 }, // the dark hall is seen before the light comes down (QA 12 R41)
-  { t: 'still', image: 's/d2-hall-kimorin', fade: 0.6 }, // 天球儀の大広間。光の柱の中にOBOLON、右手前に白衣のKIMORIN（QA 5 N7）
+  // A9–B2 門をくぐり、神殿の奥へ (client 2026-11-29): day 1's film again — motion 12 from just past the gate (where the cut
+  // before 「待ちなさい。」 stopped) down the avenue into the temple, to the pillar of light and OBOLON in it; then his loop
+  // (13), as on day 1. KIMORIN walks with us: his lab-coat back big and soft in the foreground (as in the universe scene)
+  { t: 'fore', layers: 'kimorin-walk' },
+  { t: 'video', motion: 12, from: 2.6 },
+  { t: 'loop', motion: 13 },
   // M-R169 (QA 6 §4-6・QA 8 R20): OBOLON looks at you once, and his eyes narrow
-  // (QA 10 R28: the still first, then in to him and the eyes narrow; they stay narrowed into his first line)
+  // (QA 10 R28: in to him and the eyes narrow; they stay narrowed into his first line)
   { t: 'wait', s: 0.8 },
   { t: 'cam', move: 'in', focus: '50% 57%' },
   { t: 'still', image: 's/d2-hall-kimorin-squint', fade: 0.5 },
@@ -304,21 +295,19 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.4 },
   { t: 'say', who: 'KIMORIN', text: 'すごい、、全然どういう仕組みかわからん、、、。' },
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.25 },
-  { t: 'say', who: 'KIMORIN', text: 'それでは私たちも行きましょう。。。月へ！' }, // M-R334 (MONBAN's 「月だ」 is gone)
+  { t: 'say', who: 'KIMORIN', text: 'それでは私たちも行きましょう。。。宇宙へ！' }, // M-R358 (was 「…月へ！」)
   // C20 the plaza held under the button: the song film (the story session's) starts from this same rocket
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.5 },
   { t: 'action', label: 'ロケットに乗る' },
   { t: 'sprite', image: null },
-  // SLOT (M-R345, D02-S009 — not brought in yet): from here to 〔月に着いた〕 becomes ONE film of about 73 s that KIMORIN
-  // sings (script a2bbf47b+: 18 sung lines 「♪待て　秘密結社？♪」…「♪ほんとは宝物♪」 in place of the three spoken lines
-  // below). The song and the sung voice are not delivered yet (the story session hands them over encrypted), so the
-  // steps and public/story/P01.json stay as they were imported before; when the audio arrives: import P01, replace the
-  // steps between this comment and the caption with the film + its sung lines, and story-sync must read 0 again.
-  { t: 'film', id: 'launch', parts: 4 }, // 豪華映像 #3 ロケットの発射（M-R90）：扉が閉まる → 炎と白い煙 → 雲の上、黒くなっていく空
-  { t: 'bgm', track: 'space' },
-  { t: 'bgvideo', motion: 'd2-rocket-in' }, // ロケットの中。がらんとした客室に、二人だけ。KIMORINが、窓の外の地球を見ている
-  { t: 'say', who: 'KIMORIN', text: 'ロケット広すぎませんか？2人で乗るのもったいないですよ。' },
+  // 豪華映像 (M-R358, client 2026-11-29): the rocket song 「今を生きるって」 (KIMORIN sings, 74.68 s) as painted still cuts
+  // on the song's clock — lib/onboarding/mv/rocket.json (design/story/rocket-mv.json): 12 cuts, the six lines before
+  // the chorus as film subtitles, the chorus without. The BGM stops for it. From 37.5 s the last cut (KIMORIN smiling in
+  // the rocket, the Earth in the window) stays and the song's outro plays on under his lines; when it has ended, the Moon.
+  { t: 'mv', id: 'rocket' },
+  { t: 'say', who: 'KIMORIN', text: 'ロケットの中、広すぎませんか？　2人で乗るのもったいないですよ。' },
   { t: 'say', who: 'KIMORIN', text: 'みてください、、、なんと、、美しい、、、。' },
+  { t: 'mvend' }, // 〔アウトロが終わる〕
   { t: 'say', who: 'KIMORIN', text: 'おや、もう月についたみたいですね' },
   { t: 'video', motion: 'd2-landing' }, // 月が近づき、神殿の横に着陸する
   { t: 'caption', text: '月に着いた' },

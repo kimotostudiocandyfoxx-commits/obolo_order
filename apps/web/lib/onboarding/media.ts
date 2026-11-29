@@ -188,9 +188,9 @@ export const BGM_LOOPS: Record<string, readonly [number, number]> = {
 };
 
 /**
- * The song of the day-2 rocket film (KIMORIN singing over the accompaniment, 73.3 s; client 2026-11-28). Kept out of
- * the public repository: copied from the client's Google Cloud Storage to Cloudflare R2 by the workflow
- * "Story media to R2" (.github/workflows/story-media-r2.yml; docs/media.md). Not used by a scene yet — the film is
- * still being made. The vocals alone and the instrumental sit next to it (kimorin-vocals.mp3, instrumental.mp3).
+ * The rocket song of day 2 (「今を生きるって」, KIMORIN singing, 74.68 s; client M-R358, 2026-11-29), played by the `mv`
+ * step under the still cuts of lib/onboarding/mv/rocket.json. Kept out of the public repository: copied from the client's
+ * Google Cloud Storage (story/rocket-mv/rocket-song-v2.mp3) to Cloudflare R2 (docs/media.md). Its outro plays on under
+ * KIMORIN's lines in the rocket after the last cut.
  */
-export const ROCKET_SONG_URL = 'https://media.obolo.life/story/rocket-song/kimorin-song.mp3';
+export const ROCKET_SONG_URL = 'https://media.obolo.life/story/rocket-mv/rocket-song-v2.mp3';

@@ -83,13 +83,17 @@ describe('day 2 music (the client, 2026-11-28)', () => {
   });
   it("KIMORIN's theme from his appearance until just before the Earth temple", () => {
     expect(at(say('待ちなさい。'))).toBe('monban');
-    expect(at((s) => s.t === 'still' && s.shot === 'reveal-whip')).toBe('d2-kimorin');
+    expect(at((s) => s.t === 'still' && s.image === 's/d2-kimorin-mouth-only')).toBe('d2-kimorin');
+    // 「キリンです。」 lands in silence; the theme is back after the シーン…… beat (client 2026-11-29)
+    expect(at(say('見てわかりませんか？　どっからどう見ても、、、'))).toBe('d2-kimorin');
+    expect(at(say('キリンです。'))).toBe(null);
     expect(at(say('誰だお前…。'))).toBe('d2-kimorin');
     expect(at(say('気をつけなさい。'))).toBe('d2-kimorin');
-    expect(at((s) => s.t === 'still' && s.shot === 'gate-through')).toBe(null);
+    expect(at((s) => s.t === 'action' && s.label === '地球の神殿に向かう')).toBe('d2-kimorin');
   });
-  it('the temple music from the dark hall until KIMORIN catches on, then Crimson Pulse until he goes home', () => {
-    expect(at((s) => s.t === 'still' && s.image === 's/d2-hall-dark-kimorin')).toBe('d2-temple');
+  it('the temple music from the walk into the temple until KIMORIN catches on, then Crimson Pulse until he goes home', () => {
+    // client 2026-11-29: it comes with day 1's film into the temple (motion 12 from just past the gate)
+    expect(at((s) => s.t === 'video' && s.motion === 12 && s.from !== undefined)).toBe('d2-temple');
     expect(at(say('……めちゃくちゃすごい！'))).toBe('d2-temple');
     expect(at(say('はい！ぜひ！'))).toBe('d2-temple');
     expect(at((s) => s.t === 'spark' && s.image === 's/d2-kimorin-pin-a')).toBe('d2-crimson');

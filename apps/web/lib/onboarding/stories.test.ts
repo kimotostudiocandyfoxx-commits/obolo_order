@@ -99,16 +99,23 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const wait = say('待ちなさい。');
     const who = say('誰だお前…。');
     const invite = say('……なんだ、招待か。');
-    const through = at((s) => s.t === 'still' && s.shot === 'gate-through');
-    const into = at((s) => s.t === 'still' && s.image === 's/d2-hall-dark-kimorin');
+    // client 2026-11-29: into the temple on day 1's film, from just past the gate to OBOLON's light, then his loop
+    const through = at((s) => s.t === 'action' && s.label === '地球の神殿に向かう');
+    const into = at((s) => s.t === 'video' && s.motion === 12 && s.from === 2.6);
+    expect(steps.slice(into - 1, into + 2)).toEqual([{ t: 'fore', layers: 'kimorin-walk' }, { t: 'video', motion: 12, from: 2.6 }, { t: 'loop', motion: 13 }]);
+    expect(steps.slice(through, into).some((s) => s.t === 'still')).toBe(false);
     expect([line, monban, ask, show, give, open, go, wait, who, invite, through, into].every((x, k, a) => x > -1 && (k === 0 || x > a[k - 1]))).toBe(true);
     // his entrance is held only briefly: one still after the look back, then he talks (the walk-up and the long reveal are cut)
     expect(steps.some((s) => s.t === 'video' && (s.motion === 'd2-kimorin-walkup' || s.motion === 'd2-reveal'))).toBe(false);
     const between = steps.slice(wait + 1, say('なんですか、この怪しい建物は。'));
-    // the look back is a whip pan onto the still (client 2026-11-28: no generated video from here to the rocket)
+    // no generated video from here to the rocket (client 2026-11-28), and his full figure is not shown (client 2026-11-29):
+    // from the black straight to his mouth in the dark
     expect(between.filter((s) => s.t === 'video' || s.t === 'bgvideo')).toEqual([]);
-    expect(between.some((s) => s.t === 'still' && s.shot === 'reveal-whip')).toBe(true);
-    expect(between.filter((s) => s.t === 'wait').every((s) => s.t === 'wait' && s.s <= 1)).toBe(true);
+    expect(between.some((s) => s.t === 'still' && s.image === 's/d2-reveal-end')).toBe(false);
+    expect(between.filter((s) => s.t === 'still').map((s) => s.t === 'still' && s.image)).toEqual(['s/d2-kimorin-mouth-only']);
+    expect(between.filter((s) => s.t === 'wait')).toEqual([]);
+    // through the gate on day 1's film, cut just past the archway, then black (client 2026-11-29)
+    expect(steps.slice(go + 1, wait)).toEqual([{ t: 'video', motion: 12, until: 2.6 }, { t: 'black' }]);
     // the crane's flight to HQ is back before the gate (client 2026-11-28), after the ticket's 〔本部へ向かう〕
     const fly = at((s) => s.t === 'video' && s.motion === '5-f');
     const arrive = at((s) => s.t === 'video' && s.motion === 'd1-arrive');
@@ -122,7 +129,12 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const span = steps.slice(from, to + 1);
     // the one exception (client playtest 2026-11-28): the universe in the Earth temple is day 1's films 14 → 15, with
     // KIMORIN's back in front
-    expect(span.filter((s) => s.t === 'video' || s.t === 'bgvideo' || s.t === 'loop')).toEqual([{ t: 'bgvideo', motion: 14, then: [15] }]); // day 2: at its own speed
+    // and (client 2026-11-29) the walk into the temple is day 1's film 12 from just past the gate, then OBOLON's loop 13
+    expect(span.filter((s) => s.t === 'video' || s.t === 'bgvideo' || s.t === 'loop')).toEqual([
+      { t: 'video', motion: 12, from: 2.6 },
+      { t: 'loop', motion: 13 },
+      { t: 'bgvideo', motion: 14, then: [15] }, // day 2: at its own speed
+    ]);
     const sky = span.findIndex((s) => s.t === 'bgvideo');
     expect(span[sky - 1]).toEqual({ t: 'fore', layers: 'kimorin-watch' });
     for (const l of Object.values(FOREGROUNDS).flat()) expect(existsSync(`public/onboarding/${l.src}.webp`), l.src).toBe(true);
@@ -143,11 +155,11 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       if (s.who === 'KIMORIN') expect(shot, s.text).toMatch(/^(reverse|gem-kimorin|plaza-after)$/);
     }
   });
-  it('the launch pit (M-R334): 「キモリンのもある」, 「…月へ！」, and MONBAN no longer says 「月だ」', () => {
+  it('the launch pit (M-R334): 「キモリンのもある」, 「…宇宙へ！」 (M-R358), and MONBAN no longer says 「月だ」', () => {
     const says = steps.filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say');
     expect(says.some((s) => s.who === 'MONBAN' && s.text === 'キモリンのもある')).toBe(true);
     expect(says.some((s) => s.text === 'お前のもある')).toBe(false);
-    expect(says.some((s) => s.who === 'KIMORIN' && s.text === 'それでは私たちも行きましょう。。。月へ！')).toBe(true);
+    expect(says.some((s) => s.who === 'KIMORIN' && s.text === 'それでは私たちも行きましょう。。。宇宙へ！')).toBe(true);
     expect(says.some((s) => s.text === '月だ')).toBe(false);
   });
   it('the Moon temple is the short one (M-R348 / M-R350): 「来たか」, his lab boast, the new look, magic, KIMORIN to the bowl', () => {
@@ -164,9 +176,12 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     ]);
     // the trick question, the SNS talk and the second press are gone; Pinpon 2.5 is shown at the gate
     expect(JSON.stringify(steps)).not.toMatch(/引っかけ問題|SNSに書いても|12回目です|最初は、いっぱい望みすぎないほうがいい/);
-    const gate = steps.findIndex((s) => s.t === 'say' && s.text === '見てわかりませんか？　どっからどう見ても、、、キリンです。');
-    expect(steps[gate + 2]).toEqual({ t: 'se', sound: 'pinpon' });
-    expect(steps.slice(gate, gate + 8).filter((s) => s.t === 'still').map((s) => (s as { image: string }).image)).toEqual(['s/pp-hand', 's/pp-head']);
+    // client 2026-11-29: the answer in two bubbles, the music stopped before 「キリンです。」
+    const gate = steps.findIndex((s) => s.t === 'say' && s.text === '見てわかりませんか？　どっからどう見ても、、、');
+    expect(steps[gate + 1]).toEqual({ t: 'bgm', track: null, fade: 0.3 });
+    expect(steps[gate + 2]).toEqual({ t: 'say', who: 'KIMORIN', text: 'キリンです。' });
+    expect(steps[gate + 3]).toEqual({ t: 'se', sound: 'pinpon' });
+    expect(steps.slice(gate, gate + 9).filter((s) => s.t === 'still').map((s) => (s as { image: string }).image)).toEqual(['s/pp-hand', 's/pp-head']);
   });
   it('the egg: the visitor picks one, KIMORIN⭐︎ gets the other; ♀ / ♂ is not told before the birth (M-R334)', () => {
     const c = steps.find((s) => s.t === 'choice' && s.key === 'egg');

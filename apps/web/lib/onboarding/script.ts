@@ -84,7 +84,7 @@ export type Step =
    * `captions` appear on top while it plays (seconds from the start of the motion; no tap needed).
    */
   /** bgmAt: the music changes at a moment of the motion (MONBAN steps out of the smoke ~7 s in: QA 7 U1) */
-  | { t: 'video'; motion: MotionId; captions?: TimedCaption[]; bgmAt?: { track: string; at: number } }
+  | { t: 'video'; motion: MotionId; captions?: TimedCaption[]; bgmAt?: { track: string; at: number }; /** cut short: the film stops at this second of the file (on that frame) and the next step runs */ until?: number; /** started partway in: from this second of the file */ from?: number }
   /** Switch background music (crossfade). null = fade out. Continues immediately. */
   | { t: 'bgm'; track: string | null; /** null + fade: a slow fade-out over this many seconds */ fade?: number; /** start it this many seconds later (the story goes on meanwhile; a later music step cancels it) */ after?: number }
   /**
@@ -122,6 +122,14 @@ export type Step =
   | { t: 'l2'; what: import('./lap2').L2What }
   /** a song played whole over a poster with its lines (L2-MARS-S001 『MIKIE⭐︎ドリル』, M-R134); 〔スキップ〕 at the corner */
   | { t: 'song'; id: 'mikie-drill' }
+  /**
+   * An MV as painted still cuts on the song's clock (M-R358; lib/onboarding/mv/<id>.json, components/story/MvPlayer.tsx):
+   * BGM stops, the MV covers the screen with 〔スキップ〕; at its `hold` cut the step ends and the story goes on over the
+   * last picture while the song plays out. Started again from its start when the story is reopened here.
+   */
+  | { t: 'mv'; id: import('./mv').MvId }
+  /** waits until the MV's song has ended (at once if it has, or was never heard); the last picture stays */
+  | { t: 'mvend' }
   /** 〔💬 バティに聞く〕: the chat with Bati (D03-S008 first, later on the Moon); `first` shows the how-to and the free first picture */
   | { t: 'batitalk'; first?: boolean; /** Obolo Order (L2 Moon, M-R166): 〔📖 記す〕 under answers */ spell?: boolean }
   // --- the stage's directions (production UI 3, 2026-10-15) ---
