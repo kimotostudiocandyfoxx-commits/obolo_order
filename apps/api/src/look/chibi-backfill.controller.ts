@@ -221,6 +221,16 @@ export class ChibiBackfillController {
         sql`SELECT count(*) AS n FROM users u, ${looks} WHERE u.deleted_at IS NULL AND u.planet_figures IS NOT NULL AND (e.value ->> 'jupiter') IS NOT NULL AND (e.value ->> ${WINGS_KEY}) IS NULL`,
       ),
     };
+    // client 2026-11-29 (「43人って誰？」): who those members are — the name they go by, their day, Ordered or not and
+    // when they joined (no e-mail, no id), at most 100, oldest first
+    const whoMissing = (
+      (await this.db.read.execute(
+        sql`SELECT u.display_name AS name, u.journey_day AS day, (u.ordered_at IS NOT NULL) AS ordered, to_char(u.created_at, 'YYYY-MM-DD') AS joined,
+                   (u.planet_figures -> u.avatar_url) IS NULL AS "none"
+            FROM users u WHERE u.deleted_at IS NULL AND u.avatar_url IS NOT NULL AND (${anyFigure((f) => `(u.planet_figures -> u.avatar_url ->> '${f}') IS NULL`)})
+            ORDER BY u.created_at LIMIT 100`,
+      )) as unknown as { rows: { name: string; day: number; ordered: boolean; joined: string; none: boolean }[] }
+    ).rows;
     const fold = (x: string) => `btrim(regexp_replace(${x}, E'[ \\t\\r\\n]+', ' ', 'g'), ' ')`;
     /** Mercury songs of members with a voice whose title is not read in it (POST /admin/title-voice-backfill) */
     const songsWithoutTitleVoice = await one(
@@ -233,7 +243,7 @@ export class ChibiBackfillController {
     // ≈ ¥19, one more figure of a member with some ≈ ¥2.4; up to about 3× with the repaints) — nothing is painted here
     const partial = Math.max(0, figures.figuresMissing - figures.membersWithNone * PLANET_FIGURES.length);
     const paintEstimateYen = Math.round(figures.membersWithNone * FIGURES_ALL_YEN + partial * FIGURE_ONE_YEN);
-    return { ready: left === 0, membersWithLook: members, worksWithoutTags, figures: { ...figures, paintEstimateYen, paintEstimateYenMax: paintEstimateYen * 3 }, songsWithoutTitleVoice };
+    return { ready: left === 0, membersWithLook: members, worksWithoutTags, figures: { ...figures, paintEstimateYen, paintEstimateYenMax: paintEstimateYen * 3 }, songsWithoutTitleVoice, whoMissing };
   }
 }
 
