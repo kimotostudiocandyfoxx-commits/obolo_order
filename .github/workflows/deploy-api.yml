@@ -234,6 +234,14 @@ jobs:
             STRIPE_INVITE_PRICE_ID=${{ vars.STRIPE_INVITE_PRICE_ID }}
             ${{ secrets.STRIPE_SECRET_KEY != '' && format('STRIPE_SECRET_KEY={0}', secrets.STRIPE_SECRET_KEY) || 'STRIPE_KEY_SOURCE=secret-manager' }}
             ${{ secrets.STRIPE_SECRET_KEY != '' && format('STRIPE_WEBHOOK_SECRET={0}', secrets.STRIPE_WEBHOOK_SECRET || 'PLACEHOLDER') || 'STRIPE_WEBHOOK_SOURCE=secret-manager' }}
+            # client 2026-11-29: the one-time payments' Stripe methods, separated by spaces (the action splits on commas);
+            # 'dynamic' = the Dashboard's dynamic methods
+            STRIPE_ONE_TIME_METHODS=${{ vars.STRIPE_ONE_TIME_METHODS || 'card paypay konbini customer_balance' }}
+            # KOMOJU (client 2026-11-29): carrier billing, e-money … for one-time payments — on once the GitHub Actions
+            # secrets KOMOJU_SECRET_KEY and KOMOJU_WEBHOOK_SECRET are set (the publishable key is a variable)
+            ${{ secrets.KOMOJU_SECRET_KEY != '' && format('KOMOJU_SECRET_KEY={0}', secrets.KOMOJU_SECRET_KEY) || '# KOMOJU_SECRET_KEY: off' }}
+            ${{ secrets.KOMOJU_WEBHOOK_SECRET != '' && format('KOMOJU_WEBHOOK_SECRET={0}', secrets.KOMOJU_WEBHOOK_SECRET) || '# KOMOJU_WEBHOOK_SECRET: off' }}
+            KOMOJU_PUBLISHABLE_KEY=${{ vars.KOMOJU_PUBLISHABLE_KEY }}
             COMMS_MEMBERS_ONLY=${{ vars.COMMS_MEMBERS_ONLY || 'true' }}
             AGORA_APP_ID=${{ vars.AGORA_APP_ID }}
             FIREBASE_PROJECT_ID=${{ vars.FIREBASE_PROJECT_ID }}

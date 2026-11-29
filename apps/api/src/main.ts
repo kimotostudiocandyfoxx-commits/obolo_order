@@ -41,7 +41,7 @@ async function bootstrap() {
   app.use('/buddy/compass', express.json({ limit: '8mb' }));
   // R12: a pasted image read by the Moon's compass
   app.use('/moon/compass', express.json({ limit: '8mb' }));
-  // Stripe signs the exact bytes it sends
+  // Stripe signs the exact bytes it sends (and KOMOJU, at /billing/webhook/komoju)
   app.use('/billing/webhook', express.raw({ type: '*/*', limit: '1mb' }));
   app.useBodyParser('json', { limit: '64kb' });
   app.enableCors({

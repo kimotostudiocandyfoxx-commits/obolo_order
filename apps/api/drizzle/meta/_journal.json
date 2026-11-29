@@ -491,6 +491,13 @@
       "when": 1795920470254,
       "tag": "0069_work_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1795920912917,
+      "tag": "0070_more_ways_to_pay",
+      "breakpoints": true
     }
   ]
 }

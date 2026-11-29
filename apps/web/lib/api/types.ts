@@ -1,5 +1,6 @@
 import type { WorkScope } from '@obolo/shared';
 import type { LinkPreview } from '@obolo/shared';
+import type { PayCheckout, PayCheckoutBody, PaymentView, PayOptions } from '@obolo/shared';
 import type { ContinentLandingView, ContinentSkyView, ContinentView, FavouriteSlots, PlanetPersonView, PlanetSongView } from '@obolo/shared';
 import type { IncantBody, IncantView } from '@obolo/shared';
 import type { ArtTitleBody, ArtTitleView } from '@obolo/shared';
@@ -311,6 +312,22 @@ export interface Api {
   gemCheckout(gemId: string): Promise<GemCheckout>;
   /** P-BILL-1: after the gem's Embedded Checkout completed — adds its mana once (NOT_PAID while pending). */
   confirmGem(sessionId: string): Promise<GemCredit>;
+  /** client 2026-11-29: what the pay screens may offer (providers, Order passes, under-18 state, the mana ceiling) */
+  payOptions(): Promise<PayOptions>;
+  /** public: which providers are on */
+  payProviders(): Promise<{ stripe: boolean; komoju: boolean }>;
+  /** an Order pass through Stripe Embedded Checkout (demo: applied at once) */
+  passCheckout(passId: string): Promise<PayCheckout>;
+  /** after a one-time Embedded Checkout completed (passes): paid → granted, konbini / bank transfer → awaiting */
+  confirmPayment(sessionId: string): Promise<PaymentView>;
+  /** a gem or a pass on KOMOJU's hosted page → { mode: 'komoju', url } */
+  komojuCheckout(body: PayCheckoutBody): Promise<PayCheckout>;
+  /** one payment's state (back from KOMOJU) */
+  payment(id: string): Promise<PaymentView>;
+  /** under 18: 「保護者の人の同意を得ています」, once */
+  payGuardian(): Promise<Me>;
+  /** {bati} said 「そろそろ、オーダーの期限だよ」 */
+  orderNoticeTold(what: 'soon' | 'today'): Promise<void>;
   // --- Day 3/4: generated OBOLO NEO look and the Bati egg (client decision 2026-10-05)
   lookCandidates(body: NeoLookBody): Promise<NeoLookResult>;
   /** One instruction → one new version of a candidate (3 per apprentice). */

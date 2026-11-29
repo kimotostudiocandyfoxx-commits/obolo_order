@@ -3,7 +3,10 @@
 import { ORDER_PRICE_JPY, type OrderCheckout } from '@obolo/shared';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { LineVoice } from '@/lib/story/lineVoice';
+import { OrderPassPay } from '@/components/pay/OrderPassPay';
+import { GuardianPayCheck, payErrorWords } from '@/components/pay/PayParts';
 import { BIRTH_YEAR_KEY } from './SealGate';
 
 export interface OrderApi {
@@ -26,6 +29,8 @@ const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Ser
  * 「家の人と一緒に読んでね」, adults nothing (M-R251 review).
  * PLACEHOLDER (P-BILL-3): the wording must be checked by the operator. Stopping: 〔設定〕→〔エクリプス（月¥88）〕
  * (P-BILL-4, the Stripe Customer Portal); the 特定商取引法に基づく表記 opens in a new tab so the story stays here.
+ * Client 2026-11-29: beside the monthly card subscription, 〔先払い（オーダーパス）〕 — 1〜12 months paid once
+ * (OrderPassPay: card, PayPay, konbini, bank transfer, or KOMOJU). Under 18: the guardian check comes first.
  */
 export function EclipsePay({
   api,
@@ -45,6 +50,10 @@ export function EclipsePay({
   failLine?: { who: string; text: string };
 }) {
   const [phase, setPhase] = useState<'loading' | 'stripe' | 'demo' | 'confirming' | 'error' | 'done'>('loading');
+  // client 2026-11-29: 毎月（自動更新） or 先払い（オーダーパス）
+  const [plan, setPlan] = useState<'monthly' | 'pass'>('monthly');
+  const { me } = useAuth();
+  const guardian = !!me?.payGuardianNeeded;
   useEffect(() => {
     if (phase !== 'error') return;
     const v = new LineVoice();
@@ -82,7 +91,7 @@ export function EclipsePay({
   }, [paid]);
 
   useEffect(() => {
-    if (paid) return;
+    if (paid || plan !== 'monthly' || guardian) return;
     let cancelled = false;
     let destroy: (() => void) | undefined;
     (async () => {
@@ -109,7 +118,7 @@ export function EclipsePay({
         ec.mount(box.current);
       } catch (e) {
         if (cancelled) return;
-        setErr(e instanceof ApiError && e.code === 'ALREADY_ORDERED' ? null : e instanceof Error ? e.message : String(e));
+        setErr(e instanceof ApiError && e.code === 'ALREADY_ORDERED' ? null : payErrorWords(e));
         if (e instanceof ApiError && e.code === 'ALREADY_ORDERED') finishNow();
         else setPhase('error');
       }
@@ -119,7 +128,7 @@ export function EclipsePay({
       destroy?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt, paid]);
+  }, [attempt, paid, plan, guardian]);
 
   // paid: the golden corona flares out over the screen, then the story goes on
   const finishNow = () => {
@@ -179,7 +188,28 @@ export function EclipsePay({
         <p className="mt-4 text-center text-[11px] tracking-[0.6em] text-amber-200/80">ECLIPSE</p>
         <p className="mt-1 text-center text-[26px] tracking-[0.3em] text-amber-50">エクリプス</p>
         <p className="mt-1 text-center text-xs tracking-[0.3em] text-white/55">支払いの最終確認</p>
+        <div className="mt-4 grid grid-cols-2 gap-1 rounded-full border border-amber-200/40 p-1 text-[13px]" role="tablist">
+          {(
+            [
+              ['monthly', '毎月（自動で続く）'],
+              ['pass', '先払い（オーダーパス）'],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={plan === k} onClick={() => setPlan(k)} className={`rounded-full py-2 ${plan === k ? 'bg-amber-200 font-black text-[#2a1806]' : 'text-amber-100/80'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
 
+        {plan === 'pass' ? (
+          <div className="mt-5 rounded-2xl border border-amber-200/45 bg-gradient-to-b from-[#2a1d0b]/90 to-black/90 px-5 py-5">
+            <p className="mb-3 text-center text-[13px] leading-relaxed text-white/80">先に払った月のあいだ、Obolo Orderです。自動では続きません。終わると住人にもどり、作ったものは消えません</p>
+            <OrderPassPay onPaid={() => setTimeout(finishNow, 1200)} />
+            <a href="/tokushoho" target="_blank" rel="noopener" className="mt-3 inline-block text-[11px] text-amber-200/80 underline underline-offset-4">
+              特定商取引法に基づく表記
+            </a>
+          </div>
+        ) : (
         <div className="relative mt-5 overflow-hidden rounded-2xl border border-amber-200/45 bg-gradient-to-b from-[#2a1d0b]/90 to-black/90 px-6 py-5 shadow-[0_0_50px_rgba(255,200,120,0.18)]">
           <span className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-100/80 to-transparent" />
           <p className="text-center text-white/80">
@@ -205,7 +235,7 @@ export function EclipsePay({
             </div>
             <div className="py-2.5">
               <dt className="text-[11px] tracking-[0.2em] text-amber-200/80">支払い方法</dt>
-              <dd>クレジットカード・デビットカード（この画面の下で入力します）</dd>
+              <dd>クレジットカード・デビットカードなど（この画面の下で入力します）。PayPay・コンビニ・振込・キャリア決済は〔先払い（オーダーパス）〕から</dd>
             </div>
             <div className="py-2.5">
               {/* PLACEHOLDER (P-BILL-4): the refund wording is the operator's to confirm */}
@@ -222,10 +252,16 @@ export function EclipsePay({
             特定商取引法に基づく表記
           </a>
         </div>
+        )}
 
         {minor && <p className="mt-4 text-center text-[13px] leading-relaxed text-amber-100/90">家の人と一緒に読んでね</p>}
 
-        <div className="mt-4 flex-1">
+        {plan === 'monthly' && guardian && (
+          <div className="mt-4">
+            <GuardianPayCheck tone="amber" />
+          </div>
+        )}
+        <div className={plan === 'monthly' && !guardian ? 'mt-4 flex-1' : 'hidden'}>
           {/* Stripe Embedded Checkout mounts here */}
           <div ref={box} className={phase === 'stripe' ? 'overflow-hidden rounded-2xl bg-white' : 'hidden'} />
           {phase === 'loading' && <p className="py-10 text-center text-sm tracking-widest text-amber-100/70">秘密ロケットの手配中……</p>}

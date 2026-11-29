@@ -58,7 +58,7 @@ export class IncantService {
   }
 
   protected async member(userId: string): Promise<boolean> {
-    const [u] = await this.db.read.select({ id: users.id, email: users.email, orderedAt: users.orderedAt, subscriptionStatus: users.subscriptionStatus }).from(users).where(eq(users.id, userId));
+    const [u] = await this.db.read.select({ id: users.id, email: users.email, orderedAt: users.orderedAt, subscriptionStatus: users.subscriptionStatus, orderUntil: users.orderUntil }).from(users).where(eq(users.id, userId));
     return activeMember(u, this.cfg);
   }
 }

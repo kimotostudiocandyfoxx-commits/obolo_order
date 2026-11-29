@@ -6,6 +6,7 @@ import { AdvanceJourneyBody, AtelierLayout, ConsentBody, CompleteJourneyDayBody,
 import { AppConfig, CONFIG } from '../config';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { parseBody } from '../common/validate';
+import { OrderPassService } from '../billing/order-pass.service';
 import { LookService } from '../look/look.service';
 import { UsersService } from './users.service';
 
@@ -20,10 +21,13 @@ export class UsersController {
     @Inject(CONFIG) private readonly cfg: AppConfig,
     /** client 2026-11-25: the first look confirmed (and its full profileLook taken) when day 2 is finished */
     @Optional() private readonly look?: LookService,
+    /** client 2026-11-29: an Order pass's months whose day has come are granted when the member opens the app */
+    @Optional() private readonly passes?: OrderPassService,
   ) {}
 
   @Get()
-  me(@UserId() userId: string) {
+  async me(@UserId() userId: string) {
+    await this.passes?.catchUp(userId).catch(() => 0);
     return this.users.getMe(userId);
   }
 

@@ -31,6 +31,8 @@ import {
   birthYearOf,
   cleanReading,
   hasKanji,
+  hasLiveSubscription,
+  isMinorPayer,
   type InviterView,
 } from '@obolo/shared';
 import { and, eq, isNull, ne } from 'drizzle-orm';
@@ -44,6 +46,8 @@ import { talkLookOf } from '../look/talk';
 import { figuresOf, wingsOf } from '../look/figures';
 import { lookBackOf, lookLockedOf } from '../look/lock';
 import { activeMember, isTester } from './tester';
+import { grantUpToCeiling } from '../billing/ceiling';
+import { orderNoticeForMe } from '../billing/order-pass.service';
 
 /** Bati's expression pictures, kept in onboardingJson['bati.faces'] (JSON) */
 function batiFaces(j: Record<string, string> | null): Partial<Record<string, string>> | undefined {
@@ -85,6 +89,10 @@ export function toMe(u: typeof users.$inferSelect): Me {
     country: u.country,
     locale: u.locale as Locale,
     subscriptionStatus: u.subscriptionStatus as Me['subscriptionStatus'],
+    // client 2026-11-29: prepaid Order passes, the notice before one ends, the under-18 guardian check before paying
+    orderUntil: u.orderUntil?.toISOString() ?? null,
+    orderNotice: orderNoticeForMe(u),
+    payGuardianNeeded: isMinorPayer(birthYearOf(u.onboardingJson)) && !u.payGuardianAt,
     journeyDay: u.journeyDay,
     journeyCompletedAt: u.journeyCompletedAt?.toISOString() ?? null,
     invitedByName: u.invitedByName,
@@ -174,8 +182,9 @@ export class UsersService {
 
   async grantMonth(userId: string, at = new Date()) {
     const month = at.toISOString().slice(0, 7);
+    // client 2026-11-29: the grant stops at MANA_BALANCE_MAX
     await this.db.write.transaction((tx) =>
-      this.ledger.applyMana(tx, { userId, delta: MONTHLY_GRANT_MANA, reason: 'monthly_grant', idempotencyKey: `monthly:${userId}:${month}` }),
+      grantUpToCeiling(this.ledger, tx, { userId, delta: MONTHLY_GRANT_MANA, reason: 'monthly_grant', idempotencyKey: `monthly:${userId}:${month}` }),
     );
   }
 
@@ -456,7 +465,8 @@ export class UsersService {
   ): Promise<Me> {
     const cur = await this.load(userId);
     if (cur.orderedAt) {
-      if (activeMember(cur)) return toMe(cur);
+      // client 2026-11-29: a member on passes only who starts the subscription has it recorded (the pass time stays)
+      if (activeMember(cur) && hasLiveSubscription(cur)) return toMe(cur);
       const [again] = await this.db.write
         .update(users)
         .set({ ...s, cancelAtPeriodEnd: false, currentPeriodEnd: null, updatedAt: new Date() })

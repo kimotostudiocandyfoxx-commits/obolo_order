@@ -41,7 +41,10 @@ export function isTester(u: { id: string; email: string } | null | undefined, cf
  * P-BILL-4: an Obolo Order member right now (shared isActiveMember): paid once, and the subscription has not ended
  * (canceled / unpaid …). Testers stay members once joined. Used by every member-only guard in the API.
  */
-export function activeMember(u: { id: string; email: string; orderedAt: Date | null; subscriptionStatus: string } | null | undefined, cfg?: TesterConfig): boolean {
+export function activeMember(
+  u: { id: string; email: string; orderedAt: Date | null; subscriptionStatus: string; /** client 2026-11-29: a valid Order pass counts */ orderUntil: Date | null } | null | undefined,
+  cfg?: TesterConfig,
+): boolean {
   if (!u) return false;
-  return isActiveMember({ orderedAt: u.orderedAt, subscriptionStatus: u.subscriptionStatus, tester: isTester(u, cfg) });
+  return isActiveMember({ orderedAt: u.orderedAt, subscriptionStatus: u.subscriptionStatus, orderUntil: u.orderUntil, tester: isTester(u, cfg) });
 }

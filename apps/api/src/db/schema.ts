@@ -81,6 +81,10 @@ export const users = pgTable(
     /** P-BILL-4: cancelled in the Customer Portal — the subscription ends at current_period_end (customer.subscription.updated) */
     cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
     currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }),
+    /** client 2026-11-29: prepaid Order passes — the Order lasts until then (the latest pass's end; billing/order-pass.service.ts) */
+    orderUntil: timestamp('order_until', { withTimezone: true }),
+    /** client 2026-11-29: under 18 — 「保護者の人の同意を得ています」 confirmed once before the first payment */
+    payGuardianAt: timestamp('pay_guardian_at', { withTimezone: true }),
     /** Fish Audio voice models made from the member's recordings (client decision 2026-10-07):
      *  their own voice (Saturn, singing) and the voice they gave Bati (a changed voice). */
     voiceSelfId: text('voice_self_id'),
@@ -196,6 +200,51 @@ export const manaLedger = pgTable(
     uniqueIndex('mana_ledger_idem_uq').on(t.idempotencyKey),
     index('mana_ledger_user_idx').on(t.userId, t.createdAt),
     uniqueIndex('mana_ledger_user_seq_uq').on(t.userId, t.seq),
+  ],
+);
+
+/**
+ * Client 2026-11-29 (more ways to pay): every one-time payment and every paid subscription invoice — Stripe and KOMOJU.
+ * `ref` is the provider's id (the Checkout Session / KOMOJU session / invoice), unique per provider. The row is opened
+ * with the checkout (`open`), becomes `awaiting` when an async method (konbini, bank transfer) was chosen but not paid
+ * yet, and `paid` exactly once — the grant (gem mana / pass months) happens in the same transaction. The under-18
+ * monthly cap sums `amount_jpy` of `paid` / `awaiting` rows (and fresh `open` ones) by `pay_month` (Japan time).
+ */
+export const payments = pgTable(
+  'payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    /** stripe | komoju | demo */
+    provider: text('provider').notNull(),
+    ref: text('ref').notNull(),
+    /** gem | pass | subscription | invite_gift */
+    kind: text('kind').notNull(),
+    /** the gem id / pass id / 'order' */
+    product: text('product').notNull(),
+    amountJpy: integer('amount_jpy').notNull(),
+    /** a gem's mana (fixed when the checkout opened) */
+    mana: integer('mana').notNull().default(0),
+    /** a pass's months */
+    months: integer('months').notNull().default(0),
+    /** open | awaiting | paid | failed | expired | refunded */
+    status: text('status').notNull().default('open'),
+    /** the Japan-time month the payment counts in (the under-18 cap) */
+    payMonth: text('pay_month').notNull(),
+    /** a pass: the span it added, and how many of its months' mana were granted */
+    passStartsAt: timestamp('pass_starts_at', { withTimezone: true }),
+    passEndsAt: timestamp('pass_ends_at', { withTimezone: true }),
+    passGranted: integer('pass_granted').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('payments_provider_ref_uq').on(t.provider, t.ref),
+    index('payments_user_month_idx').on(t.userId, t.payMonth),
+    index('payments_pass_idx').on(t.kind, t.status, t.passEndsAt),
   ],
 );
 

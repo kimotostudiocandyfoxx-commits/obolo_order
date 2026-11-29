@@ -3,7 +3,9 @@ import { fxMonth, type ManaPrices } from '@obolo/shared';
 import { z } from 'zod';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
+import { outstandingMana } from '../billing/outstanding';
 import { AppConfig, CONFIG } from '../config';
+import { Database } from '../db/db';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
 import { CostService } from './cost.service';
@@ -33,7 +35,18 @@ export class ManaAdminController {
     private readonly costs: CostService,
     @Inject(CONFIG) private readonly cfg: AppConfig,
     @Inject(KV) private readonly kv: KvStore,
+    private readonly db: Database,
   ) {}
+
+  /**
+   * client 2026-11-29: the unused mana of every member — purchased (an upper bound), the paid months' mana and the
+   * granted rest — for the ¥10M prepaid-instrument threshold (billing/outstanding.ts)
+   */
+  @Get('outstanding')
+  async outstanding(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string) {
+    await this.admin(token, ip);
+    return outstandingMana(this.db);
+  }
 
   private async admin(token: string | undefined, ip: string) {
     await rateLimit(this.kv, `admin:${ip}`, 120, 600);

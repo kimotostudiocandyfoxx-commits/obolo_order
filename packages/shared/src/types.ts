@@ -19,7 +19,13 @@ export interface Me {
   country: string;
   locale: Locale;
   /** Stripe's subscription status as the webhook last saw it (see membership.ts isActiveMember) */
-  subscriptionStatus: 'none' | 'demo' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'incomplete_expired' | 'paused' | 'trialing';
+  subscriptionStatus: 'none' | 'demo' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'incomplete_expired' | 'paused' | 'trialing' | 'pass';
+  /** client 2026-11-29: a prepaid Order pass lasts until then (ISO); null = no pass. Valid counts as a member (isActiveMember) */
+  orderUntil?: string | null;
+  /** the pass ends soon with nothing renewing it: {bati} says 「そろそろ、オーダーの期限だよ」 (once each) */
+  orderNotice?: 'soon' | 'today' | null;
+  /** under 18: the one-time 「保護者の人の同意を得ています」 before the first payment is still needed */
+  payGuardianNeeded?: boolean;
   /** P-BILL-4: the member cancelled in the Customer Portal; the subscription ends at `currentPeriodEnd` (usable until then) */
   cancelAtPeriodEnd?: boolean;
   /** the end of the paid month (ISO), from customer.subscription.updated; null until known */

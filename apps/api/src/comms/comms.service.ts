@@ -40,7 +40,7 @@ export class CommsService {
   }
 
   private async isMember(userId: string) {
-    const [u] = await this.db.read.select({ id: users.id, email: users.email, orderedAt: users.orderedAt, subscriptionStatus: users.subscriptionStatus, suspendedAt: users.suspendedAt }).from(users).where(eq(users.id, userId));
+    const [u] = await this.db.read.select({ id: users.id, email: users.email, orderedAt: users.orderedAt, subscriptionStatus: users.subscriptionStatus, orderUntil: users.orderUntil, suspendedAt: users.suspendedAt }).from(users).where(eq(users.id, userId));
     // suspended by the team (a report review): nobody can reach them
     if (!u || u.suspendedAt) return false;
     if (!this.cfg.COMMS_MEMBERS_ONLY) return true;

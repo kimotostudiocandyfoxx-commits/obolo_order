@@ -214,6 +214,7 @@ import {
   type LinkPreview,
   wordsAndLinks,
 } from '@obolo/shared';
+import { findOrderPass, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
@@ -3059,6 +3060,59 @@ export class DemoApi implements Api {
 
   async confirmGem(): Promise<GemCredit> {
     throw new ApiError(409, 'BILLING_DEMO', 'demo');
+  }
+
+  /** client 2026-11-29 in the demo: no providers (passes are applied at once, without a charge) */
+  async payOptions(): Promise<PayOptions> {
+    const id = this.uid();
+    return { stripe: false, komoju: false, passes: ORDER_PASSES, guardianNeeded: false, monthLeftJpy: null, manaBalance: this.s.wallets[id]?.mana ?? 0, manaMax: MANA_BALANCE_MAX };
+  }
+
+  async payProviders() {
+    return { stripe: false, komoju: false };
+  }
+
+  async passCheckout(passId: string): Promise<PayCheckout> {
+    const p = findOrderPass(passId);
+    if (!p) throw new ApiError(404, 'UNKNOWN_PASS', 'No such order pass');
+    await sleep(400);
+    const id = this.uid();
+    const t = new Date();
+    const me = this.patchMe((u) => {
+      const until = u.orderUntil ? new Date(u.orderUntil) : null;
+      const span = passSpan(p.months, t, until);
+      return { orderUntil: span.endsAt.toISOString(), orderedAt: u.orderedAt ?? now(), subscriptionStatus: isActiveMember(u) && u.subscriptionStatus !== 'pass' ? u.subscriptionStatus : 'pass' };
+    });
+    const w = this.s.wallets[id];
+    w.mana += MONTHLY_GRANT_MANA;
+    w.entries.push({ id: uid(), delta: MONTHLY_GRANT_MANA, reason: 'monthly_grant', createdAt: now() });
+    this.save();
+    const paymentId = uid();
+    return {
+      mode: 'demo',
+      paymentId,
+      result: { id: paymentId, provider: 'demo', kind: 'pass', product: p.id, amountJpy: p.priceJpy, status: 'paid', manaAdded: MONTHLY_GRANT_MANA, orderUntil: me.orderUntil ?? null, manaBalance: w.mana },
+    };
+  }
+
+  async confirmPayment(): Promise<PaymentView> {
+    throw new ApiError(409, 'BILLING_DEMO', 'demo');
+  }
+
+  async komojuCheckout(): Promise<PayCheckout> {
+    throw new ApiError(404, 'KOMOJU_OFF', 'KOMOJU is not configured');
+  }
+
+  async payment(): Promise<PaymentView> {
+    throw new ApiError(404, 'NOT_FOUND', 'No such payment');
+  }
+
+  async payGuardian(): Promise<Me> {
+    return this.patchMe(() => ({ payGuardianNeeded: false }));
+  }
+
+  async orderNoticeTold(): Promise<void> {
+    this.patchMe(() => ({ orderNotice: null }));
   }
 
   async becomeOrder() {

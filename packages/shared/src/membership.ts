@@ -12,13 +12,34 @@ export interface MemberLike {
   subscriptionStatus?: string | null;
   /** the API's isTester / Me.tester */
   tester?: boolean;
+  /** client 2026-11-29: a prepaid Order pass lasts until then (pay.ts) — valid counts like an active subscription */
+  orderUntil?: string | Date | null;
 }
 
-/** paid for the Eclipse, and the subscription has not ended (testers always, once they have joined) */
+/** a pass is still running (pay.ts ORDER_PASSES) */
+export function passValid(m: MemberLike | null | undefined, now = Date.now()): boolean {
+  return !!m?.orderUntil && new Date(m.orderUntil).getTime() > now;
+}
+
+/**
+ * a subscription (or a demo order) is what keeps the member in: not ended, and not `pass` (joined with passes only).
+ * A member with a pass and no live subscription may still start the auto-renewing one.
+ */
+export function hasLiveSubscription(m: MemberLike | null | undefined): boolean {
+  if (!m?.orderedAt) return false;
+  const s = m.subscriptionStatus ?? '';
+  return s !== 'pass' && !(ENDED_SUBSCRIPTION_STATUSES as readonly string[]).includes(s);
+}
+
+/**
+ * paid for the Eclipse, and the subscription has not ended — or a prepaid pass is still valid (client 2026-11-29);
+ * testers always, once they have joined. After a pass ends (status `pass`, no subscription) the member is a 住人 again.
+ */
 export function isActiveMember(m: MemberLike | null | undefined): boolean {
   if (!m?.orderedAt) return false;
   if (m.tester) return true;
-  return !(ENDED_SUBSCRIPTION_STATUSES as readonly string[]).includes(m.subscriptionStatus ?? '');
+  if (passValid(m)) return true;
+  return hasLiveSubscription(m);
 }
 
 /** joined once, but the subscription has ended: the member features are closed until they pay again */

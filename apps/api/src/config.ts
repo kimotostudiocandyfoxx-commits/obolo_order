@@ -145,6 +145,22 @@ const Env = z.object({
   STRIPE_WEBHOOK_SECRET: secret(),
   /** Optional Price id (price_…). Unset = an inline ¥ORDER_PRICE_JPY monthly price. */
   STRIPE_PRICE_ID: secret(),
+  /**
+   * Client 2026-11-29: the methods offered for one-time payments (gems, passes) — set in code so JP bank transfer
+   * (`customer_balance`, which Stripe never offers dynamically) can be one of them. Konbini is dropped below ¥120 (its
+   * minimum). Each listed method must be switched on in the Stripe Dashboard. Empty = the Dashboard's dynamic methods.
+   * The subscription always uses the dynamic methods.
+   */
+  STRIPE_ONE_TIME_METHODS: z.string().default('card,paypay,konbini,customer_balance'),
+  /**
+   * KOMOJU (client 2026-11-29): a second provider for one-time payments (carrier billing, e-money …) through its
+   * hosted page. Off (the button hidden) without the secret key. The webhook (POST /billing/webhook/komoju) is
+   * checked with KOMOJU_WEBHOOK_SECRET (X-Komoju-Signature, HMAC-SHA256 of the raw body).
+   */
+  KOMOJU_SECRET_KEY: secret(),
+  KOMOJU_PUBLISHABLE_KEY: secret(),
+  KOMOJU_WEBHOOK_SECRET: secret(),
+  KOMOJU_API_BASE: z.string().default('https://komoju.com/api/v1'),
   /** Optional one-time Price id (price_…, ¥INVITE_GIFT_JPY) for an invitation's gift (M-R355). Unset = an inline ¥88 price. */
   STRIPE_INVITE_PRICE_ID: secret(),
 

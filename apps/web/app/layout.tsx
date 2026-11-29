@@ -6,6 +6,7 @@ import { getLocale } from '@/lib/i18n/server';
 import './globals.css';
 import { SuspendedNotice } from '@/components/SuspendedNotice';
 import { NoManaNotice } from '@/components/NoManaNotice';
+import { OrderSoonNotice } from '@/components/OrderSoonNotice';
 import { NeoSpeaking } from '@/components/NeoSpeaking';
 import { ConsentGate } from '@/components/ConsentGate';
 import { JobToasts } from '@/components/JobToasts';
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <div className="relative z-10">{children}</div>
             <SuspendedNotice />
             <NoManaNotice />
+            <OrderSoonNotice />
             <NeoSpeaking />
             <ConsentGate />
             <OboloCardHost />

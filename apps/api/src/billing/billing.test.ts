@@ -80,7 +80,7 @@ describe('POST /billing/portal (P-BILL-4)', () => {
 });
 
 describe('membership ends with the subscription (P-BILL-4)', () => {
-  const base = { id: 'u1', email: 'a@example.com', orderedAt: new Date(), journeyDay: 11, stripeCustomerId: 'cus_1', displayName: 'A' };
+  const base = { id: 'u1', email: 'a@example.com', orderedAt: new Date(), orderUntil: null, journeyDay: 11, stripeCustomerId: 'cus_1', displayName: 'A' };
   const live = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PUBLISHABLE_KEY: 'pk_test_x' };
 
   it('activeMember: canceled / unpaid close it; past_due and demo keep it; testers keep it', () => {
@@ -195,10 +195,12 @@ describe('mana gems (P-BILL-1)', () => {
     expect(wallet.manaBalance).toBe(893);
   });
 
-  it('confirm: NOT_PAID while pending, FORBIDDEN for another user; the order confirm refuses a gem session', async () => {
+  it('confirm: NOT_PAID while open, PAYMENT_PENDING for konbini / bank transfer, FORBIDDEN for another user; the order confirm refuses a gem session', async () => {
     const { s } = gemWorld(live, member);
-    sessionRetrieve.mockResolvedValueOnce(paidSession({ payment_status: 'unpaid' }));
+    sessionRetrieve.mockResolvedValueOnce(paidSession({ status: 'open', payment_status: 'unpaid' }));
     await expect(s.confirmGem('u1', 'cs_gem_1')).rejects.toMatchObject({ response: { error: { code: 'NOT_PAID' } } });
+    sessionRetrieve.mockResolvedValueOnce(paidSession({ payment_status: 'unpaid' }));
+    await expect(s.confirmGem('u1', 'cs_gem_1')).rejects.toMatchObject({ response: { error: { code: 'PAYMENT_PENDING' } } });
     sessionRetrieve.mockResolvedValueOnce(paidSession({ client_reference_id: 'u2' }));
     await expect(s.confirmGem('u1', 'cs_gem_1')).rejects.toMatchObject({ response: { error: { code: 'FORBIDDEN' } } });
     sessionRetrieve.mockResolvedValueOnce(paidSession());

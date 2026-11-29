@@ -5,6 +5,11 @@ import { AuthGuard } from './auth/auth.guard';
 import { AuthService } from './auth/auth.service';
 import { BillingController } from './billing/billing.controller';
 import { BillingService } from './billing/billing.service';
+import { CheckoutService } from './billing/checkout.service';
+import { KomojuService } from './billing/komoju.service';
+import { OrderPassService } from './billing/order-pass.service';
+import { PayController } from './billing/pay.controller';
+import { PayService } from './billing/pay.service';
 import { AdminMediaR2Controller } from './admin/media-r2.controller';
 import { AdminReportsController } from './admin/reports.controller';
 import { CommsController } from './comms/comms.controller';
@@ -152,6 +157,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     ChibiBackfillController,
     TitleVoiceBackfillController,
     BillingController,
+    PayController,
     ComposeController,
     VoiceController,
     CommsController,
@@ -215,6 +221,10 @@ import { StorageWorksService } from './storage/storage-works.service';
     PlanetFiguresService,
     BatiMemoryService,
     BillingService,
+    PayService,
+    OrderPassService,
+    KomojuService,
+    CheckoutService,
     ComposeService,
     SongService,
     SongTweakService,

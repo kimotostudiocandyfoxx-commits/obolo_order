@@ -36,6 +36,7 @@ export * from './batiFixedVoice';
 export * from './batiVoice';
 export * from './legal';
 export * from './membership';
+export * from './pay';
 export * from './planetHomeConfig';
 export * from './planetHome';
 export * from './changeables';

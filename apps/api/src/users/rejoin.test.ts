@@ -31,10 +31,11 @@ function fake(u: Record<string, unknown>) {
           return { where: () => ({ returning: async () => [{ ...u, ...v }] }) };
         },
       }),
-      transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({}),
+      // the wallet read under lock by grantUpToCeiling (billing/ceiling.ts)
+      transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({ select: () => ({ from: () => ({ where: () => ({ for: async () => [{ bal: 0 }] }) }) }) }),
     },
   };
-  const ledger = { applyMana: vi.fn(async () => undefined) };
+  const ledger = { applyMana: vi.fn(async (_tx: unknown, e: { delta: number }) => ({ delta: e.delta })) };
   return { s: new UsersService(db as never, ledger as never), sets, ledger };
 }
 

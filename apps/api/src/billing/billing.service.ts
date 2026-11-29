@@ -1,5 +1,5 @@
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { findManaGem, INVITE_GIFT_JPY, JOURNEY_PAYMENT, ORDER_PRICE_JPY, type BillingPortal, type GemCheckout, type GemCredit, type ManaGem, type Me, type OrderCheckout } from '@obolo/shared';
+import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { findManaGem, hasLiveSubscription, INVITE_GIFT_JPY, JOURNEY_PAYMENT, ORDER_PRICE_JPY, PAY_WORDS, type BillingPortal, type GemCheckout, type GemCredit, type ManaGem, type Me, type OrderCheckout } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
@@ -10,6 +10,8 @@ import { users, wallets } from '../db/schema';
 import { activeMember } from '../users/tester';
 import { UsersService } from '../users/users.service';
 import { LedgerService } from '../wallet/ledger.service';
+import { oneTimeExpiry, oneTimeMethods } from './methods';
+import { PayService } from './pay.service';
 
 /**
  * Day 9 "エクリプス" payment: ¥88/month subscription through Stripe Embedded Checkout, shown inside
@@ -36,12 +38,19 @@ export class BillingService {
     private readonly db: Database,
     private readonly users: UsersService,
     private readonly ledger: LedgerService,
+    /** client 2026-11-29: the payments record, the under-18 cap and the ceiling (absent in older unit tests) */
+    @Optional() private readonly pay?: PayService,
   ) {
     if (cfg.STRIPE_SECRET_KEY) this.stripe = new Stripe(cfg.STRIPE_SECRET_KEY);
   }
 
   get live() {
     return !!this.stripe;
+  }
+
+  /** the Stripe client (undefined in demo mode) — for the passes' checkout (stripe-once.service.ts) */
+  get client(): Stripe | undefined {
+    return this.stripe;
   }
 
   private async load(userId: string) {
@@ -72,10 +81,13 @@ export class BillingService {
     const pk = this.cfg.STRIPE_PUBLISHABLE_KEY;
     if (!pk) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'BILLING_MISCONFIGURED', 'STRIPE_PUBLISHABLE_KEY is not set');
     const u = await this.load(userId);
-    // P-BILL-4: a member whose subscription ended (canceled / unpaid) may pay again (〔もう一度はじめる〕)
-    if (activeMember(u)) throw apiError(HttpStatus.CONFLICT, 'ALREADY_ORDERED', 'Already an ORDER member');
+    // P-BILL-4: a member whose subscription ended (canceled / unpaid) may pay again (〔もう一度はじめる〕); client
+    // 2026-11-29: a member on prepaid passes only may start the auto-renewing subscription too
+    if (activeMember(u) && hasLiveSubscription(u)) throw apiError(HttpStatus.CONFLICT, 'ALREADY_ORDERED', 'Already an ORDER member');
     // the Sun day, or later as a resident who comes back for the Eclipse (draft 21, D08-S005)
     if (u.journeyDay < JOURNEY_PAYMENT) throw apiError(HttpStatus.CONFLICT, 'NOT_ECLIPSE_DAY', 'Not the Eclipse day yet');
+    // client 2026-11-29: the subscription counts toward the under-18 monthly cap too
+    await this.pay?.assertCanPay(userId, ORDER_PRICE_JPY, 0);
 
     const customer = await this.customerFor(this.stripe, u);
 
@@ -106,7 +118,7 @@ export class BillingService {
   }
 
   /** the member's Stripe customer (created and stored the first time; the Eclipse and the gems share it) */
-  private async customerFor(stripe: Stripe, u: typeof users.$inferSelect): Promise<string> {
+  async customerFor(stripe: Stripe, u: typeof users.$inferSelect): Promise<string> {
     if (u.stripeCustomerId) return u.stripeCustomerId;
     const c = await stripe.customers.create({ email: u.email, name: u.displayName, metadata: { userId: u.id } });
     await this.db.write.update(users).set({ stripeCustomerId: c.id }).where(eq(users.id, u.id));
@@ -123,6 +135,8 @@ export class BillingService {
     if (!gem) throw apiError(HttpStatus.NOT_FOUND, 'UNKNOWN_GEM', 'No such mana gem');
     const u = await this.load(userId);
     if (!activeMember(u)) throw apiError(HttpStatus.FORBIDDEN, 'MEMBERS_ONLY', 'Mana gems are for Obolo Order members');
+    // client 2026-11-29: the mana ceiling, and for under 18 the guardian check and the monthly cap
+    await this.pay?.assertCanPay(userId, gem.priceJpy, gem.mana);
     if (!this.stripe) {
       const credit = await this.creditGem(userId, `gem:demo:${randomUUID()}`, gem.id, gem.mana, 'demo');
       return { mode: 'demo', gemId: gem.id, credit, note: 'デモモード：請求なしで、マナを加えました' };
@@ -145,6 +159,9 @@ export class BillingService {
       client_reference_id: u.id,
       metadata,
       payment_intent_data: { metadata },
+      // client 2026-11-29: card, PayPay, konbini (from ¥120), JP bank transfer — set in code (methods.ts)
+      ...oneTimeMethods(this.cfg.STRIPE_ONE_TIME_METHODS ?? '', gem.priceJpy),
+      expires_at: oneTimeExpiry(),
       line_items: [
         {
           quantity: 1,
@@ -158,6 +175,7 @@ export class BillingService {
       locale: 'ja',
     });
     if (!session.client_secret) throw apiError(HttpStatus.BAD_GATEWAY, 'BILLING_ERROR', 'Checkout has no client secret');
+    await this.pay?.open({ userId: u.id, provider: 'stripe', ref: session.id, kind: 'gem', product: gem.id, amountJpy: gem.priceJpy, mana: gem.mana, months: 0 });
     return { mode: 'stripe', gemId: gem.id, publishableKey: pk, clientSecret: session.client_secret, sessionId: session.id };
   }
 
@@ -181,6 +199,8 @@ export class BillingService {
       const pk = this.cfg.STRIPE_PUBLISHABLE_KEY;
       if (!pk) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'BILLING_MISCONFIGURED', 'STRIPE_PUBLISHABLE_KEY is not set');
       const u = await this.load(userId);
+      // client 2026-11-29: the gift counts toward the under-18 monthly cap (all payments together)
+      await this.pay?.assertCanPay(userId, INVITE_GIFT_JPY, 0);
       const customer = await this.customerFor(stripe, u);
       const metadata = { userId, inviteId, kind: INVITE_GIFT_KIND };
       const line: Stripe.Checkout.SessionCreateParams.LineItem = this.cfg.STRIPE_INVITE_PRICE_ID
@@ -201,10 +221,15 @@ export class BillingService {
         client_reference_id: userId,
         metadata,
         payment_intent_data: { metadata },
+        // client 2026-11-29: the one-time methods (card, PayPay, JP bank transfer; konbini only from ¥120)
+        ...oneTimeMethods(this.cfg.STRIPE_ONE_TIME_METHODS ?? '', INVITE_GIFT_JPY),
+        expires_at: oneTimeExpiry(),
         line_items: [line],
         locale: 'ja',
       });
       if (!session.client_secret) throw apiError(HttpStatus.BAD_GATEWAY, 'BILLING_ERROR', 'Checkout has no client secret');
+      // recorded for the cap; PayService.settle only marks it paid (the invitation is settled by InvitesService)
+      await this.pay?.open({ userId, provider: 'stripe', ref: session.id, kind: 'invite_gift', product: inviteId, amountJpy: INVITE_GIFT_JPY, mana: 0, months: 0 });
       return { mode: 'stripe' as const, publishableKey: pk, clientSecret: session.client_secret, sessionId: session.id };
     });
   }
@@ -228,7 +253,17 @@ export class BillingService {
     const session = await this.stripeErrors(() => stripe.checkout.sessions.retrieve(sessionId));
     if (session.client_reference_id !== userId) throw apiError(HttpStatus.FORBIDDEN, 'FORBIDDEN', 'Not your checkout');
     if (session.mode !== 'payment' || !session.metadata?.gemId || session.metadata?.kind === INVITE_GIFT_KIND) throw apiError(HttpStatus.CONFLICT, 'NOT_A_GEM', 'Not a mana gem checkout');
+    // client 2026-11-29: konbini / bank transfer — chosen, paid later (the webhook adds the mana then)
+    if (session.status === 'complete' && session.payment_status === 'unpaid') {
+      await this.stripeOnce(session);
+      throw apiError(HttpStatus.CONFLICT, 'PAYMENT_PENDING', PAY_WORDS.pending);
+    }
     if (!gemPaid(session)) throw apiError(HttpStatus.CONFLICT, 'NOT_PAID', 'The payment is not complete yet');
+    const settled = await this.stripeOnce(session);
+    if (settled) {
+      const balance = await this.pay!.balance(userId);
+      return { gemId: session.metadata.gemId, manaAdded: settled.mana, manaBalance: balance };
+    }
     const credit = await this.creditGemSession(session);
     if (!credit) throw apiError(HttpStatus.CONFLICT, 'NOT_A_GEM', 'Not a mana gem checkout');
     return credit;
@@ -304,6 +339,9 @@ export class BillingService {
         const s = event.data.object;
         // P-BILL-1: a mana gem (one-time payment) adds mana; only the Eclipse (subscription) records an order
         if (s.mode === 'payment') {
+          // client 2026-11-29: a recorded one-time payment (gem / pass) — granted only once paid (async methods later)
+          const once = await this.stripeOnce(s);
+          if (once && once.kind !== 'invite_gift') break;
           if (!gemPaid(s)) break;
           // M-R355: an invitation's gift — the invitation becomes usable (InvitesService, once per session)
           if (s.metadata?.kind === INVITE_GIFT_KIND) {
@@ -323,6 +361,16 @@ export class BillingService {
         if (!customer) break;
         const [u] = await this.db.write.select({ id: users.id }).from(users).where(eq(users.stripeCustomerId, customer));
         if (u) await this.users.grantMonth(u.id, new Date(inv.created * 1000));
+        // client 2026-11-29: the month's payment counts toward the under-18 cap
+        if (u && inv.id && inv.amount_paid > 0) await this.pay?.recordInvoice(u.id, inv.id, inv.amount_paid, new Date(inv.created * 1000));
+        break;
+      }
+      case 'checkout.session.async_payment_failed':
+      case 'checkout.session.expired': {
+        // client 2026-11-29: the konbini slip / bank transfer was not paid in time, or the checkout was left — never granted
+        const s = event.data.object;
+        const row = s.mode === 'payment' ? await this.pay?.byRef('stripe', s.id) : undefined;
+        if (row) await this.pay!.fail(row.id, event.type === 'checkout.session.expired' ? 'expired' : 'failed');
         break;
       }
       case 'customer.subscription.updated':
@@ -336,6 +384,19 @@ export class BillingService {
       }
     }
     return { received: true };
+  }
+
+  /**
+   * Client 2026-11-29: a one-time session with a payments row (gems and passes opened since then): paid → the grant
+   * (PayService.settle, once); complete but unpaid (konbini, bank transfer) → `awaiting`. Returns the row after, or
+   * null when the session has no row (older gem sessions, or another kind of payment) so the caller handles it.
+   */
+  async stripeOnce(s: Stripe.Checkout.Session) {
+    const row = this.pay && s.mode === 'payment' ? await this.pay.byRef('stripe', s.id) : undefined;
+    if (!row || !this.pay) return null;
+    if (gemPaid(s)) return (await this.pay.settle(row.id)) ?? row;
+    if (s.status === 'complete' && s.payment_status === 'unpaid') await this.pay.awaiting(row.id);
+    return row;
   }
 
   private paid(s: Stripe.Checkout.Session) {

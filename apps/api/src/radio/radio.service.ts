@@ -63,7 +63,7 @@ export class RadioService {
 
   private async member(userId: string) {
     const [u] = await this.db.read
-      .select({ id: users.id, email: users.email, orderedAt: users.orderedAt, subscriptionStatus: users.subscriptionStatus, suspendedAt: users.suspendedAt, onboarding: users.onboardingJson })
+      .select({ id: users.id, email: users.email, orderedAt: users.orderedAt, subscriptionStatus: users.subscriptionStatus, orderUntil: users.orderUntil, suspendedAt: users.suspendedAt, onboarding: users.onboardingJson })
       .from(users)
       .where(eq(users.id, userId));
     if (!u || u.suspendedAt) return { ok: false, child: false };

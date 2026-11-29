@@ -533,6 +533,30 @@ export class HttpApi implements Api {
   confirmGem(sessionId: string) {
     return this.req<Awaited<ReturnType<Api['confirmGem']>>>('POST', '/billing/gems/confirm', { sessionId });
   }
+  payOptions() {
+    return this.req<Awaited<ReturnType<Api['payOptions']>>>('GET', '/billing/options');
+  }
+  payProviders() {
+    return this.req<Awaited<ReturnType<Api['payProviders']>>>('GET', '/billing/providers');
+  }
+  passCheckout(passId: string) {
+    return this.req<Awaited<ReturnType<Api['passCheckout']>>>('POST', `/billing/passes/${encodeURIComponent(passId)}/checkout`);
+  }
+  confirmPayment(sessionId: string) {
+    return this.req<Awaited<ReturnType<Api['confirmPayment']>>>('POST', '/billing/payments/confirm', { sessionId });
+  }
+  komojuCheckout(body: Parameters<Api['komojuCheckout']>[0]) {
+    return this.req<Awaited<ReturnType<Api['komojuCheckout']>>>('POST', '/billing/komoju/checkout', body);
+  }
+  payment(id: string) {
+    return this.req<Awaited<ReturnType<Api['payment']>>>('GET', `/billing/payments/${encodeURIComponent(id)}`);
+  }
+  payGuardian() {
+    return this.req<Me>('POST', '/billing/guardian');
+  }
+  async orderNoticeTold(what: 'soon' | 'today') {
+    await this.req<{ ok: true }>('POST', '/billing/order-notice/told', { what });
+  }
   lookCandidates(body: Parameters<Api['lookCandidates']>[0]) {
     return this.req<Awaited<ReturnType<Api['lookCandidates']>>>('POST', '/me/look/candidates', body);
   }

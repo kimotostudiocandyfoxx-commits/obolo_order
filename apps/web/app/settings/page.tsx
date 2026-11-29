@@ -1,6 +1,6 @@
 'use client';
 
-import { isActiveMember, membershipEnded, type Me } from '@obolo/shared';
+import { isActiveMember, membershipEnded, passValid, type Me } from '@obolo/shared';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { RequireAuth } from '@/components/RequireAuth';
@@ -101,6 +101,7 @@ const SUB_STATUS: Record<Me['subscriptionStatus'], string> = {
   paused: '止まっています',
   demo: 'デモ（請求はありません）',
   none: 'まだ始まっていません',
+  pass: 'オーダーパス（先払い）',
 };
 
 /** 「12月26日」 */
@@ -147,7 +148,14 @@ function Eclipse() {
       <div className="py-2.5">
         <p className="text-[11px] text-white/50">いまの状態</p>
         <p className="mt-0.5 text-[14px] font-bold">{ending ? `${monthDay(me.currentPeriodEnd!)}で終わります（それまでは使えます）` : (SUB_STATUS[me.subscriptionStatus] ?? me.subscriptionStatus)}</p>
+        {/* client 2026-11-29: prepaid Order passes */}
+        {passValid(me) && <p className="mt-1 text-[13px] text-amber-100">オーダーパス：{monthDay(me.orderUntil!)}まで</p>}
       </div>
+      {!ended && (
+        <Link href="/settings/order-pass" className="mb-2 block rounded-full border border-amber-200/50 py-2.5 text-center text-[13px] text-amber-100">
+          オーダーパスで先払いする・のばす
+        </Link>
+      )}
       {ended ? (
         <>
           <p className="mb-3 text-[11px] leading-relaxed text-white/50">作った物は、そのまま残っています。もう一度はじめると、Obolo Orderの場所がまたひらきます。</p>
@@ -155,7 +163,7 @@ function Eclipse() {
             もう一度はじめる
           </Link>
         </>
-      ) : (
+      ) : me.subscriptionStatus === 'pass' ? null : (
         <button
           type="button"
           disabled={busy}
@@ -165,7 +173,7 @@ function Eclipse() {
           {busy ? '開いています…' : '支払い方法の変更・解約'}
         </button>
       )}
-      {!ended && <p className="mt-2 text-[11px] leading-relaxed text-white/50">解約しても、その月の終わりまでは使えます。作った物は残ります</p>}
+      {!ended && me.subscriptionStatus !== 'pass' && <p className="mt-2 text-[11px] leading-relaxed text-white/50">解約しても、その月の終わりまでは使えます。作った物は残ります</p>}
       {note && <p className="mt-2 text-[12px] text-amber-100/80">{note}</p>}
       <Link href="/tokushoho" className="mt-2 inline-block text-[11px] text-white/55 underline underline-offset-4">
         特定商取引法に基づく表記
