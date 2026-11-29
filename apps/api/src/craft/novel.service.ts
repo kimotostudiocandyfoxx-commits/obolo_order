@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { type LlmProvider, moderateText } from '@obolo/ai';
-import { demoChapter, KIND_HOME_PLANET, isFinalChapter, jstDay, NOVEL_CHAPTERS_PER_DAY, NOVEL_MAX_CHAPTERS, novelSystem, novelUser, type BookView, type NovelChapterBody, type SpellTag } from '@obolo/shared';
+import { DEFAULT_WORK_SCOPE, type WorkScope, demoChapter, KIND_HOME_PLANET, isFinalChapter, jstDay, NOVEL_CHAPTERS_PER_DAY, NOVEL_MAX_CHAPTERS, novelSystem, novelUser, type BookView, type NovelChapterBody, type SpellTag } from '@obolo/shared';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -77,10 +77,10 @@ export class NovelService {
    * 05: the book flies to Pluto (its home, KIND_HOME_PLANET.novel) — its 88 hours start now (again, when flown again);
    * its tags and the check are brought up to date. `on: false` brings it back to the Moon.
    */
-  async fly(userId: string, id: string, on = true): Promise<{ id: string; flownAt: string | null }> {
+  async fly(userId: string, id: string, on = true, scope: WorkScope = DEFAULT_WORK_SCOPE): Promise<{ id: string; flownAt: string | null }> {
     const row = await this.own(userId, id);
     const flownAt = on ? new Date() : null;
-    await this.db.write.update(books).set({ flownAt, updatedAt: new Date() }).where(eq(books.id, row.id));
+    await this.db.write.update(books).set({ flownAt, ...(on ? { scope } : {}), updatedAt: new Date() }).where(eq(books.id, row.id));
     if (on) await this.works?.tag('book', row.id, bookFacts(row));
     return { id: row.id, flownAt: flownAt?.toISOString() ?? null };
   }

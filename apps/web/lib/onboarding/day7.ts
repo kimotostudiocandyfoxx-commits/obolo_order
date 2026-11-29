@@ -1,11 +1,11 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
-import { D7_BOOTH, D7_BOOTH_UNTIL, D7_BOOTHS, D7_BOOTHS_FROM, journeyNotes, replaceStretch } from './newHomeScenes';
-import { fromWorkshop, TOLD, toWorkshop } from './workshop';
+import { D7_BOOTHS, D7_BOOTHS_FROM, d7Booth, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
+import { sendSteps, TOLD, toWorkshop } from './workshop';
 import { kimorinBack } from './kimorinBack';
 
 /**
- * DAY 7 【月 → 金星 → 月の工房 → 金星 → 月】 — wip/P04/c01v.md D07V-S001 → S003 → S001b → S002 → S004 (M-R349, the planet
+ * DAY 7 【月 → 金星 → 月の工房】 — wip/P04/c01v.md D07V-S001 → S003 → S001b → S002 → S004 (M-R349, the planet
  * first; M-R190: Venus is the radio planet).
  *  - the Moon morning, short: OBOLON 「、、、金星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88 minutes
  *    start here ('clock', SYS-S001 ①)
@@ -13,11 +13,15 @@ import { kimorinBack } from './kimorinBack';
  *  - D07V-S001b, the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、
  *    ラジオを、作れるようになる。」 (TOLD, ⑥); Bluena gains the broadcast shelf; KIMORIN⭐︎'s sample show in his chat
  *    (『プリプリ・ボカン』, すね毛が三倍); {neo}'s show in {bati}'s chat (D07V-S002, the 'atelier' step) and 〔金星へ飛ばす〕
- *    or 〔今は飛ばさない〕 (f_d07v_show = send / keep); the gate back to the clouds
- *  - KIMORIN⭐︎'s show, {neo}'s booth and the fifth stamp (D07V-S004, f_d07v_done); the rocket back to the Moon to sleep
- *    (no night on Venus any more), so day 8 (Pluto, M-R341) starts on the Moon like the others.
+ *    with the card's three buttons (M-R352: f_send_scope_d07v = planet / dachi / mine)
+ *  - still in the workshop (M-R352): Venus on Bluena's screen — KIMORIN⭐︎'s show, {neo}'s マイブース and the fifth stamp
+ *    (D07V-S004, f_d07v_done); the screen goes and the night is on the Moon, so day 8 (Pluto) starts there.
  * Nothing is made on Venus itself (M-R208; the easy DJ practice is gone).
  */
+/** D07V-S002's 〔画面：飛ばし先は3つ｜…〕 (M-R352) */
+export const D7_SEND_NOTE =
+  '飛ばし先は3つ｜〔金星に飛ばす〕みんなが聴けます（番組が小さなラジオ（電波）になり、88時間、金星の雲の上を漂い、金星のホームにも並びます。近づくと聞こえます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが聴けます（電波は、ダチのブースへ漂っていきます）｜〔マイブースに飛ばす〕{neo}だけが聴けます｜どれを選んでも、金星の{neo}のマイブースに並びます。{neo}は全部、ダチは〔金星〕と〔ダチ〕のもの、ダチでない人は〔金星〕のものだけが聴けます｜聴ける範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
+
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY7_OLD: Step[] = [
   // D07V-S001 月の朝／番組が作れる
@@ -116,80 +120,19 @@ const DAY7_OLD: Step[] = [
   },
   { t: 'notice', text: '番組を、Bluenaの放送の電波の棚にしまいました。{neo}だけが聴けます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、聴かせたい番組は、金星へ、飛ばせる。' },
-  { t: 'notice', text: 'カードの〔飛ばす〕を押すと、番組が小さなラジオ（電波）になります。ラジオは88時間、金星の雲の上を漂います。近づくと聞こえます（みんなが聴けます）' },
-  { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // すね毛三倍の番組の〔飛ばす〕。小さな光の粒になって、天井の窓から宇宙へ
+  { t: 'say', who: 'OBOLON', text: '、、、作った番組は、飛ばせる。誰に聴かせるかは、お前が、選べ。' },
+  // チャットの番組のカードの下に、ボタンが三つ光る：〔金星に飛ばす〕〔ダチに飛ばす〕〔マイブースに飛ばす〕
+  { t: 'notice', text: D7_SEND_NOTE },
+  { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // すね毛三倍の番組の〔金星に飛ばす〕。小さな光の粒になって、天井の窓から宇宙へ
   { t: 'se', sound: 'whoosh' },
-  {
-    t: 'choice',
-    key: 'f_d07v_show',
-    options: [
-      { label: '金星へ飛ばす', goto: 'send' },
-      { label: '今は飛ばさない', goto: 'keep' },
-    ],
-  },
-  { t: 'label', id: 'send' },
-  { t: 'set', key: 'f_d07v_show', value: 'send' },
-  { t: 'se', sound: 'whoosh' }, // 番組のカードが、小さな光の粒になって、天井の窓から宇宙へ飛んでいく
-  { t: 'goto', id: 'sent' },
-  { t: 'label', id: 'keep' },
-  { t: 'set', key: 'f_d07v_show', value: 'keep' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
-  { t: 'label', id: 'sent' },
-  // 〔門が閉じて、金星の、ボスGのブースの前へ戻る〕
-  ...fromWorkshop('s/venus-stage', 'venus'),
+  ...sendSteps('venus', {
+    planet: [{ t: 'se', sound: 'whoosh' }], // 番組のカードが、小さな光の粒になって、天井の窓から宇宙へ飛んでいく
+    dachi: [{ t: 'se', sound: 'whoosh' }],
+    mine: [{ t: 'se', sound: 'sparkle' }], // 番組のカードが、すうっと光になって、金星の{neo}のマイブースへ
+  }),
 
-  // D07V-S004 {neo}のブース／5つ目のスタンプ → 月へ帰って眠る（M-R349）
-  { t: 'scene', id: 'D07V-S004' },
-  // M-R349: back from the workshop — KIMORIN's show (and {neo}'s, when sent) on the radio cloud
-  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  // 雲の上を歩く。ラジオに近づくと、知らない誰かの声と曲。ひときわ大きな声のラジオ：すね毛、すね毛、すね毛楽しい！
-  { t: 'say', who: 'KIMORIN', text: '……遠くからでも、聞こえますね。さすが、私です。' },
-  { t: 'say', who: 'ボスG', text: '……音量は、みんな、同じだ。' },
-  { t: 'branch', key: 'f_d07v_show', cases: { send: 'radio-send' }, otherwise: 'radio-keep' },
-  { t: 'label', id: 'radio-send' },
-  { t: 'sprite', image: null }, // 雲のあいだに、ふちが金色に光るラジオ。アンテナの先に、小さくデフォルメした{neo}
-  { t: 'notice', text: '光っているのが、{neo}の番組です。近づくと、聞こえます' },
-  { t: 'action', label: '自分のラジオに近づく' }, // {neo}の声と、{neo}の曲が、雲の上に流れる
-  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'say', who: 'ボスG', text: '……いい番組だ。' },
-  { t: 'goto', id: 'radio-end' },
-  { t: 'label', id: 'radio-keep' },
-  { t: 'notice', text: '{neo}のラジオは、まだいない。{neo}の番組は、Bluenaの中で待っている' },
-  { t: 'label', id: 'radio-end' },
-  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'bgm', track: 'night' },
-  { t: 'still', image: 's/venus-night' }, // 夜。針の腕の根もと。小さなブースが並ぶ。その一つの扉に『{neo}』。『ON AIR』は消えている
-  { t: 'say', who: 'ボスG', text: 'ここが、{neo}のブースだ。' },
-  { t: 'say', who: 'ボスG', text: '88時間、漂った番組は、ここに帰って、並ぶ。いつでも、聴き返せる。' },
-  { t: 'branch', key: 'f_d07v_show', cases: { send: 'booth-end' }, otherwise: 'booth-keep' },
-  { t: 'label', id: 'booth-keep' },
-  { t: 'say', who: 'ボスG', text: '飛ばすのは、いつでもいい。' },
-  { t: 'label', id: 'booth-end' },
-  { t: 'say', who: 'ボスG', text: '……生で、やりたくなったら、いつでも来い。' },
-  { t: 'say', who: 'KIMORIN', text: '生、ですか。……心の準備が、要りますね。' },
-  { t: 'notice', text: '生配信は、Obolo Orderになったあと、金星の放送ブースから始められます' },
-  { t: 'sprite', image: null },
-  { t: 'se', sound: 'stamp' },
-  { t: 'ticket', stamp: 'venus' }, // 5つの欄が、全部うまる。切符が、金色に光る
-  { t: 'caption', text: '5つの星を、まわった' },
-  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  // M-R341: the journey goes on — Pluto is tomorrow (before: 「明日は、地球だ。その先に、太陽がある。」「……明日は、決める日、ですね。」).
-  // The order of the days is not the planet homes' switch: these two lines are the same with it on or off.
-  { t: 'say', who: 'ボスG', text: '明日は、冥王星だ。いちばん遠くて、暗い星だ。' },
-  { t: 'say', who: 'KIMORIN', text: '……まだ、星めぐりは続くのですね。' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……{neo}の曲が、まだ耳に残っています。……すね毛の、次くらいに。' },
-  { t: 'set', key: 'f_d07v_done', value: 'true' },
-  { t: 'sprite', image: null },
-  { t: 'bgm', track: 'night' },
-  { t: 'se', sound: 'rocket' }, // ロケットが、金星から月へ帰る（M-R349: 金星の雲の上では眠らない）
-  { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッド。KIMORINとうんちピンポンくんが、寝息。{bati}は、{neo}の枕もとで丸くなる
-  { t: 'wait', s: 2 },
-  { t: 'bgm', track: 'farewell' },
-  { t: 'caption', text: 'また明日' }, // 〔完了画面：8日目（冥王星）まで24時間のカウントダウン〕 (TomorrowScreen)
-  { t: 'end' },
+  // D07V-S004 {neo}のマイブース／5つ目のスタンプ（M-R352: 工房のまま、Bluenaのスクリーンで金星を見る）→ 月の夜
+  ...d7Booth(false),
 ];
 
 /** the day on the planet's screen of before: played until the planet's switch is on */
@@ -199,7 +142,7 @@ export const DAY7_BEFORE: Step[] = journeyNotes(7, DAY7_OLD);
  * story 2026-11-27 (M-R330): the day on the planet's NEW home — the script of now, word for word (story-sync checks
  * this one). Played only when the planet's switch is on (lib/planetHomes.ts, off by default).
  */
-export const DAY7_NEW_HOME: Step[] = journeyNotes(7, replaceStretch(replaceStretch(DAY7_OLD, 'D07V-S003', D7_BOOTHS, { from: D7_BOOTHS_FROM }), 'D07V-S004', D7_BOOTH, { until: D7_BOOTH_UNTIL }));
+export const DAY7_NEW_HOME: Step[] = journeyNotes(7, withNewHomes(replaceStretch(DAY7_OLD, 'D07V-S003', D7_BOOTHS, { from: D7_BOOTHS_FROM }), { 'D07V-S004': d7Booth(true) }));
 
 /** the day as played: its steps of before, unchanged, until venus's switch is on */
 export const DAY7: Step[] = planetHomeIsNew('venus', PLANET_HOMES_ENV) ? DAY7_NEW_HOME : DAY7_BEFORE;

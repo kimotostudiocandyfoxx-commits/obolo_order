@@ -22,6 +22,7 @@ import { choiceOf, detectOpen, pickOpen, type OpenAsk } from '@/lib/bluena/find'
 import { EDIT_EVENT, openInBluena, takeEdit } from '@/lib/bluena/edit';
 import { isStorageAsk, isStorageCancel, storageTierOf, STORAGE_LINES, type StorageTierPrice, type StorageView } from '@obolo/shared';
 import { ART_TITLE_LINES, artTitleTalk, songTitleTalk, type ArtTitleTalk } from '@obolo/shared';
+import { sendScopeLabels, WORK_SCOPES, type HomePlanet, type WorkScope } from '@obolo/shared';
 import { VOICE_TUNE_CHIPS, VOICE_TUNE_DEFAULT, VOICE_TUNE_LINES, voiceTuneTalk, voiceTuneWords } from '@obolo/shared';
 import { coverTalk, GAME_COVER_LINES, GOODS_LINES, goodsKindOf, MAKE_COST, pickArt, type GoodsArt, type GoodsKind } from '@obolo/shared';
 import { BATI_LOOK_LOCKED_LINE, BATI_REST_HINT, type BatiRest, BLUENA_LINES, formatMana, LOOK_LOCKED_LINE, gameTierFor, gameMakeKind, matchGameTemplate, type GameTemplateId, type GameTier } from '@obolo/shared';
@@ -60,7 +61,7 @@ function meItem(m: { id: string; text: string; file?: ClipFile | null }): TalkIt
 import { useClipSend } from '@/lib/clip/useClip';
 import { BowlFx, TEMPLE_PLATE, type BowlState } from './BowlFx';
 import { useCastWait } from './CastClock';
-import { canFly, faceTo, uid, versionsOf, type Msg, type Work } from './work';
+import { canFly, FLIES, faceTo, uid, versionsOf, type Msg, type Work } from './work';
 import { isYes, planOf, spellKindOf, type Plan } from './plan';
 import { FloatingSpell, floatLayout, MANA_H, SpellRecord, type FloatSpell } from './FloatingSpell';
 import { LyricSheet, LyricsRecord } from './LyricSheet';
@@ -2194,13 +2195,13 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     void run(w.kind, w.prompt, w);
   };
 
-  const flyIt = async (w: Work) => {
+  const flyIt = async (w: Work, scope: WorkScope = 'planet') => {
     setBusy(true);
     try {
-      await fly(w, ctx);
+      await fly(w, ctx, scope);
       put({ ...w, flown: true });
       // in a story the next lines say it; standalone {bati} says where it went
-      if (story?.onFly) setTimeout(() => story.onFly!(PLANET_OF[w.kind] ?? ''), 900);
+      if (story?.onFly) setTimeout(() => story.onFly!(PLANET_OF[w.kind] ?? '', scope), 900);
       else {
         // M-R258 §3: a short launch (the work flies up), then {bati}'s line for that planet's home
         const home = HOME_OF_WORK[w.kind];
@@ -2386,7 +2387,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
                   full: (
                     <div className="no-scrollbar max-h-[70svh] space-y-2 overflow-y-auto">
                       {m.found.map((w) => (
-                        <WorkCard key={w.id} w={w} busy={busy} onFly={() => void flyIt(w)} onWear={() => undefined} onPick={() => undefined} onRecorded={() => undefined} onRing={(at) => ring.open(workMarkRef(w).kind, workMarkRef(w).id, at)} />
+                        <WorkCard key={w.id} w={w} busy={busy} onFly={(s) => void flyIt(w, s)} onWear={() => undefined} onPick={() => undefined} onRecorded={() => undefined} onRing={(at) => ring.open(workMarkRef(w).kind, workMarkRef(w).id, at)} />
                       ))}
                     </div>
                   ),
@@ -2410,7 +2411,10 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
             // 〔星へ飛ばす〕 right on the bubble (the story's fly choice is made here), as on the opened card
             chips:
               canFly(m.work) && (m.work.saved || !!story)
-                ? [{ label: m.work.flown ? '飛んでいった' : '星へ飛ばす', onPick: () => void flyIt(m.work), disabled: busy || !!m.work.flown }]
+                ? m.work.flown
+                  ? [{ label: '飛んでいった', onPick: () => undefined, disabled: true }]
+                  : // M-R352: the three sends (〔〇〇に飛ばす〕〔ダチに飛ばす〕〔マイ〇〇に飛ばす〕)
+                    WORK_SCOPES.map((s) => ({ label: sendScopeLabels((FLIES[m.work.kind] ?? 'saturn') as HomePlanet)[s], onPick: () => void flyIt(m.work, s), disabled: busy }))
                 : undefined,
             card: {
               label: m.work.title ?? m.work.prompt,
@@ -2462,7 +2466,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       w={w}
       busy={busy}
       onAgain={() => void again(w)}
-      onFly={() => void flyIt(w)}
+      onFly={(s) => void flyIt(w, s)}
       onWear={() => void wearIt(w)}
       onPick={(id) => put({ ...w, pick: id, image: w.candidates?.find((c) => c.id === id)?.url, worn: false })}
       onRecorded={(blob, sec) => void recorded(w, blob, sec)}
@@ -2611,7 +2615,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       {peek && (
         <div className="absolute inset-0 z-[35] flex items-center justify-center bg-black/55 px-4" onClick={() => setPeek(null)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm">
-            <WorkCard w={peek} busy={busy} onFly={() => void flyIt(peek)} onWear={() => undefined} onPick={() => undefined} onRecorded={() => undefined} />
+            <WorkCard w={peek} busy={busy} onFly={(s) => void flyIt(peek, s)} onWear={() => undefined} onPick={() => undefined} onRecorded={() => undefined} />
           </div>
         </div>
       )}
@@ -2653,6 +2657,8 @@ function StoryButton({ story, msgs, busy }: { story: StoryMode; msgs: Msg[]; bus
   const works = msgs.flatMap((m) => (m.who === 'work' && m.work.status !== 'making' ? [m.work] : []));
   const fly = story.mode === 'fly';
   const ok = fly || works.length > 0;
+  // M-R352: a made work is always sent somewhere (no 〔今は飛ばさない〕): the cards' three buttons go on
+  if (fly) return null;
   return (
     <button
       onClick={() => (fly ? story.onSkip?.() : story.onDone?.(works.filter((w) => w.status === 'ready')))}

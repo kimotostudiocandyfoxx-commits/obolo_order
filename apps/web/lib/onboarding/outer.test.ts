@@ -64,7 +64,7 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     // the next day is told: Neptune after Pluto, Earth after Uranus
     expect(says(DAY8)).toContain('クロコパトラ「次は、海王星ですわ。」');
     expect(says(DAY10)).toContain('MONBAN「明日は…地球へ帰れ…。OBOLONが…待っている…。」');
-    expect(notes(DAY10)).toContain('明日は、地球へ帰ります。天王星で、グッズを作ってお店に並べる、ダチのお店やobolo商店を見て回ることは、このあとも自由にできます');
+    expect(notes(DAY10)).toContain('明日は、地球へ帰ります。天王星で、グッズを作ってお店に並べる、ダチのお店やobolo商店を見て回ることは、このあとも自由にできます。天王星の{neo}のマイショップには、ホームの地図から、いつでも遊びに行けます');
   });
 
   it('the Eclipse day starts on Uranus with MONBAN (not Venus), and ends with the letter from the HQ', () => {
@@ -114,16 +114,18 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     expect(AFTER_DAYS[0].some((s) => s.t === 'l2' && s.what === 'm-shop')).toBe(true);
   });
 
-  it('M-R343: the 〔推しになった〕 note and the arrival stamp are on both versions of days 8–10', () => {
+  it('M-R343 / M-R352: the 〔推しになった〕 note on arrival and the stamp after the send, in the workshop, on both versions of days 8–10', () => {
     const who = ['クロコパトラ', 'オニモンク', 'MONBAN'];
     const planet = ['pluto', 'neptune', 'uranus'] as const;
     [[DAY8_BEFORE, DAY8_NEW_HOME], [DAY9_BEFORE, DAY9_NEW_HOME], [DAY10_BEFORE, DAY10_NEW_HOME]].forEach((pair, k) => {
       for (const d of pair) {
         expect(notes(d).filter((t) => t === `${who[k]}が、{neo}の推しになった｜推しは、どの星でも、{neo}の島に遊びに来ます`)).toHaveLength(1);
         const st = d.findIndex((s) => s.t === 'ticket' && s.stamp === planet[k]);
-        // pressed on arrival: after 〔〇〇に着いた〕, before the resident speaks
-        expect(st).toBeGreaterThan(d.findIndex((s) => s.t === 'arrive'));
-        expect(st).toBeLessThan(d.findIndex((s) => s.t === 'say' && s.who === (k === 2 ? 'MONBAN' : who[k])));
+        // M-R352: pressed after the send, on the workshop's wall, before the screen goes
+        const send = d.findIndex((s) => s.t === 'choice' && s.key === `f_send_scope_${planet[k]}`);
+        expect(send).toBeGreaterThan(-1);
+        expect(st).toBeGreaterThan(send);
+        expect(st).toBeLessThan(d.findIndex((s, i) => i > st && s.t === 'screen' && !s.open));
       }
     });
     expect(stampsOn(7)).toEqual(['saturn', 'jupiter', 'mercury', 'mars']);
@@ -153,11 +155,11 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     expect(at(DAY10_NEW_HOME, 1)).toMatchObject({ who: 'MONBAN', text: 'お前の店だ…。形を選んで…絵をのせて…ハンドルを回すだけだ…。作るのは…月の工房だ…。' });
     // Neptune has no line that names {neo}'s arcade before it is made: its place opens after the making, before the goodbye
     const n = DAY9_NEW_HOME.findIndex((s) => s.t === 'home' && s.place === 'neo');
-    expect(DAY9_NEW_HOME[n]).toMatchObject({ sent: { key: 'f_m_neptune_publish', value: 'send' } });
+    expect(DAY9_NEW_HOME[n]).toMatchObject({ sent: true });
     expect(DAY9_NEW_HOME.slice(n).find((s) => s.t === 'say')).toMatchObject({ who: 'オニモンク', text: 'よう遊んだのう。明日は、天王星じゃ。最後の星じゃな。' });
     // the note about the screens of before (〔本の空〕〔my図書館〕, the balloon) is the stills-version's only
-    expect(notes(DAY8_BEFORE).some((t) => t.includes('〔本の空〕〔my図書館〕'))).toBe(true);
-    expect(notes(DAY8_NEW_HOME).some((t) => t.includes('〔本の空〕〔my図書館〕'))).toBe(false);
+    expect(notes(DAY8_BEFORE).some((t) => t.includes('〔本の空〕〔マイライブラリー〕'))).toBe(true);
+    expect(notes(DAY8_NEW_HOME).some((t) => t.includes('〔本の空〕〔マイライブラリー〕'))).toBe(false);
   });
 
   it('days 8–10 on the new homes carry the notes days 4–7 have: who comes around, the pinch and ♡, the door — right before {neo}’s place', () => {
@@ -197,7 +199,7 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
 
   it('M-R343: day 9 ends with オニモンク’s goodbye and the note that Uranus opens tomorrow', () => {
     expect(says(DAY9).slice(-1)).toEqual(['オニモンク「よう遊んだのう。明日は、天王星じゃ。最後の星じゃな。」']);
-    expect(notes(DAY9).slice(-1)).toEqual(['天王星は、明日ひらきます。海王星で、ゲームを作って公開する、館を見て回ることは、このあとも自由にできます']);
+    expect(notes(DAY9).slice(-1)).toEqual(['天王星は、明日ひらきます。海王星で、ゲームを作って公開する、館を見て回ることは、このあとも自由にできます。海王星の{neo}のマイパレスには、ホームの地図から、いつでも遊びに行けます']);
   });
 });
 
@@ -237,7 +239,7 @@ describe('days 8–10: the planet first, then the Moon workshop (M-R349)', () =>
     ['8 (new home)', DAY8_NEW_HOME, /物語/],
   ];
   for (const [day, steps, kind] of days)
-    it(`day ${day}: the 88 minutes run from the rocket, stop in the workshop where OBOLON teaches (TOLD), and go on back on the planet`, () => {
+    it(`day ${day}: the 88 minutes run from the rocket, stop in the workshop where OBOLON teaches (TOLD); the day ends on the Moon (M-R352)`, () => {
       const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /お前は、ついに、.+を、作れるようになる。/.test(s.text) && kind.test(s.text));
       expect(steps[teach + 1]).toEqual({ t: 'set', key: MAKE_TOLD, value: 'true' });
       const arrive = steps.findIndex((s) => s.t === 'arrive');
@@ -250,9 +252,11 @@ describe('days 8–10: the planet first, then the Moon workshop (M-R349)', () =>
       const off = clocks.find((c) => !c.on)!;
       expect(off.i).toBeGreaterThan(go);
       expect(off.i).toBeLessThan(teach);
-      // each way out of the workshop turns it on again
-      expect(clocks.slice(clocks.indexOf(off) + 1).every((c) => c.on)).toBe(true);
-      expect(clocks.length).toBeGreaterThanOrEqual(4);
+      // M-R352: no way back to the planet — the clock stays off, the three sends, the night on the Moon
+      expect(clocks.slice(clocks.indexOf(off) + 1)).toEqual([]);
+      const send = steps.find((s) => s.t === 'choice' && s.key.startsWith('f_send_scope_'));
+      expect(send?.t === 'choice' && send.options.map((o) => o.label)[1]).toBe('ダチに飛ばす');
+      expect(steps.some((s) => s.t === 'still' && s.image === 's/moon-night')).toBe(true);
     });
   it('Pluto: one of the sky’s lights is read before the library (the sample), on both versions', () => {
     for (const d of [DAY8_BEFORE, DAY8_NEW_HOME]) {

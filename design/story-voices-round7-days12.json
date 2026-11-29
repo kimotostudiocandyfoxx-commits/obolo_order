@@ -1,0 +1,9 @@
+{
+ "note": "M-R354 の新しい 1・2日目の台詞（声がまだない物だけ）。Actions の「Story voices」を only=design/story-voices-round7-days12.json で回すと、これだけを作る（design/story-voices.json は触らない）。",
+ "lines": [
+  {
+   "who": "MONBAN",
+   "text": "……それと、手紙も、預かっている…。"
+  }
+ ]
+}

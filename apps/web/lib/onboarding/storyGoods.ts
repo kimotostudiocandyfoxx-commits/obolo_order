@@ -1,3 +1,4 @@
+import type { WorkScope } from '@obolo/shared';
 import type { GoodsKind, GoodsMakeBody, GoodsView, JupiterRootView } from '@obolo/shared';
 
 /**
@@ -26,11 +27,11 @@ export type StoryGoodsResult = { at: 'shop'; id: string } | { at: 'device'; why:
 export interface StoryGoodsApi {
   jupiterRoots(): Promise<JupiterRootView[]>;
   makeGoods(body: GoodsMakeBody): Promise<GoodsView>;
-  flyGoods(id: string, on?: boolean): Promise<{ id: string; flownAt: string | null }>;
+  flyGoods(id: string, on?: boolean, scope?: WorkScope): Promise<{ id: string; flownAt: string | null }>;
 }
 
 /** make the story's goods for real and fly it to the member's shop (`sentId`: already made on an earlier play — only flown again) */
-export async function publishStoryGoods(api: StoryGoodsApi, shape: string, artUrl: string | null | undefined, sentId?: string | null): Promise<StoryGoodsResult> {
+export async function publishStoryGoods(api: StoryGoodsApi, shape: string, artUrl: string | null | undefined, sentId?: string | null, scope: WorkScope = 'planet'): Promise<StoryGoodsResult> {
   try {
     let id = sentId ?? null;
     if (!id) {
@@ -39,7 +40,7 @@ export async function publishStoryGoods(api: StoryGoodsApi, shape: string, artUr
       if (!rootId || !kind) return { at: 'device', why: 'no-art' };
       id = (await api.makeGoods({ kind, rootId })).id;
     }
-    await api.flyGoods(id, true);
+    await api.flyGoods(id, true, scope);
     return { at: 'shop', id };
   } catch {
     return { at: 'device', why: 'failed' };

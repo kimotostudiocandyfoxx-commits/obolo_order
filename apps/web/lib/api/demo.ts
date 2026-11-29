@@ -215,6 +215,7 @@ import {
   wordsAndLinks,
 } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
+import type { WorkScope } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
 import { castLook } from '@/lib/talk/demoLooks';
@@ -301,6 +302,8 @@ interface DemoState {
   radioPerm?: Record<string, boolean>;
   /** M-R213: works each member chose 〔見えなくする〕 on (`kind:id`) */
   workHides?: Record<string, string[]>;
+  /** M-R352: the scope each of this browser's works was sent with */
+  workScopes?: Record<string, WorkScope>;
   /** M-R258: each member's planet homes (last visit, own order) */
   planetHomes?: Record<string, Record<string, { lastVisitAt: string | null; order?: string[]; recordColour?: string }>>;
   bluenaKeeps?: Record<string, string[]>;
@@ -597,6 +600,23 @@ export class DemoApi implements Api {
   private notInDemo(): never {
     throw new ApiError(404, 'NOT_FOUND', 'Not in the demo');
   }
+  /** M-R352 in the demo: a work's scope, kept in this browser (nobody else is here to see it) */
+  private keepScope(id: string, scope: WorkScope | undefined) {
+    this.s.workScopes = { ...(this.s.workScopes ?? {}), [id]: scope ?? 'planet' };
+  }
+  private scopeOf(id: string): WorkScope {
+    return this.s.workScopes?.[id] ?? 'planet';
+  }
+  /** the demo's inviter: the name and note of the invitation (no look of theirs in this browser) */
+  async inviter() {
+    const u = this.s.users[this.uid()];
+    return u?.invitedByName ? { name: u.invitedByName, look: null, note: null } : null;
+  }
+  async setWorkScope(kind: PlanetWorkKind, id: string, scope: WorkScope) {
+    this.keepScope(id, scope);
+    this.save();
+    return { kind, id, scope };
+  }
   async planetPerson(_planet: HomePlanet, _id: string): Promise<never> {
     return this.notInDemo();
   }
@@ -651,7 +671,7 @@ export class DemoApi implements Api {
     const base = { planet, owner: { id: me, name: u?.displayName ?? '' }, lastVisitAt: h?.lastVisitAt ?? null, recordColour: h?.recordColour ?? null };
     // story 2026-11-25: your own goods / books / games once flown (the demo has no dachi of yours making them)
     const mine = (kind: HomeWork['kind'], xs: { id: string; title: string; flownAt?: string | null; text?: string; thumb?: string | null }[]): HomeWork[] =>
-      xs.filter((x) => x.flownAt).map((x) => ({ id: x.id, kind, author: { id: me, name: u?.displayName ?? '', pic: u?.puniPic ?? null }, rel: 'own', text: x.text ?? '', title: x.title, url: null, thumbUrl: x.thumb ?? null, flownAt: x.flownAt! }));
+      xs.filter((x) => x.flownAt).map((x) => ({ id: x.id, kind, author: { id: me, name: u?.displayName ?? '', pic: u?.puniPic ?? null }, rel: 'own', scope: this.scopeOf(x.id), text: x.text ?? '', title: x.title, url: null, thumbUrl: x.thumb ?? null, flownAt: x.flownAt! }));
     const ownOf: Partial<Record<HomePlanet, () => HomeWork[]>> = {
       uranus: () => mine('goods', (this.s.goods ?? []).filter((g) => g.owner === me).map((g) => ({ id: g.id, title: g.title, flownAt: g.flownAt, text: g.kind, thumb: g.artUrl }))),
       pluto: () => mine('book', (this.s.books ?? []).filter((b) => b.owner === me).map((b) => ({ id: b.id, title: b.title, flownAt: b.flownAt, text: b.chapters[0]?.text.slice(0, 160), thumb: b.cover }))),
@@ -677,7 +697,7 @@ export class DemoApi implements Api {
       ...base,
       live: true,
       young: r.young,
-      own: orderOwn(r.own.map((c) => work(c, 'own')), h?.order),
+      own: orderOwn(r.own.map((c) => ({ ...work(c, 'own'), scope: this.scopeOf(c.id) })), h?.order),
       around: r.around.map((c) => work(c, c.dachi ? 'dachi' : 'oshi')),
       far: [],
     };
@@ -1217,17 +1237,19 @@ export class DemoApi implements Api {
   async game(id: string): Promise<GameView> {
     return this.gameOf(id);
   }
-  async flyBook(id: string, on = true) {
+  async flyBook(id: string, on = true, scope?: WorkScope) {
     const b = (this.s.books ?? []).find((x) => x.id === id && x.owner === this.uid());
     if (!b) throw new ApiError(404, 'NOT_FOUND', 'Book not found');
     b.flownAt = on ? now() : null;
+    if (on) this.keepScope(id, scope);
     this.save();
     return { id, flownAt: b.flownAt };
   }
-  async flyGame(id: string, on = true) {
+  async flyGame(id: string, on = true, scope?: WorkScope) {
     const g = (this.s.games ?? []).find((x) => x.id === id && x.owner === this.uid());
     if (!g) throw new ApiError(404, 'NOT_FOUND', 'Game not found');
     g.flownAt = on ? now() : null;
+    if (on) this.keepScope(id, scope);
     this.save();
     return { id, flownAt: g.flownAt };
   }
@@ -1339,10 +1361,11 @@ export class DemoApi implements Api {
     const { owner: _o, ...view } = g;
     return view;
   }
-  async flyGoods(id: string, on = true) {
+  async flyGoods(id: string, on = true, scope?: WorkScope) {
     const g = (this.s.goods ?? []).find((x) => x.id === id && x.owner === this.uid());
     if (!g) throw new ApiError(404, 'NOT_FOUND', 'Goods not found');
     g.flownAt = on ? now() : null;
+    if (on) this.keepScope(id, scope);
     this.save();
     return { id, flownAt: g.flownAt };
   }
@@ -1835,11 +1858,12 @@ export class DemoApi implements Api {
     return this.view(p, id);
   }
 
-  async publishSaturnPost(postId: string) {
+  async publishSaturnPost(postId: string, scope?: WorkScope) {
     const id = this.uid();
     const p = this.s.posts.find((x) => x.id === postId && x.author.id === id && x.room && !x.replyToId);
     if (!p) throw new ApiError(404, 'NOT_FOUND', 'not found');
     p.room = false;
+    this.keepScope(postId, scope);
     p.createdAt = now();
     this.save();
     return this.view(p, id);
@@ -3203,10 +3227,11 @@ export class DemoApi implements Api {
       .map((r) => this.rShowView(r, viewer));
   }
 
-  async publishRadioShow(id: string, on: boolean) {
+  async publishRadioShow(id: string, on: boolean, scope?: WorkScope) {
     const viewer = this.uid();
     const r = this.rShows().find((x) => x.id === id && x.owner === viewer);
     if (!r) throw new ApiError(404, 'NOT_FOUND', 'Not found');
+    if (on) this.keepScope(id, scope);
     r.status = on ? 'public' : 'private';
     // M-R208: "when it was flown" is the first publishing; hiding and showing it again does not fly it again
     if (on) r.publishedAt ??= now();

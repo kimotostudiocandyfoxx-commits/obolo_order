@@ -14,13 +14,14 @@ import {
   type JupiterRootBody,
   type JupiterRootView,
   type JupiterTreeView,
+  DEFAULT_WORK_SCOPE,
 } from '@obolo/shared';
 import { and, count, desc, eq, gt, ilike, inArray, isNull, or, sql, sum } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
 import { follows, jupiterPosts, jupiterReplies, jupiterRoots, mediaObjects, starEvents, users } from '../db/schema';
 import { LLM } from '../infra/tokens';
-import { notChild, planetWorkScope } from '../common/child';
+import { notChild, planetWorkScope, scopeSeen } from '../common/child';
 import { postOfArt } from '../planets/one-post';
 import { PlanetWorksService } from '../planets/planet-works.service';
 
@@ -122,7 +123,7 @@ export class JupiterService {
     // story 2026-11-27 (one work = one post): an art that flew before flies as the same post — what it shows now, its 88
     // hours from now (also when it was taken out: 外す) — never a second one
     const prev = await postOfArt(this.db, userId, root.id);
-    const shown = { kind: root.kind, url: root.url, posterUrl: root.posterUrl, text: body.text, title: root.title ?? null, filter: body.filter, branch: body.branch };
+    const shown = { kind: root.kind, url: root.url, posterUrl: root.posterUrl, text: body.text, title: root.title ?? null, filter: body.filter, branch: body.branch, scope: body.scope ?? DEFAULT_WORK_SCOPE };
     const now = new Date();
     const [p] = prev
       ? await this.db.write
@@ -174,7 +175,7 @@ export class JupiterService {
       .from(jupiterPosts)
       .innerJoin(users, eq(users.id, jupiterPosts.userId))
       // M-R213: strangers too, except for a viewer under 15 (dachi only); never a work this viewer hid
-      .where(and(isNull(jupiterPosts.deletedAt), isNull(users.deletedAt), gt(jupiterPosts.createdAt, flyingSince()), scope, planetWorkScope(viewerId, jupiterPosts.userId, 'jupiter_post', jupiterPosts.id)))
+      .where(and(isNull(jupiterPosts.deletedAt), isNull(users.deletedAt), gt(jupiterPosts.createdAt, flyingSince()), scope, planetWorkScope(viewerId, jupiterPosts.userId, 'jupiter_post', jupiterPosts.id, jupiterPosts.scope)))
       .orderBy(desc(jupiterPosts.createdAt))
       .limit(400);
     const views = await this.views(viewerId, rows);
@@ -199,7 +200,7 @@ export class JupiterService {
         .select({ p: jupiterPosts, u: authorCols })
         .from(jupiterPosts)
         .innerJoin(users, eq(users.id, jupiterPosts.userId))
-        .where(and(eq(jupiterPosts.userId, userId), isNull(jupiterPosts.deletedAt), planetWorkScope(viewerId, jupiterPosts.userId, 'jupiter_post', jupiterPosts.id)))
+        .where(and(eq(jupiterPosts.userId, userId), isNull(jupiterPosts.deletedAt), planetWorkScope(viewerId, jupiterPosts.userId, 'jupiter_post', jupiterPosts.id, jupiterPosts.scope)))
         .orderBy(desc(jupiterPosts.createdAt))
         .limit(300),
       this.db.read
@@ -245,10 +246,11 @@ export class JupiterService {
 
   async setStar(userId: string, postId: string, on: boolean): Promise<{ starCount: number; starredByMe: boolean }> {
     return this.db.write.transaction(async (tx) => {
+      // M-R352: only a work this viewer may see can be starred
       const [post] = await tx
         .select({ id: jupiterPosts.id })
         .from(jupiterPosts)
-        .where(and(eq(jupiterPosts.id, postId), isNull(jupiterPosts.deletedAt)));
+        .where(and(eq(jupiterPosts.id, postId), isNull(jupiterPosts.deletedAt), scopeSeen(userId, jupiterPosts.userId, jupiterPosts.scope)));
       if (!post) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Post not found');
       const delta = on
         ? (await tx.insert(starEvents).values({ userId, targetType: 'jupiter_post', targetId: postId, tier: 1 }).onConflictDoNothing().returning({ id: starEvents.id })).length
@@ -311,7 +313,7 @@ export class JupiterService {
     const [post] = await this.db.write
       .select({ id: jupiterPosts.id })
       .from(jupiterPosts)
-      .where(and(eq(jupiterPosts.id, postId), isNull(jupiterPosts.deletedAt)));
+      .where(and(eq(jupiterPosts.id, postId), isNull(jupiterPosts.deletedAt), scopeSeen(userId, jupiterPosts.userId, jupiterPosts.scope)));
     if (!post) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Post not found');
     const mod = await moderateText(text, this.llm);
     if (mod.flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'MODERATION', 'This reply breaks the community rules');

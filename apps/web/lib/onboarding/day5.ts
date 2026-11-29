@@ -1,11 +1,11 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
-import { D5_NEW, journeyNotes, withNewHomes } from './newHomeScenes';
-import { fromWorkshop, TOLD, toWorkshop } from './workshop';
+import { D5_NEW, D5_STAMP, d5Island, journeyNotes, withNewHomes } from './newHomeScenes';
+import { sendSteps, TOLD, toWorkshop } from './workshop';
 import { kimorinBack } from './kimorinBack';
 
 /**
- * DAY 5 【月 → 水星 → 月の工房 → 水星】 — wip/P03/c03.md D06-S001 → S002 → S003, c04.md D06-S005 → S006 → S007 → S007b →
+ * DAY 5 【月 → 水星 → 月の工房】 — wip/P03/c03.md D06-S001 → S002 → S003, c04.md D06-S005 → S006 → S007 → S007b →
  * S008 (M-R349, the planet first; the scene ids say D06 but it is day 5).
  *  - the Moon morning, short: OBOLON 「、、、水星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88 minutes
  *    start here ('clock', SYS-S001 ①)
@@ -13,10 +13,15 @@ import { kimorinBack } from './kimorinBack';
  *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、曲を、
  *    作れるようになる。」 (TOLD, ⑥); Bluena gains the note shelf; KIMORIN⭐︎'s two songs on 『プリプリ・ボカン』 in his chat
  *    (D06-S006), then {neo}'s song in {bati}'s chat (the 'atelier' step: the card, 〔もう一回（1回だけ）〕, in Bluena at
- *    once) and 〔水星へ飛ばす〕 or 〔今は飛ばさない〕 (f_d06_sent_song = sail / keep); the gate back to the harbour
- *  - KIMORIN⭐︎'s ship, {neo}'s island (D06-S007b), the Mercury stamp, back to the Moon to sleep. Nothing is made on
- *    Mercury itself (M-R208).
+ *    once), sent with the card's three buttons (M-R352: f_send_scope_d06 = planet / dachi / mine)
+ *  - still in the workshop (M-R352): Mercury on Bluena's screen — KIMORIN⭐︎'s ship, {neo}'s island and マイアイランド
+ *    (D06-S007b), the Mercury stamp; the screen goes and the night is on the Moon (D06-S008). Nothing is made on Mercury
+ *    itself (M-R208).
  */
+/** D06-S007's 〔画面：飛ばし先は3つ｜…〕 (M-R352) */
+export const D5_SEND_NOTE =
+  '飛ばし先は3つ｜〔水星に飛ばす〕みんなが聴けます（曲が音楽の船になり（帆に、曲のジャケット）、88時間、水星の海を遊泳し、水星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが聴けます（船は、ダチの島へ向かいます）｜〔マイアイランドに飛ばす〕{neo}だけが聴けます｜どれを選んでも、水星の{neo}のマイアイランドに並びます。{neo}は全部、ダチは〔水星〕と〔ダチ〕のもの、ダチでない人は〔水星〕のものだけが聴けます｜聴ける範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
+
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY5_OLD: Step[] = [
   // D06-S001 月の朝／曲が作れる
@@ -154,81 +159,22 @@ const DAY5_OLD: Step[] = [
   { t: 'scene', id: 'D06-S007' },
   { t: 'notice', text: '曲を、Bluenaの音符の棚にしまいました。{neo}だけの作品集です。誰にも送られていません。Bluenaから、いつでも聴けます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、見せたい曲は、水星へ、飛ばせる。' },
-  { t: 'notice', text: 'カードの〔飛ばす〕を押すと、曲が水星へ映り、音楽の船になります（帆に、曲のジャケット）。船は88時間、水星の海を遊泳します（みんなが聴けます）' },
-  { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 自分の曲のカードの〔飛ばす〕。曲が、光になって、天井の窓から宇宙へ
+  { t: 'say', who: 'OBOLON', text: '、、、作った曲は、飛ばせる。誰に聴かせるかは、お前が、選べ。' },
+  // チャットの曲のカードの下に、ボタンが三つ光る：〔水星に飛ばす〕〔ダチに飛ばす〕〔マイアイランドに飛ばす〕
+  { t: 'notice', text: D5_SEND_NOTE },
+  { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 自分の曲のカードの〔水星に飛ばす〕。曲が、光になって、天井の窓から宇宙へ
   { t: 'se', sound: 'whoosh' },
-  {
-    t: 'choice',
-    key: 'f_d06_sent_song',
-    options: [
-      { label: '水星へ飛ばす', goto: 'sail' },
-      { label: '今は飛ばさない', goto: 'keep' },
-    ],
-  },
-  { t: 'label', id: 'sail' },
-  { t: 'set', key: 'f_d06_sent_song', value: 'sail' },
-  { t: 'se', sound: 'whoosh' }, // 曲のカードが、光になって、天井の窓から宇宙へ飛んでいく
-  { t: 'goto', id: 'sent' },
-  { t: 'label', id: 'keep' },
-  { t: 'set', key: 'f_d06_sent_song', value: 'keep' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
-  { t: 'label', id: 'sent' },
-  // 〔門が閉じて、水星の、氷の港の桟橋へ戻る〕
-  ...fromWorkshop('s/mercury-port', 'mercury-play'),
+  ...sendSteps('mercury', {
+    planet: [{ t: 'se', sound: 'whoosh' }], // 曲のカードが、光になって、天井の窓から宇宙へ飛んでいく
+    dachi: [{ t: 'se', sound: 'whoosh' }],
+    mine: [{ t: 'se', sound: 'sparkle' }], // 曲のカードが、すうっと光になって、水星の{neo}のマイアイランドへ
+  }),
 
-  // D06-S007b {neo}の島（自分の場所。建てる所はない：M-R208）
-  { t: 'scene', id: 'D06-S007b' },
-  // M-R349: back from the workshop — KIMORIN's ship (and {neo}'s, when sent) at フリージー's island
-  { t: 'branch', key: 'f_d06_sent_song', cases: { sail: 'sea-sail' }, otherwise: 'sea-keep' },
-  { t: 'label', id: 'sea-sail' },
-  { t: 'sprite', image: null }, // 一隻の船が、汽笛を鳴らして近づく。帆に{neo}の曲のジャケット。へさきに、船長の帽子の小さな{neo}
-  { t: 'caption', text: '{neo}の最初の一隻が、海に出ていた' },
-  { t: 'notice', text: '光っているのが、{neo}の船です。タップすると、聴けます（押した時だけ鳴ります）' },
-  { t: 'action', label: '自分の船をタップする' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: 'ボクたちの歌が、海に出てる！' },
-  { t: 'goto', id: 'sea-end' },
-  { t: 'label', id: 'sea-keep' },
-  { t: 'notice', text: '{neo}の船は、まだいない。{neo}の曲は、Bluenaの音符の棚で待っている' },
-  { t: 'label', id: 'sea-end' },
-  // 帆に『プリプリ・ボカン』のジャケットの船。へさきに、船長姿の小さなKIMORIN。KIMORINの曲（2）が鳴りだす
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……二回目でも、泣けますね。' },
-  { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
-  { t: 'bgm', track: 'mercury' },
-  { t: 'say', who: 'フリージー', text: '次は、音楽が帰る場所だ。' },
-  { t: 'se', sound: 'whoosh' }, // 汽笛。海の底から五線の輪。白い砂とヤシの木の、小さな島がせり上がる
-  { t: 'say', who: 'KIMORIN', text: '……島とは、生えるものだったのですね。' },
-  { t: 'say', who: 'フリージー', text: '{neo}の島だ。88時間、海を遊泳した船は、この島に帰ってくる。曲は、浜に、レコードとして並ぶ。' },
-  { t: 'branch', key: 'f_d06_sent_song', cases: { sail: 'isle-sail' }, otherwise: 'isle-keep' },
-  { t: 'label', id: 'isle-sail' },
-  { t: 'se', sound: 'chime' }, // 島の小さな桟橋は、まだ空いている。沖のほうで、{neo}の船の汽笛が、遠く一度だけ鳴る
-  { t: 'goto', id: 'isle-end' },
-  { t: 'label', id: 'isle-keep' },
-  { t: 'say', who: 'フリージー', text: '飛ばすのは、いつでもいい。' },
-  { t: 'label', id: 'isle-end' },
-  { t: 'notice', text: '島の見た目は、あとで、月の工房で{bati}と話して変えられます' },
+  // D06-S007b {neo}のマイアイランド（M-R352: 工房のまま、Bluenaのスクリーンで水星を見る）
+  ...d5Island(false),
 
-  // D06-S008 水星のスタンプ → 月へ帰って眠る
-  { t: 'scene', id: 'D06-S008' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '{bati}、よく頑張りましたね。' },
-  { t: 'sprite', image: null },
-  { t: 'se', sound: 'stamp' },
-  { t: 'ticket', stamp: 'mercury' },
-  { t: 'caption', text: '切符に、水星のスタンプが押された' },
-  { t: 'sprite', image: 'kimorin-sun' }, // 切符の次の空いた欄を見て、丸いサングラスを、指でくいっとかけ直す
-  { t: 'say', who: 'KIMORIN', text: '明日は、火星。' },
-  { t: 'sprite', image: null },
-  { t: 'bgm', track: 'night' },
-  { t: 'se', sound: 'rocket' }, // ロケットが、水星から月へ帰る
-  { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッド。{bati}は、{neo}の枕もとで丸くなる
-  { t: 'wait', s: 2 },
-  { t: 'bgm', track: 'farewell' },
-  { t: 'caption', text: 'また明日' }, // 〔完了画面：6日目まで24時間のカウントダウン〕 (TomorrowScreen)
-  { t: 'end' },
+  // D06-S008 水星のスタンプ（工房のスクリーン）→ スクリーンが消える → 月の夜
+  ...D5_STAMP,
 ];
 
 /** the day on the planet's screen of before: played until the planet's switch is on */

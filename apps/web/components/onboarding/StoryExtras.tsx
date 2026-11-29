@@ -3,7 +3,7 @@
 import { ShellEggFx, SmallEgg } from '@/components/bati/SmallEgg';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { motionUrl, SE_FILES, seUrl, spriteUrl } from '@/lib/onboarding/media';
+import { motionUrl, SE_FILES, seUrl, spriteUrl, stillUrl } from '@/lib/onboarding/media';
 import type { PictureFx, SoundFx } from '@/lib/onboarding/script';
 import { playPreset, type Preset } from '@/lib/story/sfx';
 import { IconButton } from '@/components/story/parts';
@@ -595,7 +595,7 @@ export function TicketCard({ stamps, fresh, flip, member = false, unlock, onDone
 
 // --- Bluena's square screen -------------------------------------------------------------------------
 /** The square screen Bluena projects on a wall: MONBAN at the HQ gate (motion 9, looping, muted). */
-export function BluenaScreen({ open }: { open: boolean }) {
+export function BluenaScreen({ open, image }: { open: boolean; /** M-R352: a planet on the workshop's wall (its still) instead of MONBAN */ image?: string }) {
   const [mounted, setMounted] = useState(open);
   useEffect(() => {
     if (open) setMounted(true);
@@ -610,7 +610,12 @@ export function BluenaScreen({ open }: { open: boolean }) {
       <div
         className={`relative aspect-square w-[min(64vw,40svh)] overflow-hidden rounded-sm border border-sky-200/70 bg-black shadow-[0_0_50px_rgba(120,190,255,0.55)] transition-all duration-500 ${open ? 'scale-100 opacity-100' : 'scale-y-0 opacity-0'}`}
       >
-        <video src={motionUrl('9-l')} poster="/onboarding/s/monban-screen.jpg" className="h-full w-full object-cover object-[50%_30%]" autoPlay loop muted playsInline />
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={stillUrl(image)} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <video src={motionUrl('9-l')} poster="/onboarding/s/monban-screen.jpg" className="h-full w-full object-cover object-[50%_30%]" autoPlay loop muted playsInline />
+        )}
         <span className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(150,210,255,0.08)_0px,rgba(150,210,255,0.08)_1px,transparent_1px,transparent_3px)]" />
         <span className="absolute inset-0 bg-sky-300/10 mix-blend-screen" />
       </div>

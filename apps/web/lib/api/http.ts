@@ -1,3 +1,4 @@
+import type { PlanetWorkKind, WorkScope } from '@obolo/shared';
 import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, Paid } from './types';
 import { ApiError } from './types';
@@ -260,11 +261,11 @@ export class HttpApi implements Api {
   gameBroken(id: string, body: Parameters<Api['gameBroken']>[1]) {
     return this.req<Awaited<ReturnType<Api['gameBroken']>>>('POST', `/moon/games/${id}/broken`, body);
   }
-  flyBook(id: string, on = true) {
-    return this.req<Awaited<ReturnType<Api['flyBook']>>>('POST', `/moon/books/${id}/fly`, { on });
+  flyBook(id: string, on = true, scope?: WorkScope) {
+    return this.req<Awaited<ReturnType<Api['flyBook']>>>('POST', `/moon/books/${id}/fly`, { on, ...(scope ? { scope } : {}) });
   }
-  flyGame(id: string, on = true) {
-    return this.req<Awaited<ReturnType<Api['flyGame']>>>('POST', `/moon/games/${id}/fly`, { on });
+  flyGame(id: string, on = true, scope?: WorkScope) {
+    return this.req<Awaited<ReturnType<Api['flyGame']>>>('POST', `/moon/games/${id}/fly`, { on, ...(scope ? { scope } : {}) });
   }
   setGameCover(id: string, rootId: string | null) {
     return this.req<Awaited<ReturnType<Api['setGameCover']>>>('PUT', `/moon/games/${id}/cover`, { rootId });
@@ -293,8 +294,8 @@ export class HttpApi implements Api {
   goodsOne(id: string) {
     return this.req<Awaited<ReturnType<Api['goodsOne']>>>('GET', `/moon/goods/${id}`);
   }
-  flyGoods(id: string, on = true) {
-    return this.req<Awaited<ReturnType<Api['flyGoods']>>>('POST', `/moon/goods/${id}/fly`, { on });
+  flyGoods(id: string, on = true, scope?: WorkScope) {
+    return this.req<Awaited<ReturnType<Api['flyGoods']>>>('POST', `/moon/goods/${id}/fly`, { on, ...(scope ? { scope } : {}) });
   }
   demoJob({ pay: _pay, ...body }: Parameters<Api['demoJob']>[0]) {
     return this.req<Awaited<ReturnType<Api['demoJob']>>>('POST', '/jobs/demo', body);
@@ -470,8 +471,8 @@ export class HttpApi implements Api {
   deleteSaturnPost(id: string) {
     return this.req<void>('DELETE', `/saturn/posts/${id}`);
   }
-  publishSaturnPost(id: string) {
-    return this.req<Awaited<ReturnType<Api['publishSaturnPost']>>>('POST', `/saturn/posts/${id}/publish`);
+  publishSaturnPost(id: string, scope?: WorkScope) {
+    return this.req<Awaited<ReturnType<Api['publishSaturnPost']>>>('POST', `/saturn/posts/${id}/publish`, scope ? { scope } : undefined);
   }
   starSaturnPost(id: string, on: boolean) {
     return this.req<{ starCount: number; starredByMe: boolean }>(on ? 'POST' : 'DELETE', `/saturn/posts/${id}/star`);
@@ -896,8 +897,8 @@ export class HttpApi implements Api {
   myRadioShows() {
     return this.req<Awaited<ReturnType<Api['myRadioShows']>>>('GET', '/venus/shows/mine');
   }
-  publishRadioShow(id: string, on: boolean) {
-    return this.req<Awaited<ReturnType<Api['publishRadioShow']>>>('POST', `/venus/shows/${id}/publish`, { on });
+  publishRadioShow(id: string, on: boolean, scope?: WorkScope) {
+    return this.req<Awaited<ReturnType<Api['publishRadioShow']>>>('POST', `/venus/shows/${id}/publish`, { on, ...(scope ? { scope } : {}) });
   }
   removeRadioShow(id: string) {
     return this.req<void>('DELETE', `/venus/shows/${id}`);
@@ -986,6 +987,12 @@ export class HttpApi implements Api {
   }
   planetHome(planet: Parameters<Api['planetHome']>[0]) {
     return this.req<Awaited<ReturnType<Api['planetHome']>>>('GET', `/planet-home/${planet}`);
+  }
+  inviter() {
+    return this.req<Awaited<ReturnType<Api['inviter']>>>('GET', '/me/inviter');
+  }
+  setWorkScope(kind: PlanetWorkKind, id: string, scope: WorkScope) {
+    return this.req<Awaited<ReturnType<Api['setWorkScope']>>>('PUT', `/planet-works/${kind}/${id}/scope`, { scope });
   }
   planetPerson(planet: Parameters<Api['planetPerson']>[0], id: string) {
     return this.req<Awaited<ReturnType<Api['planetPerson']>>>('GET', `/planet-home/${planet}/person/${encodeURIComponent(id)}`);

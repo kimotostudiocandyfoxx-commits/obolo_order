@@ -19,9 +19,11 @@ import {
   kororinOf,
   type KororinChoice,
   readTags,
+  WORK_SCOPES,
+  type WorkScope,
 } from '@obolo/shared';
 import { and, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
-import { dachiOf, notHidden, notPersonHidden, viewerIsYoung } from '../common/child';
+import { dachiOf, notHidden, notPersonHidden, scopePlanet, scopeSeen, viewerIsYoung } from '../common/child';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
 import { books, follows, games, goods, jupiterPosts, planetHomes, planetPosts, planetWorkMeta, radioShows, saturnPosts, userBlocks, users } from '../db/schema';
@@ -51,6 +53,8 @@ type Store = {
   seconds: SQL;
   /** what counts as "on the planet" at all (flown, not removed) */
   live: SQL;
+  /** M-R352: the work's scope (planet | dachi | mine) */
+  scope: SQL;
 };
 
 /** 05 Pluto: how much of a book's first chapter the home carries (the open book's right page shows its start) */
@@ -63,6 +67,7 @@ export function storeOf(planet: HomePlanet): Store | null {
       return {
         t: saturnPosts,
         id: sql`${saturnPosts.id}`,
+        scope: sql`${saturnPosts.scope}`,
         userId: sql`${saturnPosts.userId}`,
         flownAt: sql`${saturnPosts.createdAt}`,
         text: sql`${saturnPosts.text}`,
@@ -77,6 +82,7 @@ export function storeOf(planet: HomePlanet): Store | null {
       return {
         t: jupiterPosts,
         id: sql`${jupiterPosts.id}`,
+        scope: sql`${jupiterPosts.scope}`,
         userId: sql`${jupiterPosts.userId}`,
         flownAt: sql`${jupiterPosts.createdAt}`,
         text: sql`${jupiterPosts.text}`,
@@ -91,6 +97,7 @@ export function storeOf(planet: HomePlanet): Store | null {
       return {
         t: planetPosts,
         id: sql`${planetPosts.id}`,
+        scope: sql`${planetPosts.scope}`,
         userId: sql`${planetPosts.userId}`,
         flownAt: sql`${planetPosts.createdAt}`,
         text: sql`${planetPosts.text}`,
@@ -104,6 +111,7 @@ export function storeOf(planet: HomePlanet): Store | null {
       return {
         t: radioShows,
         id: sql`${radioShows.id}`,
+        scope: sql`${radioShows.scope}`,
         userId: sql`${radioShows.userId}`,
         flownAt: sql`${radioShows.publishedAt}`,
         text: sql`''`,
@@ -119,6 +127,7 @@ export function storeOf(planet: HomePlanet): Store | null {
       return {
         t: goods,
         id: sql`${goods.id}`,
+        scope: sql`${goods.scope}`,
         userId: sql`${goods.userId}`,
         flownAt: sql`${goods.flownAt}`,
         text: sql`${goods.kind}`,
@@ -134,6 +143,7 @@ export function storeOf(planet: HomePlanet): Store | null {
       return {
         t: books,
         id: sql`${books.id}`,
+        scope: sql`${books.scope}`,
         userId: sql`${books.userId}`,
         flownAt: sql`${books.flownAt}`,
         text: sql`LEFT(COALESCE(${books.chaptersJson} -> 0 ->> 'text', ''), ${BOOK_OPENING_CHARS})`,
@@ -149,6 +159,7 @@ export function storeOf(planet: HomePlanet): Store | null {
       return {
         t: games,
         id: sql`${games.id}`,
+        scope: sql`${games.scope}`,
         userId: sql`${games.userId}`,
         flownAt: sql`${games.flownAt}`,
         text: sql`COALESCE(${games.versionsJson} -> ${games.active} ->> 'howTo', '')`,
@@ -175,8 +186,9 @@ export const blockedWith = (viewerId: string, col: SQL): SQL =>
 export const ownWhere = (s: Store, viewerId: string): SQL => sql`(${s.live} AND ${s.userId} = ${viewerId})`;
 
 /** who reaches the viewer's home: dachi always; 推し only for a viewer who is not young, and never a young maker who is not a dachi; not hidden, not blocked */
+/** M-R352: a dachi sees planet + dachi works, a 推し who is not a dachi planet works only (scopeSeen) */
 const reachWhere = (s: Store, viewerId: string, kind: PlanetWorkKind): SQL =>
-  sql`${s.userId} <> ${viewerId} AND (${s.userId} IN (${dachiOf(viewerId)}) OR (${s.userId} IN (${followsOf(viewerId)}) AND NOT ${viewerIsYoung(viewerId)} AND NOT ${authorIsYoung(s.userId)})) AND ${notHidden(viewerId, kind, s.id)} AND ${notPersonHidden(viewerId, s.userId)} AND NOT ${blockedWith(viewerId, s.userId)}`;
+  sql`${s.userId} <> ${viewerId} AND (${s.userId} IN (${dachiOf(viewerId)}) OR (${s.userId} IN (${followsOf(viewerId)}) AND NOT ${viewerIsYoung(viewerId)} AND NOT ${authorIsYoung(s.userId)})) AND ${notHidden(viewerId, kind, s.id)} AND ${notPersonHidden(viewerId, s.userId)} AND NOT ${blockedWith(viewerId, s.userId)} AND ${scopeSeen(viewerId, s.userId, s.scope)}`;
 
 /** dachi always (within 88h); 推し only for a viewer who is not young, and never a young maker who is not a dachi */
 export const aroundWhere = (s: Store, viewerId: string, kind: PlanetWorkKind, since: Date): SQL => sql`(${s.live} AND ${s.flownAt} > ${since} AND ${reachWhere(s, viewerId, kind)})`;
@@ -190,9 +202,9 @@ export const personWhere = (s: Store, viewerId: string, kind: PlanetWorkKind, pe
  * work that is public in effect: a dachi work never reaches a stranger
  */
 export const farWhere = (s: Store, viewerId: string, kind: PlanetWorkKind, since: Date): SQL =>
-  sql`(${s.live} AND ${s.flownAt} > ${since} AND ${s.userId} <> ${viewerId} AND ${s.userId} NOT IN (${followsOf(viewerId)}) AND NOT ${viewerIsYoung(viewerId)} AND NOT ${authorIsYoung(s.userId)} AND ${notHidden(viewerId, kind, s.id)} AND ${notPersonHidden(viewerId, s.userId)} AND NOT ${blockedWith(viewerId, s.userId)} AND ${isPublicWork(kind, s.id)})`;
+  sql`(${s.live} AND ${s.flownAt} > ${since} AND ${s.userId} <> ${viewerId} AND ${s.userId} NOT IN (${followsOf(viewerId)}) AND NOT ${viewerIsYoung(viewerId)} AND NOT ${authorIsYoung(s.userId)} AND ${notHidden(viewerId, kind, s.id)} AND ${notPersonHidden(viewerId, s.userId)} AND NOT ${blockedWith(viewerId, s.userId)} AND ${isPublicWork(kind, s.id)} AND ${scopePlanet(s.scope)})`;
 
-type Row = { id: string; userId: string; flownAt: Date | string; text: string | null; title: string | null; url: string | null; thumb: string | null; seconds: number | null; name: string; pic: string | null; chibi?: string | null; kPic?: number | null; figure?: string | null; ball?: string | null; wings?: string | null };
+type Row = { id: string; userId: string; scope?: string | null; flownAt: Date | string; text: string | null; title: string | null; url: string | null; thumb: string | null; seconds: number | null; name: string; pic: string | null; chibi?: string | null; kPic?: number | null; figure?: string | null; ball?: string | null; wings?: string | null };
 
 export function toWork(r: Row, kind: PlanetWorkKind, rel: HomeRel): HomeWork {
   return {
@@ -200,6 +212,7 @@ export function toWork(r: Row, kind: PlanetWorkKind, rel: HomeRel): HomeWork {
     kind,
     author: { id: r.userId, name: r.name, pic: r.pic, chibi: r.chibi ?? null, kororin: kororinOf({ pic: r.kPic }), figure: r.figure ?? null, ball: r.ball ?? null, ...(r.wings !== undefined ? { wings: r.figure ? decodeWings(r.wings) : null } : {}) },
     rel,
+    ...(r.scope && (WORK_SCOPES as readonly string[]).includes(r.scope) ? { scope: r.scope as WorkScope } : {}),
     text: r.text ?? '',
     title: r.title || undefined,
     url: r.url,
@@ -219,7 +232,7 @@ export class PlanetHomeService {
     // Jupiter (03 §1): also where that figure is cut into wings and body
     const extra = planet ? { figure: fig(PLANET_FIGURE_OF[planet]), ...(planet === 'saturn' ? { ball: fig('saturnBall') } : {}), ...(planet === 'jupiter' ? { wings: fig(WINGS_KEY) } : {}) } : {};
     return (await this.db.read
-      .select({ id: s.id, userId: s.userId, flownAt: s.flownAt, text: s.text, title: s.title, url: s.url, thumb: s.thumb, seconds: s.seconds, name: users.displayName, pic: users.puniPicUrl, chibi: users.chibiPicUrl, kPic: users.kororinPic, ...extra })
+      .select({ id: s.id, userId: s.userId, scope: s.scope, flownAt: s.flownAt, text: s.text, title: s.title, url: s.url, thumb: s.thumb, seconds: s.seconds, name: users.displayName, pic: users.puniPicUrl, chibi: users.chibiPicUrl, kPic: users.kororinPic, ...extra })
       .from(s.t as typeof saturnPosts)
       .innerJoin(users, sql`${users.id} = ${s.userId}`)
       .where(and(where, isNull(users.deletedAt)))

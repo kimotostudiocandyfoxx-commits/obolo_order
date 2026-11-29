@@ -6,6 +6,7 @@ import { StarButton } from '@/components/finds/MarkRing';
 import { workMarkRef } from '@/lib/finds/works';
 import { Glyph } from '@/components/bluena/glyphs';
 import { PlanetMark } from '@/components/bluena/PlanetMark';
+import { sendScopeLabels, WORK_SCOPES, type HomePlanet, type WorkScope } from '@obolo/shared';
 import { LineIcon } from '@/components/LineIcon';
 import { getApi } from '@/lib/api';
 import { stopAudio, subscribeAudio, toggleAudio } from '@/lib/audio';
@@ -109,8 +110,11 @@ export function WorkCard({
   onAgain?: () => void;
   /** M-R236: a long press on the ★ opens the mark ring */
   onRing?: (at: { x: number; y: number }) => void;
-  /** none: no 〔星へ飛ばす〕 (a past day's talk is read only) */
-  onFly?: () => void;
+  /**
+   * none: no send buttons (a past day's talk is read only). M-R352: three of them — 〔〇〇に飛ばす〕 (everyone)
+   * 〔ダチに飛ばす〕 〔マイ〇〇に飛ばす〕 (only me) — and the scope picked comes with the call
+   */
+  onFly?: (scope: WorkScope) => void;
   onWear: () => void;
   onPick: (id: string) => void;
   onRecorded: (blob: Blob, seconds: number) => void;
@@ -328,12 +332,19 @@ export function WorkCard({
               {w.worn ? 'これになった' : 'これにする'}
             </button>
           )}
-          {planet && onFly && canFly(w) && w.saved && (
-            <button onClick={onFly} disabled={busy || w.flown} className={`${btn} bg-sky-300 font-bold text-slate-950`}>
+          {planet && onFly && canFly(w) && w.saved && w.flown && (
+            <span className={`${btn} bg-sky-300/40 font-bold text-slate-950`}>
               <PlanetMark id={planet} size={14} />
-              {w.flown ? '飛んでいった' : '星へ飛ばす'}
-            </button>
+              飛んでいった
+            </span>
           )}
+          {planet && onFly && canFly(w) && w.saved && !w.flown &&
+            WORK_SCOPES.map((s) => (
+              <button key={s} onClick={() => onFly(s)} disabled={busy} className={`${btn} ${s === 'planet' ? 'bg-sky-300 font-bold text-slate-950' : 'border border-sky-200/60 text-sky-50'}`}>
+                {s === 'planet' && <PlanetMark id={planet} size={14} />}
+                {sendScopeLabels(planet as HomePlanet)[s]}
+              </button>
+            ))}
           {onDropTry && vs.length > 1 && page < vs.length && (
             <button onClick={() => confirm('この試しを消す？') && onDropTry(page)} disabled={busy} className="ml-auto px-1 text-[11px] text-white/45 underline">
               この試しを消す

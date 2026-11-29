@@ -11,69 +11,14 @@ import { realLessonApi } from '@/lib/onboarding/lessonApi';
 import { joinFlags } from '@/lib/onboarding/joinFlags';
 import { madeFrom } from '@/lib/onboarding/made';
 import { clearDay, loadDay, saveDay } from '@/lib/onboarding/progress';
+import { useSpaceClock } from '@/lib/onboarding/spaceClock';
 import type { DayStory } from '@/lib/onboarding/stories';
 import { clearLookDraft } from './LookMaker';
 import { knownSealsOn, solvedSealsOn, stampsOn, TimeUpWords } from './StoryExtras';
 
 const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 
-/**
- * The day's space time (SYS-S001, story 2026-10-14): Bluena works 88 minutes a day; after that MONBAN
- * calls you back to Earth and the day's story continues tomorrow from the same scene.
- * M-R22: counted from the day's first rocket departure (a 'clock' step in the script), not in the temples
- * of Earth and the Moon; nothing is shown. M-R349: on days 3–10 that rocket leaves the Moon in the morning, and the
- * count stops while {neo} is in the Moon workshop (lib/onboarding/workshop.ts) — it goes on once back on the planet. PLACEHOLDER (P-SPACE-88): only while the story screen is open and
- * visible, per calendar day on this device. The day after a cut-off goes on from the scene that was cut.
- */
-const SPACE_MINUTES = 88;
-const today = () => new Date().toLocaleDateString('sv-SE');
-function useSpaceClock(userId: string | undefined, on: boolean, running: boolean) {
-  const key = `obolo.space.${userId}`;
-  const read = useCallback((): { date: string; ms: number; over: boolean } => {
-    try {
-      const v = JSON.parse(localStorage.getItem(key) ?? 'null') as { date: string; ms: number; over: boolean } | null;
-      return v && v.date === today() ? v : { date: today(), ms: 0, over: false };
-    } catch {
-      return { date: today(), ms: 0, over: false };
-    }
-  }, [key]);
-  const write = useCallback(
-    (v: { date: string; ms: number; over: boolean }) => {
-      try {
-        localStorage.setItem(key, JSON.stringify(v));
-      } catch {
-        /* ignore */
-      }
-    },
-    [key],
-  );
-  const [state, setState] = useState({ timeUp: false, over: false });
-  const runningRef = useRef(running);
-  runningRef.current = running;
-  useEffect(() => {
-    if (!on || !userId) return;
-    const v = read();
-    setState({ timeUp: v.ms >= SPACE_MINUTES * 60_000, over: v.over });
-    let last = Date.now();
-    const id = setInterval(() => {
-      const now = Date.now();
-      const step = Math.min(now - last, 10_000);
-      last = now;
-      if (document.visibilityState !== 'visible' || !runningRef.current) return;
-      const cur = read();
-      const next = { ...cur, ms: cur.ms + step };
-      write(next);
-      if (next.ms >= SPACE_MINUTES * 60_000) setState((s) => ({ ...s, timeUp: true }));
-      if (!next.over) setState((s) => (s.over ? { ...s, over: false } : s));
-    }, 5_000);
-    return () => clearInterval(id);
-  }, [on, userId, read, write]);
-  const finish = useCallback(() => {
-    write({ ...read(), over: true });
-    setState({ timeUp: true, over: true });
-  }, [read, write]);
-  return { ...state, finish };
-}
+// the day's space time (SYS-S001 / M-R353): lib/onboarding/spaceClock.ts — the planets' home screens run the same clock
 
 /** A scripted journey day (2+): story → (HomeGate shows the "また明日" countdown). */
 export function StoryDay({ day, story }: { day: number; story: DayStory }) {
@@ -82,6 +27,19 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
   // the clock runs only between 'clock' steps (from the first rocket of the day; not in the temples)
   const [clockOn, setClockOn] = useState(false);
   const space = useSpaceClock(me?.id, day >= 3, clockOn);
+  // M-R352 (D04-S007): the inviter walks across the Moon plaza in their own space look
+  const [inviterLook, setInviterLook] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (day !== 3 || !me?.invitedByName) return;
+    let live = true;
+    void getApi()
+      .inviter()
+      .then((r) => live && setInviterLook(r?.look ?? undefined))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [day, me?.invitedByName]);
 
   useEffect(() => {
     if (!me) return;
@@ -135,6 +93,10 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         name: me.displayName,
         // M-R343: nobody invited (an operator invitation) → no stand-in: the inviter's parts of the story are skipped (f_inviter)
         inviter: me.invitedByName ?? '',
+        // M-R354: the inviter's note is read on day 2 (the letter with the mana gem)
+        inviterMessage: me.invitedByMessage ?? undefined,
+        // M-R352: the inviter's space look on the Moon plaza (day 3)
+        inviterLook,
         // {neo} is the display name, the name told on day 1 (M-R350: no NEO name is asked on the Moon any more)
         neo: me.displayName,
         // M-R351: 「KIMORIN⭐︎」 from day 6's caption (MIKIE⭐︎DRILL names him), 「KIMORIN」 before

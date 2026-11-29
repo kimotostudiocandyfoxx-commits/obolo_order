@@ -1,3 +1,4 @@
+import type { WorkScope } from '@obolo/shared';
 import { STORAGE_LINES, artTitleFallback, goodsTitle, type GoodsKind, type SpellTag, type GameTemplateId, type GameTier, CRAFT_LINES, KIND_HOME_PLANET, spellFrom, KORORIN_VOICE_STYLE, neoVoiceUrl, withTarget, lyricsLines, lyricsSections, type JobView, type MakeConfirm, type Me, type RefineTarget, type VideoParams, type WorkVersion, VIDEO_LINES, videoParams } from '@obolo/shared';
 import { demoStickerArt } from '@/lib/look';
 import { ApiError, getApi } from '@/lib/api';
@@ -420,23 +421,24 @@ export async function keepShow(w: Work, blob: Blob, seconds: number): Promise<Wo
 }
 
 /** 〔星へ飛ばす〕: the item kept in Bluena goes out to its planet for 88 hours */
-export async function fly(w: Work, ctx: Ctx): Promise<void> {
+/** 〔〇〇に飛ばす〕〔ダチに飛ばす〕〔マイ〇〇に飛ばす〕 (M-R352): the work flies with its scope (missing: planet) */
+export async function fly(w: Work, ctx: Ctx, scope: WorkScope = 'planet'): Promise<void> {
   const api = getApi();
   const r = w.ref ?? {};
   // the review page: flown in the story only
   if (r.test) return;
-  if (w.kind === 'voice' && r.postId) await api.publishSaturnPost(r.postId);
-  else if (w.kind === 'art' && r.rootId) await api.createJupiterPost({ rootId: r.rootId, text: '', filter: 'none', branch: 0, via: 'moon' });
-  else if (w.kind === 'song' && r.songId) await api.createPlanetPost('mercury', { sourceId: r.songId, title: w.title ?? '', text: '', via: 'moon' });
+  if (w.kind === 'voice' && r.postId) await api.publishSaturnPost(r.postId, scope);
+  else if (w.kind === 'art' && r.rootId) await api.createJupiterPost({ rootId: r.rootId, text: '', filter: 'none', branch: 0, via: 'moon', scope });
+  else if (w.kind === 'song' && r.songId) await api.createPlanetPost('mercury', { sourceId: r.songId, title: w.title ?? '', text: '', via: 'moon', scope });
   else if (w.kind === 'song' && r.demoSong) ctx.mercury.release(r.demoSong.id);
-  else if (w.kind === 'video' && r.backstageId) await api.createPlanetPost('mars', { sourceId: r.backstageId, title: w.title ?? '', text: '', via: 'moon' });
+  else if (w.kind === 'video' && r.backstageId) await api.createPlanetPost('mars', { sourceId: r.backstageId, title: w.title ?? '', text: '', via: 'moon', scope });
   else if (w.kind === 'video' && w.reel && api.mode !== 'live') {
     // R13: the review page's video (canned frames, no server): flown in the talk only
-  } else if (w.kind === 'radio' && r.showId) await api.publishRadioShow(r.showId, true);
+  } else if (w.kind === 'radio' && r.showId) await api.publishRadioShow(r.showId, true, scope);
   // story 2026-11-25: goods to Uranus, a book (its title and opening there) to Pluto, a game to Neptune
-  else if (w.kind === 'goods' && r.goodsId) await api.flyGoods(r.goodsId, true);
-  else if (w.kind === 'novel' && r.bookId) await api.flyBook(r.bookId, true);
-  else if (w.kind === 'game' && r.gameId) await api.flyGame(r.gameId, true);
+  else if (w.kind === 'goods' && r.goodsId) await api.flyGoods(r.goodsId, true, scope);
+  else if (w.kind === 'novel' && r.bookId) await api.flyBook(r.bookId, true, scope);
+  else if (w.kind === 'game' && r.gameId) await api.flyGame(r.gameId, true, scope);
   else throw new ApiError(400, 'NOT_KEPT', 'not kept');
   if (LOCAL_KINDS.includes(w.kind) || r.demoSong) putShelf({ ...w, flown: true });
 }

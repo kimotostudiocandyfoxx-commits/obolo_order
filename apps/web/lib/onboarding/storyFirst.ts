@@ -1,3 +1,4 @@
+import type { WorkScope } from '@obolo/shared';
 import type { StoryFirstBookBody, StoryFirstBookView, StoryFirstGameBody, StoryFirstGameView, StoryResult } from '@obolo/shared';
 
 /**
@@ -52,16 +53,17 @@ export async function writeStoryBook(api: StoryBookApi, cards: readonly string[]
 export type StoryFlightResult = { at: 'planet'; id: string } | { at: 'device'; why: 'not-real' | 'failed' };
 
 export interface StoryFlyApi {
-  flyBook(id: string, on?: boolean): Promise<{ id: string; flownAt: string | null }>;
-  flyGame(id: string, on?: boolean): Promise<{ id: string; flownAt: string | null }>;
+  flyBook(id: string, on?: boolean, scope?: WorkScope): Promise<{ id: string; flownAt: string | null }>;
+  flyGame(id: string, on?: boolean, scope?: WorkScope): Promise<{ id: string; flownAt: string | null }>;
   storyFirstGame(body: StoryFirstGameBody): Promise<StoryFirstGameView>;
 }
 
 /** 〔公開する〕 on day 8: the real book flies to Pluto (a book the server did not keep stays on the device) */
-export async function publishStoryBook(api: StoryFlyApi, bookId: string | null | undefined): Promise<StoryFlightResult> {
+/** M-R352: `scope` — the day's send (〔冥王星に飛ばす〕 planet, 〔ダチに飛ばす〕 dachi, 〔マイライブラリーに飛ばす〕 mine) */
+export async function publishStoryBook(api: StoryFlyApi, bookId: string | null | undefined, scope: WorkScope = 'planet'): Promise<StoryFlightResult> {
   if (!bookId) return { at: 'device', why: 'not-real' };
   try {
-    await api.flyBook(bookId, true);
+    await api.flyBook(bookId, true, scope);
     return { at: 'planet', id: bookId };
   } catch {
     return { at: 'device', why: 'failed' };
@@ -69,7 +71,7 @@ export async function publishStoryBook(api: StoryFlyApi, bookId: string | null |
 }
 
 /** 〔公開する〕 on day 9: the story's game made a real game (once: `sentId` from an earlier play is flown again) and flown to Neptune */
-export async function publishStoryGame(api: StoryFlyApi, game: { title: string; cards: readonly string[] } | null | undefined, sentId?: string | null): Promise<StoryFlightResult> {
+export async function publishStoryGame(api: StoryFlyApi, game: { title: string; cards: readonly string[] } | null | undefined, sentId?: string | null, scope: WorkScope = 'planet'): Promise<StoryFlightResult> {
   try {
     let id = sentId ?? null;
     if (!id) {
@@ -77,7 +79,7 @@ export async function publishStoryGame(api: StoryFlyApi, game: { title: string; 
       if (!game || !cards.length) return { at: 'device', why: 'not-real' };
       id = (await api.storyFirstGame({ cards, title: game.title.slice(0, 20) })).game.id;
     }
-    await api.flyGame(id, true);
+    await api.flyGame(id, true, scope);
     return { at: 'planet', id };
   } catch (e) {
     return { at: 'device', why: codeOf(e) === 'NOT_STORY_DAY' ? 'not-real' : 'failed' };

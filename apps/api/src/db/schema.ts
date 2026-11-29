@@ -391,6 +391,8 @@ export const saturnPosts = pgTable(
     photoUrl: text('photo_url'),
     /** 1 = flown to the author's own room only (自分の部屋): never on the planet or shown to others */
     room: integer('room').notNull().default(0),
+    /** M-R352: who may see it — planet (everyone) | dachi (dachi only) | mine (the maker only); WORK_SCOPES */
+    scope: text('scope').notNull().default('planet'),
     aiGenerated: integer('ai_generated').notNull().default(0),
     ...timestamps,
   },
@@ -423,6 +425,8 @@ export const planetPosts = pgTable(
     seconds: real('seconds'),
     starCount: integer('star_count').notNull().default(0),
     replyCount: integer('reply_count').notNull().default(0),
+    /** M-R352: who may see it — planet (everyone) | dachi (dachi only) | mine (the maker only); WORK_SCOPES */
+    scope: text('scope').notNull().default('planet'),
     ...timestamps,
   },
   (t) => [index('planet_posts_planet_idx').on(t.planet, t.createdAt), index('planet_posts_user_idx').on(t.userId, t.planet, t.createdAt)],
@@ -500,6 +504,8 @@ export const jupiterPosts = pgTable(
     title: text('title'),
     filter: text('filter').notNull().default('none'),
     branch: integer('branch').notNull().default(0),
+    /** M-R352: who may see it — planet (everyone) | dachi (dachi only) | mine (the maker only); WORK_SCOPES */
+    scope: text('scope').notNull().default('planet'),
     starCount: integer('star_count').notNull().default(0),
     replyCount: integer('reply_count').notNull().default(0),
     ...timestamps,
@@ -774,6 +780,8 @@ export const radioShows = pgTable(
     publishedAt: timestamp('published_at', { withTimezone: true }),
     /** taken down by the team after a report */
     removedAt: timestamp('removed_at', { withTimezone: true }),
+    /** M-R352: who may see it — planet (everyone) | dachi (dachi only) | mine (the maker only); WORK_SCOPES */
+    scope: text('scope').notNull().default('planet'),
     ...timestamps,
   },
   (t) => [index('radio_shows_user_idx').on(t.userId, t.createdAt), index('radio_shows_public_idx').on(t.status, t.publishedAt)],
@@ -1170,6 +1178,8 @@ export const books = pgTable(
     coverUrl: text('cover_url'),
     done: boolean('done').notNull().default(false),
     homePlanet: text('home_planet').notNull().default('pluto'),
+    /** M-R352: who may see it — planet (everyone) | dachi (dachi only) | mine (the maker only); WORK_SCOPES */
+    scope: text('scope').notNull().default('planet'),
     flownAt: timestamp('flown_at', { withTimezone: true }),
     ...timestamps,
   },
@@ -1192,6 +1202,8 @@ export const games = pgTable(
     versionsJson: jsonb('versions_json').$type<GameVersionRow[]>().notNull().default([]),
     active: integer('active').notNull().default(0),
     homePlanet: text('home_planet').notNull().default('neptune'),
+    /** M-R352: who may see it — planet (everyone) | dachi (dachi only) | mine (the maker only); WORK_SCOPES */
+    scope: text('scope').notNull().default('planet'),
     flownAt: timestamp('flown_at', { withTimezone: true }),
     /** story 2026-11-25: the case's picture — one of the member's arts (or one {bati} painted for it); null: the neon face */
     coverUrl: text('cover_url'),
@@ -1220,6 +1232,8 @@ export const goods = pgTable(
     artUrl: text('art_url').notNull(),
     title: text('title').notNull(),
     homePlanet: text('home_planet').notNull().default('uranus'),
+    /** M-R352: who may see it — planet (everyone) | dachi (dachi only) | mine (the maker only); WORK_SCOPES */
+    scope: text('scope').notNull().default('planet'),
     flownAt: timestamp('flown_at', { withTimezone: true }),
     ...timestamps,
   },

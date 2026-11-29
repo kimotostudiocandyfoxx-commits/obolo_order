@@ -31,6 +31,7 @@ import {
   birthYearOf,
   cleanReading,
   hasKanji,
+  type InviterView,
 } from '@obolo/shared';
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -158,6 +159,19 @@ export class UsersService {
   ) {}
 
   /** an Obolo Order's gem fills each month (88). One key per user per month, so webhooks repeating is harmless. */
+  /**
+   * M-R352 (D04-S007): the inviter on the Moon plaza — their name, their space look (standing picture first, else the
+   * look) and the note they wrote on the invitation. null when nobody invited (an operator invitation) or they are gone.
+   */
+  async inviter(userId: string): Promise<InviterView | null> {
+    const [me] = await this.db.read.select({ by: users.invitedByUserId, name: users.invitedByName, note: users.invitedByMessage }).from(users).where(eq(users.id, userId));
+    if (!me?.by) return null;
+    const [u] = await this.db.read.select({ name: users.displayName, look: users.avatarUrl, onboarding: users.onboardingJson, deletedAt: users.deletedAt }).from(users).where(eq(users.id, me.by));
+    if (!u || u.deletedAt) return null;
+    const standee = (u.onboarding as Record<string, string> | null)?.['look.standee'] ?? null;
+    return { name: me.name ?? u.name ?? '', look: standee ?? u.look ?? null, note: me.note ?? null };
+  }
+
   async grantMonth(userId: string, at = new Date()) {
     const month = at.toISOString().slice(0, 7);
     await this.db.write.transaction((tx) =>

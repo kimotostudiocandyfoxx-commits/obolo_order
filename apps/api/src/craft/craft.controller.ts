@@ -55,7 +55,8 @@ export class CraftController {
   @Post('books/:id/fly')
   @HttpCode(200)
   flyBook(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
-    return this.novels.fly(userId, id, parseBody(CraftFlyBody, body ?? {}).on);
+    const b = parseBody(CraftFlyBody, body ?? {});
+    return this.novels.fly(userId, id, b.on, b.scope);
   }
 
   @Post('game')
@@ -99,7 +100,8 @@ export class CraftController {
   @Post('games/:id/fly')
   @HttpCode(200)
   flyGame(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
-    return this.games.fly(userId, id, parseBody(CraftFlyBody, body ?? {}).on);
+    const b = parseBody(CraftFlyBody, body ?? {});
+    return this.games.fly(userId, id, b.on, b.scope);
   }
 
   /** story 2026-11-25: the case's picture — one of the member's own arts ({rootId}), or null for the neon face */
@@ -131,7 +133,8 @@ export class CraftController {
   @Post('goods/:id/fly')
   @HttpCode(200)
   flyGoods(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
-    return this.goods.fly(userId, id, parseBody(CraftFlyBody, body ?? {}).on);
+    const b = parseBody(CraftFlyBody, body ?? {});
+    return this.goods.fly(userId, id, b.on, b.scope);
   }
 
   /** the sandbox said the version does not run: its mana back (see GameService.broken) */

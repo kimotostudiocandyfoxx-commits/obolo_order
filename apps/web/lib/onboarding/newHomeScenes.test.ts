@@ -154,21 +154,17 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
     expect(D3_SUSHIMON[D3_SUSHIMON.length - 1]).toEqual({ t: 'notice', text: oshiNote('スシモンの7体') });
   });
 
-  it('M-R343: nobody invited → no stand-in: the inviter’s parts of day 3 are skipped, and nobody is in that spot on {neo}’s place', () => {
+  it('M-R352: invite-only — day 3 has no branch for nobody having invited; the inviter walks up on the Moon plaza', () => {
     for (const d of [DAY3_BEFORE, DAY3_NEW_HOME]) {
-      const skips = d.flatMap((s) => (s.t === 'branch' && s.key === 'f_inviter' ? [s.cases.none] : []));
-      expect(skips).toEqual(['inv-a-end', 'inv-b-end', 'reply-end']);
-      for (const l of skips) expect(labels(d)).toContain(l);
-      // what is skipped: the inviter's kororin and its two lines, the name card, the thread with the first message
-      const cut = (from: string, to: string) => d.slice(d.findIndex((s) => s.t === 'label' && s.id === from), d.findIndex((s) => s.t === 'label' && s.id === to));
-      expect(says(cut('inv-a', 'inv-a-end'))).toEqual(['今のは、招待者の、{inviter}のだZE。', '{neo}を、ここに招いてくれた人だワ。']);
-      expect(cut('inv-b', 'inv-b-end').some((s) => s.t === 'caption' && s.text === '{inviter}がダチになった')).toBe(true);
-      expect(cut('inv-c', 'reply-end').some((s) => s.t === 'dachivoice')).toBe(true);
-      // no voice recorded: the inviter's own words as a text message (never MIKIE⭐︎DRILL's)
+      expect(d.some((s) => s.t === 'branch' && s.key === 'f_inviter')).toBe(false);
+      expect(says(d)).not.toContain('今のは、招待者の、{inviter}のだZE。');
+      expect(says(d)).toContain('やぁ！');
+      // no voice message of theirs any more (M-R353), and no text stand-in for one
       const dv = d.find((s) => s.t === 'dachivoice');
-      expect(dv?.t === 'dachivoice' && dv.fallback).toEqual({ t: 'say', who: '{inviter}', text: 'ようこそ。……あなたのつぶやき、聞こえたよ。' });
+      expect(dv?.t === 'dachivoice' && dv.fallback).toBeFalsy();
+      expect(d.some((s) => s.t === 'sprite' && s.image === '@inviter')).toBe(true);
     }
-    expect(says([...DAY3_BEFORE, ...DAY3_NEW_HOME]).some((t) => t.includes('聞こえたわよ'))).toBe(false);
+    expect(says([...DAY3_BEFORE, ...DAY3_NEW_HOME]).some((t) => t.includes('聞こえたわよ') || t.includes('聞こえたよ'))).toBe(false);
   });
 
   it('M-R341: the order of the days is not the switch — Venus ends with 「明日は、冥王星だ。」 on both versions', () => {

@@ -1,11 +1,11 @@
 import { kimorinBack } from './kimorinBack';
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
-import { D4_NEW, journeyNotes, withNewHomes } from './newHomeScenes';
-import { fromWorkshop, TOLD, toWorkshop } from './workshop';
+import { D4_NEW, D4_STAMP, d4Atelier, journeyNotes, withNewHomes } from './newHomeScenes';
+import { sendSteps, TOLD, toWorkshop } from './workshop';
 
 /**
- * DAY 4 【月 → 木星 → 月の工房 → 木星】 — wip/P03/c01.md D05-S001 → S002, c02.md D05-S005 → S006 → S007 → S008b → S009
+ * DAY 4 【月 → 木星 → 月の工房】 — wip/P03/c01.md D05-S001 → S002, c02.md D05-S005 → S006 → S007 → S008b → S009
  * (M-R349, the planet first; the scene ids say D05 but it is day 4).
  *  - the Moon morning, short: KIMORIN⭐︎, OBOLON 「、、、木星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88
  *    minutes start here ('clock', SYS-S001 ①)
@@ -14,10 +14,15 @@ import { fromWorkshop, TOLD, toWorkshop } from './workshop';
  *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、アートを、
  *    作れるようになる。」 (TOLD, ⑥); Bluena gains the square-frame shelf; KIMORIN⭐︎'s 『プリプリ・ボカン』 in his chat
  *    (D05-S006, f_d05_kimorin_sticker = like / next), then {neo}'s art in {bati}'s chat (the 'atelier' step: one card, in
- *    Bluena at once) and 〔木星へ飛ばす〕 or 〔今は飛ばさない〕 (f_d05_sent_jacket = send / keep); the gate back to the forest
- *  - KIMORIN⭐︎'s butterfly (and {neo}'s, when sent), {neo}'s atelier (D05-S008b), the Jupiter stamp, back to the Moon to
- *    sleep. Nothing is made on Jupiter itself (M-R208).
+ *    Bluena at once), sent with the card's three buttons (M-R352: f_send_scope_d05 = planet / dachi / mine)
+ *  - still in the workshop (M-R352): Jupiter on Bluena's screen — KIMORIN⭐︎'s butterfly at 大根カイザー's tree, {neo}'s
+ *    tree and マイアトリエ (D05-S008b), the Jupiter stamp; the screen goes and the night is on the Moon (D05-S009).
+ *    M-R354: the talk of 月88円 is no longer here (day 6's night). Nothing is made on Jupiter itself (M-R208).
  */
+/** D05-S007's 〔画面：飛ばし先は3つ｜…〕 (M-R352) */
+export const D4_SEND_NOTE =
+  '飛ばし先は3つ｜〔木星に飛ばす〕みんなが見られます（アートを抱えた蝶が生まれ、88時間、木星の森を羽ばたき、木星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが見られます（蝶は、ダチの木へ飛んでいきます）｜〔マイアトリエに飛ばす〕{neo}だけが見られます｜どれを選んでも、木星の{neo}のマイアトリエに飾られます。{neo}は全部、ダチは〔木星〕と〔ダチ〕のもの、ダチでない人は〔木星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
+
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY4_OLD: Step[] = [
   // D05-S001 月の朝／アートが作れる
@@ -114,17 +119,8 @@ const DAY4_OLD: Step[] = [
   { t: 'say', who: 'OBOLON', text: '、、、いいアートだ。' },
   { t: 'say', who: 'KIMORIN', text: '反応の数は、どこで拝見できます？' },
   { t: 'say', who: 'OBOLON', text: '、、、点も、数も、ない。' },
-  // M-R274: the first word of the eclipse and its price (月88円), right after KIMORIN's first card that used mana
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // KIMORINが、カードのすみの「−3マナ」に、サングラスを近づける
-  { t: 'say', who: 'KIMORIN', text: '……もし、マナを、使い切ったら、どうなるのですか？' },
-  { t: 'say', who: 'OBOLON', text: '、、、エクリプスを受けた者は、体から、毎月、88マナが湧く。' },
-  { t: 'say', who: 'KIMORIN', text: 'お、お金が、かかるのですか？' },
-  { t: 'say', who: 'OBOLON', text: '、、、月に、88円だ。' },
-  { t: 'say', who: 'KIMORIN', text: 'は、はい出ました、超高額入会費……！' },
-  { t: 'say', who: 'OBOLON', text: '、、、88円だ。' },
-  { t: 'say', who: 'OBOLON', text: 'マナを使わない遊びは、、、受けなくても、ずっと、自由だ。' },
-  { t: 'notice', text: '{bati}と話す・土星で聞く／触る・ダチとのチャットと声は、エクリプスを受けなくても、ずっと使えます' },
-  { t: 'say', who: 'OBOLON', text: '決めるのは、、、全部の星を、見てからで、いい。' },
+  // M-R354: the talk of the mana running out and 月88円 moved to day 6's night (D07-S007)
+  { t: 'se', sound: 'sparkle' }, // KIMORINのカードの端で、Bluenaの小さな光が、一瞬光る
   {
     t: 'choice',
     key: 'f_d05_kimorin_sticker',
@@ -173,73 +169,24 @@ const DAY4_OLD: Step[] = [
   },
   { t: 'notice', text: 'アートを、Bluenaの額の棚にしまいました。{neo}だけの作品集です。誰にも送られていません' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、見せたいアートは、木星へ、飛ばせる。' },
-  { t: 'notice', text: 'カードの〔飛ばす〕を押すと、アートが木星へ映り、アートを抱えた蝶が生まれます。蝶は88時間、木星の森を羽ばたきます（みんなが見られます）' },
-  { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 『プリプリ・ボカン』の〔飛ばす〕。KIMORINを小さくした蝶が、アートを抱えて、天井の窓から宇宙へ
+  { t: 'say', who: 'OBOLON', text: '、、、作ったアートは、飛ばせる。誰に見せるかは、お前が、選べ。' },
+  // チャットのアートのカードの下に、ボタンが三つ光る：〔木星に飛ばす〕〔ダチに飛ばす〕〔マイアトリエに飛ばす〕
+  { t: 'notice', text: D4_SEND_NOTE },
+  { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 『プリプリ・ボカン』の〔木星に飛ばす〕。KIMORINを小さくした蝶が、アートを抱えて、天井の窓から宇宙へ
   { t: 'se', sound: 'whoosh' },
-  {
-    t: 'choice',
-    key: 'f_d05_sent_jacket',
-    options: [
-      { label: '木星へ飛ばす', goto: 'send' },
-      { label: '今は飛ばさない', goto: 'keep' },
-    ],
-  },
-  { t: 'label', id: 'send' },
-  { t: 'set', key: 'f_d05_sent_jacket', value: 'send' },
-  { t: 'se', sound: 'whoosh' }, // カードのアートから、{neo}を小さくデフォルメした蝶が生まれ、アートを抱えて天井の窓から宇宙へ
-  { t: 'goto', id: 'sent' },
-  { t: 'label', id: 'keep' },
-  { t: 'set', key: 'f_d05_sent_jacket', value: 'keep' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
-  { t: 'label', id: 'sent' },
-  // 〔門が閉じて、木星の森の、大根カイザーの木の前へ戻る〕
-  ...fromWorkshop('s/jupiter-forest', 'jupiter-mm'),
+  ...sendSteps('jupiter', {
+    // カードのアートの中から、{neo}を小さくデフォルメした蝶が生まれ、アートを両手で抱えて、天井の窓を抜け、宇宙へ
+    planet: [{ t: 'se', sound: 'whoosh' }],
+    dachi: [{ t: 'se', sound: 'whoosh' }],
+    // アートが、すうっと光になって、木星の{neo}のマイアトリエへ
+    mine: [{ t: 'se', sound: 'sparkle' }],
+  }),
 
-  // D05-S008b {neo}のアトリエ（自分の場所。建てる所はない：M-R208）— M-R349: back from the workshop, KIMORIN's butterfly and {neo}'s first
-  { t: 'scene', id: 'D05-S008b' },
-  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-  // KIMORINの蝶が、丸いサングラスごと、パタパタと目の前を横切る。抱えているのは『プリプリ・ボカン』
-  { t: 'say', who: 'KIMORIN', text: '……森でいちばん、目立っていますね。当然です。' },
-  { t: 'branch', key: 'f_d05_sent_jacket', cases: { send: 'fly-send' }, otherwise: 'fly-keep' },
-  { t: 'label', id: 'fly-send' },
-  { t: 'sprite', image: null }, // 木漏れ日の中に、{neo}の蝶。羽のふちが、金色に光っている
-  { t: 'notice', text: '光っているのが、{neo}の蝶です。タップすると、アートが大きく見られます' },
-  { t: 'action', label: '自分の蝶をタップする' }, // 蝶が、{neo}の肩に止まって、アートを広げて見せる。また、森へ羽ばたいていく
-  { t: 'goto', id: 'fly-end' },
-  { t: 'label', id: 'fly-keep' },
-  { t: 'notice', text: '{neo}の蝶は、まだいない。{neo}のアートは、Bluenaの額の棚で待っている' },
-  { t: 'label', id: 'fly-end' },
-  { t: 'bgm', track: 'jupiter-mm' }, // the forest theme (bgm-jupiter-mm; there is no bgm-jupiter)
-  { t: 'still', image: 's/jupiter-daikon' }, // 森の切れ目の丘。木とガラスの、丸いドームのアトリエ。扉の名札は『{neo}』
-  { t: 'say', who: '大根カイザー', text: 'ここが、{neo}のアトリエダ。' },
-  { t: 'say', who: '大根カイザー', text: '88時間、羽ばたいた蝶は、ここに帰ってくるダ。アートは、この壁に、飾られるダ。' },
-  { t: 'branch', key: 'f_d05_sent_jacket', cases: { send: 'home-send' }, otherwise: 'home-keep' },
-  { t: 'label', id: 'home-send' },
-  { t: 'notice', text: '{neo}の蝶が、帰ってくるまで、あと少し' },
-  { t: 'goto', id: 'home-end' },
-  { t: 'label', id: 'home-keep' },
-  { t: 'say', who: '大根カイザー', text: '飛ばすのは、いつでもいいダ。アートは、Bluenaの中で、待っているダ。' },
-  { t: 'label', id: 'home-end' },
-  { t: 'say', who: 'KIMORIN', text: '……私の額は、もっと大きいのが、よろしいかと。' },
-  { t: 'say', who: '大根カイザー', text: '同じ大きさダ。' },
-  { t: 'notice', text: 'アトリエの見た目は、あとで、月の工房で{bati}と話して変えられます' },
+  // D05-S008b {neo}の木とマイアトリエ（M-R352: 工房のまま、Bluenaのスクリーンで木星を見る。木星へは戻らない）
+  ...d4Atelier(false),
 
-  // D05-S009 木星のスタンプ → 月へ帰って眠る
-  { t: 'scene', id: 'D05-S009' },
-  { t: 'say', who: '大根カイザー', text: '明日は、水星へ行くダ。' },
-  { t: 'sprite', image: null },
-  { t: 'se', sound: 'stamp' },
-  { t: 'ticket', stamp: 'jupiter' },
-  { t: 'caption', text: '切符に、木星のスタンプが押された' },
-  { t: 'bgm', track: 'night' },
-  { t: 'se', sound: 'rocket' }, // ロケットが、木星から月へ帰る
-  { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッド。{bati}は、{neo}の枕もとで丸くなる
-  { t: 'wait', s: 2 },
-  { t: 'bgm', track: 'farewell' },
-  { t: 'caption', text: 'また明日' }, // 〔完了画面：5日目まで24時間のカウントダウン〕 (TomorrowScreen)
-  { t: 'end' },
+  // D05-S009 木星のスタンプ（工房のスクリーン）→ スクリーンが消える → 月の夜
+  ...D4_STAMP,
 ];
 
 /** the day on the planet's screen of before: played until the planet's switch is on */

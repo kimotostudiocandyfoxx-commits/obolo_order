@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { type LlmProvider, moderateText } from '@obolo/ai';
-import { GOODS_PER_DAY, goodsTitle, jstDay, type GoodsMakeBody, type GoodsView } from '@obolo/shared';
+import { DEFAULT_WORK_SCOPE, type WorkScope, GOODS_PER_DAY, goodsTitle, jstDay, type GoodsMakeBody, type GoodsView } from '@obolo/shared';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -77,10 +77,10 @@ export class GoodsService {
   }
 
   /** to the Uranus home (its 88 hours start now; tagged again); `on: false` brings it back to the Moon */
-  async fly(userId: string, id: string, on = true): Promise<{ id: string; flownAt: string | null }> {
+  async fly(userId: string, id: string, on = true, scope: WorkScope = DEFAULT_WORK_SCOPE): Promise<{ id: string; flownAt: string | null }> {
     const row = await this.own(userId, id);
     const flownAt = on ? new Date() : null;
-    await this.db.write.update(goods).set({ flownAt, updatedAt: new Date() }).where(eq(goods.id, row.id));
+    await this.db.write.update(goods).set({ flownAt, ...(on ? { scope } : {}), updatedAt: new Date() }).where(eq(goods.id, row.id));
     if (on) await this.works?.tag('goods', row.id, goodsFacts(row, await this.artSpell(row.rootId)));
     return { id: row.id, flownAt: flownAt?.toISOString() ?? null };
   }

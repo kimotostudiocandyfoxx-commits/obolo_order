@@ -26,7 +26,7 @@ export default function OrderEarlyPage() {
 function OrderEarly() {
   const { me, setMe } = useAuth();
   const router = useRouter();
-  // M-R274: only from the end of day 4 to day 7 (a link from elsewhere goes back to the settings) — judged when the page
+  // M-R354: only from the end of day 6 (Mars night) to day 10 (a link from elsewhere goes back to the settings) — judged when the page
   // opens, so paying inside the scene does not close it
   const [open] = useState(() => !!me && canJoinEarly(me));
   useEffect(() => {

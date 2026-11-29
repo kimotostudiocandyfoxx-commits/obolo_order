@@ -84,7 +84,8 @@ export function continentWhere(viewerId: string, planet: HomePlanet): SQL | null
   const s = storeOf(planet);
   const kind = PLANET_HOMES[planet].store;
   if (!s || !kind) return null;
-  return sql`(${s.live} AND COALESCE(${planetWorkMeta.visibility}, ${PLANET_WORK_DEFAULT_VISIBILITY}) = 'public' AND ${planetWorkMeta.checkState} = 'ok' AND ${users.deletedAt} IS NULL AND ${users.suspendedAt} IS NULL AND (${s.userId} = ${viewerId} OR (NOT ${authorIsYoung(s.userId)} AND ${notHidden(viewerId, kind, s.id)} AND ${notPersonHidden(viewerId, s.userId)} AND NOT ${blockedWith(viewerId, s.userId)})))`;
+  // M-R352: only planet-scope works drift to continents (strangers' places)
+  return sql`(${s.live} AND ${s.scope} = 'planet' AND COALESCE(${planetWorkMeta.visibility}, ${PLANET_WORK_DEFAULT_VISIBILITY}) = 'public' AND ${planetWorkMeta.checkState} = 'ok' AND ${users.deletedAt} IS NULL AND ${users.suspendedAt} IS NULL AND (${s.userId} = ${viewerId} OR (NOT ${authorIsYoung(s.userId)} AND ${notHidden(viewerId, kind, s.id)} AND ${notPersonHidden(viewerId, s.userId)} AND NOT ${blockedWith(viewerId, s.userId)})))`;
 }
 
 /**

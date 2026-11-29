@@ -31,14 +31,14 @@ describe('day 10: the goods made in the story become a real item in the member�
     const a = api();
     expect(await publishStoryGoods(a, 'mug', 'https://m/a1.png')).toEqual({ at: 'shop', id: 'g1' });
     expect(a.makeGoods).toHaveBeenCalledWith({ kind: 'マグカップ', rootId: 'r1' });
-    expect(a.flyGoods).toHaveBeenCalledWith('g1', true);
+    expect(a.flyGoods).toHaveBeenCalledWith('g1', true, 'planet');
   });
   it('played again: the item made before is only flown again (one work = one item)', async () => {
     const a = api();
     expect(await publishStoryGoods(a, 'mug', 'https://m/a1.png', 'g0')).toEqual({ at: 'shop', id: 'g0' });
     expect(a.makeGoods).not.toHaveBeenCalled();
     expect(a.jupiterRoots).not.toHaveBeenCalled();
-    expect(a.flyGoods).toHaveBeenCalledWith('g0', true);
+    expect(a.flyGoods).toHaveBeenCalledWith('g0', true, 'planet');
   });
   it('words only, or a picture that is not the member’s art: nothing is made — the shelf stays on the device and the screen says so', async () => {
     const a = api();

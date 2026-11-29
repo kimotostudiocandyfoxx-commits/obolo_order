@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Ip, Param, ParseUUIDPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { FavouriteBody, FavouritesBody, isHomePlanet, PLANET_WORK_KINDS, PlanetWorkHideBody, WorkVisibilityBody, type HomePlanet, type PlanetWorkKind } from '@obolo/shared';
+import { FavouriteBody, FavouritesBody, isHomePlanet, PLANET_WORK_KINDS, PlanetWorkHideBody, WorkVisibilityBody, WorkScopeBody, type HomePlanet, type PlanetWorkKind } from '@obolo/shared';
 import { assertAdmin } from '../admin/admin.guard';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
@@ -97,6 +97,13 @@ export class PlanetWorksController {
   async setVisibility(@UserId() userId: string, @Param('kind') kind: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
     await rateLimit(this.kv, `work-visibility:${userId}`, 60, 600);
     return this.works.setVisibility(userId, kindOf(kind), id, parseBody(WorkVisibilityBody, body).visibility);
+  }
+
+  /** M-R352: the owner changes who may see a work (planet / dachi / mine), from their profile */
+  @Put(':kind/:id/scope')
+  async setScope(@UserId() userId: string, @Param('kind') kind: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
+    await rateLimit(this.kv, `work-scope:${userId}`, 60, 600);
+    return this.works.setScope(userId, kindOf(kind), id, parseBody(WorkScopeBody, body).scope);
   }
 
   @Put(':kind/:id/save')

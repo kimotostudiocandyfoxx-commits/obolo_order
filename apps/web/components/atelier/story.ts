@@ -24,9 +24,9 @@ export type StoryMode = {
   works?: Work[];
   /** make mode: 〔次へ〕 — the story goes on with the works made here (a kororin's words are in `text`) */
   onDone?: (works: Work[]) => void;
-  /** fly mode: a card was flown to its planet */
-  onFly?: (planet: string) => void;
-  /** fly mode: 〔今は飛ばさない〕 */
+  /** fly mode: a card was sent (M-R352: with its scope — planet / dachi / mine) */
+  onFly?: (planet: string, scope: import('@obolo/shared').WorkScope) => void;
+  /** fly mode: 〔今は飛ばさない〕 (retired by M-R352: every work is sent; kept for old callers) */
   onSkip?: () => void;
 };
 

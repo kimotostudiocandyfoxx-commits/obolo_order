@@ -27,7 +27,7 @@ describe('M-R213: under 15 (or no birth year) sees only dachi works', () => {
     expect(q.params).toEqual(['viewer-1', 'viewer-1', 'viewer-1', 15]);
   });
   it('hidden works never come back for that viewer', () => {
-    const q = render(planetWorkScope('viewer-1', planetPosts.userId, 'planet_post', planetPosts.id));
+    const q = render(planetWorkScope('viewer-1', planetPosts.userId, 'planet_post', planetPosts.id, planetPosts.scope));
     expect(q.sql).toContain('NOT EXISTS (SELECT 1 FROM work_hides h WHERE h.user_id = $');
     expect(q.sql).toContain('h.target_id = "planet_posts"."id"');
     expect(q.params).toContain('planet_post');

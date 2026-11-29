@@ -38,7 +38,7 @@ describe('day 8 / day 9: the story’s book and game become real works (free, on
   it('〔公開する〕 the book: the real one flies to Pluto; one the server did not keep stays on the device', async () => {
     const a = fly();
     expect(await publishStoryBook(a, 'b1')).toEqual({ at: 'planet', id: 'b1' });
-    expect(a.flyBook).toHaveBeenCalledWith('b1', true);
+    expect(a.flyBook).toHaveBeenCalledWith('b1', true, 'planet');
     expect(await publishStoryBook(a, undefined)).toEqual({ at: 'device', why: 'not-real' });
     expect(await publishStoryBook(fly({ flyBook: vi.fn(async () => Promise.reject(err('X'))) }), 'b1')).toEqual({ at: 'device', why: 'failed' });
   });
@@ -46,7 +46,7 @@ describe('day 8 / day 9: the story’s book and game become real works (free, on
     const a = fly();
     expect(await publishStoryGame(a, { title: '音符のゲーム', cards: ['音符'] })).toEqual({ at: 'planet', id: 'g1' });
     expect(a.storyFirstGame).toHaveBeenCalledWith({ cards: ['音符'], title: '音符のゲーム' });
-    expect(a.flyGame).toHaveBeenCalledWith('g1', true);
+    expect(a.flyGame).toHaveBeenCalledWith('g1', true, 'planet');
     const b = fly();
     expect(await publishStoryGame(b, { title: '音符のゲーム', cards: ['音符'] }, 'g1')).toEqual({ at: 'planet', id: 'g1' });
     expect(b.storyFirstGame).not.toHaveBeenCalled();

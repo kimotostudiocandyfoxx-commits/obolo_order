@@ -15,6 +15,11 @@ import {
   type WorkTags,
   type WorkVisibility,
   type WorkVisibilityView,
+  DEFAULT_WORK_SCOPE,
+  scopeVisible,
+  WORK_SCOPES,
+  type ScopeViewer,
+  type WorkScope,
 } from '@obolo/shared';
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -24,6 +29,10 @@ import { bookFacts, gameFacts, goodsFacts } from '../craft/craft.store';
 import { LLM } from '../infra/tokens';
 
 type Meta = typeof planetWorkMeta.$inferSelect;
+
+/** M-R352: each planet store's table (its `scope`, `user_id` and `id` columns are named alike in every one) */
+export const SCOPE_TABLES = { saturn_post: saturnPosts, jupiter_post: jupiterPosts, planet_post: planetPosts, radio_show: radioShows, goods, book: books, game: games } as const;
+
 
 /** what is known of one planet work to tag it: its maker, its planet, its tags, the words the check reads */
 export interface WorkFacts {
@@ -215,6 +224,47 @@ export class PlanetWorksService {
     return metaView(kind, id, { visibility, checkState: m?.checkState ?? 'unchecked', checkReason: m?.checkReason ?? null });
   }
 
+  // --- M-R352 scope (planet / dachi / mine) -------------------------------------------------------------------------
+
+  /** a work's maker and scope (null = gone) */
+  async scopeOf(kind: PlanetWorkKind, id: string): Promise<{ userId: string; scope: WorkScope } | null> {
+    const t = SCOPE_TABLES[kind];
+    const [r] = (await this.db.read
+      .select({ userId: t.userId, scope: t.scope })
+      .from(t as typeof saturnPosts)
+      .where(and(eq(t.id, id), isNull(t.deletedAt)))
+      .limit(1)) as { userId: string; scope: string }[];
+    return r ? { userId: r.userId, scope: (WORK_SCOPES as readonly string[]).includes(r.scope) ? (r.scope as WorkScope) : DEFAULT_WORK_SCOPE } : null;
+  }
+
+  /** how `viewerId` stands to `ownerId` for the scope rule */
+  async viewerOf(viewerId: string, ownerId: string): Promise<ScopeViewer> {
+    if (viewerId === ownerId) return 'owner';
+    if (await this.blockedWith(viewerId, ownerId)) return 'blocked';
+    const r = await this.db.read.execute<{ n: number }>(
+      sql`SELECT count(*)::int AS n FROM follows f JOIN follows g ON g.follower_id = f.followee_id AND g.followee_id = f.follower_id WHERE f.follower_id = ${viewerId} AND f.followee_id = ${ownerId}`,
+    );
+    return Number(r.rows[0]?.n ?? 0) > 0 ? 'dachi' : 'other';
+  }
+
+  /** may this viewer see this work by its scope (owner all; dachi planet + dachi; others planet; blocked nothing) */
+  async canSee(viewerId: string, kind: PlanetWorkKind, id: string): Promise<boolean> {
+    const w = await this.scopeOf(kind, id);
+    return !!w && scopeVisible(w.scope, await this.viewerOf(viewerId, w.userId));
+  }
+
+  /** the owner changes a work's scope later (from their profile); it stays in their own place whatever it is */
+  async setScope(userId: string, kind: PlanetWorkKind, id: string, scope: WorkScope): Promise<{ kind: PlanetWorkKind; id: string; scope: WorkScope }> {
+    const t = SCOPE_TABLES[kind];
+    const out = (await this.db.write
+      .update(t as typeof saturnPosts)
+      .set({ scope, updatedAt: new Date() })
+      .where(and(eq(t.id, id), eq(t.userId, userId), isNull(t.deletedAt)))
+      .returning({ id: t.id })) as { id: string }[];
+    if (!out.length) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Work not found');
+    return { kind, id, scope };
+  }
+
   // --- 2-5 ☆ Bluena ------------------------------------------------------------------------------------------------
 
   /** ☆ (M-R309): someone else's work into your Bluena (a link); not your own, not a blocked person's, not a gone one */
@@ -224,7 +274,8 @@ export class PlanetWorksService {
       return { saved: false };
     }
     const f = await this.facts(kind, id);
-    if (!f || f.userId === userId || (await this.blockedWith(userId, f.userId))) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
+    // M-R352: only a work this viewer may see by its scope
+    if (!f || f.userId === userId || (await this.blockedWith(userId, f.userId)) || !(await this.canSee(userId, kind, id))) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
     await this.db.write.insert(bluenaSaves).values({ userId, kind, postId: id }).onConflictDoNothing();
     return { saved: true };
   }

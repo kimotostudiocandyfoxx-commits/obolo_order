@@ -10,6 +10,7 @@ import { getApi } from '@/lib/api';
 import { realLessonApi, type LessonApi } from '@/lib/onboarding/lessonApi';
 import type { StoryVars } from '@/lib/onboarding/script';
 import { publishStoryGoods, storyGoodsNote, type StoryGoodsResult } from '@/lib/onboarding/storyGoods';
+import { sendScopeOf, type WorkScope } from '@obolo/shared';
 import { publishStoryBook, publishStoryGame, storyBookNote, storyGameNote, writeStoryBook, type StoryFlightResult } from '@/lib/onboarding/storyFirst';
 import { Glyph } from '@/components/bluena/glyphs';
 import { LineIcon } from '@/components/LineIcon';
@@ -257,7 +258,7 @@ function GoodsMaker({ v, lessonApi, onDone }: { v: StoryVars; lessonApi?: Lesson
   );
 }
 
-function PublishGoods({ v, lessonApi, onDone }: { v: StoryVars; lessonApi?: LessonApi; onDone: Done }) {
+function PublishGoods({ v, lessonApi, onDone, scope }: { v: StoryVars; lessonApi?: LessonApi; onDone: Done; /** M-R352: the day's send */ scope?: WorkScope }) {
   const [g] = useState(() => loadKept().goods ?? { shape: 'sticker', art: myArts(v)[0] });
   // day 10: the goods become a real item in the member's shop on Uranus (the Moon's own free maker, then 〔星へ飛ばす〕);
   // the previews and the in-browser demo keep it on the device, as before
@@ -266,7 +267,7 @@ function PublishGoods({ v, lessonApi, onDone }: { v: StoryVars; lessonApi?: Less
   useEffect(() => {
     if (!live) return;
     let off = false;
-    void publishStoryGoods(getApi(), g.shape, g.art.url, g.sentId).then((r) => {
+    void publishStoryGoods(getApi(), g.shape, g.art.url, g.sentId, scope).then((r) => {
       if (off) return;
       if (r.at === 'shop') keep({ goods: { ...g, sentId: r.id } });
       setSent(r);
@@ -570,7 +571,7 @@ function PictureBookMini({ v, onDone }: { v: StoryVars; onDone: Done }) {
   );
 }
 
-function PublishBook({ v, lessonApi, onDone }: { v: StoryVars; lessonApi?: LessonApi; onDone: Done }) {
+function PublishBook({ v, lessonApi, onDone, scope }: { v: StoryVars; lessonApi?: LessonApi; onDone: Done; /** M-R352: the day's send */ scope?: WorkScope }) {
   const [book] = useState(() => loadDrawer().at(-1));
   // day 8 (client 2026-11-28): the real book flies to Pluto (the Moon's own call); the previews keep it on the device
   const live = lessonApi === realLessonApi;
@@ -578,7 +579,7 @@ function PublishBook({ v, lessonApi, onDone }: { v: StoryVars; lessonApi?: Lesso
   useEffect(() => {
     if (!live) return;
     let off = false;
-    void publishStoryBook(getApi(), book?.realId).then((r) => !off && setSent(r));
+    void publishStoryBook(getApi(), book?.realId, scope).then((r) => !off && setSent(r));
     return () => {
       off = true;
     };
@@ -795,7 +796,7 @@ function GamePlay({ v, answers, onDone }: { v: StoryVars; answers: Record<string
   );
 }
 
-function PublishGame({ v, lessonApi, onDone }: { v: StoryVars; lessonApi?: LessonApi; onDone: Done }) {
+function PublishGame({ v, lessonApi, onDone, scope }: { v: StoryVars; lessonApi?: LessonApi; onDone: Done; /** M-R352: the day's send */ scope?: WorkScope }) {
   const [g] = useState(() => loadKept().game);
   // day 9 (client 2026-11-28): the story's game becomes a real game (free, once) and flies to Neptune; its id is kept
   // on the device so a replay flies the same game; the previews keep it on the device
@@ -804,7 +805,7 @@ function PublishGame({ v, lessonApi, onDone }: { v: StoryVars; lessonApi?: Lesso
   useEffect(() => {
     if (!live) return;
     let off = false;
-    void publishStoryGame(getApi(), g, g?.sentId).then((r) => {
+    void publishStoryGame(getApi(), g, g?.sentId, scope).then((r) => {
       if (off) return;
       if (r.at === 'planet' && g) keep({ game: { ...g, sentId: r.id } });
       setSent(r);
@@ -841,7 +842,7 @@ export function AfterStep({ what, vars: v, answers, lessonApi, onDone }: { what:
     case 'm-goods':
       return <GoodsMaker v={v} lessonApi={lessonApi} onDone={onDone} />;
     case 'm-publish-goods':
-      return <PublishGoods v={v} lessonApi={lessonApi} onDone={onDone} />;
+      return <PublishGoods v={v} lessonApi={lessonApi} onDone={onDone} scope={sendScopeOf('uranus', answers, v.story) ?? 'planet'} />;
     case 'm-shop':
       return <ShopTag onDone={onDone} />;
     case 'm-shop-locked':
@@ -857,7 +858,7 @@ export function AfterStep({ what, vars: v, answers, lessonApi, onDone }: { what:
     case 'm-picturebook':
       return <PictureBookMini v={v} onDone={onDone} />;
     case 'm-publish-book':
-      return <PublishBook v={v} lessonApi={lessonApi} onDone={onDone} />;
+      return <PublishBook v={v} lessonApi={lessonApi} onDone={onDone} scope={sendScopeOf('pluto', answers, v.story) ?? 'planet'} />;
     case 'm-nagare':
       return <Nagare v={v} onDone={onDone} />;
     case 'm-game-seed':
@@ -867,6 +868,6 @@ export function AfterStep({ what, vars: v, answers, lessonApi, onDone }: { what:
     case 'm-game-play':
       return <GamePlay v={v} answers={answers} onDone={onDone} />;
     case 'm-publish-game':
-      return <PublishGame v={v} lessonApi={lessonApi} onDone={onDone} />;
+      return <PublishGame v={v} lessonApi={lessonApi} onDone={onDone} scope={sendScopeOf('neptune', answers, v.story) ?? 'planet'} />;
   }
 }
