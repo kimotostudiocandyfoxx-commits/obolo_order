@@ -125,6 +125,13 @@ export function cleanFilter(model: string | null = CLEAN_MODEL): string {
   const c = CLEAN;
   return [`aresample=${c.rnnRate}`, 'aformat=channel_layouts=mono', `highpass=f=${c.highpassHz}`, `arnndn=m=${filterPath(model)}:mix=${c.rnnMix}`, `afftdn=nr=${c.denoiseDb}:nf=${c.noiseFloorDb}:tn=1`, gateFilter(c.gate)].join(',');
 }
+/**
+ * After the cut: never no sound at all. A take that is all silence leaves nothing after silenceremove, and ffmpeg 7 and
+ * later then fail the whole run (the WAV's encoder "Could not open encoder before EOF", -22) where 6.1 wrote an empty
+ * file — one sample of silence keeps the run whole on every version, and is still no voice (MIN_VOICE_SEC: NoVoiceError).
+ * A take with voice is longer than one sample: nothing is added to it.
+ */
+export const NEVER_EMPTY = 'apad=whole_len=1';
 export function cutFilter(): string {
   const c = SILENCE_CUT;
   return `silenceremove=start_periods=1:start_threshold=${c.thresholdDb}dB:start_silence=${c.startKeepSec}:stop_periods=-1:stop_duration=${c.pauseOverSec}:stop_threshold=${c.thresholdDb}dB:stop_silence=${c.pauseKeepSec}`;
@@ -160,7 +167,7 @@ const IN_ARGS = ['-hide_banner', '-loglevel', 'error', '-y'];
  */
 export function prepareArgs(src: string, heard: string, voice: string, cut: boolean = SILENCE_CUT.on, model: string | null = CLEAN_MODEL): string[] {
   const pcm = `aresample=${MIX_RATE},aformat=sample_fmts=s16:channel_layouts=mono`;
-  const cutNow = cut ? cutFilter() : 'anull';
+  const cutNow = cut ? `${cutFilter()},${NEVER_EMPTY}` : 'anull';
   const graph = model
     ? `[0:a]asplit=2[a][b];[a]${fftCleanFilter()},${pcm}[h];[b]${cleanFilter(model)},${pcm},${cutNow}[v]`
     : `[0:a]${fftCleanFilter()},${pcm},asplit=2[h][v0];[v0]${cutNow}[v]`;

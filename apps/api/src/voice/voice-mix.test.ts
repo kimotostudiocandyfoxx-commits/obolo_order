@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AUTOTUNE, autotuneArgs, CLEAN_MODEL, cleanFilter, cleanVoice, cutFilter, fftCleanFilter, filterPath, hearArgs, rnnModel, heardVoice, MIX, mixArgs, mixPlan, mp3Seconds, NoVoiceError, prepareArgs, shapeArgs, shapeFilter, SILENCE_CUT, VOICE_SOUNDS_DIR } from './voice-mix';
+import { AUTOTUNE, autotuneArgs, CLEAN_MODEL, cleanFilter, cleanVoice, cutFilter, fftCleanFilter, filterPath, hearArgs, rnnModel, heardVoice, MIX, mixArgs, mixPlan, mp3Seconds, NoVoiceError, NEVER_EMPTY, prepareArgs, shapeArgs, shapeFilter, SILENCE_CUT, VOICE_SOUNDS_DIR } from './voice-mix';
 
 describe('the ダチ voice message made ready (client 2026-11-27, sample K)', () => {
   const FFT = 'highpass=f=100,afftdn=nr=24:nf=-45:tn=1,agate=threshold=0.012:ratio=2:attack=10:release=250';
@@ -53,7 +53,9 @@ describe('the ダチ voice message made ready (client 2026-11-27, sample K)', ()
     expect(a.slice(0, 8)).toEqual(['-hide_banner', '-loglevel', 'error', '-y', '-t', '62', '-i', '/tmp/x/in']);
     const graph = a[a.indexOf('-filter_complex') + 1];
     const pcm = 'aresample=44100,aformat=sample_fmts=s16:channel_layouts=mono';
-    expect(graph).toBe(`[0:a]asplit=2[a][b];[a]${FFT},${pcm}[h];[b]${cleanFilter(M)},${pcm},${cutFilter()}[v]`);
+    expect(graph).toBe(`[0:a]asplit=2[a][b];[a]${FFT},${pcm}[h];[b]${cleanFilter(M)},${pcm},${cutFilter()},${NEVER_EMPTY}[v]`);
+    // the cut is followed by one sample of silence at the least: a take that is all silence is no voice, not a failed run
+    expect(NEVER_EMPTY).toBe('apad=whole_len=1');
     // the words are heard from what the speech model has always been given: no RNNoise, no cut on that branch
     const [, heard, voice] = graph.split(';');
     expect(heard).not.toMatch(/arnndn|silenceremove/);
@@ -69,7 +71,7 @@ describe('the ダチ voice message made ready (client 2026-11-27, sample K)', ()
   it('without the model the run is the one of before, to the letter: one clean-up for both files', () => {
     const a = prepareArgs('/tmp/x/in', '/tmp/x/heard.mp3', '/tmp/x/voice.wav', true, null);
     const graph = a[a.indexOf('-filter_complex') + 1];
-    expect(graph).toBe(`[0:a]${FFT},aresample=44100,aformat=sample_fmts=s16:channel_layouts=mono,asplit=2[h][v0];[v0]${cutFilter()}[v]`);
+    expect(graph).toBe(`[0:a]${FFT},aresample=44100,aformat=sample_fmts=s16:channel_layouts=mono,asplit=2[h][v0];[v0]${cutFilter()},${NEVER_EMPTY}[v]`);
     expect(graph).not.toContain('arnndn');
     const whole = prepareArgs('in', 'h', 'v', false, null);
     expect(whole[whole.indexOf('-filter_complex') + 1]).toMatch(/\[v0\]anull\[v\]$/);
