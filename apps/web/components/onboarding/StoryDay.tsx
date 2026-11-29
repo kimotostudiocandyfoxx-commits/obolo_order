@@ -113,6 +113,7 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         look: me.avatarUrl ?? undefined,
         lookChibi: me.lookChibi ?? undefined,
         lookStandee: me.lookStandee ?? undefined,
+        lookBack: me.lookBack ?? undefined,
         talkLook: me.talk ?? null,
         batiTalk: me.bati?.talk ?? null,
         // M-R360: f_d02_skipped (the wait after day 2 skipped or waited out, kept by the server) for day 3's greeting

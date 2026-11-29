@@ -46,6 +46,11 @@ export const D3_GROOVE_NOTE = 'コロリンは、指でつまんで投げられ�
  * the new-home day leaves this one note out (story session M-R340: shown only where the two controls exist).
  */
 export const D3_PLAY_ALL_NOTE = '転がっているコロリンは、前に開いてから降ってきた新しいコロリンです。つつく・はじく・投げると喋って、溝にしまわれます。〔▶ 全部流す〕で、溝のコロリンを、針のマイクの前でまとめて聞けます';
+/**
+ * The new-home day keeps day 3's morning as staged in day3.ts (D04-S002, client 2026-11-29: the Moon temple's great
+ * hall, the three-shot `d3m-three` for OBOLON and KIMORIN's solo `d3m-kimorin-*` for his lines) — only the lines below
+ * change, so both versions of the day play the same morning (newHomeScenes.test.ts checks it).
+ */
 export function day3NewHomes(steps: readonly Step[]): Step[] {
   return steps.flatMap((s): Step[] => {
     if (s.t === 'say' && s.text === D3_GROOVE_BEFORE) return [{ ...s, text: D3_GROOVE_NOW }, { t: 'notice', text: D3_GROOVE_NOTE }];

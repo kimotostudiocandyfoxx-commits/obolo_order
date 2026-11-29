@@ -67,6 +67,8 @@ export type ShotFx =
   | { k: 'ring'; x: number; y: number; r: number }
   /** a warm glow breathing at (x, y) (the mana gem) */
   | { k: 'glow'; x: number; y: number; r: number; color?: string }
+  /** a steady pillar of light standing from the top to the floor at (x, y), w wide (OBOLON's, day 3's morning) */
+  | { k: 'pillar'; x: number; y: number; w: number }
   /** dust motes drifting in the light */
   | { k: 'dust'; n?: number }
   /** stars twinkling in the upper part */
@@ -189,7 +191,72 @@ function bowlKimorin(pose: 'talk' | 'think' | 'shock' | 'joy' | 'smug'): Record<
   };
 }
 
+/**
+ * Day 3's morning in the Moon temple's great hall (D04-S002, client 2026-11-29, story M-R362 addendum): the hall where
+ * the ダチ and the oshi stroll in the Moon's home (talk/moon/temple-hall.webp, as the still s/moon-hall). OBOLON in his
+ * pillar of light at the centre of the floor's star; {neo}'s own back (`@me-back`: their look's back view, else the
+ * talk's stand-in back) big and soft in the right foreground, KIMORIN's back in the robe (kimorin-sun-back-nowing: the
+ * dragon wing taken off) big and soft on the left, うんちピンポンくん and {bati} small between them. KIMORIN's own lines cut to him
+ * alone in the same hall, facing us (OBOLON out of the frame, where the camera is): `d3m-kimorin-<pose>`, his robe
+ * cut-out with the sunglasses (kimorin-xs-<pose>-nowing:
+ * the dragon wing taken off, as on day 2's change, M-R350). Clean cuts (reframe 0.05), the moonlight cool from the upper left.
+ */
+const D3M_MOON_KEY = 'linear-gradient(135deg, rgba(170,195,255,.7) 0%, rgba(120,150,230,.25) 50%, rgba(8,12,40,.55) 100%)';
+const D3M_THREE: Shot = {
+  from: C(1.1, 50, 60),
+  to: C(1.16, 50, 59),
+  dur: 8,
+  reframe: 0.05,
+  layers: [
+    { src: 'obolon', x: 50, y: 63.5, h: 8.5, float: true },
+    { src: 'unchi-pinpon', x: 51, y: 88.5, h: 7.5, blur: 0.8, tone: 'brightness(0.85) saturate(0.95)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.6)', reflect: true },
+    { src: '@bati', x: 60.5, y: 89, h: 7, blur: 0.8, tone: 'brightness(0.9)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.6)', reflect: true },
+    {
+      src: 'kimorin-sun-back-nowing',
+      x: 19,
+      y: 128,
+      h: 64,
+      blur: 4,
+      drift: [-2, 0],
+      tone: 'brightness(0.72) contrast(1.05) saturate(0.95)',
+      key: 'linear-gradient(110deg, rgba(150,180,255,.75) 0%, rgba(120,150,230,.3) 45%, rgba(8,12,40,.6) 100%)',
+      rim: 'rgba(190,215,255,.6)',
+    },
+    {
+      src: '@me-back',
+      x: 82,
+      y: 133,
+      h: 74,
+      blur: 4,
+      drift: [2, 0],
+      tone: 'brightness(0.85) contrast(1.05) saturate(0.95)',
+      key: 'linear-gradient(250deg, rgba(170,195,255,.75) 0%, rgba(120,150,230,.3) 45%, rgba(8,12,40,.5) 100%)',
+      rim: 'rgba(200,220,255,.75)',
+    },
+  ],
+  // his pillar of light stands on the floor's star; dust in the moonlight
+  fx: [{ k: 'pillar', x: 50, y: 66, w: 9 }, { k: 'dust', n: 18 }],
+  cast: ['OBOLON'],
+};
+export const D3M_POSES = ['talk', 'think', 'shock', 'smug', 'joy'] as const;
+function d3mKimorin(pose: (typeof D3M_POSES)[number]): Record<string, Shot> {
+  return {
+    [`d3m-kimorin-${pose}`]: {
+      from: C(1.55, 50, 66),
+      to: C(1.62, 50, 65.5),
+      dur: 7,
+      reframe: 0.05,
+      layers: [{ src: `kimorin-xs-${pose}-nowing`, x: 50, y: 84, h: 27, tone: 'brightness(0.92) saturate(0.95)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.7)', reflect: true }],
+      fx: [{ k: 'dust', n: 14 }],
+      cast: ['KIMORIN'],
+    },
+  };
+}
+
 export const SHOTS: Record<string, Shot> = {
+  // day 3's morning in the Moon temple's great hall (D04-S002): the three-shot for OBOLON, KIMORIN's solo for his lines
+  'd3m-three': D3M_THREE,
+  ...Object.assign({}, ...D3M_POSES.map(d3mKimorin)),
   // A — the gate
   // heading through the open gate toward the Earth temple (playtest 2026-11-28): a steady push past MONBAN; it is cut
   // off by the black of 「待ちなさい。」 before it arrives anywhere

@@ -2,6 +2,7 @@ import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { day3NewHomes, journeyNotes } from './newHomeScenes';
 import { OBOLO_CARD_CHOICE } from './dachiChat';
+import { D3M_POSES } from './shots';
 import { projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from './workshop';
 
 /**
@@ -69,47 +70,68 @@ export const D3_BLUENA_SAVE: Step[] = [
   { t: 'label', id: 'd3-kept' },
 ];
 
+/** day 3's morning in the Moon temple's great hall (D04-S002, client 2026-11-29): the three-shot for OBOLON's lines */
+export const D3M_STILL = 's/moon-hall';
+export const D3M_THREE = 'd3m-three';
+const D3M_THREE_CUT = (fade = 0.12): Step[] => [{ t: 'still', image: D3M_STILL, shot: D3M_THREE, fade }];
+/** …and the clean cut to KIMORIN alone in the same hall for each of his lines */
+const D3M_KIMORIN = (pose: (typeof D3M_POSES)[number]): Step => ({ t: 'still', image: D3M_STILL, shot: `d3m-kimorin-${pose}`, fade: 0.12 });
+
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY3_OLD: Step[] = [
   // D04-S002 おはようございます／ロケットで土星へ（M-R360：スキップのあいさつ、コロリンは魔法のしゃべる玉、Bluenaは一言で渡す）
   { t: 'scene', id: 'D04-S002' },
   { t: 'bgm', track: 'moon' }, // 月の神殿の朝
   { t: 'caption', text: '3日目' },
-  { t: 'still', image: 's/moon-temple' }, // 月の神殿。窓の外に、青い地球
-  // KIMORINが、こちらを向いて立っている。足もとで、うんちピンポンくんと{bati}が、跳ねている
-  { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon', '@bati'] },
+  // 背景：月の神殿の大広間（ダチや推しが歩いている、星のホームの月の背景と同じ場所）／カメラ：正面に、光の柱の中の黒い球の
+  // OBOLON。右手前に{neo}の後ろ姿、左手前にKIMORINの後ろ姿（ぼかして大きく）。足もとで、うんちピンポンくんと{bati}が跳ねる。
+  // KIMORINが話す時は、KIMORINひとりの絵（正面を向いたソロ）、OBOLONが話す時は三人の構図に戻る（client 2026-11-29;
+  // lib/onboarding/shots.ts d3m-three / d3m-kimorin-*, clean cuts)
+  { t: 'sprite', image: null },
+  ...D3M_THREE_CUT(0.8),
+  { t: 'wait', s: 1.4 },
   // M-R360: the greeting by f_d02_skipped (〔待ちきれない〕 at the end of day 2 = 'true', waited the 24 hours = 'false';
   // kept by the server's advanceJourney, StoryDay passes it in)
   { t: 'branch', key: 'f_d02_skipped', cases: { true: 'd3-skipped' }, otherwise: 'd3-waited' },
   { t: 'label', id: 'd3-skipped' },
-  { t: 'say', who: 'KIMORIN', text: 'おはようございます。私は、もちろん、スキップしました。', expr: 'stand' },
-  { t: 'say', who: 'KIMORIN', text: '……これ、待つ人、いるんですかね。', expr: 'stand' },
+  D3M_KIMORIN('smug'),
+  { t: 'say', who: 'KIMORIN', text: 'おはようございます。私は、もちろん、スキップしました。' },
+  D3M_KIMORIN('think'),
+  { t: 'say', who: 'KIMORIN', text: '……これ、待つ人、いるんですかね。' },
   { t: 'goto', id: 'd3-greeted' },
   { t: 'label', id: 'd3-waited' },
-  { t: 'say', who: 'KIMORIN', text: 'おはようございます。……24時間、待ちくたびれました。私は、スキップしましたけど。', expr: 'stand' },
+  D3M_KIMORIN('smug'),
+  { t: 'say', who: 'KIMORIN', text: 'おはようございます。……24時間、待ちくたびれました。私は、スキップしましたけど。' },
   { t: 'label', id: 'd3-greeted' },
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 光の柱の中に、黒い球のOBOLON
+  D3M_KIMORIN('smug'),
   { t: 'say', who: 'KIMORIN', text: 'せっかくObolo Orderになってあげたこの私を、しっかり案内してくださいね。' },
+  ...D3M_THREE_CUT(),
   { t: 'say', who: 'OBOLON', text: '、、、まだ、Obolo Orderじゃない。' },
-  { t: 'say', who: 'KIMORIN', text: 'え？そうなの？', flip: true }, // OBOLONのほうを向いて
+  D3M_KIMORIN('shock'), // OBOLONのほうを向いて (in his solo OBOLON is where the camera is)
+  { t: 'say', who: 'KIMORIN', text: 'え？そうなの？' },
+  ...D3M_THREE_CUT(),
   { t: 'say', who: 'OBOLON', text: 'Obolo Orderは、みんな、、、自分の体から、マナを生成して、魔法を唱える。' },
   { t: 'say', who: 'OBOLON', text: '{name}たちは、まだ、体からマナを生成できない。昨日の魔法も、、、マナジェムのマナを、借りて唱えたんだ。' },
   { t: 'say', who: 'OBOLON', text: 'そんな{name}たちのことを、、、Obolo Neo、と呼ぶ。' },
+  D3M_KIMORIN('think'),
   { t: 'say', who: 'KIMORIN', text: 'なるほど。Obolo Neoですか、響きは、嫌いじゃありませんね。' },
+  ...D3M_THREE_CUT(),
   { t: 'say', who: 'OBOLON', text: '今日、行く星は、、、コロリンたちが住む、土星だ。' },
+  D3M_KIMORIN('think'),
   { t: 'say', who: 'KIMORIN', text: 'コロリン？　何ですか、それ。' },
+  ...D3M_THREE_CUT(),
   { t: 'say', who: 'OBOLON', text: '、、、魔法の、しゃべる玉だ。' },
+  D3M_KIMORIN('shock'),
   { t: 'say', who: 'KIMORIN', text: '魔法のしゃべる玉？　意味がわかりません。' },
+  ...D3M_THREE_CUT(),
   { t: 'say', who: 'OBOLON', text: '説明するより、、、実際に土星に行って、見た方が早い。' },
-  { t: 'sprite', image: null },
   // 光の柱から、丸いものが二つ、ふわりと降りてくる。白くて低い円柱。ふちが紫に光り、上の面に、地球と月がひとつになった青い光の球
   { t: 'still', image: 's/bluena' },
   { t: 'se', sound: 'sparkle' },
-  { t: 'sprite', image: 'obolon' },
+  ...D3M_THREE_CUT(0.4),
   { t: 'say', who: 'OBOLON', text: 'これを、持っていけ。、、、Bluenaだ。使い方は、あとで、教える。' },
   { t: 'caption', text: 'Bluenaを手に入れた' },
   { t: 'set', key: 'f_d04_bluena', value: 'true' }, // the atelier's Bluena drawer opens from here (its use is told in D04-S002b)
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: 'よし。、、、ロケットに、乗れ。' },
   { t: 'wait', s: 0.8, keepChat: true },
   { t: 'action', label: 'ロケットに乗る' },

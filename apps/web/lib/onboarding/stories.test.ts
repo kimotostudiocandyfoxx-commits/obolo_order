@@ -141,7 +141,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(span[sky - 1]).toEqual({ t: 'fore', layers: 'kimorin-watch' });
     for (const l of Object.values(FOREGROUNDS).flat()) expect(existsSync(`public/onboarding/${l.src}.webp`), l.src).toBe(true);
     for (const s of span) if (s.t === 'still' && s.shot) expect(SHOTS[s.shot], s.shot).toBeDefined();
-    for (const s of Object.values(SHOTS)) for (const l of s.layers ?? []) expect(existsSync(`public/onboarding/${l.src}.webp`), l.src).toBe(true);
+    for (const s of Object.values(SHOTS)) for (const l of (s.layers ?? []).filter((x) => !x.src.startsWith('@'))) expect(existsSync(`public/onboarding/${l.src}.webp`), l.src).toBe(true);
     expect(JSON.stringify(span)).not.toMatch(/d2-floor-open|d2-descend|launch-pit|monban-pit|obolon-pit/);
     // on the plaza: OBOLON's and MONBAN's lines over KIMORIN's shoulder, KIMORIN's on the reverse
     const shotOf = (k: number) => {

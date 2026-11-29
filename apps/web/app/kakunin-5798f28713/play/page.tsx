@@ -211,6 +211,7 @@ function PreviewPlay() {
           look: live ? (me?.avatarUrl ?? undefined) : undefined,
           lookChibi: live ? (me?.lookChibi ?? undefined) : undefined,
           lookStandee: live ? (me?.lookStandee ?? undefined) : undefined,
+          lookBack: live ? (me?.lookBack ?? undefined) : undefined,
           talkLook: live ? (me?.talk ?? null) : null,
           batiTalk: live ? (me?.bati?.talk ?? null) : null,
           kimorinStar: kimorinStarOf(day),
