@@ -148,9 +148,10 @@ export const DAY2: Step[] = [
   { t: 'loop', motion: 13 },
   // M-R169 (QA 6 §4-6・QA 8 R20): OBOLON looks at you once, and his eyes narrow
   // (QA 10 R28: in to him and the eyes narrow; they stay narrowed into his first line)
+  // no still of KIMORIN beside OBOLON before his first line any more (client 2026-11-29): the camera goes in on OBOLON in
+  // his loop, KIMORIN's back still with us in front
   { t: 'wait', s: 0.8 },
   { t: 'cam', move: 'in', focus: '50% 57%' },
-  { t: 'still', image: 's/d2-hall-kimorin-squint', fade: 0.5 },
   { t: 'wait', s: 1.2 },
   { t: 'cam', move: 'out' },
   { t: 'say', who: 'OBOLON', text: '俺の名前はOBOLON、双子座だ。' }, // 黒い球が、KIMORINのほうへ向く
@@ -162,11 +163,11 @@ export const DAY2: Step[] = [
   // shoulder, KIMORIN's facing us (goggles pushed up), a clean cut on each change of speaker
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.15 },
   { t: 'say', who: 'OBOLON', text: 'ここは、宇宙秘密結社だ。' },
-  { t: 'still', image: 's/d2-hall-kimorin-up', fade: 0.12 }, // ゴーグルを額に上げたKIMORIN
+  { t: 'still', image: 's/d2-hall', shot: 'tk-hall-solo', fade: 0.12 }, // KIMORIN alone (client 2026-11-29), not beside OBOLON
   { t: 'say', who: 'KIMORIN', text: '宇宙秘密結社?…すごそう...' },
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'お前は宇宙に行ってみたいと思うか？' },
-  { t: 'still', image: 's/d2-hall-kimorin-up', fade: 0.12 },
+  { t: 'still', image: 's/d2-hall', shot: 'tk-hall-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？宇宙、、、行ってみたい' },
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: '実はな、お前は、、、もう宇宙にいる。' },

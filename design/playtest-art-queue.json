@@ -1,5 +1,5 @@
 {
- "note": "依頼主の試遊（2026-11-28, design/refs/2026-11-28-playtest/README.md）の直し：2日目のピンポンボタンを押す瞬間の差し込み絵（手元・頭の機械の〇・月の神殿の全身）、うんちピンポンくんが卵から生まれる絵（依頼主のデザイン design/story/cast/うんちピンポンくん/99-original.jpg）、門の前・地球の神殿・月の神殿の器のテラス（バティのチャットと同じ場所 /talk/moon/temple-bati.webp）の切り返し（KIMORIN の正面、口あき版つき）。描いた絵は design/cast/playtest/<id>.jpg、scripts/playtest/build.py が apps/web/public/onboarding/s/ に書き出す（OBOLON は依頼主の絵をそのまま重ねる。描かない）。実行：Actions の「UI art」を、このブランチで queue=design/playtest-art-queue.json 2日目の台本 M-R350（2026-11-29）：月ではKIMORINのドラゴンの見本が最初に来て、そのあとはずっとローブ（フード・丸いサングラス・ドラゴンの羽一枚）なので、うんちピンポンくんを抱える絵（kimorin-holds-pinpon）はローブ姿で描く。 追記 e3904ed4（2026-11-29）：KIMORINはドラゴンのあと白衣に戻り、{name}の宇宙での姿が決まる時（D03-S004d）に一緒にローブ・フード・丸いサングラスになる。ドラゴンの羽はなし。羽のある今のローブの絵の描き直し：kimorin-sun-nowing（立ち絵の元。これを元に表情の kimorin-x-*・kimorin-xs-*、アイコン avatars/kimorin-glasses も作り直す）、d2-kimorin-after-nowing、d2-moon-bed-nowing。動き d2-kimorin-back-normal（白衣→ローブ、最後に羽）も羽なしで作り直しが要る（このキューでは作れない動画）。 地球の神殿でKIMORINが話す所は、OBOLONの横にいる絵（d2-hall-kimorin-up / -squint、星空の d2-hall-sky-monban）をやめて、KIMORINだけの絵（tk-kimorin・tk-kimorin-shock・tk-kimorin-sky と各 -open）に替える（依頼主 2026-11-29）。",
+ "note": "依頼主の試遊（2026-11-28, design/refs/2026-11-28-playtest/README.md）の直し：2日目のピンポンボタンを押す瞬間の差し込み絵（手元・頭の機械の〇・月の神殿の全身）、うんちピンポンくんが卵から生まれる絵（依頼主のデザイン design/story/cast/うんちピンポンくん/99-original.jpg）、門の前・地球の神殿・月の神殿の器のテラス（バティのチャットと同じ場所 /talk/moon/temple-bati.webp）の切り返し（KIMORIN の正面、口あき版つき）。描いた絵は design/cast/playtest/<id>.jpg、scripts/playtest/build.py が apps/web/public/onboarding/s/ に書き出す（OBOLON は依頼主の絵をそのまま重ねる。描かない）。実行：Actions の「UI art」を、このブランチで queue=design/playtest-art-queue.json 2日目の台本 M-R350（2026-11-29）：月ではKIMORINのドラゴンの見本が最初に来て、そのあとはずっとローブ（フード・丸いサングラス・ドラゴンの羽一枚）なので、うんちピンポンくんを抱える絵（kimorin-holds-pinpon）はローブ姿で描く。 追記 e3904ed4（2026-11-29）：KIMORINはドラゴンのあと白衣に戻り、{name}の宇宙での姿が決まる時（D03-S004d）に一緒にローブ・フード・丸いサングラスになる。ドラゴンの羽はなし。羽のある今のローブの絵の描き直し：kimorin-sun-nowing（立ち絵の元。これを元に表情の kimorin-x-*・kimorin-xs-*、アイコン avatars/kimorin-glasses も作り直す）、d2-kimorin-after-nowing、d2-moon-bed-nowing。動き d2-kimorin-back-normal（白衣→ローブ、最後に羽）も羽なしで作り直しが要る（このキューでは作れない動画）。 地球の神殿でKIMORINが話す所は、OBOLONの横にいる絵（d2-hall-kimorin-up / -squint、星空の d2-hall-sky-monban）をやめて、KIMORINだけの絵（tk-kimorin・tk-kimorin-shock・tk-kimorin-sky と各 -open）に替える（依頼主 2026-11-29）。 kb-back-straight：2日目に地球の神殿へ向かう時、手前にぼかして出すKIMORINの白衣の後ろ姿を、斜め上を見る kb-back から、まっすぐ正面の後ろ姿に替える（依頼主 2026-11-29）。できたら切り抜いて apps/web/public/onboarding/kb-back-straight.webp にし、lib/onboarding/shots.ts の 'kimorin-walk' の src を替える。",
  "dir": "../../../design/cast/playtest",
  "png": true,
  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
@@ -425,6 +425,21 @@
    ],
    "always": false,
    "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+  },
+  {
+   "id": "kb-back-straight",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    1152,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kimorin-sun-back.webp",
+    "apps/web/public/onboarding/kb-back.webp"
+   ],
+   "always": false,
+   "prompt": "Copy the POSE and VIEW of the first picture exactly: KIMORIN seen straight from behind, standing upright and level, head facing straight ahead (NOT looking up, not turned to the side), both ears straight up, the big round fan of tail feathers spread symmetrically behind him. But dress him exactly as in the second picture: the white, patched, slightly baggy laboratory coat seen from the back, the small retro silver box device on top of his head between the ears with its thin coiled cable, brass steampunk goggles' strap around the back of the head, white plush fox ears with deep blue insides, white paws, black-and-white tail feathers with red-orange tips. No hood, no robe, no wings. Full body from the top of the ears to the feet, centred, on a plain flat pure green (#00ff00) background for cutting out, soft even light."
   }
  ]
 }
