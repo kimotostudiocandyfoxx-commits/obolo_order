@@ -132,10 +132,11 @@ jobs:
           gcloud storage cp /tmp/vcup/*.mp3 "$DST"
           gcloud storage ls -l "$DST"
           git rm -q design/mv-art/vc-out.enc
-      - name: Upload the rocket MV to the private bucket (set=mvupload)
-        if: ${{ inputs.set == 'mvupload' }}
+      - name: Upload story media to the private bucket (set=mvupload -> story/rocket-mv/, set=bgmupload -> story/bgm/)
+        if: ${{ inputs.set == 'mvupload' || inputs.set == 'bgmupload' }}
         run: |
           DST=gs://obolo-order-models-asia-southeast1/story/rocket-mv/
+          [ "${{ inputs.set }}" = bgmupload ] && DST=gs://obolo-order-models-asia-southeast1/story/bgm/
           K="$(jq -r '.inputs.key // ""' "$GITHUB_EVENT_PATH")"
           mkdir -p /tmp/mvup && K="$K" openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in design/mv-art/vc-out.enc | tar -x -C /tmp/mvup
           ls -la /tmp/mvup
@@ -143,7 +144,7 @@ jobs:
           gcloud storage ls -l "$DST"
           git rm -q design/mv-art/vc-out.enc
       - name: Paint
-        if: ${{ inputs.set != 'kimorinvc' && inputs.set != 'vcupload' && inputs.set != 'mvupload' }}
+        if: ${{ inputs.set != 'kimorinvc' && inputs.set != 'vcupload' && inputs.set != 'mvupload' && inputs.set != 'bgmupload' }}
         run: |
           export SEEDREAM_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
