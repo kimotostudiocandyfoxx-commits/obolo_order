@@ -8,9 +8,9 @@ import { Glyph } from './glyphs';
 import { PlanetMark } from './PlanetMark';
 
 /** a planet can be made for today (M-R341: 物語 day 8 · ゲーム day 9 · グッズ day 10, like the planets before them) */
-export function planetOpen(p: BluenaPlanet, day: number | null | undefined): boolean {
+export function planetOpen(p: BluenaPlanet, day: number | null | undefined, told = true): boolean {
   const k = PLANET_KIND[p];
-  if (k) return isOpen(k, day);
+  if (k) return isOpen(k, day, told);
   return day == null || day >= JOURNEY_DONE;
 }
 /** today is the day it opens (it lights up) */
@@ -29,7 +29,7 @@ const CSS = `
  * round it; a finger drags them round. A planet not open yet is dark, and lights up on the day it opens. No words —
  * the planets' pictures and marks only (names for screen readers). 〔すべて〕 small beside the Moon.
  */
-export function BluenaOrbit({ day, face, bati, onPlanet, onAll, onMoon }: { day: number | null | undefined; face?: string | null; bati?: string | null; onPlanet: (p: BluenaPlanet) => void; onAll: () => void; onMoon: () => void }) {
+export function BluenaOrbit({ day, told = true, face, bati, onPlanet, onAll, onMoon }: { day: number | null | undefined; /** today's kind told in the workshop yet (lib/atelier/told.ts, SYS-S001 ⑥) */ told?: boolean; face?: string | null; bati?: string | null; onPlanet: (p: BluenaPlanet) => void; onAll: () => void; onMoon: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(296);
   useLayoutEffect(() => {
@@ -141,7 +141,7 @@ export function BluenaOrbit({ day, face, bati, onPlanet, onAll, onMoon }: { day:
         const y = cy + Math.sin(a) * ry;
         // the far side is a little smaller (depth)
         const depth = 0.82 + 0.18 * ((Math.sin(a) + 1) / 2);
-        const open = planetOpen(p, day);
+        const open = planetOpen(p, day, told);
         const fresh = open && opensToday(p, day);
         const size = Math.round(40 * depth);
         return (

@@ -710,6 +710,23 @@ export function PauseScreen() {
   );
 }
 
+/** SYS-S001: MONBAN on Bluena's screen when the day's 88 minutes are over (the script's line) */
+export const TIME_UP_LINE = '……時間だ…。星への門を、閉める…。地球に、戻ってこい…。';
+/**
+ * SYS-S001's 〔画面〕 after the 88 minutes (the script's words, 31e9f357): the day's time is over, tomorrow goes on from
+ * this scene; the Moon workshop and Bluena stay open — but the day's new kind of work waits until tomorrow (⑥, M-R349)
+ */
+export const TIME_UP_WORDS = ['今日の星への門の時間は終わりです', '次の日は、この場面の続きから', '月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日'] as const;
+export function TimeUpWords() {
+  return (
+    <>
+      <p className="text-lg tracking-[0.2em] text-amber-100">{TIME_UP_WORDS[0]}</p>
+      <p className="text-sm text-white/60">{TIME_UP_WORDS[1]}</p>
+      <p className="max-w-xs text-xs leading-relaxed text-white/50">{TIME_UP_WORDS[2]}</p>
+    </>
+  );
+}
+
 /**
  * SYS-S001: the day's space time passed 88 minutes. Bluena beeps, MONBAN on the square screen calls you
  * back to Earth, the screen closes, and the day's space time is over (tomorrow continues from here).
@@ -727,13 +744,12 @@ export function TimeUpOverlay({ muted, onDone }: { muted: boolean; onDone: () =>
       <BluenaScreen open={stage !== 'closed'} />
       {stage === 'line' && (
         <button className="absolute inset-0 flex items-end justify-center" onClick={() => setStage('closed')}>
-          <Line who="MONBAN">……時間だ…。Bluenaが、停止する…。地球に、戻ってこい…。</Line>
+          <Line who="MONBAN">{TIME_UP_LINE}</Line>
         </button>
       )}
       {stage === 'closed' && (
         <button className="absolute inset-0 flex animate-[fadeUp_0.8s_ease-out] flex-col items-center justify-center gap-3 bg-black px-8 text-center" onClick={onDone}>
-          <p className="text-lg tracking-[0.2em] text-amber-100">今日の宇宙の時間は終わりです</p>
-          <p className="text-sm text-white/60">次の日は、この場面の続きから</p>
+          <TimeUpWords />
         </button>
       )}
     </div>

@@ -1,5 +1,7 @@
 import { JOURNEY_DONE, JOURNEY_PAYMENT } from '@obolo/shared';
 import { describe, expect, it } from 'vitest';
+import { MAKE_TOLD } from '@/lib/onboarding/workshop';
+import { kindToldToday } from './told';
 import { daysUntil, isOpen, lockLine, openKinds, openLessons } from './unlock';
 
 describe('atelier unlock by journey day (M-R210)', () => {
@@ -42,5 +44,33 @@ describe('atelier unlock by journey day (M-R210)', () => {
     expect(openLessons(2)).toEqual(['basics']);
     expect(openLessons(4)).toEqual(['basics', 'voice', 'art']);
     expect(openLessons(JOURNEY_DONE)).toEqual([]);
+  });
+});
+
+describe('SYS-S001 ⑥ (M-R349): the day’s new kind opens at OBOLON’s line in the Moon workshop', () => {
+  it('today’s kind waits until told; the kinds of the days before stay open', () => {
+    expect(isOpen('voice', 3, false)).toBe(false);
+    expect(isOpen('voice', 3, true)).toBe(true);
+    expect(isOpen('voice', 4, false)).toBe(true);
+    expect(isOpen('art', 4, false)).toBe(false);
+    expect(openKinds(4, false)).toContain('voice');
+    expect(openKinds(4, false)).not.toContain('art');
+    expect(daysUntil('art', 4, false)).toBe(1);
+    expect(daysUntil('art', 4, true)).toBe(0);
+    expect(daysUntil('song', 4, false)).toBe(1);
+    expect(openLessons(4, false)).not.toContain('art');
+    expect(openLessons(4, true)).toContain('art');
+    expect(isOpen('goods', JOURNEY_DONE, false)).toBe(true);
+  });
+  it('told: the day’s saved progress (MAKE_TOLD), or the day already finished; outside days 3–10 always', () => {
+    const me = (journeyDay: number, journeyCompletedAt: string | null = null) => ({ id: 'u', journeyDay, journeyCompletedAt });
+    const saved = (v?: string) => () => (v ? { answers: { [MAKE_TOLD]: v } } : null);
+    expect(kindToldToday(me(3), saved())).toBe(false);
+    expect(kindToldToday(me(3), saved('true'))).toBe(true);
+    expect(kindToldToday(me(10), saved())).toBe(false);
+    expect(kindToldToday(me(5, '2026-11-29T00:00:00Z'), saved())).toBe(true);
+    expect(kindToldToday(me(2), saved())).toBe(true);
+    expect(kindToldToday(me(11), saved())).toBe(true);
+    expect(kindToldToday(null)).toBe(true);
   });
 });

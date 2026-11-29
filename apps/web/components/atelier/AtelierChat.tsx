@@ -26,6 +26,7 @@ import { VOICE_TUNE_CHIPS, VOICE_TUNE_DEFAULT, VOICE_TUNE_LINES, voiceTuneTalk, 
 import { coverTalk, GAME_COVER_LINES, GOODS_LINES, goodsKindOf, MAKE_COST, pickArt, type GoodsArt, type GoodsKind } from '@obolo/shared';
 import { BATI_LOOK_LOCKED_LINE, BATI_REST_HINT, type BatiRest, BLUENA_LINES, formatMana, LOOK_LOCKED_LINE, gameTierFor, gameMakeKind, matchGameTemplate, type GameTemplateId, type GameTier } from '@obolo/shared';
 import { daysUntil, isOpen, KINDS, lockLine, openKinds, openLessons, type AtelierKind, type Lesson } from '@/lib/atelier/unlock';
+import { kindToldToday } from '@/lib/atelier/told';
 import { historyOf, recentRequest } from './carry';
 import { usePartner } from '@/lib/partner';
 import { useAtelierCtx } from './ctx';
@@ -173,6 +174,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   // in a story step the story's {bati} talks (the review page has no account: its {bati} is the story's)
   const partner = story ? { ...own, name: story.speaker('バティ').name, face: story.speaker('バティ').avatar ?? own.face } : own;
   const day = me?.journeyDay;
+  // SYS-S001 ⑥ (M-R349): today's new kind opens at OBOLON's line in the story's workshop (a story step is past it)
+  const told = !!story || kindToldToday(me);
   const talkId = talk.id;
   // R16: the saved copy where a card in it is further along (a slow one finished while this talk was not open)
   const [msgs, setMsgs] = useState<Msg[]>(() => (story ? (story.works ?? []).map((work) => ({ id: uid(), who: 'work' as const, work })) : freshMsgs(talk.id, talk.msgs)));
@@ -1044,7 +1047,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       return opened;
     }
     // R12 (client): not open yet → the kind by name and the day it opens (「絵は、4日目から作れるようになるよ。」)
-    if (!isOpen(kind, day)) return setMsgs((m) => [...m, { id: uid(), who: 'bati', text: lockLine(kind, day, batiVoice?.personality ?? 'genki') }]);
+    if (!isOpen(kind, day, told)) return setMsgs((m) => [...m, { id: uid(), who: 'bati', text: lockLine(kind, day, batiVoice?.personality ?? 'genki') }]);
     // client 2026-11-25: a resident's own look stays as it is once confirmed (day 2's night) until they join the Order —
     // {bati} says so instead of offering a spell (PLACEHOLDER line, LOOK_LOCKED_LINE)
     if (kind === 'look' && me?.lookLocked) return setMsgs((m) => [...m, { id: uid(), who: 'bati', text: tline(LOOK_LOCKED_LINE) }]);
@@ -1511,9 +1514,9 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       return sayT(SPELL_TOOL_LINES.compassFail);
     }
     const kind = r.kind as AtelierKind;
-    if (!isOpen(kind, day)) {
+    if (!isOpen(kind, day, told)) {
       compassAway();
-      return sayT(SPELL_TOOL_LINES.compassLocked, { d: daysUntil(kind, day) });
+      return sayT(SPELL_TOOL_LINES.compassLocked, { d: daysUntil(kind, day, told) });
     }
     showCompass('done', 2300);
     const words = r.tags.filter((t) => t.group === 'theme').map((t) => t.ja).join('、') || r.tags.map((t) => t.ja).join('、');
@@ -1560,7 +1563,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   /** a kept spell brought back: it becomes the spell (its talismans come out of the book), then the usual question */
   const useKept = (sp: SavedSpell) => {
     const kind = sp.kind as AtelierKind;
-    if (!isOpen(kind, day)) return sayT(SPELL_TOOL_LINES.bookLocked, { spell: sp.name, d: daysUntil(kind, day) });
+    if (!isOpen(kind, day, told)) return sayT(SPELL_TOOL_LINES.bookLocked, { spell: sp.name, d: daysUntil(kind, day, told) });
     const wasOpen = toolRef.current?.kind === 'book';
     if (!wasOpen) setTool({ kind: 'book', mode: 'open', page: 0, spells: [sp], key: Date.now() });
     // the book stays open while the talismans come out of it, then it closes
@@ -1615,8 +1618,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     }
     switch (a.do) {
       case 'compassLink':
-        if (!isOpen('song', day)) {
-          sayT(SPELL_TOOL_LINES.compassLocked, { d: daysUntil('song', day) });
+        if (!isOpen('song', day, told)) {
+          sayT(SPELL_TOOL_LINES.compassLocked, { d: daysUntil('song', day, told) });
           return true;
         }
         void compassRead({ url: a.url }, true);
@@ -1749,7 +1752,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     if (story) return;
     const onPaste = (e: ClipboardEvent) => {
       const f = [...(e.clipboardData?.files ?? [])].find((x) => x.type.startsWith('image/'));
-      if (!f || !isOpen('art', day)) return;
+      if (!f || !isOpen('art', day, told)) return;
       e.preventDefault();
       void (async () => {
         showCompass('reading');
@@ -1765,7 +1768,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day, story]);
+  }, [day, story, told]);
 
   const send = (text: string) => {
     setMsgs((m) => [...m, { id: uid(), who: 'me', text }]);
@@ -1975,7 +1978,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       return sayT(MOON_LINES.fresh, {}, [KIND_WORD[k2]]);
     }
     // ⑦ a material asked into a kind not open yet
-    if (k && mats.length && mats.some((x) => usesOf(x.kind).includes(k)) && !isOpen(k, day) && !story) return sayT(MOON_LINES.dragLocked, { d: daysUntil(k, day) });
+    if (k && mats.length && mats.some((x) => usesOf(x.kind).includes(k)) && !isOpen(k, day, told) && !story) return sayT(MOON_LINES.dragLocked, { d: daysUntil(k, day, told) });
     if (k && mats.length && mats.some((x) => usesOf(x.kind).includes(k))) {
       setPending({ use: k, materials: mats });
       return say(ASK[k]);
@@ -1998,7 +2001,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     void findAll({})
       .then((all) => {
         const pr = proposalFor(day, all.map((x) => ({ work: x.work, createdAt: x.createdAt })));
-        if (!live || !pr || !isOpen(pr.kind, day)) return;
+        if (!live || !pr || !isOpen(pr.kind, day, told)) return;
         proposal.current = { kind: pr.kind, materials: pr.materials };
         try {
           localStorage.setItem(key, '1');
@@ -2012,7 +2015,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [me?.id, day]);
+  }, [me?.id, day, told]);
 
   // M-R253 §6 ⑤: back to a finished slow card (from the toast / the push)
   const welcomed = useRef(false);
@@ -2094,21 +2097,21 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       setMats(all);
       // M-R253 §6 ⑦: two or more works / the one kind it can be made into today / a kind not open yet / as a rule
       const name = (x: Work) => (x.title || x.text || KIND_WORD[x.kind]).slice(0, 16);
-      const d = dragLine(all, day, name, (k) => KIND_WORD[k], !!story);
+      const d = dragLine(all, day, name, (k) => KIND_WORD[k], !!story, told);
       if (d.only) setPending({ use: d.only, materials: all });
       sayT(d.line, d.vars, d.kinds.map((k) => KIND_WORD[k]));
     };
     window.addEventListener('obolo:material', got);
     return () => window.removeEventListener('obolo:material', got);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day]);
+  }, [day, told]);
 
   // Bluena's 📎: files from the device handed to {bati} — shown on your side; a picture is looked at, the rest answered
   useClipSend('bati', (files) => {
     setMsgs((m) => [...m, ...files.map((file) => ({ id: uid(), who: 'me' as const, text: '', file }))]);
     // R12: a photo handed to {bati} — it brings out its compass and reads the photo's spell
     const photo = files.find((f) => f.kind === 'photo');
-    if (photo && !story && isOpen('art', day)) {
+    if (photo && !story && isOpen('art', day, told)) {
       setPending(null);
       void compassRead({ fileId: photo.id }, false);
       if (files.length > 1) say(`${files.length}こ、うけとったよ。ブルーナにも、しまってあるからね`);
@@ -2254,9 +2257,9 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     } catch {
       /* no memory on this device */
     }
-    const next = openLessons(day).find((l) => !local.includes(l) && me.story?.[`sys.atelier_${l}`] !== '1');
+    const next = openLessons(day, told).find((l) => !local.includes(l) && me.story?.[`sys.atelier_${l}`] !== '1');
     setLesson(next ?? null);
-  }, [me, day]);
+  }, [me, day, told]);
   function taught(l: Lesson) {
     try {
       const local = JSON.parse(localStorage.getItem(TAUGHT_KEY) ?? '[]') as string[];

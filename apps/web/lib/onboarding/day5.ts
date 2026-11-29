@@ -1,17 +1,21 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D5_NEW, journeyNotes, withNewHomes } from './newHomeScenes';
+import { fromWorkshop, TOLD, toWorkshop } from './workshop';
 import { kimorinBack } from './kimorinBack';
 
 /**
- * DAY 5 【月 → 水星】 — the simple version (M-R208/M-R210/M-R211; wip/P03/c03.md D06-S001〜S007, c04.md D06-S002〜S008;
- * the scene ids say D06 but it is day 5).
- *  - the Moon morning: OBOLON 「お前は、ついに、曲を、作れるようになる。」; Bluena gains the note shelf
- *  - the Moon atelier: KIMORIN⭐︎'s two songs on 『プリプリ・ボカン』 in his chat (D06-S006), then {neo}'s song in {bati}'s chat
- *    (the 'atelier' step: the card, 〔もう一回（1回だけ）〕, in Bluena at once) and 〔水星へ飛ばす〕 or 〔今は飛ばさない〕
- *    (f_d06_sent_song = sail / keep); the rocket leaves the Moon — the day's 88 minutes start here ('clock')
- *  - Mercury only to look: the food guess, フリージー, the sea of music ships (D06-S005), {neo}'s island (D06-S007b), the
- *    Mercury stamp, back to the Moon to sleep. Nothing is made on Mercury (M-R208).
+ * DAY 5 【月 → 水星 → 月の工房 → 水星】 — wip/P03/c03.md D06-S001 → S002 → S003, c04.md D06-S005 → S006 → S007 → S007b →
+ * S008 (M-R349, the planet first; the scene ids say D06 but it is day 5).
+ *  - the Moon morning, short: OBOLON 「、、、水星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88 minutes
+ *    start here ('clock', SYS-S001 ①)
+ *  - Mercury: the food guess, フリージー, the sea of music ships (D06-S005: a stranger's ship), {bati}「工房に行こう！」
+ *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、曲を、
+ *    作れるようになる。」 (TOLD, ⑥); Bluena gains the note shelf; KIMORIN⭐︎'s two songs on 『プリプリ・ボカン』 in his chat
+ *    (D06-S006), then {neo}'s song in {bati}'s chat (the 'atelier' step: the card, 〔もう一回（1回だけ）〕, in Bluena at
+ *    once) and 〔水星へ飛ばす〕 or 〔今は飛ばさない〕 (f_d06_sent_song = sail / keep); the gate back to the harbour
+ *  - KIMORIN⭐︎'s ship, {neo}'s island (D06-S007b), the Mercury stamp, back to the Moon to sleep. Nothing is made on
+ *    Mercury itself (M-R208).
  */
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY5_OLD: Step[] = [
@@ -23,7 +27,77 @@ const DAY5_OLD: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   ...kimorinBack(5), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、水星ですね。' },
+  { t: 'say', who: 'OBOLON', text: '、、、水星へ、遊びに行け。' },
+  { t: 'action', label: 'ロケットで水星へ' },
+
+  // D06-S002 食べ物推理／氷の大陸に着陸
+  { t: 'scene', id: 'D06-S002' },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
+  { t: 'still', image: 's/rocket-space' },
+  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, in the morning (SYS-S001 ①, M-R349)
+  { t: 'bgm', track: 'space' },
+  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
+  { t: 'wait', s: 1.2 },
+  { t: 'se', sound: 'blip' },
+  { t: 'screen', open: true },
+  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、食べ物なんです。' },
+  { t: 'say', who: 'KIMORIN', text: 'たこ焼き、大根ときて。次は、パスタ伯爵が、いるのでしょう。' },
+  { t: 'say', who: 'MONBAN', text: '水星には…冷蔵庫の、フリージーが、いる…。' },
+  { t: 'screen', open: false },
+  { t: 'say', who: 'KIMORIN', text: 'やっぱり、冷蔵庫でしたか。' },
+  { t: 'sprite', image: null },
+  // 到着カット（止め絵＋ゆっくりしたカメラ）：雲の下は、見わたすかぎりの青い海
+  { t: 'still', image: 's/rocket-over-sea' },
+  { t: 'cam', move: 'in' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'ロケットを着陸させようにも、全部、海やん。' },
+  { t: 'say', who: 'KIMORIN', text: 'あそこは、凍っていますね。氷の大陸が、あります。' }, // 海の向こうに、白く光る大地
+  { t: 'sprite', image: null },
+  { t: 'cam', move: 'out' },
+  { t: 'se', sound: 'whoosh' }, // ロケットが、氷の大陸に着陸する
+  { t: 'still', image: 's/mercury-ice' },
+  { t: 'se', sound: 'arrive' },
+  { t: 'bgm', track: 'mercury' },
+  { t: 'caption', text: '水星に着いた' },
+
+  // D06-S003 冷蔵庫のフリージー
+  { t: 'scene', id: 'D06-S003' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'うー、寒い。やはり、冷えていますね。' },
+  { t: 'say', who: 'KIMORIN', text: 'もしかして、、、近くに、冷蔵庫がいますか？' },
+  { t: 'say', who: '？？？', text: 'その通りだ。', voice: 'フリージー' },
+  { t: 'sprite', image: ['freezy', 'kimorin-sun'] }, // 氷の上に、白い冷蔵庫が一台。ぶーん、と鳴っている
+  { t: 'caption', text: 'フリージーが現れた' },
+  { t: 'say', who: 'フリージー', text: '俺の氷の島に、何の用だ。' },
+  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
+  { t: 'say', who: 'フリージー', text: 'なんだ、ネオか。じゃあ、曲を聴きに来たってことだな。' },
+  { t: 'say', who: 'フリージー', text: 'ようこそ。俺は、フリージーだ。海を、見せてやる。' },
+
+  // D06-S005 音楽の船の海／音に乗っけると、100倍（見るだけ。飛ばした曲が、船になって88時間遊泳する）
+  { t: 'scene', id: 'D06-S005' },
+  { t: 'bgm', track: 'mercury-play' },
+  { t: 'still', image: 's/mercury-port' }, // 氷の大陸のふちの、港の桟橋。沖じゅうを、帆にジャケットの小さな船が遊泳している
+  { t: 'caption', text: '水星の、音楽の船の海' },
+  { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
+  { t: 'say', who: 'フリージー', text: '実はな、音に乗っけると、100倍のパワーを持つ。' },
+  { t: 'say', who: 'KIMORIN', text: '百倍。根拠は？' },
+  { t: 'say', who: 'フリージー', text: '聴けば、わかる。' },
+  { t: 'say', who: 'KIMORIN', text: '……では、聴いてから、計算します。' },
+  { t: 'notice', text: 'ここには、この88時間に水星へ飛ばされた曲が、船になって遊泳しています（ダチの分も、ほかの人の分も）。船をタップすると聴けます' },
+  { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
+  { t: 'say', who: 'フリージー', text: '{neo}の日常も、立派な歌になる。また聴かせてくれ。' },
+  // 帆に、知らない誰かのジャケット（青い空の写真）の船が一隻、近づいてくる。明るくて、軽い曲
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '工房に行こう！' },
+
+  // D06-S006 月の工房で、一曲（M-R349: 水星で聴いたあと、Bluenaの門で月の工房へ。KIMORINのチャット → {neo}の番）
+  { t: 'scene', id: 'D06-S006' },
+  ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く〕
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、曲を、作れるようになる。' },
+  TOLD, // ⑥: from here the song can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: '今日食べたラーメンが、美味しかった。学校に、遅刻しそうだ。、、、そんな自分の日常を、話せばいい。言葉が、そのまま、歌詞になる。' },
   { t: 'say', who: 'OBOLON', text: 'きのうのアートを、曲の顔に、してもいい。' },
@@ -32,14 +106,8 @@ const DAY5_OLD: Step[] = [
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（音符）が増えた。作った曲は、できたらすぐ、ここにしまわれます' },
   { t: 'still', image: 's/moon-temple' },
-  { t: 'sprite', image: ['kimorin-sun', '@bati'] },
-  { t: 'say', who: 'KIMORIN', text: 'お待ちを。きのうのアートで。……天才の手本です。' },
-  { t: 'say', who: 'バティ', text: '工房に行こう！' },
-
-  // D06-S006 月の工房で、一曲（KIMORINのチャット → {neo}の番）
-  { t: 'scene', id: 'D06-S006' },
-  { t: 'cam', move: 'in', focus: '50% 40%' }, // 月の工房。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
+  { t: 'say', who: 'KIMORIN', text: 'お待ちを。きのうのアートで。……天才の手本です。' },
   { t: 'say', who: 'KIMORIN', text: 'このアートで、泣ける曲を、お願いします。' },
   { t: 'say', who: 'うんちピンポンくん', text: 'ピンポン♪' },
   // 曲のカード（ジャケットは『プリプリ・ボカン』・−2マナ）。しっとりと悲しい、泣ける曲（音源：docs/story-rewrite/音/kimorin-mercury-1.wav）
@@ -107,66 +175,12 @@ const DAY5_OLD: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
   { t: 'label', id: 'sent' },
-  { t: 'cam', move: 'out' },
-  { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、水星へ、聴きに行け。' },
-  { t: 'action', label: 'ロケットで水星へ' },
+  // 〔門が閉じて、水星の、氷の港の桟橋へ戻る〕
+  ...fromWorkshop('s/mercury-port', 'mercury-play'),
 
-  // D06-S002 食べ物推理／氷の大陸に着陸
-  { t: 'scene', id: 'D06-S002' },
-  { t: 'sprite', image: null },
-  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
-  { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, after making (SYS-S001)
-  { t: 'bgm', track: 'space' },
-  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
-  { t: 'wait', s: 1.2 },
-  { t: 'se', sound: 'blip' },
-  { t: 'screen', open: true },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、食べ物なんです。' },
-  { t: 'say', who: 'KIMORIN', text: 'たこ焼き、大根ときて。次は、パスタ伯爵が、いるのでしょう。' },
-  { t: 'say', who: 'MONBAN', text: '水星には…冷蔵庫の、フリージーが、いる…。' },
-  { t: 'screen', open: false },
-  { t: 'say', who: 'KIMORIN', text: 'やっぱり、冷蔵庫でしたか。' },
-  { t: 'sprite', image: null },
-  // 到着カット（止め絵＋ゆっくりしたカメラ）：雲の下は、見わたすかぎりの青い海
-  { t: 'still', image: 's/rocket-over-sea' },
-  { t: 'cam', move: 'in' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: 'ロケットを着陸させようにも、全部、海やん。' },
-  { t: 'say', who: 'KIMORIN', text: 'あそこは、凍っていますね。氷の大陸が、あります。' }, // 海の向こうに、白く光る大地
-  { t: 'sprite', image: null },
-  { t: 'cam', move: 'out' },
-  { t: 'se', sound: 'whoosh' }, // ロケットが、氷の大陸に着陸する
-  { t: 'still', image: 's/mercury-ice' },
-  { t: 'se', sound: 'arrive' },
-  { t: 'bgm', track: 'mercury' },
-  { t: 'caption', text: '水星に着いた' },
-
-  // D06-S003 冷蔵庫のフリージー
-  { t: 'scene', id: 'D06-S003' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: 'うー、寒い。やはり、冷えていますね。' },
-  { t: 'say', who: 'KIMORIN', text: 'もしかして、、、近くに、冷蔵庫がいますか？' },
-  { t: 'say', who: '？？？', text: 'その通りだ。', voice: 'フリージー' },
-  { t: 'sprite', image: ['freezy', 'kimorin-sun'] }, // 氷の上に、白い冷蔵庫が一台。ぶーん、と鳴っている
-  { t: 'caption', text: 'フリージーが現れた' },
-  { t: 'say', who: 'フリージー', text: '俺の氷の島に、何の用だ。' },
-  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
-  { t: 'say', who: 'フリージー', text: 'なんだ、ネオか。じゃあ、曲を聴きに来たってことだな。' },
-  { t: 'say', who: 'フリージー', text: 'ようこそ。俺は、フリージーだ。海を、見せてやる。' },
-
-  // D06-S005 音楽の船の海／音に乗っけると、100倍（見るだけ。飛ばした曲が、船になって88時間遊泳する）
-  { t: 'scene', id: 'D06-S005' },
-  { t: 'bgm', track: 'mercury-play' },
-  { t: 'still', image: 's/mercury-port' }, // 氷の大陸のふちの、港の桟橋。沖じゅうを、帆にジャケットの小さな船が遊泳している
-  { t: 'caption', text: '水星の、音楽の船の海' },
-  { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
-  { t: 'say', who: 'フリージー', text: '実はな、音に乗っけると、100倍のパワーを持つ。' },
-  { t: 'say', who: 'KIMORIN', text: '百倍。根拠は？' },
-  { t: 'say', who: 'フリージー', text: '聴けば、わかる。' },
-  { t: 'say', who: 'KIMORIN', text: '……では、聴いてから、計算します。' },
+  // D06-S007b {neo}の島（自分の場所。建てる所はない：M-R208）
+  { t: 'scene', id: 'D06-S007b' },
+  // M-R349: back from the workshop — KIMORIN's ship (and {neo}'s, when sent) at フリージー's island
   { t: 'branch', key: 'f_d06_sent_song', cases: { sail: 'sea-sail' }, otherwise: 'sea-keep' },
   { t: 'label', id: 'sea-sail' },
   { t: 'sprite', image: null }, // 一隻の船が、汽笛を鳴らして近づく。帆に{neo}の曲のジャケット。へさきに、船長の帽子の小さな{neo}
@@ -182,12 +196,7 @@ const DAY5_OLD: Step[] = [
   // 帆に『プリプリ・ボカン』のジャケットの船。へさきに、船長姿の小さなKIMORIN。KIMORINの曲（2）が鳴りだす
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……二回目でも、泣けますね。' },
-  { t: 'notice', text: 'ここには、この88時間に水星へ飛ばされた曲が、船になって遊泳しています（ダチの分も、ほかの人の分も）。船をタップすると聴けます' },
   { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
-  { t: 'say', who: 'フリージー', text: '{neo}の日常も、立派な歌になる。また聴かせてくれ。' },
-
-  // D06-S007b {neo}の島（自分の場所。建てる所はない：M-R208）
-  { t: 'scene', id: 'D06-S007b' },
   { t: 'bgm', track: 'mercury' },
   { t: 'say', who: 'フリージー', text: '次は、音楽が帰る場所だ。' },
   { t: 'se', sound: 'whoosh' }, // 汽笛。海の底から五線の輪。白い砂とヤシの木の、小さな島がせり上がる

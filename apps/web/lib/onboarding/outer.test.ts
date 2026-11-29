@@ -11,6 +11,7 @@ import { TICKET } from '@/components/story/Ticket';
 import { SCENE_DAY } from './sceneDays';
 import { labelIndex, type Step } from './script';
 import { STORIES, STORIES_NEW_HOMES } from './stories';
+import { MAKE_TOLD } from './workshop';
 
 const says = (steps: Step[]) => steps.flatMap((s) => (s.t === 'say' ? [`${s.who}「${s.text}」`] : []));
 const scenes = (steps: Step[]) => steps.flatMap((s) => (s.t === 'scene' ? [s.id] : []));
@@ -225,5 +226,46 @@ describe('M-R341: who may go where, and the accounts of the eight-day journey', 
     expect(scenes(AFTER_DAYS[0])).toEqual(['M-URANUS-S001', 'M-URANUS-S002']);
     expect(says(AFTER_DAYS[0])).toContain('クロコパトラ「あら。ようこそ、{neo}。わたくし、クロコパトラ。この町のマダムですわ。」');
     expect(says(AFTER_DAYS[1])).toContain('たこ焼きブラザー「冥王星は、物語の星だZE。」');
+  });
+});
+
+describe('days 8–10: the planet first, then the Moon workshop (M-R349)', () => {
+  const days: [string, Step[], RegExp][] = [
+    ['8', DAY8_BEFORE, /物語/],
+    ['9', DAY9_BEFORE, /ゲーム/],
+    ['10', DAY10_BEFORE, /グッズ/],
+    ['8 (new home)', DAY8_NEW_HOME, /物語/],
+  ];
+  for (const [day, steps, kind] of days)
+    it(`day ${day}: the 88 minutes run from the rocket, stop in the workshop where OBOLON teaches (TOLD), and go on back on the planet`, () => {
+      const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /お前は、ついに、.+を、作れるようになる。/.test(s.text) && kind.test(s.text));
+      expect(steps[teach + 1]).toEqual({ t: 'set', key: MAKE_TOLD, value: 'true' });
+      const arrive = steps.findIndex((s) => s.t === 'arrive');
+      const go = steps.findIndex((s) => s.t === 'say' && s.text === '工房に行こう！');
+      expect(arrive).toBeLessThan(go);
+      expect(go).toBeLessThan(teach);
+      const clocks = steps.flatMap((s, i) => (s.t === 'clock' ? [{ i, on: s.on }] : []));
+      expect(clocks[0]).toMatchObject({ on: true });
+      expect(clocks[0].i).toBeLessThan(arrive);
+      const off = clocks.find((c) => !c.on)!;
+      expect(off.i).toBeGreaterThan(go);
+      expect(off.i).toBeLessThan(teach);
+      // each way out of the workshop turns it on again
+      expect(clocks.slice(clocks.indexOf(off) + 1).every((c) => c.on)).toBe(true);
+      expect(clocks.length).toBeGreaterThanOrEqual(4);
+    });
+  it('Pluto: one of the sky’s lights is read before the library (the sample), on both versions', () => {
+    for (const d of [DAY8_BEFORE, DAY8_NEW_HOME]) {
+      const sky = d.findIndex((s) => s.t === 'notice' && s.text === '空の灯りをタップすると、その物語が読めます');
+      expect(sky).toBeGreaterThan(-1);
+      expect(sky).toBeLessThan(d.findIndex((s) => s.t === 'say' && s.text.startsWith('こちらが、{neo}の図書館。')));
+    }
+  });
+  it('Uranus: obolo商店 and MONBAN’s money talk before the making (M-URANUS-S001)', () => {
+    const scene2 = DAY10_BEFORE.findIndex((s) => s.t === 'scene' && s.id === 'M-URANUS-S002');
+    const money = DAY10_BEFORE.findIndex((s) => s.t === 'say' && s.text.startsWith('注文すれば…本物が'));
+    expect(money).toBeGreaterThan(-1);
+    expect(money).toBeLessThan(scene2);
+    expect(DAY10_BEFORE.findIndex((s) => s.t === 'l2' && s.what === 'm-goods')).toBeGreaterThan(scene2);
   });
 });

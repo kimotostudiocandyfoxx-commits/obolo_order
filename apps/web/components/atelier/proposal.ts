@@ -82,12 +82,12 @@ export function proposalFor(today: number | null | undefined, works: { work: Wor
  * M-R253 §6 ⑦: {bati}'s line for works dragged in from Bluena — two or more: mixed; nothing it can go into is open
  * yet: the days until it is; one kind open today: that kind (asked at once); else as a rule, with the kinds to pick.
  */
-export function dragLine(all: Work[], day: number | null | undefined, name: (w: Work) => string, kindWord: (k: AtelierKind) => string, any = false): { line: string; vars: Record<string, string | number>; kinds: AtelierKind[]; only?: AtelierKind } {
+export function dragLine(all: Work[], day: number | null | undefined, name: (w: Work) => string, kindWord: (k: AtelierKind) => string, any = false, told = true): { line: string; vars: Record<string, string | number>; kinds: AtelierKind[]; only?: AtelierKind } {
   const w = all[all.length - 1];
   const uses = [...new Set(all.flatMap((x) => usesOf(x.kind)))];
-  const open = uses.filter((k) => any || isOpen(k, day));
+  const open = uses.filter((k) => any || isOpen(k, day, told));
   if (all.length >= 2) return { line: MOON_LINES.dragMix, vars: { work: name(all[all.length - 2]), work2: name(w) }, kinds: open };
-  if (uses.length && !open.length) return { line: MOON_LINES.dragLocked, vars: { d: Math.min(...uses.map((k) => daysUntil(k, day))) }, kinds: [] };
+  if (uses.length && !open.length) return { line: MOON_LINES.dragLocked, vars: { d: Math.min(...uses.map((k) => daysUntil(k, day, told))) }, kinds: [] };
   if (open.length === 1) return { line: MOON_LINES.dragOnly, vars: { work: name(w), kind: kindWord(open[0]) }, kinds: [], only: open[0] };
   return { line: MOON_LINES.dragIn, vars: { work: name(w) }, kinds: open };
 }

@@ -1,19 +1,22 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D7_BOOTH, D7_BOOTH_UNTIL, D7_BOOTHS, D7_BOOTHS_FROM, journeyNotes, replaceStretch } from './newHomeScenes';
+import { fromWorkshop, TOLD, toWorkshop } from './workshop';
 import { kimorinBack } from './kimorinBack';
 
 /**
- * DAY 7 【月 → 金星】 — the simple version (M-R208/M-R210/M-R211; wip/P04/c01v.md D07V-S001〜S004; M-R190: Venus is the
- * radio planet).
- *  - the Moon morning: OBOLON 「お前は、ついに、ラジオを、作れるようになる。」; Bluena gains the broadcast shelf;
- *    KIMORIN⭐︎'s sample show in his chat (『プリプリ・ボカン』, すね毛が三倍)
- *  - {neo}'s show in {bati}'s chat (the 'atelier' step: pick a song, talk into the mic, the song after it; the card with
- *    〔聞き直す〕〔録り直す〕, in Bluena at once) and 〔金星へ飛ばす〕 or 〔今は飛ばさない〕 (f_d07v_show = send / keep);
- *    the rocket leaves the Moon — the day's 88 minutes start here ('clock')
- *  - Venus only to listen: the king guess, ボスGたち, the radio cloud (D07V-S003, f_d07v_arrived), {neo}'s booth and the
- *    fifth stamp (D07V-S004, f_d07v_done). The night is slept on Venus; day 8 (Pluto, M-R341) starts on the Moon like the others.
- * Nothing is made on Venus (M-R208; the easy DJ practice is gone).
+ * DAY 7 【月 → 金星 → 月の工房 → 金星 → 月】 — wip/P04/c01v.md D07V-S001 → S003 → S001b → S002 → S004 (M-R349, the planet
+ * first; M-R190: Venus is the radio planet).
+ *  - the Moon morning, short: OBOLON 「、、、金星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88 minutes
+ *    start here ('clock', SYS-S001 ①)
+ *  - Venus: the king guess, ボスGたち, the radio cloud (D07V-S003, f_d07v_arrived: a stranger's show), {bati}「工房に行こう！」
+ *  - D07V-S001b, the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、
+ *    ラジオを、作れるようになる。」 (TOLD, ⑥); Bluena gains the broadcast shelf; KIMORIN⭐︎'s sample show in his chat
+ *    (『プリプリ・ボカン』, すね毛が三倍); {neo}'s show in {bati}'s chat (D07V-S002, the 'atelier' step) and 〔金星へ飛ばす〕
+ *    or 〔今は飛ばさない〕 (f_d07v_show = send / keep); the gate back to the clouds
+ *  - KIMORIN⭐︎'s show, {neo}'s booth and the fifth stamp (D07V-S004, f_d07v_done); the rocket back to the Moon to sleep
+ *    (no night on Venus any more), so day 8 (Pluto, M-R341) starts on the Moon like the others.
+ * Nothing is made on Venus itself (M-R208; the easy DJ practice is gone).
  */
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY7_OLD: Step[] = [
@@ -25,7 +28,56 @@ const DAY7_OLD: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   ...kimorinBack(7), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……切符の欄は、あと一つですね。' },
+  { t: 'say', who: 'OBOLON', text: '、、、金星へ、遊びに行け。' },
+  { t: 'action', label: 'ロケットで金星へ' },
+
+  // D07V-S003 金星へ／電波の雲
+  { t: 'scene', id: 'D07V-S003' },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
+  { t: 'still', image: 's/rocket-space' },
+  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, in the morning (SYS-S001 ①, M-R349)
+  { t: 'bgm', track: 'space' },
+  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
+  { t: 'wait', s: 1.2 },
+  { t: 'se', sound: 'blip' },
+  { t: 'screen', open: true },
+  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、王様、なんです。' },
+  { t: 'say', who: 'KIMORIN', text: '大根の皇帝に、冠のカバ。次は、女王様が、いるのでしょう。' },
+  { t: 'say', who: 'MONBAN', text: '金星には…ゴリラの、ボスGたちが、いる…。' },
+  { t: 'screen', open: false },
+  { t: 'say', who: 'KIMORIN', text: '……やっぱり、ゴリラでしたか。' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/rocket-venus' },
+  { t: 'se', sound: 'whoosh' },
+  { t: 'se', sound: 'arrive' },
+  { t: 'bgm', track: 'venus' },
+  // 到着カット（止め絵＋ゆっくりしたカメラ）：金色にかすむ金星。星ぜんたいが巨大なレコード。金色の雲に、小さなラジオ
+  { t: 'arrive', image: 's/venus-stage', caption: '金星に着いた' }, // 〔背景 venus-booth（仮）〕: no booth picture yet
+  { t: 'set', key: 'f_d07v_arrived', value: 'true' },
+  { t: 'cam', move: 'in' },
+  { t: 'sprite', image: ['hatg', 'bossg', 'longg'] },
+  { t: 'caption', text: 'ボスGたちが現れた' },
+  { t: 'say', who: 'ボスG', text: '……誰だ、お前ら。' },
+  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
+  { t: 'say', who: 'ボスG', text: 'ネオか。……番組を、聴きに来たのだな。' },
+  { t: 'say', who: 'ボスG', text: 'ここは、ラジオの星だ。……近づけば、聞こえる。' },
+  { t: 'cam', move: 'out' },
+  { t: 'notice', text: 'ここには、この88時間に金星へ飛ばされた番組が、小さなラジオになって漂っています（ダチの分も、ほかの人の分も）。近づくと聞こえます' },
+  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
+  { t: 'say', who: 'ボスG', text: '88時間、漂ったら、番組は、自分のブースに帰る。' },
+  // 電波の輪の一つに近づく。知らない誰かの、眠そうな声のあいさつと、やさしいギターの曲
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '工房に行こう！' },
+
+  // D07V-S001b 月の工房／番組が作れる（M-R349: 金星で聴いたあと、Bluenaの門で月の工房へ）
+  { t: 'scene', id: 'D07V-S001b' },
+  ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く〕
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、ラジオを、作れるようになる。' },
+  TOLD, // ⑥: from here the show can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: '自分の声で、話す。自分の曲を、かける。、、、それを、録っておく。それが、番組だ。' },
   { t: 'say', who: 'OBOLON', text: '声と、曲を、混ぜて、届ける。' },
@@ -36,9 +88,6 @@ const DAY7_OLD: Step[] = [
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（放送の電波）が増えた。作った番組は、できたらすぐ、ここにしまわれます' },
   { t: 'still', image: 's/moon-temple' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '工房に行こう！' },
-  { t: 'cam', move: 'in', focus: '50% 40%' }, // 月の工房。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く
   { t: 'notice', text: '番組は、このチャットで録ります。〔マイクのボタン〕で話すと、話し終わったあとに、選んだ曲がかかります' },
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'KIMORIN', text: 'では、お手本を。' }, // 『プリプリ・ボカン』のカードを押し、〔マイクのボタン〕を押す
@@ -88,45 +137,13 @@ const DAY7_OLD: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
   { t: 'label', id: 'sent' },
-  { t: 'cam', move: 'out' },
-  { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、金星へ、聴きに行け。' },
-  { t: 'action', label: 'ロケットで金星へ' },
+  // 〔門が閉じて、金星の、ボスGのブースの前へ戻る〕
+  ...fromWorkshop('s/venus-stage', 'venus'),
 
-  // D07V-S003 金星へ／電波の雲
-  { t: 'scene', id: 'D07V-S003' },
-  { t: 'sprite', image: null },
-  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
-  { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, after making (SYS-S001)
-  { t: 'bgm', track: 'space' },
-  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
-  { t: 'wait', s: 1.2 },
-  { t: 'se', sound: 'blip' },
-  { t: 'screen', open: true },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、王様、なんです。' },
-  { t: 'say', who: 'KIMORIN', text: '大根の皇帝に、冠のカバ。次は、女王様が、いるのでしょう。' },
-  { t: 'say', who: 'MONBAN', text: '金星には…ゴリラの、ボスGたちが、いる…。' },
-  { t: 'screen', open: false },
-  { t: 'say', who: 'KIMORIN', text: '……やっぱり、ゴリラでしたか。' },
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/rocket-venus' },
-  { t: 'se', sound: 'whoosh' },
-  { t: 'se', sound: 'arrive' },
-  { t: 'bgm', track: 'venus' },
-  // 到着カット（止め絵＋ゆっくりしたカメラ）：金色にかすむ金星。星ぜんたいが巨大なレコード。金色の雲に、小さなラジオ
-  { t: 'arrive', image: 's/venus-stage', caption: '金星に着いた' }, // 〔背景 venus-booth（仮）〕: no booth picture yet
-  { t: 'set', key: 'f_d07v_arrived', value: 'true' },
-  { t: 'cam', move: 'in' },
-  { t: 'sprite', image: ['hatg', 'bossg', 'longg'] },
-  { t: 'caption', text: 'ボスGたちが現れた' },
-  { t: 'say', who: 'ボスG', text: '……誰だ、お前ら。' },
+  // D07V-S004 {neo}のブース／5つ目のスタンプ → 月へ帰って眠る（M-R349）
+  { t: 'scene', id: 'D07V-S004' },
+  // M-R349: back from the workshop — KIMORIN's show (and {neo}'s, when sent) on the radio cloud
   { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
-  { t: 'say', who: 'ボスG', text: 'ネオか。……番組を、聴きに来たのだな。' },
-  { t: 'say', who: 'ボスG', text: 'ここは、ラジオの星だ。……近づけば、聞こえる。' },
-  { t: 'cam', move: 'out' },
   // 雲の上を歩く。ラジオに近づくと、知らない誰かの声と曲。ひときわ大きな声のラジオ：すね毛、すね毛、すね毛楽しい！
   { t: 'say', who: 'KIMORIN', text: '……遠くからでも、聞こえますね。さすが、私です。' },
   { t: 'say', who: 'ボスG', text: '……音量は、みんな、同じだ。' },
@@ -141,12 +158,7 @@ const DAY7_OLD: Step[] = [
   { t: 'label', id: 'radio-keep' },
   { t: 'notice', text: '{neo}のラジオは、まだいない。{neo}の番組は、Bluenaの中で待っている' },
   { t: 'label', id: 'radio-end' },
-  { t: 'notice', text: 'ここには、この88時間に金星へ飛ばされた番組が、小さなラジオになって漂っています（ダチの分も、ほかの人の分も）。近づくと聞こえます' },
   { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'say', who: 'ボスG', text: '88時間、漂ったら、番組は、自分のブースに帰る。' },
-
-  // D07V-S004 {neo}のブース／5つ目のスタンプ（金星で眠る）
-  { t: 'scene', id: 'D07V-S004' },
   { t: 'bgm', track: 'night' },
   { t: 'still', image: 's/venus-night' }, // 夜。針の腕の根もと。小さなブースが並ぶ。その一つの扉に『{neo}』。『ON AIR』は消えている
   { t: 'say', who: 'ボスG', text: 'ここが、{neo}のブースだ。' },
@@ -171,7 +183,9 @@ const DAY7_OLD: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '……{neo}の曲が、まだ耳に残っています。……すね毛の、次くらいに。' },
   { t: 'set', key: 'f_d07v_done', value: 'true' },
   { t: 'sprite', image: null },
-  { t: 'still', image: 's/venus-night', fade: 0.8 }, // 金星の雲の上。ラジオたちが星のように漂う。KIMORINとうんちピンポンくんが、雲にもたれて寝息
+  { t: 'bgm', track: 'night' },
+  { t: 'se', sound: 'rocket' }, // ロケットが、金星から月へ帰る（M-R349: 金星の雲の上では眠らない）
+  { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッド。KIMORINとうんちピンポンくんが、寝息。{bati}は、{neo}の枕もとで丸くなる
   { t: 'wait', s: 2 },
   { t: 'bgm', track: 'farewell' },
   { t: 'caption', text: 'また明日' }, // 〔完了画面：8日目（冥王星）まで24時間のカウントダウン〕 (TomorrowScreen)
