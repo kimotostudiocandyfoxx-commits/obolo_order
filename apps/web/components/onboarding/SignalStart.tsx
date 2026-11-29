@@ -20,15 +20,15 @@ export function SignalStart({ label, onStart }: { label: string; onStart: () => 
   return (
     <button className="absolute inset-0 z-20 overflow-hidden bg-black text-left" onClick={onStart} aria-label={`${label}（Sounds ON）`}>
       {/* the eclipse drawn in CSS (always there, under the picture) */}
-      <span aria-hidden className="absolute left-1/2 top-[30%] h-[46vmin] w-[46vmin] -translate-x-1/2 -translate-y-1/2 rounded-full sig-corona" />
-      <span aria-hidden className="absolute left-1/2 top-[30%] h-[34vmin] w-[34vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black shadow-[0_0_0_2px_rgba(255,214,140,0.85),0_0_30px_6px_rgba(255,190,90,0.55)]" />
+      <span aria-hidden className="absolute left-1/2 top-[34.7%] h-[46vmin] w-[46vmin] -translate-x-1/2 -translate-y-1/2 rounded-full sig-corona" />
+      <span aria-hidden className="absolute left-1/2 top-[34.7%] h-[34vmin] w-[34vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black shadow-[0_0_0_2px_rgba(255,214,140,0.85),0_0_30px_6px_rgba(255,190,90,0.55)]" />
       {img && (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={ref} src="/onboarding/signal-bg.webp" alt="" onError={() => setImg(false)} className="absolute inset-0 h-full w-full object-cover sig-breathe" />
       )}
       {/* the corona's light breathing over the picture (centred by Tailwind's `translate`; its keyframes only scale — a
           translate in them too put the glow in the top-left corner) */}
-      <span aria-hidden className="pointer-events-none absolute left-1/2 top-[30%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full sig-glow" />
+      <span aria-hidden className="pointer-events-none absolute left-1/2 top-[34.7%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full sig-glow" />
       {/* gold dust */}
       {Array.from({ length: 22 }, (_, k) => (
         <span
