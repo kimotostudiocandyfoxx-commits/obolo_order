@@ -61,6 +61,7 @@ import { nameLineAfter, nameVoiceNow } from '@/lib/story/nameVoiceNow';
 import { FilmReel } from './FilmReel';
 import { SaturnLesson } from '@/components/saturn/SaturnLesson';
 import { SealGate, sealGateSeen } from './SealGate';
+import { SignalStart } from './SignalStart';
 import { VenusLesson } from '@/components/venus/VenusLesson';
 import { tapAction, TAP_FADE } from '@/lib/onboarding/tap';
 import { bgmAt, DAY_TITLE, fill, labelIndex, mediaAt, sayText, speakerName, type PictureFx, type Speaker, type Step, type StoryVars, type TimedCaption } from '@/lib/onboarding/script';
@@ -2316,14 +2317,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
 
       {!started && i === 0 && opensWithSeal(steps) && !gateSeen && <SealGate knownYear={vars.birthYear} onOpen={() => start(true)} />}
       {!started && !(i === 0 && opensWithSeal(steps) && !gateSeen) && (
-        <button className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-6 bg-black" onClick={() => start()}>
-          <span className="relative flex h-24 w-24 items-center justify-center">
-            <span className="absolute inset-0 animate-ping rounded-full bg-amber-200/20" />
-            <span className="h-3 w-3 rounded-full bg-amber-100 shadow-[0_0_40px_12px_rgba(255,214,140,0.7)]" />
-          </span>
-          <span className="text-lg tracking-[0.3em] text-amber-100">{i === 0 ? '信号を受信する' : '続きから'}</span>
-          <span className="text-xs tracking-[0.3em] text-white/40">音を出してお楽しみください</span>
-        </button>
+        <SignalStart label={i === 0 ? '信号を受信する' : '続きから'} onStart={() => start()} />
       )}
 
       {started && blocked && (
