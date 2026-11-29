@@ -19,6 +19,8 @@ export const MANA_REASONS = [
   'demo_grant',
   // the mana gem from the inviter on the first journey (story draft 21, M-R132)
   'starter_gem',
+  // M-R355: the inviter's 88 mana given as the friend's first mana gem (and 'refund' when an unused one is cancelled)
+  'invite_gift',
   'topup',
   'buddy_overage',
   'generation',

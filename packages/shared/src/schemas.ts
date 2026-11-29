@@ -182,8 +182,17 @@ export const CreateInviteBody = z.object({
   /** a short voice note of your own (M-R212): from POST /media/voice; it arrives in their {inviter} thread on Saturn */
   voiceMediaId: z.string().uuid().optional(),
   voiceSeconds: z.number().positive().max(61).optional(),
+  /**
+   * client 2026-11-29 (M-R355): how the inviter gives the ¥88 that becomes the friend's first mana gem — a one-time
+   * Stripe payment or 88 of their own mana. Members must choose (PAY_REQUIRED); the operator's invitations have none.
+   */
+  pay: z.enum(['stripe', 'mana']).optional(),
 });
 export type CreateInviteBody = z.infer<typeof CreateInviteBody>;
+
+/** POST /invites/gift/confirm: Embedded Checkout reported completion for an invitation's gift */
+export const ConfirmInviteGiftBody = z.object({ sessionId: z.string().min(1).max(200) });
+export type ConfirmInviteGiftBody = z.infer<typeof ConfirmInviteGiftBody>;
 
 export const AdminCreateInviteBody = CreateInviteBody.extend({
   inviterName: z.string().trim().min(1).max(40),

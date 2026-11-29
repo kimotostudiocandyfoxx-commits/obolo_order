@@ -30,6 +30,8 @@ import type {
   MarsBackstageVideo,
   CreateSaturnPostBody,
   InviteView,
+  CreatedInvite,
+  InviteGiftPay,
   Locale,
   MyInviteView,
   Me,
@@ -503,7 +505,11 @@ export interface Api {
   writeStory(cards: string[]): Promise<StoryResult>;
   myInvites(): Promise<MyInviteView[]>;
   /** `message`: a few words of your own printed on the invitation (optional); `voice`: a short voice note (M-R212, from uploadVoice) */
-  createInvite(email: string, message?: string, voice?: { mediaId: string; seconds: number }): Promise<MyInviteView>;
+  createInvite(email: string, message?: string, voice?: { mediaId: string; seconds: number }, pay?: InviteGiftPay): Promise<CreatedInvite>;
+  /** M-R355: Embedded Checkout completed for the gift (NOT_PAID while Stripe is still taking it) */
+  confirmInviteGift(sessionId: string): Promise<MyInviteView>;
+  /** M-R355: take back an unused invitation; a paid gift comes back as 88 mana */
+  cancelInvite(code: string): Promise<{ invite: MyInviteView; manaBack: number }>;
 
   // Venus — the radio planet (docs/工房とブルーナ_設計.md §9–10)
   radioHome(): Promise<RadioHome>;

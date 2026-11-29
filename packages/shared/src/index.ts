@@ -68,3 +68,4 @@ export * from './planetWorks';
 export * from './goods';
 export * from './lookSteps';
 export * from './storyFirst';
+export * from './inviteGift';

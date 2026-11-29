@@ -1,4 +1,4 @@
-import type { BatiEggKind, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
+import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, Paid } from './types';
 import { ApiError } from './types';
 import { tokenStore } from './token';
@@ -852,12 +852,19 @@ export class HttpApi implements Api {
   batiName(name: string) {
     return this.req<Awaited<ReturnType<Api['batiName']>>>('POST', '/me/bati/name', { name });
   }
+  confirmInviteGift(sessionId: string) {
+    return this.req<Awaited<ReturnType<Api['confirmInviteGift']>>>('POST', '/invites/gift/confirm', { sessionId });
+  }
+  cancelInvite(code: string) {
+    return this.req<Awaited<ReturnType<Api['cancelInvite']>>>('POST', `/invites/${encodeURIComponent(code)}/cancel`, {});
+  }
   myInvites() {
     return this.req<Awaited<ReturnType<Api['myInvites']>>>('GET', '/invites');
   }
-  createInvite(email: string, message?: string, voice?: { mediaId: string; seconds: number }) {
+  createInvite(email: string, message?: string, voice?: { mediaId: string; seconds: number }, pay?: InviteGiftPay) {
     return this.req<Awaited<ReturnType<Api['createInvite']>>>('POST', '/invites', {
       email,
+      ...(pay ? { pay } : {}),
       ...(message?.trim() ? { message: message.trim() } : {}),
       ...(voice ? { voiceMediaId: voice.mediaId, voiceSeconds: voice.seconds } : {}),
     });

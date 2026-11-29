@@ -52,7 +52,7 @@ describe('the birth year is always there (client 2026-11-27)', () => {
 
   it('no account is made without it: the invitation is not even read', async () => {
     const transaction = vi.fn();
-    const s = new InvitesService({} as never, {} as never, { write: { transaction } } as never, {} as never, {} as never, {} as never);
+    const s = new InvitesService({} as never, {} as never, { write: { transaction } } as never, {} as never, {} as never, {} as never, { onInviteGiftPaid: () => undefined } as never);
     for (const y of [undefined, null, 0, new Date().getFullYear() + 1]) await expect(s.accept('code', 'A', y)).rejects.toSatisfy(refused);
     expect(transaction).not.toHaveBeenCalled();
   });
@@ -75,7 +75,7 @@ describe('the birth year is always there (client 2026-11-27)', () => {
       update: () => ({ set: () => ({ where: async () => undefined }) }),
     };
     const db = { write: { transaction: async (fn: (t: unknown) => Promise<unknown>) => fn(tx) } };
-    const s = new InvitesService({ STARTER_GEM_MANA: 0 } as never, {} as never, db as never, {} as never, { createSession: async () => 'tok' } as never, {} as never);
+    const s = new InvitesService({ STARTER_GEM_MANA: 0 } as never, {} as never, db as never, {} as never, { createSession: async () => 'tok' } as never, {} as never, { onInviteGiftPaid: () => undefined } as never);
     const r = await s.accept('code', 'A', 2012);
     expect(made[0]).toMatchObject({ displayName: 'A', journeyDay: 1, onboardingJson: { birthYear: '2012' } });
     expect(r.user.birthYear).toBe(2012);

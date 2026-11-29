@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { findManaGem, JOURNEY_PAYMENT, ORDER_PRICE_JPY, type BillingPortal, type GemCheckout, type GemCredit, type ManaGem, type Me, type OrderCheckout } from '@obolo/shared';
+import { findManaGem, INVITE_GIFT_JPY, JOURNEY_PAYMENT, ORDER_PRICE_JPY, type BillingPortal, type GemCheckout, type GemCredit, type ManaGem, type Me, type OrderCheckout } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
@@ -20,10 +20,16 @@ import { LedgerService } from '../wallet/ledger.service';
  * members only; the mana is added through the ledger once per Checkout Session (idempotency key `gem:<session id>`,
  * unique in mana_ledger), by /billing/gems/confirm or the webhook — whichever is first.
  */
+/** M-R355: an invitation's gift was paid (Checkout Session metadata kind = INVITE_GIFT_KIND); settled by InvitesService */
+export type InviteGiftPaidHandler = (p: { inviteId: string; userId: string; sessionId: string }) => Promise<unknown>;
+export const INVITE_GIFT_KIND = 'invite_gift';
+export type InviteGiftCheckout = { mode: 'stripe'; publishableKey: string; clientSecret: string; sessionId: string } | { mode: 'demo' };
+
 @Injectable()
 export class BillingService {
   private readonly log = new Logger('Billing');
   private readonly stripe?: Stripe;
+  private inviteGiftPaid?: InviteGiftPaidHandler;
 
   constructor(
     @Inject(CONFIG) private readonly cfg: AppConfig,
@@ -155,13 +161,73 @@ export class BillingService {
     return { mode: 'stripe', gemId: gem.id, publishableKey: pk, clientSecret: session.client_secret, sessionId: session.id };
   }
 
+  /**
+   * M-R355 (client 2026-11-29): InvitesService registers how a paid gift is settled (the invitation becomes usable),
+   * so the webhook can hand the session over without Billing and Invites depending on each other.
+   */
+  onInviteGiftPaid(h: InviteGiftPaidHandler) {
+    this.inviteGiftPaid = h;
+  }
+
+  /**
+   * M-R355: the ¥88 gift of an invitation as a one-time payment in the same Embedded Checkout as the gems, tagged
+   * `kind: invite_gift` (never credited as a gem). STRIPE_INVITE_PRICE_ID when set, else an inline ¥88 price. Demo mode
+   * (no key): { mode: 'demo' } and the caller makes the invitation usable without a charge.
+   */
+  async inviteGiftCheckout(userId: string, inviteId: string): Promise<InviteGiftCheckout> {
+    if (!this.stripe) return { mode: 'demo' };
+    const stripe = this.stripe;
+    return this.stripeErrors(async () => {
+      const pk = this.cfg.STRIPE_PUBLISHABLE_KEY;
+      if (!pk) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'BILLING_MISCONFIGURED', 'STRIPE_PUBLISHABLE_KEY is not set');
+      const u = await this.load(userId);
+      const customer = await this.customerFor(stripe, u);
+      const metadata = { userId, inviteId, kind: INVITE_GIFT_KIND };
+      const line: Stripe.Checkout.SessionCreateParams.LineItem = this.cfg.STRIPE_INVITE_PRICE_ID
+        ? { price: this.cfg.STRIPE_INVITE_PRICE_ID, quantity: 1 }
+        : {
+            quantity: 1,
+            price_data: {
+              currency: 'jpy',
+              unit_amount: INVITE_GIFT_JPY,
+              product_data: { name: `招待状の贈りもの（${INVITE_GIFT_JPY}円）`, description: '招待した人の、最初のマナジェムになります' },
+            },
+          };
+      const session = await stripe.checkout.sessions.create({
+        ui_mode: 'embedded_page',
+        redirect_on_completion: 'never',
+        mode: 'payment',
+        customer,
+        client_reference_id: userId,
+        metadata,
+        payment_intent_data: { metadata },
+        line_items: [line],
+        locale: 'ja',
+      });
+      if (!session.client_secret) throw apiError(HttpStatus.BAD_GATEWAY, 'BILLING_ERROR', 'Checkout has no client secret');
+      return { mode: 'stripe' as const, publishableKey: pk, clientSecret: session.client_secret, sessionId: session.id };
+    });
+  }
+
+  /** M-R355: the inviter's page saw Checkout complete — the paid gift session, checked (NOT_PAID while pending) */
+  async inviteGiftSession(userId: string, sessionId: string): Promise<{ inviteId: string; sessionId: string }> {
+    if (!this.stripe) throw apiError(HttpStatus.CONFLICT, 'BILLING_DEMO', 'Billing is in demo mode');
+    const stripe = this.stripe;
+    const session = await this.stripeErrors(() => stripe.checkout.sessions.retrieve(sessionId));
+    if (session.client_reference_id !== userId) throw apiError(HttpStatus.FORBIDDEN, 'FORBIDDEN', 'Not your checkout');
+    const inviteId = session.metadata?.inviteId;
+    if (session.metadata?.kind !== INVITE_GIFT_KIND || !inviteId) throw apiError(HttpStatus.CONFLICT, 'NOT_AN_INVITE_GIFT', 'Not an invitation checkout');
+    if (!gemPaid(session)) throw apiError(HttpStatus.CONFLICT, 'NOT_PAID', 'The payment is not complete yet');
+    return { inviteId, sessionId: session.id };
+  }
+
   /** P-BILL-1: called by the gem sheet when Embedded Checkout reports completion (NOT_PAID while pending). */
   async confirmGem(userId: string, sessionId: string): Promise<GemCredit> {
     if (!this.stripe) throw apiError(HttpStatus.CONFLICT, 'BILLING_DEMO', 'Billing is in demo mode');
     const stripe = this.stripe;
     const session = await this.stripeErrors(() => stripe.checkout.sessions.retrieve(sessionId));
     if (session.client_reference_id !== userId) throw apiError(HttpStatus.FORBIDDEN, 'FORBIDDEN', 'Not your checkout');
-    if (session.mode !== 'payment' || !session.metadata?.gemId) throw apiError(HttpStatus.CONFLICT, 'NOT_A_GEM', 'Not a mana gem checkout');
+    if (session.mode !== 'payment' || !session.metadata?.gemId || session.metadata?.kind === INVITE_GIFT_KIND) throw apiError(HttpStatus.CONFLICT, 'NOT_A_GEM', 'Not a mana gem checkout');
     if (!gemPaid(session)) throw apiError(HttpStatus.CONFLICT, 'NOT_PAID', 'The payment is not complete yet');
     const credit = await this.creditGemSession(session);
     if (!credit) throw apiError(HttpStatus.CONFLICT, 'NOT_A_GEM', 'Not a mana gem checkout');
@@ -172,7 +238,7 @@ export class BillingService {
   private async creditGemSession(s: Stripe.Checkout.Session): Promise<GemCredit | null> {
     const userId = s.client_reference_id ?? s.metadata?.userId;
     const gemId = s.metadata?.gemId;
-    if (!userId || !gemId) return null;
+    if (!userId || !gemId || s.metadata?.kind === INVITE_GIFT_KIND) return null;
     const kept = Number(s.metadata?.mana);
     const mana = Number.isInteger(kept) && kept > 0 ? kept : findManaGem(gemId)?.mana;
     if (!mana) return null;
@@ -238,7 +304,13 @@ export class BillingService {
         const s = event.data.object;
         // P-BILL-1: a mana gem (one-time payment) adds mana; only the Eclipse (subscription) records an order
         if (s.mode === 'payment') {
-          if (gemPaid(s)) await this.creditGemSession(s);
+          if (!gemPaid(s)) break;
+          // M-R355: an invitation's gift — the invitation becomes usable (InvitesService, once per session)
+          if (s.metadata?.kind === INVITE_GIFT_KIND) {
+            const userId = s.client_reference_id ?? s.metadata?.userId;
+            const inviteId = s.metadata?.inviteId;
+            if (userId && inviteId && this.inviteGiftPaid) await this.inviteGiftPaid({ inviteId, userId, sessionId: s.id });
+          } else await this.creditGemSession(s);
         } else if (s.mode === 'subscription' && event.type === 'checkout.session.completed' && s.client_reference_id && this.paid(s)) {
           await this.record(s.client_reference_id, s);
         }

@@ -46,6 +46,8 @@ export interface Me {
    * and light, never a number); `readyAt` once day 9's time is known
    */
   batiEgg?: { nth?: 2 | 3; readyAt: string | null; ready: boolean; growth?: number } | null;
+  /** M-R355: invitations can be made now (shared canInvite: from the day after the Eclipse) */
+  canInvite?: boolean;
   /** Day 7: when the Eclipse was paid for (null = not yet). */
   orderedAt: string | null;
   /** Registered voices (Fish Audio): own voice (Saturn, songs) and Bati's voice.
@@ -253,7 +255,8 @@ export interface InviteView {
   inviterName: string;
   /** the inviter's own words on the invitation (null = none) */
   inviterMessage?: string | null;
-  status: 'pending' | 'accepted' | 'revoked' | 'expired';
+  /** awaiting_payment: the inviter's ¥88 is not paid yet (not usable); cancelled: the inviter took it back (M-R355) */
+  status: 'awaiting_payment' | 'pending' | 'accepted' | 'revoked' | 'cancelled' | 'expired';
   expiresAt: string;
 }
 
@@ -262,6 +265,18 @@ export interface MyInviteView extends InviteView {
   /** a voice note was recorded with it (M-R212) */
   voice?: boolean;
   createdAt: string;
+  /** how the gift (¥88 → the friend's mana gem) was paid; null = an invitation of before (no gift, grandfathered) */
+  gift?: import('./inviteGift').InviteGiftPaid | null;
+  /** 〔取り消す〕 is offered: unused; for a paid gift the 88 mana comes back (never money) */
+  cancellable?: boolean;
+}
+
+/** POST /invites: the invitation, and for a Stripe gift the Embedded Checkout to pay it (usable once paid) */
+export interface CreatedInvite {
+  invite: MyInviteView;
+  checkout: { mode: 'stripe'; publishableKey: string; clientSecret: string; sessionId: string } | null;
+  /** the mana left after a mana gift */
+  manaBalance?: number;
 }
 
 export interface WalletView {
