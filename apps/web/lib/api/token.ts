@@ -23,4 +23,16 @@ export const tokenStore = {
       /* ignore */
     }
   },
+  /**
+   * The server answered 401 to a call that carried a token: the session is gone (R22 playtest 2026-11-29 — the screen
+   * went silently back to the look panel). The token is dropped and the page is told once, so it can ask to log in
+   * again (components/SessionLostHost) instead of looping.
+   */
+  lost() {
+    const had = this.get();
+    this.clear();
+    if (had && typeof window !== 'undefined') window.dispatchEvent(new Event(SESSION_LOST));
+  },
 };
+
+export const SESSION_LOST = 'obolo:session-lost';

@@ -42,7 +42,7 @@ export class HttpApi implements Api {
     if (res.status === 204) return undefined as T;
     const json = (await res.json().catch(() => null)) as { error?: { code: string; message: string } } | null;
     if (!res.ok) {
-      if (res.status === 401) tokenStore.clear();
+      if (res.status === 401) tokenStore.lost();
       // suspended by the team (a report review): the app shows a notice over everything
       if (json?.error?.code === 'ACCOUNT_SUSPENDED' && typeof window !== 'undefined') window.dispatchEvent(new Event('obolo:suspended'));
       // the gem ran dry on a making: one notice for the whole app (components/NoManaNotice.tsx)
@@ -105,7 +105,7 @@ export class HttpApi implements Api {
     }
     if (!res.ok || !res.body) {
       const json = (await res.json().catch(() => null)) as { error?: { code: string; message: string } } | null;
-      if (res.status === 401) tokenStore.clear();
+      if (res.status === 401) tokenStore.lost();
       throw new ApiError(res.status, json?.error?.code ?? 'ERROR', json?.error?.message ?? res.statusText);
     }
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -151,7 +151,7 @@ export class HttpApi implements Api {
     }
     if (!res.ok) {
       const json = (await res.json().catch(() => null)) as { error?: { code: string; message: string } } | null;
-      if (res.status === 401) tokenStore.clear();
+      if (res.status === 401) tokenStore.lost();
       throw new ApiError(res.status, json?.error?.code ?? 'ERROR', json?.error?.message ?? res.statusText);
     }
     return res.blob();
@@ -393,7 +393,7 @@ export class HttpApi implements Api {
         } catch {
           j = null;
         }
-        if (x.status === 401) tokenStore.clear();
+        if (x.status === 401) tokenStore.lost();
         reject(new ApiError(x.status, j?.error?.code ?? 'ERROR', j?.error?.message ?? x.statusText));
       };
       x.onerror = () => reject(new ApiError(0, 'NETWORK', 'Network error'));
