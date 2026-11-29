@@ -22,7 +22,20 @@ export const triesKey = (f: PlanetFigure) => `${f}#tries`;
 export const srcKey = (f: PlanetFigure) => `${f}#src`;
 export const cutKey = (f: PlanetFigure) => `${f}#cut`;
 export const cutFailKey = (f: PlanetFigure) => `${f}#cutfail`;
-export const CUT_VERSION = '2';
+export const CUT_VERSION = '3';
+/**
+ * Client report 2026-11-29: the figures with a mast or balloon strings (Mercury, Uranus) are checked for the paper gaps
+ * the cut leaves between them (media/cut.ts GAP) — from CUT_VERSION 3 on. Theirs cut before (a mark of version 1–2:
+ * '2:colour', 'r2', 'x2:…') are cut again by the re-cut backfill, without painting.
+ */
+export const GAP_CHECKED: readonly PlanetFigure[] = ['mercury', 'uranus'];
+export const GAP_CUT_VERSION = 3;
+/** the cut-out's options of a figure kind */
+export const cutOptionsOf = (f: PlanetFigure) => ({ bigHoles: f === 'neptune', gaps: GAP_CHECKED.includes(f) });
+/** the CUT_VERSION a cut mark was made with ('3:colour', 'r3', 'x2:area': 3, 3, 2; none: 0) */
+export const cutVersionOf = (mark: string | undefined): number => (mark ? parseInt(/^[rx]?(\d+)/.exec(mark)?.[1] ?? '0', 10) : 0);
+/** a figure to cut again: never checked, or a gap-checked kind cut before its check existed */
+export const needsRecut = (f: PlanetFigure, mark: string | undefined): boolean => !mark || (GAP_CHECKED.includes(f) && cutVersionOf(mark) < GAP_CUT_VERSION);
 /**
  * M-R328: the version of the prompt a figure was painted with ('f#v'; none: 1) — a figure whose prompt changed
  * (PLANET_FIGURE_PROMPT_VERSION: Mars 2, no light under the saucer) is painted again once by the operators' backfill.
@@ -35,9 +48,9 @@ export const figuresToRepaint = (store: FigureStore | null | undefined, look: st
   if (!e) return [];
   return PLANET_FIGURES.filter((f) => e[f] && versions[f] && parseInt(e[versionKey(f)] ?? '1', 10) < versions[f]!);
 };
-/** the figures of every kept look that were cut before the checked cut (the re-cut backfill) */
+/** the figures of every kept look that were cut before the checked cut, or before their kind's gap check (the re-cut backfill) */
 export const figuresToRecut = (store: FigureStore | null | undefined): { look: string; figure: PlanetFigure; url: string; src?: string }[] =>
-  Object.entries(store ?? {}).flatMap(([look, e]) => PLANET_FIGURES.filter((f) => e[f] && !e[cutKey(f)]).map((f) => ({ look, figure: f, url: e[f], ...(e[srcKey(f)] ? { src: e[srcKey(f)] } : {}) })));
+  Object.entries(store ?? {}).flatMap(([look, e]) => PLANET_FIGURES.filter((f) => e[f] && needsRecut(f, e[cutKey(f)])).map((f) => ({ look, figure: f, url: e[f], ...(e[srcKey(f)] ? { src: e[srcKey(f)] } : {}) })));
 
 /** the figures of one look, without the counters */
 export function figuresOf(store: FigureStore | null | undefined, look: string | null | undefined): PlanetFigures {

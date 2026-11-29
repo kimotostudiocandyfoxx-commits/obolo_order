@@ -1,6 +1,6 @@
 import { Controller, Get, Headers, HttpCode, Inject, Ip, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { PLANET_FIGURES } from '@obolo/shared';
+import { PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { and, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -10,7 +10,7 @@ import { users } from '../db/schema';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
 import { FIGURE_TRIES, PlanetFiguresService, triesKey } from './figures.service';
-import { cutKey, versionKey, WINGS_KEY } from './figures';
+import { cutKey, GAP_CHECKED, GAP_CUT_VERSION, versionKey, WINGS_KEY } from './figures';
 import { PLANET_FIGURE_PROMPT_VERSION } from '@obolo/ai';
 import { costScope } from '../wallet/cost-scope';
 import { LookService } from './look.service';
@@ -249,7 +249,11 @@ const oldPrompt = (entry: ReturnType<typeof sql>) =>
     ),
     sql` OR `,
   );
-/** a figure of any kept look that has no 'f#cut' mark */
+/** a figure of any kept look that has no 'f#cut' mark, or (Mercury, Uranus) one made before the gap check (figures.ts needsRecut) */
+const markOld = (f: PlanetFigure) => {
+  const mark = `(e.value ->> '${cutKey(f)}')`;
+  return GAP_CHECKED.includes(f) ? `(${mark} IS NULL OR COALESCE(substring(${mark} from '^[rx]?([0-9]+)')::int, 0) < ${GAP_CUT_VERSION})` : `${mark} IS NULL`;
+};
 const toRecutOf = (store: ReturnType<typeof sql>) =>
-  sql`EXISTS (SELECT 1 FROM jsonb_each(${store}) e WHERE ${sql.raw(PLANET_FIGURES.map((f) => `((e.value ->> '${f}') IS NOT NULL AND (e.value ->> '${cutKey(f)}') IS NULL)`).join(' OR '))})`;
+  sql`EXISTS (SELECT 1 FROM jsonb_each(${store}) e WHERE ${sql.raw(PLANET_FIGURES.map((f) => `((e.value ->> '${f}') IS NOT NULL AND ${markOld(f)})`).join(' OR '))})`;
 const toRecut = toRecutOf(sql`${users.planetFigures}`);

@@ -13,7 +13,7 @@ import { cutByModel, cutLadder, inspectCut, ladderRecord, llmCutJudge, recutStor
 import { chooseKey, KEY_WORDS, KEYS, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { CUT_VERSION, cutFailKey, cutKey, FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_SIDE, FIGURE_TRIES, figuresOf, figuresToMake, figuresToRecut, figuresToRepaint, srcKey, triesKey, versionKey, wingsToMeasure, encodeWings, WINGS_KEY, type FigureStore } from './figures';
+import { CUT_VERSION, cutFailKey, cutKey, cutOptionsOf, FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_SIDE, FIGURE_TRIES, figuresOf, figuresToMake, figuresToRecut, figuresToRepaint, srcKey, triesKey, versionKey, wingsToMeasure, encodeWings, WINGS_KEY, type FigureStore } from './figures';
 import { measureWings } from './wings';
 
 export { FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_TRIES, figuresOf, figuresToMake, triesKey, type FigureStore };
@@ -124,7 +124,7 @@ export class PlanetFiguresService {
       first: await one(false),
       out: FIGURE_SIDE,
       kind: f,
-      opt: { bigHoles: f === 'neptune' },
+      opt: cutOptionsOf(f),
       model: this.cutModel,
       judge: llmCutJudge(this.llm),
       repaint: async () => ((await mayPaint()) ? one(true) : null),
@@ -270,7 +270,7 @@ export class PlanetFiguresService {
     const judge = llmCutJudge(this.llm);
     for (const t of figuresToRecut(u?.planetFigures)) {
       const f = t.figure;
-      const opt = { bigHoles: f === 'neptune' };
+      const opt = cutOptionsOf(f);
       const stored = await this.media.bytesByUrl(userId, t.url).catch(() => null);
       // the picture could not be read this time: left for the next run
       if (!stored) continue;

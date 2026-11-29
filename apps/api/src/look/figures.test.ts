@@ -4,7 +4,7 @@ import { PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { costScope, type CostCtx } from '../wallet/cost-scope';
 import { featureOfJob } from '../wallet/cost-scope';
 import { FIGURE_RUN_TRIES, FIGURE_TRIES, PlanetFiguresService, figuresOf, figuresToMake, triesKey, type FigureStore } from './figures.service';
-import { cutFailKey, cutKey, srcKey, versionKey, wingsOf, WINGS_KEY } from './figures';
+import { CUT_VERSION, cutFailKey, cutKey, figuresToRecut, needsRecut, srcKey, versionKey, wingsOf, WINGS_KEY } from './figures';
 
 vi.mock('../media/keying', async (orig) => ({ ...(await orig<typeof import('../media/keying')>()), chooseKey: async () => 'green' }));
 /** the cut-out ladder of the tests: passes at once, or does what `ladder.run` says (M-R326) */
@@ -209,7 +209,7 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     // the others: shown, their painting kept, marked as cut by the checked cut
     expect(e.mars).toMatch(/\.png$/);
     expect(e[srcKey('mars')]).toMatch(/\.jpg$/);
-    expect(e[cutKey('mars')]).toBe('2:colour');
+    expect(e[cutKey('mars')]).toBe('3:colour');
     expect(Object.keys(figuresOf(row.planetFigures, LOOK))).toHaveLength(8);
     // never painted again (its tries are spent)
     await s.make({ userId: 'u1', origin: 'https://api' });
@@ -233,7 +233,7 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     expect(boat[0]).toContain('Plain solid pure white background');
     expect(boat[1]).not.toContain('pure white background');
     expect(boat[1]).toContain('pure chroma-key green (#00FF00)');
-    expect(row.planetFigures![LOOK][cutKey('mercury')]).toBe('2:repaint');
+    expect(row.planetFigures![LOOK][cutKey('mercury')]).toBe('3:repaint');
     expect(row.planetFigures![LOOK][triesKey('mercury')]).toBe('2');
   });
 
@@ -275,16 +275,63 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     const e = row.planetFigures[LOOK];
     // the gap went: a new picture, the old one removed; marked as re-cut
     expect(e.mars).not.toBe('https://x/mars.png');
-    expect(e[cutKey('mars')]).toBe('r2');
+    expect(e[cutKey('mars')]).toBe('r3');
     expect(b.removed).toEqual(['https://x/mars.png']);
     // the eaten one cannot be restored: the figure of before stays, marked for a new painting
     expect(e.venus).toBe('https://x/venus.png');
-    expect(e[cutKey('venus')]).toMatch(/^x2:.*area/);
+    expect(e[cutKey('venus')]).toMatch(/^x3:.*area/);
     // already cut by the checked cut: not touched; nothing is ever painted
     expect(e[cutKey('pluto')]).toBe('2:colour');
     expect(b.painted).toHaveLength(0);
     // done once
     expect((await b.s.recut('u1', 'https://api')).checked).toBe(0);
+  });
+
+  it('client 2026-11-29: the boat and the balloons are cut with the paper-gap check; theirs cut before it are cut again, the others are not', async () => {
+    // a new look: Mercury and Uranus go into the ladder with `gaps`, the others without (Neptune keeps its big holes)
+    const seen: Record<string, { gaps?: boolean; bigHoles?: boolean } | undefined> = {};
+    ladder.run = async (a) => {
+      seen[a.kind] = (a as { opt?: { gaps?: boolean; bigHoles?: boolean } }).opt;
+      return { ok: true, png: Buffer.from('cut'), how: 'plain', step: 'colour', source: a.first, tries: [], painted: 1 };
+    };
+    const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null as FigureStore | null };
+    try {
+      await make(row).s.make({ userId: 'u1', origin: 'https://api' });
+    } finally {
+      ladder.run = null;
+    }
+    expect(seen.mercury).toEqual({ bigHoles: false, gaps: true });
+    expect(seen.uranus).toEqual({ bigHoles: false, gaps: true });
+    expect(seen.mars).toEqual({ bigHoles: false, gaps: false });
+    expect(seen.neptune).toEqual({ bigHoles: true, gaps: false });
+    expect(row.planetFigures![LOOK][cutKey('uranus')]).toBe(`${CUT_VERSION}:colour`);
+
+    // which kept figures the re-cut backfill takes
+    expect([needsRecut('uranus', undefined), needsRecut('uranus', '2:colour'), needsRecut('mercury', 'r2'), needsRecut('mercury', 'x2:area')]).toEqual([true, true, true, true]);
+    expect([needsRecut('uranus', '3:colour'), needsRecut('mercury', 'r3:model'), needsRecut('uranus', 'x3:blob'), needsRecut('pluto', '2:colour'), needsRecut('mars', 'r2')]).toEqual([false, false, false, false, false]);
+    const store = { [LOOK]: { uranus: 'https://x/u.png', [cutKey('uranus')]: '2:colour', [srcKey('uranus')]: 'https://x/u.jpg', mercury: 'https://x/m.png', [cutKey('mercury')]: '3:colour', pluto: 'https://x/p.png', [cutKey('pluto')]: '2:colour' } } as FigureStore;
+    expect(figuresToRecut(store).map((t) => [t.figure, t.src])).toEqual([['uranus', 'https://x/u.jpg']]);
+
+    // the re-cut runs on the kept painting with the gap check, no painting; passed: marked with the new version
+    const kept = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: structuredClone(store) };
+    const b = make(kept);
+    const white = await sharp({ create: { width: 16, height: 16, channels: 3, background: '#ffffff' } }).png().toBuffer();
+    (b.s as unknown as { media: { bytesByUrl: unknown } }).media.bytesByUrl = async () => white;
+    const opts: unknown[] = [];
+    ladder.run = async (a) => {
+      opts.push([a.kind, (a as { opt?: unknown }).opt, !!a.repaint]);
+      return { ok: true, png: Buffer.from('cut'), how: 'model', step: 'model', source: a.first, tries: [], painted: 1 };
+    };
+    try {
+      expect(await b.s.recut('u1', 'https://api')).toMatchObject({ checked: 1, changed: 1, failed: 0 });
+    } finally {
+      ladder.run = null;
+    }
+    expect(opts).toEqual([['uranus', { bigHoles: false, gaps: true }, false]]);
+    expect(kept.planetFigures[LOOK][cutKey('uranus')]).toBe('r3:model');
+    expect(kept.planetFigures[LOOK].uranus).not.toBe('https://x/u.png');
+    expect(b.painted).toHaveLength(0);
+    expect(figuresToRecut(kept.planetFigures)).toEqual([]);
   });
 
   it('M-R328: a Mars figure painted with the old prompt (the light beam) is painted again once, through the ladder; a new one carries its prompt version', async () => {

@@ -4,9 +4,12 @@
   - Jupiter  chibi4-<key> (on green) → fig-jupiter-<key>.webp, 260 px
   - Mercury  ship4-<key>  (on white) → fig-mercury-<key>.webp, 260 px
   - Mars / Venus / Uranus / Pluto / Neptune  p5-<planet>-<key> (on white) → fig-<planet>-<key>.webp, 220 px
-Keys: the seven Sushimon and the residents that had no figure yet (brother / sister / monban / kimorin / mikie / user are
+Keys: the seven Sushimon and the residents that had no figure yet (brother / sister / monban / kimorin / mikie / user — the sample own figure — are
 from before and are left alone unless --all is given).
-  python3 scripts/planet-home/roster-figures.py <art folder> [--all]
+Mercury and Uranus (a mast, balloon strings) go through cleancut.unwhite_checked (2026-11-29): the cut is checked for
+paper gaps left (white wedges between strings, strips between a mast and a note) and cut again without them; white
+still left stops the script, nothing is written for that figure. A pure-white part that reads like paper is in KEEP.
+  python3 scripts/planet-home/roster-figures.py <art folder> [--all] [--only mercury,uranus]
   → apps/web/public/planets/sample/"""
 import os
 import sys
@@ -17,7 +20,7 @@ from scipy import ndimage as nd
 SRC = sys.argv[1]
 D = os.path.join(os.path.dirname(__file__), '../../apps/web/public/planets/sample')
 NEW = 'sapon gari ebi uni ika shari kani kaiser freezy hipokin bossg longg hatg croco onimonk'.split()
-OLD = 'kimorin monban mikie brother sister'.split()
+OLD = 'kimorin monban mikie brother sister user'.split()
 KEYS = NEW + (OLD if '--all' in sys.argv else [])
 
 
@@ -80,6 +83,31 @@ def save(im, name, size, q):
     print(name, im.size)
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cleancut import unwhite_checked  # noqa: E402
+
+# the planets whose figures go through the paper-gap check (a mast and a note, balloon strings)
+GAP_CHECKED = ('mercury', 'uranus')
+# pure-white parts that read like paper and stay (points inside them, as fractions of the painting; seen by eye)
+KEEP = {
+    'ship4-user': [(0.279, 0.391)],  # the white note's head
+    # the note's right stem fades into the paper with no outline at its lower end: cut there it ends in a jagged edge,
+    # so it stays as the stem (only a new painting would give it an end)
+    'ship4-hatg': [(0.489, 0.402)],
+}
+ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
+failed = []
+
+
+def checked(src):
+    def cut(im):
+        o, step, gaps = unwhite_checked(im, KEEP.get(src, ()))
+        if gaps:
+            print(f'  {src}: the first cut left {len(gaps)} paper gap(s) — cut again ({step}):', ', '.join(f"{g['area']} px at {g['at']}" for g in gaps))
+        return o
+    return cut
+
+
 for k in KEYS:
     for src, name, cut, size, q in [
         (f'chibi-{k}', f'chibi-{k}', key, 300, 86),
@@ -88,8 +116,19 @@ for k in KEYS:
         (f'ship4-{k}', f'fig-mercury-{k}', unwhite, 260, 88),
         *[(f'p5-{pl}-{k}', f'fig-{pl}-{k}', unwhite, 220, 84) for pl in ['mars', 'venus', 'uranus', 'pluto', 'neptune']],
     ]:
+        planet = name.split('-')[1]
+        if ONLY and planet not in ONLY:
+            continue
         f = f'{SRC}/{src}.jpg'
         if not os.path.exists(f):
             print('MISSING', f)
             continue
-        save(cut(Image.open(f)), name, size, q)
+        if planet in GAP_CHECKED and cut is unwhite:
+            cut = checked(src)
+        try:
+            save(cut(Image.open(f)), name, size, q)
+        except ValueError as e:
+            failed.append(name)
+            print(f'NOT WRITTEN {name}: {e}')
+if failed:
+    sys.exit(f'{len(failed)} figure(s) still have white left: {failed}')

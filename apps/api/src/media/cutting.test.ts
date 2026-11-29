@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { checkCut, CUT } from './cut';
+import { checkCut, CUT, paperGaps } from './cut';
 import { CUT_AREA, CUT_JUDGE_PROMPT, cutByModel, cutLadder, cutPicture, FRINGE_MAX, fringeShare, inspectCut, ladderRecord, llmCutJudge, recutStored, SHAPE_MIN_IOU, shapeIou, type Painting } from './cutting';
 import { cutoutKey } from './keying';
 
@@ -374,5 +374,101 @@ describe('recutStored: a figure of before, only its cut PNG kept (M-R325)', () =
     const eaten = await recutStored(await oldCut(await pic(body)), 'plain');
     expect(eaten.png).toBeNull();
     expect(eaten.eaten).toBe(true);
+  });
+});
+
+describe('client 2026-11-29: the paper gaps between balloon strings and beside a mast (Mercury, Uranus)', () => {
+  /** two balloons on pale thin strings above a body: the wedge between each balloon's two strings is enclosed paper */
+  const BALLOONS = (bg = '#ffffff') =>
+    pic(
+      `<circle cx="95" cy="85" r="55" fill="#f2a46a" stroke="#c07a48" stroke-width="3"/><circle cx="305" cy="85" r="55" fill="#7fb3d8" stroke="#4f7fa8" stroke-width="3"/>` +
+        `<path d="M68 132 L188 262 M122 136 L192 262 M278 136 L208 262 M332 132 L212 262" stroke="#a8a8a8" stroke-width="4" fill="none"/>` +
+        `<circle cx="200" cy="320" r="75" fill="#f4a3c4" stroke="${INK}" stroke-width="5"/>`,
+      bg,
+    );
+
+  it('the colour cut leaves the wedges and the check without `gaps` does not see them (the blind spot); with `gaps` it does', async () => {
+    const src = await BALLOONS();
+    const blind = await cutPicture(src, 256, 'plain');
+    expect(blind.report.problems).toEqual([]);
+    const seen = await cutPicture(src, 256, 'plain', { gaps: true });
+    expect(seen.report.gapsLeft).toBe(2);
+    expect(seen.report.problems).toEqual(['holes']);
+    // the cut itself is the same (only the check changed): a white balloon or note that looks like the paper is never cut away by it
+    expect(Buffer.compare(blind.png, seen.png)).toBe(0);
+    const i = await inspectCut(seen, { background: 'plain', kind: 'uranus' });
+    expect(i.failed).toContain('blob');
+  });
+
+  it('a compact white speck (an eye), a cream balloon and a white balloon with shading are not paper gaps', async () => {
+    const defs = '<defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe2ec"/></radialGradient></defs>';
+    const body =
+      `<circle cx="120" cy="110" r="70" fill="#f3e8d2" stroke="#b49a70" stroke-width="3"/><circle cx="280" cy="110" r="70" fill="url(#g)" stroke="#9aa0b4" stroke-width="3"/>` +
+      `${BODY.replace('cy="210"', 'cy="290"')}<circle cx="150" cy="270" r="4" fill="#ffffff" stroke="${INK}" stroke-width="2"/>`;
+    const r = await cutPicture(await pic(body, '#ffffff', defs), 256, 'plain', { gaps: true });
+    expect(r.report.gapsLeft).toBe(0);
+    expect(r.report.problems).toEqual([]);
+  });
+
+  it('without a model nothing is removed by guess: the ladder paints again on a key colour, the key clears every gap and it passes', async () => {
+    let asked = 0;
+    const r = await cutLadder({
+      first: { data: await BALLOONS(), mime: 'image/png', background: 'plain' },
+      out: 256,
+      kind: 'uranus',
+      opt: { gaps: true },
+      repaint: async () => (asked++, { data: await BALLOONS('#00ff00'), mime: 'image/png', background: 'green' }),
+    });
+    expect(r.tries).toEqual([{ step: 'colour', failed: ['blob'], reason: '' }]);
+    expect(r.ok && [r.step, r.how, r.painted]).toEqual(['repaint', 'key', 2]);
+    expect(r.tries).toEqual([{ step: 'colour', failed: ['blob'], reason: '' }]);
+    expect(asked).toBe(1);
+  });
+
+  /** a background-removal "model" that keeps the balloons, the strings and the body — and the wedges too when `wedges` */
+  const shapeModel = (wedges: boolean) => ({
+    name: 'fake',
+    calls: 0,
+    async remove(img: { data: Buffer; mime: string }) {
+      this.calls++;
+      const fill = wedges ? '<polygon points="68,132 122,136 192,262 188,262" fill="#fff"/><polygon points="278,136 332,132 212,262 208,262" fill="#fff"/>' : '';
+      const mask = Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><circle cx="95" cy="85" r="57" fill="#fff"/><circle cx="305" cy="85" r="57" fill="#fff"/>` +
+          `<path d="M68 132 L188 262 M122 136 L192 262 M278 136 L208 262 M332 132 L212 262" stroke="#fff" stroke-width="6" fill="none"/><circle cx="200" cy="320" r="78" fill="#fff"/>${fill}</svg>`,
+      );
+      return { data: await sharp(img.data).ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer(), mime: 'image/png' };
+    },
+  });
+
+  it('with the model: the gaps it removes too are removed by the free rung — no painting', async () => {
+    const m = shapeModel(false);
+    let asked = 0;
+    const r = await cutLadder({
+      first: { data: await BALLOONS(), mime: 'image/png', background: 'plain' },
+      out: 256,
+      kind: 'uranus',
+      opt: { gaps: true },
+      model: m,
+      repaint: async () => (asked++, null),
+    });
+    // the colour cut kept the wedges the model removed: the gap check and the shape check both say so
+    expect(r.tries).toEqual([{ step: 'colour', failed: ['blob', 'shape'], reason: '' }]);
+    expect(r.ok && [r.step, r.how, r.painted]).toEqual(['gaps', 'plain', 1]);
+    expect(asked).toBe(0);
+  });
+
+  it('a gap the model keeps is part of the figure (a glossy white note, a white rim): not flagged, never removed', async () => {
+    const r = await cutLadder({ first: { data: await BALLOONS(), mime: 'image/png', background: 'plain' }, out: 256, kind: 'uranus', opt: { gaps: true }, model: shapeModel(true) });
+    expect(r.ok && [r.step, r.tries]).toEqual(['colour', []]);
+    const { data, info } = await sharp(await BALLOONS()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const kept = new Uint8Array(info.width * info.height).fill(255);
+    expect(paperGaps(new Uint8Array(data), null, info.width, info.height, [255, 255, 255], undefined, kept)).toHaveLength(0);
+  });
+
+  it('paperGaps finds the wedges on the painting itself, and none once they are cut away', async () => {
+    const { data, info } = await sharp(await BALLOONS()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const px = new Uint8Array(data);
+    expect(paperGaps(px, null, info.width, info.height, [255, 255, 255])).toHaveLength(2);
+    expect(paperGaps(px, new Uint8Array(info.width * info.height), info.width, info.height, [255, 255, 255])).toHaveLength(0);
   });
 });

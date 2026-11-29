@@ -7,6 +7,11 @@ from scipy import ndimage as nd
 
 
 def unwhite(im):
+    return _cut(im, _clear(im))
+
+
+def _clear(im, gaps=False, keep=()):
+    """the prototype's matte: True where the background goes (`gaps`: the paper gaps too, see paper_gaps)"""
     a = np.asarray(im.convert('RGB')).astype(np.float32)
     h, w, _ = a.shape
     bd = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
@@ -32,11 +37,97 @@ def unwhite(im):
             if dist[ring].mean() > 45:
                 hole |= comp
     clear = out | hole
-    al = Image.fromarray(((~clear) * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.0))
+    if gaps:
+        for g in paper_gaps(im, keep)[0]:
+            clear |= g['mask']
+    return clear
+
+
+def _alpha(clear):
+    return Image.fromarray(((~clear) * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.0))
+
+
+def _cut(im, clear):
     o = im.convert('RGBA')
-    o.putalpha(al)
+    o.putalpha(_alpha(clear))
     bb = o.getbbox()
     return o.crop(bb) if bb else o
+
+
+# --- 2026-11-29: the paper gaps the prototype's rule leaves ---------------------------------------------------------
+# The prototype removes an enclosed patch of paper only when the ring around it is on average > 45 from the paper. A
+# gap between thin pale balloon strings (Uranus) or between a mast and a cream note (Mercury) has a paler ring, so the
+# paper stayed there as white wedges and strips (client, 2026-11-29). A paper gap: enclosed, background-like, the
+# paper itself (mean distance <= GAP_DIST, luminance std <= GAP_STD: flat), at least GAP_MIN of the picture, with a
+# ring that is not paper (>= GAP_RING); one smaller than the prototype's minimum (GAP_SMALL) must be a sliver (bbox
+# aspect >= GAP_ASPECT) — an eye's white or a highlight is compact. Legit whites are cream/shaded (mean distance >= 10)
+# and are not touched; a pure-white part that looks like paper is named in `keep` (points as fractions of the picture).
+GAP_DIST = 6
+GAP_STD = 3
+GAP_MIN = 0.0001
+GAP_RING = 20
+GAP_SMALL = 0.0006
+GAP_ASPECT = 2.5
+KEEP_PX = 3
+
+
+def paper_gaps(im, keep=()):
+    """the paper gaps of a painting on white: ([{mask, area, at}], [the ones kept because a `keep` point is in them])"""
+    a = np.asarray(im.convert('RGB')).astype(np.float32)
+    h, w, _ = a.shape
+    bd = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    bg = np.median(bd, axis=0)
+    dist = np.abs(a - bg).max(2)
+    lum = a.mean(2)
+    grad = np.hypot(nd.sobel(lum, 1), nd.sobel(lum, 0))
+    lab, n = nd.label((dist <= 12) & (grad < 60))
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    pts = [(int(x * w), int(y * h)) for x, y in keep]
+    gaps, kept = [], []
+    if not n:
+        return gaps, kept
+    idx = np.arange(1, n + 1)
+    area = nd.sum(np.ones_like(lab), lab, idx)
+    md = nd.mean(dist, lab, idx)
+    sd = nd.standard_deviation(lum, lab, idx)
+    boxes = nd.find_objects(lab)
+    for k, ar, m, sdv in zip(idx, area, md, sd):
+        if k in edge or ar < GAP_MIN * h * w or m > GAP_DIST or sdv > GAP_STD:
+            continue
+        sl = boxes[k - 1]
+        bh, bw = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if ar < GAP_SMALL * h * w and max(bw, bh) / min(bw, bh) < GAP_ASPECT:
+            continue
+        comp = lab == k
+        ring = nd.binary_dilation(comp, iterations=3) & ~comp
+        if dist[ring].mean() < GAP_RING:
+            continue
+        ys, xs = np.nonzero(comp)
+        g = {'mask': comp, 'area': int(ar), 'at': (round(float(xs.mean()) / w, 3), round(float(ys.mean()) / h, 3))}
+        near = nd.binary_dilation(comp, iterations=KEEP_PX)
+        (kept if any(0 <= x < w and 0 <= y < h and near[y, x] for x, y in pts) else gaps).append(g)
+    return gaps, kept
+
+
+def leftover_gaps(im, clear, keep=()):
+    """the check: the paper gaps a matte (`clear`, True = removed) left opaque — [{area, at}] (empty: clean)"""
+    al = np.asarray(_alpha(clear)).astype(np.float32)
+    return [{'area': g['area'], 'at': g['at']} for g in paper_gaps(im, keep)[0] if al[g['mask']].mean() > 128]
+
+
+def unwhite_checked(im, keep=()):
+    """the cast's cut for a painting on white with strings or a mast (Mercury, Uranus): the prototype's cut, checked for
+    paper gaps left; failed, cut again with the gaps removed and checked again. Returns (picture, step, removed gaps);
+    raises when white is still left after the retry (nothing is to be shipped)."""
+    c = _clear(im)
+    left = leftover_gaps(im, c, keep)
+    if not left:
+        return _cut(im, c), 'colour', []
+    c = _clear(im, gaps=True, keep=keep)
+    still = leftover_gaps(im, c, keep)
+    if still:
+        raise ValueError(f'paper white left after the retry: {still}')
+    return _cut(im, c), 'gaps', left
 
 
 def cleancut(im):

@@ -65,6 +65,8 @@ export const CUT = {
   /** holes on a key colour: a kept region this close to the key (mean) and this flat */
   KEY_HOLE_MEAN: 40,
   KEY_HOLE_STD: 6,
+  /** on a key colour, a pixel this close to the key is the key itself (the leak check leaves it out) */
+  KEY_PURE: 20,
 } as const;
 
 export type CutProblem = 'eaten' | 'leftover' | 'holes';
@@ -80,6 +82,8 @@ export interface CutReport {
   holesRemoved: number;
   /** background-coloured holes still in the figure */
   holesLeft: number;
+  /** paper gaps still in the figure (only counted with CheckOptions.gaps: between balloon strings, beside a mast) */
+  gapsLeft: number;
   problems: CutProblem[];
 }
 export const cutOk = (r: CutReport) => r.problems.length === 0;
@@ -271,11 +275,115 @@ function holesOf(W: number, H: number, r: HoleRules): { mask: Uint8Array; sizes:
   return { mask, sizes: out };
 }
 
+/**
+ * Client report 2026-11-29: the Mercury boats (a mast beside a note) and the Uranus balloons (thin strings) kept white
+ * wedges of the paper. holesOf only takes a gap ringed by an outline (a dark ring); between pale strings, or between a
+ * mast and a cream note, there is none — so the cut left them and the check did not see them either. A paper gap:
+ * an enclosed background-like region that is the paper itself (mean distance <= DIST, luminance std <= STD: flat), at
+ * least MIN_AREA of the picture, with a ring that is not paper (mean distance >= RING); one under SMALL of the picture
+ * must be a sliver (its box at least ASPECT times longer than wide) — an eye's white or a highlight is compact. Legit
+ * whites (a white balloon, a cream note) are shaded or cream (mean distance >= 10) and are not paper gaps. Measured on
+ * the cast's 42 Mercury / Uranus paintings (scripts/planet-home/cleancut.py paper_gaps, the same rule).
+ */
+export const GAP = { DIST: 6, STD: 3, MIN_AREA: 0.0001, RING: 20, SMALL: 0.0006, ASPECT: 2.5, RING_PX: 3 } as const;
+
+/**
+ * The paper gaps of a picture painted on a plain light background (`original`, measured background `bg`) that `keep`
+ * (1 = kept) still holds for the most part; all of them when `keep` is null. Returns each one's size (px); `mask`, when
+ * given, gets them set to 1. `keptBy`: the alpha (one byte a pixel, the same grid) of the background-removal model's cut
+ * of the same painting — a region the model keeps is part of the figure (a glossy white note, a white boat's rim), not
+ * a gap: the model, which knows objects, is the arbiter of what only looks like the paper.
+ */
+export function paperGaps(original: Uint8Array, keep: Uint8Array | null, W: number, H: number, bg: Rgb3, mask?: Uint8Array, keptBy?: Uint8Array): number[] {
+  const N = W * H;
+  const dist = distTo(original, N, bg);
+  const lum = luminance(original, N);
+  const grad = sobel(lum, W, H);
+  const like = new Uint8Array(N);
+  for (let i = 0; i < N; i++) like[i] = dist[i] <= CUT.BG_DIST && grad[i] < CUT.EDGE_GRAD ? 1 : 0;
+  const { lab, sizes, edge } = regions(like, W, H);
+  const n = sizes.length - 1;
+  const sd = new Float64Array(n + 1);
+  const sl = new Float64Array(n + 1);
+  const sl2 = new Float64Array(n + 1);
+  const held = new Int32Array(n + 1);
+  const byModel = new Int32Array(n + 1);
+  const x0 = new Int32Array(n + 1).fill(W);
+  const x1 = new Int32Array(n + 1);
+  const y0 = new Int32Array(n + 1).fill(H);
+  const y1 = new Int32Array(n + 1);
+  for (let i = 0; i < N; i++) {
+    const k = lab[i];
+    if (!k) continue;
+    sd[k] += dist[i];
+    sl[k] += lum[i];
+    sl2[k] += lum[i] * lum[i];
+    if (!keep || keep[i]) held[k]++;
+    if (keptBy && keptBy[i] > 127) byModel[k]++;
+    const x = i % W;
+    const y = (i / W) | 0;
+    if (x < x0[k]) x0[k] = x;
+    if (x > x1[k]) x1[k] = x;
+    if (y < y0[k]) y0[k] = y;
+    if (y > y1[k]) y1[k] = y;
+  }
+  const out: number[] = [];
+  const R = GAP.RING_PX;
+  for (let k = 1; k <= n; k++) {
+    const a = sizes[k];
+    if (edge[k] || a < GAP.MIN_AREA * N || held[k] * 2 <= a || byModel[k] * 2 > a) continue;
+    const m = sl[k] / a;
+    if (sd[k] / a > GAP.DIST || Math.sqrt(Math.max(0, sl2[k] / a - m * m)) > GAP.STD) continue;
+    const w = x1[k] - x0[k] + 1;
+    const h = y1[k] - y0[k] + 1;
+    if (a < GAP.SMALL * N && Math.max(w, h) / Math.min(w, h) < GAP.ASPECT) continue;
+    // the ring: R 4-connected dilations of the region, without it
+    const bx0 = Math.max(0, x0[k] - R);
+    const by0 = Math.max(0, y0[k] - R);
+    const bw = Math.min(W - 1, x1[k] + R) - bx0 + 1;
+    const bh = Math.min(H - 1, y1[k] + R) - by0 + 1;
+    let cur = new Uint8Array(bw * bh);
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) if (lab[(y + by0) * W + x + bx0] === k) cur[y * bw + x] = 1;
+    for (let it = 0; it < R; it++) {
+      const nx = new Uint8Array(cur);
+      for (let y = 0; y < bh; y++)
+        for (let x = 0; x < bw; x++) {
+          const j = y * bw + x;
+          if (!cur[j] && ((x > 0 && cur[j - 1]) || (x < bw - 1 && cur[j + 1]) || (y > 0 && cur[j - bw]) || (y < bh - 1 && cur[j + bw]))) nx[j] = 1;
+        }
+      cur = nx;
+    }
+    let ringN = 0;
+    let ringD = 0;
+    for (let y = 0; y < bh; y++)
+      for (let x = 0; x < bw; x++) {
+        const i = (y + by0) * W + x + bx0;
+        if (!cur[y * bw + x] || lab[i] === k) continue;
+        ringN++;
+        ringD += dist[i];
+      }
+    if (!ringN || ringD / ringN < GAP.RING) continue;
+    out.push(a);
+    if (mask) for (let y = y0[k]; y <= y1[k]; y++) for (let x = x0[k]; x <= x1[k]; x++) if (lab[y * W + x] === k) mask[y * W + x] = 1;
+  }
+  return out;
+}
+
 export interface PlainOptions {
   /** the soft grey shadow the painter leaves under the feet goes too (the kororin designs; cutoutWhite's noShadow) */
   noShadow?: boolean;
   /** a hole may be bigger than CUT.HOLE_MAX_SHARE of the figure (the Neptune bubble: the figure floats inside it) */
   bigHoles?: boolean;
+  /**
+   * the check also looks for paper gaps left (GAP: between balloon strings, beside a mast — Mercury, Uranus). Only the
+   * check: the matte does not remove them (a pure-white part such as a glossy white note looks like the paper); a cut
+   * with one fails and the ladder retries (the model's cut, then a painting on a key colour, which clears every gap)
+   */
+  gaps?: boolean;
+  /** the matte removes the paper gaps too (cutLadder's free 'gaps' step, after a colour cut that left some) */
+  removeGaps?: boolean;
+  /** the model's alpha of the same painting on the work grid (paperGaps `keptBy`): what it keeps is never a gap */
+  gapsKeptBy?: Uint8Array;
 }
 export interface PlainMatte {
   bg: Rgb3;
@@ -386,6 +494,13 @@ export function plainMatte(px: Uint8Array, W: number, H: number, opt: PlainOptio
         holeArea += lab.sizes[k];
       }
   }
+  if (opt.removeGaps) {
+    const g = new Uint8Array(N);
+    const sizes = paperGaps(px, null, W, H, bg, g, opt.gapsKeptBy);
+    for (let i = 0; i < N; i++) if (g[i]) clear[i] = 1;
+    holesRemoved += sizes.length;
+    holeArea += sizes.reduce((a, b) => a + b, 0);
+  }
   // the alpha: gone where cleared; a pixel touching the cleared part fades by how background-coloured it is; then a light feather
   const a = new Float32Array(N);
   for (let y = 0; y < H; y++)
@@ -479,6 +594,10 @@ export interface CheckOptions {
   holeArea?: number;
   /** the Neptune bubble: big holes are meant */
   bigHoles?: boolean;
+  /** count the paper gaps left too (PlainOptions.gaps; a plain background only) */
+  gaps?: boolean;
+  /** PlainOptions.gapsKeptBy */
+  gapsKeptBy?: Uint8Array;
 }
 
 /**
@@ -524,9 +643,11 @@ export function checkCut(original: Uint8Array, alpha: Uint8Array, W: number, H: 
   };
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]] as const) sweep(dx, dy);
   let leak = 0;
-  for (let i = 0; i < N; i++) if (gone[i] && enclosed[i] && out.edge[out.lab[i]]) leak++;
   // background-coloured gaps still in the figure
   const dist = distTo(original, N, opt.bg);
+  // on a key colour, a removed pixel of the key itself is the background seen through (between balloon strings: the
+  // key's fringe cut can open a thin string), never an eaten body: not a leak (client 2026-11-29)
+  for (let i = 0; i < N; i++) if (gone[i] && enclosed[i] && out.edge[out.lab[i]] && (opt.kind === 'plain' || dist[i] > CUT.KEY_PURE)) leak++;
   const lum = luminance(original, N);
   const grad = sobel(lum, W, H);
   const like = new Uint8Array(N);
@@ -544,6 +665,7 @@ export function checkCut(original: Uint8Array, alpha: Uint8Array, W: number, H: 
   });
   const figure = Math.max(1, kept + (opt.holeArea ?? 0));
   const holesLeft = opt.bigHoles ? left.sizes.length : left.sizes.filter((s) => s <= CUT.HOLE_MAX_SHARE * figure).length;
+  const gapsLeft = plain && opt.gaps ? paperGaps(original, keep, W, H, opt.bg, undefined, opt.gapsKeptBy).length : 0;
   const report: CutReport = {
     kept: kept / N,
     borderKept: border / (2 * (W + H)),
@@ -551,11 +673,12 @@ export function checkCut(original: Uint8Array, alpha: Uint8Array, W: number, H: 
     holes: (opt.holeArea ?? 0) / figure,
     holesRemoved: opt.holesRemoved ?? 0,
     holesLeft,
+    gapsLeft,
     problems: [],
   };
   if (report.kept < CUT.MIN_KEPT || report.leak > CUT.MAX_LEAK || (!opt.bigHoles && report.holes > CUT.MAX_HOLES)) report.problems.push('eaten');
   if (report.kept > CUT.MAX_KEPT || report.borderKept > CUT.MAX_BORDER_KEPT) report.problems.push('leftover');
-  if (holesLeft > 0) report.problems.push('holes');
+  if (holesLeft > 0 || gapsLeft > 0) report.problems.push('holes');
   return report;
 }
 
