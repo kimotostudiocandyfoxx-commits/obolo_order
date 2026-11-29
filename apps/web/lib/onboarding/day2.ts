@@ -455,9 +455,7 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: ['kimorin-sun', '@me'] },
   { t: 'say', who: 'KIMORIN', text: 'あなたの姿、とてもいいですね。、、、私も、この姿、とっても気に入っております。' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、ただし。今のは、、、最初だけの、特別だ。' },
-  { t: 'say', who: 'OBOLON', text: 'ここから先は、、、バティと一緒に、魔法を唱えるんだ。' },
-  { t: 'say', who: 'KIMORIN', text: 'バティ？' },
+  // (client 2026-11-29: 「今のは、、、最初だけの、特別だ。」 and what followed it are cut — straight on to the Bati)
   { t: 'say', who: 'OBOLON', text: 'それでは、、、魔法の相方、バティを、誕生させよう。' },
 
   // M-R209 / M-R334: {bati} is born — the egg, the mana gem, KIMORIN's food (うんちピンポンくん), then {name}'s food and {bati}
