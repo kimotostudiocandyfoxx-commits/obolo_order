@@ -638,10 +638,7 @@ export const DAY2: Step[] = [
   { t: 'batitalk', first: true },
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
-  { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] }, // となりで、KIMORINが、うんちピンポンくんに顔を近づける
-  { t: 'say', who: 'KIMORIN', text: 'では、私も。……宇宙一の発明家は、誰ですか？' },
-  { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
-  { t: 'say', who: 'KIMORIN', text: '……さすが、よく調べていますね。' },
+  // (client 2026-11-29: KIMORIN asking うんちピンポンくん 「宇宙一の発明家は、誰ですか？」 is cut)
   // M-R222: {bati} keeps only what the member asks it to (「覚えといて」), five at most; shown on its card
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: 'ねえ、{neo}。覚えておいてほしいことがあったら、『覚えといて』って言ってね！' },
