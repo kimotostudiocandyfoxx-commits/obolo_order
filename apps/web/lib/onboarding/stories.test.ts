@@ -256,7 +256,6 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       evolve('bati'),
       say('これが、ぼくの姿だね！'),
       say('……うんちピンポンくんも、負けていませんよ。'),
-      say('ねえ、{neo}！　ボクたち、新しい姿になったね！'),
       t.indexOf('batitalk'),
     ];
     expect(order.every((x, k, a) => x > -1 && (k === 0 || x > a[k - 1])), JSON.stringify(order)).toBe(true);
@@ -308,8 +307,8 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(t).not.toContain('batilook');
     expect(JSON.stringify(steps)).not.toMatch(/これで、決まり？|ボクの見た目も、\{neo\}の好きにして|この姿、気に入った/);
     const k = steps.findIndex((s) => s.t === 'scene' && s.id === 'D03-S008');
-    const first = steps.slice(k).find((s) => s.t === 'say');
-    expect(first).toEqual({ t: 'say', who: 'バティ', text: 'ねえ、{neo}！　ボクたち、新しい姿になったね！' });
+    // {bati}'s 「ねえ、{neo}！　ボクたち、新しい姿になったね！」 is cut (client 2026-11-29): the chat opens on the notice
+    expect(JSON.stringify(steps)).not.toContain('新しい姿になったね');
     expect(steps.slice(k).find((s) => s.t === 'notice')).toEqual({ t: 'notice', text: '{neo}と{bati}の姿は、しばらくこのまま。Obolo Orderになったら、マナを使って、今の姿から変えられます' });
     expect(steps.some((s) => s.t === 'set' && s.key === 'f_d03_bati_look' && s.value === 'true')).toBe(true);
     const research = steps.findIndex((s) => s.t === 'say' && s.text === '{bati}は、、、マナの力で、調べるのが、得意だ。');

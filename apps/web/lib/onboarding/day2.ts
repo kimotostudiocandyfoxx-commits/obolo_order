@@ -624,7 +624,7 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'face', who: '@bati', expr: 'sparkle' },
   // M-R338: {bati}'s look was decided at the bowl of water (D03-S005b) — the free four-card restyle is gone
-  { t: 'say', who: 'バティ', text: 'ねえ、{neo}！　ボクたち、新しい姿になったね！' },
+  // (client 2026-11-29: {bati}'s 「ねえ、{neo}！　ボクたち、新しい姿になったね！」 is cut)
   { t: 'set', key: 'f_d03_bati_look', value: 'true' },
   { t: 'notice', text: '{neo}と{bati}の姿は、しばらくこのまま。Obolo Orderになったら、マナを使って、今の姿から変えられます' },
   { t: 'sprite', image: ['obolon', '@bati'] },
