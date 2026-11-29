@@ -17,29 +17,10 @@ describe('たまごに声を聞かせる (D03-S005, M-R246 / M-R247)', () => {
     expect(afterTake(3.2 + 6.9)).toBe('full');
   });
 
-  it('day 2 (M-R334): the voice comes after {bati} is born and named — OBOLON’s two lines, the mic, then {bati} has learnt it; the short line verbatim', () => {
-    const at = DAY2.findIndex((s) => s.t === 'eggvoice');
-    const hatch = DAY2.findIndex((s) => s.t === 'hatch');
-    const named = DAY2.findIndex((s) => s.t === 'batiname');
-    expect(hatch).toBeGreaterThan(0);
-    expect(named).toBeGreaterThan(hatch);
-    expect(at).toBeGreaterThan(named);
-    expect(DAY2[at - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '{bati}は、、、{name}の声を、覚える。' });
-    expect(DAY2[at - 1]).toEqual({ t: 'say', who: 'OBOLON', text: 'だから、、、声を、聞かせてやれ。' });
-    expect(DAY2.slice(at).find((s) => s.t === 'say')).toEqual({ t: 'say', who: 'バティ', text: '{name}の声、おぼえたよ！' });
-    // KIMORIN's 「何と話しかければ」 passage is gone
-    expect(DAY2.some((s) => s.t === 'say' && s.text.includes('なんて話しかければいいか'))).toBe(false);
-    const step = DAY2[at] as Extract<(typeof DAY2)[number], { t: 'eggvoice' }>;
-    expect(step.short).toEqual({ t: 'say', who: 'OBOLON', text: '、、、もう少し、聞かせてやれ。' });
-    expect(step.example).toBe('よろしくね。いっしょに、いろんな星に行こう。');
-    // M-R247: no explanation in the scene (only the ⓘ) — the consent words are not a line or a notice of the story
-    expect(JSON.stringify(DAY2)).not.toContain('相方の声のためだけに使い');
-    // M-R342: the voice is not {bati}'s any more — the ⓘ says what it is used for now
-    expect(JSON.stringify(DAY2)).not.toContain('真似して');
-    expect(BATI_VOICE_EXPLAIN).toBe('あなたの声は、ダチへの声メッセージを、あなたの声できれいに読むために使います。ほかには使いません。あとで設定から消せます');
-    expect(BATI_VOICE_EXPLAIN).not.toMatch(/相方の声|高く/);
+  it('day 2 (M-R361, client 2026-11-29): no voice-taking — {bati} speaks in its chosen voice and never learns {name}\'s', () => {
+    expect(DAY2.some((s) => s.t === 'eggvoice')).toBe(false);
+    expect(DAY2.some((s) => s.t === 'say' && (s.text.includes('声を、聞かせてやれ') || s.text.includes('の声、おぼえたよ')))).toBe(false);
   });
-
   it('M-R250 / M-R334: under 13 the photo passage is skipped — OBOLON asks for the wished look instead (the branch f_media no)', () => {
     const b = DAY2.find((s) => s.t === 'branch' && s.key === 'f_media') as Extract<(typeof DAY2)[number], { t: 'branch' }>;
     expect(b.cases.no).toBe('look-wish');
