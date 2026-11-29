@@ -1,5 +1,5 @@
 import { MockProvider } from '@obolo/ai';
-import { KIND_HOME_PLANET, PLANET_FIGURE_OF, PLANET_FLY_HOURS, type HomePlanet, type HomeWork, type PlanetWorkKind } from '@obolo/shared';
+import { HOME_PLANETS, KIND_HOME_PLANET, PLANET_FIGURE_OF, PLANET_FLY_HOURS, WORK_SCOPES, planetHomeIsNew, type HomePlanet, type HomeWork, type PlanetWorkKind, type WorkScope } from '@obolo/shared';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SongRetitleService } from '../compose/song-retitle.service';
@@ -404,4 +404,166 @@ describe.skipIf(!URL)('月で作る → 星: each kind made, flown, shown, chang
     await storage.remove(me, 'game', id);
     await gone('neptune', id);
   });
+});
+
+/**
+ * Client 2026-11-29 — every planet on the new home (PLANET_HOMES_ON_BY_DEFAULT = all eight): each of the eight Moon kinds
+ * × each send scope (planet / dachi / mine), flown with the call the Moon's 〔〇〇に飛ばす〕〔ダチに飛ばす〕〔マイ〇〇に飛ばす〕
+ * make (components/atelier/makers.ts fly), read with the new homes' own queries: the home (GET /planet-home/:planet →
+ * feed: own / around / far), the profile (person), ☆ into Bluena (save) and each planet's opener (▶ / tap).
+ * planet: everyone (a dachi, a 推し who is not a dachi, a stranger once public and checked); dachi: the dachi only;
+ * mine: only the maker, in マイ〇〇 (their own place) and their own profile.
+ */
+describe.skipIf(!URL)('月 → 星 on the new homes: every kind × every scope (Postgres)', () => {
+  let db: Database;
+  let me = '';
+  let dachi = '';
+  let oshi = '';
+  let stranger = '';
+  const LOOK = 'https://x/look-s.png';
+  const llm = new MockProvider();
+  let works: PlanetWorksService;
+  let home: PlanetHomeService;
+  let continents: ContinentsService;
+
+  const q = async <T = Record<string, unknown>>(s: ReturnType<typeof sql>) => ((await db.write.execute(s)) as unknown as { rows: T[] }).rows;
+  const user = async (name: string) =>
+    (await q<{ id: string }>(sql`INSERT INTO users (email, handle, display_name, avatar_url, onboarding_json) VALUES (${`${name}@m2pscope.test`}, ${`m2psc_${name}`}, ${name}, ${LOOK}, ${JSON.stringify({ birthYear: 1990, 'look.icon': `https://x/icon-${name}.png` })}::jsonb) RETURNING id`))[0].id;
+  const wipe = async () => {
+    const mine = sql`(SELECT id FROM users WHERE email LIKE '%@m2pscope.test')`;
+    for (const t of ['work_homecomings', 'bluena_saves', 'star_events', 'planet_work_meta', 'planet_posts', 'jupiter_posts', 'jupiter_roots', 'saturn_posts', 'radio_shows', 'goods', 'books', 'games', 'mv_projects', 'mars_backstage', 'songs', 'planet_homes'])
+      await db.write.execute(sql`DELETE FROM ${sql.raw(t)} WHERE user_id IN ${mine}`);
+    await db.write.execute(sql`DELETE FROM follows WHERE follower_id IN ${mine} OR followee_id IN ${mine}`);
+    await db.write.execute(sql`DELETE FROM users WHERE email LIKE '%@m2pscope.test'`);
+  };
+
+  beforeAll(async () => {
+    db = new Database({ DATABASE_URL: URL!, DB_POOL_MAX: 4 } as AppConfig);
+    await wipe();
+    [me, dachi, oshi, stranger] = [await user('me'), await user('dachi'), await user('oshi'), await user('stranger')];
+    // dachi = mutual follows; oshi follows me (I am their 推し), I do not follow back
+    await db.write.execute(sql`INSERT INTO follows (follower_id, followee_id) VALUES (${me}, ${dachi}), (${dachi}, ${me}), (${oshi}, ${me})`);
+    works = new PlanetWorksService(db, llm);
+    home = new PlanetHomeService(db);
+    continents = new ContinentsService(db);
+  });
+  afterAll(async () => {
+    await wipe();
+    await db.close();
+  });
+
+  /** makes one work of the planet's kind on the Moon and flies it with `scope`, as the Moon's button does */
+  const make: Record<HomePlanet, (scope: WorkScope, n: string) => Promise<{ kind: PlanetWorkKind; id: string }>> = {
+    saturn: async (scope, n) => {
+      const [{ id }] = await q<{ id: string }>(sql`INSERT INTO saturn_posts (user_id, text, voice_audio_url, voice_duration_sec, room) VALUES (${me}, ${`ひとこと${n}`}, 'https://x/v.m4a', 5, 1) RETURNING id`);
+      await of(SaturnService, { db }).publish(me, id, scope);
+      return { kind: 'saturn_post', id };
+    },
+    jupiter: async (scope, n) => {
+      const [{ id: rootId }] = await q<{ id: string }>(sql`INSERT INTO jupiter_roots (user_id, kind, url, title) VALUES (${me}, 'photo', ${`https://x/a-${n}.png`}, ${`え${n}`}) RETURNING id`);
+      return { kind: 'jupiter_post', id: (await of(JupiterService, { db, llm, works }).create(me, { rootId, text: '', filter: 'none', branch: 0, via: 'moon', scope } as never)).id };
+    },
+    mercury: async (scope, n) => {
+      const [{ id: songId }] = await q<{ id: string }>(
+        sql`INSERT INTO songs (user_id, title, phrases_json, mix_json, direction_json, mix_url, seconds, design_json, instrumental_url, saved_at) VALUES (${me}, ${`うた${n}`}, '[]', '{}', '{}', 'https://x/mix.m4a', 60, '{"bpm":120}'::jsonb, 'https://x/inst.m4a', now()) RETURNING id`,
+      );
+      return { kind: 'planet_post', id: (await new PlanetPostsService(db, {} as never, llm, works).create(me, 'mercury', { sourceId: songId, title: '', text: '', via: 'moon', scope } as never, 'https://api')).id };
+    },
+    mars: async (scope, n) => {
+      const [{ id: songId }] = await q<{ id: string }>(sql`INSERT INTO songs (user_id, title, phrases_json, mix_json, direction_json, mix_url, seconds, design_json, instrumental_url) VALUES (${me}, ${`MV${n}`}, '[]', '{}', '{}', 'https://x/m.m4a', 60, '{}', 'https://x/i.m4a') RETURNING id`);
+      const [{ id: backstageId }] = await q<{ id: string }>(sql`INSERT INTO mars_backstage (user_id, url, poster_url, title, seconds) VALUES (${me}, 'https://x/mv.mp4', 'https://x/mv.jpg', ${`MV${n}`}, 60) RETURNING id`);
+      await db.write.execute(sql`INSERT INTO mv_projects (user_id, song_id, backstage_id, video_url, poster_url, status) VALUES (${me}, ${songId}, ${backstageId}, 'https://x/mv.mp4', 'https://x/mv.jpg', 'done')`);
+      return { kind: 'planet_post', id: (await new PlanetPostsService(db, {} as never, llm, works).create(me, 'mars', { sourceId: backstageId, title: '', text: '', via: 'moon', scope } as never, 'https://api')).id };
+    },
+    venus: async (scope, n) => {
+      const [{ id }] = await q<{ id: string }>(sql`INSERT INTO radio_shows (user_id, audio_url, seconds, cues_json, title, status) VALUES (${me}, 'https://x/s.m4a', 120, '[]', ${`ラジオ${n}`}, 'private') RETURNING id`);
+      await of(RadioService, { db, works, showView: async (rows: unknown[]) => rows }).publishShow(me, id, true, scope);
+      return { kind: 'radio_show', id };
+    },
+    pluto: async (scope, n) => {
+      const ch = [{ n: 1, title: '第1章', text: `はじまり${n}`, tags: [], at: new Date().toISOString(), summary: '' }];
+      const [{ id }] = await q<{ id: string }>(sql`INSERT INTO books (user_id, title, spell_json, chapters_json) VALUES (${me}, ${`ほん${n}`}, '[]', ${JSON.stringify(ch)}::jsonb) RETURNING id`);
+      await of(NovelService, { db, works }).fly(me, id, true, scope);
+      return { kind: 'book', id };
+    },
+    neptune: async (scope, n) => {
+      const v = [{ code: 'game.v1()', title: `ゲーム${n}`, howTo: 'あそぶ', tags: [], at: new Date().toISOString(), confirmId: 'c', kind: 'gameCheap' }];
+      const [{ id }] = await q<{ id: string }>(sql`INSERT INTO games (user_id, title, versions_json, active) VALUES (${me}, ${`ゲーム${n}`}, ${JSON.stringify(v)}::jsonb, 0) RETURNING id`);
+      await of(GameService, { db, works }).fly(me, id, true, scope);
+      return { kind: 'game', id };
+    },
+    uranus: async (scope, n) => {
+      const [{ id }] = await q<{ id: string }>(sql`INSERT INTO goods (user_id, kind, title, art_url) VALUES (${me}, 'トート', ${`トート${n}`}, 'https://x/g.png') RETURNING id`);
+      await of(GoodsService, { db, works }).fly(me, id, true, scope);
+      return { kind: 'goods', id };
+    },
+  };
+  const KIND_STORE: Record<HomePlanet, PlanetWorkKind> = { saturn: 'saturn_post', jupiter: 'jupiter_post', mercury: 'planet_post', mars: 'planet_post', venus: 'radio_show', pluto: 'book', neptune: 'game', uranus: 'goods' };
+
+  /** the opener each planet's home uses when a work is tapped (▶ / open): it must open exactly for who may see it */
+  const opens = async (planet: HomePlanet, viewer: string, id: string): Promise<boolean> => {
+    const tryIt = async (f: () => Promise<unknown>) => f().then(
+      () => true,
+      () => false,
+    );
+    if (planet === 'mercury') return tryIt(() => new PlanetSongsService(db).song(viewer, id));
+    if (planet === 'pluto') return tryIt(() => of(NovelService, { db, works }).read(viewer, id));
+    if (planet === 'neptune') return tryIt(() => of(GameService, { db, works }).play(viewer, id));
+    if (planet === 'uranus') return tryIt(() => of(GoodsService, { db, works }).read(viewer, id));
+    return works.canSee(viewer, KIND_STORE[planet], id);
+  };
+
+  it('every planet is on the new home with nothing set (client 2026-11-29)', () => {
+    for (const p of HOME_PLANETS) expect(planetHomeIsNew(p, {}), p).toBe(true);
+  });
+
+  for (const planet of HOME_PLANETS)
+    for (const scope of WORK_SCOPES)
+      it(`${planet} × ${scope}`, async () => {
+        const { kind, id } = await make[planet](scope, `${planet}-${scope}`);
+        // the maker: in マイ〇〇 (their own place) with its scope, and on their own profile, whatever the scope
+        const own = (await home.feed(me, planet)).own.find((w) => w.id === id);
+        expect(own, 'in the maker’s own place').toBeTruthy();
+        expect(own!.kind).toBe(kind);
+        expect(own!.scope).toBe(scope);
+        expect((await home.person(me, planet, me)).works.some((w) => w.id === id), 'on the maker’s own profile').toBe(true);
+        expect(await opens(planet, me, id), 'opens for the maker').toBe(true);
+
+        const dachiSees = scope !== 'mine';
+        const othersSee = scope === 'planet';
+        // a dachi's home (rel 'dachi': the real dachi come first) and the maker's profile seen by the dachi
+        const d = (await home.feed(dachi, planet)).around.find((w) => w.id === id);
+        expect(!!d, 'a dachi’s home').toBe(dachiSees);
+        if (d) expect(d.rel).toBe('dachi');
+        // no planet figures were painted for this maker (the members the readiness counts): no figure, and the face is
+        // the icon of their look (the home draws the planet's sprite with it), never nothing
+        if (d) expect([d.author.figure ?? null, d.author.pic]).toEqual([null, 'https://x/icon-me.png']);
+        expect((await home.person(dachi, planet, me)).works.some((w) => w.id === id), 'the profile seen by a dachi').toBe(dachiSees);
+        expect(await opens(planet, dachi, id), 'opens for a dachi').toBe(dachiSees);
+        // a 推し who is not a dachi
+        const o = (await home.feed(oshi, planet)).around.find((w) => w.id === id);
+        expect(!!o, 'a 推し’s home').toBe(othersSee);
+        if (o) expect(o.rel).toBe('oshi');
+        expect((await home.person(oshi, planet, me)).works.some((w) => w.id === id), 'the profile seen by a 推し').toBe(othersSee);
+        expect(await opens(planet, oshi, id), 'opens for a 推し').toBe(othersSee);
+        // ☆ → 〔Bluenaにしまう〕 by others: only on what they may see
+        if (othersSee) await expect(works.save(oshi, kind, id, true)).resolves.toEqual({ saved: true });
+        else await expect(works.save(oshi, kind, id, true)).rejects.toMatchObject({ status: 404 });
+        if (dachiSees) await expect(works.save(dachi, kind, id, true)).resolves.toEqual({ saved: true });
+        else await expect(works.save(dachi, kind, id, true)).rejects.toMatchObject({ status: 404 });
+        // a stranger: once public and checked, on the continents only when planet; never "around" (not followed)
+        await works.setVisibility(me, kind, id, 'public');
+        const far = ((await (continents as unknown as { works(v: string, p: HomePlanet, r: null): Promise<{ id: string }[]> }).works(stranger, planet, null)) ?? []).some((w) => w.id === id);
+        expect(far, 'on a stranger’s continents').toBe(othersSee);
+        if (far) expect(((await (continents as unknown as { works(v: string, p: HomePlanet, r: null): Promise<{ id: string; pic: string | null }[]> }).works(stranger, planet, null)) ?? []).find((w) => w.id === id)!.pic).toBe('https://x/icon-me.png');
+        expect((await home.feed(stranger, planet)).around.some((w) => w.id === id), 'never “around” a stranger').toBe(false);
+        expect(await opens(planet, stranger, id), 'opens for a stranger').toBe(othersSee);
+        // the maker changes the scope later from the profile: it follows at once
+        if (scope === 'mine') {
+          await works.setScope(me, kind, id, 'planet');
+          expect((await home.feed(oshi, planet)).around.some((w) => w.id === id)).toBe(true);
+          await works.setScope(me, kind, id, 'mine');
+          expect((await home.feed(oshi, planet)).around.some((w) => w.id === id)).toBe(false);
+        }
+      });
 });

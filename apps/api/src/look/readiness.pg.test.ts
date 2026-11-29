@@ -79,6 +79,10 @@ describe.skipIf(!URL)('GET /admin/planets-readiness on Postgres (M-R326)', () =>
     expect(r.membersWithLook - before.membersWithLook).toBe(5);
     expect(d('membersMissing')).toBe(2); // none, hidden (its Pluto)
     expect(d('membersWithNone')).toBe(1);
+    // client 2026-11-29: the figures missing (none: all nine; hidden: its Pluto), who would come without a face, the cost
+    expect(d('figuresMissing')).toBe(10);
+    expect(d('membersWithoutFace')).toBe(2);
+    expect(d('paintEstimateYen')).toBe(Math.round((before.figures.membersWithNone + 1) * 19 + Math.max(0, before.figures.figuresMissing + 10 - (before.figures.membersWithNone + 1) * 9) * 2.4) - before.figures.paintEstimateYen);
     expect(d('membersToRecut')).toBe(1); // old
     expect(d('figuresToRepaint')).toBe(1); // marked: venus x2
     expect(d('cutFailures')).toBe(1); // hidden's Pluto (marked's Pluto is shown: an older failure)

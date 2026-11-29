@@ -16,8 +16,11 @@ export function PlanetShell({
   wide = false,
   bare = false,
   backdrop,
+  live = false,
 }: {
   id: PlanetId;
+  /** the new common home (real data, client 2026-11-29): no sample-data ribbon, whatever the planet was before */
+  live?: boolean;
   children: ReactNode;
   wide?: boolean;
   /** bare = full-bleed content (Mercury feed) */
@@ -50,7 +53,7 @@ export function PlanetShell({
           <LangToggle />
         </div>
       </header>
-      {meta.demo === 'mock' && (
+      {meta.demo === 'mock' && !live && (
         <div className="mx-auto mt-2 w-fit rounded-full bg-fuchsia-300/15 px-3 py-1 text-[11px] text-fuchsia-200">
           {m.common.sampleData} · {m.common.sampleDataHint}
         </div>

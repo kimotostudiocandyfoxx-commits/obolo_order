@@ -17,13 +17,16 @@ const labels = (steps: Step[]) => steps.flatMap((s) => (s.t === 'label' ? [s.id]
 const targets = (steps: Step[]) => steps.flatMap((s) => (s.t === 'goto' ? [s.id] : s.t === 'branch' ? [...Object.values(s.cases), ...(s.otherwise ? [s.otherwise] : [])] : []));
 
 describe('story days 3–7 and the planet switch (M-R330)', () => {
-  it('switch off (this build, production today): every day plays its steps of before, unchanged', () => {
-    expect(DAY3).toBe(DAY3_BEFORE);
-    expect(DAY4).toBe(DAY4_BEFORE);
-    expect(DAY5).toBe(DAY5_BEFORE);
-    expect(DAY6).toBe(DAY6_BEFORE);
-    expect(DAY7).toBe(DAY7_BEFORE);
-    expect(STORIES[4].steps).toBe(DAY4_BEFORE);
+  it('this build (client 2026-11-29: every planet on, nothing set): every day plays its new-home version', () => {
+    expect(DAY3).toBe(DAY3_NEW_HOME);
+    expect(DAY4).toBe(DAY4_NEW_HOME);
+    expect(DAY5).toBe(DAY5_NEW_HOME);
+    expect(DAY6).toBe(DAY6_NEW_HOME);
+    expect(DAY7).toBe(DAY7_NEW_HOME);
+    for (const d of [3, 4, 5, 6, 7]) expect(STORIES[d].steps, `day ${d}`).toBe(STORIES_NEW_HOMES[d].steps);
+  });
+
+  it('a planet taken back (…_OLD): its day plays its steps of before, unchanged', () => {
     expect(says(DAY3_BEFORE)).toContain(D3_GROOVE_BEFORE);
     // the days of before open no planet home but Saturn's two (the home of before)
     expect(homes(DAY3_BEFORE)).toEqual(['saturn:takoyaki:next', 'saturn:neo:next']);

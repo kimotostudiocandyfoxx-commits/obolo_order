@@ -9,8 +9,8 @@ import { apiError } from '../common/errors';
  * broadcast) answer 403 MADE_ON_MOON. Reading what was posted before stays as it is.
  *
  * The server's flag mirrors the web's (docs/planets.md 「新しい家への切り替え」). With nothing set, the planets of
- * PLANET_HOMES_ON_BY_DEFAULT (@obolo/shared — the web's own list; client 2026-11-28: Pluto, which has no door of before)
- * are on, the others off. On top of it:
+ * PLANET_HOMES_ON_BY_DEFAULT (@obolo/shared — the web's own list; client 2026-11-29: all eight)
+ * are on (now every planet: every door of before is closed). On top of it:
  *   PLANET_HOMES=new            every planet           (web: NEXT_PUBLIC_PLANET_HOMES)
  *   PLANET_HOMES_NEW=saturn,…   these too              (web: NEXT_PUBLIC_PLANET_HOMES_NEW)
  *   PLANET_HOMES_OLD=venus,…    these stay as before   (web: NEXT_PUBLIC_PLANET_HOMES_OLD)

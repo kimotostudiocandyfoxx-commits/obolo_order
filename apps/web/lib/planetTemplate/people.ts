@@ -29,6 +29,17 @@ export function ownFigure(figures: PlanetFigures | null | undefined, planet: Hom
 }
 
 /**
+ * Your riding figure on a live home, with a stand-in while it is not painted yet (client 2026-11-29 — the members the
+ * readiness counts without planet figures): the small chibi of your look (no background), else your look standing.
+ * Saturn keeps its record (your kororin ball is the figure there) and Mercury its ship: no look in their place.
+ */
+export function ownFigureOrLook(me: { planetFigures?: PlanetFigures | null; lookChibi?: string | null; lookStandee?: string | null } | null | undefined, planet: HomePlanet): string | null {
+  const f = ownFigure(me?.planetFigures, planet);
+  if (f || planet === 'saturn' || planet === 'mercury') return f;
+  return me?.lookChibi ?? me?.lookStandee ?? null;
+}
+
+/**
  * Who comes out of your place when ▶ is pressed (Mercury: you dancing; Jupiter: your butterfly). Nobody coming out is to be
  * avoided: without the planet's first choice, the other one (your figure on this planet), else the template's own stand-in.
  */

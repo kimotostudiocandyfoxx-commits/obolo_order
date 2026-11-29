@@ -1,13 +1,13 @@
-import type { HomePlanet } from './planetHomeConfig';
+import { HOME_PLANETS, type HomePlanet } from './planetHomeConfig';
 
 /**
- * Client decision 2026-11-28: the new homes are switched on ONE PLANET AT A TIME, in the code — the planets named here
- * show the new home with no variable set anywhere (web and API read this same list, so they always agree; the client
- * cannot reach the Cloud Run or Vercel settings). To turn the next planet on: add it here and release. To turn one back:
- * take it out and release (or, without a release of the web, `…_OLD=<planet>` on both sides; see below).
- * docs/planets.md 「スイッチを入れる時の確認表（1つずつ）」.
+ * The planets named here show the new home with no variable set anywhere (web and API read this same list, so they
+ * always agree; the client cannot reach the Cloud Run or Vercel settings). Client 2026-11-28: one at a time, Pluto
+ * first; client 2026-11-29 (after seeing Saturn and Jupiter still on the screens of before in production): ALL EIGHT.
+ * To turn one back: take it out of this list and release (or, without a release of the web, `…_OLD=<planet>` on both
+ * sides; see below). docs/planets.md 「スイッチを入れる時の確認表」.
  */
-export const PLANET_HOMES_ON_BY_DEFAULT: readonly HomePlanet[] = ['pluto'];
+export const PLANET_HOMES_ON_BY_DEFAULT: readonly HomePlanet[] = [...HOME_PLANETS];
 
 /**
  * M-R326 / story 2026-11-27: the switch from the planets' screens of before to the new homes — one rule for the web

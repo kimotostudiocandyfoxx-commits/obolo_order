@@ -189,6 +189,17 @@ export class ChibiBackfillController {
       ),
       /** … of which none at all */
       membersWithNone: await one(sql`SELECT count(*) AS n FROM users u WHERE u.deleted_at IS NULL AND u.avatar_url IS NOT NULL AND (u.planet_figures -> u.avatar_url) IS NULL`),
+      /** client 2026-11-29: the figures missing in all (of the look worn now) — what `figures` would paint */
+      figuresMissing: await one(
+        sql`SELECT coalesce(sum(${sql.raw(PLANET_FIGURES.map((f) => `(CASE WHEN (u.planet_figures -> u.avatar_url ->> '${f}') IS NULL THEN 1 ELSE 0 END)`).join(' + '))}), 0) AS n FROM users u WHERE u.deleted_at IS NULL AND u.avatar_url IS NOT NULL`,
+      ),
+      /**
+       * … members missing a figure who have no face to come with either (no puni picture, no icon of the look): the new
+       * homes draw them as the planet's sprite without a face until their figures are painted
+       */
+      membersWithoutFace: await one(
+        sql`SELECT count(*) AS n FROM users u WHERE u.deleted_at IS NULL AND u.avatar_url IS NOT NULL AND (${anyFigure((f) => `(u.planet_figures -> u.avatar_url ->> '${f}') IS NULL`)}) AND u.puni_pic_url IS NULL AND (u.onboarding_json ->> 'look.icon') IS NULL`,
+      ),
       /** members with a figure cut before the checked cut (POST /admin/figures-recut) */
       membersToRecut: await one(sql`SELECT count(*) AS n FROM users u WHERE u.deleted_at IS NULL AND u.planet_figures IS NOT NULL AND ${toRecutOf(sql`u.planet_figures`)}`),
       /** figures of before that fail the checks after the re-cut: shown as they are, to be painted again */
@@ -218,9 +229,17 @@ export class ChibiBackfillController {
             AND ${sql.raw(fold('p.title'))} <> '' AND (s.design_json -> 'titleVoice' ->> 'text') IS DISTINCT FROM ${sql.raw(fold('p.title'))}`,
     );
     const left = Object.values(worksWithoutTags).reduce((a, b) => a + b, 0) + figures.membersMissing + figures.membersToRecut + figures.oldPrompt + figures.wingsNotMeasured + songsWithoutTitleVoice;
-    return { ready: left === 0, membersWithLook: members, worksWithoutTags, figures, songsWithoutTitleVoice };
+    // client 2026-11-29: what painting the missing figures would cost (an estimate, docs/planets.md: a member with none
+    // ≈ ¥19, one more figure of a member with some ≈ ¥2.4; up to about 3× with the repaints) — nothing is painted here
+    const partial = Math.max(0, figures.figuresMissing - figures.membersWithNone * PLANET_FIGURES.length);
+    const paintEstimateYen = Math.round(figures.membersWithNone * FIGURES_ALL_YEN + partial * FIGURE_ONE_YEN);
+    return { ready: left === 0, membersWithLook: members, worksWithoutTags, figures: { ...figures, paintEstimateYen, paintEstimateYenMax: paintEstimateYen * 3 }, songsWithoutTitleVoice };
   }
 }
+
+/** the paint estimate of the readiness report (docs/planets.md, 160 yen/dollar): all nine figures of one look / one more */
+export const FIGURES_ALL_YEN = 19;
+export const FIGURE_ONE_YEN = 2.4;
 
 /** a figure in `entry` (one look's figures) painted with an older prompt than PLANET_FIGURE_PROMPT_VERSION (figures.ts figuresToRepaint, in SQL) */
 const oldPrompt = (entry: ReturnType<typeof sql>) =>

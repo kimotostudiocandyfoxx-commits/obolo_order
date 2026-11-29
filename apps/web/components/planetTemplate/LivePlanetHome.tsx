@@ -8,7 +8,7 @@ import { choicesOf, NO_CHOICES, toggled, unoshiAround, withoutUnoshi, type CastC
 import { planetHooks } from '@/components/planetTemplate/planetHooks';
 import { getApi } from '@/lib/api';
 import { castDayOfMember, isCastPerson, isOrderedMember, withCast } from '@/lib/planetTemplate/castWorks';
-import { ownFigure, peopleOf } from '@/lib/planetTemplate/people';
+import { ownFigure, ownFigureOrLook, peopleOf } from '@/lib/planetTemplate/people';
 import { emptyHome, liveHomeShows, SAMPLE_OWN_FIGURE, templateSample } from '@/lib/planetTemplate/sample';
 import { samplePast } from '@/lib/planetTemplate/saturn';
 import { apiSky, sampleSky, songOf } from '@/lib/planetTemplate/sky';
@@ -87,9 +87,9 @@ export function LivePlanetHome({
       const cast = (v: PlanetHomeView) => (me ? withCast(v, castDayOfMember(me)) : v);
       if (real === 'empty' || !view) {
         const empty = emptyHome(planet, me?.id ?? 'me', me?.displayName ?? '');
-        return { view: cast(view?.live ? view : empty), me: { name: me?.displayName || empty.owner.name, figure: ownFigure(me?.planetFigures, planet), back: backOf(me), dance: me?.chibiPic ?? null, chibi: chibiOf(me, false) }, sample: false, signedIn: !!me };
+        return { view: cast(view?.live ? view : empty), me: { name: me?.displayName || empty.owner.name, figure: ownFigureOrLook(me, planet), back: backOf(me), dance: me?.chibiPic ?? null, chibi: chibiOf(me, false) }, sample: false, signedIn: !!me };
       }
-      return { view: cast(view), me: { name: me?.displayName || view.owner.name, figure: ownFigure(me?.planetFigures, planet), back: backOf(me), dance: me?.chibiPic ?? null, chibi: chibiOf(me, false) }, sample: false, signedIn: !!me };
+      return { view: cast(view), me: { name: me?.displayName || view.owner.name, figure: ownFigureOrLook(me, planet), back: backOf(me), dance: me?.chibiPic ?? null, chibi: chibiOf(me, false) }, sample: false, signedIn: !!me };
     })().then((d) => live && setData(d));
     return () => {
       live = false;

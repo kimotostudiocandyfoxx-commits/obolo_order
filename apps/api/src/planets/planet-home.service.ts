@@ -60,6 +60,13 @@ type Store = {
 /** 05 Pluto: how much of a book's first chapter the home carries (the open book's right page shows its start) */
 export const BOOK_OPENING_CHARS = 160;
 
+/**
+ * the maker's face on the new homes (author.pic): their painted puni picture, else (client 2026-11-29, members whose
+ * planet figures were never painted) the round icon cut from the look they chose (look.icon: no painting) — so a member
+ * without figures still comes as the planet's sprite with their own face, never a faceless one
+ */
+export const homeFace = sql<string | null>`COALESCE(${users.puniPicUrl}, ${users.onboardingJson} ->> 'look.icon')`;
+
 export function storeOf(planet: HomePlanet): Store | null {
   const cfg = PLANET_HOMES[planet];
   switch (cfg.store) {
@@ -232,7 +239,7 @@ export class PlanetHomeService {
     // Jupiter (03 §1): also where that figure is cut into wings and body
     const extra = planet ? { figure: fig(PLANET_FIGURE_OF[planet]), ...(planet === 'saturn' ? { ball: fig('saturnBall') } : {}), ...(planet === 'jupiter' ? { wings: fig(WINGS_KEY) } : {}) } : {};
     return (await this.db.read
-      .select({ id: s.id, userId: s.userId, scope: s.scope, flownAt: s.flownAt, text: s.text, title: s.title, url: s.url, thumb: s.thumb, seconds: s.seconds, name: users.displayName, pic: users.puniPicUrl, chibi: users.chibiPicUrl, kPic: users.kororinPic, ...extra })
+      .select({ id: s.id, userId: s.userId, scope: s.scope, flownAt: s.flownAt, text: s.text, title: s.title, url: s.url, thumb: s.thumb, seconds: s.seconds, name: users.displayName, pic: homeFace, chibi: users.chibiPicUrl, kPic: users.kororinPic, ...extra })
       .from(s.t as typeof saturnPosts)
       .innerJoin(users, sql`${users.id} = ${s.userId}`)
       .where(and(where, isNull(users.deletedAt)))

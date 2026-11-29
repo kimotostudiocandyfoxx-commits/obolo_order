@@ -680,7 +680,9 @@ export class DemoApi implements Api {
       neptune: () => mine('game', (this.s.games ?? []).filter((g) => g.owner === me).map((g) => ({ id: g.id, title: g.title, flownAt: g.flownAt, text: g.howTo, thumb: g.cover ?? null }))),
     };
     if (ownOf[planet]) return { ...base, live: true, young: seesOnlyDachi(u?.birthYear), own: orderOwn(ownOf[planet]!(), h?.order), around: [], far: [] };
-    if (planet !== 'saturn') return { ...base, live: false, young: seesOnlyDachi(u?.birthYear), own: [], around: [], far: [] };
+    // client 2026-11-29 (every planet on the new home): an empty home of this browser is a live one with nothing in it,
+    // as the server answers it — the member's own place and the cast, never the preview's sample
+    if (planet !== 'saturn') return { ...base, live: true, young: seesOnlyDachi(u?.birthYear), own: [], around: [], far: [] };
     const hides = new Set(this.s.workHides?.[me] ?? []);
     const posts = this.s.posts.filter((p) => !p.replyToId && !p.room).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const cands = posts.map((p) => ({

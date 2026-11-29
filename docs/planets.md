@@ -183,9 +183,9 @@ API は `apps/api/src/planets/planet-works.service.ts`・`continents.service.ts`
 - **2日目のロケットの映像**（M-R345）：曲と歌声がまだ届いていないので入れていない。`day2.ts` に入れる場所の印だけ（P01 の台本も前の取り込みのまま：入れると `story-sync` が21件になる）。
 
 ### スイッチを入れる時の確認表（1つずつ）
-**今入っているのは冥王星だけ**（2026-11-28 依頼主決定：1つずつ、冥王星から）。ほかの7つは前の画面のまま。変数はどこにも入れない。
+**2026-11-29 から8つ全部の星に入っている**（依頼主：本番の土星・木星が前の画面のままだったのを見て「全部の星を新しい家に」。2026-11-28 は冥王星だけだった）。変数はどこにも入れない。前の投稿の入口は8つとも 403 `MADE_ON_MOON`（月の道 `via: 'moon'` と `/moon/*/fly`・`…/publish` は通る）。1つだけ戻す時は下の 3.（その星を外す、または `…_OLD=<星>`）。
 
-**入れる星はコードの中の1つの決まり**：`PLANET_HOMES_ON_BY_DEFAULT`（`packages/shared/src/planetHomesSwitch.ts`、今は `['pluto']`）。Web（`apps/web/lib/planetHomes.ts`）と API（`apps/api/src/planets/moon-only.ts`）が同じものを読むので、いつもそろう（依頼主は Google Cloud・Vercel の画面に入れない。Cloud Run の変数は `deploy-api.yml` からしか入らない）。変数（下の「新しい家への切り替え」）は今までどおりその上から効く：`…_NEW` は足す、`…_OLD` は戻す（冥王星も）、`…=new` は全部。
+**入れる星はコードの中の1つの決まり**：`PLANET_HOMES_ON_BY_DEFAULT`（`packages/shared/src/planetHomesSwitch.ts`、今は `[...HOME_PLANETS]`＝8つ全部）。Web（`apps/web/lib/planetHomes.ts`）と API（`apps/api/src/planets/moon-only.ts`）が同じものを読むので、いつもそろう（依頼主は Google Cloud・Vercel の画面に入れない。Cloud Run の変数は `deploy-api.yml` からしか入らない）。変数（下の「新しい家への切り替え」）は今までどおりその上から効く：`…_NEW` は足す、`…_OLD` は戻す（冥王星も）、`…=new` は全部。
 
 1. **データの準備**（GitHub の Actions「Planets backfill」`.github/workflows/planets-backfill.yml`）。どれも全部の星・全部の会員をまとめて扱う（星ごとには選べない）。**冥王星に要るもの**：
    1. `readiness`（無料・数えるだけ）：`worksWithoutTags.book`（タグとチェックの無い本）と `figures.membersMissing`／`membersWithNone`（星の姿が足りない人）を見る。`ready` は火星・木星・水星の数も入るので、冥王星だけなら `false`（赤）のままでよい。
@@ -194,12 +194,12 @@ API は `apps/api/src/planets/planet-works.service.ts`・`continents.service.ts`
    4. （任意）`recut`：前に切り抜いた姿を描かずに切り直す（1人 約¥1、運営）。冥王星の姿の白いふちがきれいになるだけ。
    5. 要らない：`mars-repaint`（火星の姿だけ）・`wings`（木星の蝶だけ）・`title-voice`（水星の曲名だけ）。`all` はこれらも回すので、冥王星だけなら使わない。
    - キャラの投稿・絵本には準備は要らない（Web の中のファイル）。
-   - **準備していない人の冥王星**：姿が無い人は、ほかの人のホームでは冥王星の見本の絵に顔をのせた姿、自分の場所は姿なし（名前と本だけ）。タグの無い本は空・知らない人には出ない（自分・ダチ・推しには出る）。住人・KIMORIN⭐︎・MIKIE⭐︎DRILL は準備なしで来る。
+   - **準備していない人（どの星も）**：姿が無い人は、ほかの人のホームではその星の見本の絵に顔をのせた姿（顔＝ぷに絵、無ければ見た目から切ったアイコン `look.icon`：2026-11-29 `homeFace`）。自分の場所・プロフィールは、木星・火星・金星・冥王星・海王星・天王星では見た目のちびキャラ（`lookChibi`、無ければ立ち姿 `lookStandee`：`ownFigureOrLook`）、土星（レコード）・水星（船）はそのまま。タグの無い本は空・知らない人には出ない（自分・ダチ・推しには出る）。住人・KIMORIN⭐︎・MIKIE⭐︎DRILL は準備なしで来る。
 2. **リリース**（冥王星は済み）：その星を `PLANET_HOMES_ON_BY_DEFAULT` に足して、ふつうのリリース（API と Web が同じコミットで出る）。→ その星の道が新しい家になり、物語のその星の日も新しい家の版になり、API が前の投稿の入口を 403 `MADE_ON_MOON` で閉じる。
    - 順番は旅と同じ 土星→木星→水星→火星→金星→（冥王星）→海王星→天王星 がよい。次は依頼主が決める。
    - 前の画面がある星は、API と Web がずれると、開いたままの前の画面から投稿が入るかもしれない（数分。入っても前の作品として残るだけ）。冥王星には前の入口が無いので関係ない。
 3. **もどす**：その星を `PLANET_HOMES_ON_BY_DEFAULT` から外してリリース。データは何も変わっていないので、前の画面がそのまま出る（スイッチの間に月から飛ばした作品も、前の画面で読める。冥王星は道が無くなり「見つかりません」に戻る。飛ばした本は月・ブルーナに残る）。急ぐ時は変数でも戻せる：Cloud Run は `deploy-api.yml` で `PLANET_HOMES_OLD=pluto`、Web は Vercel の `NEXT_PUBLIC_PLANET_HOMES_OLD=pluto` ＋ビルド（Web から先に）。
-4. **確かめ（機械）**：`TEST_DATABASE_URL=… npx vitest run src/planets/moon-to-planet.pg.test.ts src/planets/moon-to-planet-switch.pg.test.ts`（8種類：入口が閉じる・自分の場所に1つだけ出る・ダチに届く・88時間で帰る・知らせ・星ごとの切り替え）。決まりのテスト：`packages/shared/src/planetHomesSwitch.test.ts`・`apps/web/lib/planetHomes.test.ts`・`apps/api/src/planets/moon-only.test.ts`（何も入れない時＝冥王星だけ新しい家、ほかの7つは前のまま）。Web は `NEXT_PUBLIC_PLANET_HOMES=new` でも `next build` が通ること。
+4. **確かめ（機械）**：`TEST_DATABASE_URL=… npx vitest run src/planets/moon-to-planet.pg.test.ts src/planets/moon-to-planet-switch.pg.test.ts`（8種類：入口が閉じる・自分の場所に1つだけ出る・ダチに届く・88時間で帰る・知らせ・星ごとの切り替え）。決まりのテスト：`packages/shared/src/planetHomesSwitch.test.ts`・`apps/web/lib/planetHomes.test.ts`・`apps/api/src/planets/moon-only.test.ts`（何も入れない時＝8つ全部が新しい家）。2026-11-29 から `moon-to-planet.pg.test.ts` に「8種類 × 送り先3つ（planet／dachi／mine）」を足した：新しい家の問い合わせ（`feed` の own／around、`person`＝プロフィール、`save`＝〔Bluenaにしまう〕、各星の開く道、大陸）で、planet＝みんな、dachi＝ダチだけ、mine＝自分のマイ〇〇とプロフィールだけ、姿の無い人の顔は見た目のアイコン。Web は `NEXT_PUBLIC_PLANET_HOMES=new` でも `next build` が通ること。
 
 **冥王星を入れた時に見たこと**（2026-11-28、`next build`＋`next start`、Web の中の見本の会員、390×844：`docs/handoff/shots/pluto-on-*.jpg`）：
 - 旅の鍵：7日目の人は「冥王星は、まだひらいていない／旅の8日目にひらく」（`locked-day7`）。8日目は遊んでいる途中から開く。
@@ -292,11 +292,11 @@ API は `apps/api/src/planets/planet-works.service.ts`・`continents.service.ts`
 
 ## 新しい家への切り替え（準備だけ、M-R326）
 
-今の星の画面を、新しい家（共通の型）に替えるためのスイッチ。**2026-11-28 から冥王星だけ入っている**（コードの `PLANET_HOMES_ON_BY_DEFAULT`。上の「スイッチを入れる時の確認表（1つずつ）」）。前の画面のコードは残す。決まりは1つ（`planetHomeIsNew`、@obolo/shared）を Web と API が読む。下の変数は、コードの決まりの上から変えたい時だけ（必ず両方を同じに）。
+今の星の画面を、新しい家（共通の型）に替えるためのスイッチ。**2026-11-29 から8つ全部入っている**（2026-11-28 は冥王星だけ。コードの `PLANET_HOMES_ON_BY_DEFAULT`。上の「スイッチを入れる時の確認表（1つずつ）」）。前の画面のコードは残す。決まりは1つ（`planetHomeIsNew`、@obolo/shared）を Web と API が読む。下の変数は、コードの決まりの上から変えたい時だけ（必ず両方を同じに）。
 
 | 変数（Vercel、ビルドの時に入る） | 意味 | 今 |
 |---|---|---|
-| `NEXT_PUBLIC_PLANET_HOMES` | `new` で全部の星が新しい家。ほかの値・空はコードの決まり（今は冥王星だけ） | 空 |
+| `NEXT_PUBLIC_PLANET_HOMES` | `new` で全部の星が新しい家。ほかの値・空はコードの決まり（今は8つ全部） | 空 |
 | `NEXT_PUBLIC_PLANET_HOMES_NEW` | ここに書いた星も新しい家（例 `saturn,jupiter`。コードの決まりに足す）。上が空でも効く | 空 |
 | `NEXT_PUBLIC_PLANET_HOMES_OLD` | ここに書いた星は前の画面のまま（上が `new` でも、コードの決まりの星でも）。両方に書いた星は前の画面 | 空 |
 
@@ -341,7 +341,7 @@ API は `apps/api/src/planets/planet-works.service.ts`・`continents.service.ts`
 6. `title-voice` — 声のある人の水星の曲名を読む（運営がかぶる）。
 7. `readiness` — もう一度数える。`ready: true` になるまで緑にならない。
 
-`planets-readiness` の数：`worksWithoutTags`（種類ごと）、`figures.membersMissing`／`membersWithNone`（姿が足りない人／1つも無い人）、`membersToRecut`（切り直す前の姿がある人）、`figuresToRepaint`（切り直しても確かめに落ちた前の姿：描き直しが要る）、`cutFailures`（やり直しに全部落ちて見せていない絵）、`oldPrompt`／`oldPromptOtherLooks`（光の出る火星の姿：今の姿／ほかの姿）、`wingsNotMeasured`、`songsWithoutTitleVoice`。`figuresToRepaint`・`cutFailures`・`oldPromptOtherLooks` は `ready` に入れていない（運営が見て決める）。
+`planets-readiness` の数：`worksWithoutTags`（種類ごと）、`figures.membersMissing`／`membersWithNone`（姿が足りない人／1つも無い人）、`figures.figuresMissing`（足りない姿の枚数）・`membersWithoutFace`（姿が足りなくて、ぷに絵も見た目のアイコンも無い人＝星の絵に顔なしで来る）・`paintEstimateYen`／`paintEstimateYenMax`（`figures` で描いた時の見積もり：1つも無い人 ¥19＋1枚 ¥2.4、描き直しで最大3倍。2026-11-29）、`membersToRecut`（切り直す前の姿がある人）、`figuresToRepaint`（切り直しても確かめに落ちた前の姿：描き直しが要る）、`cutFailures`（やり直しに全部落ちて見せていない絵）、`oldPrompt`／`oldPromptOtherLooks`（光の出る火星の姿：今の姿／ほかの姿）、`wingsNotMeasured`、`songsWithoutTitleVoice`。`figuresToRepaint`・`cutFailures`・`oldPromptOtherLooks` は `ready` に入れていない（運営が見て決める）。
 
 ## API
 | | |

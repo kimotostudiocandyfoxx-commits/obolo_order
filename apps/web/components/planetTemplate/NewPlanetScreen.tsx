@@ -34,7 +34,7 @@ export function NewPlanetScreen({ planet, auth = false, gate }: { planet: HomePl
   // Pluto has no header (it is not in the planet list): the same wall and journey lock (day 8, M-R341), full height
   if (planet === 'pluto') return wall(lock(<div className="h-svh">{home}</div>));
   return (
-    <PlanetShell id={planet} bare>
+    <PlanetShell id={planet} bare live>
       <DemoBanner />
       {wall(lock(<div className="h-[calc(100svh-56px-env(safe-area-inset-top))]">{home}</div>))}
     </PlanetShell>

@@ -5,7 +5,7 @@ import { HOME_PLANETS, PLANET_HOMES_ON_BY_DEFAULT, planetHomeIsNew, type HomePla
  * shows — the planet's screen of before, or the new common home (components/planetTemplate).
  *
  * Client 2026-11-28: one planet at a time, from the code — PLANET_HOMES_ON_BY_DEFAULT (@obolo/shared planetHomesSwitch.ts,
- * the API reads the same list) names the planets on with nothing set: Pluto now. The variables still work on top:
+ * the API reads the same list) names the planets on with nothing set: all eight since 2026-11-29. The variables still work on top:
  *   NEXT_PUBLIC_PLANET_HOMES       new   every planet shows the new home (unset / anything else: the code's list)
  *   NEXT_PUBLIC_PLANET_HOMES_NEW   saturn,jupiter   these show the new home too
  *   NEXT_PUBLIC_PLANET_HOMES_OLD   venus            these keep the screen of before (a planet of the code's list too)
