@@ -92,7 +92,7 @@ const DAY6_OLD: Step[] = [
   { t: 'wait', s: 1.4 },
   ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く〕
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、映像を、作れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、映像を、作れるようになる。' },
   TOLD, // ⑥: from here the video can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: 'きのうの曲に、映像をつける。MVだ。、、、カメラは、いらない。撮りたい場面を、話せばいい。' },
@@ -139,7 +139,7 @@ const DAY6_OLD: Step[] = [
   { t: 'scene', id: 'D07-S005' },
   { t: 'notice', text: 'MVを、Bluenaの再生の三角の棚にしまいました。{neo}だけが見られます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、作った映像は、飛ばせる。誰に見せるかは、お前が、選べ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、作った映像は、飛ばせる。誰に見せるかは、{name}が、選べ。' },
   // チャットのMVのカードの下に、ボタンが三つ光る：〔火星に飛ばす〕〔ダチに飛ばす〕〔マイスタジオに飛ばす〕
   { t: 'notice', text: D6_SEND_NOTE },
   { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 滑り台の一本のカードの〔火星に飛ばす〕

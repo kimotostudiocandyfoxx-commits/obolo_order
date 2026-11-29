@@ -1,0 +1,33 @@
+{
+ "note": "M-R357 の 1・2日目: OBOLONが名前で呼ぶ行のうち、名前なしでも自然な行の「名前を外した言葉」（会員の声ができるまで代わりに流す。@obolo/shared OBOLON_NAME_LINES）と、2日目の新しい行「だから、、、声を、聞かせてやれ。」。声がまだない物だけ（scripts/voice-coverage.ts --days 1,2 --only design/story-voices-round9-days12.json）。Actions の「Story voices」を only=design/story-voices-round9-days12.json で回すと、これだけを作る（design/story-voices.json は触らない）。",
+ "lines": [
+  {
+   "who": "OBOLON",
+   "text": "宇宙に、行ってみたいと思うか？"
+  },
+  {
+   "who": "OBOLON",
+   "text": "実はな、、、"
+  },
+  {
+   "who": "OBOLON",
+   "text": "よし、、、宇宙での姿に、なろう。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "まず、、、姿を、器の水に映せ。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "この卵にマナと、愛が、加われば、、、旅の相方、バティが、生まれる。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "名前を、つけてやれ。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "だから、、、声を、聞かせてやれ。"
+  }
+ ]
+}

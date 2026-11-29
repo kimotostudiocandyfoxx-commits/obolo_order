@@ -15,7 +15,7 @@ export const SYS003: Step[] = [
   // 親指くらいだった小さなたまごが、両手で抱えるほどの大きさになって、ゆっくり光っている
   { t: 'fx', fx: 'grown-egg' },
   { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。たまごが、育った。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}。たまごが、育った。' },
   { t: 'sprite', image: '@bati' }, // {bati}が、たまごのまわりを、ころころ回る
   { t: 'say', who: 'バティ', text: 'うわぁ！　ボクの、きょうだいだ！' },
   { t: 'sprite', image: 'obolon' },
@@ -43,7 +43,7 @@ export const SYS003: Step[] = [
   { t: 'goto', id: 'sys3-born' },
   // M-R230: the third is 「ねがいの子」 — what kind of partner they want, in their own words
   { t: 'label', id: 'sys3-wish' },
-  { t: 'say', who: 'OBOLON', text: '、、、最後のたまごは、、、お前の言葉で、かえる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、最後のたまごは、、、{name}の言葉で、かえる。' },
   { t: 'say', who: 'OBOLON', text: '、、、どんな相方が、ほしい？　言葉で、言ってみろ。' },
   { t: 'notice', text: 'たとえば「仕事を手伝ってくれる、落ち着いた子」「英語の先生みたいな子」「なんでもほめてくれるギャル」。役目・話し方・雰囲気を、自由に言えます' },
   { t: 'newbati', kind: 'wish' },

@@ -16,10 +16,18 @@ export interface OboloCardIntro {
   line?: string;
   /** who says it (default: {bati}'s name) */
   speaker?: string;
+  /** called when the sheet is closed (M-R356: the story waits on 〔オボロカードを見る〕 until then) */
+  onClose?: () => void;
 }
 
-/** the story's hook: show the card with {bati}'s introduction (no-op on the server) */
-export function introduceOboloCard(intro: OboloCardIntro = {}) {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<OboloCardIntro>(OBOLO_CARD_EVENT, { detail: intro }));
+/**
+ * the story's hook: show the card (with {bati}'s introduction, if any). false when nothing could show it (on the server,
+ * or no OboloCardHost mounted): the caller goes on at once.
+ */
+export function introduceOboloCard(intro: OboloCardIntro = {}): boolean {
+  if (typeof window === 'undefined') return false;
+  const e = new CustomEvent<OboloCardIntro>(OBOLO_CARD_EVENT, { detail: intro, cancelable: true });
+  window.dispatchEvent(e);
+  // a mounted OboloCardHost takes it (preventDefault)
+  return e.defaultPrevented;
 }

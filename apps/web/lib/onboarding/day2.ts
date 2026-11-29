@@ -373,7 +373,7 @@ export const DAY2: Step[] = [
   // 黒い球が、くるりと、こちらへ向く
   { t: 'still', image: 's/moon-bowl', fade: 0.4 },
   { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: 'よし、、、お前も、宇宙での姿に、なろう。' },
+  { t: 'say', who: 'OBOLON', text: 'よし、、、{name}も、宇宙での姿に、なろう。' },
 
   // M-R334 / M-R350: the visitor's own look, cast by OBOLON (the first magic, before {bati} is born) — photo → four
   // pictures (anime touches, 2 / 3 / 5 / 7 heads; {mana_pick4}) → one is the base → 〔この姿にする〕 from then on at any
@@ -383,7 +383,7 @@ export const DAY2: Step[] = [
   // M-R250: under 13 (or 13〜15 without the guardian's consent) no photo — the wished look is said by voice
   { t: 'branch', key: 'f_media', cases: { no: 'look-wish' }, otherwise: 'look-photo' },
   { t: 'label', id: 'look-photo' },
-  { t: 'say', who: 'OBOLON', text: 'まず、、、お前の姿を、器の水に映せ。' },
+  { t: 'say', who: 'OBOLON', text: 'まず、、、{name}の姿を、器の水に映せ。' },
   { t: 'goto', id: 'look-make' },
   { t: 'label', id: 'look-wish' },
   { t: 'say', who: 'OBOLON', text: '、、、器の水に、なりたい姿を、思い浮かべろ。' },
@@ -476,7 +476,7 @@ export const DAY2: Step[] = [
   { t: 'label', id: 'gem-earth' },
   { t: 'still', image: 's/d2-egg-earth-gem' },
   { t: 'label', id: 'egg-gem' },
-  { t: 'say', who: 'OBOLON', text: 'この卵にマナと、愛が、加われば、、、お前だけの旅の相方、バティが、生まれる。' },
+  { t: 'say', who: 'OBOLON', text: 'この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 黒い球が、KIMORINのほうへ向く
   { t: 'say', who: 'OBOLON', text: '好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。' }, // M-R348
   { t: 'say', who: 'KIMORIN', text: '私の好きな食べ物は、、、、、' },
@@ -548,7 +548,7 @@ export const DAY2: Step[] = [
   { t: 'fx', fx: 'shell-egg' },
   { t: 'say', who: 'OBOLON', text: '、、、殻は、、、また、たまごになる。' },
   { t: 'fx', fx: null },
-  { t: 'say', who: 'OBOLON', text: 'お前も、、、名前を、つけてやれ。' },
+  { t: 'say', who: 'OBOLON', text: '{name}も、、、名前を、つけてやれ。' },
   { t: 'batiname', placeholder: 'バティの名前', submit: 'この名前にする' },
   { t: 'notice', text: '名前は、あとでいつでも変えられます' },
   { t: 'sprite', image: '@bati' },
@@ -561,8 +561,8 @@ export const DAY2: Step[] = [
   // does not copy it: {bati} speaks in its egg's fixed voice, and {name}'s voice model is for their own ダチ voice
   // messages (M-R246). M-R250: under 13 the scene is the same but nothing is recorded
   { t: 'sprite', image: ['obolon', '@bati'] },
-  { t: 'say', who: 'OBOLON', text: '{bati}は、、、お前の声を、覚える。' },
-  { t: 'say', who: 'OBOLON', text: 'だから、、、お前の声を、聞かせてやれ。' },
+  { t: 'say', who: 'OBOLON', text: '{bati}は、、、{name}の声を、覚える。' },
+  { t: 'say', who: 'OBOLON', text: 'だから、、、声を、聞かせてやれ。' },
   {
     t: 'eggvoice', // a tap starts, a tap ends; the ring fills (~10 s); ⓘ only (M-R247); the words heard as {name}'s bubble
     example: 'よろしくね。いっしょに、いろんな星に行こう。',
@@ -583,7 +583,7 @@ export const DAY2: Step[] = [
   // {mana_step} from the gem; 〔{bati}の姿はこれだ〕／〔進化させる〕 after every step
   { t: 'scene', id: 'D03-S005b' }, // {bati}の進化
   { t: 'sprite', image: ['obolon', '@bati'] }, // {bati}が、器のふちに、ぴょんと跳びのる
-  { t: 'say', who: 'OBOLON', text: 'お前の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' },
+  { t: 'say', who: 'OBOLON', text: '{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' },
   { t: 'sprite', image: null },
   {
     t: 'evolve',
@@ -614,7 +614,7 @@ export const DAY2: Step[] = [
   { t: 'set', key: 'f_d03_bati_look', value: 'true' },
   { t: 'notice', text: '{neo}と{bati}の姿は、しばらくこのまま。Obolo Orderになったら、マナを使って、今の姿から変えられます' },
   { t: 'sprite', image: ['obolon', '@bati'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。もう一つ、教えておく。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}。もう一つ、教えておく。' },
   { t: 'say', who: 'OBOLON', text: '{bati}は、、、マナの力で、調べるのが、得意だ。' },
   { t: 'say', who: 'OBOLON', text: 'たいていのことは、、、分かる。聞きたいこと、知りたいことは、いつでも、{bati}に、聞いてみろ。' },
   { t: 'sprite', image: '@bati' },

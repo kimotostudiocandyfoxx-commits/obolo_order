@@ -199,7 +199,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       say('、、、KIMORIN。器の前に、来い。'),
       at((s) => s.t === 'video' && s.motion === 'd2-dragon'),
       say('……やっぱり、戻してください。'),
-      say('よし、、、お前も、宇宙での姿に、なろう。'),
+      say('よし、、、{name}も、宇宙での姿に、なろう。'),
       t.indexOf('pick4'),
       say('気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。'),
       evolve('self'),
@@ -215,13 +215,13 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       t.indexOf('hatch'),
       t.indexOf('batiname'),
       t.indexOf('baticard'),
-      say('{bati}は、、、お前の声を、覚える。'),
-      say('だから、、、お前の声を、聞かせてやれ。'),
+      say('{bati}は、、、{name}の声を、覚える。'),
+      say('だから、、、声を、聞かせてやれ。'),
       t.indexOf('eggvoice'),
       say('{name}の声、おぼえたよ！'),
       say('魔法を唱える時は、、、この器の前に、来るんだ。'),
       say('今度は、、、{bati}と一緒に、{bati}の姿を、変えるんだ。'),
-      say('お前の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。'),
+      say('{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。'),
       evolve('bati'),
       say('これが、ぼくの姿だね！'),
       say('……うんちピンポンくんも、負けていませんよ。'),
@@ -236,11 +236,11 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const robe = steps.findIndex((s) => s.t === 'sprite' && [s.image].flat().includes('kimorin-sun'));
     expect(robe).toBeGreaterThan(evolve('self'));
     const back = say('……やっぱり、戻してください。');
-    expect(steps.slice(back, say('よし、、、お前も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/d2-moon-kimorin')).toBe(true);
+    expect(steps.slice(back, say('よし、、、{name}も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/d2-moon-kimorin')).toBe(true);
     // うんちピンポンくん is not born yet at the dragon: OBOLON casts, nobody says ピンポーン before the egg
     expect(steps.slice(0, say('……うんち。')).some((s) => s.t === 'say' && s.who === 'うんちピンポンくん')).toBe(false);
     // M-R348: the food question right after the mana gem (no 「ア、、、アイ//？」 / 「愛、と言っても…」); 「何と話しかければ」 is gone
-    expect(steps.slice(say('この卵にマナと、愛が、加われば、、、お前だけの旅の相方、バティが、生まれる。') + 1, say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。')).filter((s) => s.t === 'say')).toEqual([]);
+    expect(steps.slice(say('この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。') + 1, say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。')).filter((s) => s.t === 'say')).toEqual([]);
     expect(JSON.stringify(steps)).not.toMatch(/なんて話しかければいいか|たまごに、、、声を、聞かせてやれ|相方は、お前たちの声から、生まれる/);
     // the animal question and the redraw of the old look screen are gone
     expect(t).not.toContain('look');
@@ -266,7 +266,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const told = steps[k + 1];
     expect(told.t === 'notice' && told.text).toBe(`この姿が、あなたのプロフィールになった｜マナジェム −${formatMana(MAKE_COST.profileLook)}（表情・後ろ姿・星ごとの姿を作る分）`);
     // OBOLON says the eight (M-R338) before each round
-    expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: 'お前の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' });
+    expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' });
     expect(steps[k - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '8回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' });
     expect(steps.slice(steps.findIndex((s) => s.t === 'scene' && s.id === 'D03-S009')).some((s) => s.t === 'notice')).toBe(false);
   });
@@ -362,9 +362,19 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
     expect(hi).toBeGreaterThan(scene('D04-S007'));
     expect(hi).toBeLessThan(telop);
     expect(telop).toBeLessThan(dv);
-    expect(steps[dv]).toMatchObject({ t: 'dachivoice', card: { line: expect.stringContaining('オボロカード') } });
+    expect(steps[dv]).toMatchObject({ t: 'dachivoice', unlock: true });
     expect(steps[dv]).not.toHaveProperty('fallback');
     expect(steps[dv + 1]).toMatchObject({ t: 'branch', key: 'f_d04_voice_reply', cases: { reply: 'reply' }, otherwise: 'reply-later' });
+    // M-R356: after the dachi talk, {bati} introduces オボロカード, then 〔オボロカードを見る／あとで〕 — 見る opens the card sheet
+    const intro = steps.findIndex((s) => s.t === 'say' && s.text === '{neo}、ほかのダチも、オボロカードで呼べるよ！');
+    const pick = steps.findIndex((s) => s.t === 'choice' && s.key === 'f_d04_obolo_card');
+    expect(intro).toBeGreaterThan(dv);
+    expect(pick).toBeGreaterThan(intro);
+    const c = steps[pick];
+    expect(c.t === 'choice' && c.options.map((o) => o.label)).toEqual(['オボロカードを見る', 'あとで']);
+    expect(steps[labelIndex(steps, 'card-see') + 1]).toEqual({ t: 'obolocard' });
+    expect(labelIndex(steps, 'card-end')).toBeGreaterThan(labelIndex(steps, 'card-see'));
+    expect(pick).toBeLessThan(steps.findIndex((s) => s.t === 'caption' && s.text === 'その夜'));
     expect(t.indexOf('ticket')).toBeGreaterThan(t.indexOf('clock'));
     // M-R274: no MONBAN transmission at the end of day 3 (no early/later choice, no SYS-S002 from here)
     expect(steps.some((s) => s.t === 'choice' && s.key === 'f_join_early')).toBe(false);
@@ -384,7 +394,7 @@ describe('days 3–7: the planet first, then made in the Moon workshop, sent wit
     it(`day ${day}: the rocket in the morning, {bati}「工房に行こう！」, OBOLON teaches in the workshop, the ${kind} is made in {bati}'s chat, ${flag} = planet / dachi / mine, ${own} on the wall, the night on the Moon`, () => {
       const steps = STORIES[day].steps;
       const t = kinds(steps);
-      const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /お前は、ついに、.+を、作れるようになる。/.test(s.text));
+      const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /\{name\}は、ついに、.+を、作れるようになる。/.test(s.text));
       expect(teach).toBeGreaterThan(-1);
       // SYS-S001 ⑥: the kind opens at OBOLON's line
       expect(steps[teach + 1]).toEqual({ t: 'set', key: MAKE_TOLD, value: 'true' });

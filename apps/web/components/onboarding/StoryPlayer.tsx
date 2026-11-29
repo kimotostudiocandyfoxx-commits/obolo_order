@@ -586,6 +586,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           n++;
         }
         else if (s.t === 'goto') n = labelIndex(steps, s.id);
+        // M-R356: 〔オボロカードを見る〕 — the card sheet over the story, which goes on once it is closed
+        else if (s.t === 'obolocard') {
+          setI(n);
+          const after = n + 1;
+          if (!introduceOboloCard({ onClose: () => runRef.current(after) })) n++;
+          else return;
+        }
         // an answer given earlier today first (the egg), else one from an earlier day
         else if (s.t === 'branch') n = labelIndex(steps, s.cases[s.key === 'f_media' ? (varsRef.current.mediaOk === false ? 'no' : 'yes') : s.key === INVITER_NOTE ? (varsRef.current.inviterMessage?.trim() ? 'yes' : 'no') : (stateRef.current.answers[s.key] ?? varsRef.current.story?.[s.key] ?? '')] ?? s.otherwise);
         else if (s.t === 'ticket' && !s.stamp && !s.flip) {
@@ -1907,10 +1914,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           test={atelierTest}
           fallback={step.fallback ? { name: speakerName(step.fallback.who, v), text: fill(step.fallback.text, v) } : undefined}
           onOpen={() => {
-            // M-R352 / オボロカード: the dachi talk is open — the unlock point (dachiAt is set by befriendInviter just before)
-            if (!step.card) return;
-            remember(DACHI_CHAT_OPEN, 'true');
-            introduceOboloCard({ line: sayText('バティ', step.card.line, v), speaker: speakerName('バティ', v) });
+            // M-R352 / オボロカード: the dachi talk is open — the unlock point (dachiAt is set by befriendInviter just before);
+            // the card itself is introduced later in the scene (M-R356, step 'obolocard')
+            if (step.unlock) remember(DACHI_CHAT_OPEN, 'true');
           }}
           onDone={(answer) => {
             remember('f_d04_voice_reply', answer);

@@ -56,7 +56,7 @@ export const SYS002: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'やめたくなったら？　どうせ、やめさせてくれない仕組みでしょう？' },
   { t: 'say', who: 'OBOLON', text: '、、、いつでも、やめられる。やめ方は、支払いの画面に、書いてある。' },
   { t: 'say', who: 'KIMORIN', text: '……Obolo Orderにならなかったら？　{bati}も、ピンポンくんも、消えるのでしょう？' },
-  { t: 'say', who: 'OBOLON', text: '、、、消えない。お前たちは、もう、住人だ。作ったものも、届けたものも、そのままだ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、消えない。{name}たちは、もう、住人だ。作ったものも、届けたものも、そのままだ。' },
   { t: 'say', who: 'うんちピンポンくん', text: '……ピンポン♪' },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
   { t: 'say', who: 'KIMORIN', text: 'バカバカしい。私は、帰ります。' },

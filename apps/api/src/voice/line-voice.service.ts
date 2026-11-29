@@ -1,6 +1,6 @@
 import { meteredGemini } from '@obolo/ai';
 import { Inject, Injectable, Logger, Optional, type OnModuleInit } from '@nestjs/common';
-import { BATI_VOICE_SPEED, batiSpeakSpeed, fillNames, readNamesAloud, speakText, spokenChars, spokenName, storyVoiceFilter, storyVoicePrompt, type LineVoiceNowBody, type LineVoiceNowView, type LineVoicesBody, type LineVoicesView, type NameLines, type StoryNames } from '@obolo/shared';
+import { BATI_VOICE_SPEED, batiSpeakSpeed, fillNames, OBOLON_NAME_LINES, readNamesAloud, speakText, spokenChars, spokenName, storyVoiceFilter, storyVoicePrompt, type LineVoiceNowBody, type LineVoiceNowView, type LineVoicesBody, type LineVoicesView, type NameLines, type StoryNames } from '@obolo/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -15,12 +15,19 @@ import { BatiVoiceService } from './bati-voice.service';
 import { textToSpeech } from './fish.client';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
-/** lines one member may have voiced a day (a name changed a few times over a long journey is still far below) */
-const DAILY = 300;
+/**
+ * lines one member may have voiced a day (a name changed a few times over a long journey is still far below). M-R357:
+ * giving the name queues all of the member's {name} lines at once (42 in name-lines.json, 41 of them queued: not
+ * {bati}'s, nor the line made at once) — the name given and changed twice the same day, the day's other lines and
+ * {bati}'s chat answers (batiSays shares the limit) still stay well under it.
+ */
+export const DAILY = 300;
 /** voices made at once on one server (the voice services refuse bursts) */
 const AT_ONCE = 3;
 /** the story's speaker name of {bati} */
 const BATI = 'バティ';
+/** M-R350: the line made at once right after the name (POST /voice/lines/now), not queued with the rest */
+const NAME_NOW_LINE = '{name}、、、か。';
 /** {bati}'s answers read aloud at once (M-R179): the quicker model of the same voices */
 const BATI_SAYS_MODEL = 'gemini-2.5-flash-preview-tts';
 
@@ -163,15 +170,59 @@ export class LineVoiceService implements OnModuleInit {
       if (url) voices[it.key] = url;
       else missing.set(it.hash, it.job);
     }
-    // queue what is missing, once (a mark for 15 minutes; a failed line is tried again after that)
+    await this.enqueueMissing(userId, missing);
+    return { voices, pending: missing.size };
+  }
+
+  /** queue what is missing, once (a mark for 15 minutes; a failed line is tried again after that); the number queued */
+  private async enqueueMissing(userId: string, missing: Map<string, JobPayloads['voice.line']>): Promise<number> {
+    let n = 0;
     for (const [hash, job] of missing) {
       const mark = `lv:${userId}:${hash}`;
       if (await this.kv.get(mark)) continue;
       if ((await this.dayCount(userId)) > DAILY) break;
       await this.kv.set(mark, '1', 900);
       await this.queue.enqueue('voice.line', job, { dedupeKey: `lv-${userId.slice(0, 8)}-${hash}` }).catch((e) => this.log.warn(`queue: ${String(e)}`));
+      n++;
     }
-    return { voices, pending: missing.size };
+    return n;
+  }
+
+  /**
+   * M-R357 (client 2026-11-29): right after the day-1 name is given (the invitation accepted, or the name set on Earth)
+   * and whenever the name or its reading changes in the profile, ALL of the member's {name} lines of the journey (days
+   * 1–11 and the scenes from the settings) are queued in the background — not only the day's — so they are ready when
+   * their day comes. In story order (OBOLON's lines as listed in @obolo/shared OBOLON_NAME_LINES first); the names are
+   * the account's (the name read by its reading; {neo} is the same name, {inviter} the one on the invitation). Left to
+   * the day's own asks: {bati}'s (its voice is known only once it is born) and the line made at once after the name
+   * (NAME_NOW_LINE). The number queued (0 when nothing is needed or the voices are off).
+   */
+  async queueAllNameLines(userId: string, origin: string): Promise<number> {
+    const nl = await this.lines();
+    if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY)) return 0;
+    const [u] = await this.db.write.select({ displayName: users.displayName, invitedByName: users.invitedByName }).from(users).where(eq(users.id, userId));
+    const name = u?.displayName?.trim();
+    if (!name) return 0;
+    const names = await this.spokenNames(userId, { name, neo: name, ...(u.invitedByName?.trim() ? { inviter: u.invitedByName.trim() } : {}) });
+    const order = new Map(OBOLON_NAME_LINES.map((l, i) => [l.text, i]));
+    const rank = (l: { who: string; text: string }) => (l.who === 'OBOLON' ? (order.get(l.text) ?? OBOLON_NAME_LINES.length) : OBOLON_NAME_LINES.length + 1);
+    const listed = Object.entries(nl.lines)
+      .filter(([, l]) => l.text.includes('{name}') && l.who !== BATI && l.text !== NAME_NOW_LINE)
+      .sort(([, a], [, b]) => rank(a) - rank(b));
+    const items = new Map<string, JobPayloads['voice.line']>();
+    for (const [key] of listed) {
+      const it = this.itemFor(nl, key, names, null, userId, origin);
+      if (it && !items.has(it.hash)) items.set(it.hash, it.job);
+    }
+    if (!items.size) return 0;
+    const rows = await this.db.write
+      .select({ hash: lineVoices.hash })
+      .from(lineVoices)
+      .where(and(eq(lineVoices.userId, userId), inArray(lineVoices.hash, [...items.keys()])));
+    for (const r of rows) items.delete(r.hash);
+    const n = await this.enqueueMissing(userId, items);
+    this.log.log(`name lines queued: ${n} of ${items.size} missing for ${userId}`);
+    return n;
   }
 
   /**

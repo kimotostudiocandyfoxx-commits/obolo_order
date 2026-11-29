@@ -101,7 +101,7 @@ const DAY5_OLD: Step[] = [
   { t: 'scene', id: 'D06-S006' },
   ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く〕
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、曲を、作れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、曲を、作れるようになる。' },
   TOLD, // ⑥: from here the song can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: '今日食べたラーメンが、美味しかった。学校に、遅刻しそうだ。、、、そんな自分の日常を、話せばいい。言葉が、そのまま、歌詞になる。' },
@@ -128,7 +128,7 @@ const DAY5_OLD: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、いい曲だ。' },
   { t: 'say', who: 'KIMORIN', text: '……自分の曲で、泣くとは。' }, // サングラスの下から、涙が、ぽろぽろ
-  { t: 'say', who: 'OBOLON', text: '、、、習うより、慣れろ、だ。次は、お前だ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、習うより、慣れろ、だ。次は、{name}だ。' },
   {
     t: 'atelier',
     kind: 'song', // きのうのアートに曲をつける／新しく作る → 言葉 → スタイル → 歌詞の下書き → マナ → the card (D06-S006〜S007)
@@ -159,7 +159,7 @@ const DAY5_OLD: Step[] = [
   { t: 'scene', id: 'D06-S007' },
   { t: 'notice', text: '曲を、Bluenaの音符の棚にしまいました。{neo}だけの作品集です。誰にも送られていません。Bluenaから、いつでも聴けます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、作った曲は、飛ばせる。誰に聴かせるかは、お前が、選べ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、作った曲は、飛ばせる。誰に聴かせるかは、{name}が、選べ。' },
   // チャットの曲のカードの下に、ボタンが三つ光る：〔水星に飛ばす〕〔ダチに飛ばす〕〔マイアイランドに飛ばす〕
   { t: 'notice', text: D5_SEND_NOTE },
   { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 自分の曲のカードの〔水星に飛ばす〕。曲が、光になって、天井の窓から宇宙へ

@@ -9,7 +9,8 @@
  *       limited to it (Actions → Story voices, only = that file; design/story-voices.json is not touched). Missing here
  *       is what the player cannot play (lib/story/lineVoice.ts): a line with no file, {bati}'s line with no file in
  *       its fixed egg voice (M-R342 — the old voice no longer counts), and the fixed words of a line with names
- *       (nameParts: what plays while the member's own voice of the line is being made).
+ *       (fallbackWords: what plays while the member's own voice of the line is being made; M-R357: for OBOLON's {name}
+ *       lines only the words without the name, where the line reads naturally without it).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -17,7 +18,7 @@ import { DAY1 } from '../lib/onboarding/day1';
 import { DAY2 } from '../lib/onboarding/day2';
 import { DAY3 } from '../lib/onboarding/day3';
 import { STORIES } from '../lib/onboarding/stories';
-import { nameParts, nameRest, voiceKey, voiceable } from '../lib/story/voice';
+import { fallbackWords, nameRest, obolonNameless, voiceKey, voiceable } from '../lib/story/voice';
 import { batiStoryVoice } from '../../../packages/shared/src/batiFixedVoice';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -57,7 +58,7 @@ for (const l of lines) {
   seen.add(k);
   if (!voiced.has(l.who)) continue;
   // a line with a name: voiced per member; the words after a leading name ahead of it
-  const rest = voiceable(l.text) ? l.text : nameRest(l.text);
+  const rest = voiceable(l.text) ? l.text : obolonNameless(l.who, l.text) ? null : nameRest(l.text);
   if (rest ? !has(l, rest) : /\{[a-z_]+\}/.test(l.text) && !nameLines[voiceKey(l.who, l.act, l.text)] && !nameLines[voiceKey(l.who, undefined, l.text)]) missing.push(l);
 }
 if (DAYS) days(DAYS);
@@ -86,7 +87,7 @@ function days(list: number[]) {
       const bati = who === 'バティ';
       if (/\{[a-z_]+\}/.test(s.text)) {
         if (!nameLines[voiceKey(who, undefined, s.text)]) add(who, s.text, 'name-lines.json にない（会員ごとの声が作られない）', day);
-        for (const p of nameParts(s.text)) if (!file(bati ? egg : who, p)) add(who, p, `名前の入る行の決まった言葉（${s.text.replace(/\n/g, '⏎')}）`, day);
+        for (const p of fallbackWords(who, s.text)) if (!file(bati ? egg : who, p)) add(who, p, `名前の入る行の決まった言葉（${s.text.replace(/\n/g, '⏎')}）`, day);
         continue;
       }
       if (!voiceable(s.text)) continue;

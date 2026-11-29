@@ -1,3 +1,5 @@
+import { obolonNamelessWords } from '@obolo/shared';
+
 /**
  * Story voices (client plan 2026-10-13): one audio file per spoken line, named by what is said — the
  * speaker, how (〔…〕/（…）) and the words — so a line keeps its voice when lines around it change, and
@@ -57,4 +59,21 @@ export function nameParts(text: string): string[] {
     .split(/\{[a-z_]+\}/)
     .map((p) => p.replace(/^[、。,，！!？?\s]+/, '').replace(/\s+$/, ''))
     .filter(voiceable);
+}
+
+/** M-R357: an OBOLON line with {name} — its stand-in voice is decided by the table, not by the general rules here */
+export const obolonNameless = (who: string, text: string) => who === 'OBOLON' && text.includes('{name}');
+
+/**
+ * The pre-made words that play for a line with names while the member's own voice of it is not made. M-R357: OBOLON's
+ * {name} lines — only where the line reads naturally without the name (the table in @obolo/shared obolonNameLines), its
+ * words without it; else nothing (the words are shown, no voice). Every other line with names: its fixed words
+ * (nameParts, client playtest 2026-11-28).
+ */
+export function fallbackWords(who: string, text: string): string[] {
+  if (obolonNameless(who, text)) {
+    const w = obolonNamelessWords(text);
+    return w ? [w] : [];
+  }
+  return nameParts(text);
 }

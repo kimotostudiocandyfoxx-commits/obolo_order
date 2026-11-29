@@ -80,7 +80,7 @@ const DAY7_OLD: Step[] = [
   { t: 'scene', id: 'D07V-S001b' },
   ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く〕
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、ラジオを、作れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、ラジオを、作れるようになる。' },
   TOLD, // ⑥: from here the show can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: '自分の声で、話す。自分の曲を、かける。、、、それを、録っておく。それが、番組だ。' },
@@ -120,7 +120,7 @@ const DAY7_OLD: Step[] = [
   },
   { t: 'notice', text: '番組を、Bluenaの放送の電波の棚にしまいました。{neo}だけが聴けます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、作った番組は、飛ばせる。誰に聴かせるかは、お前が、選べ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、作った番組は、飛ばせる。誰に聴かせるかは、{name}が、選べ。' },
   // チャットの番組のカードの下に、ボタンが三つ光る：〔金星に飛ばす〕〔ダチに飛ばす〕〔マイブースに飛ばす〕
   { t: 'notice', text: D7_SEND_NOTE },
   { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // すね毛三倍の番組の〔金星に飛ばす〕。小さな光の粒になって、天井の窓から宇宙へ

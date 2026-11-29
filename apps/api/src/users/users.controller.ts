@@ -8,6 +8,7 @@ import { AuthGuard, UserId } from '../auth/auth.guard';
 import { parseBody } from '../common/validate';
 import { OrderPassService } from '../billing/order-pass.service';
 import { LookService } from '../look/look.service';
+import { LineVoiceService } from '../voice/line-voice.service';
 import { UsersService } from './users.service';
 
 /** SYS-S002's flags (short keys, short values) */
@@ -23,6 +24,8 @@ export class UsersController {
     @Optional() private readonly look?: LookService,
     /** client 2026-11-29: an Order pass's months whose day has come are granted when the member opens the app */
     @Optional() private readonly passes?: OrderPassService,
+    /** M-R357: a new name or reading — all of the member's {name} lines are voiced again in the background */
+    @Optional() private readonly lineVoices?: LineVoiceService,
   ) {}
 
   @Get()
@@ -38,8 +41,14 @@ export class UsersController {
   }
 
   @Patch()
-  update(@UserId() userId: string, @Body() body: unknown) {
-    return this.users.updateMe(userId, parseBody(UpdateProfileBody, body));
+  async update(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
+    const b = parseBody(UpdateProfileBody, body);
+    const me = await this.users.updateMe(userId, b);
+    // M-R357: the name given on day 1 (on Earth) or changed in the profile, or its reading: every {name} line of the
+    // journey is queued now, in the background (lines already made for this name are skipped)
+    if (b.displayName !== undefined || b.nameReading !== undefined)
+      void this.lineVoices?.queueAllNameLines(userId, `${req.protocol}://${req.get('host')}`).catch(() => 0);
+    return me;
   }
 
   /** M-R247 / M-R252: the start-of-app agreement (terms, privacy, photos and voice), with the start screen's branch and birth year */

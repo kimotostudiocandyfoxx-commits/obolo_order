@@ -142,7 +142,7 @@ export const DAY8_BEFORE: Step[] = [
   // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている〕 白い石の机に、開いた本。羽ペンが一本、ひとりでに立っている
   ...toWorkshop(),
   { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、物語を、作れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、物語を、作れるようになる。' },
   TOLD, // ⑥: from here the story can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'sprite', image: null },
@@ -307,7 +307,7 @@ export const DAY9_BEFORE: Step[] = [
   // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている〕 作業台の上に、Bluenaの中の作品が並ぶ
   ...toWorkshop(),
   { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、ゲームを、作れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、ゲームを、作れるようになる。' },
   TOLD, // ⑥: from here the game can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'sprite', image: null },
@@ -478,7 +478,7 @@ export const DAY10_BEFORE: Step[] = [
   ...toWorkshop(),
   { t: 'still', image: 's/uranus-press', fade: 0.8 }, // the iron press with its handle (the workshop itself opens in the m-goods screen)
   { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、グッズを、作れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、グッズを、作れるようになる。' },
   TOLD, // ⑥: from here the goods can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'sprite', image: null },
@@ -616,7 +616,7 @@ export const M_END: Step[] = [
   // 手紙が閉じる。スクリーンの中に、黒い球。OBOLON
   { t: 'bgm', track: 'obolon' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '{neo}。、、、星が、灯ってきたな。' },
+  { t: 'say', who: 'OBOLON', text: '{name}。、、、星が、灯ってきたな。' },
   { t: 'say', who: 'OBOLON', text: '灯りが、増えるほど、、、obolo は、近くなる。' },
   { t: 'say', who: 'OBOLON', text: 'oboloとは、、、' },
   // 黒い球の後ろに、日食のような金の光の輪が、ちらりと広がる

@@ -85,18 +85,18 @@ export const DAY1: Step[] = [
   { t: 'say', who: 'OBOLON', text: '{name}、、、か。', needsVoice: true },
   { t: 'say', who: 'OBOLON', text: '、、、いい名前だ。' },
   { t: 'say', who: 'OBOLON', text: 'ここは、宇宙秘密結社だ。' },
-  { t: 'say', who: 'OBOLON', text: 'お前は、宇宙に、行ってみたいと思うか？' },
+  { t: 'say', who: 'OBOLON', text: '{name}は、宇宙に、行ってみたいと思うか？' },
   // answered by voice (M-R169): the voice note and the mic permission come once, here at the first 〔🎙〕
   { t: 'choice', key: 'choice1', voice: true, options: [{ label: '行きたい' }, { label: '行きたくない' }, { label: 'まだわかんない' }] },
   { t: 'say', who: 'OBOLON', text: 'そうか。' },
-  { t: 'say', who: 'OBOLON', text: '実はな、お前は、、、' },
+  { t: 'say', who: 'OBOLON', text: '実はな、{name}は、、、' },
   { t: 'say', who: 'OBOLON', text: '、、、もう宇宙にいる。' },
   // the universe plays behind the words: OBOLON talks as the Earth comes up, and on through the
   // galaxy (a tap goes on while the motions keep playing — client 2026-10-20)
   { t: 'bgvideo', motion: 14, then: [15], rate: 1.1 }, // 天井が夜空になり、地球が浮かぶ
   { t: 'say', who: 'OBOLON', text: 'この星、地球は\n宇宙の中にある。' },
   { t: 'bgvideo', motion: 16, rate: 1.1 }, // 宇宙へ引いていく
-  { t: 'say', who: 'OBOLON', text: '地球も、俺も、お前も。\n想像しうる全てが\n宇宙、そこで生まれる。' },
+  { t: 'say', who: 'OBOLON', text: '地球も、俺も、{name}も。\n想像しうる全てが\n宇宙、そこで生まれる。' },
   { t: 'bgvideo', motion: 17, then: [19], rate: 1.1 },
   // M-R200: 「何かの偶然、何かの欲望…」 cut from the script
   { t: 'say', who: 'OBOLON', text: '“Obolo Order”\nそれは、新しい何かを、生み出す者達' },

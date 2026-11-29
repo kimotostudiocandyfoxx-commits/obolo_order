@@ -295,11 +295,16 @@ export type Step =
       /** shown when there is no thread to open (none since M-R352: the inviter's words are the plaza's 「やぁ！」) */
       fallback?: ScriptLine;
       /**
-       * M-R352 / オボロカード: the dachi talk has opened — the story flag DACHI_CHAT_OPEN is set and the card sheet is shown
-       * with {bati}'s one line (lib/oboloCard/unlock.ts introduceOboloCard)
+       * M-R352 / オボロカード: the dachi talk has opened — the story flag DACHI_CHAT_OPEN is set (the card's unlock point).
+       * The card itself is introduced later in the scene (M-R356: {bati}'s lines, then 〔オボロカードを見る／あとで〕 → 'obolocard').
        */
-      card?: { line: string };
+      unlock?: boolean;
     }
+  /**
+   * M-R356 (D04-S007): 〔オボロカードを見る〕 — the card sheet (lib/oboloCard/unlock.ts introduceOboloCard, the root
+   * layout's OboloCardHost); the story goes on when it is closed.
+   */
+  | { t: 'obolocard' }
   /**
    * 星のホーム inside the story (M-R257 / M-R258 / M-R259): the planet home full screen with a scripted place
    * (lib/planetHome/storyHomes) — `takoyaki`: the takoyaki siblings' record (D04-S005), `neo`: {neo}'s record with the

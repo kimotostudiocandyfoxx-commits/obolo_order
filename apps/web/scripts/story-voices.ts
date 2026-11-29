@@ -29,7 +29,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { extname, join, resolve } from 'node:path';
 import { walk, type Scene } from '../lib/story/parse';
 import { idOf } from '../lib/story/sheets';
-import { nameParts, nameRest, voiceKey, voiceable } from '../lib/story/voice';
+import { fallbackWords, nameRest, obolonNameless, voiceKey, voiceable } from '../lib/story/voice';
 // by path: this runs without an install (the workflow), and the file has no imports of its own
 import { speakText, spokenChars, storyVoiceFilter, storyVoicePrompt, type NameLines } from '../../../packages/shared/src/storyVoice';
 import { BATI_FIXED_VOICES, batiStoryVoice } from '../../../packages/shared/src/batiFixedVoice';
@@ -410,13 +410,14 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
       for (const { as, s, brief } of takesOf(name, v)) {
         if (!voiceable(l.text)) {
           // a line that starts with a name (「{name}、お前は…」): its words after the name are voiced too
-          const rest = nameRest(l.text);
+          const rest = obolonNameless(name, l.text) ? null : nameRest(l.text);
           const rk = rest && voiceKey(as, l.act, rest);
           if (rest && rk && (again || redoLines.some((r) => r && l.text.includes(r)) || !manifest[rk] || !existsSync(join(PUB, manifest[rk]))) && !jobs.some((j) => j.key === rk))
             jobs.push({ name: as, s, brief, act: l.act, text: rest, key: rk });
           // playtest 2026-11-28: the line's fixed words, played while the member's own voice of the line is being made
-          // (lib/story/voice.ts nameParts; found by the player without the stage direction)
-          for (const p of nameParts(l.text)) {
+          // (lib/story/voice.ts fallbackWords — M-R357: OBOLON's {name} lines only where they read naturally without the
+          // name; found by the player without the stage direction)
+          for (const p of fallbackWords(name, l.text)) {
             const pk = voiceKey(as, undefined, p);
             if ((again || !manifest[pk] || !existsSync(join(PUB, manifest[pk]))) && !jobs.some((j) => j.key === pk)) jobs.push({ name: as, s, brief, act: l.act, text: p, key: pk });
           }
@@ -514,7 +515,7 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
         const old = who === BATI && name === BATI;
         if (!(old && bothEggs(l.act, l.text))) alive.add(voiceKey(name, l.act, l.text)).add(voiceKey(name, undefined, l.text));
         if (rest && !(old && bothEggs(l.act, rest))) alive.add(voiceKey(name, l.act, rest)).add(voiceKey(name, undefined, rest));
-        for (const p of nameParts(l.text)) alive.add(voiceKey(name, undefined, p));
+        for (const p of fallbackWords(who, l.text)) alive.add(voiceKey(name, undefined, p));
       }
     }
   let removed = 0;

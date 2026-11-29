@@ -240,7 +240,7 @@ describe('days 8–10: the planet first, then the Moon workshop (M-R349)', () =>
   ];
   for (const [day, steps, kind] of days)
     it(`day ${day}: the 88 minutes run from the rocket, stop in the workshop where OBOLON teaches (TOLD); the day ends on the Moon (M-R352)`, () => {
-      const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /お前は、ついに、.+を、作れるようになる。/.test(s.text) && kind.test(s.text));
+      const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /\{name\}は、ついに、.+を、作れるようになる。/.test(s.text) && kind.test(s.text));
       expect(steps[teach + 1]).toEqual({ t: 'set', key: MAKE_TOLD, value: 'true' });
       const arrive = steps.findIndex((s) => s.t === 'arrive');
       const go = steps.findIndex((s) => s.t === 'say' && s.text === '工房に行こう！');

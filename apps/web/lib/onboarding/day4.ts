@@ -98,7 +98,7 @@ const DAY4_OLD: Step[] = [
   { t: 'scene', id: 'D05-S006' },
   ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く〕
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、アートを、作れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、アートを、作れるようになる。' },
   TOLD, // ⑥: from here the art can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: 'アートは、、、正方形の、一枚の絵だ。写真でも、描いた絵でも、字だけでも、いい。' },
@@ -144,7 +144,7 @@ const DAY4_OLD: Step[] = [
   // D05-S007 {neo}のアート／木星へ飛ばす（{bati}とのチャット）
   { t: 'scene', id: 'D05-S007' },
   { t: 'sprite', image: ['obolon', '@bati'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。土星の言葉のなかで、形にしたくなったものは、あるか。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}。土星の言葉のなかで、形にしたくなったものは、あるか。' },
   { t: 'say', who: 'OBOLON', text: '焦って、撮らなくても、いい。思い出は、あとから、作れる。' },
   {
     t: 'atelier',
@@ -169,7 +169,7 @@ const DAY4_OLD: Step[] = [
   },
   { t: 'notice', text: 'アートを、Bluenaの額の棚にしまいました。{neo}だけの作品集です。誰にも送られていません' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、作ったアートは、飛ばせる。誰に見せるかは、お前が、選べ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、作ったアートは、飛ばせる。誰に見せるかは、{name}が、選べ。' },
   // チャットのアートのカードの下に、ボタンが三つ光る：〔木星に飛ばす〕〔ダチに飛ばす〕〔マイアトリエに飛ばす〕
   { t: 'notice', text: D4_SEND_NOTE },
   { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 『プリプリ・ボカン』の〔木星に飛ばす〕。KIMORINを小さくした蝶が、アートを抱えて、天井の窓から宇宙へ

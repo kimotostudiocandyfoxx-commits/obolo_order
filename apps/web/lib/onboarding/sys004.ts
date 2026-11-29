@@ -27,7 +27,7 @@ export const SYS004: Step[] = [
   // 黒い球の上に、小さなマナジェムが一つ、ふわりと浮かぶ。中の光が、ゆっくり揺れている
   { t: 'se', sound: 'sparkle' },
   { t: 'say', who: 'OBOLON', text: 'その88は、、、招待された者の、最初のマナジェムになる。' },
-  { t: 'say', who: 'OBOLON', text: 'お前のマナジェムも、、、誰かが、贈ったものだ。' },
+  { t: 'say', who: 'OBOLON', text: '{name}のマナジェムも、、、誰かが、贈ったものだ。' },
   // KIMORINが、ローブのポケットから、自分のマナジェムを取り出す。2日目に、ロケット場でMONBANから受け取った、あの石
   { t: 'still', image: 's/gh-gem-kimorin-c', fade: 0.3 },
   { t: 'se', sound: 'gem-hum' },

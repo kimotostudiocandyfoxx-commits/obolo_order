@@ -1,7 +1,7 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { day3NewHomes, journeyNotes } from './newHomeScenes';
-import { OBOLO_CARD_INTRO } from './dachiChat';
+import { OBOLO_CARD_CHOICE } from './dachiChat';
 import { projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from './workshop';
 
 /**
@@ -46,8 +46,8 @@ const DAY3_OLD: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'まだお前はObolo Orderじゃない。' },
   { t: 'say', who: 'KIMORIN', text: 'え？そうなの？', flip: true }, // OBOLONのほうを向いて
   { t: 'say', who: 'OBOLON', text: 'Obolo Orderはみんなマナを自分の体から生成し、魔法を唱える。' },
-  { t: 'say', who: 'OBOLON', text: 'お前たちはまだマナを生成できないし、魔法も何も習得してない。' },
-  { t: 'say', who: 'OBOLON', text: 'そんなお前たちのことを、、Obolo Neo、と呼ぶ。' },
+  { t: 'say', who: 'OBOLON', text: '{name}たちはまだマナを生成できないし、魔法も何も習得してない。' },
+  { t: 'say', who: 'OBOLON', text: 'そんな{name}たちのことを、、Obolo Neo、と呼ぶ。' },
   { t: 'say', who: 'KIMORIN', text: 'なるほど。Obolo Neoですか、響きは、嫌いじゃありませんね。' },
   { t: 'say', who: 'OBOLON', text: '、、、旅立つ前に、、、渡したいものが、ある。' },
   { t: 'sprite', image: null },
@@ -157,13 +157,13 @@ const DAY3_OLD: Step[] = [
   ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている〕
   // 白い石の丸い小部屋（月の工房）— no picture of it yet: the temple with the Earth in the window
   { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: 'ここが、、、月の工房だ。お前たちの相方の、家で、、、仕事場だ。' },
+  { t: 'say', who: 'OBOLON', text: 'ここが、、、月の工房だ。{name}たちの相方の、家で、、、仕事場だ。' },
   { t: 'sprite', image: '@bati' }, // {bati}が、作業台の上に、ぴょんと跳びのって、にっこりする
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
   { t: 'wait', s: 1.2 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、コロリンを、作れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、コロリンを、作れるようになる。' },
   TOLD, // ⑥: from here the kororin can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: '、、、つぶやきだ。思ったことを、声で、{bati}に、話せ。' },
@@ -225,7 +225,7 @@ const DAY3_OLD: Step[] = [
   { t: 'say', who: 'バティ', text: 'ぜんぶ、Bluenaに、しまってあるよ！' },
   { t: 'notice', text: 'コロリンは、できたらすぐ、Bluenaの音の波の棚に、日付と時刻つきでしまわれます。{neo}だけが見られます。コロリンは、いつでも、このチャットで作れます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、作ったコロリンは、飛ばせる。誰に見せるかは、お前が、選べ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、作ったコロリンは、飛ばせる。誰に見せるかは、{name}が、選べ。' },
   // チャットのコロリンのカードの下に、ボタンが三つ光る：〔土星に飛ばす〕〔ダチに飛ばす〕〔マイレコードに飛ばす〕
   { t: 'notice', text: D3_SEND_NOTE },
   { t: 'say', who: 'KIMORIN', text: 'では、全部。……全部、名作ですので。' }, // 二つのカードの〔土星に飛ばす〕。KIMORINのコロリンが二つ、天井の窓から宇宙へ
@@ -320,7 +320,7 @@ const DAY3_OLD: Step[] = [
   { t: 'notice', text: 'ダチとの会話も、{bati}とのチャットと同じ画面です。マイクのボタンを押している間だけ録音され、離すと送る前に聞き直せます。Bluenaの作品も、カードで送れます' },
   // the inviter's dachi talk full screen (POST /dachi/inviter sets Me.dachiAt) — the オボロカード unlock point
   // (DACHI_CHAT_OPEN); 〔声で返す〕 by the mic, 〔あとで〕. M-R353: no voice message from the inviter here
-  { t: 'dachivoice', card: { line: OBOLO_CARD_INTRO } },
+  { t: 'dachivoice', unlock: true },
   { t: 'branch', key: 'f_d04_voice_reply', cases: { reply: 'reply' }, otherwise: 'reply-later' },
   { t: 'label', id: 'reply' },
   { t: 'caption', text: 'はじめての声のメッセージを送った' },
@@ -332,6 +332,28 @@ const DAY3_OLD: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……私にも、送っていいですよ。返事は、気が向いたら、しますので。' },
   { t: 'notice', text: '声のメッセージは、ダチどうしの間だけで届きます。知らない人からは届きません。困った時は、会話の右上から、ブロックや通報ができます' },
+  // M-R356: オボロカード — {bati}が、チャットのすみで、ぴょんと跳ねる。{bati}の手のひらに、丸い魔法陣の模様が、くるくると光る
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '{neo}、ほかのダチも、オボロカードで呼べるよ！' },
+  { t: 'say', who: 'バティ', text: 'この丸い魔法陣が、{neo}の名刺なんだ。見せたり、送ったりすると、読んだ人が〔ダチになる〕を押せるの。' },
+  { t: 'say', who: 'バティ', text: '{neo}も〔ダチになる〕を押したら、ダチになれるよ！' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '……名刺、ですか。私の名刺は、もう少し、金色の多いデザインにしてください。' },
+  {
+    t: 'notice',
+    text: 'オボロカード：あなたの丸い魔法陣のコード（名刺のようなもの）。期限はなく、いつでも作り直せます。読んだ人が〔ダチになる〕を押すと申請が届き、あなたも〔ダチになる〕を押した時だけ、ダチになります。ダチになった人は、次の日から、星のホームに来てくれます。作り直すと、前のカードは使えなくなります',
+  },
+  {
+    t: 'choice',
+    key: OBOLO_CARD_CHOICE,
+    options: [
+      { label: 'オボロカードを見る', goto: 'card-see' },
+      { label: 'あとで', goto: 'card-end' },
+    ],
+  },
+  { t: 'label', id: 'card-see' },
+  { t: 'obolocard' },
+  { t: 'label', id: 'card-end' },
   { t: 'sprite', image: null },
   { t: 'bgm', track: 'night' },
   { t: 'caption', text: 'その夜' },

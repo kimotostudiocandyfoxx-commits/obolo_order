@@ -39,6 +39,6 @@ describe('M-R352: days 3–10 end on the Moon after the send', () => {
   });
   it('day 3: the dachi talk opens on the Moon plaza — the オボロカード unlock point', () => {
     expect(DACHI_CHAT_OPEN).toBe('f_d04_dachi_chat_open');
-    for (const set of [STORIES, STORIES_NEW_HOMES]) expect(set[3].steps.some((s) => s.t === 'dachivoice' && !!s.card)).toBe(true);
+    for (const set of [STORIES, STORIES_NEW_HOMES]) expect(set[3].steps.some((s) => s.t === 'dachivoice' && !!s.unlock)).toBe(true);
   });
 });

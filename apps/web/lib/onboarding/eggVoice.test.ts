@@ -24,8 +24,8 @@ describe('たまごに声を聞かせる (D03-S005, M-R246 / M-R247)', () => {
     expect(hatch).toBeGreaterThan(0);
     expect(named).toBeGreaterThan(hatch);
     expect(at).toBeGreaterThan(named);
-    expect(DAY2[at - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '{bati}は、、、お前の声を、覚える。' });
-    expect(DAY2[at - 1]).toEqual({ t: 'say', who: 'OBOLON', text: 'だから、、、お前の声を、聞かせてやれ。' });
+    expect(DAY2[at - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '{bati}は、、、{name}の声を、覚える。' });
+    expect(DAY2[at - 1]).toEqual({ t: 'say', who: 'OBOLON', text: 'だから、、、声を、聞かせてやれ。' });
     expect(DAY2.slice(at).find((s) => s.t === 'say')).toEqual({ t: 'say', who: 'バティ', text: '{name}の声、おぼえたよ！' });
     // KIMORIN's 「何と話しかければ」 passage is gone
     expect(DAY2.some((s) => s.t === 'say' && s.text.includes('なんて話しかければいいか'))).toBe(false);
@@ -45,7 +45,7 @@ describe('たまごに声を聞かせる (D03-S005, M-R246 / M-R247)', () => {
     expect(b.cases.no).toBe('look-wish');
     const at = (id: string) => DAY2.findIndex((s) => s.t === 'label' && s.id === id);
     const photo = DAY2[at('look-photo') + 1];
-    expect(photo).toEqual({ t: 'say', who: 'OBOLON', text: 'まず、、、お前の姿を、器の水に映せ。' });
+    expect(photo).toEqual({ t: 'say', who: 'OBOLON', text: 'まず、、、{name}の姿を、器の水に映せ。' });
     expect(DAY2[at('look-photo') + 2]).toEqual({ t: 'goto', id: 'look-make' });
     expect(DAY2[at('look-wish') + 1]).toEqual({ t: 'say', who: 'OBOLON', text: '、、、器の水に、なりたい姿を、思い浮かべろ。' });
     expect(DAY2.slice(at('look-make')).find((s) => s.t === 'pick4')).toBeTruthy();

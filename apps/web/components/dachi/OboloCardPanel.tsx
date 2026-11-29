@@ -241,16 +241,23 @@ export function OboloCardPanel({ intro }: { intro?: OboloCardIntro | null }) {
 export function OboloCardHost() {
   const [intro, setIntro] = useState<OboloCardIntro | null>(null);
   useEffect(() => {
-    const on = (e: Event) => setIntro((e as CustomEvent<OboloCardIntro>).detail ?? {});
+    const on = (e: Event) => {
+      e.preventDefault();
+      setIntro((e as CustomEvent<OboloCardIntro>).detail ?? {});
+    };
     window.addEventListener(OBOLO_CARD_EVENT, on);
     return () => window.removeEventListener(OBOLO_CARD_EVENT, on);
   }, []);
   if (!intro) return null;
+  const close = () => {
+    setIntro(null);
+    intro.onClose?.();
+  };
   return (
-    <div className="fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-3" onClick={() => setIntro(null)}>
+    <div className="fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-3" onClick={close}>
       <div className="max-h-[88%] w-full max-w-md overflow-y-auto rounded-3xl bg-[#121a3a] p-2" onClick={(e) => e.stopPropagation()}>
         <OboloCardPanel intro={intro} />
-        <button onClick={() => setIntro(null)} className="mt-2 w-full rounded-full bg-white/10 py-2.5 text-[13px] text-white/80">
+        <button onClick={close} className="mt-2 w-full rounded-full bg-white/10 py-2.5 text-[13px] text-white/80">
           とじる
         </button>
       </div>

@@ -2,7 +2,7 @@
 
 import { BATI_FIXED_VOICES, BATI_VOICE_DEFAULT_EGG, batiStoryVoice, type BatiEggKind } from '@obolo/shared';
 import { masterBus, unlockAudio } from '@/lib/onboarding/audio';
-import { nameParts, voiceKey, voiceable } from './voice';
+import { fallbackWords, voiceKey, voiceable } from './voice';
 
 /** a line with a member's name in it ({name} {neo} {bati} …) */
 export const hasNames = (text: string) => /\{[a-z_]+\}/.test(text);
@@ -202,14 +202,14 @@ export class LineVoice {
   /**
    * The files a line is spoken from, played one after another: its own; for a line with names, the member's voice of the
    * whole line when it is made — until then (right after the name is given, or the server is slow) the line's fixed words
-   * (nameParts) at once, so it is never silent (client playtest 2026-11-28). [] = no voice.
+   * at once (fallbackWords: M-R357, OBOLON's {name} lines only where they read naturally without the name). [] = no voice.
    */
   private async urlsOf(who: string, text: string, act?: string): Promise<string[]> {
     const m = await loadManifest();
     if (hasNames(text)) {
       const own = this.own(who, text, act);
       if (own) return [own];
-      return nameParts(text).flatMap((p) => storyVoiceFile(m, who, p) ?? []);
+      return fallbackWords(who, text).flatMap((p) => storyVoiceFile(m, who, p) ?? []);
     }
     if (!voiceable(text)) return [];
     const f = storyVoiceFile(m, who, text, act);

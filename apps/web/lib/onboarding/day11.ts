@@ -110,7 +110,7 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'やめたくなったら？　どうせ、やめさせてくれない仕組みでしょう？' },
   { t: 'say', who: 'OBOLON', text: '、、、いつでも、やめられる。やめ方は、支払いの画面に、書いてある。' },
   { t: 'say', who: 'KIMORIN', text: '……Obolo Orderにならなかったら？　{bati}も、ピンポンくんも、消えるのでしょう？' },
-  { t: 'say', who: 'OBOLON', text: '、、、消えない。お前たちは、もう、住人だ。作ったものも、届けたものも、そのままだ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、消えない。{name}たちは、もう、住人だ。作ったものも、届けたものも、そのままだ。' },
   { t: 'say', who: 'うんちピンポンくん', text: '……ピンポン♪' },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
   { t: 'say', who: 'KIMORIN', text: 'バカバカしい。私は、帰ります。' },
@@ -128,7 +128,7 @@ export const DAY11: Step[] = [
   { t: 'label', id: 'decide' },
   { t: 'bgm', track: 'earth-decide' },
   { t: 'ticket', flip: true, unlock: 'all' }, // 金色の切符の裏の星図。金の線は、土星、木星、水星、火星、金星、冥王星、海王星、天王星を通って、太陽の印まで
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。決めるのは、お前だ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、決めるのは、{name}だ。' },
   { t: 'say', who: 'MONBAN', text: '……エクリプスを受けなくても、お前は、住人のままだ…。それも、道だ…。' },
   { t: 'say', who: 'MONBAN', text: '……払えるなら、今から、エクリプスを始める…。太陽へは、俺が送る…。' },
   { t: 'label', id: 'decide-choice' },
@@ -204,10 +204,10 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'ここは……ええ、知っていますとも。太陽の、中です。……たぶん。' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 光の玉の手前に、光の柱が立ちのぼり、黒い球が浮かぶ
   { t: 'caption', text: 'OBOLONが現れた' },
-  { t: 'say', who: 'OBOLON', text: '{neo}。1日目、宇宙に行きたいか、\n聞いたな。' },
-  { t: 'say', who: 'OBOLON', text: 'お前は、『{choice1}』と、\n言った。' },
+  { t: 'say', who: 'OBOLON', text: '{name}。1日目、宇宙に行きたいか、\n聞いたな。' },
+  { t: 'say', who: 'OBOLON', text: '『{choice1}』と、\n言った。' },
   { t: 'say', who: 'OBOLON', text: '、、、今は、もう、\n答えは、いらないな。' },
-  { t: 'say', who: 'OBOLON', text: '、、、お前は、もう、八つの星を、渡ってきた。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}は、もう、八つの星を、渡ってきた。' },
 
   // D08-S009 「わかりやすく、言う。」（映画の場面）
   { t: 'scene', id: 'D08-S009' },
