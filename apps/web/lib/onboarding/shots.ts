@@ -393,6 +393,16 @@ export const SHOTS: Record<string, Shot> = {
     fx: [{ k: 'dust', n: 18 }],
     cast: ['MONBAN'],
   },
+  // うんちピンポンくん big on the screen for KIMORIN's 「やっと、会えましたね。」 (client 2026-11-29): at the water bowl, a slow
+  // push in on him
+  'pinpon-big': {
+    from: C(1.0, 50, 52),
+    to: C(1.08, 50, 50),
+    dur: 6,
+    layers: [{ src: 'unchi-pinpon-x-joy', x: 50, y: 90, h: 50, rim: 'rgba(255,230,180,0.8)', key: 'linear-gradient(200deg, rgba(255,236,190,0.5), transparent 60%)', reflect: true }],
+    fx: [{ k: 'dust', n: 22 }],
+    cast: ['うんちピンポンくん'],
+  },
   reverse: { from: C(1.04, 50, 50), to: C(1.0, 50, 50), dur: 6 },
   'gem-monban': { from: C(1.0, 50, 60), to: C(1.1, 50, 62), dur: 6, fx: [{ k: 'glow', x: 50, y: 62, r: 16 }, { k: 'dust', n: 20 }], cast: ['MONBAN'] },
   'gem-kimorin': { from: C(1.08, 50, 55), to: C(1.0, 50, 52), dur: 1.2, enter: 'settle', fx: [{ k: 'glow', x: 50, y: 66, r: 14 }], cast: ['KIMORIN'] },

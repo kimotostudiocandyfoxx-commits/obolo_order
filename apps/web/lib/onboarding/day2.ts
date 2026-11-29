@@ -542,7 +542,12 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'OBOLON', text: 'これが、、、お前の、相方だ。' },
   { t: 'say', who: 'KIMORIN', text: 'こ、、、これが、、私の、、相方？' }, // サングラスが鼻先までずり落ち、目の切れ目から青い光がぽろぽろ
+  // うんちピンポンくん big on the screen while KIMORIN says it (client 2026-11-29)
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/moon-bowl', shot: 'pinpon-big', fade: 0.25 },
   { t: 'say', who: 'KIMORIN', text: 'やっと、会えましたね。' },
+  { t: 'still', image: 's/d2-moon-in', fade: 0.25 },
+  { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'OBOLON', text: '名前を、つけろ' },
   { t: 'say', who: 'KIMORIN', text: 'うんちピンポンくん！' }, // M-R347: the name as it is (「…いや、うんぽん」 and the cry after it cut)
   // 黒い球が、くるりと、こちらへ向く
