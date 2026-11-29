@@ -2164,15 +2164,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           counter={step.counter}
           ok={fill(step.ok, v)}
           more={fill(step.more, v)}
-          example={step.example}
           spell={step.spell ? { name: speakerName(step.spell.who, v), text: sayText(step.spell.who, step.spell.text, v), face: step.spell.who === 'バティ' ? v.batiImage : undefined } : undefined}
           limit={{ name: speakerName(step.limit.who, v), text: sayText(step.limit.who, step.limit.text, v), face: spriteUrl('obolon') }}
+          batiName={v.bati || 'バティ'}
           image={step.who === 'bati' ? v.batiImage : v.look}
           egg={step.who === 'bati' ? eggOf(stateRef.current.answers, v.story) : undefined}
           noImage={v.mediaOk === false}
           film={step.who === 'self'}
-          // M-R363: no 「マナジェム −◯」 in the story (only 「変身／進化 あと◯回」)
-          showMana={false}
           onSaid={(t) => addLine({ id: `es${i}-${Date.now()}`, kind: 'me', text: t })}
           onLimit={() => addLine({ id: `el${i}`, kind: 'them', who: step.limit.who, text: step.limit.text })}
           onStep={(url, used) => {

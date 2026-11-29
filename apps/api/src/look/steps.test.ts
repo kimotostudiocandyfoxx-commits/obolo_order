@@ -1,4 +1,4 @@
-import { LOOK_STEP_MAX, MAKE_COST } from '@obolo/shared';
+import { LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { LookStepsService, stepsOf } from './steps.service';
@@ -10,7 +10,7 @@ async function pic(fill = '#e05050') {
   return sharp(dot).png().toBuffer();
 }
 
-function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean } = {}) {
+function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean } = {}) {
   const user: Record<string, unknown> = {
     id: 'u',
     email: 'u@example.com',
@@ -22,9 +22,9 @@ function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail
     batiImageUrl: 'https://x/bati-born.png',
     batiFood: 'カレー',
     createdAt: new Date(),
-    consentVersion: null,
-    consentAt: null,
-    onboardingJson: o.confirmed ? { 'look.confirmed': 'https://x/look.png' } : {},
+    consentVersion: o.media || o.child ? MEDIA_CONSENT_VERSION : null,
+    consentAt: o.media || o.child ? new Date() : null,
+    onboardingJson: { ...(o.confirmed ? { 'look.confirmed': 'https://x/look.png' } : {}), ...(o.media ? { birthYear: '1995' } : o.child ? { birthYear: String(new Date().getFullYear() - 9) } : {}) },
   };
   if (o.confirmed) user.avatarUrl = 'https://x/look.png';
   const db = {
@@ -187,6 +187,40 @@ describe('{bati} の進化 (D03-S005b)', () => {
 
 // {bati}'s round is open during day 2 of the journey and for an Obolo Order member — past day 2 a resident's is closed
 // even when it was never decided on day 2 (it could otherwise be stepped on for ever after)
+describe('the reference picture (client 2026-11-29: 「参照画像を見せる」 → which part)', () => {
+  const image = { mime: 'image/jpeg' as const, data: 'x'.repeat(200) };
+  it('with a picture and its part: the picture goes to the painter as a second reference, the prompt takes only that part', async () => {
+    const t = make({ media: true });
+    t.user.avatarUrl = 'https://x/look.png';
+    const r = await t.s.step('u', { who: 'self', wish: '', image, part: 'この髪型' }, 'https://x');
+    expect(r.steps.used).toBe(1);
+    expect(t.prompts[0].refs).toBe(2);
+    expect(t.prompts[0].prompt).toContain('Use only the "この髪型" from the second picture.');
+    // never stored: only the painted, cut-out step is
+    expect(t.stored).toHaveLength(1);
+    const b = await t.s.step('u', { who: 'bati', wish: '翼を生やして', image, part: 'この服の色' }, 'https://x');
+    expect(b.steps.used).toBe(1);
+    expect(t.prompts[1].prompt).toContain('"翼を生やして"');
+    expect(t.prompts[1].prompt).toContain('Use only the "この服の色" from the second picture.');
+  });
+  it('without a picture: one reference (the look now), no part clause — a part alone is ignored', async () => {
+    const t = make({ media: true });
+    await t.s.step('u', { who: 'bati', wish: '色を水色に', part: 'この髪型' }, 'https://x');
+    expect(t.prompts[0].refs).toBe(1);
+    expect(t.prompts[0].prompt).not.toContain('second picture');
+  });
+  it('refused (403 PHOTO_NOT_ALLOWED) when pictures may not be used: no agreement, or under 13 — nothing charged or painted', async () => {
+    for (const o of [{}, { child: true }]) {
+      const t = make(o);
+      t.user.avatarUrl = 'https://x/look.png';
+      await expect(t.s.step('u', { who: 'self', wish: '', image, part: 'この髪型' }, 'https://x')).rejects.toMatchObject({ response: { error: { code: 'PHOTO_NOT_ALLOWED' } } });
+      await expect(t.s.step('u', { who: 'bati', wish: '翼を', image }, 'https://x')).rejects.toMatchObject({ response: { error: { code: 'PHOTO_NOT_ALLOWED' } } });
+      expect(t.charged).toEqual([]);
+      expect(t.prompts).toEqual([]);
+    }
+  });
+});
+
 describe('{bati} の進化: who may', () => {
   const locked = { response: { error: { code: 'BATI_LOOK_LOCKED' } } };
 

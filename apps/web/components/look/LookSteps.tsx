@@ -1,22 +1,26 @@
 'use client';
 
-import { eggMark, formatMana, lookStepChoices, lookStepsLeftLabel, MAKE_COST, type BatiEggKind, type LookStepsInfo, type LookStepView, type LookStepWho } from '@obolo/shared';
+import { eggMark, lookStepChoices, lookStepsLeftLabel, type BatiEggKind, type LookStepView, type LookStepWho } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { VoiceField } from '@/components/onboarding/StoryExtras';
+import { TEMPLE_PLATE } from '@/components/atelier/temple';
 import { getApi } from '@/lib/api';
+import { spriteUrl } from '@/lib/onboarding/media';
 import { fileToReference } from '@/lib/look';
 import { MoonButton } from './MoonButton';
 
 /**
  * Client 2026-11-27 (story M-R334; the rules are shared lookSteps.ts): a look changed step by step.
- *  - LookStepsPanel: {bati}'s 進化 (D03-S005b) and one's own 変身 (D03-S004) — say how to change it FROM THE LOOK IT HAS
- *    NOW: the mic (the shared voice field, so what was heard can be put right before it is sent; 〔文字で答える〕 is its
- *    small corner key) or 〔画像を送る〕 (a reference for the shape / colours only). Each step takes one step's mana from the
- *    gem (shown small: 「マナジェム −0.4」). LOOK_STEP_MAX (4, M-R364) steps a round: the count is not shown at first;
- *    after the first change a small 「あと3回」 at the screen's edge, then 「あと2回」「あと1回」 (lookStepsLeftLabel).
- *    After every step the two choices (decide / again); after the 4th only deciding is left and `limit` (OBOLON's line)
- *    is said.
+ *  - LookStepsPanel: {bati}'s 進化 (D03-S005b) and one's own 変身 (D03-S004). Client 2026-11-29 (too wordy, too
+ *    complicated): the Moon temple with its water bowl behind (the latest {bati} chat's plate, not blurred), the look it
+ *    has now cast above the water like a hologram, and ONE bubble — OBOLON's 「この姿から、どう変身させる？」. At the
+ *    bottom the big mic in a fixed place (VoiceField steady + bare: the tap guard; the heard words never move it), the
+ *    keyboard beside it, and 「参照画像を見せる」 (one picker): once a picture is chosen OBOLON asks
+ *    「、、、この画像の、どの部分を、参照すればいい？」 and the answer is the part of it to use (LookStepBody.part). Each step
+ *    takes one step's mana (never shown here). LOOK_STEP_MAX (4, M-R364) steps a round: after the first change a small
+ *    「あと3回」 at the screen's edge (lookStepsLeftLabel); the decide key and 〔↶ ひとつ前の姿にもどす〕 small under the
+ *    bowl; after the 4th only deciding is left and `limit` is said in the bubble.
  *  - LookPick4Panel: the four first pictures of one's own look (photo → four anime touches, 2 / 3 / 5 / 7 heads).
  * Neither knows about day 2: the labels, the lines and what happens when it is decided come from the caller, so an
  * Obolo Order member's later change (POST /me/look/steps/open first) uses the same panels.
@@ -44,31 +48,36 @@ const words = (e: unknown, fallback: string) => {
   return fallback;
 };
 
+/** OBOLON's one question over the look (client 2026-11-29: the only words on the screen) */
+export const lookAsk = (who: LookStepWho, bati?: string) => (who === 'bati' ? `${bati || 'バティ'}の姿から、どう変身させる？` : 'この姿から、どう変身させる？');
+/** OBOLON, once a reference picture is chosen */
+export const REF_ASK = '、、、この画像の、どの部分を、参照すればいい？';
+
 export function LookStepsPanel({
   who,
   counter,
   ok,
   more,
-  example,
   spell,
   limit,
   image,
   egg,
+  batiName,
   noImage = false,
   film = false,
-  fixNote = false,
-  showMana = true,
   onSaid,
   onLimit,
   onStep,
   onDone,
 }: {
   who: LookStepWho;
-  /** 「進化」 / 「変身」: what the small 「あと◯回」 counts (read out by screen readers; not shown — M-R364) */
+  /** 「進化」 / 「変身」: what the small 「あと◯回」 counts (read out by screen readers) */
   counter: string;
   ok: string;
+  /** the small send key under the heard words (「変身させる」 / 「進化させる」) */
   more: string;
-  example: string;
+  /** (no longer shown: client 2026-11-29, no examples on this screen) */
+  example?: string;
   /** {bati}'s line as it casts (「いくよ！」) */
   spell?: StepLine;
   /** OBOLON's line after the last step (「、、、今日の魔法は、ここまでだ。」) */
@@ -77,17 +86,12 @@ export function LookStepsPanel({
   image?: string | null;
   /** {bati}'s egg: the small ♀ / ♂ mark beside it */
   egg?: BatiEggKind;
-  /** no picture may be sent (M-R250) */
+  /** {bati}'s name, for OBOLON's question */
+  batiName?: string;
+  /** no picture may be used (M-R250, canUseMedia): no 「参照画像を見せる」 */
   noImage?: boolean;
   /** D03-S004: deciding plays the film of the bowl of water (~8 s, 〔スキップ〕) and shows the decided look full screen */
   film?: boolean;
-  /** a member's later change: what deciding a changed look takes, small under the button */
-  fixNote?: boolean;
-  /**
-   * false: no 「マナジェム −◯」 after a step (the story's day 2, M-R363 — the mana is still taken; only 「変身／進化 あと◯回」
-   * shows). The Moon's BatiRoom keeps it.
-   */
-  showMana?: boolean;
   /** what was said, as said (the chat's bubble) */
   onSaid?: (text: string) => void;
   onLimit?: () => void;
@@ -96,13 +100,12 @@ export function LookStepsPanel({
   /** decided: the picture worn now (null: there was nothing to decide), the steps used, the mana the deciding took */
   onDone: (r: { url: string | null; used: number; mana: number }) => void;
 }) {
-  const [info, setInfo] = useState<LookStepsInfo | null>(null);
   const [view, setView] = useState<LookStepView | null>(null);
-  const [wish, setWish] = useState('');
+  const [text, setText] = useState('');
+  /** what was said before the reference picture was chosen (the field then answers which part of it) */
+  const [held, setHeld] = useState('');
   const [ref, setRef] = useState<Ref | null>(null);
-  const [phase, setPhase] = useState<'ask' | 'cast' | 'shown' | 'film' | 'reveal'>('ask');
-  const [said, setSaid] = useState('');
-  const [took, setTook] = useState<number | null>(null);
+  const [phase, setPhase] = useState<'ask' | 'cast' | 'film' | 'reveal'>('ask');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -121,12 +124,10 @@ export function LookStepsPanel({
       .lookStepsInfo()
       .then((i) => {
         if (!live) return;
-        setInfo(i);
         const v = i[who];
         setView(v);
         // nothing to change (no look of one's own: a preset form) or decided already (a resumed day): on with the story
         if (!v.url || v.fixed) return finish({ url: v.url, used: v.used, mana: 0 });
-        if (v.used > 0) setPhase('shown');
       })
       .catch(() => setErr('うまく読みこめなかった……'));
     return () => {
@@ -135,44 +136,44 @@ export function LookStepsPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [who]);
 
-  const stepMana = info?.prices.step ?? MAKE_COST.lookStep;
   const used = view?.used ?? 0;
   const leftLabel = lookStepsLeftLabel({ used, fixed: false });
   const choices = lookStepChoices({ used, fixed: false });
+  const last = used > 0 && !choices.again;
   const picture = view?.url ?? image ?? null;
 
   // OBOLON's line when the last step is used (once, into the chat too)
   useEffect(() => {
-    if (choices.last && phase === 'shown' && !told.current) {
+    if (last && phase === 'ask' && !told.current) {
       told.current = true;
       onLimit?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [choices.last, phase]);
+  }, [last, phase]);
 
   const cast = async () => {
-    const w = wish.trim();
-    if ((!w && !ref) || busy) return;
+    const said = text.trim();
+    const wish = ref ? held : said;
+    const part = ref ? said : '';
+    if ((!wish && !ref) || busy || last) return;
     setBusy(true);
     setErr(null);
-    setSaid(w);
     setPhase('cast');
-    if (w) onSaid?.(w);
+    for (const t of [wish, part]) if (t) onSaid?.(t);
     const started = Date.now();
     try {
-      const r = await getApi().lookStep({ who, wish: w, ...(ref ? { image: { mime: ref.mime, data: ref.data } } : {}) });
+      const r = await getApi().lookStep({ who, wish, ...(ref ? { image: { mime: ref.mime, data: ref.data }, ...(part ? { part } : {}) } : {}) });
       // the water rises and the light clears: never a flash of a result
       await new Promise((go) => setTimeout(go, Math.max(0, 2600 - (Date.now() - started))));
       setView(r.steps);
-      setTook(r.mana);
-      setWish('');
+      setText('');
+      setHeld('');
       setRef(null);
-      setPhase('shown');
       if (r.steps.url) onStep?.(r.steps.url, r.steps.used);
     } catch (e) {
       setErr(words(e, AGAIN));
-      setPhase(used > 0 ? 'shown' : 'ask');
     }
+    setPhase('ask');
     setBusy(false);
   };
 
@@ -183,7 +184,6 @@ export function LookStepsPanel({
     try {
       const r = await getApi().lookStepBack(who);
       setView(r.steps);
-      setTook(null);
       if (r.steps.url) onStep?.(r.steps.url, r.steps.used);
     } catch {
       setErr('うまく戻せなかった……もういちど');
@@ -202,7 +202,7 @@ export function LookStepsPanel({
       setTimeout(() => finish(done), 2800);
     } catch (e) {
       setErr(words(e, 'うまく決められなかった……もういちど'));
-      setPhase(used > 0 ? 'shown' : 'ask');
+      setPhase('ask');
       setBusy(false);
     }
   };
@@ -214,14 +214,35 @@ export function LookStepsPanel({
     void settle();
   };
 
+  const pick = async (f: File) => {
+    try {
+      const r = await fileToReference(f);
+      // what was said already stays the wish; the field now answers which part of the picture
+      if (!ref && text.trim()) setHeld(text.trim());
+      setText('');
+      setRef(r);
+      setErr(null);
+    } catch {
+      setErr('その画像は、読みこめなかった……');
+    }
+  };
+
   if (!view || !picture) {
     return (
-      <Veil>
-        <p className="mt-[40svh] text-center text-sm tracking-[0.3em] text-amber-100/70" style={{ fontFamily: SERIF }}>
-          {err ?? '……'}
-        </p>
-        {err && <Quiet onClick={() => finish({ url: image ?? null, used: 0, mana: 0 })}>このまま進む</Quiet>}
-      </Veil>
+      <TemplePlate>
+        {() => (
+          <>
+            <p className="absolute inset-x-6 top-[40svh] text-center text-sm tracking-[0.3em] text-amber-100/70" style={{ fontFamily: SERIF }}>
+              {err ?? '……'}
+            </p>
+            {err && (
+              <div className="absolute inset-x-0 top-[48svh]">
+                <Quiet onClick={() => finish({ url: image ?? null, used: 0, mana: 0 })}>このまま進む</Quiet>
+              </div>
+            )}
+          </>
+        )}
+      </TemplePlate>
     );
   }
 
@@ -237,118 +258,223 @@ export function LookStepsPanel({
       </div>
     );
 
+  const casting = phase === 'cast';
+  // the one bubble: OBOLON's question (or what went wrong, {bati}'s spell while it casts, the last step's line)
+  const line: StepLine = err
+    ? { name: 'OBOLON', text: err }
+    : casting && spell
+      ? spell
+      : last && limit
+        ? limit
+        : { name: 'OBOLON', text: ref ? REF_ASK : lookAsk(who, batiName) };
+  const canSend = !casting && !busy && (!!text.trim() || !!ref);
+
   return (
-    <Veil>
-      {/* small, in the corner: 「あと◯回」 once something changed (M-R364) and what the last step took */}
-      <div className="pt-safe absolute left-4 top-14 z-10 text-left" style={{ fontFamily: SERIF }}>
-        {leftLabel && (
-          <p data-testid="look-steps-left" aria-label={`${counter} ${leftLabel}`} className="animate-[fadeIn_0.6s_ease-out] text-[11px] tracking-[0.18em] text-amber-100/75">
-            {leftLabel}
-          </p>
-        )}
-        {showMana && took != null && took > 0 && phase === 'shown' && <p className="mt-0.5 animate-[fadeIn_0.6s_ease-out] text-[10px] tracking-[0.12em] text-amber-200/60">マナジェム −{formatMana(took)}</p>}
-      </div>
-
-      {/* the look it has now: no frame — light under it, and (for {bati}) its small ♀ / ♂ mark */}
-      <div className="relative mx-auto mt-[9svh] flex h-[38svh] w-full max-w-sm items-end justify-center">
-        <span aria-hidden className="look-water absolute bottom-0 left-1/2 h-[9svh] w-[78%] -translate-x-1/2 rounded-[50%]" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={picture}
-          src={picture}
-          alt=""
-          className={`relative max-h-full max-w-[82%] object-contain ${phase === 'cast' ? 'look-cast' : 'look-arrive'}`}
-          style={{ filter: 'drop-shadow(0 0 26px rgba(255,220,150,0.45))' }}
-        />
-        {who === 'bati' && egg && <EggMark egg={egg} className="absolute right-[12%] top-[8%]" />}
-        {/* M-R338: small, at the picture's corner, over the two choices — the look before the last step (the count and the mana stay) */}
-        {phase === 'shown' && view.canBack && (
-          <button type="button" disabled={busy} onClick={() => void goBack()} data-testid="look-step-back" className="absolute bottom-1 left-[6%] rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[10px] tracking-wider text-white/70 backdrop-blur-sm disabled:opacity-40" style={{ fontFamily: SERIF }}>
-            ↶ ひとつ前の姿にもどす
-          </button>
-        )}
-        {phase === 'cast' && <span aria-hidden className="look-rise absolute inset-x-[10%] bottom-0 top-0 rounded-[45%]" />}
-      </div>
-
-      <div className="pb-safe absolute inset-x-0 bottom-0 px-6 pb-7" style={{ fontFamily: SERIF }}>
-        <div className="mx-auto flex max-w-sm flex-col gap-3">
-          {phase === 'cast' && (
-            <>
-              {said && <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-amber-200/90 px-3 py-2 text-[15px] text-amber-950">{said}</p>}
-              {ref && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={ref.url} alt="" className="h-14 w-14 self-end rounded-xl object-cover opacity-90" />
-              )}
-              {spell && <Said line={spell} />}
-            </>
-          )}
-
-          {phase === 'shown' && (
-            <>
-              {choices.last && limit && <Said line={limit} />}
-              {err && <p className="text-center text-xs text-amber-200/85">{err}</p>}
-              <Gold disabled={busy} onClick={decide}>
-                {busy ? '……' : ok}
-              </Gold>
-              {fixNote && who === 'self' && used > 0 && <p className="-mt-1 text-center text-[10px] tracking-[0.12em] text-amber-200/60">この姿にすると　マナ −{formatMana(info?.prices.fix ?? MAKE_COST.profileLook)}</p>}
-              {choices.again && (
-                <Plain disabled={busy} onClick={() => (setErr(null), setPhase('ask'))}>
-                  {more}
-                </Plain>
-              )}
-            </>
-          )}
-
-          {phase === 'ask' && (
-            <>
-              {ref && (
-                <div className="flex items-center justify-center gap-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={ref.url} alt="" className="h-16 w-16 rounded-xl object-cover ring-1 ring-amber-200/40" />
-                  <button type="button" onClick={() => setRef(null)} className="text-[11px] text-white/50 underline">
-                    とりけす
-                  </button>
-                </div>
-              )}
-              {/* the shared voice answer: what was heard can be put right before it is sent */}
-              <VoiceField steady value={wish} onChange={setWish} placeholder={`例「${example}」`} maxLength={60} />
-              {err && <p className="text-center text-xs text-amber-200/85">{err}</p>}
-              <div className="flex gap-2">
-                {!noImage && (
-                  <>
-                    <input
-                      ref={file}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        e.target.value = '';
-                        if (!f) return;
-                        try {
-                          setRef(await fileToReference(f));
-                          setErr(null);
-                        } catch {
-                          setErr('その画像は、読みこめなかった……');
-                        }
-                      }}
-                    />
-                    <Plain onClick={() => file.current?.click()}>画像を送る</Plain>
-                  </>
+    <TemplePlate>
+      {(bowl) => {
+        const picBottom = bowl.y - bowl.w * 0.06;
+        const picH = Math.max(150, Math.min(bowl.H * 0.4, picBottom - 196));
+        const rowTop = bowl.y + bowl.w * 0.16;
+        return (
+          <>
+            {/* the one bubble, OBOLON's small round icon beside it; the reference picture small at its end */}
+            <div className="pt-safe absolute inset-x-0 top-[6.5rem] z-10 px-4" style={{ fontFamily: SERIF }}>
+              <div className="mx-auto flex max-w-sm items-start gap-2" data-testid="look-bubble">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={line.face ?? spriteUrl('obolon')} alt={line.name} className="h-10 w-10 shrink-0 rounded-full border border-amber-200/40 bg-black/50 object-contain p-0.5" />
+                <p key={line.text} className="min-w-0 flex-1 animate-[fadeIn_0.5s_ease-out] rounded-2xl rounded-tl-sm bg-black/55 px-3.5 py-2.5 text-[15px] leading-relaxed text-amber-50 backdrop-blur-sm [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+                  {line.text}
+                </p>
+                {ref && (
+                  <div className="relative shrink-0" data-testid="look-ref">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={ref.url} alt="参照画像" className="h-12 w-12 rounded-lg object-cover ring-1 ring-cyan-100/60" />
+                    {!casting && (
+                      <button type="button" onClick={() => (setRef(null), setText(held), setHeld(''))} aria-label="参照画像をとりけす" className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-black/80 text-[11px] leading-none text-white/80 ring-1 ring-white/30">
+                        ×
+                      </button>
+                    )}
+                  </div>
                 )}
-                <Gold disabled={(!wish.trim() && !ref) || busy} onClick={cast}>
-                  これにする
-                </Gold>
               </div>
-              {!noImage && <p className="text-center text-[10px] leading-relaxed text-white/40">画像は、形や色の参考にだけ使います。ほかの人の顔は使えません</p>}
-              {/* back to the two choices; before the first step, small: the look as it is (happy with it, or nothing can be
-                  changed — no mana, the painter down) */}
-              <Quiet onClick={used > 0 ? () => setPhase('shown') : decide}>{used > 0 ? 'もどる' : ok}</Quiet>
-            </>
-          )}
-        </div>
+            </div>
+
+            {/* the look it has now, cast above the water like a hologram */}
+            <Hologram picture={picture} x={bowl.x} bottom={bowl.H - picBottom} height={picH} beam={bowl.y - picBottom + 6} width={bowl.w} casting={casting}>
+              {who === 'bati' && egg && <EggMark egg={egg} className="absolute -right-2 top-[6%]" />}
+            </Hologram>
+
+            {/* small, at the screen's edge: 「あと◯回」 once something changed (M-R364) */}
+            {leftLabel && (
+              <p data-testid="look-steps-left" aria-label={`${counter} ${leftLabel}`} className="absolute right-4 z-10 animate-[fadeIn_0.6s_ease-out] text-[11px] tracking-[0.18em] text-amber-100/75" style={{ top: bowl.y - 8, fontFamily: SERIF }}>
+                {leftLabel}
+              </p>
+            )}
+
+            {/* small, under the bowl: the look before the last step (M-R338) and deciding it */}
+            {!casting && (
+              <div className={`absolute inset-x-0 z-10 flex items-center justify-center gap-2 px-4 ${last ? 'flex-col' : ''}`} style={{ top: last ? rowTop + 24 : rowTop, fontFamily: SERIF }}>
+                {view.canBack && (
+                  <button type="button" disabled={busy} onClick={() => void goBack()} data-testid="look-step-back" className="rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-[11px] tracking-wider text-white/75 backdrop-blur-sm disabled:opacity-40">
+                    ↶ ひとつ前の姿にもどす
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={decide}
+                  data-testid="look-step-decide"
+                  className={`rounded-full border border-amber-200/80 bg-gradient-to-b from-amber-200/25 to-amber-500/10 tracking-widest text-amber-50 shadow-[0_0_18px_rgba(255,210,130,0.25)] backdrop-blur-sm disabled:opacity-40 ${last ? 'px-8 py-3 text-[15px]' : 'px-3.5 py-1.5 text-[12px]'}`}
+                >
+                  {busy && !casting ? '……' : ok}
+                </button>
+              </div>
+            )}
+
+            {/* the controls: the big mic in a fixed place, the keyboard beside it, the reference picture at its left */}
+            {!last && (
+              <div className={`pb-safe absolute inset-x-0 bottom-0 z-10 px-4 pb-5 transition-opacity ${casting ? 'pointer-events-none opacity-40' : ''}`}>
+                <div className="mx-auto max-w-sm">
+                  <VoiceField
+                    steady
+                    bare
+                    value={text}
+                    onChange={setText}
+                    placeholder=""
+                    maxLength={60}
+                    under={
+                      canSend && (
+                        <button type="button" onClick={() => void cast()} data-testid="look-step-cast" className="mt-0.5 rounded-full border border-amber-200/80 bg-gradient-to-b from-amber-200/30 to-amber-500/10 px-5 py-1.5 text-[13px] tracking-widest text-amber-50 shadow-[0_0_16px_rgba(255,210,130,0.3)]" style={{ fontFamily: SERIF }}>
+                          ✦ {more}
+                        </button>
+                      )
+                    }
+                    beside={
+                      !noImage && (
+                        <>
+                          <input
+                            ref={file}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            data-testid="look-ref-input"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              e.target.value = '';
+                              if (f) void pick(f);
+                            }}
+                          />
+                          <button type="button" onClick={() => file.current?.click()} data-testid="look-ref-button" aria-label="参照画像を見せる" className="relative grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-black/35 text-white/70">
+                            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                              <rect x="6.5" y="2.5" width="11" height="19" rx="2.2" />
+                              <path d="M8.8 15.5l2.2-2.6 1.7 1.9 1.3-1.4 1.7 2.1" />
+                              <circle cx="10.4" cy="9" r="1" />
+                              <path d="M11 19h2" />
+                            </svg>
+                            <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-[9px] tracking-wider text-white/55" style={{ fontFamily: SERIF }}>
+                              参照画像を見せる
+                            </span>
+                          </button>
+                        </>
+                      )
+                    }
+                  />
+                </div>
+              </div>
+            )}
+          </>
+        );
+      }}
+    </TemplePlate>
+  );
+}
+
+/** where the bowl of water is on the screen (px), from the temple plate as it covers the screen */
+interface Bowl {
+  x: number;
+  y: number;
+  w: number;
+  W: number;
+  H: number;
+}
+
+/**
+ * Client 2026-11-29: the background of the latest {bati} chat (BatiFirstTalk / AtelierChat) — the Moon temple with its
+ * water bowl (TEMPLE_PLATE), not blurred, covering the screen; the children are placed by the bowl's place on it.
+ */
+function TemplePlate({ children }: { children: (bowl: Bowl) => ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ W: number; H: number } | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const read = () => setSize({ W: el.clientWidth, H: el.clientHeight });
+    read();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(read) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  const a = TEMPLE_PLATE.aspect;
+  const W = size?.W ?? 390;
+  const H = size?.H ?? 844;
+  // cover: the plate fills the screen, cut at the sides (or top and bottom) evenly
+  const pw = W / H > a ? W : H * a;
+  const ph = pw / a;
+  const ox = (W - pw) / 2;
+  const oy = (H - ph) / 2;
+  const bowl: Bowl = { x: ox + TEMPLE_PLATE.bowl.u * pw, y: oy + TEMPLE_PLATE.bowl.v * ph, w: TEMPLE_PLATE.bowl.w * pw, W, H };
+  return (
+    <div ref={box} className="absolute inset-0 z-20 overflow-hidden bg-[#05060f] text-amber-50" data-testid="look-steps">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={TEMPLE_PLATE.src} alt="" aria-hidden className="absolute max-w-none" style={{ left: ox, top: oy, width: pw, height: ph }} />
+      {/* the water glows a little: the projector of the look */}
+      <span aria-hidden className="holo-pool absolute rounded-[50%]" style={{ left: bowl.x - bowl.w * 0.42, top: bowl.y - bowl.w * 0.1, width: bowl.w * 0.84, height: bowl.w * 0.2 }} />
+      {/* a soft dark at the top and the bottom, so the bubble and the controls read (the plate itself stays sharp) */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/75 via-black/40 to-transparent" />
+      {size && children(bowl)}
+    </div>
+  );
+}
+
+/** the light motes drifting up round the hologram: left (%), size (px), duration (s), delay (s), drift (px), rise (px) */
+const MOTES: [number, number, number, number, number, number][] = [
+  [8, 3, 5.2, 0, 6, 210],
+  [18, 2, 6.8, 1.4, -4, 260],
+  [27, 3, 4.6, 2.6, 8, 180],
+  [36, 2, 7.4, 0.8, -6, 290],
+  [47, 4, 5.8, 3.4, 4, 240],
+  [56, 2, 6.2, 1.9, -8, 200],
+  [64, 3, 5.0, 4.1, 6, 270],
+  [73, 2, 7.0, 0.4, -4, 230],
+  [82, 3, 5.6, 2.2, 8, 190],
+  [91, 2, 6.4, 3.0, -6, 250],
+];
+
+/**
+ * The look as a hologram the water casts (client 2026-11-29): slightly see-through, a cyan / gold glow, faint scan lines
+ * on the figure only, a beam from the water, light motes drifting up round it, a slow float and sway. Transform and
+ * opacity only; prefers-reduced-motion: still (no float, no motes).
+ */
+function Hologram({ picture, x, bottom, height, beam, width, casting, children }: { picture: string; x: number; bottom: number; height: number; beam: number; width: number; casting: boolean; children?: ReactNode }) {
+  const w = Math.min(height * 0.9, width * 2.1);
+  const mask = { WebkitMaskImage: `url("${picture}")`, maskImage: `url("${picture}")`, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'bottom', maskPosition: 'bottom' } as const;
+  return (
+    <div className="pointer-events-none absolute" style={{ left: x - w / 2, bottom, width: w, height }} data-testid="look-hologram">
+      {/* the beam from the water up to the look */}
+      <span aria-hidden className="holo-beam absolute left-[14%] right-[14%]" style={{ bottom: -beam, height: height * 0.7 + beam }} />
+      <div className="holo-float absolute inset-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img key={picture} src={picture} alt="" className={`holo-pic absolute inset-0 h-full w-full object-contain object-bottom ${casting ? 'look-cast' : 'look-arrive'}`} />
+        {/* scan lines on the figure only (masked by the picture itself) */}
+        <span aria-hidden className="holo-lines absolute inset-0" style={mask} />
+        {children}
       </div>
-    </Veil>
+      {MOTES.map(([l, s, d, delay, dx, rise], k) => (
+        <span key={k} aria-hidden className="holo-mote absolute" style={{ left: `${l}%`, bottom: -beam * 0.6, width: s, height: s, animationDuration: `${d}s`, animationDelay: `${delay}s`, ['--dx' as string]: `${dx}px`, ['--rise' as string]: `${-rise}px` }} />
+      ))}
+      {casting && <span aria-hidden className="look-rise absolute inset-x-[6%] bottom-0 top-0 rounded-[45%]" />}
+    </div>
   );
 }
 

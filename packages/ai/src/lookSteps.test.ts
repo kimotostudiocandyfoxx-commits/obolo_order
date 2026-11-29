@@ -38,6 +38,16 @@ describe('the pictures’ words', () => {
     expect(p).toContain('chroma-key blue');
     expect(lookStepPrompt('self', 'この翼みたいにして', true)).toContain('never copy a face');
   });
+  it('a reference picture with the part to use: only that part is taken from the second picture', () => {
+    const p = lookStepPrompt('self', '', true, undefined, 'この髪型');
+    expect(p).toContain('Use only the "この髪型" from the second picture.');
+    expect(p).toContain('make its "この髪型" like the "この髪型" in the second picture');
+    expect(p).toContain('never copy a face');
+    expect(lookStepPrompt('bati', '翼を生やして', true, undefined, 'この服の色')).toContain('"翼を生やして"');
+    expect(lookStepPrompt('bati', '翼を生やして', true, undefined, 'この服の色')).toContain('Use only the "この服の色" from the second picture.');
+    // no picture: no part either
+    expect(lookStepPrompt('bati', '翼を生やして', false, undefined, 'この服の色')).not.toContain('second picture');
+  });
   it('the four first pictures differ in heads (2 / 3 / 5 / 7)', () => {
     const heads = [0, 1, 2, 3].map((i) => /exactly (\d) heads tall/.exec(lookPick4Prompt(i, { photo: true }))?.[1]);
     expect(heads).toEqual(['2', '3', '5', '7']);

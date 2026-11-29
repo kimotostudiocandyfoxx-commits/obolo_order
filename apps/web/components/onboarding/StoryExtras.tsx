@@ -131,6 +131,9 @@ function exampleOf(placeholder: string): string {
  * words have a place of their own kept above it (they grow upwards from its bottom, so a second line, the caret's
  * 〔けす〕, clearing them or the typing field never push the mic), and everything under the mic keeps one size. A tap
  * that would start the mic is ignored for a moment after a layout change or a touch on the words (lib/mic/tapGuard.ts).
+ * `bare` (steady only; the look-making screen, client 2026-11-29): no words under the mic (only a short status while it
+ * listens or when it cannot), the ⌨ a small round key right beside it (no first-time notice), `beside` the same size at
+ * its left, `under` under the heard words in their own place — none of them ever moves the mic.
  */
 export function VoiceField({
   value,
@@ -141,6 +144,10 @@ export function VoiceField({
   light = false,
   textFirst = false,
   steady = false,
+  bare = false,
+  beside,
+  under,
+  onTyping,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -153,6 +160,14 @@ export function VoiceField({
   textFirst?: boolean;
   /** the mic in a fixed place (the story's voice answers) */
   steady?: boolean;
+  /** steady: no lines under the mic, the ⌨ beside it */
+  bare?: boolean;
+  /** bare: a small key at the mic's left (the ⌨ is at its right) */
+  beside?: ReactNode;
+  /** steady: under the heard words, in their own place (e.g. the send key) */
+  under?: ReactNode;
+  /** the typing field opened / closed */
+  onTyping?: (typing: boolean) => void;
 }) {
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   // client 2026-11-27: the heard words are fixed in place (a tap: the caret; the mic puts the new words there)
@@ -173,8 +188,16 @@ export function VoiceField({
     };
   }, [mic.listening]);
   const withMic = useContext(MicAllowed);
-  const [typing, setTyping] = useState(false);
+  const [typing, setTypingState] = useState(false);
+  const setTyping = (t: boolean) => {
+    setTypingState(t);
+    onTyping?.(t);
+  };
   const [notice, setNotice] = useState(false);
+  // bare: the ⌨ opens the field ready to type
+  useEffect(() => {
+    if (bare && typing) ref.current?.focus();
+  }, [bare, typing]);
   // R21 playtest: takes that heard nothing, in a row — past MISSES_TO_TYPE (or a fault speaking again cannot fix) typing
   // is offered in one line (lib/mic/core offerTyping)
   const [misses, setMisses] = useState(0);
@@ -293,6 +316,46 @@ export function VoiceField({
       <LineIcon id="keyboard" className="h-5 w-5" />
     </button>
   );
+
+  if (steady && bare) {
+    const status = mic.listening ? micSub : (typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? '';
+    return (
+      <div className="relative flex flex-col items-center voice-magic" data-testid="voice-answer">
+        <div className="pointer-events-none relative h-[7.5rem] w-full shrink-0">
+          <div
+            ref={wordsBox}
+            className="pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col items-center"
+            data-testid="voice-words"
+            onPointerDownCapture={tapGuard.arm}
+            onPointerUpCapture={tapGuard.arm}
+            onClickCapture={tapGuard.arm}
+          >
+            {recordNote && <p className={`mb-1 text-center text-[11px] ${sub}`} data-testid="mic-record-notice">{RECORD_NOTICE_POLITE}</p>}
+            {heardWords}
+            {under}
+          </div>
+        </div>
+        {/* the mic in the middle, a small key at each side: three fixed widths, so nothing moves it */}
+        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center" data-testid="voice-mic-bar">
+          <div className="flex justify-end pr-5">{beside}</div>
+          {micButton}
+          <div className="flex justify-start pl-5">
+            <button
+              type="button"
+              onClick={() => setTyping(!typing)}
+              aria-label={typing ? '文字の入力をとじる' : '文字で入れる'}
+              aria-pressed={typing}
+              data-testid="voice-keyboard"
+              className={`grid h-11 w-11 place-items-center rounded-full border ${typing ? 'border-amber-200/80 bg-amber-200/15 text-amber-100' : 'border-white/25 bg-black/35 text-white/60'}`}
+            >
+              <LineIcon id="keyboard" className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+        <p className={`mt-1.5 h-[16px] w-full truncate text-center text-[11px] leading-[16px] ${sub}`}>{status}</p>
+      </div>
+    );
+  }
 
   if (steady)
     return (

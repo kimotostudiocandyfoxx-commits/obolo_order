@@ -957,3 +957,24 @@ body {
   .film-water, .film-spiral, .film-surface, .look-boom { animation: none; }
   .film-water, .film-spiral { opacity: 0; }
 }
+
+/*
+ * Client 2026-11-29: the look-making screen (components/look/LookSteps LookStepsPanel) — the look floats above the Moon
+ * temple's water bowl like a hologram the water casts: see-through a little, a cyan / gold glow, faint scan lines on the
+ * figure, a beam from the water, light motes drifting up, a slow float and sway. Still for prefers-reduced-motion.
+ */
+@keyframes holoFloat { 0%, 100% { transform: translateY(0) rotate(-0.7deg); } 50% { transform: translateY(-9px) rotate(0.7deg); } }
+@keyframes holoFlicker { 0%, 100% { opacity: 0.84; } 46% { opacity: 0.84; } 48% { opacity: 0.72; } 50% { opacity: 0.86; } 80% { opacity: 0.8; } }
+@keyframes holoScan { from { background-position: 0 0; } to { background-position: 0 24px; } }
+@keyframes holoMote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 0.95; } 80% { opacity: 0.6; } 100% { transform: translate(var(--dx, 0px), var(--rise, -220px)); opacity: 0; } }
+.holo-float { transform-origin: 50% 100%; animation: holoFloat 6.5s ease-in-out infinite; will-change: transform; }
+.holo-pic { opacity: 0.84; filter: drop-shadow(0 0 8px rgba(120, 232, 255, 0.65)) drop-shadow(0 0 26px rgba(255, 214, 140, 0.4)) saturate(1.05) brightness(1.06); animation: holoFlicker 7s linear infinite; }
+.holo-pic.look-cast, .holo-pic.look-arrive { opacity: 0.84; }
+.holo-lines { pointer-events: none; mix-blend-mode: screen; opacity: 0.7; background: repeating-linear-gradient(to bottom, rgba(170, 240, 255, 0.16) 0 1px, transparent 1px 5px), linear-gradient(to top, rgba(120, 225, 255, 0.2), transparent 65%); animation: holoScan 2.4s linear infinite; }
+.holo-beam { pointer-events: none; background: linear-gradient(to top, rgba(140, 228, 255, 0.42), rgba(255, 228, 165, 0.14) 55%, transparent); clip-path: polygon(34% 100%, 66% 100%, 100% 0, 0 0); filter: blur(7px); animation: mysticTwinkle 4.2s ease-in-out infinite; }
+.holo-pool { pointer-events: none; background: radial-gradient(ellipse at center, rgba(170, 240, 255, 0.55), rgba(255, 226, 160, 0.18) 50%, transparent 72%); filter: blur(3px); animation: mysticTwinkle 3.6s ease-in-out infinite; }
+.holo-mote { pointer-events: none; border-radius: 9999px; background: rgba(215, 248, 255, 0.95); box-shadow: 0 0 6px rgba(140, 228, 255, 0.95), 0 0 12px rgba(255, 220, 150, 0.5); opacity: 0; animation-name: holoMote; animation-timing-function: linear; animation-iteration-count: infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .holo-float, .holo-pic, .holo-lines, .holo-beam, .holo-pool { animation: none; }
+  .holo-mote { display: none; }
+}
