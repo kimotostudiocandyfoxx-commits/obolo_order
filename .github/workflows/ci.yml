@@ -28,7 +28,10 @@ jobs:
       - run: pnpm build:packages
       # the voice tests make short real recordings with ffmpeg (as the API's own image has it)
       - name: ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          echo "PATH=$PATH"; type -a ffmpeg || true
+          for f in $(type -ap ffmpeg); do echo "== $f"; ls -la "$f"; "$f" -hide_banner -version | head -2; dpkg -S "$(readlink -f "$f")" 2>&1 | head -1; "$f" -hide_banner -filters 2>/dev/null | grep -E ' (arnndn|rubberband|afftdn|agate|silenceremove) ' || true; done
       - name: Build API
         run: pnpm --filter @obolo/api build
       # before the tests: the Postgres-backed tests (*.pg.test.ts) read a database with every migration applied and do
