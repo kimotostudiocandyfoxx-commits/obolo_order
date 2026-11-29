@@ -218,6 +218,9 @@ export const DAY2: Step[] = [
   // he walks out through the arch, then a point of light shoots up into the sky
   { t: 'still', image: 's/d2-gate-inside', shot: 'leave-gate', clear: true, fade: 0.4 },
   { t: 'se', sound: 'streak-up', after: 3.0 },
+  // the client's own recording of the hum (2026-11-29, design/story/voices/kimorin-hum-uchuu-raw.m4a), cleaned (RNNoise +
+  // afftdn, −18 LUFS) into this line's voice file (voices/lines/1p53pmv1d4jsjp.mp3, kept at its own speed: tempo.json says 1.3
+  // so the voice script never speeds it up again)
   { t: 'say', who: 'KIMORIN', text: 'ふんふ、ふーん♪　宇宙、宇宙♪　うっちゅう、うっちゅう〜♪' }, // 鼻歌
   // B11 すぐに、光の点が戻ってきて門の前で急停止 → ダッシュで神殿に戻る (replaces d2-kimorin-back)
   { t: 'still', image: 's/d2-gate-inside', shot: 'back-gate' },
