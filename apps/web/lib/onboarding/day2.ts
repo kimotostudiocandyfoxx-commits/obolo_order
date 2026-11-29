@@ -77,6 +77,8 @@ export const DAY2: Step[] = [
   // design/refs/2026-11-28-playtest/README.md 2)
   { t: 'video', motion: 12, until: 2.6 },
   { t: 'black' },
+  // no music under 「待ちなさい。」 (client 2026-11-29): MONBAN's theme stops with the cut to black
+  { t: 'bgm', track: null, fade: 0.3 },
   { t: 'say', who: 'KIMORIN', text: '待ちなさい。' }, // 後ろから
   // the client's KIMORIN theme (2026-11-28) from his appearance until just before the Earth temple: it crossfades from
   // MONBAN's theme as we look back, and replaces the pause, MONBAN's theme and the comedy theme that played here

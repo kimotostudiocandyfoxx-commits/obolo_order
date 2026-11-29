@@ -82,7 +82,7 @@ describe('day 2 music (the client, 2026-11-28)', () => {
     expect(bgmAt(DAY2, i + 1)).toBe('monban');
   });
   it("KIMORIN's theme from his appearance until just before the Earth temple", () => {
-    expect(at(say('待ちなさい。'))).toBe('monban');
+    expect(at(say('待ちなさい。'))).toBe(null); // no music under it (client 2026-11-29)
     expect(at((s) => s.t === 'still' && s.image === 's/d2-kimorin-mouth-only')).toBe('d2-kimorin');
     // 「キリンです。」 lands in silence; the theme is back after the シーン…… beat (client 2026-11-29)
     expect(at(say('見てわかりませんか？　どっからどう見ても、、、'))).toBe('d2-kimorin');

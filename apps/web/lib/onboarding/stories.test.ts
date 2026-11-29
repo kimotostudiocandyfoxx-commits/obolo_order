@@ -115,7 +115,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(between.filter((s) => s.t === 'still').map((s) => s.t === 'still' && s.image)).toEqual(['s/d2-kimorin-mouth-only']);
     expect(between.filter((s) => s.t === 'wait')).toEqual([]);
     // through the gate on day 1's film, cut just past the archway, then black (client 2026-11-29)
-    expect(steps.slice(go + 1, wait)).toEqual([{ t: 'video', motion: 12, until: 2.6 }, { t: 'black' }]);
+    expect(steps.slice(go + 1, wait)).toEqual([{ t: 'video', motion: 12, until: 2.6 }, { t: 'black' }, { t: 'bgm', track: null, fade: 0.3 }]); // and no music under 「待ちなさい。」 (client 2026-11-29)
     // the crane's flight to HQ is back before the gate (client 2026-11-28), after the ticket's 〔本部へ向かう〕
     const fly = at((s) => s.t === 'video' && s.motion === '5-f');
     const arrive = at((s) => s.t === 'video' && s.motion === 'd1-arrive');
