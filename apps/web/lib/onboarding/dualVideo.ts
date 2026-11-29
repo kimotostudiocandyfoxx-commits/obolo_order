@@ -43,6 +43,10 @@ export class DualVideo {
   private xfade = 0;
   private fadeTimer: ReturnType<typeof setTimeout> | undefined;
   private nearFor = -1;
+  /** a play-once motion cut short: it stops at this second of the file (the `until` of a video step), else null */
+  private until: number | null = null;
+  /** a play-once motion started partway in: from this second of the file (the `from` of a video step) */
+  private from = 0;
 
   constructor(
     private readonly els: [HTMLVideoElement, HTMLVideoElement],
@@ -53,6 +57,7 @@ export class DualVideo {
       el.playsInline = true;
       el.addEventListener('ended', () => this.handleEnded(el));
       el.addEventListener('timeupdate', () => {
+        this.checkUntil(el);
         if (el !== this.frontEl || this.loop || this.pending || this.nearFor === this.token || !this.cb.onNearEnd) return;
         if (el.dataset.src !== this.url || !isFinite(el.duration) || el.duration <= 0) return;
         if (el.duration - el.currentTime <= NEAR_END) {
@@ -96,9 +101,11 @@ export class DualVideo {
    * Show a motion. freeze = show its last frame without playing (resuming mid-story). xfade = seconds the new motion
    * dissolves in over the one on screen, which plays on under it (consecutive background motions, 2026-11-28).
    */
-  show(url: string, loop: boolean, freeze = false, xfade = 0, rate = 1) {
+  show(url: string, loop: boolean, freeze = false, xfade = 0, rate = 1, until: number | null = null, from = 0) {
     const t = ++this.token;
     this.rate = rate;
+    this.until = loop ? null : until;
+    this.from = loop ? 0 : Math.max(0, from);
     this.loop = loop;
     this.xfade = freeze ? 0 : xfade;
     this.url = url;
@@ -116,7 +123,7 @@ export class DualVideo {
       }, 8000);
     if (freeze) {
       const seek = () => {
-        el.currentTime = Math.max(0, (el.duration || 0) - 0.05);
+        el.currentTime = this.until !== null ? this.until : Math.max(0, (el.duration || 0) - 0.05);
       };
       el.addEventListener('seeked', () => t === this.token && this.swapTo(el), { once: true });
       if (el.readyState >= 1) seek();
@@ -176,9 +183,14 @@ export class DualVideo {
 
   private startIn(el: HTMLVideoElement, t: number) {
     try {
-      el.currentTime = 0;
+      el.currentTime = this.from;
     } catch {
       /* not seekable yet — it starts at 0 anyway */
+    }
+    // started partway in, before the file's length is known: seek once it is (some browsers drop the early seek)
+    if (this.from > 0 && el.readyState < 1) {
+      const from = this.from;
+      el.addEventListener('loadedmetadata', () => t === this.token && el.currentTime < from && (el.currentTime = from), { once: true });
     }
     // the speed asked for this motion (day 1's universe at 1.1×, client 2026-11-29); the pitch of its sound is kept
     el.defaultPlaybackRate = this.rate;
@@ -236,10 +248,21 @@ export class DualVideo {
     if (!this.loop) {
       const t = this.token;
       clearTimeout(this.watch);
-      const left = isFinite(el.duration) && el.duration > 0 ? el.duration - el.currentTime : 20;
+      const end = this.until ?? (isFinite(el.duration) && el.duration > 0 ? el.duration : null);
+      const left = end !== null ? Math.max(0, end - el.currentTime) : 20;
       this.watch = setTimeout(() => t === this.token && this.finish(), (left + 6) * 1000);
     }
     this.loadNext();
+    // cut short: watch every frame (timeupdate alone comes only every ~250 ms)
+    if (this.until !== null && typeof requestAnimationFrame === 'function') {
+      const t = this.token;
+      const tick = () => {
+        if (t !== this.token || this.endedFor === t) return;
+        this.checkUntil(el);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
     // Pre-load the same motion at 0:00 in the hidden element for a seamless loop restart (after a dissolve: at its end).
     if (this.loop && this.url && this.fadeTimer === undefined) this.primeLoop(old);
   }
@@ -284,6 +307,14 @@ export class DualVideo {
       el.style.opacity = '1';
       if (pauseBack && el !== this.frontEl && el !== this.pending) el.pause();
     }
+  }
+
+  /** the motion on screen reached its `until`: it stops there, on that frame, and the story goes on */
+  private checkUntil(el: HTMLVideoElement) {
+    if (this.until === null || this.loop || el !== this.frontEl || this.pending || el.dataset.src !== this.url) return;
+    if (this.endedFor === this.token || el.currentTime < this.until) return;
+    el.pause();
+    this.finish();
   }
 
   /** a play-once motion is over (its end, or the watch): told once */
