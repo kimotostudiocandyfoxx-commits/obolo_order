@@ -1,9 +1,15 @@
-import { PLANETS, type PlanetId } from '@obolo/shared';
+import { PLANETS, type HomeMapPlace } from '@obolo/shared';
 import type { CSSProperties } from 'react';
 
+/**
+ * Pluto has no registry entry (`PlanetId`), so its sphere's colours live here: the lavender of its icon in the new
+ * home and planet switcher (`/planets/icon-pluto.webp`), with that icon's pale heart (`.planet-pluto` in globals.css).
+ */
+const PLUTO_COLORS: [string, string] = ['#e2d9ff', '#6e5bc8'];
+
 /** CSS-rendered planet (no image assets → nothing to load, crisp at any size). */
-export function PlanetSphere({ id, size, className = '' }: { id: PlanetId; size: number | string; className?: string }) {
-  const p = PLANETS[id];
+export function PlanetSphere({ id, size, className = '' }: { id: HomeMapPlace; size: number | string; className?: string }) {
+  const p = id === 'pluto' ? { colors: PLUTO_COLORS, ring: false } : PLANETS[id];
   const style = {
     width: size,
     height: size,

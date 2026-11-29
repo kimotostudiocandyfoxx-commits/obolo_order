@@ -89,6 +89,7 @@ const ja = {
     mars: { name: '火星', role: '映像が映る赤い星' },
     uranus: { name: '天王星', role: '気球で作品が届く空のアトリエ' },
     neptune: { name: '海王星', role: 'ゲームで遊べる深い海' },
+    pluto: { name: '冥王星', role: 'お話と絵本の図書館' },
   },
   earth: {
     loginTitle: '地球にようこそ',

@@ -90,6 +90,7 @@ const en: Messages = {
     mars: { name: 'Mars', role: 'The red planet of films' },
     uranus: { name: 'Uranus', role: 'Sky ateliers, works by balloon' },
     neptune: { name: 'Neptune', role: 'A deep sea of games' },
+    pluto: { name: 'Pluto', role: 'A library of stories and picture books' },
   },
   earth: {
     loginTitle: 'Welcome to Earth',
