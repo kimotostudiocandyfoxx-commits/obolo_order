@@ -31,5 +31,5 @@ jobs:
           F=$(grep '^FRESHNESS=' scripts/cloud-logs/query.txt | cut -d= -f2); F=${F:-1d}
           grep -v '^#' scripts/cloud-logs/query.txt | grep -v '^FRESHNESS=' | grep -v '^\s*$' | while read -r q; do
             echo "=================== $q"
-            gcloud logging read "$q" --freshness="$F" --limit=150 --order=asc --format='value(timestamp,resource.labels.service_name,textPayload)' | cut -c1-300
+            gcloud logging read "$q" --freshness="$F" --limit=150 --order=asc --format='value(timestamp,resource.labels.service_name,httpRequest.status,httpRequest.requestMethod,httpRequest.requestUrl,httpRequest.latency,textPayload)' | cut -c1-300
           done
