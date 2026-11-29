@@ -38,9 +38,13 @@ jobs:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.DEPLOY_SA }}
       - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
+      # the voice scripts read the story's rules from @obolo/shared (OBOLON's name lines, M-R357)
+      - run: pnpm install --frozen-lockfile --filter "./apps/web..." && pnpm --filter @obolo/shared build
       - name: Voices
         env:
           STORY_VOICES_ONLY: ${{ github.event.inputs.only }}
