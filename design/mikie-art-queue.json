@@ -1,5 +1,5 @@
 {
- "note": "6日目の台本 M-R351（依頼主 2026-11-29、追記 cb558016）：MIKIE⭐︎DRILL が月のロケットの前に現れ（D07-S001）、火星で新曲の MV をみんなで観る（D07-S002）。今は手持ちの絵で代用している：月のロケット広場は s/moon-surface、MIKIE は立ち絵 mikie（apps/web/public/onboarding/mikie.webp）、OBOLON は s/moon-temple。描いた絵は design/cast/mikie/<id>.jpg に置き、apps/web/public/onboarding/s/<id>.jpg（720×1280）に書き出してから、lib/onboarding/newHomeScenes.ts D6_MIKIE_MOON / D6_MIKIE_MARS の「← <id> (queued)」の所の still をこの id に差し替える。MIKIE の見た目は design/home/chibi-ref/mikie.jpg（物語の枝）と立ち絵：黒いボブ、丸い黒のサングラス、ピンクのブラウス、花柄のスカート、陽気なシニア女性。義体（フック・ガトリング・ドリル）は MV の中だけで、物語の場面ではふつうの腕と足。実行：Actions の「UI art」を、このブランチで queue=design/mikie-art-queue.json（まだ回していない）。MV そのもの（『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』）の絵コンテは物語の枝の docs/story-rewrite/wip/drafts/MIKIE_drill_MV_storyboard.md、できた動画の URL は apps/web/lib/onboarding/lap2/mars.ts MIKIE_DRILL_MV.video に入れる。",
+ "note": "6日目の台本 M-R351（依頼主 2026-11-29、追記 cb558016）：MIKIE⭐︎DRILL が月のロケットの前に現れ（D07-S001）、火星で新曲の MV をみんなで観る（D07-S002）。今は手持ちの絵で代用している：月のロケット広場は s/moon-surface、MIKIE は立ち絵 mikie（apps/web/public/onboarding/mikie.webp）、OBOLON は s/moon-temple。描いた絵は design/cast/mikie/<id>.jpg に置き、apps/web/public/onboarding/s/<id>.jpg（720×1280）に書き出してから、lib/onboarding/newHomeScenes.ts D6_MIKIE_MOON / D6_MIKIE_MARS の「← <id> (queued)」の所の still をこの id に差し替える。MIKIE の見た目は design/home/chibi-ref/mikie.jpg（物語の枝）と立ち絵：黒いボブ、丸い黒のサングラス、ピンクのブラウス、花柄のスカート、陽気なシニア女性。義体（フック・ガトリング・ドリル）は MV の中だけで、物語の場面ではふつうの腕と足。実行：Actions の「UI art」を、このブランチで queue=design/mikie-art-queue.json（まだ回していない）。MV そのもの（『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』）の絵コンテは物語の枝の docs/story-rewrite/wip/drafts/MIKIE_drill_MV_storyboard.md、できた動画の URL は apps/web/lib/onboarding/lap2/mars.ts MIKIE_DRILL_MV.video に入れる。 mikie-drill-thumb：MV のサムネ（依頼主 2026-11-29：絵コンテは後で、今はサムネに曲が流れる形）。できたら apps/web/public/onboarding/mikie-drill-thumb.webp に書き出し、lib/onboarding/lap2/mars.ts MIKIE_DRILL_MV.poster をそれに替える。",
  "dir": "../../../design/cast/mikie",
  "png": true,
  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
@@ -9,33 +9,74 @@
    "id": "d6-mikie-rocket",
    "w": 1152,
    "h": 2048,
-   "size": [1080, 1920],
-   "refs": ["apps/web/public/onboarding/s/moon-surface.jpg", "apps/web/public/onboarding/kimorin-sun.webp", "apps/web/public/onboarding/unchi-pinpon.webp"],
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/moon-surface.jpg",
+    "apps/web/public/onboarding/kimorin-sun.webp",
+    "apps/web/public/onboarding/unchi-pinpon.webp"
+   ],
    "prompt": "The same place as the first picture: the white sand of the Moon at night, the tall golden retro rocket standing on the left with its boarding stairs down to the sand, the small white domed temple on the right, the blue Earth high in the black starry sky. Seen from behind and a little low: a white fox-like gentleman in a deep red robe with a hood and round black sunglasses (copy him exactly from the second picture) has just put one foot on the lowest step of the rocket's stairs, his fan of white-and-black tail feathers spread behind him. Further up the stairs a small round brown plush creature (the third picture) is already hopping up toward the open hatch. Quiet, a moment before something happens. No other people."
   },
   {
    "id": "d6-mikie-reveal",
    "w": 1152,
    "h": 2048,
-   "size": [1080, 1920],
-   "refs": ["apps/web/public/onboarding/mikie.webp", "apps/web/public/onboarding/s/moon-surface.jpg", "apps/web/public/onboarding/s/mikie-cand-1.jpg"],
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp",
+    "apps/web/public/onboarding/s/moon-surface.jpg",
+    "apps/web/public/onboarding/s/mikie-cand-1.jpg"
+   ],
    "prompt": "A cheerful senior Japanese woman, copied exactly from the first picture: a glossy black bob haircut with straight bangs, round black sunglasses, a bright pink loose blouse, a colourful floral skirt, small flat shoes; ordinary human arms and legs (no hook, no gun, no drill). She stands on the white sand of the Moon (the place of the second picture), feet apart, both hands on her hips, chin up, a confident grin — a heroic full-body pose seen from a slightly low angle. Directly behind her head the big blue Earth glows in the black starry sky like a halo, rim-lighting her hair and shoulders. A little moon dust drifts around her shoes. Comedic grandeur, warm and funny, not scary."
   },
   {
    "id": "d6-mikie-wink",
    "w": 1152,
    "h": 2048,
-   "size": [1080, 1920],
-   "refs": ["apps/web/public/onboarding/mikie.webp", "apps/web/public/onboarding/s/mikie-cand-1.jpg"],
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp",
+    "apps/web/public/onboarding/s/mikie-cand-1.jpg"
+   ],
    "prompt": "Close-up of the same cheerful senior Japanese woman (copy her exactly from the first picture: black bob with straight bangs, round black sunglasses, bright pink blouse). With one finger she pulls her round sunglasses down her nose and winks with one eye, the other eye bright and playful, a sly smile. A small sparkle of light glints on the rim of the sunglasses. Background: the black starry sky of the Moon, softly out of focus, a hint of the blue Earth's glow on one side. Warm, funny, charming."
   },
   {
    "id": "d6-mars-pink",
    "w": 1152,
    "h": 2048,
-   "size": [1080, 1920],
-   "refs": ["apps/web/public/onboarding/s/mars-screens.jpg", "apps/web/public/onboarding/mikie.webp"],
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/mars-screens.jpg",
+    "apps/web/public/onboarding/mikie.webp"
+   ],
    "prompt": "The same futuristic city on Mars as the first picture: red sand, dozens of tall towers whose walls are all screens. At this moment every big screen on every tower glows hot pink at once, and the biggest screen in the middle shows the cheerful senior woman of the second picture (black bob, round black sunglasses, pink blouse) striking a pose, as the title card of her new music video. Pink light washes over the red sand and the bridges. Festive, a little silly, exciting. No readable text on any screen."
+  },
+  {
+   "id": "mikie-drill-thumb",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp",
+    "apps/web/public/onboarding/s/mikie-cand-1.jpg",
+    "apps/web/public/onboarding/kimorin-1.webp"
+   ],
+   "prompt": "The cover picture of a pop music video. A cheerful senior Japanese woman copied exactly from the first picture (glossy black bob with straight bangs, round black sunglasses, bright pink blouse, floral skirt) strikes a big idol pose in the centre: her right arm is a shiny chrome hook, her left arm a cute toy-like gatling whose magazine is a row of colourful seasoning bottles (salt, pepper, soy sauce, mayonnaise), her right leg a sparkly pink drill — playful and cute, never scary or violent. Beside her, the fox-eared character from the third picture in a white lab coat and goggles dances a sharp, cool move. Pink and gold stage lights, confetti, glitter, a bold pop-art backdrop with radiating stripes; space for a title at the top left empty. Energetic, funny, eye-catching."
   }
  ]
 }
