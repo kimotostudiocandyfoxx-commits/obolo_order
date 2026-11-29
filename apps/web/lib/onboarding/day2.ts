@@ -574,10 +574,7 @@ export const DAY2: Step[] = [
   // 画面に、{neo}の{bati}だけが映る (client 2026-10-29) — by the water bowl (story M-R347: the small egg forms over the bowl)
   { t: 'still', image: 's/moon-bowl', fade: 0.6 },
   { t: 'sprite', image: '@bati' },
-  // M-R218: the broken shell glows, gathers and becomes a small egg over the water bowl (drawn over the chat; no number is said)
-  { t: 'fx', fx: 'shell-egg' },
-  { t: 'say', who: 'OBOLON', text: '、、、殻は、、、また、たまごになる。' },
-  { t: 'fx', fx: null },
+  // (client 2026-11-29: the shell becoming a small egg again is cut)
   { t: 'say', who: 'OBOLON', text: '{name}も、、、名前を、つけてやれ。' },
   { t: 'batiname', placeholder: 'バティの名前', submit: 'この名前にする' },
   { t: 'notice', text: '名前は、あとでいつでも変えられます' },

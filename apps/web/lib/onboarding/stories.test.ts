@@ -214,9 +214,9 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const b = steps.filter((s): s is Extract<Step, { t: 'branch' }> => s.t === 'branch' && s.key === 'f_egg');
     // the gem, KIMORIN⭐︎'s egg (its pinpon and うんちピンポンくん), then the visitor's own egg hatching (M-R207: on day 2 again)
     expect(b.map((x) => x.cases.sun)).toEqual(['gem-sun', 'pinpon-earth', 'unpon-earth', 'hatch-sun']);
-    // M-R218 / M-R217: the shell becomes a small egg, then the card
+    // the shell no longer becomes a small egg (client 2026-11-29); the card after the name
     const t = steps.map((s) => s.t);
-    expect(steps.findIndex((s) => s.t === 'fx' && s.fx === 'shell-egg')).toBeGreaterThan(t.indexOf('hatch'));
+    expect(steps.some((s) => s.t === 'fx' && s.fx === 'shell-egg')).toBe(false);
     expect(t.indexOf('baticard')).toBeGreaterThan(t.indexOf('batiname'));
   });
   it('the order of the Moon (M-R350): why the look → KIMORIN’s dragon → the own look → its closing beat → the food → うんち → うんちピンポンくん → {name}’s food → {bati} → its name → the voice → the bowl → 進化 → the chat; no name asked', () => {
