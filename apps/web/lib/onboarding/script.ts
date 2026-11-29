@@ -92,7 +92,7 @@ export type Step =
    * it plays. `then` motions follow automatically when it ends; the last one holds its final frame.
    * Still unskippable: there are no controls, the dialogue just runs on top of it.
    */
-  | { t: 'bgvideo'; motion: MotionId; then?: MotionId[] }
+  | { t: 'bgvideo'; motion: MotionId; then?: MotionId[]; /** playback speed of the motion and its chain (1.1 = 10 % faster) */ rate?: number }
   /**
    * Show a character image (transparent PNG/WebP in public/onboarding, e.g. "kimorin-1") standing in
    * front of the background motion; it stays until the next sprite step, null, or a blocking video.
@@ -172,9 +172,10 @@ export type Step =
       text: string;
       /** whose voice speaks it, when the name on screen hides them (「？？？」) */
       voice?: Speaker;
-      /** a line that is never tapped through before its voice ends, even heard before (OBOLON's core lines, M-R102) */
-      hold?: boolean;
-      /** must be heard: a tap while its voice plays does nothing until it ends (client 2026-11-28 — every other line is let go on a tap; lib/onboarding/tap.ts). No line is marked yet */
+      /** once shown and spoken, the line goes on by itself when the background motion (and its chain) has ended — day 1's
+       * 「oboloとは、、、」 into the dark (client 2026-11-29); a tap still goes on at once */
+      afterVideo?: boolean;
+      /** must be heard: a tap while its voice plays does nothing until it ends (client 2026-11-28 — every other line is let go on a tap; lib/onboarding/tap.ts). No line is marked (client 2026-11-29: the old `hold` lines go on too) */
       listen?: boolean;
       /** the speaker's picture for this line by hand ('stand' = the standing picture, facing us) instead of one picked from the words */
       expr?: string;

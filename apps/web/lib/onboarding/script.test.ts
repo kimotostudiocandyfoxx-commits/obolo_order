@@ -47,12 +47,18 @@ describe('day 1 script', () => {
   });
   it('lets the visitor read during motion 17, with 19 chained after it (M-R200 cut 「何かの偶然…」)', () => {
     const i = DAY1.findIndex((s) => s.t === 'bgvideo' && s.motion === 17);
-    expect(DAY1[i]).toEqual({ t: 'bgvideo', motion: 17, then: [19] });
+    expect(DAY1[i]).toEqual({ t: 'bgvideo', motion: 17, then: [19], rate: 1.1 });
     expect(DAY1.slice(i + 1).find((s) => s.t === 'say')).toMatchObject({ t: 'say', text: expect.stringContaining('Obolo Order') });
+  });
+  it('the universe at 1.1×, and after 「oboloとは、、、」 the film ends by itself into the dark (client 2026-11-29)', () => {
+    for (const m of [14, 16, 17]) expect(DAY1.find((s) => s.t === 'bgvideo' && s.motion === m)).toMatchObject({ rate: 1.1 });
+    const k = DAY1.findIndex((s) => s.t === 'say' && s.text === 'oboloとは、、、');
+    expect(DAY1[k]).toMatchObject({ afterVideo: true });
+    expect(DAY1.slice(k + 1, k + 3)).toEqual([{ t: 'bgm', track: 'monban' }, { t: 'black', fade: 0.8 }]);
   });
   it('MONBAN steps in on a black screen, then speaks to OBOLON (no turn: client 2026-10-22)', () => {
     const i = DAY1.findIndex((s) => s.t === 'say' && s.text === 'おい待て、そこまでだ。');
-    expect(DAY1[i - 1]).toEqual({ t: 'black' });
+    expect(DAY1[i - 1]).toEqual({ t: 'black', fade: 0.8 });
     expect(DAY1[i + 1]).toEqual({ t: 'video', motion: '27-c' });
     expect(DAY1[i + 2]).toEqual({ t: 'loop', motion: '28-l' });
     expect(DAY1[i + 3]).toMatchObject({ t: 'say', text: 'OBOLON、それは喋りすぎだ。' });

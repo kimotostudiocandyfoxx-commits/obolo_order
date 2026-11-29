@@ -67,6 +67,9 @@ export class DualVideo {
     this.applyLayers();
   }
 
+  /** the playback speed of the motion being shown (1 = as made) */
+  private rate = 1;
+
   private get frontEl() {
     return this.els[this.front];
   }
@@ -93,8 +96,9 @@ export class DualVideo {
    * Show a motion. freeze = show its last frame without playing (resuming mid-story). xfade = seconds the new motion
    * dissolves in over the one on screen, which plays on under it (consecutive background motions, 2026-11-28).
    */
-  show(url: string, loop: boolean, freeze = false, xfade = 0) {
+  show(url: string, loop: boolean, freeze = false, xfade = 0, rate = 1) {
     const t = ++this.token;
+    this.rate = rate;
     this.loop = loop;
     this.xfade = freeze ? 0 : xfade;
     this.url = url;
@@ -176,6 +180,9 @@ export class DualVideo {
     } catch {
       /* not seekable yet — it starts at 0 anyway */
     }
+    // the speed asked for this motion (day 1's universe at 1.1×, client 2026-11-29); the pitch of its sound is kept
+    el.defaultPlaybackRate = this.rate;
+    el.playbackRate = this.rate;
     const p = el.play();
     const go = () => this.whenFrame(el, () => t === this.token && this.swapTo(el));
     if (p) p.then(go, () => t === this.token && this.cb.onBlocked());

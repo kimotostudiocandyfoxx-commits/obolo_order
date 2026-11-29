@@ -3,7 +3,10 @@
  "dir": "../../../design/cast/playtest",
  "png": true,
  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
- "redo": [],
+ "redo": [
+  "hatch-pinpon-earth",
+  "hatch-pinpon-sun"
+ ],
  "items": [
   {
    "id": "pp-hand",
@@ -47,36 +50,6 @@
     "apps/web/public/onboarding/s/d2-pinpon-end.jpg"
    ],
    "prompt": "Inside the MOON TEMPLE exactly as in the first picture: a round hall of white marble columns and arches under a dome open to the starry night, a shallow round pool of glowing blue water in the floor, a thin vertical shaft of white light from the top, cool moonlit blue-white light. Remove the black orb from the shaft of light (no orb, no other character). KIMORIN stands in the middle distance just beyond the pool, FULL BODY, facing the camera, proud and smug, feet planted, chest out; in one paw he holds out the silver push-button box toward us (copy it from the third picture), the other paw on his hip. KIMORIN (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears with a thin coiled cable; brass steampunk goggles over his eyes; a white, slightly worn laboratory coat over a black shirt with a leather tool belt and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face, a small blue three-petal mark on the forehead, a blue spiral on each cheek, a tiny ω mouth. ON THE SCREEN of the box on his head: one big glowing white-gold CIRCLE ○ (the quiz-show 'correct' mark, a single ring, no text), lighting the tips of his ears gold. He is small in the frame: his whole figure takes about the middle 40% of the picture's height, centred a little above the middle. The lower third of the picture is the empty marble floor and the near edge of the pool (it will be partly covered by a dark out-of-focus shape in the foreground), the top is the dome and columns."
-  },
-  {
-   "id": "hatch-pinpon-earth",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/story/cast/うんちピンポンくん/99-original.jpg",
-    "apps/web/public/onboarding/s/d2-egg-earth-gem.jpg",
-    "design/story/cast/うんちピンポンくん/01-main.png"
-   ],
-   "prompt": "The hatching moment in the Moon temple, exactly the place of the second picture: the marble altar under the shaft of light, the white columns and the starry night behind. The EGG of the second picture (half the blue Earth with clouds, half the grey cratered Moon, divided by a soft S-curve like a yin-yang) has just CRACKED OPEN on the altar: its top half broken into big glowing shell pieces tipping away to the sides, warm golden light pouring out of the crack lines, tiny sparkles in the air. Bouncing up out of the broken egg, in mid-air just above it, is the newborn character UNCHI PINPON-KUN — copy him EXACTLY from the first and third pictures, it must be the same design: a cute round spiral-shell creature shaped like a soft-serve swirl / conch shell standing upright: five stacked rounded tiers getting smaller towards a little pointed spiral tip on top, and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes running over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth. NO band, NO hat, NO arms, NO legs, NO feet, no gold belt (he is only the striped spiral shell with a face). He is the hero of the shot, centred, about a quarter of the picture's height, beaming with joy, lit by the golden light from the egg and the white light from above. Magical, warm, cute; the egg's two shell halves still clearly Earth and Moon."
-  },
-  {
-   "id": "hatch-pinpon-sun",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/story/cast/うんちピンポンくん/99-original.jpg",
-    "apps/web/public/onboarding/s/d2-egg-sun-gem.jpg",
-    "design/story/cast/うんちピンポンくん/01-main.png"
-   ],
-   "prompt": "The hatching moment in the Moon temple, exactly the place of the second picture: the marble altar under the shaft of light, the white columns and arches behind. The EGG of the second picture (half the fiery orange-gold Sun with swirling flames, half the grey cratered Moon, divided by a soft S-curve like a yin-yang) has just CRACKED OPEN on the altar: its top half broken into big glowing shell pieces tipping away to the sides, warm golden light pouring out of the crack lines, tiny sparkles in the air. Bouncing up out of the broken egg, in mid-air just above it, is the newborn character UNCHI PINPON-KUN — copy him EXACTLY from the first and third pictures, it must be the same design: a cute round spiral-shell creature shaped like a soft-serve swirl / conch shell standing upright: five stacked rounded tiers getting smaller towards a little pointed spiral tip on top, and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes running over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth. NO band, NO hat, NO arms, NO legs, NO feet, no gold belt (he is only the striped spiral shell with a face). He is the hero of the shot, centred, about a quarter of the picture's height, beaming with joy, lit by the golden light from the egg and the white light from above. Magical, warm, cute; the egg's two shell halves still clearly Sun and Moon."
   },
   {
    "id": "rv-kimorin",
@@ -259,6 +232,96 @@
     "apps/web/public/onboarding/egg-pick-sun.webp"
    ],
    "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera direction): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is closer to the wide shallow white marble BOWL OF WATER, which is in the middle of the frame, seen slightly from above, at about the lower middle of the picture. THE MOMENT: the two eggs FLOAT in the air just above the calm glowing water of the bowl, side by side with a little space between them, slowly turning, each wrapped in its own soft light and casting its colour on the water and the rim (white on the left, gold on the right), a few drops of water still falling from them. THE TWO EGGS (copy their designs exactly from the second and third pictures): the MOON EGG — an egg whose shell is half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang, glowing with calm WHITE MOONLIGHT; the SUN EGG — an egg whose shell is half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve, glowing with warm GOLD SUNLIGHT. The moon egg on the left, the sun egg on the right, each about the size of a melon, large and clear in the middle of the frame. No characters, no people, no creatures.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "egg-bowl-gem-moon",
+   "refs": [
+    "apps/web/public/talk/moon/temple-bati.webp",
+    "apps/web/public/onboarding/egg-pick-earth.webp",
+    "apps/web/public/onboarding/s/d2-egg-earth-gem.jpg"
+   ],
+   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — floats in the air just above the calm water of the bowl, large and clear in the middle of the frame, and right in front of it, a little lower, hovers a MANA GEM (copy it from the third picture: an egg-shaped clear crystal pebble with swirling golden light inside) glowing brightly; their light shines on the water. Beside it, a little further back and smaller, floats the other egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight, softly lit. No characters, no people, no creatures, no pedestal, no altar.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "egg-bowl-crack-moon",
+   "refs": [
+    "apps/web/public/talk/moon/temple-bati.webp",
+    "apps/web/public/onboarding/egg-pick-earth.webp"
+   ],
+   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — floating just above the water of the bowl has just CRACKED open: bright warm light bursts out of the glowing crack lines and the top of the shell is breaking into big glowing pieces that tip away, tiny sparkles fly, the light floods the water and the terrace; nothing has come out yet (the inside is only blinding light). No characters, no people, no creatures, no pedestal, no altar.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "egg-bowl-gem-sun",
+   "refs": [
+    "apps/web/public/talk/moon/temple-bati.webp",
+    "apps/web/public/onboarding/egg-pick-sun.webp",
+    "apps/web/public/onboarding/s/d2-egg-earth-gem.jpg"
+   ],
+   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — floats in the air just above the calm water of the bowl, large and clear in the middle of the frame, and right in front of it, a little lower, hovers a MANA GEM (copy it from the third picture: an egg-shaped clear crystal pebble with swirling golden light inside) glowing brightly; their light shines on the water. Beside it, a little further back and smaller, floats the other egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight, softly lit. No characters, no people, no creatures, no pedestal, no altar.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "egg-bowl-crack-sun",
+   "refs": [
+    "apps/web/public/talk/moon/temple-bati.webp",
+    "apps/web/public/onboarding/egg-pick-sun.webp"
+   ],
+   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — floating just above the water of the bowl has just CRACKED open: bright warm light bursts out of the glowing crack lines and the top of the shell is breaking into big glowing pieces that tip away, tiny sparkles fly, the light floods the water and the terrace; nothing has come out yet (the inside is only blinding light). No characters, no people, no creatures, no pedestal, no altar.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "hatch-pinpon-earth",
+   "refs": [
+    "design/story/cast/うんちピンポンくん/99-original.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp",
+    "apps/web/public/onboarding/egg-pick-earth.webp",
+    "design/story/cast/うんちピンポンくん/01-main.png"
+   ],
+   "prompt": "Copy the newborn character UNCHI PINPON-KUN EXACTLY from the first and fourth pictures — it must be the same design: a cute round spiral-shell creature like a soft-serve swirl / conch shell standing upright, five stacked rounded tiers getting smaller toward a little pointed spiral tip on top and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth; NO band, NO hat, NO arms, NO legs. THE PLACE: the Moon temple's water-bowl terrace exactly as in the second picture (lapis-blue floor with gold magic circles, white marble balustrades, blue-domed pavilions, the starry night, lunar mountains), close to the wide shallow white marble bowl of glowing water. THE MOMENT: above the water of the bowl, KIMORIN's egg — the MOON EGG (copy it exactly from the third picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — has just cracked open in mid-air, its top broken into glowing shell pieces tipping away, warm light pouring out, drops of light falling into the water; UNCHI PINPON-KUN bounces up out of it, beaming with joy, the hero of the shot, centred, about a quarter of the picture's height. No pedestal, no altar, no other characters.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "hatch-pinpon-sun",
+   "refs": [
+    "design/story/cast/うんちピンポンくん/99-original.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp",
+    "apps/web/public/onboarding/egg-pick-sun.webp",
+    "design/story/cast/うんちピンポンくん/01-main.png"
+   ],
+   "prompt": "Copy the newborn character UNCHI PINPON-KUN EXACTLY from the first and fourth pictures — it must be the same design: a cute round spiral-shell creature like a soft-serve swirl / conch shell standing upright, five stacked rounded tiers getting smaller toward a little pointed spiral tip on top and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth; NO band, NO hat, NO arms, NO legs. THE PLACE: the Moon temple's water-bowl terrace exactly as in the second picture (lapis-blue floor with gold magic circles, white marble balustrades, blue-domed pavilions, the starry night, lunar mountains), close to the wide shallow white marble bowl of glowing water. THE MOMENT: above the water of the bowl, KIMORIN's egg — the SUN EGG (copy it exactly from the third picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — has just cracked open in mid-air, its top broken into glowing shell pieces tipping away, warm light pouring out, drops of light falling into the water; UNCHI PINPON-KUN bounces up out of it, beaming with joy, the hero of the shot, centred, about a quarter of the picture's height. No pedestal, no altar, no other characters.",
    "w": 1152,
    "h": 2048,
    "size": [

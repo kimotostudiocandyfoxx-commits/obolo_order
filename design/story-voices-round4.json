@@ -1,0 +1,13 @@
+{
+ "note": "声のない 1・2日目の台詞（scripts/voice-coverage.ts --days 1,2 --only design/story-voices-round4.json）。Actions の「Story voices」を only=design/story-voices-round4.json で回すと、これだけを作る。",
+ "lines": [
+  {
+   "who": "MONBAN",
+   "text": "地球の神殿に行け…その奥に、ロケットがある…"
+  },
+  {
+   "who": "うんちピンポンくん",
+   "text": "ピンポーン♪"
+  }
+ ]
+}

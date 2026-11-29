@@ -66,7 +66,7 @@ export const DAY2: Step[] = [
   { t: 'video', motion: 'd2-ticket-give' }, // MONBANが切符を受け取り、金色のロケットの絵を確かめて、こちらに返す
   // the line comes while the gate opens and MONBAN steps aside (client 2026-10-29), as on day 1
   { t: 'bgvideo', motion: 11 }, // 門が開き、MONBANが、横へ動く（M-R180）
-  { t: 'say', who: 'MONBAN', text: '地球の神殿に行け…結社の奥の大広間に、ロケットがある' },
+  { t: 'say', who: 'MONBAN', text: '地球の神殿に行け…その奥に、ロケットがある…' },
   // ── 「待ちなさい。」 to 〔ロケットに乗る〕 told with pictures (client 2026-11-28, design/refs/2026-11-28-rocket/storyboard.md):
   // no generated video any more — painted stills and plates moved by the stage (lib/onboarding/shots.ts), effects, sounds.
   // A1 門をくぐろうとした、その時 — we start through the open gate toward the Earth temple (a push past MONBAN), and in
@@ -245,7 +245,7 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'hall-reveal' },
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-wide', clear: true, fade: 0.05 },
   { t: 'wait', s: 3.2 },
-  { t: 'caption', text: 'ロケット発射場に着いた' },
+  { t: 'caption', text: 'ロケット場に着いた' },
   // C3 the rocket from the foot of its steps; OBOLON's voice over it
   { t: 'still', image: 's/gh-hall-low-b', shot: 'plaza-low', fade: 0.3 },
   { t: 'say', who: 'OBOLON', text: 'これがロケットだ。月に行く。乗れ。' },
@@ -546,7 +546,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '大丈夫です。私は、人生で一回も、失敗したことがありませんので。' }, // still no music: it comes with the dragon
   { t: 'say', who: 'OBOLON', text: 'わかった。マナジェムを出せ。' },
   { t: 'sprite', image: ['kimorin-iu', 'unchi-pinpon'] }, // うんちピンポンくんが、器のふちに、ぴょんと跳びのる
-  { t: 'say', who: 'うんちピンポンくん', text: 'うんポーン！' },
+  { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
   { t: 'sprite', image: null },
   { t: 'se', sound: 'magic' },
   { t: 'video', motion: 'd2-transform' }, // マナジェムから光が器の水へ。水が立ち上がってKIMORINを包む
@@ -556,7 +556,7 @@ export const DAY2: Step[] = [
   { t: 'video', motion: 'd2-dragon' }, // 腕80本のドラゴン。いっせいにクラッカー、紙吹雪
   { t: 'bgm', track: null, fade: 1.5 }, // シーン……
   { t: 'say', who: 'KIMORIN', text: '……やっぱり、戻してください。' },
-  { t: 'say', who: 'うんちピンポンくん', text: 'うんポーン！' },
+  { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
   { t: 'se', sound: 'magic' },
   { t: 'video', motion: 'd2-kimorin-back-normal' }, // 光が引いて、深い赤のローブとフードに丸いサングラス。尾のあいだに小さなドラゴンの羽
   { t: 'bgm', track: 'moon' },
@@ -603,7 +603,7 @@ export const DAY2: Step[] = [
   { t: 'face', who: '@bati', expr: 'smile' },
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] }, // となりで、KIMORINが、うんちピンポンくんに顔を近づける
   { t: 'say', who: 'KIMORIN', text: 'では、私も。……宇宙一の発明家は、誰ですか？' },
-  { t: 'say', who: 'うんちピンポンくん', text: 'うんポーン！' },
+  { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
   { t: 'say', who: 'KIMORIN', text: '……さすが、よく調べていますね。' },
   // M-R222: {bati} keeps only what the member asks it to (「覚えといて」), five at most; shown on its card
   { t: 'sprite', image: '@bati' },
@@ -621,7 +621,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: '急がない。焦らない。目の前を味わう。今を感じる。大事なことだ。' },
   { t: 'say', who: 'KIMORIN', text: 'そうですか、、、\nまぁ確かにこんな美しい景色の中で眠りにつくのは悪いことではありませんね。' },
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
-  { t: 'say', who: 'うんちピンポンくん', text: 'うんポーン！' },
+  { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 4 },
   { t: 'black', fade: 0.8 }, // 暗くフェード（0.8秒で暗く：QA 12 R39）

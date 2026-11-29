@@ -621,9 +621,9 @@ export const M_END: Step[] = [
   // 手紙が閉じる。スクリーンの中に、黒い球。OBOLON
   { t: 'bgm', track: 'obolon' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '{neo}。、、、星が、灯ってきたな。', hold: true },
-  { t: 'say', who: 'OBOLON', text: '灯りが、増えるほど、、、obolo は、近くなる。', hold: true },
-  { t: 'say', who: 'OBOLON', text: 'oboloとは、、、', hold: true },
+  { t: 'say', who: 'OBOLON', text: '{neo}。、、、星が、灯ってきたな。' },
+  { t: 'say', who: 'OBOLON', text: '灯りが、増えるほど、、、obolo は、近くなる。' },
+  { t: 'say', who: 'OBOLON', text: 'oboloとは、、、' },
   // 黒い球の後ろに、日食のような金の光の輪が、ちらりと広がる
   { t: 'se', sound: 'gong' },
   { t: 'bgm', track: 'monban' },

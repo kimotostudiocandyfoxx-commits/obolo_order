@@ -89,21 +89,23 @@ export const DAY1: Step[] = [
   { t: 'say', who: 'OBOLON', text: '、、、もう宇宙にいる。' },
   // the universe plays behind the words: OBOLON talks as the Earth comes up, and on through the
   // galaxy (a tap goes on while the motions keep playing — client 2026-10-20)
-  { t: 'bgvideo', motion: 14, then: [15] }, // 天井が夜空になり、地球が浮かぶ
+  { t: 'bgvideo', motion: 14, then: [15], rate: 1.1 }, // 天井が夜空になり、地球が浮かぶ
   { t: 'say', who: 'OBOLON', text: 'この星、地球は\n宇宙の中にある。' },
-  { t: 'bgvideo', motion: 16 }, // 宇宙へ引いていく
+  { t: 'bgvideo', motion: 16, rate: 1.1 }, // 宇宙へ引いていく
   { t: 'say', who: 'OBOLON', text: '地球も、俺も、お前も。\n想像しうる全てが\n宇宙、そこで生まれる。' },
-  { t: 'bgvideo', motion: 17, then: [19] },
+  { t: 'bgvideo', motion: 17, then: [19], rate: 1.1 },
   // M-R200: 「何かの偶然、何かの欲望…」 cut from the script
   { t: 'say', who: 'OBOLON', text: '“Obolo Order”\nそれは、新しい何かを、生み出す者達' },
   { t: 'say', who: 'OBOLON', text: '楽しむ心が、万物を創る。' },
   { t: 'say', who: 'OBOLON', text: '創るだけじゃない。' },
   { t: 'say', who: 'OBOLON', text: 'そう、\nobolo…とはなんなのか' },
   { t: 'say', who: 'OBOLON', text: 'わかりやすく、言う。' },
-  { t: 'say', who: 'OBOLON', text: 'oboloとは、、、' },
+  // client 2026-11-29: the universe at 1.1× (above); after 「oboloとは、、、」 the film plays to its end by itself, then the
+  // dark (a short fade, also when tapped on early) and MONBAN
+  { t: 'say', who: 'OBOLON', text: 'oboloとは、、、', afterVideo: true },
   // 黒い球の後ろに、日食のような金の光の輪 → 暗転
   { t: 'bgm', track: 'monban' },
-  { t: 'black' },
+  { t: 'black', fade: 0.8 },
   { t: 'say', who: 'MONBAN', text: 'おい待て、そこまでだ。' },
   { t: 'video', motion: '27-c' }, // 光が戻る。金の光の輪を背負ったMONBANが、OBOLONの前に立っている
   { t: 'loop', motion: '28-l' },

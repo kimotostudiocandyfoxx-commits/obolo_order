@@ -91,7 +91,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const show = at((s) => s.t === 'action' && s.label === '切符を見せる');
     const give = at((s) => s.t === 'video' && s.motion === 'd2-ticket-give');
     const open = at((s) => s.t === 'bgvideo' && s.motion === 11);
-    const go = say('地球の神殿に行け…結社の奥の大広間に、ロケットがある');
+    const go = say('地球の神殿に行け…その奥に、ロケットがある…');
     const wait = say('待ちなさい。');
     const who = say('誰だお前…。');
     const invite = say('……なんだ、招待か。');
@@ -118,7 +118,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const span = steps.slice(from, to + 1);
     // the one exception (client playtest 2026-11-28): the universe in the Earth temple is day 1's films 14 → 15, with
     // KIMORIN's back in front
-    expect(span.filter((s) => s.t === 'video' || s.t === 'bgvideo' || s.t === 'loop')).toEqual([{ t: 'bgvideo', motion: 14, then: [15] }]);
+    expect(span.filter((s) => s.t === 'video' || s.t === 'bgvideo' || s.t === 'loop')).toEqual([{ t: 'bgvideo', motion: 14, then: [15] }]); // day 2: at its own speed
     const sky = span.findIndex((s) => s.t === 'bgvideo');
     expect(span[sky - 1]).toEqual({ t: 'fore', layers: 'kimorin-watch' });
     for (const l of Object.values(FOREGROUNDS).flat()) expect(existsSync(`public/onboarding/${l.src}.webp`), l.src).toBe(true);

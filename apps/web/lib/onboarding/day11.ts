@@ -214,13 +214,13 @@ export const DAY11: Step[] = [
   { t: 'scene', id: 'D08-S009' },
   { t: 'bgm', track: 'sun' },
   { t: 'say', who: 'KIMORIN', text: 'OBOLON。そろそろ、教えていただけますか。……Obolo Orderは全員、、、何なのです？' },
-  { t: 'say', who: 'OBOLON', text: 'わかりやすく、言う。', hold: true },
-  { t: 'say', who: 'OBOLON', text: 'Obolo Orderは、全員、、、DJ、なんだ。', hold: true },
+  { t: 'say', who: 'OBOLON', text: 'わかりやすく、言う。' },
+  { t: 'say', who: 'OBOLON', text: 'Obolo Orderは、全員、、、DJ、なんだ。' },
   { t: 'say', who: 'KIMORIN', text: '……DJ？　レコードを、きゅっきゅっと回す、あのDJですか？' },
   { t: 'say', who: 'OBOLON', text: '皿を回すだけが、、、DJじゃない。' },
-  { t: 'say', who: 'OBOLON', text: '声、言葉、曲、絵、映像。、、、混ぜて、誰かに、届ける。それが、DJだ。', hold: true },
+  { t: 'say', who: 'OBOLON', text: '声、言葉、曲、絵、映像。、、、混ぜて、誰かに、届ける。それが、DJだ。' },
   // 光の玉に、五つの景色が順に映る：コロリンの声が舞う空の輪／アートを抱えて飛ぶ蝶／曲を積んで港を出る船／スタジオの1枠に映るMV／きのう金星の放送ブースの卓で{neo}が自分の曲を回した瞬間
-  { t: 'say', who: 'OBOLON', text: '浴びる、だけの側から、、、混ぜて、届ける、側へ。', hold: true },
+  { t: 'say', who: 'OBOLON', text: '浴びる、だけの側から、、、混ぜて、届ける、側へ。' },
   { t: 'say', who: 'KIMORIN', text: '……台所にあるもの、では、なかったのですね。' },
   { t: 'say', who: 'KIMORIN', text: 'では、もう一つ。……そもそも、oboloとは、何なのです？' },
   // 光の玉の奥に、星図のかけらのような細い線が走る。その端で、小さな灯りがいくつか寄り集まって、瞬く。すぐに、ほどけて消える

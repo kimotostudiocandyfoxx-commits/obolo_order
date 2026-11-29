@@ -372,6 +372,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const placeholderTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Motions still to play behind the dialogue after the current background motion (bgvideo.then). */
   const bgQueue = useRef<MotionId[]>([]);
+  /** the speed of the background motion chain playing now (bgvideo.rate) */
+  const bgRate = useRef(1);
+  /** the background motion chain has played to its end (a line with `afterVideo` goes on then) */
+  const [bgDone, setBgDone] = useState(false);
+  const bgDoneRef = useRef(false);
+  bgDoneRef.current = bgDone;
   /** Timed captions of the motion that is starting (shown once its first frame is on screen). */
   const pendingCaptions = useRef<TimedCaption[]>([]);
   const captionTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -458,6 +464,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const [mixerOpen, setMixerOpen] = useState(false);
   /** the line's voice is on its way: a tap waits for it as for the voice itself */
   const [voiceLoading, setVoiceLoading] = useState(false);
+  // read by timers (a line that goes on by itself after the background motion)
+  const talkingRef = useRef(false);
+  talkingRef.current = talking;
+  const voiceLoadingRef = useRef(false);
+  voiceLoadingRef.current = voiceLoading;
   const voice = useRef<LineVoice | null>(null);
   if (typeof window !== 'undefined') voice.current ??= new LineVoice();
 
@@ -514,7 +525,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   );
 
   /** Show a motion. freeze = jump to its last frame without playing (used when resuming). */
-  const playMedia = useCallback((motion: MotionId, loop: boolean, freeze = false, xfade = 0) => {
+  const playMedia = useCallback((motion: MotionId, loop: boolean, freeze = false, xfade = 0, rate = 1) => {
     const d = dual.current;
     if (!d) return;
     if (placeholderTimer.current) clearTimeout(placeholderTimer.current);
@@ -531,7 +542,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       return;
     }
     setPlaceholder(null);
-    d.show(motionUrl(motion), loop, freeze, xfade);
+    d.show(motionUrl(motion), loop, freeze, xfade, rate);
   }, []);
 
   /** Advance from step `from`, running non-interactive steps until something needs the visitor. */
@@ -693,11 +704,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           setWhite(false);
           clearStillOnShow.current = true;
           bgQueue.current = [...(s.then ?? [])];
+          bgRate.current = s.rate ?? 1;
+          setBgDone(false);
           setTicketArt(null);
           // a motion on screen behind (a loop, a motion, a background motion): the new one dissolves in over it
           // (client 2026-11-28: OBOLON's universe stopped at each join)
           const behind = [...steps.slice(0, n)].reverse().find((x) => ['still', 'black', 'film', 'video', 'loop', 'bgvideo', 'whiteout', 'ticket'].includes(x.t));
-          playMedia(s.motion, false, false, behind && ['video', 'loop', 'bgvideo'].includes(behind.t) ? BG_DISSOLVE : 0);
+          playMedia(s.motion, false, false, behind && ['video', 'loop', 'bgvideo'].includes(behind.t) ? BG_DISSOLVE : 0, bgRate.current);
           n++;
         } else if (s.t === 'vanish') {
           const sec = s.s ?? 2;
@@ -808,7 +821,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       // a background motion finished while the visitor reads: play the next one in its chain (normally it has already
       // started under this one's last frames: onNearEnd)
       const next = bgQueue.current.shift();
-      if (next !== undefined) playMedia(next, false, false, BG_DISSOLVE);
+      if (next !== undefined) playMedia(next, false, false, BG_DISSOLVE, bgRate.current);
+      else setBgDone(true);
     }
   };
   /** the background motion on screen is about to end: the next one of its chain starts now and dissolves in */
@@ -818,7 +832,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     if (!s || s.t === 'video' || s.t === 'film') return;
     const next = bgQueue.current.shift();
     if (next === undefined) return;
-    playMedia(next, false, false, BG_DISSOLVE);
+    playMedia(next, false, false, BG_DISSOLVE, bgRate.current);
     if (bgQueue.current[0] !== undefined && hasMotion(bgQueue.current[0])) dual.current?.preload(motionUrl(bgQueue.current[0]));
   };
 
@@ -1204,7 +1218,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     run(iRef.current + 1);
   };
   // a tap on a line (client 2026-11-28, replacing 2026-10-28's "always heard to the end"): the first tap shows the rest
-  // of the words, the next goes on even while the voice plays — only a line marked `listen` (or `hold`) waits for it
+  // of the words, the next goes on even while the voice plays — only a line marked `listen` waits for it
   const sayStep = step?.t === 'say' ? step : null;
   // never stuck behind a voice that did not come or did not end: a voice that never starts lets the tap through after
   // 4 s + 0.26 s a character, one that started after its own length + 1 s
@@ -1224,15 +1238,35 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     clearTimeout(waitTimer.current);
     waitTimer.current = setTimeout(() => setWaitOver(true), (d + 1) * 1000);
   }, [talking, steps]);
-  const mustWait = !!sayStep && (talking || voiceLoading) && !waitOver && !muted && mix.voice > 0 && !!(sayStep.listen || sayStep.hold);
+  const mustWait = !!sayStep && (talking || voiceLoading) && !waitOver && !muted && mix.voice > 0 && !!sayStep.listen;
   const tapLine = () => {
     // only a line types in: a caption in the thread goes on at once (the typing state of the line before stayed
     // behind and swallowed every tap after 「OBOLONが現れた」, client 2026-10-28)
-    const act = tapAction({ say: !!sayStep, revealing: !!sayStep && !reveal.current.done, voice: (talking || voiceLoading) && !muted && mix.voice > 0, listen: !!(sayStep?.listen || sayStep?.hold), waitOver });
+    const act = tapAction({ say: !!sayStep, revealing: !!sayStep && !reveal.current.done, voice: (talking || voiceLoading) && !muted && mix.voice > 0, listen: !!sayStep?.listen, waitOver });
     if (act === 'reveal') return reveal.current.finish();
     if (act === 'wait') return;
     next();
   };
+
+  // a line marked `afterVideo` (day 1's 「oboloとは、、、」, client 2026-11-29): once its words are all shown and its voice has
+  // ended, the story goes on by itself when the background motion has played to its end — no tap for the darkening
+  // (a tap before still goes on at once)
+  const afterVideo = !!sayStep?.afterVideo;
+  useEffect(() => {
+    if (!afterVideo) return;
+    const at = i;
+    const shown = Date.now();
+    const t = setInterval(() => {
+      if (iRef.current !== at) return clearInterval(t);
+      const spoken = !talkingRef.current && !voiceLoadingRef.current && Date.now() - shown > 1500;
+      if (spoken && reveal.current.done && bgDoneRef.current) {
+        clearInterval(t);
+        next();
+      }
+    }, 250);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [afterVideo, i]);
 
   // what today's atelier steps made (the fly choice shows these cards)
   const atelierWorks = useRef<AtelierWork[]>([]);
