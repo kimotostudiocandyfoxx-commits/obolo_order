@@ -1,20 +1,25 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { day3NewHomes, journeyNotes } from './newHomeScenes';
+import { fromWorkshop, TOLD, toWorkshop } from './workshop';
 
 /**
- * DAY 3 【月 → 土星】 — the simple version (M-R208〜M-R212; wip/P02/c02.md D04-S002〜S002b, c03.md D04-S003〜S007; the scene
- * ids say D04 but it is day 3).
- *  - the Moon morning: Obolo Neo, Bluena (f_d04_bluena), the Moon atelier, 「作るのは、月。しまうのは、Bluena。見せるのは、、、星だ。」,
- *    the gate's 88 minutes (MONBAN on Bluena's screen)
- *  - D04-S002b: OBOLON teaches the kororin; Bluena gains the sound-wave shelf; KIMORIN⭐︎'s 「うんち。」 kororin sings;
- *    {neo}'s two kororins are made in {bati}'s chat (the 'atelier' step: cards, in Bluena at once); 〔土星へ飛ばす〕
- *    or 〔今は飛ばさない〕 (f_d04_fly = fly / skip); the rocket leaves the Moon — the day's 88 minutes start here ('clock')
+ * DAY 3 【月 → 土星 → 月の工房 → 土星】 — wip/P02/c02.md D04-S002, c03.md D04-S003 → S005 → S002b → S005c → S007 (M-R349,
+ * the planet first; the scene ids say D04 but it is day 3).
+ *  - the Moon morning: Obolo Neo, Bluena (f_d04_bluena), 「作るのは、月。しまうのは、Bluena。見せるのは、、、星だ。」, the
+ *    gate's 88 minutes (MONBAN on Bluena's screen), OBOLON 「、、、コロリンが、どう生きているか。土星へ、遊びに行け。」, the
+ *    Sushimon at the rocket; the rocket leaves the Moon — the day's 88 minutes start here ('clock', SYS-S001 ①)
  *  - Saturn (M-R257 / M-R259): the land of records, the takoyaki siblings' flashy record — touch its rolling kororins
- *    (D04-S005, the 'home' step: 星のホーム), the dachi with KIMORIN⭐︎ and {inviter}, {neo}'s own record with their kororins
- *    falling in, touched until all are heard ('home'), the first voice message in the inviter's dachi thread (D04-S005c, 'dachivoice': f_d04_voice_reply = reply / later)
- *  - the night: the Saturn stamp, back to the Moon to sleep, MONBAN's one-time offer to become Obolo Order early (SYS-S002)
- * Nothing is made on Saturn (M-R208).
+ *    (D04-S005, the 'home' step: 星のホーム), then {bati}「工房に行こう！」
+ *  - D04-S002b, through Bluena's gate in the Moon workshop (the 88 minutes stop there, workshop.ts): OBOLON shows the
+ *    workshop and teaches the kororin (TOLD, ⑥); Bluena gains the sound-wave shelf; KIMORIN⭐︎'s 「うんち。」 kororin
+ *    sings; {neo}'s two kororins are made in {bati}'s chat (the 'atelier' step: cards, in Bluena at once); 〔土星へ飛ばす〕
+ *    or 〔今は飛ばさない〕 (f_d04_fly = fly / skip); the gate back to the siblings' record
+ *  - D04-S005c: KIMORIN⭐︎'s kororins fall on the siblings' record (the sister pushes him), the dachi with KIMORIN⭐︎ and
+ *    {inviter}, {neo}'s own record with their kororins falling in, touched until all are heard ('home'), the first voice
+ *    message in the inviter's dachi thread ('dachivoice': f_d04_voice_reply = reply / later)
+ *  - the night: the Saturn stamp, back to the Moon to sleep
+ * Nothing is made on Saturn itself (M-R208): the making is in the Moon workshop.
  */
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY3_OLD: Step[] = [
@@ -47,15 +52,6 @@ const DAY3_OLD: Step[] = [
   { t: 'say', who: 'OBOLON', text: '星を越えても、、、これで繋がれる。' },
   { t: 'say', who: 'OBOLON', text: 'Bluenaの中には、、、月への、門がある。' },
   { t: 'say', who: 'OBOLON', text: '作る時は、、、門が開いて、この神殿の奥の、月の工房に、つながる。' },
-  // 光の柱が、祭壇のさらに奥へ。白い石の丸い小部屋（月の工房）— no picture of it yet: the temple with the Earth in the window
-  { t: 'still', image: 's/moon-temple', fade: 0.8 },
-  { t: 'cam', move: 'in', focus: '50% 40%' },
-  { t: 'say', who: 'OBOLON', text: 'ここが、、、月の工房だ。お前たちの相方の、家で、、、仕事場だ。' },
-  { t: 'cam', move: 'out' },
-  { t: 'sprite', image: '@bati' }, // {bati}が、作業台の上に、ぴょんと跳びのって、にっこりする
-  { t: 'se', sound: 'boing' },
-  { t: 'face', who: '@bati', expr: 'smile' },
-  { t: 'wait', s: 1.2 },
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: '作ったものは、、、Bluenaに、しまわれる。見せる時は、、、Bluenaから、星へ、投影する。' },
   { t: 'say', who: 'OBOLON', text: '作るのは、月。しまうのは、Bluena。見せるのは、、、星だ。' },
@@ -77,14 +73,92 @@ const DAY3_OLD: Step[] = [
   { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
   { t: 'screen', open: false },
   { t: 'sprite', image: null },
-  { t: 'notice', text: '星への門が開くのは、一日88分。過ぎると地球に帰り、次の日に、その続きから。月の工房とBluenaは、いつでも使えます' },
-  // D04-S002b 月の工房で、はじめてのコロリン（M-R208：作るのは月。OBOLONが教える → 棚が増える → チャットで作る → 飛ばす）
+  { t: 'notice', text: '星への門が開くのは、一日88分。過ぎると地球に帰り、次の日に、その続きから。月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日' },
+  // M-R349: the morning ends here — OBOLON sends {neo} to Saturn (the kororins are made after Saturn, in the Moon workshop)
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'OBOLON', text: '、、、コロリンが、どう生きているか。土星へ、遊びに行け。' },
+  { t: 'say', who: 'KIMORIN', text: '言われなくても、行きます。' },
+  { t: 'sprite', image: ['', 'obolon'] }, // OBOLONの白い三日月の目が、細くなる。黒い球が、ゆっくり、こちらを見送る
+  { t: 'wait', s: 1.6, keepChat: true },
+  { t: 'action', label: 'ロケットに乗る' },
+  { t: 'sprite', image: null },
+  { t: 'bgm', track: 'space' },
+  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
+  { t: 'still', image: 's/rocket-space' },
+  // Bluenaの上の青い光の球が、ふっと明るくなる（星への門が開いた）: the day's 88 minutes start here, in the morning (SYS-S001 ①, M-R349)
+  { t: 'clock', on: true },
+  { t: 'se', sound: 'sparkle' },
+  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] }, // {bati}とうんちピンポンくんが、その光に包まれて、となりの席に浮かぶ
+  { t: 'wait', s: 1.8 },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/rocket-saturn' }, // 窓の外に、大きな輪のある星が近づいてくる
+  { t: 'se', sound: 'whoosh' },
+
+  // D04-S003 趣味の悪い神殿（M-R257: 神殿をやめ、見わたすかぎりのレコードの大地。たこ焼き兄妹の派手なレコードの前）
+  { t: 'scene', id: 'D04-S003' },
+  { t: 'say', who: 'KIMORIN', text: '見てください。土星に着きました。' },
+  { t: 'bgm', track: 'saturn' },
+  // 到着カット（止め絵＋ゆっくりしたカメラ）：空いっぱいの輪。夕焼けの大地に、巨大なレコードが何枚も地面に埋まるように並ぶ
+  { t: 'arrive', image: 's/saturn-records', caption: '土星に着いた' },
+  { t: 'cam', move: 'in' },
+  // いちばん手前に、金ぴかのふちに赤い提灯、たこ焼きの形のマイクの針の派手なレコード
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'これが土星ですか、、、レコードだらけですね。……あの手前のは、趣味悪いですね。' },
+  { t: 'still', image: 's/saturn-takoyaki-record' },
+  { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] }, // 派手なレコードの陰から。左にブラザー、右にシスター
+  { t: 'caption', text: 'たこ焼きブラザーとたこ焼きシスターが現れた' },
+  { t: 'say', who: 'たこ焼きシスター', text: '誰？　勝手に、私たちのレコードをのぞいてるのは。' },
+  { t: 'say', who: 'たこ焼きブラザー', text: 'この趣味のいいレコードに、何の用だZE!!' },
+  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
+  { t: 'say', who: 'KIMORIN', text: 'はじめまして、たこ焼きのお二人。私たちは、Obolo Neoです。' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'ああ、君たちは、Neoなのね。' },
+  { t: 'say', who: 'たこ焼きブラザー', text: 'よろしくなZE!!' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'ってことは、土星に遊びに来たのね。' },
+  { t: 'say', who: 'KIMORIN', text: '遊び、、？いえ、、、私達は、この秘密結社の正体を暴きに来たのです。' },
+  { t: 'say', who: 'たこ焼きシスター', text: '遊んでる人って楽しそうで魅力的。とっても素敵だワ。私..大好きだワ' },
+  { t: 'say', who: 'KIMORIN', text: '、、、ふふふふ。もももちろん、正体を暴くのも、楽しみの一環、つまり遊びなのです。' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'そうなのね！じゃあさっそく、土星のコロリンを見せてあげるワ！' },
+  { t: 'say', who: 'たこ焼きブラザー', text: '再生するZE!!!' },
+
+  // D04-S005 たこ焼き兄妹のレコード（M-R259: 転がるコロリンを、つつく・はじく・投げると喋り、聞き終わると溝にしまわれる）
+  { t: 'scene', id: 'D04-S005' },
+  { t: 'still', image: 's/saturn-takoyaki-record' }, // 派手なレコードの上に、いろんな顔のコロリンが、ころころ転がっている
+  { t: 'caption', text: '土星のレコード' },
+  { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] },
+  { t: 'say', who: 'たこ焼きブラザー', text: '土星は原石の星だZE!!' },
+  { t: 'say', who: 'たこ焼きシスター', text: '土星には、一人に一枚、自分のレコードがあるの。' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'ダチや、推してる人がコロリンを飛ばすと、自分のレコードに、降ってくるのよ。' },
+  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
+  { t: 'say', who: 'KIMORIN', text: '降ってくる、、、？' },
+  { t: 'say', who: 'たこ焼きブラザー', text: '触ってみるZE!!' },
+  { t: 'notice', text: '転がっているコロリンを、つつく・はじく・投げると、そのコロリンが喋ります' },
+  // 星のホーム：たこ焼き兄妹のレコード。ブラザーがはじく／MONBANのコロリンを、KIMORINがつつく（触ってみる）
+  { t: 'home', planet: 'saturn', place: 'takoyaki' },
+  { t: 'sprite', image: null },
+  { t: 'say', who: 'コロリン', text: '♪……今日も、異常なし…。♪', voice: 'MONBAN' }, // 黒いフードのMONBANのコロリン
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '……MONBANさんのまで、ありますね。' },
+  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
+  { t: 'say', who: 'たこ焼きシスター', text: 'MONBANは、私たちのダチだワ。' },
+  { t: 'say', who: 'たこ焼きブラザー', text: '聞き終わったコロリンは、溝にしまわれるZE。再生ボタンを押せば、溝のコロリンが、針のマイクの前で、全部まとめて歌うZE!!' },
+  { t: 'say', who: 'たこ焼きブラザー', text: '自分で思ったことや、感じたこと、思いついたことは、全部コロリンにしちゃえ。それは全部、大切な思い出だZE。' },
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '工房に行こう！' },
+
+  // D04-S002b 月の工房で、はじめてのコロリン（M-R349: 土星で見たあと、{bati}「工房に行こう！」→ Bluenaの門で月の工房へ）
   { t: 'scene', id: 'D04-S002b' },
-  { t: 'still', image: 's/moon-temple' },
+  ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている〕
+  // 白い石の丸い小部屋（月の工房）— no picture of it yet: the temple with the Earth in the window
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: 'ここが、、、月の工房だ。お前たちの相方の、家で、、、仕事場だ。' },
+  { t: 'sprite', image: '@bati' }, // {bati}が、作業台の上に、ぴょんと跳びのって、にっこりする
+  { t: 'se', sound: 'boing' },
+  { t: 'face', who: '@bati', expr: 'smile' },
+  { t: 'wait', s: 1.2 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、コロリンを、作れるようになる。' },
+  TOLD, // ⑥: from here the kororin can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
-  { t: 'say', who: 'KIMORIN', text: 'コロリン？' },
   { t: 'say', who: 'OBOLON', text: '、、、つぶやきだ。思ったことを、声で、{bati}に、話せ。' },
   { t: 'say', who: 'OBOLON', text: '{bati}が、魔法で、それを、コロリンにする。' },
   { t: 'sprite', image: null },
@@ -166,88 +240,23 @@ const DAY3_OLD: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
   { t: 'label', id: 'flown' },
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、飛ばしたものが、どう生きているか。土星へ、見に行け。' },
-  { t: 'say', who: 'KIMORIN', text: '言われなくても、行きます。名作の、晴れ舞台ですので。' },
-  { t: 'sprite', image: ['', 'obolon'] }, // OBOLONの白い三日月の目が、細くなる。黒い球が、ゆっくり、こちらを見送る
-  { t: 'wait', s: 1.6, keepChat: true },
-  { t: 'action', label: 'ロケットに乗る' },
-  { t: 'sprite', image: null },
-  { t: 'bgm', track: 'space' },
-  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
-  { t: 'still', image: 's/rocket-space' },
-  // Bluenaの上の青い光の球が、ふっと明るくなる（星への門が開いた）: the day's 88 minutes start here, after making (SYS-S001)
-  { t: 'clock', on: true },
-  { t: 'se', sound: 'sparkle' },
-  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] }, // {bati}とうんちピンポンくんが、その光に包まれて、となりの席に浮かぶ
-  { t: 'wait', s: 1.8 },
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/rocket-saturn' }, // 窓の外に、大きな輪のある星が近づいてくる
-  { t: 'se', sound: 'whoosh' },
-
-  // D04-S003 趣味の悪い神殿（M-R257: 神殿をやめ、見わたすかぎりのレコードの大地。たこ焼き兄妹の派手なレコードの前）
-  { t: 'scene', id: 'D04-S003' },
-  { t: 'say', who: 'KIMORIN', text: '見てください。土星に着きました。' },
-  { t: 'bgm', track: 'saturn' },
-  // 到着カット（止め絵＋ゆっくりしたカメラ）：空いっぱいの輪。夕焼けの大地に、巨大なレコードが何枚も地面に埋まるように並ぶ
-  { t: 'arrive', image: 's/saturn-records', caption: '土星に着いた' },
-  { t: 'cam', move: 'in' },
-  // いちばん手前に、金ぴかのふちに赤い提灯、たこ焼きの形のマイクの針の派手なレコード
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: 'これが土星ですか、、、レコードだらけですね。……あの手前のは、趣味悪いですね。' },
-  { t: 'still', image: 's/saturn-takoyaki-record' },
-  { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] }, // 派手なレコードの陰から。左にブラザー、右にシスター
-  { t: 'caption', text: 'たこ焼きブラザーとたこ焼きシスターが現れた' },
-  { t: 'say', who: 'たこ焼きシスター', text: '誰？　勝手に、私たちのレコードをのぞいてるのは。' },
-  { t: 'say', who: 'たこ焼きブラザー', text: 'この趣味のいいレコードに、何の用だZE!!' },
-  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
-  { t: 'say', who: 'KIMORIN', text: 'はじめまして、たこ焼きのお二人。私たちは、Obolo Neoです。' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'ああ、君たちは、Neoなのね。' },
-  { t: 'say', who: 'たこ焼きブラザー', text: 'よろしくなZE!!' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'ってことは、土星に遊びに来たのね。' },
-  { t: 'say', who: 'KIMORIN', text: '遊び、、？いえ、、、私達は、この秘密結社の正体を暴きに来たのです。' },
-  { t: 'say', who: 'たこ焼きシスター', text: '遊んでる人って楽しそうで魅力的。とっても素敵だワ。私..大好きだワ' },
-  { t: 'say', who: 'KIMORIN', text: '、、、ふふふふ。もももちろん、正体を暴くのも、楽しみの一環、つまり遊びなのです。' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'そうなのね！じゃあさっそく、土星のコロリンを見せてあげるワ！' },
-  { t: 'say', who: 'たこ焼きブラザー', text: '再生するZE!!!' },
-
-  // D04-S005 たこ焼き兄妹のレコード（M-R259: 転がるコロリンを、つつく・はじく・投げると喋り、聞き終わると溝にしまわれる）
-  { t: 'scene', id: 'D04-S005' },
-  { t: 'still', image: 's/saturn-takoyaki-record' }, // 派手なレコードの上に、いろんな顔のコロリンが、ころころ転がっている
-  { t: 'caption', text: '土星のレコード' },
-  { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] },
-  { t: 'say', who: 'たこ焼きブラザー', text: '土星は原石の星だZE!!' },
-  { t: 'say', who: 'たこ焼きシスター', text: '土星には、一人に一枚、自分のレコードがあるの。' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'ダチや、推してる人がコロリンを飛ばすと、自分のレコードに、降ってくるのよ。' },
-  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
-  { t: 'say', who: 'KIMORIN', text: '降ってくる、、、？' },
-  { t: 'say', who: 'たこ焼きブラザー', text: '触ってみるZE!!' },
-  { t: 'notice', text: '転がっているコロリンを、つつく・はじく・投げると、そのコロリンが喋ります' },
-  // 星のホーム：たこ焼き兄妹のレコード。ブラザーがはじく／MONBANのコロリンを、KIMORINがつつく（触ってみる）
-  { t: 'home', planet: 'saturn', place: 'takoyaki' },
-  { t: 'sprite', image: null },
-  { t: 'say', who: 'コロリン', text: '♪……今日も、異常なし…。♪', voice: 'MONBAN' }, // 黒いフードのMONBANのコロリン
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……MONBANさんのまで、ありますね。' },
-  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
-  { t: 'say', who: 'たこ焼きシスター', text: 'MONBANは、私たちのダチだワ。' },
-  { t: 'sprite', image: null }, // 白い狐の顔のコロリンが二つ。シスターが、ひょいと投げる
-  { t: 'say', who: 'コロリン', text: '♪うんち。♪', voice: 'KIMORIN' },
-  { t: 'wait', s: 1.2, keepChat: true }, // シーン……。たこ焼きの二人が、一瞬だけ、固まる
-  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
-  { t: 'say', who: 'たこ焼きシスター', text: '……今朝、KIMORINが月から飛ばしたのね。私、KIMORINを推してるの。' },
-  { t: 'say', who: 'KIMORIN', text: '……私、推されていたのですね。……さすが、私です。' },
-  { t: 'say', who: 'たこ焼きブラザー', text: '聞き終わったコロリンは、溝にしまわれるZE。再生ボタンを押せば、溝のコロリンが、針のマイクの前で、全部まとめて歌うZE!!' },
-  { t: 'say', who: 'たこ焼きブラザー', text: '自分で思ったことや、感じたこと、思いついたことは、全部コロリンにしちゃえ。それは全部、大切な思い出だZE。' },
+  // 〔門が閉じて、土星の、兄妹のレコードの前へ戻る〕
+  ...fromWorkshop('s/saturn-takoyaki-record', 'saturn'),
 
   // D04-S005c ダチになる／自分のレコード／はじめての声のメッセージ（M-R257 / M-R259: {neo}のレコードで、転がるコロリンを自分で触って聞く）
   { t: 'scene', id: 'D04-S005c' },
+  { t: 'sprite', image: null }, // 白い狐の顔のコロリンが二つ、空から、兄妹のレコードに、ころころ降ってくる。シスターが、ひょいと投げる
+  { t: 'say', who: 'コロリン', text: '♪うんち。♪', voice: 'KIMORIN' },
+  { t: 'wait', s: 1.2, keepChat: true }, // シーン……。たこ焼きの二人が、一瞬だけ、固まる
+  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
+  { t: 'say', who: 'たこ焼きシスター', text: '……今、KIMORINが月から飛ばしたのね。私、KIMORINを推してるの。' },
+  { t: 'say', who: 'KIMORIN', text: '……私、推されていたのですね。……さすが、私です。' },
   { t: 'say', who: 'たこ焼きブラザー', text: '次は、{neo}のレコードだZE!!' },
   { t: 'still', image: 's/saturn-my-record' }, // まっさらなレコードが一枚。ふちの名札に『{neo}』。となりに白いふちの『KIMORIN⭐︎』のレコード
   { t: 'branch', key: 'f_d04_fly', cases: { fly: 'own-fly' }, otherwise: 'own-skip' },
   { t: 'label', id: 'own-fly' },
   // {neo}のレコードの溝に、{neo}のコロリンが一つ。ふちが、金色に光っている
-  { t: 'say', who: 'たこ焼きシスター', text: '今朝、月から飛ばしたコロリンね。自分のコロリンは、ずっと、自分のレコードにいるワ。' },
+  { t: 'say', who: 'たこ焼きシスター', text: '今、月から飛ばしたコロリンね。自分のコロリンは、ずっと、自分のレコードにいるワ。' },
   { t: 'goto', id: 'own-end' },
   { t: 'label', id: 'own-skip' },
   // {neo}のレコードの溝は、まだ、からっぽ

@@ -31,18 +31,25 @@ export const KINDS = Object.keys(UNLOCK_DAY) as AtelierKind[];
 
 const done = (day: number | null | undefined) => day == null || day >= JOURNEY_DONE;
 
-export function isOpen(kind: AtelierKind, day: number | null | undefined): boolean {
-  return done(day) || day! >= UNLOCK_DAY[kind];
+/**
+ * `told` (SYS-S001 ⑥, M-R349; lib/atelier/told.ts): has OBOLON told today's kind in the Moon workshop yet? The kind
+ * that opens today is open only from then on (false: it waits, at the latest until tomorrow); the kinds of the days
+ * before are open either way.
+ */
+export function isOpen(kind: AtelierKind, day: number | null | undefined, told = true): boolean {
+  return done(day) || day! > UNLOCK_DAY[kind] || (day! === UNLOCK_DAY[kind] && told);
 }
 
 /** the kinds open today, in the order they open */
-export function openKinds(day: number | null | undefined): AtelierKind[] {
-  return KINDS.filter((k) => isOpen(k, day));
+export function openKinds(day: number | null | undefined, told = true): AtelierKind[] {
+  return KINDS.filter((k) => isOpen(k, day, told));
 }
 
-/** how many days until a kind opens (0 = open) */
-export function daysUntil(kind: AtelierKind, day: number | null | undefined): number {
-  return done(day) ? 0 : Math.max(0, UNLOCK_DAY[kind] - day!);
+/** how many days until a kind opens (0 = open; today's kind not told yet: 1, ⑥ 「また明日」 at the latest) */
+export function daysUntil(kind: AtelierKind, day: number | null | undefined, told = true): number {
+  if (done(day)) return 0;
+  if (day! === UNLOCK_DAY[kind] && !told) return 1;
+  return Math.max(0, UNLOCK_DAY[kind] - day!);
 }
 
 /** R12: how a kind not open yet is named in {bati}'s line (「絵は、4日目から作れるようになるよ」) */
@@ -77,8 +84,8 @@ export function lockLine(kind: AtelierKind, day: number | null | undefined, pers
  */
 export type Lesson = 'basics' | 'voice' | 'art' | 'song' | 'video' | 'radio';
 export const LESSON_DAY: Record<Lesson, number> = { basics: 2, voice: 3, art: 4, song: 5, video: 6, radio: 7 };
-export function openLessons(day: number | null | undefined): Lesson[] {
+export function openLessons(day: number | null | undefined, told = true): Lesson[] {
   // after the journey nothing new unlocks here: no lessons for people who arrive later with everything open
   if (done(day)) return [];
-  return (Object.keys(LESSON_DAY) as Lesson[]).filter((l) => day! >= LESSON_DAY[l]);
+  return (Object.keys(LESSON_DAY) as Lesson[]).filter((l) => day! > LESSON_DAY[l] || (day! === LESSON_DAY[l] && told));
 }

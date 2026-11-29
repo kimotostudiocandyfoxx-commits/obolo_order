@@ -1,19 +1,22 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D6_NEW, D6_STUDIOS, D6_STUDIOS_FROM, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
+import { fromWorkshop, TOLD, toWorkshop } from './workshop';
 import { kimorinBack } from './kimorinBack';
 
 /**
- * DAY 6 【月 → 火星】 — the simple version (M-R208/M-R210/M-R211; wip/P04/c01.md D07-S001〜S007; S003 and S006 are cut;
- * the scene ids say D07 but it is day 6).
- *  - the Moon morning: OBOLON 「お前は、ついに、映像を、作れるようになる。」; Bluena gains the play-triangle shelf
- *  - the Moon atelier: KIMORIN⭐︎'s 「全部です」 and his slide MV in his chat, then {neo}'s MV in {bati}'s chat (the 'atelier'
- *    step: yesterday's song → the scene by voice → three scenes → the first one → camera wishes → the card, in Bluena at
- *    once) and 〔火星へ飛ばす〕 or 〔今は飛ばさない〕 (f_d07_sent_mv = send / keep); the rocket leaves the Moon — the day's
- *    88 minutes start here ('clock')
- *  - Mars only to look: ヒポキン and the city of screens with the UFOs (D07-S002), {neo}'s studio (D07-S005b), that night
- *    {bati} a little see-through (not for f_join_early), the Mars stamp, the fifth slot (Venus), the ticket's star map and
- *    the locked curtain of the Mars Theater (M-R203/M-R204), back to the Moon to sleep. Nothing is made on Mars (M-R208).
+ * DAY 6 【月 → 火星 → 月の工房 → 火星】 — wip/P04/c01.md D07-S001 → S002 → S004 → S005 → S005b → S007 (M-R349, the planet
+ * first; S003 and S006 are cut; the scene ids say D07 but it is day 6).
+ *  - the Moon morning, short: OBOLON 「、、、火星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88 minutes
+ *    start here ('clock', SYS-S001 ①)
+ *  - Mars: ヒポキン and the city of screens with the UFOs (D07-S002: a stranger's UFO), {bati}「工房に行こう！」
+ *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、映像を、
+ *    作れるようになる。」 (TOLD, ⑥); Bluena gains the play-triangle shelf; KIMORIN⭐︎'s 「全部です」 and his slide MV in his
+ *    chat, then {neo}'s MV in {bati}'s chat (the 'atelier' step) and 〔火星へ飛ばす〕 or 〔今は飛ばさない〕
+ *    (f_d07_sent_mv = send / keep); the gate back to the city
+ *  - KIMORIN⭐︎'s UFO, {neo}'s studio (D07-S005b), that night {bati} a little see-through (not for f_join_early), the Mars
+ *    stamp, the fifth slot (Venus), the ticket's star map and the locked curtain of the Mars Theater (M-R203/M-R204), back
+ *    to the Moon to sleep. Nothing is made on Mars itself (M-R208).
  */
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY6_OLD: Step[] = [
@@ -25,7 +28,59 @@ const DAY6_OLD: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   ...kimorinBack(6), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。' },
+  { t: 'say', who: 'OBOLON', text: '、、、火星へ、遊びに行け。' },
+  { t: 'action', label: 'ロケットで火星へ' },
+
+  // D07-S002 ヒポキン／UFOの町
+  { t: 'scene', id: 'D07-S002' },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
+  { t: 'still', image: 's/rocket-space' },
+  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, in the morning (SYS-S001 ①, M-R349)
+  { t: 'bgm', track: 'space' },
+  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
+  { t: 'wait', s: 1.2 },
+  { t: 'se', sound: 'blip' },
+  { t: 'screen', open: true },
+  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、台所にあるもの、なんです。' },
+  { t: 'say', who: 'KIMORIN', text: 'たこ焼き、大根、冷蔵庫ときて。次は、電子レンジが、いるのでしょう。' },
+  { t: 'say', who: 'MONBAN', text: '火星には…カバの、ヒポキンが、いる…。' },
+  { t: 'screen', open: false },
+  { t: 'say', who: 'KIMORIN', text: '……やっぱり、カバでしたか。' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/rocket-mars' },
+  { t: 'se', sound: 'whoosh' },
+  // 到着カット（止め絵＋ゆっくりしたカメラ）：赤い砂の平原に、塔が何十本も立つ未来都市。塔の壁も、橋の裏も、ぜんぶ画面
+  { t: 'still', image: 's/arr-mars-city', fade: 1.2 },
+  { t: 'cam', move: 'in', focus: '50% 60%' },
+  { t: 'se', sound: 'arrive' },
+  { t: 'bgm', track: 'mars' },
+  { t: 'caption', text: '火星に着いた' },
+  { t: 'cam', move: 'out' },
+  { t: 'still', image: 's/mars-screens', fade: 1 }, // 〔背景 mars-city〕
+  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] }, // 黒い大画面の陰から、カバがのっそり。頭に小さな冠、首からメガホン
+  { t: 'caption', text: 'ヒポキンが現れた' },
+  { t: 'say', who: 'KIMORIN', text: 'お久しぶりです。' }, // 優雅に一礼
+  { t: 'say', who: 'ヒポキン', text: '……誰だ、お前ら。' }, // メガホンを下ろして
+  { t: 'say', who: 'KIMORIN', text: '……初対面、でしたか。失礼。私たちは、ネオです。' },
+  { t: 'say', who: 'ヒポキン', text: 'ネオか。……映像を、見に来たのだな。' },
+  { t: 'say', who: 'ヒポキン', text: '火星は、映像の星だ。……見てみろ。' },
+  { t: 'se', sound: 'knock' }, // 指をパチン。塔の画面と画面のあいだを、小さなUFOが、何機も、すいすい飛びかう
+  { t: 'bgm', track: 'mars-play' },
+  { t: 'notice', text: 'ここには、この88時間に火星へ飛ばされた映像が、UFOになって飛んでいます（ダチの分も、ほかの人の分も）。UFOをタップすると、近くの画面で見られます' },
+  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
+  { t: 'say', who: 'ヒポキン', text: '88時間、飛んだら、UFOは、自分のスタジオへ帰る。' },
+  // UFOが一機、すいっと近づく。KIMORINがタップすると、空いっぱいに、知らない誰かの映像（夜の海辺を、自転車で走る一本）
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '工房に行こう！' },
+
+  // D07-S004 撮影のチュートリアル — となりのチャットで、KIMORINが先に話している
+  { t: 'scene', id: 'D07-S004' },
+  ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く〕
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、映像を、作れるようになる。' },
+  TOLD, // ⑥: from here the video can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: 'きのうの曲に、映像をつける。MVだ。、、、カメラは、いらない。撮りたい場面を、話せばいい。' },
   { t: 'say', who: 'KIMORIN', text: '話すだけで、映画が撮れる。……監督の仕事が、なくなりますね。' },
@@ -34,12 +89,6 @@ const DAY6_OLD: Step[] = [
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（再生の三角）が増えた。作った映像は、できたらすぐ、ここにしまわれます' },
   { t: 'still', image: 's/moon-temple' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '工房に行こう！' },
-
-  // D07-S004 撮影のチュートリアル — となりのチャットで、KIMORINが先に話している
-  { t: 'scene', id: 'D07-S004' },
-  { t: 'cam', move: 'in', focus: '50% 40%' }, // 月の工房。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '曲は、もちろん『プリプリ・ボカン』。最初の場面は……炎の中から現れる私。いえ、雷の中……いえ、夜明けの崖の上……全部です。' },
   { t: 'say', who: 'OBOLON', text: '、、、全部は、映らない。一つだけだ。' },
@@ -98,48 +147,13 @@ const DAY6_OLD: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
   { t: 'label', id: 'sent' },
-  { t: 'cam', move: 'out' },
-  { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、火星へ、見に行け。' },
-  { t: 'action', label: 'ロケットで火星へ' },
+  // 〔門が閉じて、火星の、ヒポキンのスタジオの前へ戻る〕
+  ...fromWorkshop('s/mars-screens', 'mars-play'),
 
-  // D07-S002 ヒポキン／UFOの町
-  { t: 'scene', id: 'D07-S002' },
-  { t: 'sprite', image: null },
-  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
-  { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, after making (SYS-S001)
-  { t: 'bgm', track: 'space' },
-  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
-  { t: 'wait', s: 1.2 },
-  { t: 'se', sound: 'blip' },
-  { t: 'screen', open: true },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、台所にあるもの、なんです。' },
-  { t: 'say', who: 'KIMORIN', text: 'たこ焼き、大根、冷蔵庫ときて。次は、電子レンジが、いるのでしょう。' },
-  { t: 'say', who: 'MONBAN', text: '火星には…カバの、ヒポキンが、いる…。' },
-  { t: 'screen', open: false },
-  { t: 'say', who: 'KIMORIN', text: '……やっぱり、カバでしたか。' },
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/rocket-mars' },
-  { t: 'se', sound: 'whoosh' },
-  // 到着カット（止め絵＋ゆっくりしたカメラ）：赤い砂の平原に、塔が何十本も立つ未来都市。塔の壁も、橋の裏も、ぜんぶ画面
-  { t: 'still', image: 's/arr-mars-city', fade: 1.2 },
-  { t: 'cam', move: 'in', focus: '50% 60%' },
-  { t: 'se', sound: 'arrive' },
-  { t: 'bgm', track: 'mars' },
-  { t: 'caption', text: '火星に着いた' },
-  { t: 'cam', move: 'out' },
-  { t: 'still', image: 's/mars-screens', fade: 1 }, // 〔背景 mars-city〕
-  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] }, // 黒い大画面の陰から、カバがのっそり。頭に小さな冠、首からメガホン
-  { t: 'caption', text: 'ヒポキンが現れた' },
-  { t: 'say', who: 'KIMORIN', text: 'お久しぶりです。' }, // 優雅に一礼
-  { t: 'say', who: 'ヒポキン', text: '……誰だ、お前ら。' }, // メガホンを下ろして
-  { t: 'say', who: 'KIMORIN', text: '……初対面、でしたか。失礼。私たちは、ネオです。' },
-  { t: 'say', who: 'ヒポキン', text: 'ネオか。……映像を、見に来たのだな。' },
-  { t: 'say', who: 'ヒポキン', text: '火星は、映像の星だ。……見てみろ。' },
-  { t: 'se', sound: 'knock' }, // 指をパチン。塔の画面と画面のあいだを、小さなUFOが、何機も、すいすい飛びかう
-  { t: 'bgm', track: 'mars-play' },
+  // D07-S005b {neo}のスタジオ（自分の場所。建てる所はない：M-R208）
+  { t: 'scene', id: 'D07-S005b' },
+  // M-R349: back from the workshop — KIMORIN's UFO (and {neo}'s, when sent)
+  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
   // いちばん高い塔の大画面に、金色の滑り台。KIMORINのUFOが入ったのだ
   { t: 'say', who: 'KIMORIN', text: '……町じゅうの、注目の的ですね。' },
   { t: 'branch', key: 'f_d07_sent_mv', cases: { send: 'ufo-send' }, otherwise: 'ufo-keep' },
@@ -153,12 +167,7 @@ const DAY6_OLD: Step[] = [
   { t: 'label', id: 'ufo-keep' },
   { t: 'notice', text: '{neo}のUFOは、まだいない。{neo}の映像は、Bluenaの中で待っている' },
   { t: 'label', id: 'ufo-end' },
-  { t: 'notice', text: 'ここには、この88時間に火星へ飛ばされた映像が、UFOになって飛んでいます（ダチの分も、ほかの人の分も）。UFOをタップすると、近くの画面で見られます' },
   { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
-  { t: 'say', who: 'ヒポキン', text: '88時間、飛んだら、UFOは、自分のスタジオへ帰る。' },
-
-  // D07-S005b {neo}のスタジオ（自分の場所。建てる所はない：M-R208）
-  { t: 'scene', id: 'D07-S005b' },
   { t: 'bgm', track: 'mars' },
   { t: 'still', image: 's/arr-mars-city' }, // 赤い丘。四角い撮影所が、いくつも。その一つの扉に『{neo}』の名札
   { t: 'say', who: 'ヒポキン', text: 'ここが、{neo}のスタジオだ。' },

@@ -67,6 +67,8 @@ export const OSHI_NOTES: Record<3 | 4 | 5 | 6 | 7, { scene: string; who: string 
   6: { scene: 'D07-S002', who: 'ヒポキン' },
   7: { scene: 'D07V-S003', who: 'ボスG・ロングG・ハットG' },
 };
+/** {bati}'s line before Bluena's gate to the Moon workshop (M-R349) */
+export const TO_WORKSHOP = '工房に行こう！';
 export const oshiNote = (who: string): string => `${who}が、{neo}の推しになった｜${OSHI_LINE}`;
 /** the note as the last thing of scene `o.scene` (just before the next scene starts) */
 export function withOshi(steps: readonly Step[], o: { scene: string; who: string }): Step[] {
@@ -77,7 +79,10 @@ export function withOshi(steps: readonly Step[], o: { scene: string; who: string
   for (const s of steps) {
     if (s.t === 'scene') {
       if (inScene && !done) {
-        out.push(...note());
+        // M-R349: before {bati}'s 「工房に行こう！」 when the scene ends with it (the script's place for the note)
+        const n = out.length;
+        const go = out[n - 1]?.t === 'say' && (out[n - 1] as { text: string }).text === TO_WORKSHOP ? (out[n - 2]?.t === 'sprite' ? n - 2 : n - 1) : n;
+        out.splice(go, 0, ...note());
         done = true;
       }
       inScene = s.id === o.scene && !done;
@@ -151,16 +156,21 @@ export const D4_NEW: Record<string, Step[]> = {
     // 新しいホーム：大根カイザーの木。丸いサングラスの蝶（KIMORIN⭐︎、『プリプリ・ボカン』）が舞っている
     { t: 'home', planet: 'jupiter', place: 'host' },
     { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
+    // 蝶が一羽、パタパタと目の前を横切る。KIMORINがタップすると、知らない誰かのアート（夕焼けの湖の写真）が、大きく広がる
     { t: 'say', who: 'KIMORIN', text: '……百聞は、一見にしかず。いい言葉ですね。今日から、私の言葉にしましょう。' },
-    { t: 'say', who: 'KIMORIN', text: '……それより、私の蝶が、なぜ大根さんの木に？' },
-    { t: 'say', who: '大根カイザー', text: '推しているからダ。' },
-    { t: 'say', who: 'KIMORIN', text: '……私、また、推されていましたか。' },
     { t: 'say', who: '大根カイザー', text: '蝶は、88時間、飛んだら、その人の木へ帰っていくダ。' },
+    { t: 'sprite', image: '@bati' },
+    { t: 'say', who: 'バティ', text: '工房に行こう！' },
   ],
-  // D05-S008b {neo}の木とアトリエ
+  // D05-S008b {neo}の木とアトリエ（M-R349: 工房から戻ると、KIMORINの蝶が大根カイザーの木に）
   'D05-S008b': [
     { t: 'scene', id: 'D05-S008b' },
     { t: 'bgm', track: 'jupiter-mm' },
+    // 大根カイザーの木のまわりに、丸いサングラスの蝶が一羽、パタパタと舞いこんでくる。羽の模様は『プリプリ・ボカン』
+    { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
+    { t: 'say', who: 'KIMORIN', text: '……おや。私の蝶が、なぜ大根さんの木に？' },
+    { t: 'say', who: '大根カイザー', text: '推しているからダ。' },
+    { t: 'say', who: 'KIMORIN', text: '……私、また、推されていましたか。' },
     { t: 'still', image: 's/jupiter-daikon' }, // 大根カイザーの木のとなりに、まだ若い一本の木。名札『{neo}』
     { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
     { t: 'say', who: '大根カイザー', text: 'こっちが、{neo}の木ダ。' },
@@ -177,7 +187,7 @@ export const D4_NEW: Record<string, Step[]> = {
     { t: 'say', who: '大根カイザー', text: 'ここが、{neo}のアトリエダ。{neo}の作ったアートは、ここに、ずっと飾られるダ。' },
     { t: 'branch', key: 'f_d05_sent_jacket', cases: { send: 'home-send' }, otherwise: 'home-keep' },
     { t: 'label', id: 'home-send' },
-    // いちばん大きな額に、今朝、{neo}が月から飛ばしたアートが、もう飾られている
+    // いちばん大きな額に、今、{neo}が月から飛ばしたアートが、もう飾られている
     { t: 'say', who: 'KIMORIN', text: '……悪くないですね。私の次くらいには。' },
     { t: 'goto', id: 'home-end' },
     { t: 'label', id: 'home-keep' },
@@ -205,18 +215,22 @@ export const D5_NEW: Record<string, Step[]> = {
     { t: 'say', who: 'フリージー', text: '聴けば、わかる。' },
     { t: 'notice', text: '船をタップすると、その船の曲が聴けます（押した時だけ鳴ります）' },
     // 新しいホーム：フリージーの島。帆に『プリプリ・ボカン』の船（KIMORIN⭐︎）
+    // 帆に、知らない誰かのジャケット（青い空の写真）の船が一隻、近づいてくる。KIMORINがタップすると、明るくて、軽い曲
     { t: 'home', planet: 'mercury', place: 'host' },
+    { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
+    { t: 'say', who: 'フリージー', text: '船は、88時間、島のまわりを回ったら、その人の島へ帰っていく。' },
+    { t: 'sprite', image: '@bati' },
+    { t: 'say', who: 'バティ', text: '工房に行こう！' },
+  ],
+  // D06-S007b {neo}の島（M-R349: 工房から戻ると、KIMORINの船がフリージーの島に）
+  'D06-S007b': [
+    { t: 'scene', id: 'D06-S007b' },
+    { t: 'bgm', track: 'mercury' },
+    // フリージーの島のまわりに、帆に『プリプリ・ボカン』のジャケットの船。KIMORINの曲（2）が鳴りだす。サングラスの下から、また涙が一筋
     { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
     { t: 'say', who: 'KIMORIN', text: '……二回目でも、泣けますね。……ところで、なぜ私の船が、冷蔵庫の島に？' },
     { t: 'say', who: 'フリージー', text: '推してるからだ。' },
     { t: 'say', who: 'KIMORIN', text: '……私、どの星でも、推されていますね。' },
-    { t: 'say', who: 'フリージー', text: '船は、88時間、島のまわりを回ったら、その人の島へ帰っていく。' },
-  ],
-  // D06-S007b {neo}の島
-  'D06-S007b': [
-    { t: 'scene', id: 'D06-S007b' },
-    { t: 'bgm', track: 'mercury' },
-    { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
     { t: 'say', who: 'フリージー', text: '次は、{neo}の島だ。' },
     { t: 'se', sound: 'whoosh' }, // 汽笛。海の底から五線の輪。白い砂とヤシの木の、小さな島がせり上がる。浜の立て札に『{neo}』
     { t: 'say', who: 'KIMORIN', text: '……島とは、生えるものだったのですね。' },
@@ -233,7 +247,7 @@ export const D5_NEW: Record<string, Step[]> = {
     { t: 'say', who: 'フリージー', text: '{neo}の作った曲は、ここに、レコードになって、ずっと並ぶ。' },
     { t: 'branch', key: 'f_d06_sent_song', cases: { sail: 'isle-sail' }, otherwise: 'isle-keep' },
     { t: 'label', id: 'isle-sail' },
-    // 棚のいちばん手前に、今朝、{neo}が月から飛ばした曲のレコードが、もう一枚、立っている
+    // 棚のいちばん手前に、今、{neo}が月から飛ばした曲のレコードが、もう一枚、立っている
     { t: 'sprite', image: '@bati' },
     { t: 'say', who: 'バティ', text: 'ボクたちの歌、ちゃんと並んでる！' },
     { t: 'goto', id: 'isle-end' },
@@ -256,17 +270,22 @@ export const D6_STUDIOS: Step[] = [
   { t: 'bgm', track: 'mars-play' },
   { t: 'notice', text: 'UFOをタップすると、UFOがBluenaの光で、空にその人の映像を映します' },
   // 新しいホーム：ヒポキンのスタジオ。金色の滑り台のマークのUFO（KIMORIN⭐︎）
+  // UFOが一機、すいっと近づく。KIMORINがタップすると、空いっぱいに、知らない誰かの映像（夜の海辺を、自転車で走る一本）
   { t: 'home', planet: 'mars', place: 'host' },
   { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '……空じゅうの、注目の的ですね。……ところで、なぜ私のUFOが、カバのスタジオに？' },
-  { t: 'say', who: 'ヒポキン', text: '推してるからだ。' },
-  { t: 'say', who: 'KIMORIN', text: '……私、全部の星で、推されていますね。' },
   { t: 'say', who: 'ヒポキン', text: 'UFOは、88時間、飛んだら、そいつのスタジオへ帰る。' },
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '工房に行こう！' },
 ];
 export const D6_NEW: Record<string, Step[]> = {
   // D07-S005b {neo}のスタジオ
   'D07-S005b': [
     { t: 'scene', id: 'D07-S005b' },
+    // M-R349: back from the workshop — ヒポキンのスタジオの空に、金色の滑り台のマークのUFO（KIMORIN⭐︎）。空いっぱいに、金色の滑り台
+    { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
+    { t: 'say', who: 'KIMORIN', text: '……空じゅうの、注目の的ですね。……ところで、なぜ私のUFOが、カバのスタジオに？' },
+    { t: 'say', who: 'ヒポキン', text: '推してるからだ。' },
+    { t: 'say', who: 'KIMORIN', text: '……私、全部の星で、推されていますね。' },
     { t: 'bgm', track: 'mars' },
     { t: 'still', image: 's/arr-mars-city' }, // ヒポキンのスタジオのとなりに、まだ新しい四角いスタジオ。屋根の名札に『{neo}』
     { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
@@ -284,7 +303,7 @@ export const D6_NEW: Record<string, Step[]> = {
     { t: 'say', who: 'ヒポキン', text: '{neo}の作った映像は、ここに、ずっとある。Bluenaで、映せ。' },
     { t: 'branch', key: 'f_d07_sent_mv', cases: { send: 'studio-send' }, otherwise: 'studio-keep' },
     { t: 'label', id: 'studio-send' },
-    // KIMORINがBluenaを光らせる。今朝、{neo}が月から飛ばした一本が、壁いっぱいに映る
+    // KIMORINがBluenaを光らせる。今、{neo}が月から飛ばした一本が、壁いっぱいに映る
     { t: 'say', who: 'ヒポキン', text: '……いい画だ。' },
     { t: 'goto', id: 'studio-end' },
     { t: 'label', id: 'studio-keep' },
@@ -309,7 +328,18 @@ export const D7_BOOTHS: Step[] = [
   { t: 'cam', move: 'out' },
   { t: 'notice', text: '電波の輪をタップすると、その番組が聞こえます' },
   // 新しいホーム：ボスGのブース。ひときわ大きな声の番組（KIMORIN⭐︎：すね毛、すね毛、すね毛楽しい！）
+  // 電波の輪の一つに近づく。知らない誰かの、眠そうな声のあいさつと、やさしいギターの曲
   { t: 'home', planet: 'venus', place: 'host' },
+  { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
+  { t: 'say', who: 'ボスG', text: '88時間、漂ったら、電波は、そいつのブースへ帰る。' },
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '工房に行こう！' },
+];
+export const D7_BOOTHS_FROM = 'ここは、ラジオの星だ。……近づけば、聞こえる。';
+/** D07V-S004 up to 「……生で、やりたくなったら、いつでも来い。」 (the stamp and the night after it stay the day's own steps) */
+export const D7_BOOTH: Step[] = [
+  { t: 'scene', id: 'D07V-S004' },
+  // M-R349: back from the workshop — ボスGのブースのまわりに、ひときわ大きな声の輪（KIMORIN⭐︎：すね毛、すね毛、すね毛楽しい！）
   { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '……遠くからでも、聞こえますね。さすが、私です。……ところで、なぜ私の番組が、ゴリラさんのブースに？' },
   { t: 'say', who: 'ボスG', text: '推してるからだ。' },
@@ -319,12 +349,6 @@ export const D7_BOOTHS: Step[] = [
   { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '……私、宇宙じゅうで、推されていますね。' },
   { t: 'say', who: 'ボスG', text: '……音量は、みんな、同じだ。' },
-  { t: 'say', who: 'ボスG', text: '88時間、漂ったら、電波は、そいつのブースへ帰る。' },
-];
-export const D7_BOOTHS_FROM = 'ここは、ラジオの星だ。……近づけば、聞こえる。';
-/** D07V-S004 up to 「……生で、やりたくなったら、いつでも来い。」 (the stamp and the night after it stay the day's own steps) */
-export const D7_BOOTH: Step[] = [
-  { t: 'scene', id: 'D07V-S004' },
   { t: 'bgm', track: 'night' },
   { t: 'still', image: 's/venus-night' }, // ボスGのブースのとなりに、まるいガラスの小さなブース。屋根の名札に『{neo}』
   { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
@@ -342,7 +366,7 @@ export const D7_BOOTH: Step[] = [
   { t: 'say', who: 'ボスG', text: '{neo}の作った番組は、この棚に、ずっと並ぶ。いつでも、聴き返せる。' },
   { t: 'branch', key: 'f_d07v_show', cases: { send: 'booth-send' }, otherwise: 'booth-keep' },
   { t: 'label', id: 'booth-send' },
-  // 棚のいちばん手前に、今朝、{neo}が月から飛ばした番組のテープが、もう一本、立っている
+  // 棚のいちばん手前に、今、{neo}が月から飛ばした番組のテープが、もう一本、立っている
   { t: 'say', who: 'ボスG', text: '……いい番組だ。' },
   { t: 'goto', id: 'booth-end' },
   { t: 'label', id: 'booth-keep' },

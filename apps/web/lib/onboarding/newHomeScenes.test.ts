@@ -123,9 +123,13 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       expect(note).not.toContain('M-R341');
       for (const d of [before, now]) {
         expect(notes(d).filter((t) => t === note)).toHaveLength(1);
-        // the last thing of its scene: the next step starts another scene
+        // the last thing of its scene: the next step starts another scene — or, M-R349, {bati}'s 「工房に行こう！」 closes it
         const at = d.findIndex((s) => s.t === 'notice' && s.text === note);
-        expect(d[at + 1].t).toBe('scene');
+        const next = d.slice(at + 1).find((s) => s.t !== 'sprite');
+        if (next?.t === 'say') {
+          expect(next).toMatchObject({ who: 'バティ', text: '工房に行こう！' });
+          expect(d[d.indexOf(next) + 1].t).toBe('scene');
+        } else expect(d[at + 1].t).toBe('scene');
         expect(d.slice(0, at).reverse().find((s) => s.t === 'scene')).toMatchObject({ id: OSHI_NOTES[day].scene });
       }
     }
