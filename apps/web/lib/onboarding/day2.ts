@@ -163,11 +163,11 @@ export const DAY2: Step[] = [
   // shoulder, KIMORIN's facing us (goggles pushed up), a clean cut on each change of speaker
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.15 },
   { t: 'say', who: 'OBOLON', text: 'ここは、宇宙秘密結社だ。' },
-  { t: 'still', image: 's/d2-hall-kimorin-up', fade: 0.12 }, // ゴーグルを額に上げたKIMORIN
+  { t: 'still', image: 's/d2-hall', shot: 'tk-hall-solo', fade: 0.12 }, // KIMORIN alone (client 2026-11-29), not beside OBOLON
   { t: 'say', who: 'KIMORIN', text: '宇宙秘密結社?…すごそう...' },
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'お前は宇宙に行ってみたいと思うか？' },
-  { t: 'still', image: 's/d2-hall-kimorin-up', fade: 0.12 },
+  { t: 'still', image: 's/d2-hall', shot: 'tk-hall-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？宇宙、、、行ってみたい' },
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: '実はな、お前は、、、もう宇宙にいる。' },

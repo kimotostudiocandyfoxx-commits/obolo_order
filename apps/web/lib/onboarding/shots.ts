@@ -208,6 +208,16 @@ export const SHOTS: Record<string, Shot> = {
   'gate-through': { from: C(1.0, 50, 55), to: C(1.38, 50, 52), dur: 2.4, bloomOut: 1.6 },
 
   // B — the Earth temple
+  // KIMORIN alone in the Earth temple for his lines (client 2026-11-29: not beside OBOLON): the hall's left side, far in
+  // so the orb stays out of the frame, his cut-out standing in it, warm key from the pillar — until the painted
+  // tk-kimorin (design/playtest-art-queue.json) replaces it
+  'tk-hall-solo': {
+    from: C(2.3, 21.7, 62),
+    to: C(2.4, 21.2, 62.5),
+    dur: 7,
+    layers: [{ src: 'kimorin-iu-joy', x: 21.5, y: 82.5, h: 27, key: 'linear-gradient(110deg, rgba(255,200,120,0.55), transparent 60%)', rim: 'rgba(255,214,150,0.8)', reflect: true }],
+    cast: ['KIMORIN'],
+  },
   'temple-dark': { from: C(1.0, 50, 55), to: C(1.05, 50, 55), dur: 4, fx: [{ k: 'beam', x: 50, y: 84, w: 8, at: 0.9 }] },
   // the Earth temple exchange as shot / reverse shot (playtest 2026-11-28, story M-R347 addendum): OBOLON over KIMORIN's
   // shoulder — OBOLON (the client's picture, laid over the painted orb in its place) floating in the hall, KIMORIN's back
