@@ -310,14 +310,15 @@ export const SHOTS: Record<string, Shot> = {
     dur: 5.5,
     enter: 'bloom',
     layers: [OBOLON_FAR, MONBAN_FAR, KIMORIN_BACK],
-    fx: [{ k: 'ring', x: 50, y: 41.5, r: 33 }, { k: 'sweep', x: 44, y: 6, w: 12, h: 52 }, { k: 'dust', n: 30 }],
+    // no light running up the rocket and no glowing ring on it (client 2026-11-29: it looked cheap); the dust stays
+    fx: [{ k: 'dust', n: 30 }],
     cast: ['KIMORIN', 'OBOLON', 'MONBAN'],
   },
   'plaza-low': {
     from: C(1.25, 50, 78),
     to: C(1.0, 50, 50),
     dur: 5,
-    fx: [{ k: 'sweep', x: 42, y: 4, w: 16, h: 66 }],
+    // (no light running up the rocket: client 2026-11-29)
     cast: ['OBOLON'],
   },
   'ots-monban': {
@@ -355,7 +356,8 @@ export const SHOTS: Record<string, Shot> = {
     to: C(1.08, 50, 52),
     dur: 7,
     layers: [MONBAN_FAR, KIMORIN_BACK],
-    fx: [{ k: 'ring', x: 50, y: 41.5, r: 33 }, { k: 'sweep', x: 44, y: 6, w: 12, h: 52 }, { k: 'dust', n: 30 }],
+    // no light running up the rocket and no glowing ring on it (client 2026-11-29: it looked cheap); the dust stays
+    fx: [{ k: 'dust', n: 30 }],
     cast: ['KIMORIN', 'MONBAN'],
   },
 };
