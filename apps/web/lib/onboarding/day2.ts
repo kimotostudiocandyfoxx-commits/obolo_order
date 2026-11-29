@@ -495,6 +495,7 @@ export const DAY2: Step[] = [
   { t: 'label', id: 'egg-gem' },
   { t: 'say', who: 'OBOLON', text: 'この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 黒い球が、KIMORINのほうへ向く
+  { t: 'say', who: 'KIMORIN', text: 'ア、、、アイ//？' }, // 声が裏返る。狐の耳の先まで赤くなる（client 2026-11-29: back）
   { t: 'say', who: 'OBOLON', text: '好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。' }, // M-R348
   { t: 'say', who: 'KIMORIN', text: '私の好きな食べ物は、、、、、' },
   { t: 'say', who: 'KIMORIN', text: '……うんち。' },

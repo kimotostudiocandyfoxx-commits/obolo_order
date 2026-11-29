@@ -274,8 +274,9 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(steps.slice(back, say('よし、、、{name}も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/moon-bowl' && s.shot === 'bowl-kimorin-talk')).toBe(true);
     // うんちピンポンくん is not born yet at the dragon: OBOLON casts, nobody says ピンポーン before the egg
     expect(steps.slice(0, say('……うんち。')).some((s) => s.t === 'say' && s.who === 'うんちピンポンくん')).toBe(false);
-    // M-R348: the food question right after the mana gem (no 「ア、、、アイ//？」 / 「愛、と言っても…」); 「何と話しかければ」 is gone
-    expect(steps.slice(say('この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。') + 1, say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。')).filter((s) => s.t === 'say')).toEqual([]);
+    // M-R348: the food question right after the mana gem (no 「愛、と言っても…」); 「何と話しかければ」 is gone — but KIMORIN's
+    // 「ア、、、アイ//？」 is back between them (client 2026-11-29)
+    expect(steps.slice(say('この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。') + 1, say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。')).filter((s) => s.t === 'say')).toEqual([{ t: 'say', who: 'KIMORIN', text: 'ア、、、アイ//？' }]);
     expect(JSON.stringify(steps)).not.toMatch(/なんて話しかければいいか|たまごに、、、声を、聞かせてやれ|相方は、お前たちの声から、生まれる/);
     // the animal question and the redraw of the old look screen are gone
     expect(t).not.toContain('look');
