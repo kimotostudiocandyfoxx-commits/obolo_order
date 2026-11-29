@@ -471,7 +471,7 @@ function Character({ name, url: standing, posed: inPose, lit, bust, hidden, talk
               <img src={layer('tail')!} alt="" draggable={false} className={`absolute inset-0 ${img}`} style={{ transformOrigin: '50% 78%', animation: MOTION.tail.deg ? `tailSway ${MOTION.tail.period}ms ease-in-out infinite` : undefined, ['--tail' as string]: `${MOTION.tail.deg}deg` }} />
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={layer('body') ?? url} alt="" draggable={false} className={`relative ${img} ${own && !name.startsWith('@bati') && !isCutOut(url) ? 'rounded-[2rem] border-2 border-amber-200/50' : ''}`} style={close ? { WebkitMaskImage: `linear-gradient(to bottom, #000 ${close.fade * 100}%, transparent)`, maskImage: `linear-gradient(to bottom, #000 ${close.fade * 100}%, transparent)` } : undefined} />
+            <img src={layer('body') ?? url} alt="" draggable={false} className={`relative ${img} ${own && !name.startsWith('@bati') && !isCutOut(url) ? 'rounded-[2rem]' : ''}`} style={close ? { WebkitMaskImage: `linear-gradient(to bottom, #000 ${close.fade * 100}%, transparent)`, maskImage: `linear-gradient(to bottom, #000 ${close.fade * 100}%, transparent)` } : undefined} />
             {mouth && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
