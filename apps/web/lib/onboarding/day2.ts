@@ -498,10 +498,17 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'ア、、、アイ//？' }, // 声が裏返る。狐の耳の先まで赤くなる（client 2026-11-29: back）
   { t: 'say', who: 'OBOLON', text: '好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。' }, // M-R348
   { t: 'say', who: 'KIMORIN', text: '私の好きな食べ物は、、、、、' },
-  { t: 'say', who: 'KIMORIN', text: '……うんち。' },
-  // KIMORINの手が、押しボタンを探して空をつかむ。何もない → 曲が止まり、KIMORIN⭐︎のたまごの中から、はっきりと：ピンポンピンポン♪
+  // no music under 「……うんち。」 (client 2026-11-29)
   { t: 'bgm', track: null, fade: 0.3 },
+  { t: 'say', who: 'KIMORIN', text: '……うんち。' },
+  // ポチッ — the button pressed and the ◎ on his head, the same two cut-ins as at the gate (client 2026-11-29); then
+  // KIMORIN⭐︎'s egg answers from inside: ピンポンピンポン♪
   { t: 'sprite', image: null },
+  { t: 'se', sound: 'pinpon' },
+  { t: 'still', image: 's/pp-hand', shot: 'pp-hand', fade: 0.08 },
+  { t: 'wait', s: 1.2, keepChat: true },
+  { t: 'still', image: 's/pp-head', shot: 'pp-head', fade: 0.08 },
+  { t: 'wait', s: 1.6, keepChat: true },
   { t: 'branch', key: 'f_egg', cases: { sun: 'pinpon-earth' }, otherwise: 'pinpon-sun' },
   { t: 'label', id: 'pinpon-earth' },
   { t: 'still', image: 's/d2-egg-earth-gem' }, // KIMORIN⭐︎のたまご（残った月のたまご）
