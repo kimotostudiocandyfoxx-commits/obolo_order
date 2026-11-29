@@ -163,8 +163,7 @@ export const DAY2: Step[] = [
   { t: 'wait', s: 1.2 },
   { t: 'cam', move: 'out' },
   { t: 'say', who: 'OBOLON', text: '俺の名前はOBOLON、双子座だ。' }, // 黒い球が、KIMORINのほうへ向く
-  // B4 KIMORINがのけぞる (replaces d2-kimorin-startle): the camera jolts, his shock close-up
-  { t: 'se', sound: 'boing' },
+  // B4 KIMORINがのけぞる (replaces d2-kimorin-startle): the camera jolts, his shock close-up — no boing behind it (client 2026-11-29)
   { t: 'sprite', image: null },
   { t: 'cam', move: 'shake' },
   { t: 'say', who: 'KIMORIN', text: 'うわ！なんやこの喋る黒い玉は！　宙に浮いとる！　どういう仕組み！？' },
