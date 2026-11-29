@@ -1,6 +1,6 @@
 'use client';
 
-import { eggMark, formatMana, LOOK_STEP_MAX, lookStepChoices, MAKE_COST, type BatiEggKind, type LookStepsInfo, type LookStepView, type LookStepWho } from '@obolo/shared';
+import { eggMark, formatMana, lookStepChoices, lookStepsLeftLabel, MAKE_COST, type BatiEggKind, type LookStepsInfo, type LookStepView, type LookStepWho } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { VoiceField } from '@/components/onboarding/StoryExtras';
@@ -13,8 +13,10 @@ import { MoonButton } from './MoonButton';
  *  - LookStepsPanel: {bati}'s 進化 (D03-S005b) and one's own 変身 (D03-S004) — say how to change it FROM THE LOOK IT HAS
  *    NOW: the mic (the shared voice field, so what was heard can be put right before it is sent; 〔文字で答える〕 is its
  *    small corner key) or 〔画像を送る〕 (a reference for the shape / colours only). Each step takes one step's mana from the
- *    gem (shown small: 「マナジェム −0.4」) and 「進化 あと◯回」 counts down from 8. After every step the two choices
- *    (decide / again); after the 8th only deciding is left and `limit` (OBOLON's line) is said.
+ *    gem (shown small: 「マナジェム −0.4」). LOOK_STEP_MAX (4, M-R364) steps a round: the count is not shown at first;
+ *    after the first change a small 「あと3回」 at the screen's edge, then 「あと2回」「あと1回」 (lookStepsLeftLabel).
+ *    After every step the two choices (decide / again); after the 4th only deciding is left and `limit` (OBOLON's line)
+ *    is said.
  *  - LookPick4Panel: the four first pictures of one's own look (photo → four anime touches, 2 / 3 / 5 / 7 heads).
  * Neither knows about day 2: the labels, the lines and what happens when it is decided come from the caller, so an
  * Obolo Order member's later change (POST /me/look/steps/open first) uses the same panels.
@@ -62,7 +64,7 @@ export function LookStepsPanel({
   onDone,
 }: {
   who: LookStepWho;
-  /** 「進化」 / 「変身」 (あと◯回) */
+  /** 「進化」 / 「変身」: what the small 「あと◯回」 counts (read out by screen readers; not shown — M-R364) */
   counter: string;
   ok: string;
   more: string;
@@ -135,7 +137,7 @@ export function LookStepsPanel({
 
   const stepMana = info?.prices.step ?? MAKE_COST.lookStep;
   const used = view?.used ?? 0;
-  const left = view?.left ?? LOOK_STEP_MAX;
+  const leftLabel = lookStepsLeftLabel({ used, fixed: false });
   const choices = lookStepChoices({ used, fixed: false });
   const picture = view?.url ?? image ?? null;
 
@@ -237,11 +239,13 @@ export function LookStepsPanel({
 
   return (
     <Veil>
-      {/* small, in the corner: 「進化 あと◯回」 and what the last step took */}
+      {/* small, in the corner: 「あと◯回」 once something changed (M-R364) and what the last step took */}
       <div className="pt-safe absolute left-4 top-14 z-10 text-left" style={{ fontFamily: SERIF }}>
-        <p data-testid="look-steps-left" className="text-[11px] tracking-[0.18em] text-amber-100/75">
-          {counter} あと{left}回
-        </p>
+        {leftLabel && (
+          <p data-testid="look-steps-left" aria-label={`${counter} ${leftLabel}`} className="animate-[fadeIn_0.6s_ease-out] text-[11px] tracking-[0.18em] text-amber-100/75">
+            {leftLabel}
+          </p>
+        )}
         {showMana && took != null && took > 0 && phase === 'shown' && <p className="mt-0.5 animate-[fadeIn_0.6s_ease-out] text-[10px] tracking-[0.12em] text-amber-200/60">マナジェム −{formatMana(took)}</p>}
       </div>
 

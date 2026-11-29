@@ -295,9 +295,9 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const k = steps.findIndex((s) => s.t === 'evolve' && s.who === 'self');
     expect(steps[k + 1]).not.toMatchObject({ t: 'notice' });
     expect(JSON.stringify(steps)).not.toMatch(/プロフィールになった|何かを答える時|マナジェム −/);
-    // OBOLON says the eight (M-R338) before each round
+    // OBOLON says the four (M-R338; M-R364: 8 → 4) before each round
     expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' });
-    expect(steps[k - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '8回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' });
+    expect(steps[k - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '4回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' });
     expect(steps.slice(steps.findIndex((s) => s.t === 'scene' && s.id === 'D03-S009')).some((s) => s.t === 'notice')).toBe(false);
   });
   it("M-R338: no restyle in the chat any more — the looks stay until Obolo Order; then OBOLON's lookups and the free questions", () => {

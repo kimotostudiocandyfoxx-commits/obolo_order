@@ -12,8 +12,8 @@ import type { BatiEggKind } from './batiPersona';
  * and the screen (apps/web components/look/LookSteps.tsx) both follow it.
  */
 
-/** the steps of one round (進化 / 変身 あと◯回) */
-export const LOOK_STEP_MAX = 8;
+/** the steps of one round (進化 / 変身 あと◯回). Client 2026-11-29 (M-R364): 8 → 4 */
+export const LOOK_STEP_MAX = 4;
 /** client 2026-11-27: every evolve / transform step is FLUX.2 klein 4B, an edit of the current picture */
 export const LOOK_STEP_MODEL = 'runware:400@4';
 /**
@@ -39,7 +39,7 @@ export const EMPTY_LOOK_STEPS: LookStepState = { used: 0, fixed: false, url: nul
 
 const clampUsed = (used: number, max: number) => Math.max(0, Math.min(max, Math.floor(Number.isFinite(used) ? used : 0)));
 
-/** the steps left (「進化 あと◯回」) */
+/** the steps left (「あと◯回」) */
 export function lookStepsLeft(used: number, max: number = LOOK_STEP_MAX): number {
   return max - clampUsed(used, max);
 }
@@ -160,6 +160,17 @@ export interface LookStepsInfo {
   bati: LookStepView;
   self: LookStepView;
   prices: { step: number; pick4: number; fix: number; birth: number };
+}
+
+/**
+ * the small count at the screen's edge (M-R364): nothing before the first change, then 「あと3回」「あと2回」「あと1回」;
+ * nothing once none is left (only deciding remains) or the round is decided
+ */
+export function lookStepsLeftLabel(s: Pick<LookStepState, 'used' | 'fixed'>, max: number = LOOK_STEP_MAX): string | null {
+  const used = clampUsed(s.used, max);
+  const left = max - used;
+  if (s.fixed || used === 0 || left <= 0) return null;
+  return `あと${left}回`;
 }
 
 export const lookStepView = (s: LookStepState, worn: string | null, max: number = LOOK_STEP_MAX): LookStepView => ({

@@ -62,7 +62,7 @@ export function RoomIcon({ id, className = 'h-[18px] w-[18px]' }: { id: 'dress' 
 export function RoomSheet({ mode, onClose, onDone, name }: { mode: RoomMode; onClose: () => void; onDone: (line: string) => void; /** the name {bati} calls you (the story's {neo} when no account: the review page) */ name?: string }) {
   const { me } = useAuth();
   // client 2026-11-27: an Obolo Order member changes {bati} (進化) and their own look (変身) step by step — the same round
-  // as day 2 (shared lookSteps.ts): each step from the look it has now, 8 a round, the mana per step
+  // as day 2 (shared lookSteps.ts): each step from the look it has now, 4 a round (M-R364; it was 8), the mana per step
   if (me && isActiveMember(me)) return <StepsRoom mode={mode} onClose={onClose} onDone={onDone} />;
   // a resident: the looks decided on day 2 stay as they are until Obolo Order — {bati} says so (M-R338: the free four-card
   // restyle is gone)

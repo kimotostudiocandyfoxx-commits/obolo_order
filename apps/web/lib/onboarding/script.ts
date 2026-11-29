@@ -262,8 +262,9 @@ export type Step =
   /**
    * D03-S005b / D03-S004 (M-R334; shared lookSteps.ts): a look changed step by step — say how to change it from the look
    * it has now (the mic, 〔画像を送る〕, 〔文字で答える〕 small in the corner); each step takes {mana_step} from the gem and
-   * 「`counter` あと◯回」 counts down from 8; after every step the choices `ok` (decide) / `more` (again); after the 8th
-   * only `ok` is left and `limit` (OBOLON 「、、、今日の魔法は、ここまでだ。」) is said. `spell`: {bati}'s line as it casts.
+   * LOOK_STEP_MAX (4, M-R364) steps: no count at first, then a small 「あと3回」「あと2回」「あと1回」 at the screen's edge
+   * (`counter` names what it counts, for screen readers); after every step the choices `ok` (decide) / `more` (again);
+   * after the 4th only `ok` is left and `limit` (OBOLON 「、、、今日の魔法は、ここまでだ。」) is said. `spell`: {bati}'s line as it casts.
    * Saves f_bati_evolve / f_d03_change (the steps used) and the picture (components/look/LookSteps).
    */
   | { t: 'evolve'; who: 'bati' | 'self'; counter: string; ok: string; more: string; limit: ScriptLine; spell?: ScriptLine; example: string }

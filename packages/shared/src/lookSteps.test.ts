@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { afterLookStep, backLookStep, BATI_BIRTH_MODEL, canLookStep, canLookStepBack, eggMark, EMPTY_LOOK_STEPS, foodNameByRules, LOOK_STEP_MAX, LOOK_STEP_MODEL, LookStepBody, lookStepChoices, lookStepsLeft, lookStepsMana, lookStepView, type LookStepState } from './lookSteps';
+import { afterLookStep, backLookStep, BATI_BIRTH_MODEL, canLookStep, canLookStepBack, eggMark, EMPTY_LOOK_STEPS, foodNameByRules, LOOK_STEP_MAX, LOOK_STEP_MODEL, LookStepBody, lookStepChoices, lookStepsLeft, lookStepsLeftLabel, lookStepsMana, lookStepView, type LookStepState } from './lookSteps';
 import { CUT_CHECK_USD, DEFAULT_COST_RATES, estimateJpy, MAKE_COST, MAKE_COST_ESTIMATE, manaFor10, pictureUsd } from './manaPrice';
 
 describe('the step counter (進化 / 変身 あと◯回)', () => {
-  it('counts down from 8 and stops at 0', () => {
-    expect(LOOK_STEP_MAX).toBe(8);
+  it('counts down from 4 and stops at 0', () => {
+    expect(LOOK_STEP_MAX).toBe(4);
     let s: LookStepState = EMPTY_LOOK_STEPS;
     const left: number[] = [lookStepsLeft(s.used)];
     for (let k = 0; k < LOOK_STEP_MAX; k++) {
@@ -12,20 +12,20 @@ describe('the step counter (進化 / 変身 あと◯回)', () => {
       s = afterLookStep(s, `u${k}`);
       left.push(lookStepsLeft(s.used));
     }
-    expect(left).toEqual([8, 7, 6, 5, 4, 3, 2, 1, 0]);
-    expect(s).toMatchObject({ used: 8, fixed: false, url: 'u7' });
+    expect(left).toEqual([4, 3, 2, 1, 0]);
+    expect(s).toMatchObject({ used: 4, fixed: false, url: 'u3' });
     expect(canLookStep(s)).toBe(false);
-    expect(() => afterLookStep(s, 'u8')).toThrow('LOOK_STEPS_DONE');
+    expect(() => afterLookStep(s, 'u4')).toThrow('LOOK_STEPS_DONE');
   });
   it('a decided round takes no more steps', () => {
     expect(canLookStep({ used: 2, fixed: true })).toBe(false);
     expect(() => afterLookStep({ used: 2, fixed: true }, 'x')).toThrow();
   });
-  it('odd numbers never give more than 8 or less than 0', () => {
-    expect(lookStepsLeft(-3)).toBe(8);
+  it('odd numbers never give more than 4 or less than 0', () => {
+    expect(lookStepsLeft(-3)).toBe(4);
     expect(lookStepsLeft(99)).toBe(0);
-    expect(lookStepsLeft(Number.NaN)).toBe(8);
-    expect(lookStepView({ used: 3, fixed: false }, 'worn')).toEqual({ used: 3, left: 5, fixed: false, url: 'worn', canBack: false });
+    expect(lookStepsLeft(Number.NaN)).toBe(4);
+    expect(lookStepView({ used: 3, fixed: false }, 'worn')).toEqual({ used: 3, left: 1, fixed: false, url: 'worn', canBack: false });
     expect(lookStepView({ used: 3, fixed: false, url: 'now' }, 'worn').url).toBe('now');
   });
   it('〔↶ ひとつ前の姿にもどす〕: one picture back at a time, down to the look the round began with; the count does not come back', () => {
@@ -42,16 +42,20 @@ describe('the step counter (進化 / 変身 あと◯回)', () => {
     // {bati}: the round began with the look worn (no picture of its own)
     const b = backLookStep(afterLookStep(EMPTY_LOOK_STEPS, 'x'));
     expect(b.url).toBeNull();
-    expect(lookStepsLeft(b.used)).toBe(7);
+    expect(lookStepsLeft(b.used)).toBe(3);
     // a step after going back goes on from the picture gone back to
     expect(afterLookStep(s, 'c')).toMatchObject({ used: 3, url: 'c', back: ['base'] });
     expect(canLookStepBack({ fixed: true, back: ['a'] })).toBe(false);
   });
-  it('the two choices stay after every step; after the 8th only deciding is left', () => {
+  it('the two choices stay after every step; after the 4th only deciding is left', () => {
     expect(lookStepChoices({ used: 0, fixed: false })).toEqual({ decide: false, again: false, last: false });
-    for (let u = 1; u < 8; u++) expect(lookStepChoices({ used: u, fixed: false })).toEqual({ decide: true, again: true, last: false });
-    expect(lookStepChoices({ used: 8, fixed: false })).toEqual({ decide: true, again: false, last: true });
-    expect(lookStepChoices({ used: 4, fixed: true })).toEqual({ decide: false, again: false, last: false });
+    for (let u = 1; u < 4; u++) expect(lookStepChoices({ used: u, fixed: false })).toEqual({ decide: true, again: true, last: false });
+    expect(lookStepChoices({ used: 4, fixed: false })).toEqual({ decide: true, again: false, last: true });
+    expect(lookStepChoices({ used: 2, fixed: true })).toEqual({ decide: false, again: false, last: false });
+  });
+  it('the count is not shown at first; after the first change 「あと3回」, then 「あと2回」「あと1回」, then nothing (M-R364)', () => {
+    expect([0, 1, 2, 3, 4].map((used) => lookStepsLeftLabel({ used, fixed: false }))).toEqual([null, 'あと3回', 'あと2回', 'あと1回', null]);
+    expect(lookStepsLeftLabel({ used: 2, fixed: true })).toBeNull();
   });
 });
 
@@ -61,7 +65,7 @@ describe('the mana of the steps', () => {
     expect(MAKE_COST.lookStep).toBe(0.6);
     expect(MAKE_COST_ESTIMATE.lookStep.usd).toBeCloseTo(pictureUsd(LOOK_STEP_MODEL, true) + 0.0005 + CUT_CHECK_USD, 9);
     expect(MAKE_COST.lookStep).toBe(manaFor10(estimateJpy(MAKE_COST_ESTIMATE.lookStep, DEFAULT_COST_RATES)));
-    expect(lookStepsMana(8, MAKE_COST.lookStep)).toBe(4.8);
+    expect(lookStepsMana(4, MAKE_COST.lookStep)).toBe(2.4);
     expect(lookStepsMana(3, MAKE_COST.lookStep)).toBe(1.8);
   });
   it('the four first pictures, the birth picture and the confirmation come from their models’ costs', () => {
@@ -74,8 +78,8 @@ describe('the mana of the steps', () => {
     expect(MAKE_COST.profileLook).toBe(28.1);
   });
   it('the whole of day 2 fits the 88-mana gem', () => {
-    const all = MAKE_COST.batiBirth + 8 * MAKE_COST.lookStep + MAKE_COST.lookPick4 + 8 * MAKE_COST.lookStep + MAKE_COST.profileLook;
-    expect(Math.round(all * 10) / 10).toBe(43.5);
+    const all = MAKE_COST.batiBirth + 4 * MAKE_COST.lookStep + MAKE_COST.lookPick4 + 4 * MAKE_COST.lookStep + MAKE_COST.profileLook;
+    expect(Math.round(all * 10) / 10).toBe(38.7);
     expect(all).toBeLessThan(88);
   });
 });

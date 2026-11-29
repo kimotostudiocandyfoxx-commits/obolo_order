@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { LookStepsService, stepsOf } from './steps.service';
 
-// client 2026-11-27 (story M-R334): {bati}'s 進化 and one's own 変身 — 8 steps a round, each step's mana from the gem.
+// client 2026-11-27 (story M-R334): {bati}'s 進化 and one's own 変身 — 4 steps a round (M-R364; it was 8), each step's mana from the gem.
 // Nothing here paints: the painter, the ledger and the storage are fakes.
 async function pic(fill = '#e05050') {
   const dot = Buffer.from(`<svg width="128" height="128"><rect width="128" height="128" fill="#808080"/><circle cx="64" cy="64" r="30" fill="${fill}"/></svg>`);
@@ -104,7 +104,7 @@ describe('{bati} の進化 (D03-S005b)', () => {
     expect(t.prompts[0].prompt).toContain('chroma-key');
     expect(t.cuts).toHaveLength(1);
     const b = await t.s.step('u', { who: 'bati', wish: '色を水色に' }, 'https://x');
-    expect(b.steps).toMatchObject({ used: 2, left: 6, url: 'https://x/bati-1.png' });
+    expect(b.steps).toMatchObject({ used: 2, left: 2, url: 'https://x/bati-1.png' });
     expect(t.charged).toEqual(['lookStep', 'lookStep']);
     expect(t.balance()).toBe(88 - 2 * MAKE_COST.lookStep);
     // nothing of the account changes while the round is open
@@ -118,7 +118,7 @@ describe('{bati} の進化 (D03-S005b)', () => {
     await t.s.step('u', { who: 'bati', wish: '翼' }, 'https://x');
     await t.s.step('u', { who: 'bati', wish: '王冠' }, 'https://x');
     const b = await t.s.back('u', 'bati');
-    expect(b).toMatchObject({ mana: 0, steps: { used: 2, left: 6, url: 'https://x/bati-0.png', canBack: true } });
+    expect(b).toMatchObject({ mana: 0, steps: { used: 2, left: 2, url: 'https://x/bati-0.png', canBack: true } });
     const b2 = await t.s.back('u', 'bati');
     // back to the look it was born with (the one worn)
     expect(b2.steps).toMatchObject({ used: 2, url: 'https://x/bati-born.png', canBack: false });
@@ -130,15 +130,16 @@ describe('{bati} の進化 (D03-S005b)', () => {
     expect(t.worn).toEqual([]);
   });
 
-  it('eight steps at most: the ninth is refused, nothing charged, nothing painted', async () => {
+  it('four steps at most: the fifth is refused, nothing charged, nothing painted', async () => {
     const t = make();
+    expect(LOOK_STEP_MAX).toBe(4);
     for (let k = 0; k < LOOK_STEP_MAX; k++) await t.s.step('u', { who: 'bati', wish: `その${k}` }, 'https://x');
-    expect(stepsOf(t.user as never, 'bati').used).toBe(8);
-    expect(t.charged).toHaveLength(8);
-    expect(t.balance()).toBe(Math.round((88 - 8 * MAKE_COST.lookStep) * 10) / 10);
+    expect(stepsOf(t.user as never, 'bati').used).toBe(4);
+    expect(t.charged).toHaveLength(4);
+    expect(t.balance()).toBe(Math.round((88 - 4 * MAKE_COST.lookStep) * 10) / 10);
     await expect(t.s.step('u', { who: 'bati', wish: 'もう一回' }, 'https://x')).rejects.toMatchObject({ response: { error: { code: 'LOOK_STEPS_DONE' } } });
-    expect(t.charged).toHaveLength(8);
-    expect(t.prompts).toHaveLength(8);
+    expect(t.charged).toHaveLength(4);
+    expect(t.prompts).toHaveLength(4);
   });
 
   it('a step that could not be painted gives its mana back and does not count', async () => {
@@ -273,9 +274,9 @@ describe('{name} の変身 (D03-S004)', () => {
     expect(t.cuts).toHaveLength(4);
     expect(t.stored.every((m) => m.kind === 'avatar')).toBe(true);
     const base = await t.s.base('u', four.candidates[2].id);
-    expect(base.steps).toMatchObject({ used: 0, left: 8, url: four.candidates[2].url });
+    expect(base.steps).toMatchObject({ used: 0, left: 4, url: four.candidates[2].url });
     const a = await t.s.step('u', { who: 'self', wish: '髪を銀色に' }, 'https://x');
-    expect(a.steps).toMatchObject({ used: 1, left: 7 });
+    expect(a.steps).toMatchObject({ used: 1, left: 3 });
     expect(t.cuts).toHaveLength(5);
     expect(t.charged).toEqual(['lookPick4', 'lookStep']);
     const f = await t.s.fix('u', 'self', 'https://x');
@@ -300,7 +301,7 @@ describe('{name} の変身 (D03-S004)', () => {
 
     const m = make({ confirmed: true, journeyDay: 12, member: true });
     const o = await m.s.open('u', 'self');
-    expect(o.steps).toMatchObject({ used: 0, left: 8, fixed: false, url: 'https://x/look.png' });
+    expect(o.steps).toMatchObject({ used: 0, left: 4, fixed: false, url: 'https://x/look.png' });
     await m.s.step('u', { who: 'self', wish: 'マントを着せて' }, 'https://x');
     const f = await m.s.fix('u', 'self', 'https://x');
     // the same scheme after joining: each step's mana, then the profile look's as a normal charge

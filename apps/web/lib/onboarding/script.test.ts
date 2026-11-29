@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAY1 } from './day1';
 import { DAY2 } from './day2';
-import { BGM_LEVELS, BGM_LOOPS } from './media';
+import { BGM_LEVELS, BGM_LOOPS, BGM_REMOTE, bgmUrl } from './media';
 import { bgmAt, fill, labelIndex, mediaAt } from './script';
 
 describe('day 1 script', () => {
@@ -102,9 +102,24 @@ describe('day 2 music (the client, 2026-11-28)', () => {
     expect(at((s) => s.t === 'still' && s.shot === 'leave-gate')).toBe(null);
     expect(at((s) => s.t === 'still' && s.shot === 'plaza-wide')).toBe('launch');
   });
+  it('M-R364: the look-making music (from the media bucket) from before the photo through the transforms; it fades at the decision, then the Moon again', () => {
+    expect(bgmUrl('d2-profile')).toBe('https://media.obolo.life/story/bgm/profile-bgm.mp3');
+    expect(BGM_LEVELS['d2-profile']).toBeGreaterThan(0);
+    expect(BGM_LOOPS['d2-profile']).toBeUndefined(); // loops from its start
+    expect(bgmUrl('moon')).toMatch(/\/bgm-moon\.m4a$/);
+    const look = DAY2.findIndex((s) => s.t === 'scene' && s.id === 'D03-S004');
+    expect(DAY2[look + 1]).toEqual({ t: 'bgm', track: 'd2-profile' });
+    expect(at(say('まず、、、{name}の姿を、器の水に映せ。'))).toBe('d2-profile');
+    expect(at((s) => s.t === 'pick4')).toBe('d2-profile');
+    expect(at((s) => s.t === 'evolve' && s.who === 'self')).toBe('d2-profile');
+    const fix = DAY2.findIndex((s) => s.t === 'scene' && s.id === 'D03-S004d');
+    expect(DAY2[fix + 1]).toEqual({ t: 'bgm', track: null, fade: 1.5 });
+    expect(DAY2[fix + 2]).toEqual({ t: 'bgm', track: 'moon', after: 2 });
+    expect(at(say('、、、いい姿だ。'))).toBe('moon');
+  });
   it('every day-2 track has a file; the new ones have a level and loop points inside the file', () => {
     const fs = require('node:fs') as typeof import('node:fs');
-    for (const s of DAY2) if (s.t === 'bgm' && s.track) expect(fs.existsSync(`public/onboarding/bgm-${s.track}.m4a`), s.track).toBe(true);
+    for (const s of DAY2) if (s.t === 'bgm' && s.track && !BGM_REMOTE[s.track]) expect(fs.existsSync(`public/onboarding/bgm-${s.track}.m4a`), s.track).toBe(true);
     for (const t of ['d2-kimorin', 'd2-temple', 'd2-crimson']) {
       expect(BGM_LEVELS[t]).toBeGreaterThan(0);
       const [a, b] = BGM_LOOPS[t];

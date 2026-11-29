@@ -14,7 +14,7 @@ import type { Step } from './script';
  *    「魔法、使えるのですか？」, the 「引っかけ問題」)
  *  - on the Moon (M-R350, client 2026-11-29; script P02/c01.md): 「魔法の星、月へ、ようこそ」 (D03-S003), then KIMORIN's dragon as the
  *    quick example (OBOLON casts; he comes back in the lab coat), the visitor's own look cast by OBOLON (D03-S004: photo →
- *    four pictures → up to 8 transformations → confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
+ *    four pictures → up to 4 transformations → confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
  *    turns KIMORIN into the red robe, hood and round sunglasses, no wing, for the rest of the day), the eggs (moon = ♀, sun = ♂, shown
  *    only as a small mark once {bati} is born), うんちピンポンくん, {bati} born from the food's name and named, the voice,
  *    {bati}'s evolution (D03-S005b), {bati}'s chat (D03-S008) and sleep on the Moon (D03-S009). No name is asked on
@@ -393,9 +393,12 @@ export const DAY2: Step[] = [
 
   // M-R334 / M-R350: the visitor's own look, cast by OBOLON (the first magic, before {bati} is born) — photo → four
   // pictures (anime touches, 2 / 3 / 5 / 7 heads; {mana_pick4}) → one is the base → 〔この姿にする〕 from then on at any
-  // time, up to 8 transformations ({mana_step} each) → confirmed ({mana_fix}: the expressions, the back view, the figures
-  // on every planet). One pass; no name is asked (the day-1 name is kept).
+  // time, up to 4 transformations (M-R364; {mana_step} each) → confirmed ({mana_fix}: the expressions, the back view, the
+  // figures on every planet). One pass; no name is asked (the day-1 name is kept).
   { t: 'scene', id: 'D03-S004' }, // 宇宙での姿
+  // M-R364 (client 2026-11-29): the client's look-making music (media bucket, BGM_REMOTE) from here — before the photo —
+  // through the four pictures and the transforms until the look is decided; it loops from its start if it runs out
+  { t: 'bgm', track: 'd2-profile' },
   // M-R250: under 13 (or 13〜15 without the guardian's consent) no photo — the wished look is said by voice
   { t: 'branch', key: 'f_media', cases: { no: 'look-wish' }, otherwise: 'look-photo' },
   { t: 'label', id: 'look-photo' },
@@ -412,7 +415,7 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: ['obolon', '@me'] },
   { t: 'say', who: 'OBOLON', text: '気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。' },
   { t: 'say', who: 'OBOLON', text: '決まりは、ひとつだけ。それさえ守れば、、、どんな姿にも、なれる。' },
-  { t: 'say', who: 'OBOLON', text: '8回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' }, // M-R338
+  { t: 'say', who: 'OBOLON', text: '4回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' }, // M-R338 / M-R364 (8 → 4)
   { t: 'sprite', image: null },
   {
     t: 'evolve',
@@ -430,6 +433,9 @@ export const DAY2: Step[] = [
   // M-R350: the closing beat of the look — 決めの止め絵 (about 6 s): the water rises like a pillar and the visitor comes out
   // of the light in the new look, the blue Earth behind. Until its plate is painted: the bowl and the visitor's own figure
   { t: 'scene', id: 'D03-S004d' }, // この姿で、宇宙へ行く
+  // M-R364: the look-making music fades at the decision, and the Moon's music comes back as before
+  { t: 'bgm', track: null, fade: 1.5 },
+  { t: 'bgm', track: 'moon', after: 2 },
   { t: 'still', image: 's/moon-bowl', fade: 0.6 },
   { t: 'se', sound: 'magic' },
   { t: 'sprite', image: '@me' },
@@ -592,7 +598,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: '魔法を唱える時は、、、この器の前に、来るんだ。' },
   { t: 'say', who: 'OBOLON', text: '今度は、、、{bati}と一緒に、{bati}の姿を、変えるんだ。' },
 
-  // M-R334: {bati}'s evolution — one rule: say how to change it from the look it has now; up to 8 steps, each
+  // M-R334: {bati}'s evolution — one rule: say how to change it from the look it has now; up to 4 steps (M-R364), each
   // {mana_step} from the gem; 〔{bati}の姿はこれだ〕／〔進化させる〕 after every step
   { t: 'scene', id: 'D03-S005b' }, // {bati}の進化
   { t: 'sprite', image: ['obolon', '@bati'] }, // {bati}が、器のふちに、ぴょんと跳びのる

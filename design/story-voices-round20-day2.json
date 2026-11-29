@@ -1,0 +1,9 @@
+{
+ "note": "2日目 D03-S004 宇宙での姿（依頼主 2026-11-29、M-R364）：変身は8回→4回になった OBOLON の一言（scripts/voice-coverage.ts --days 2 で声がないのはこの1つ）。Actions の「Story voices」を only=design/story-voices-round20-day2.json で回すと、これだけを作る。",
+ "lines": [
+  {
+   "who": "OBOLON",
+   "text": "4回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。"
+  }
+ ]
+}

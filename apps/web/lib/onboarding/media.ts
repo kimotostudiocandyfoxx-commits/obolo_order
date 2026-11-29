@@ -147,8 +147,18 @@ export const STILL_MOUTH: Record<string, string> = Object.fromEntries(
 );
 export const stillMouthUrl = (name: string) => `${MEDIA_BASE}/${name}-mouth.webp`;
 
+/**
+ * Tracks that are not in the public folder but come from the media bucket (kept out of the public repository like the
+ * rocket song; docs/media.md). Everything else is public/onboarding/bgm-<track>.m4a. Such a track loops from its start
+ * when it ends (no BGM_LOOPS points).
+ *  - 'd2-profile' (M-R364, client 2026-11-29): the client's music while the member makes their space look on day 2 —
+ *    photo → the four pictures → the transforms → decided (D03-S004 → D03-S004d); about 287 s.
+ */
+export const BGM_REMOTE: Record<string, string> = {
+  'd2-profile': 'https://media.obolo.life/story/bgm/profile-bgm.mp3',
+};
 /** Background music tracks (by the client, DJ SHACHO). Converted to AAC 128 kbps. */
-export const bgmUrl = (track: string) => `${MEDIA_BASE}/bgm-${track}.m4a`;
+export const bgmUrl = (track: string) => BGM_REMOTE[track] ?? `${MEDIA_BASE}/bgm-${track}.m4a`;
 /**
  * PLACEHOLDER (P-OB-8): BGM level under the motions' own sound (0–1). All files are loudness-
  * normalised to −16 LUFS (scripts/normalize-audio.sh); the music now sits about level with the
@@ -173,6 +183,8 @@ export const BGM_LEVELS: Record<string, number> = {
   'd2-kimorin': 1,
   'd2-temple': 0.85,
   'd2-crimson': 0.9,
+  // M-R364: as loud as the day-2 temple music; under a line it dips like every track (never cut by the voice / the mic)
+  'd2-profile': 0.85,
 };
 export const bgmLevel = (track: string) => BGM_LEVELS[track] ?? BGM_VOLUME;
 /**
