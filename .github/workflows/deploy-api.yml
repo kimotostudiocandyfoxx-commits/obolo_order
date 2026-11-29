@@ -264,6 +264,9 @@ jobs:
             NOVITA_SIDE=${{ vars.NOVITA_SIDE || '768' }}
             TESTER_EMAILS=${{ steps.testers.outputs.emails }}
             TESTER_ACCOUNT_IDS=${{ steps.testers.outputs.ids }}
+            # the payment providers' review login (/review, username obolo-review): on while the GitHub Actions secret
+            # REVIEW_LOGIN_PASSWORD is set (letters, digits and symbols, no commas: the action splits env_vars on them)
+            ${{ secrets.REVIEW_LOGIN_PASSWORD != '' && format('REVIEW_LOGIN_PASSWORD={0}', secrets.REVIEW_LOGIN_PASSWORD) || '# REVIEW_LOGIN_PASSWORD: off' }}
             FISH_DEFAULT_VOICE_ID=${{ vars.FISH_DEFAULT_VOICE_ID }}
             # M-R342 (client 2026-11-27): {bati}'s fixed Fish voice 「活発なマスコットキャラ」 — the same for the Moon egg and
             # the Sun egg for now (ids, not secrets; another voice for an egg = the variable of the same name)

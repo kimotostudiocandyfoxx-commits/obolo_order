@@ -28,6 +28,17 @@ export const VerifyCodeBody = z.object({
 });
 export type VerifyCodeBody = z.infer<typeof VerifyCodeBody>;
 
+/**
+ * The payment providers' review login (/review): a fixed username and the password set on the server
+ * (REVIEW_LOGIN_PASSWORD). It signs in the one reviewer account, kept apart from the members.
+ */
+export const REVIEW_USERNAME = 'obolo-review';
+export const ReviewLoginBody = z.object({
+  username: z.string().trim().max(64),
+  password: z.string().max(256),
+});
+export type ReviewLoginBody = z.infer<typeof ReviewLoginBody>;
+
 export const HANDLE_RE = /^[a-z0-9_]{3,20}$/;
 
 /** M-R350: the reading of a 呼び名 with kanji (hiragana typed is kept as katakana); empty → null (none) */

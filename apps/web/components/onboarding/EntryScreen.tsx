@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError, getApi } from '@/lib/api';
@@ -119,6 +120,10 @@ export function EntryScreen() {
       )}
       {err && <p className="relative mt-4 max-w-xs text-sm text-[#ffb09a] [text-shadow:0_1px_8px_rgba(0,0,0,.9)]">{err}</p>}
       {demo && step === 'email' && <p className="relative mt-8 max-w-xs text-[11px] text-[#e9d3a3]/45">{m.entry.demoHint}</p>}
+      {/* the payment providers' reviewer (/review): small and quiet, at the foot of the entry only */}
+      <Link href="/review" className="relative mt-auto pb-3 pt-10 text-[10px] tracking-wider text-[#e9d3a3]/30 underline-offset-2 hover:underline" data-testid="review-login-link">
+        審査用ログイン / Review login
+      </Link>
     </main>
   );
 }
