@@ -481,8 +481,15 @@
     {
       "idx": 68,
       "version": "7",
-      "when": 1795918262493,
-      "tag": "0068_work_scope",
+      "when": 1795918796521,
+      "tag": "0068_invite_gift",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1795920470254,
+      "tag": "0069_work_scope",
       "breakpoints": true
     }
   ]

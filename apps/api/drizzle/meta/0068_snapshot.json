@@ -1,5 +1,5 @@
 {
-  "id": "da5c5e32-31ae-4261-a1e9-b7dcd750e6bb",
+  "id": "ac6feb24-9dbc-4321-a1b5-72d7d3012899",
   "prevId": "b673af11-c02e-4257-8d3c-65f3bc78bab0",
   "version": "7",
   "dialect": "postgresql",
@@ -175,13 +175,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'pluto'"
-        },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'planet'"
         },
         "flown_at": {
           "name": "flown_at",
@@ -1790,13 +1783,6 @@
           "notNull": true,
           "default": "'neptune'"
         },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'planet'"
-        },
         "flown_at": {
           "name": "flown_at",
           "type": "timestamp with time zone",
@@ -2089,13 +2075,6 @@
           "notNull": true,
           "default": "'uranus'"
         },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'planet'"
-        },
         "flown_at": {
           "name": "flown_at",
           "type": "timestamp with time zone",
@@ -2248,6 +2227,24 @@
           "notNull": true,
           "default": "'pending'"
         },
+        "gift_paid": {
+          "name": "gift_paid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gift_session_id": {
+          "name": "gift_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "accepted_user_id": {
           "name": "accepted_user_id",
           "type": "uuid",
@@ -2307,6 +2304,21 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invites_gift_session_uq": {
+          "name": "invites_gift_session_uq",
+          "columns": [
+            {
+              "expression": "gift_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2677,13 +2689,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'planet'"
         },
         "star_count": {
           "name": "star_count",
@@ -4107,13 +4112,6 @@
           "notNull": true,
           "default": 0
         },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'planet'"
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -4929,13 +4927,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'planet'"
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -5349,13 +5340,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'planet'"
         },
         "ai_generated": {
           "name": "ai_generated",

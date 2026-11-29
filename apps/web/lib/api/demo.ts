@@ -214,7 +214,7 @@ import {
   type LinkPreview,
   wordsAndLinks,
 } from '@obolo/shared';
-import { oboloCardOpen, type OboloCardAsk } from '@obolo/shared';
+import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
@@ -310,7 +310,7 @@ interface DemoState {
   /** M-R236: each member's ★ / marks (`kind:id` → …) and their names for the marks */
   itemMarks?: Record<string, Record<string, { stars: number; mark: ItemMarkView['mark'] }>>;
   markNames?: Record<string, MarkNames>;
-  invites?: Record<string, { code: string; inviterName: string; email: string; status: 'pending' | 'accepted'; createdAt: string; inviterId: string | null; message?: string | null }>;
+  invites?: Record<string, { code: string; inviterName: string; email: string; status: 'pending' | 'accepted' | 'cancelled'; createdAt: string; inviterId: string | null; message?: string | null; gift?: 'mana' | 'demo' }>;
   /** M-R253 §4: the review's stand-in jobs (they only take their time; `lateBy` s more than said, the first `failTimes` fail) */
   /** R11: the yeses already charged (MakeConfirm's ledger key → the stand-in job it started, '' for none) */
   paidYes?: Record<string, string>;
@@ -3077,18 +3077,50 @@ export class DemoApi implements Api {
         email: i.email,
         createdAt: i.createdAt,
         expiresAt: new Date(Date.parse(i.createdAt) + 14 * 86400_000).toISOString(),
+        gift: i.gift ?? null,
+        cancellable: i.status === 'pending',
       }))
       .reverse();
   }
 
-  async createInvite(email: string, message?: string, voice?: { mediaId: string; seconds: number }) {
+  /** M-R355 in the demo: the gate as the API; 88 mana from the wallet, or the 88 yen in demo mode (no charge) */
+  async createInvite(email: string, message?: string, voice?: { mediaId: string; seconds: number }, pay?: InviteGiftPay): Promise<CreatedInvite> {
     const id = this.uid();
+    const me = this.s.users[id];
+    if (!canInvite({ ...me, tester: me.tester })) throw new ApiError(403, 'INVITE_NOT_YET', '招待状は、エクリプスを受けた次の日から贈れます');
+    if (!pay) throw new ApiError(400, 'PAY_REQUIRED', '88円か、88マナかを選んでください');
+    const w = this.s.wallets[id];
+    if (pay === 'mana') {
+      if (w.mana < INVITE_GIFT_MANA) throw new ApiError(402, 'NO_MANA', 'マナが88に足りません。88円で贈ることもできます');
+      w.mana -= INVITE_GIFT_MANA;
+      w.entries.push({ id: uid(), delta: -INVITE_GIFT_MANA, reason: 'invite_gift', createdAt: now() });
+    }
     const code = Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, '0')).join('');
-    const inv = { code, inviterName: this.s.users[id].displayName, email, status: 'pending' as const, createdAt: now(), inviterId: id, message: message?.trim().slice(0, 60) || null };
+    const inv = { code, inviterName: me.displayName, email, status: 'pending' as const, createdAt: now(), inviterId: id, message: message?.trim().slice(0, 60) || null, gift: pay === 'mana' ? ('mana' as const) : ('demo' as const) };
     this.invites()[code] = inv;
     this.save();
     // demo: the voice note stays in this browser (there is nobody on the other side to hear it)
-    return { ...inv, voice: !!voice, expiresAt: new Date(Date.now() + 14 * 86400_000).toISOString() };
+    return { invite: { ...inv, voice: !!voice, cancellable: true, expiresAt: new Date(Date.now() + 14 * 86400_000).toISOString() }, checkout: null, ...(pay === 'mana' ? { manaBalance: w.mana } : {}) };
+  }
+
+  async confirmInviteGift(): Promise<MyInviteView> {
+    throw new ApiError(409, 'BILLING_DEMO', 'demo');
+  }
+
+  async cancelInvite(code: string) {
+    const id = this.uid();
+    const inv = this.invites()[code];
+    if (!inv || inv.inviterId !== id) throw new ApiError(404, 'INVITE_NOT_FOUND', 'not found');
+    if (inv.status !== 'pending') throw new ApiError(409, 'INVITE_NOT_CANCELLABLE', 'この招待状は、もう取り消せません');
+    inv.status = 'cancelled';
+    const back = inv.gift === 'mana' ? INVITE_GIFT_MANA : 0;
+    if (back) {
+      const w = this.s.wallets[id];
+      w.mana += back;
+      w.entries.push({ id: uid(), delta: back, reason: 'refund', createdAt: now() });
+    }
+    this.save();
+    return { invite: { code, inviterName: inv.inviterName, email: inv.email, status: inv.status, createdAt: inv.createdAt, expiresAt: new Date(Date.parse(inv.createdAt) + 14 * 86400_000).toISOString(), gift: inv.gift ?? null, cancellable: false }, manaBack: back };
   }
 
   // --- Venus radio (demo: this browser only; the residents' shows are samples) -------------------

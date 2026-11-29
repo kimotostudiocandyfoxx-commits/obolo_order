@@ -69,3 +69,4 @@ export * from './goods';
 export * from './lookSteps';
 export * from './storyFirst';
 export * from './workScope';
+export * from './inviteGift';

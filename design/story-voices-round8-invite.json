@@ -1,0 +1,17 @@
+{
+ "note": "M-R355（依頼主 2026-11-29、台本 ace0823a）SYS-S004「招待状を、贈る」で新しく入った台詞：Obolo Orderになった次の日、はじめて〔招待〕を開いた時に一度だけ流れる（lib/onboarding/sys004.ts、components から InviteCard が流す）。KIMORIN と OBOLON は design/story-voices.json の chosen にいる声のまま。Actions の「Story voices」を only=design/story-voices-round8-invite.json で回すと、これだけを作る（まだ回していない。依頼主がよい時に）。",
+ "lines": [
+  { "who": "KIMORIN", "text": "……は？　招待するのに、88円？" },
+  { "who": "KIMORIN", "text": "なんで、招待してる側が、お金を払うんですか。バカバカしい。" },
+  { "who": "KIMORIN", "text": "誰が招待するんですか、そんな不合理なシステム。" },
+  { "who": "OBOLON", "text": "、、、それは、払うんじゃない。" },
+  { "who": "OBOLON", "text": "、、、贈るんだ。" },
+  { "who": "OBOLON", "text": "その88は、、、招待された者の、最初のマナジェムになる。" },
+  { "who": "OBOLON", "text": "お前のマナジェムも、、、誰かが、贈ったものだ。" },
+  { "who": "KIMORIN", "text": "……私の、招待状は。" },
+  { "who": "KIMORIN", "text": "……母から、でした。" },
+  { "who": "KIMORIN", "text": "、、、母が、私に、、、。" },
+  { "who": "KIMORIN", "text": "…………。" },
+  { "who": "KIMORIN", "text": "……88円で、恩を着せようとしても、無駄ですからね。" }
+ ]
+}

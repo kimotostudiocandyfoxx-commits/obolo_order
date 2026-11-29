@@ -145,6 +145,8 @@ const Env = z.object({
   STRIPE_WEBHOOK_SECRET: secret(),
   /** Optional Price id (price_…). Unset = an inline ¥ORDER_PRICE_JPY monthly price. */
   STRIPE_PRICE_ID: secret(),
+  /** Optional one-time Price id (price_…, ¥INVITE_GIFT_JPY) for an invitation's gift (M-R355). Unset = an inline ¥88 price. */
+  STRIPE_INVITE_PRICE_ID: secret(),
 
   /**
    * Earth mail & phone (client decision 2026-10-08: opened to each member after the ¥88 ORDER).

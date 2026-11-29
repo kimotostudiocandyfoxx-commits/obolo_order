@@ -1,6 +1,8 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
+  canInvite,
+  INVITE_FROM_KEY,
   EMPTY_ATELIER,
   JOURNEY_DONE,
   JOURNEY_EIGHT_KEY,
@@ -123,6 +125,8 @@ export function toMe(u: typeof users.$inferSelect): Me {
     batis: batiSummaries(u),
     // M-R231: the 2nd hatches on the app's day 9, the 3rd on day 16 (members and residents alike)
     batiEgg: batiEggState({ born: batiSummaries(u).length, journeyDay: u.journeyDay, day9At: day9At(u) }),
+    // M-R355: invitations from the day after the Eclipse (shared canInvite; the API refuses the same way)
+    canInvite: canInvite({ orderedAt: u.orderedAt, subscriptionStatus: u.subscriptionStatus, tester: isTester(u), journeyDay: u.journeyDay, story: u.onboardingJson as Record<string, string> | null }),
     orderedAt: u.orderedAt?.toISOString() ?? null,
     cancelAtPeriodEnd: u.cancelAtPeriodEnd,
     currentPeriodEnd: u.currentPeriodEnd?.toISOString() ?? null,
@@ -461,9 +465,11 @@ export class UsersService {
       await this.grantMonth(userId);
       return toMe(again);
     }
+    // M-R355: an Eclipse taken after the first journey was done (a resident coming back): invitations open the day after
+    const later = cur.journeyDay >= JOURNEY_DONE ? { onboardingJson: { ...(cur.onboardingJson ?? {}), [`sys.${INVITE_FROM_KEY}`]: new Date(Date.now() + JOURNEY_WAIT_MS).toISOString() } } : {};
     const [u] = await this.db.write
       .update(users)
-      .set({ ...s, orderedAt: new Date(), updatedAt: new Date() })
+      .set({ ...s, ...later, orderedAt: new Date(), updatedAt: new Date() })
       .where(and(eq(users.id, userId), isNull(users.orderedAt)))
       .returning();
     if (!u) return this.getMe(userId);

@@ -639,13 +639,29 @@ export const invites = pgTable(
     voiceUrl: text('voice_url'),
     voiceSeconds: real('voice_seconds'),
     email: text('email').notNull(),
-    status: text('status').notNull().default('pending'), // pending | accepted | revoked
+    /**
+     * awaiting_payment (a Stripe gift not paid yet: not usable) | pending (usable) | accepted | revoked (operator) |
+     * cancelled (the inviter took an unused one back: the 88 mana returned). Invitations of before stay pending.
+     */
+    status: text('status').notNull().default('pending'),
+    /**
+     * M-R355 (client 2026-11-29): the inviter's gift that becomes the friend's first mana gem — 'stripe' (¥88 paid),
+     * 'mana' (88 of the inviter's mana), 'demo' (no Stripe key); null = an invitation of before or the operator's.
+     */
+    giftPaid: text('gift_paid'),
+    /** the Checkout Session that pays a Stripe gift (unique: one session settles one invitation, once) */
+    giftSessionId: text('gift_session_id'),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     acceptedUserId: uuid('accepted_user_id').references(() => users.id),
     acceptedAt: timestamp('accepted_at', { withTimezone: true }),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex('invites_code_uq').on(t.code), index('invites_inviter_idx').on(t.inviterUserId, t.createdAt)],
+  (t) => [
+    uniqueIndex('invites_code_uq').on(t.code),
+    index('invites_inviter_idx').on(t.inviterUserId, t.createdAt),
+    uniqueIndex('invites_gift_session_uq').on(t.giftSessionId),
+  ],
 );
 
 /**

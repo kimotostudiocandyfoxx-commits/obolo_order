@@ -13,6 +13,7 @@ import { STORIES_NEW_HOMES as STORIES } from '../lib/onboarding/stories';
 import { SCENE_DAY } from '../lib/onboarding/sceneDays';
 import { SYS002_ALONE } from '../lib/onboarding/sys002';
 import { SYS003 } from '../lib/onboarding/sys003';
+import { SYS004 } from '../lib/onboarding/sys004';
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = join(ROOT, 'apps/web/public/story');
@@ -109,5 +110,7 @@ for (let day = 1; day <= 11; day++) {
 section('先にObolo Order（SYS-S002・設定から）', (id) => id === 'SYS-S002', sayLines(SYS002_ALONE));
 // SYS-S003 (the grown egg, 88 days on) plays from the Moon whenever the egg is ready — lib/onboarding/sys003.ts
 section('たまごが、育った（SYS-S003）', (id) => id === 'SYS-S003', sayLines(SYS003));
+// SYS-S004 (an invitation is a gift, M-R355) plays once, the first time the invitation screen is opened — lib/onboarding/sys004.ts
+section('招待状を、贈る（SYS-S004）', (id) => id === 'SYS-S004', sayLines(SYS004));
 writeFileSync(join(ROOT, 'docs/story-import/sync.md'), out.join('\n') + '\n');
 console.log(`sync: ${total} differences → docs/story-import/sync.md`);

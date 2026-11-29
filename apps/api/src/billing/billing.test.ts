@@ -212,3 +212,62 @@ describe('mana gems (P-BILL-1)', () => {
     expect(wallet.manaBalance).toBe(905);
   });
 });
+
+describe('an invitation gift (M-R355)', () => {
+  const live = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PUBLISHABLE_KEY: 'pk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x' };
+  const member = { id: 'u1', email: 'a@example.com', displayName: 'A', orderedAt: new Date(), journeyDay: 12, subscriptionStatus: 'active', stripeCustomerId: 'cus_1' };
+  const giftSession = (over: Record<string, unknown> = {}) => ({
+    id: 'cs_inv_1',
+    mode: 'payment',
+    status: 'complete',
+    payment_status: 'paid',
+    client_reference_id: 'u1',
+    metadata: { userId: 'u1', inviteId: 'inv1', kind: 'invite_gift' },
+    ...over,
+  });
+  const event = (type: string, obj: unknown) => ({ type, data: { object: obj } });
+
+  it('checkout: a one-time 88 yen payment tagged kind invite_gift (inline price, or STRIPE_INVITE_PRICE_ID); demo without a key', async () => {
+    checkoutCreate.mockClear();
+    const { s } = gemWorld(live, member);
+    await expect(s.inviteGiftCheckout('u1', 'inv1')).resolves.toEqual({ mode: 'stripe', publishableKey: 'pk_test_x', clientSecret: 'cs_secret', sessionId: 'cs_1' });
+    expect(checkoutCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: 'payment',
+        metadata: { userId: 'u1', inviteId: 'inv1', kind: 'invite_gift' },
+        line_items: [expect.objectContaining({ price_data: expect.objectContaining({ currency: 'jpy', unit_amount: 88 }) })],
+      }),
+    );
+    checkoutCreate.mockClear();
+    await gemWorld({ ...live, STRIPE_INVITE_PRICE_ID: 'price_inv' }, member).s.inviteGiftCheckout('u1', 'inv1');
+    expect(checkoutCreate).toHaveBeenCalledWith(expect.objectContaining({ line_items: [{ price: 'price_inv', quantity: 1 }] }));
+    await expect(gemWorld({}, member).s.inviteGiftCheckout('u1', 'inv1')).resolves.toEqual({ mode: 'demo' });
+  });
+
+  it('webhook: a paid gift goes to the invitation handler, never credited as a gem; unpaid does nothing', async () => {
+    const { s, ledger } = gemWorld(live, member);
+    const paid = vi.fn(async () => undefined);
+    s.onInviteGiftPaid(paid);
+    constructEvent.mockReturnValue(event('checkout.session.completed', giftSession({ payment_status: 'unpaid' })));
+    await s.webhook(Buffer.from('{}'), 'sig');
+    expect(paid).not.toHaveBeenCalled();
+    constructEvent.mockReturnValue(event('checkout.session.async_payment_succeeded', giftSession()));
+    await s.webhook(Buffer.from('{}'), 'sig');
+    expect(paid).toHaveBeenCalledWith({ inviteId: 'inv1', userId: 'u1', sessionId: 'cs_inv_1' });
+    expect(ledger.applyMana).not.toHaveBeenCalled();
+  });
+
+  it('confirm: the paid session of this member; NOT_PAID, FORBIDDEN and a gem session refused; the gem confirm refuses a gift', async () => {
+    const { s } = gemWorld(live, member);
+    sessionRetrieve.mockResolvedValueOnce(giftSession());
+    await expect(s.inviteGiftSession('u1', 'cs_inv_1')).resolves.toEqual({ inviteId: 'inv1', sessionId: 'cs_inv_1' });
+    sessionRetrieve.mockResolvedValueOnce(giftSession({ payment_status: 'unpaid' }));
+    await expect(s.inviteGiftSession('u1', 'cs_inv_1')).rejects.toMatchObject({ response: { error: { code: 'NOT_PAID' } } });
+    sessionRetrieve.mockResolvedValueOnce(giftSession({ client_reference_id: 'u2' }));
+    await expect(s.inviteGiftSession('u1', 'cs_inv_1')).rejects.toMatchObject({ response: { error: { code: 'FORBIDDEN' } } });
+    sessionRetrieve.mockResolvedValueOnce(giftSession({ metadata: { userId: 'u1', gemId: 'gem88', mana: '88' } }));
+    await expect(s.inviteGiftSession('u1', 'cs_inv_1')).rejects.toMatchObject({ response: { error: { code: 'NOT_AN_INVITE_GIFT' } } });
+    sessionRetrieve.mockResolvedValueOnce(giftSession({ metadata: { userId: 'u1', inviteId: 'inv1', kind: 'invite_gift', gemId: 'gem88' } }));
+    await expect(s.confirmGem('u1', 'cs_inv_1')).rejects.toMatchObject({ response: { error: { code: 'NOT_A_GEM' } } });
+  });
+});

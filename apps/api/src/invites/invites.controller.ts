@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Ip, NotFoundException, Param, Post, UseGuards } from '@nestjs/common';
-import { AcceptInviteBody, AdminCreateInviteBody, CreateInviteBody, INVITE_CODE_RE } from '@obolo/shared';
+import { AcceptInviteBody, AdminCreateInviteBody, ConfirmInviteGiftBody, CreateInviteBody, INVITE_CODE_RE } from '@obolo/shared';
 import { timingSafeEqual } from 'node:crypto';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { AppConfig, CONFIG } from '../config';
@@ -46,7 +46,23 @@ export class InvitesController {
   @UseGuards(AuthGuard)
   create(@UserId() userId: string, @Body() body: unknown) {
     const b = parseBody(CreateInviteBody, body);
-    return this.invites.createByMember(userId, b.email, b.message, b.voiceMediaId ? { mediaId: b.voiceMediaId, seconds: b.voiceSeconds ?? null } : undefined);
+    return this.invites.createByMember(userId, b.email, b.message, b.voiceMediaId ? { mediaId: b.voiceMediaId, seconds: b.voiceSeconds ?? null } : undefined, b.pay);
+  }
+
+  /** M-R355: Embedded Checkout completed for an invitation's gift: the invitation becomes usable (once) */
+  @Post('invites/gift/confirm')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  confirmGift(@UserId() userId: string, @Body() body: unknown) {
+    return this.invites.confirmGift(userId, parseBody(ConfirmInviteGiftBody, body).sessionId);
+  }
+
+  /** M-R355: take back an unused invitation; a paid gift comes back as 88 mana */
+  @Post('invites/:code/cancel')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  cancel(@UserId() userId: string, @Param('code') code: string) {
+    return this.invites.cancel(userId, checkCode(code));
   }
 
   /** Operator endpoint to issue the first invitations. Disabled unless ADMIN_TOKEN is set. */
