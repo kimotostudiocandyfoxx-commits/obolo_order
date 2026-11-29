@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * The day's space time (SYS-S001, story 2026-10-14): Bluena works 88 minutes a day on the planets; after that MONBAN calls
- * you back and the day's story continues tomorrow from the same scene.
- *  - M-R22: counted from the day's first rocket departure (a 'clock' step in the script), not in the temples of Earth and
+ * The day's space time (SYS-S001, story 2026-10-14): Bluena works 88 minutes a day on the planets; after that {bati} says
+ * 「今日は、ここまでだね。また明日！」 (M-R360: no MONBAN), back to the Moon temple, and the day's story continues tomorrow from the same scene.
+ *  - M-R22: counted from the day's first rocket landing on the planet (M-R359) (a 'clock' step in the script), not in the temples of Earth and
  *    the Moon; nothing is shown.
  *  - M-R353 (SYS-S001 ⑤, client 2026-11-29): the count stops while {neo} is in the Moon workshop — and the day then ends on
  *    the Moon (M-R352). Time spent on a planet visited LATER that day from the home map counts toward the same 88 minutes

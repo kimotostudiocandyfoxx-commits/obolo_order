@@ -20,15 +20,19 @@ import {
   WORK_SCOPES,
   type ScopeViewer,
   type WorkScope,
+  type BluenaSendable,
+  type DachiWorkCardView,
+  keptSendable,
 } from '@obolo/shared';
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
-import { bluenaSaves, books, games, goods, jupiterPosts, jupiterRoots, marsBackstage, mvProjects, personHides, planetPosts, planetWorkMeta, radioShows, saturnPosts, songs, userBlocks } from '../db/schema';
+import { bluenaSaves, books, games, goods, jupiterPosts, jupiterRoots, marsBackstage, mvProjects, personHides, planetPosts, planetWorkMeta, radioShows, saturnPosts, songs, userBlocks, users } from '../db/schema';
 import { bookFacts, gameFacts, goodsFacts } from '../craft/craft.store';
 import { LLM } from '../infra/tokens';
 
 type Meta = typeof planetWorkMeta.$inferSelect;
+const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n) : s);
 
 /** M-R352: each planet store's table (its `scope`, `user_id` and `id` columns are named alike in every one) */
 export const SCOPE_TABLES = { saturn_post: saturnPosts, jupiter_post: jupiterPosts, planet_post: planetPosts, radio_show: radioShows, goods, book: books, game: games } as const;
@@ -289,6 +293,64 @@ export class PlanetWorksService {
       .orderBy(desc(bluenaSaves.createdAt))
       .limit(500);
     return rows.map((r) => ({ kind: r.kind as PlanetWorkKind, id: r.id, savedAt: r.at.toISOString() }));
+  }
+
+  // --- M-R360 〔Bluenaから送る〕 ----------------------------------------------------------------------------------
+
+  /** a stored work as a ダチ card, from its own store (null = gone); the maker's id with it */
+  async workCard(kind: PlanetWorkKind, id: string): Promise<{ ownerId: string; card: DachiWorkCardView } | null> {
+    const one = async <T>(q: Promise<T[]>) => (await q)[0];
+    const kept = { kind, id };
+    let r: { ownerId: string; card: DachiWorkCardView } | null = null;
+    if (kind === 'saturn_post') {
+      const p = await one(this.db.read.select().from(saturnPosts).where(and(eq(saturnPosts.id, id), isNull(saturnPosts.deletedAt))));
+      if (p) r = { ownerId: p.userId, card: { kind: 'kororin', title: '', text: clip(p.text, 200), ...(p.voiceAudioUrl ? { url: p.voiceAudioUrl } : {}), ...(p.photoUrl ? { posterUrl: p.photoUrl } : {}), refId: id, kept } };
+    } else if (kind === 'jupiter_post') {
+      const p = await one(this.db.read.select().from(jupiterPosts).where(and(eq(jupiterPosts.id, id), isNull(jupiterPosts.deletedAt))));
+      if (p) r = { ownerId: p.userId, card: { kind: p.kind === 'video' ? 'video' : 'art', title: clip(p.title ?? '', 60), text: clip(p.text ?? '', 200), ...(p.url ? { url: p.url } : {}), ...(p.posterUrl ? { posterUrl: p.posterUrl } : {}), refId: id, kept } };
+    } else if (kind === 'planet_post') {
+      const p = await one(this.db.read.select().from(planetPosts).where(and(eq(planetPosts.id, id), isNull(planetPosts.deletedAt))));
+      if (p) r = { ownerId: p.userId, card: { kind: p.kind === 'video' ? 'video' : 'song', title: clip(p.title, 60), text: clip(p.text, 200), ...(p.url ? { url: p.url } : {}), ...(p.posterUrl ? { posterUrl: p.posterUrl } : {}), refId: id, kept } };
+    } else if (kind === 'radio_show') {
+      const p = await one(this.db.read.select().from(radioShows).where(and(eq(radioShows.id, id), isNull(radioShows.deletedAt), isNull(radioShows.removedAt))));
+      if (p) r = { ownerId: p.userId, card: { kind: 'radio', title: clip(p.title, 60), text: '', ...(p.audioUrl ? { url: p.audioUrl } : {}), ...(p.thumbUrl ? { posterUrl: p.thumbUrl } : {}), refId: id, kept } };
+    } else if (kind === 'book') {
+      const p = await one(this.db.read.select().from(books).where(and(eq(books.id, id), isNull(books.deletedAt))));
+      if (p) r = { ownerId: p.userId, card: { kind: 'book', title: clip(p.title, 60), text: '', ...(p.coverUrl ? { posterUrl: p.coverUrl } : {}), refId: id, kept } };
+    } else if (kind === 'game') {
+      const p = await one(this.db.read.select().from(games).where(and(eq(games.id, id), isNull(games.deletedAt))));
+      if (p) r = { ownerId: p.userId, card: { kind: 'game', title: clip(p.title, 60), text: '', ...(p.coverUrl ? { posterUrl: p.coverUrl } : {}), refId: id, kept } };
+    } else if (kind === 'goods') {
+      const p = await one(this.db.read.select().from(goods).where(and(eq(goods.id, id), isNull(goods.deletedAt))));
+      if (p) r = { ownerId: p.userId, card: { kind: 'art', title: clip(p.title, 60), text: '', ...(p.artUrl ? { posterUrl: p.artUrl } : {}), refId: id, kept } };
+    }
+    if (!r) return null;
+    const [u] = await this.db.read.select({ name: users.displayName }).from(users).where(and(eq(users.id, r.ownerId), isNull(users.deletedAt), isNull(users.suspendedAt)));
+    if (!u) return null;
+    return { ownerId: r.ownerId, card: { ...r.card, by: clip(u.name ?? '', 40) } };
+  }
+
+  /**
+   * The card of a work kept in `senderId`'s Bluena, for `recipientId` (a ダチ): only while the sender still keeps it and
+   * may see it, and the ダチ may see it by its scope (blocks either way included). 404 otherwise (nothing told).
+   */
+  async keptCard(senderId: string, recipientId: string, ref: { kind: PlanetWorkKind; id: string }): Promise<DachiWorkCardView> {
+    const saved = (await this.db.read.select({ x: bluenaSaves.postId }).from(bluenaSaves).where(and(eq(bluenaSaves.userId, senderId), eq(bluenaSaves.kind, ref.kind), eq(bluenaSaves.postId, ref.id))).limit(1)).length > 0;
+    const w = saved ? await this.workCard(ref.kind, ref.id) : null;
+    const ok = !!w && keptSendable({ saved, senderSees: await this.canSee(senderId, ref.kind, ref.id), recipientSees: await this.canSee(recipientId, ref.kind, ref.id) });
+    if (!w || !ok) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
+    return w.card;
+  }
+
+  /** the 〔Bluenaから送る〕 picker: the sender's kept works (newest first), each with whether this ダチ may see it */
+  async sendable(senderId: string, recipientId: string, limit = 60): Promise<BluenaSendable[]> {
+    const out: BluenaSendable[] = [];
+    for (const s of (await this.saved(senderId)).slice(0, limit)) {
+      const w = await this.workCard(s.kind, s.id);
+      if (!w || !(await this.canSee(senderId, s.kind, s.id))) continue;
+      out.push({ kind: s.kind, id: s.id, card: w.card, savedAt: s.savedAt, ok: await this.canSee(recipientId, s.kind, s.id) });
+    }
+    return out;
   }
 
   private async blockedWith(a: string, b: string): Promise<boolean> {

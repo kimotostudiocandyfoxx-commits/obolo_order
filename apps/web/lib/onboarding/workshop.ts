@@ -16,8 +16,8 @@ import type { Step } from './script';
  * the day's flag (@obolo/shared SEND_SCOPE_FLAGS) = planet | dachi | mine; for mine {bati}'s line and none of the
  * residents' 「今、月から飛ばした〜」 lines (M-R353).
  *
- * SYS-S001 (the day's 88 minutes in space, lib/onboarding/spaceClock.ts): ① the count starts as the rocket leaves the
- * Moon in the morning; ⑤ it stops in the workshop (M-R353), and time on a planet visited later from the home map still
+ * SYS-S001 (the day's 88 minutes in space, lib/onboarding/spaceClock.ts): ① the count starts as the rocket lands on the
+ * planet (M-R359: not during the flight or its film); ⑤ it stops in the workshop (M-R353), and time on a planet visited later from the home map still
  * counts toward the same 88 minutes — used up, the gate is closed until the next day; ⑥ the day's NEW kind of work can
  * be made only from OBOLON's line in the workshop on: when the 88 minutes ran out on the planet before the workshop,
  * the kind waits until the next day, when the story goes on from the planet and reaches the workshop

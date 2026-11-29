@@ -432,13 +432,10 @@ export const M_END: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'oboloとは、、、' },
   // 黒い球の後ろに、日食のような金の光の輪が、ちらりと広がる
   { t: 'se', sound: 'gong' },
-  { t: 'bgm', track: 'monban' },
+  { t: 'wait', s: 1.2 },
+  // M-R360: no MONBAN on the screen any more — スクリーンが、ぷつり、と閉じる
   { t: 'sprite', image: null },
-  { t: 'screen', open: true },
-  { t: 'say', who: 'MONBAN', text: 'おい待て、そこまでだ。' }, // スクリーンの中
-  // スクリーンが、ぷつり、と閉じる
   { t: 'se', sound: 'blip' },
-  { t: 'screen', open: false },
   { t: 'bgm', track: 'ending' },
   { t: 'sprite', image: ['@bati', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '……また、そこまで、でしたね。' },

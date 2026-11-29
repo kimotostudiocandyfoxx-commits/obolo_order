@@ -54,7 +54,9 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
   it('the residents: クロコパトラ on Pluto, オニモンク on Neptune, MONBAN on Uranus — and the mornings are KIMORIN’s on the Moon', () => {
     expect(says(DAY8)).toContain('クロコパトラ「冥王星は、物語の星。」');
     expect(says(DAY8).some((l) => l.startsWith('たこ焼きブラザー'))).toBe(false);
-    expect(says(DAY9)).toContain('オニモンク「ようこそ、ようこそ。わしは、オニモンク。この都の、遊びの番人じゃ。」');
+    expect(says(DAY9)).toContain('オニモンク「海王星へ、ようこそ。わしは、オニモンク。この都の、遊びの番人じゃ。」');
+    // M-R360: every resident greets 「〇〇へ、ようこそ」
+    expect(says(DAY10)).toContain('MONBAN「……天王星へ、ようこそ…。」');
     expect(says(DAY10)).toContain('MONBAN「天王星は…俺の…受け持ちだ…。」');
     expect(says(DAY10).some((l) => l.startsWith('クロコパトラ'))).toBe(false);
     expect(says(DAY8).filter((l) => !l.includes('母に言いましたが'))[0]).toBe('KIMORIN「おはようございます。……今日は、冥王星だそうです。」');
@@ -63,7 +65,8 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     for (const d of [DAY8, DAY9, DAY10]) expect(d.find((s) => s.t === 'still')).toMatchObject({ image: 's/moon-temple' });
     // the next day is told: Neptune after Pluto, Earth after Uranus
     expect(says(DAY8)).toContain('クロコパトラ「次は、海王星ですわ。」');
-    expect(says(DAY10)).toContain('MONBAN「明日は…地球へ帰れ…。OBOLONが…待っている…。」');
+    // M-R360: OBOLON in the workshop says it (no MONBAN on the screen)
+    expect(says(DAY10)).toContain('OBOLON「明日は、、、地球へ、帰れ。地球の神殿で、、、待っている。」');
     expect(notes(DAY10)).toContain('明日は、地球へ帰ります。天王星で、グッズを作ってお店に並べる、ダチのお店やobolo商店を見て回ることは、このあとも自由にできます。天王星の{neo}のマイショップには、ホームの地図から、いつでも遊びに行けます');
   });
 
@@ -239,7 +242,7 @@ describe('days 8–10: the planet first, then the Moon workshop (M-R349)', () =>
     ['8 (new home)', DAY8_NEW_HOME, /物語/],
   ];
   for (const [day, steps, kind] of days)
-    it(`day ${day}: the 88 minutes run from the rocket, stop in the workshop where OBOLON teaches (TOLD); the day ends on the Moon (M-R352)`, () => {
+    it(`day ${day}: the 88 minutes run from the landing (M-R359), stop in the workshop where OBOLON teaches (TOLD); the day ends on the Moon (M-R352)`, () => {
       const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /\{name\}は、ついに、.+を、作れるようになる。/.test(s.text) && kind.test(s.text));
       expect(steps[teach + 1]).toEqual({ t: 'set', key: MAKE_TOLD, value: 'true' });
       const arrive = steps.findIndex((s) => s.t === 'arrive');
@@ -248,7 +251,8 @@ describe('days 8–10: the planet first, then the Moon workshop (M-R349)', () =>
       expect(go).toBeLessThan(teach);
       const clocks = steps.flatMap((s, i) => (s.t === 'clock' ? [{ i, on: s.on }] : []));
       expect(clocks[0]).toMatchObject({ on: true });
-      expect(clocks[0].i).toBeLessThan(arrive);
+      // M-R359: counted from the rocket's arrival on the planet (not during the flight)
+      expect(clocks[0].i).toBe(arrive + 1);
       const off = clocks.find((c) => !c.on)!;
       expect(off.i).toBeGreaterThan(go);
       expect(off.i).toBeLessThan(teach);

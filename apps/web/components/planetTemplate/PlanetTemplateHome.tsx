@@ -14,7 +14,7 @@ import { pinchGoes, PinchTracker, WheelPinch } from '@/lib/planetTemplate/pinch'
 import { armPlanetSound, clubBeat, soundScope } from '@/lib/planetTemplate/sfx';
 import { PlayView, type PlayStage } from './PlayView';
 import { Profile, type ProfileMiddleSlot, type ProfilePerson } from './Profile';
-import { castToast, residentOf, type CastChoices } from '@/lib/planetTemplate/castChoices';
+import { castToast, KEEP_LABEL, residentOf, type CastChoices } from '@/lib/planetTemplate/castChoices';
 import { Shades } from './saturn/Shades';
 import { TopBar } from './TopBar';
 import { defaultOpener, type FigureSlot, type WorkOpener } from './WorkView';
@@ -650,7 +650,7 @@ export function PlanetTemplateHome({
           })}
         </div>
       )}
-      {/* client 2026-11-28: ☆ a cast work into Bluena (as any member's work in the sky); no report for the cast */}
+      {/* client 2026-11-28 / M-R360: 〔Bluenaにしまう〕 a cast work (as any member's work in the sky); no report for the cast */}
       {opened && cast && castSaved !== null && (
         <button
           type="button"
@@ -662,13 +662,11 @@ export function PlanetTemplateHome({
             if (!castSaved) snd.current.cue(planet, 'skyKeep');
             toast(castSaved ? castToast.unsaved : castToast.saved);
           }}
-          aria-label={castSaved ? 'ブルーナからはずす' : 'お気に入り（ブルーナに保存）'}
+          aria-label={castSaved ? KEEP_LABEL.undo : KEEP_LABEL.keep}
           aria-pressed={castSaved}
           data-testid="cast-save"
         >
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9L3.4 9.5l6-.8z" />
-          </svg>
+          {castSaved ? KEEP_LABEL.done : KEEP_LABEL.keep}
         </button>
       )}
       {sky && hooks.sky?.({ close: () => setSky(false), toast })}

@@ -86,7 +86,7 @@ export interface HomeResident {
 const RES = (planet: string, id: string, name: string, line: string, side: 'l' | 'r'): HomeResident & { planet: string } => ({ planet, id, name, line, side, art: `/planet-home/res-${id}.webp` });
 export const HOME_RESIDENTS = [
   RES('venus', 'longg', 'ロングG', '……いい音だろ。', 'l'),
-  RES('venus', 'bossg', 'ボスG', '誰だ、お前ら。……ネオか。', 'r'),
+  RES('venus', 'bossg', 'ボスG', '金星へ、ようこそ。', 'r'), // M-R360: no 「ネオか。」 any more
   RES('mercury', 'freezie', 'フリージー', '音に乗っけると、100倍だ。', 'l'),
   RES('mercury', 'salmon', 'サーモン', 'おかえり。おかえり。', 'r'),
   RES('mars', 'hippo', 'ヒポキン', '……いい画だ。また見せに来い。', 'l'),

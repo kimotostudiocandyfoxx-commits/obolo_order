@@ -76,6 +76,7 @@ import {
   JOURNEY_PAYMENT,
   JOURNEY_WAIT_MS,
   journeyWaitSkippable,
+  D02_SKIPPED_KEY,
   MEMBERS_DAYS,
   type MembersDay,
   MAKE_COST,
@@ -2035,8 +2036,11 @@ export class DemoApi implements Api {
     return this.patchMe((u) => {
       if (!u.journeyCompletedAt || u.journeyDay >= JOURNEY_DONE) return {};
       // like the API: the skip works after every day but into days 4 and 8 (client 2026-11-28)
-      if (!(skip && journeyWaitSkippable(u.journeyDay)) && Date.now() < Date.parse(u.journeyCompletedAt) + JOURNEY_WAIT_MS) throw new ApiError(409, 'NOT_YET', 'not yet');
-      return { journeyDay: nextJourneyDay(u.journeyDay), journeyCompletedAt: null };
+      const early = Date.now() < Date.parse(u.journeyCompletedAt) + JOURNEY_WAIT_MS;
+      if (!(skip && journeyWaitSkippable(u.journeyDay)) && early) throw new ApiError(409, 'NOT_YET', 'not yet');
+      // M-R360: day 3's morning greeting reads whether the wait after day 2 was skipped
+      const story = u.journeyDay === 2 ? { story: { ...u.story, [D02_SKIPPED_KEY]: String(skip && early) } } : {};
+      return { journeyDay: nextJourneyDay(u.journeyDay), journeyCompletedAt: null, ...story };
     });
   }
 
@@ -2375,6 +2379,10 @@ export class DemoApi implements Api {
     });
     return historyPage(historyOrder(rows), cursor);
   }
+  async dachiKept(thread: string) {
+    this.dachiThreadOk(thread);
+    return [];
+  }
   async sendDachiMessage(thread: string, body: Parameters<Api['sendDachiMessage']>[1]) {
     this.dachiThreadOk(thread);
     await sleep(300);
@@ -2390,7 +2398,12 @@ export class DemoApi implements Api {
           ? { id: uid(), fromMe: true, character: null, kind: 'text', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, createdAt: now() }
           : 'fileId' in body
           ? { id: uid(), fromMe: true, character: null, kind: 'file', audioUrl: null, seconds: null, text: null, work: null, file: (this.s.clips ?? []).find((f) => f.id === body.fileId) ?? null, face: body.face ?? null, createdAt: now() }
-          : { id: uid(), fromMe: true, character: null, kind: 'work', audioUrl: null, seconds: null, text: null, work: body.work, face: body.face ?? null, createdAt: now() };
+          : 'kept' in body
+            ? (() => {
+                // M-R360: the demo keeps no one else's works in Bluena (nothing to send)
+                throw new ApiError(404, 'NOT_FOUND', 'Not found');
+              })()
+            : { id: uid(), fromMe: true, character: null, kind: 'work', audioUrl: null, seconds: null, text: null, work: body.work, face: body.face ?? null, createdAt: now() };
     const { cute: _cute, ...kept } = m;
     (this.s.dachiMsgs ??= []).push({ ...kept, thread });
     // R9 in the demo: KIMORIN⭐︎ answers with a set line (the server answers through the chat provider)

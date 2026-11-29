@@ -374,6 +374,8 @@ export interface Api {
   /** R10: every ダチ talk, newest first, with its last message */
   dachiHistory(cursor?: string | null): Promise<DachiHistoryPage>;
   /** a voice message (mediaId from uploadVoice, ≤ 60 s) or a Bluena work card; only between dachi */
+  /** M-R360 〔Bluenaから送る〕: the works kept in your Bluena, each with whether this ダチ may see it */
+  dachiKept(thread: string): Promise<import('@obolo/shared').BluenaSendable[]>;
   sendDachiMessage(thread: string, body: SendDachiMessageBody): Promise<DachiMessageView>;
   readDachiThread(thread: string): Promise<void>;
   /**

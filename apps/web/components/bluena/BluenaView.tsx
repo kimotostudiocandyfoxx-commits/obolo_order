@@ -518,7 +518,7 @@ function KeptList({ planet }: { planet: 'mercury' | 'mars' }) {
   const [list, reload] = useLoad<BluenaKeptView[]>(() => getApi().bluenaKept());
   if (list === null) return <Empty text="読みこみ中…" />;
   const mine = list.filter((k) => k.planet === planet);
-  if (!mine.length) return <CastKept planet={planet} empty={planet === 'mercury' ? '水星で気に入った曲を〔ブルーナにしまう〕と、ここに入る。' : 'まだ、しまった映像はない。'} />;
+  if (!mine.length) return <CastKept planet={planet} empty={planet === 'mercury' ? '水星で気に入った曲を〔Bluenaにしまう〕と、ここに入る。' : 'まだ、しまった映像はない。'} />;
   return (
     <div className="space-y-2">
       <CastKept planet={planet} empty="" />
@@ -541,7 +541,7 @@ function KeptList({ planet }: { planet: 'mercury' | 'mars' }) {
  * client 2026-11-28: the cast's works ☆-saved on the planet homes (GET /me/cast: the app's own characters, their works
  * are the app's files) — the picture, the title, whose; ✕ takes it out of Bluena
  */
-function CastKept({ planet, empty = 'まだ、しまった作品はない。星のホームで、住人の作品の☆をおすと、ここに入る。' }: { planet: FolderId; empty?: string }) {
+function CastKept({ planet, empty = 'まだ、しまった作品はない。星のホームで、住人の作品の〔Bluenaにしまう〕をおすと、ここに入る。' }: { planet: FolderId; empty?: string }) {
   const [view, reload] = useLoad<CastChoicesView | null>(() => getApi().castChoices().catch(() => null));
   const rows = (view?.saved ?? []).flatMap((s) => {
     const m = castOfWork({ id: s.id });

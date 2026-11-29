@@ -756,6 +756,9 @@ export class HttpApi implements Api {
   dachiHistory(cursor?: string | null) {
     return this.req<Awaited<ReturnType<Api['dachiHistory']>>>('GET', `/dachi/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
   }
+  dachiKept(thread: string) {
+    return this.req<Awaited<ReturnType<Api['dachiKept']>>>('GET', `/dachi/threads/${encodeURIComponent(thread)}/kept`);
+  }
   sendDachiMessage(thread: string, body: Parameters<Api['sendDachiMessage']>[1]) {
     return this.req<Awaited<ReturnType<Api['sendDachiMessage']>>>('POST', `/dachi/threads/${encodeURIComponent(thread)}/messages`, body);
   }

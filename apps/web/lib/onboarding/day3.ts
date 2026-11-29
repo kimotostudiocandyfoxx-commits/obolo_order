@@ -7,9 +7,13 @@ import { projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from 
 /**
  * DAY 3 【月 → 土星 → 月の工房（→ 月の広場）】 — wip/P02/c02.md D04-S002, c03.md D04-S003 → S005 → S002b → S005c → S007 (M-R349,
  * the planet first; the scene ids say D04 but it is day 3).
- *  - the Moon morning: Obolo Neo, Bluena (f_d04_bluena), 「作るのは、月。しまうのは、Bluena。見せるのは、、、星だ。」, the
- *    gate's 88 minutes (MONBAN on Bluena's screen), OBOLON 「、、、コロリンが、どう生きているか。土星へ、遊びに行け。」, the
- *    Sushimon at the rocket; the rocket leaves the Moon — the day's 88 minutes start here ('clock', SYS-S001 ①)
+ *  - the Moon morning (M-R360): KIMORIN's greeting by f_d02_skipped (day 2's wait skipped or waited), 「まだ、Obolo
+ *    Orderじゃない」 and Obolo Neo (the only place the name is said), the kororin as 「魔法の、しゃべる玉」, Bluena in a word
+ *    (f_d04_bluena; its use is told in D04-S002b), 〔ロケットに乗る〕 → the Saturn rocket's MV where the seven Sushimon
+ *    join (newHomeScenes.ts D3_SUSHIMON: a placeholder until its cuts exist) → the landing: the day's 88 minutes start
+ *    here ('clock', SYS-S001 ①, M-R359) → the Sushimon's oshi screen. No MONBAN on Bluena's screen any more
+ *  - D04-S003: the 88 minutes' screen on the first landing; the siblings greet 「土星へ、ようこそ。」 (no Neo talk)
+ *  - D04-S005: the first stranger's kororin → 〔Bluenaにしまう〕, {bati}'s hint once (f_d04_bluena_save = save / none)
  *  - Saturn (M-R257 / M-R259): the land of records, the takoyaki siblings' flashy record — touch its rolling kororins
  *    (D04-S005, the 'home' step: 星のホーム), then {bati}「工房に行こう！」
  *  - D04-S002b, through Bluena's gate in the Moon workshop (the 88 minutes stop there, workshop.ts): OBOLON shows the
@@ -28,78 +32,90 @@ import { projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from 
 export const D3_SEND_NOTE =
   '飛ばし先は3つ｜〔土星に飛ばす〕みんなが見られます（88時間、土星の巨大なDJレコードの上で、みんなのコロリンとサイファーし、土星のホームにも並びます。知らない人に推されることもあります。{neo}が土星にいない間も続きます）｜〔ダチに飛ばす〕ダチだけが見られます｜〔マイレコードに飛ばす〕{neo}だけが見られます｜どれを選んでも、土星の{neo}のマイレコードに並びます（Bluenaの中のコロリンと同じ物です）。{neo}は全部、ダチは〔土星〕と〔ダチ〕のもの、ダチでない人は〔土星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
 
+/** D04-S003's 〔画面〕 on first landing on Saturn (M-R360: the 88 minutes are told here, counted from the landing, M-R359) */
+export const D3_88_NOTE =
+  '星にいられるのは、一日88分。ロケットが星に着いた時から数えます（月の工房にいる間は止まります）。過ぎると、その日の星は終わり、次の日に、その続きから。月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日';
+/** D04-S002b's 〔画面〕 on Bluena (M-R360: moved here from the morning) */
+export const D3_BLUENA_NOTE =
+  'チャットの画面の右に、Bluenaのバナーができました。開くと、最初の棚（顔の記号）に、きのう作った{neo}の姿が、もう入っています（土星で〔Bluenaにしまう〕を押した人は、その誰かのコロリンも）｜Bluenaにしまった作品は、自分の作品も、誰かの作品も、いつでも見たり聴いたりできます。ダチとのチャットで、ダチに送ることもできます';
+/** D04-S005's 〔画面〕 after {bati}'s 「気に入ったら、Bluenaに、しまえるよ！…」 (M-R360) */
+export const D3_BLUENA_SAVE_NOTE = 'Bluenaにしまった作品は、いつでも見たり聴いたりできます。ダチとのチャットで、ダチに送ることもできます';
+/**
+ * D04-S005 (M-R360): the first stranger's kororin {neo} touched on Saturn — 〔Bluenaにしまう〕 lights beside it, {bati}
+ * tells it once, the screen, [save / none] (f_d04_bluena_save). The button on the planets' homes (castChoices.ts
+ * KEEP_LABEL) does the keeping; the story only asks once and keeps the answer.
+ */
+export const D3_BLUENA_SAVE: Step[] = [
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '気に入ったら、Bluenaに、しまえるよ！　いつでも、また聴けるんだ。' },
+  { t: 'notice', text: D3_BLUENA_SAVE_NOTE },
+  {
+    t: 'choice',
+    key: 'f_d04_bluena_save_pick',
+    options: [
+      { label: 'Bluenaにしまう', goto: 'd3-keep' },
+      { label: '押さずに進む', goto: 'd3-nokeep' },
+    ],
+  },
+  { t: 'label', id: 'd3-keep' },
+  { t: 'set', key: 'f_d04_bluena_save', value: 'save' },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'sparkle' }, // コロリンが、小さな光になって、{neo}のBluenaの中へ、すうっと吸いこまれる
+  { t: 'caption', text: 'コロリンを、Bluenaにしまった' },
+  { t: 'goto', id: 'd3-kept' },
+  { t: 'label', id: 'd3-nokeep' },
+  { t: 'set', key: 'f_d04_bluena_save', value: 'none' },
+  { t: 'se', sound: 'whoosh' }, // コロリンが、レコードの溝に、すうっと吸いこまれる
+  { t: 'label', id: 'd3-kept' },
+];
+
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY3_OLD: Step[] = [
-  // D04-S002 おはようございます／Bluena（M-R207：{bati}は2日目に生まれている。Bluenaと月の工房はここで）
+  // D04-S002 おはようございます／ロケットで土星へ（M-R360：スキップのあいさつ、コロリンは魔法のしゃべる玉、Bluenaは一言で渡す）
   { t: 'scene', id: 'D04-S002' },
   { t: 'bgm', track: 'moon' }, // 月の神殿の朝
   { t: 'caption', text: '3日目' },
   { t: 'still', image: 's/moon-temple' }, // 月の神殿。窓の外に、青い地球
   // KIMORINが、こちらを向いて立っている。足もとで、うんちピンポンくんと{bati}が、跳ねている
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon', '@bati'] },
-  { t: 'say', who: 'KIMORIN', text: 'おはようございます。いつまで寝ているのですか？', expr: 'stand' },
-  { t: 'say', who: 'KIMORIN', text: '私は、楽しみすぎて、一睡もしていません。', expr: 'stand' },
-  { t: 'say', who: 'KIMORIN', text: 'さぁ、早く、冒険の続きをしますよ。', expr: 'stand' },
+  // M-R360: the greeting by f_d02_skipped (〔待ちきれない〕 at the end of day 2 = 'true', waited the 24 hours = 'false';
+  // kept by the server's advanceJourney, StoryDay passes it in)
+  { t: 'branch', key: 'f_d02_skipped', cases: { true: 'd3-skipped' }, otherwise: 'd3-waited' },
+  { t: 'label', id: 'd3-skipped' },
+  { t: 'say', who: 'KIMORIN', text: 'おはようございます。私は、もちろん、スキップしました。', expr: 'stand' },
+  { t: 'say', who: 'KIMORIN', text: '……これ、待つ人、いるんですかね。', expr: 'stand' },
+  { t: 'goto', id: 'd3-greeted' },
+  { t: 'label', id: 'd3-waited' },
+  { t: 'say', who: 'KIMORIN', text: 'おはようございます。……24時間、待ちくたびれました。私は、スキップしましたけど。', expr: 'stand' },
+  { t: 'label', id: 'd3-greeted' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 光の柱の中に、黒い球のOBOLON
-  { t: 'say', who: 'OBOLON', text: '今日、行く場所は、、、土星だ。' },
-  { t: 'say', who: 'KIMORIN', text: '土星ですか。いいですね。せっかくObolo Orderになってあげたこの私を、しっかり案内してくださいね。' },
-  { t: 'say', who: 'OBOLON', text: 'まだお前はObolo Orderじゃない。' },
+  { t: 'say', who: 'KIMORIN', text: 'せっかくObolo Orderになってあげたこの私を、しっかり案内してくださいね。' },
+  { t: 'say', who: 'OBOLON', text: '、、、まだ、Obolo Orderじゃない。' },
   { t: 'say', who: 'KIMORIN', text: 'え？そうなの？', flip: true }, // OBOLONのほうを向いて
-  { t: 'say', who: 'OBOLON', text: 'Obolo Orderはみんなマナを自分の体から生成し、魔法を唱える。' },
-  { t: 'say', who: 'OBOLON', text: '{name}たちはまだマナを生成できないし、魔法も何も習得してない。' },
-  { t: 'say', who: 'OBOLON', text: 'そんな{name}たちのことを、、Obolo Neo、と呼ぶ。' },
+  { t: 'say', who: 'OBOLON', text: 'Obolo Orderは、みんな、、、自分の体から、マナを生成して、魔法を唱える。' },
+  { t: 'say', who: 'OBOLON', text: '{name}たちは、まだ、体からマナを生成できない。昨日の魔法も、、、マナジェムのマナを、借りて唱えたんだ。' },
+  { t: 'say', who: 'OBOLON', text: 'そんな{name}たちのことを、、、Obolo Neo、と呼ぶ。' },
   { t: 'say', who: 'KIMORIN', text: 'なるほど。Obolo Neoですか、響きは、嫌いじゃありませんね。' },
-  { t: 'say', who: 'OBOLON', text: '、、、旅立つ前に、、、渡したいものが、ある。' },
+  { t: 'say', who: 'OBOLON', text: '今日、行く星は、、、コロリンたちが住む、土星だ。' },
+  { t: 'say', who: 'KIMORIN', text: 'コロリン？　何ですか、それ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、魔法の、しゃべる玉だ。' },
+  { t: 'say', who: 'KIMORIN', text: '魔法のしゃべる玉？　意味がわかりません。' },
+  { t: 'say', who: 'OBOLON', text: '説明するより、、、実際に土星に行って、見た方が早い。' },
   { t: 'sprite', image: null },
-  { t: 'still', image: 's/bluena' }, // 光の柱から、白くて低い円柱のデバイスが二つ、ふわりと降りてくる
+  // 光の柱から、丸いものが二つ、ふわりと降りてくる。白くて低い円柱。ふちが紫に光り、上の面に、地球と月がひとつになった青い光の球
+  { t: 'still', image: 's/bluena' },
   { t: 'se', sound: 'sparkle' },
-  { t: 'caption', text: 'Bluenaを手に入れた' },
-  { t: 'set', key: 'f_d04_bluena', value: 'true' }, // the atelier's Bluena drawer opens from here
-  { t: 'say', who: 'OBOLON', text: 'Bluena（ブルーナ）だ。' },
-  { t: 'say', who: 'OBOLON', text: '星を越えても、、、これで繋がれる。' },
-  { t: 'say', who: 'OBOLON', text: 'Bluenaの中には、、、月への、門がある。' },
-  { t: 'say', who: 'OBOLON', text: '作る時は、、、門が開いて、この神殿の奥の、月の工房に、つながる。' },
   { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '作ったものは、、、Bluenaに、しまわれる。見せる時は、、、Bluenaから、星へ、投影する。' },
-  { t: 'say', who: 'OBOLON', text: '作るのは、月。しまうのは、Bluena。見せるのは、、、星だ。' },
-  { t: 'notice', text: 'チャットの画面の右に、Bluenaのバナーができました。最初の棚（顔の記号）に、きのう作った{neo}の姿が、もう入っています' },
-  { t: 'action', label: 'Bluenaで投影する' },
-  { t: 'se', sound: 'blip' },
-  { t: 'screen', open: true }, // 神殿の白い壁に、正方形のスクリーン。門の前のMONBAN
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'MONBAN', text: '……聞こえるか…。' },
-  { t: 'say', who: 'KIMORIN', text: '……これは....すごい発明品ですね。まぁ私の発明の方がすごいですけど。ね？うんちピンポンくん？' },
-  { t: 'sprite', image: ['', 'kimorin-sun', 'unchi-pinpon'] },
-  { t: 'say', who: 'うんちピンポンくん', text: 'うんポンうんポン！' },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'MONBAN', text: 'ただし…星への門が開くのは…一日、88分だ…。' },
-  { t: 'say', who: 'MONBAN', text: 'それを過ぎたら…門を閉める…。そしたら、バティ達は月に…お前たちは地球に、帰ってこい…。' },
-  { t: 'say', who: 'KIMORIN', text: 'じゃあ88分過ぎたら、めちゃくちゃ地球に帰ります。' },
-  { t: 'say', who: 'KIMORIN', text: 'うんちピンポンくんも、めちゃくちゃ月に帰ってください。' },
-  { t: 'sprite', image: ['', 'kimorin-sun', 'unchi-pinpon'] },
-  { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
-  { t: 'screen', open: false },
-  { t: 'sprite', image: null },
-  { t: 'notice', text: '星への門が開くのは、一日88分。過ぎると地球に帰り、次の日に、その続きから。月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日' },
-  // M-R349: the morning ends here — OBOLON sends {neo} to Saturn (the kororins are made after Saturn, in the Moon workshop)
+  { t: 'say', who: 'OBOLON', text: 'これを、持っていけ。、、、Bluenaだ。使い方は、あとで、教える。' },
+  { t: 'caption', text: 'Bluenaを手に入れた' },
+  { t: 'set', key: 'f_d04_bluena', value: 'true' }, // the atelier's Bluena drawer opens from here (its use is told in D04-S002b)
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、コロリンが、どう生きているか。土星へ、遊びに行け。' },
-  { t: 'say', who: 'KIMORIN', text: '言われなくても、行きます。' },
-  { t: 'sprite', image: ['', 'obolon'] }, // OBOLONの白い三日月の目が、細くなる。黒い球が、ゆっくり、こちらを見送る
-  { t: 'wait', s: 1.6, keepChat: true },
+  { t: 'say', who: 'OBOLON', text: 'よし。、、、ロケットに、乗れ。' },
+  { t: 'wait', s: 0.8, keepChat: true },
   { t: 'action', label: 'ロケットに乗る' },
+  // journeyNotes (newHomeScenes.ts D3_SUSHIMON): the Saturn rocket's MV (the seven Sushimon join on the way), the landing
+  // (the day's 88 minutes start there, M-R359) and the Sushimon's oshi screen
   { t: 'sprite', image: null },
-  { t: 'bgm', track: 'space' },
-  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
-  { t: 'still', image: 's/rocket-space' },
-  // Bluenaの上の青い光の球が、ふっと明るくなる（星への門が開いた）: the day's 88 minutes start here, in the morning (SYS-S001 ①, M-R349)
-  { t: 'clock', on: true },
-  { t: 'se', sound: 'sparkle' },
-  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] }, // {bati}とうんちピンポンくんが、その光に包まれて、となりの席に浮かぶ
-  { t: 'wait', s: 1.8 },
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/rocket-saturn' }, // 窓の外に、大きな輪のある星が近づいてくる
-  { t: 'se', sound: 'whoosh' },
 
   // D04-S003 趣味の悪い神殿（M-R257: 神殿をやめ、見わたすかぎりのレコードの大地。たこ焼き兄妹の派手なレコードの前）
   { t: 'scene', id: 'D04-S003' },
@@ -107,6 +123,8 @@ const DAY3_OLD: Step[] = [
   { t: 'bgm', track: 'saturn' },
   // 到着カット（止め絵＋ゆっくりしたカメラ）：空いっぱいの輪。夕焼けの大地に、巨大なレコードが何枚も地面に埋まるように並ぶ
   { t: 'arrive', image: 's/saturn-records', caption: '土星に着いた' },
+  // M-R360: the first time on a planet — the 88 minutes, briefly (MONBAN's projection of before is gone)
+  { t: 'notice', text: D3_88_NOTE },
   { t: 'cam', move: 'in' },
   // いちばん手前に、金ぴかのふちに赤い提灯、たこ焼きの形のマイクの針の派手なレコード
   { t: 'sprite', image: 'kimorin-sun' },
@@ -114,13 +132,11 @@ const DAY3_OLD: Step[] = [
   { t: 'still', image: 's/saturn-takoyaki-record' },
   { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] }, // 派手なレコードの陰から。左にブラザー、右にシスター
   { t: 'caption', text: 'たこ焼きブラザーとたこ焼きシスターが現れた' },
-  { t: 'say', who: 'たこ焼きシスター', text: '誰？　勝手に、私たちのレコードをのぞいてるのは。' },
-  { t: 'say', who: 'たこ焼きブラザー', text: 'この趣味のいいレコードに、何の用だZE!!' },
+  // M-R360: the residents greet with 「〇〇へ、ようこそ」 (no Neo self-introduction any more)
+  { t: 'say', who: 'たこ焼きシスター', text: '土星へ、ようこそ。' },
   { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
-  { t: 'say', who: 'KIMORIN', text: 'はじめまして、たこ焼きのお二人。私たちは、Obolo Neoです。' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'ああ、君たちは、Neoなのね。' },
   { t: 'say', who: 'たこ焼きブラザー', text: 'よろしくなZE!!' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'ってことは、土星に遊びに来たのね。' },
+  { t: 'say', who: 'たこ焼きシスター', text: '土星に、遊びに来たのね。' },
   { t: 'say', who: 'KIMORIN', text: '遊び、、？いえ、、、私達は、この秘密結社の正体を暴きに来たのです。' },
   { t: 'say', who: 'たこ焼きシスター', text: '遊んでる人って楽しそうで魅力的。とっても素敵だワ。私..大好きだワ' },
   { t: 'say', who: 'KIMORIN', text: '、、、ふふふふ。もももちろん、正体を暴くのも、楽しみの一環、つまり遊びなのです。' },
@@ -141,6 +157,9 @@ const DAY3_OLD: Step[] = [
   { t: 'notice', text: '転がっているコロリンを、つつく・はじく・投げると、そのコロリンが喋ります' },
   // 星のホーム：たこ焼き兄妹のレコード。ブラザーがはじく／MONBANのコロリンを、KIMORINがつつく（触ってみる）
   { t: 'home', planet: 'saturn', place: 'takoyaki' },
+  // M-R360: {neo}が、はじめて知らない誰かのコロリンに触る → 歌い終わると、コロリンの横に〔Bluenaにしまう〕が光る (told
+  // once, here; on the planets' homes the same button keeps someone's work in Bluena)
+  ...D3_BLUENA_SAVE,
   { t: 'sprite', image: null },
   { t: 'say', who: 'コロリン', text: '♪……今日も、異常なし…。♪', voice: 'MONBAN' }, // 黒いフードのMONBANのコロリン
   { t: 'sprite', image: 'kimorin-sun' },
@@ -162,7 +181,13 @@ const DAY3_OLD: Step[] = [
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
   { t: 'wait', s: 1.2 },
+  // M-R360: Bluena's use, told here at the first workshop (it was handed over in a word in the morning)
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'OBOLON', text: '、、、Bluenaの、使い方を、教える。' },
+  { t: 'say', who: 'OBOLON', text: 'Bluenaの中には、、、月への、門がある。星からでも、この工房に、来られる。' },
+  { t: 'say', who: 'OBOLON', text: '作ったものは、、、Bluenaに、しまわれる。見せる時は、、、Bluenaから、星へ、投影する。' },
+  { t: 'say', who: 'OBOLON', text: '作るのは、月。しまうのは、Bluena。見せるのは、、、星だ。' },
+  { t: 'notice', text: D3_BLUENA_NOTE },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、コロリンを、作れるようになる。' },
   TOLD, // ⑥: from here the kororin can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
@@ -317,7 +342,7 @@ const DAY3_OLD: Step[] = [
   { t: 'notice', text: '右上の〔ダチ〕に、名札が二つ並ぶ。白い狐の顔の『ダチ　KIMORIN』と、羅針盤の封印の『ダチ　{inviter}』' },
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '{neo}、声で、返してみよう！' },
-  { t: 'notice', text: 'ダチとの会話も、{bati}とのチャットと同じ画面です。マイクのボタンを押している間だけ録音され、離すと送る前に聞き直せます。Bluenaの作品も、カードで送れます' },
+  { t: 'notice', text: 'ダチとの会話も、{bati}とのチャットと同じ画面です。マイクのボタンを押している間だけ録音され、離すと送る前に聞き直せます。Bluenaの作品も（自分の作品も、星でBluenaにしまった誰かの作品も）、カードで送れます' },
   // the inviter's dachi talk full screen (POST /dachi/inviter sets Me.dachiAt) — the オボロカード unlock point
   // (DACHI_CHAT_OPEN); 〔声で返す〕 by the mic, 〔あとで〕. M-R353: no voice message from the inviter here
   { t: 'dachivoice', unlock: true },

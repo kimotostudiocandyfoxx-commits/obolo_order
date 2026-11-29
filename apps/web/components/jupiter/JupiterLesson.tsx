@@ -126,7 +126,7 @@ const OSHI: Beat[] = [
 // the spell (M-R142〜M-R145): {bati} shows the cards, 大根カイザー says what a spell is
 const SPELL_LINES: Line[] = [
   { who: 'bati', text: 'じゃあ、スペルは、こうなるね！' },
-  { who: 'kaiser', text: 'それが、スペルダ。{bati}が唱える、魔法の言葉ダ。スペルが変われば、できあがりも、変わるダ。ネオのうちは、なんとなくで、大丈夫ダ。' },
+  { who: 'kaiser', text: 'それが、スペルダ。{bati}が唱える、魔法の言葉ダ。スペルが変われば、できあがりも、変わるダ。はじめのうちは、なんとなくで、大丈夫ダ。' },
 ];
 
 const SPEAKER: Record<Who, string> = { kaiser: '大根カイザー', kimorin: 'KIMORIN', pinpon: 'うんちピンポンくん', bati: 'バティ', guide: '' };

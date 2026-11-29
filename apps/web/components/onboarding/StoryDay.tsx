@@ -2,7 +2,7 @@
 
 import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { batiLineVoiceOf } from '@/lib/onboarding/batiLine';
-import { JOURNEY_PAYMENT, MAKE_COST } from '@obolo/shared';
+import { D02_SKIPPED_KEY, JOURNEY_PAYMENT, MAKE_COST } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StoryPlayer, type StoryProgress } from '@/components/onboarding/StoryPlayer';
 import { getApi } from '@/lib/api';
@@ -115,7 +115,8 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         lookStandee: me.lookStandee ?? undefined,
         talkLook: me.talk ?? null,
         batiTalk: me.bati?.talk ?? null,
-        story: { ...me.story, ...joinFlags(me.story), ...(me.invitedByName ? {} : { f_inviter: 'none' }) },
+        // M-R360: f_d02_skipped (the wait after day 2 skipped or waited out, kept by the server) for day 3's greeting
+        story: { ...me.story, ...joinFlags(me.story), f_d02_skipped: me.story?.[D02_SKIPPED_KEY] ?? '', ...(me.invitedByName ? {} : { f_inviter: 'none' }) },
         made: madeFrom(me.story),
       }}
       lessonApi={realLessonApi}

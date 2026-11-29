@@ -147,8 +147,8 @@ interface Props {
   /** 'clock' steps: the day's 88 minutes run (on) or pause (off) — M-R22. */
   onClock?: (on: boolean) => void;
   /**
-   * The day's space time is over (88 minutes, SYS-S001): at the next calm moment MONBAN calls the
-   * visitor back on Bluena's screen, then `onTimeUp`. Never during drawing, saving or paying.
+   * The day's space time is over (88 minutes, SYS-S001): at the next calm moment {bati} says goodbye for the day (M-R360) —
+   * back to the Moon temple — then `onTimeUp`. Never during drawing, saving or paying.
    */
   timeUp?: boolean;
   onTimeUp?: () => void;
@@ -2341,6 +2341,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {timeUpShown && (
         <TimeUpOverlay
           muted={muted}
+          batiName={speakerName('バティ', v)}
           onDone={() => {
             setScreen(false);
             onTimeUp?.();

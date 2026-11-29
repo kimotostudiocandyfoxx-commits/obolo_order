@@ -73,7 +73,7 @@ function beforeSay(steps: readonly Step[], text: string, extra: Step[]): Step[] 
 }
 
 /**
- * the rocket from the Moon to today's planet — the day's 88 minutes start here (SYS-S001 ①, M-R349: days 3–10 count
+ * the rocket from the Moon to today's planet — the day's 88 minutes start as it lands (SYS-S001 ①, M-R359: days 3–10 count
  * from the morning's rocket; they stop in the Moon workshop, lib/onboarding/workshop.ts)
  */
 function rocket(arrive: string, image: string): Step[] {
@@ -83,11 +83,12 @@ function rocket(arrive: string, image: string): Step[] {
     { t: 'bgm', track: 'space' },
     { t: 'se', sound: 'rocket' },
     { t: 'still', image: 's/rocket-space' },
-    { t: 'clock', on: true },
     { t: 'wait', s: 1.2 },
     { t: 'se', sound: 'arrive' },
     // 到着カット（止め絵＋ゆっくりしたカメラ） + 〔テロップ：〇〇に着いた〕
     { t: 'arrive', image, caption: arrive },
+    { t: 'clock', on: true }, // M-R359: counted from the rocket's arrival on the planet
+
     { t: 'cam', move: 'in' },
   ];
 }
@@ -123,7 +124,7 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'bgm', track: 'night' },
   // 氷の平原に、気球が一つ降りてくる。かごから、ワインレッドのドレスのワニの貴婦人が、扇子をひらいて降りてくる。頭に小さなティアラ
   { t: 'sprite', image: 'crocopatra' },
-  { t: 'say', who: CROCO, text: 'あら。ようこそ、{neo}。わたくし、クロコパトラ。この星の書庫を、おあずかりしておりますの。' },
+  { t: 'say', who: CROCO, text: 'あら。冥王星へ、ようこそ、{neo}。わたくし、クロコパトラ。この星の書庫を、おあずかりしておりますの。' },
   { t: 'say', who: CROCO, text: '冥王星は、物語の星。' },
   { t: 'say', who: CROCO, text: '空の灯りは、ぜんぶ、どなたかの物語ですのよ。' }, // 扇子で空を指して
   // {neo}が、空の灯りの一つに触れる。氷の結晶の本が、ふわりと降りてきて、表紙が開く。どなたかの、短いお話（M-R349）
@@ -269,7 +270,7 @@ export const DAY9_BEFORE: Step[] = [
   // 都のまん中に、巻き貝の形の建物。入口のまわりだけ、ネオンが灯っている。看板『ナガレを越えて』
   // 巻き貝の館の入口に、背の高い鬼のお坊さん。青いうろこの肌に、青く光る目。笠にまるいゴーグル。肩に、画面のついた古いラジカセ
   { t: 'sprite', image: 'onimonk' },
-  { t: 'say', who: 'オニモンク', text: 'ようこそ、ようこそ。わしは、オニモンク。この都の、遊びの番人じゃ。' },
+  { t: 'say', who: 'オニモンク', text: '海王星へ、ようこそ。わしは、オニモンク。この都の、遊びの番人じゃ。' },
   { t: 'say', who: 'オニモンク', text: '海王星は、ゲームの星。月の工房で作った遊びが、ここで館になって、灯りがともるのじゃ。' },
   ...oshi('オニモンク'),
   // 潜水艇の中の札
@@ -413,6 +414,7 @@ export const DAY10_BEFORE: Step[] = [
   // 雲の上の野原に、黒い煙が湧く。黒いフードの長いローブ。額に金色の目がひとつ。MONBANが現れる
   { t: 'se', sound: 'smoke' },
   { t: 'sprite', image: ['monban', 'kimorin-sun'] },
+  { t: 'say', who: 'MONBAN', text: '……天王星へ、ようこそ…。' }, // M-R360: every planet's resident greets on arrival
   { t: 'say', who: 'KIMORIN', text: '……門番さん？　門は、いいのですか？' },
   { t: 'say', who: 'MONBAN', text: '天王星は…俺の…受け持ちだ…。' },
   { t: 'say', who: 'MONBAN', text: '天王星は…グッズの星だ…。月の工房で作ったグッズが…この町で…品物になって並ぶ…。' },
@@ -506,7 +508,7 @@ export const DAY10_BEFORE: Step[] = [
   { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
   { t: 'sprite', image: null },
   { t: 'se', sound: 'whoosh' }, // 見本が、すうっと、{neo}のBluenaの中へ吸いこまれる
-  // 工房の白い壁に、Bluenaのスクリーン。スクリーンの中に、天王星の町のはしの、{neo}のお店。そばに、MONBAN
+  // 工房の白い壁に、Bluenaのスクリーン。スクリーンの中に、天王星の町のはしの、{neo}のお店（M-R360: MONBAN is not on it）
   ...projection('s/uranus-shop', 'city'),
   // 見本のカードの下に、ボタンが三つ光る：〔天王星に飛ばす〕〔ダチに飛ばす〕〔マイショップに飛ばす〕
   { t: 'notice', text: URANUS_SEND_NOTE },
@@ -514,22 +516,23 @@ export const DAY10_BEFORE: Step[] = [
   // ボタンを押す。レンズの光がスクリーンの中の{neo}のお店の窓に届く。見本が形になって棚に収まる。店の小窓に、灯りがつく
   { t: 'l2', what: 'm-publish-goods' },
   { t: 'notice', text: '{neo}のマイショップに並べました。注文はしていません' },
-  { t: 'sprite', image: 'monban' },
-  { t: 'say', who: 'MONBAN', text: '……悪くない…。' },
+  // M-R360: the workshop's OBOLON says what MONBAN said from the screen
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: '、、、悪くない。' },
   { t: 'sprite', image: null },
   { t: 'goto', id: 'u-join' },
   { t: 'label', id: 'u-none' },
   { t: 'set', key: 'f_m_uranus_goods', value: 'none' },
-  ...projection('s/uranus-shop', 'city'), // スクリーンの中に、天王星の町のはしの、{neo}のお店。そばに、MONBAN
-  { t: 'sprite', image: 'monban' },
-  { t: 'say', who: 'MONBAN', text: '作るのは…いつでもいい…。' },
+  ...projection('s/uranus-shop', 'city'), // スクリーンの中に、天王星の町のはしの、{neo}のお店
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: '、、、作るのは、いつでもいい。' },
   { t: 'sprite', image: null },
   { t: 'label', id: 'u-join' },
   { t: 'notice', text: '〔ダチの店〕の札を押すと、ダチのお店を訪ねられます。気球で渡ります' },
   ...stamp('uranus'), // {neo}の金色の切符に、天王星のスタンプが、ぽん、と押される
-  { t: 'sprite', image: ['monban', 'kimorin-sun'] },
-  { t: 'say', who: 'MONBAN', text: 'これで…星は…ぜんぶだ…。' },
-  { t: 'say', who: 'MONBAN', text: '明日は…地球へ帰れ…。OBOLONが…待っている…。' },
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'OBOLON', text: '、、、これで、星は、ぜんぶだ。' },
+  { t: 'say', who: 'OBOLON', text: '明日は、、、地球へ、帰れ。地球の神殿で、、、待っている。' },
   { t: 'say', who: 'KIMORIN', text: '……いよいよ、ですね。' },
   ...screenGone('uranus', '明日は、地球へ帰ります。天王星で、グッズを作ってお店に並べる、ダチのお店やobolo商店を見て回ることは、このあとも自由にできます。天王星の{neo}のマイショップには、ホームの地図から、いつでも遊びに行けます'),
   { t: 'sprite', image: 'kimorin-sun' },
@@ -621,13 +624,10 @@ export const M_END: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'oboloとは、、、' },
   // 黒い球の後ろに、日食のような金の光の輪が、ちらりと広がる
   { t: 'se', sound: 'gong' },
-  { t: 'bgm', track: 'monban' },
+  { t: 'wait', s: 1.2 },
+  // M-R360: no MONBAN on the screen any more — スクリーンが、ぷつり、と閉じる
   { t: 'sprite', image: null },
-  { t: 'screen', open: true },
-  { t: 'say', who: 'MONBAN', text: 'おい待て、そこまでだ。' }, // スクリーンの中
-  // スクリーンが、ぷつり、と閉じる
   { t: 'se', sound: 'blip' },
-  { t: 'screen', open: false },
   { t: 'bgm', track: 'ending' },
   { t: 'sprite', image: ['@bati', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '……また、そこまで、でしたね。' },

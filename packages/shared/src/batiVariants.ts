@@ -256,6 +256,32 @@ export const BATI_VARIANTS: Record<string, BatiVariantSet> = {
     galcool: "工房に行こう！",
     galkansai: "工房に行こか！",
   },
+  // M-R360: SYS-S001 (the 88 minutes are over) and D04-S005 (〔Bluenaにしまう〕) — provisional variants for the story session
+  // (the style in one sentence of each, M-R225)
+  "今日は、ここまでだね。また明日！": {
+    teinei: "今日は、ここまでデス。また明日！",
+    kansai: "今日は、ここまでやな。また明日！",
+    cool: "今日は、ここまでだ。また明日！",
+    mellow: "今日は、ここまでだね〜。また明日！",
+    amae: "今日は、ここまでなの……？　また明日！",
+    gal: "今日は、ここまでだね！　また明日！",
+    galfuwa: "今日は〜、ここまでだね〜。また明日！",
+    galane: "今日は、ここまでね。また明日！",
+    galcool: "今日は、ここまで。また明日！",
+    galkansai: "今日は、ここまでやな！　また明日！",
+  },
+  "気に入ったら、Bluenaに、しまえるよ！　いつでも、また聴けるんだ。": {
+    teinei: "気に入ったら、Bluenaに、しまえるよ！　いつでも、また聴けるんだ。",
+    kansai: "気に入ったら、Bluenaに、しまえるで！　いつでも、また聴けるんだ。",
+    cool: "気に入ったら、Bluenaに、しまえる。いつでも、また聴けるんだ。",
+    mellow: "気に入ったら〜、Bluenaに、しまえるよ〜。いつでも、また聴けるんだ。",
+    amae: "気に入ったら、Bluenaに、しまえるよ……！　いつでも、また聴けるんだ。",
+    gal: "気に入ったら、Bluenaに、しまえるよ！　いつでも、また聴けるし！",
+    galfuwa: "気に入ったら〜、Bluenaに、しまえるよ〜！　いつでも、また聴けるんだ。",
+    galane: "気に入ったら、Bluenaに、しまえるわよ！　いつでも、また聴けるんだ。",
+    galcool: "気に入ったら、Bluenaに、しまえる。いつでも、また聴けるんだ。",
+    galkansai: "気に入ったら、Bluenaに、しまえるで！　いつでも、また聴けるんだ。",
+  },
   "じゃあ、話してみて！": {
     teinei: "じゃあ、話してみて！",
     kansai: "ほな、話してみて！",

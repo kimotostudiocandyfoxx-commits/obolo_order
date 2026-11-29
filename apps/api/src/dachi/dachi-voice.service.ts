@@ -33,6 +33,8 @@ import {
   isVoiceSound,
   type VoiceSound,
   readNamesAloud,
+  type BluenaSendable,
+  type DachiWorkCardView,
 } from '@obolo/shared';
 import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -45,14 +47,15 @@ import { DachiService } from './dachi.service';
 import { DachiVoiceDraftService } from './voice-draft.service';
 import { CuteVoiceService } from './cute-voice.service';
 import { talkLookOf } from '../look/talk';
+import { PlanetWorksService } from '../planets/planet-works.service';
 
 type Row = typeof dachiMessages.$inferSelect;
 /** M-R234: the sender's expression kept beside the card (or alone, for a voice) */
 const faceOf = (j: unknown) => (j && typeof j === 'object' && isTalkFace((j as { face?: unknown }).face) ? (j as { face: TalkFace }).face : null);
-const cardOf = (j: unknown): DachiWorkCard | null => {
+const cardOf = (j: unknown): DachiWorkCardView | null => {
   if (!j || typeof j !== 'object') return null;
-  const { face: _face, ...card } = j as DachiWorkCard & { face?: unknown };
-  return card as DachiWorkCard;
+  const { face: _face, ...card } = j as DachiWorkCardView & { face?: unknown };
+  return card as DachiWorkCardView;
 };
 type NewRow = typeof dachiMessages.$inferInsert;
 /** a text message's words (work_json { text }) */
@@ -117,7 +120,16 @@ export class DachiVoiceService {
     @Optional() private readonly mixer?: DachiVoiceDraftService,
     /** client 2026-11-27: the default cute voice that reads the words of a member who is not recorded */
     @Optional() private readonly cute?: CuteVoiceService,
+    /** M-R360 〔Bluenaから送る〕: a work kept in Bluena, as a card the ダチ may see */
+    @Optional() private readonly works?: PlanetWorksService,
   ) {}
+
+  /** M-R360: the 〔Bluenaから送る〕 picker for this ダチ thread (a person only; characters get none) */
+  async sendable(userId: string, thread: string): Promise<BluenaSendable[]> {
+    await this.mustReach(userId, thread);
+    if (isCharacterThread(thread) || !this.works) return [];
+    return this.works.sendable(userId, thread);
+  }
 
   // ── small lookups (stubbed in tests) ──
 
@@ -386,6 +398,11 @@ export class DachiVoiceService {
       }
       // the 「そのまま」 draft made from the same take before 「きれい」 was chosen: the recording is not kept beside it
       if (body.drop && this.mixer) await this.mixer.discard(userId, body.drop).catch((e: unknown) => this.log.warn(`draft not dropped: ${String(e)}`));
+    } else if ('kept' in body) {
+      // M-R360 〔Bluenaから送る〕: someone else's work kept in Bluena — its card from its store, only to a ダチ who may see it
+      if (character || !this.works) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
+      const card = await this.works.keptCard(userId, thread, body.kept);
+      row = { ...base, kind: 'work', workJson: body.face ? { ...card, face: body.face } : card };
     } else {
       row = { ...base, kind: 'work', workJson: body.face ? { ...body.work, face: body.face } : body.work };
     }
@@ -398,7 +415,9 @@ export class DachiVoiceService {
           ? { title: `💬 ${name}から、メッセージ`, body: body.text.length > 40 ? `${body.text.slice(0, 40)}…` : body.text }
           : file
             ? { title: `📎 ${name}から、${CLIP_WORD[file.kind]}`, body: 'ひらいて見てみよう' }
-            : { title: `🎤 ${name}から、声のメッセージ`, body: 'ひらいて聞いてみよう' };
+            : row.kind === 'work'
+              ? { title: `✦ ${name}から、作品`, body: cardOf(row.workJson)?.title || 'ひらいて見てみよう' }
+              : { title: `🎤 ${name}から、声のメッセージ`, body: 'ひらいて聞いてみよう' };
       void this.push
         .notify(thread, { ...n, url: `/moon/atelier?tab=dachi&dachi=${userId}`, tag: `dachi-${userId}` })
         .catch((e: unknown) => this.log.warn(`push failed: ${String(e)}`));
@@ -451,7 +470,7 @@ export class DachiVoiceService {
       words = body.caption?.trim() || (heard ? await this.transcribeVoice(userId, heard).catch(() => '') : '');
       if (words && (await moderateText(words, this.llm)).flagged) return null;
     } else if ('fileId' in body) words = `（${fileWords(fileOf(sent.workJson))}を送りました）`;
-    else words = `（作品「${body.work.title || '作品'}」を送りました）`;
+    else if ('work' in body) words = `（作品「${body.work.title || '作品'}」を送りました）`;
     if (!words) return null;
     const past = (await this.rows(this.where(userId, 'kimorin'), 12)).filter((r) => r.id !== sent.id).map((r) => this.turnOf(r)).filter((t): t is ChatTurn => !!t?.text);
     const me = await this.journey(userId);

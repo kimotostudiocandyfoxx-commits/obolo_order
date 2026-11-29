@@ -40,18 +40,13 @@ const DAY5_OLD: Step[] = [
   { t: 'sprite', image: null },
   { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
   { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, in the morning (SYS-S001 ①, M-R349)
   { t: 'bgm', track: 'space' },
   { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
   { t: 'wait', s: 1.2 },
-  { t: 'se', sound: 'blip' },
-  { t: 'screen', open: true },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  // M-R360: no MONBAN on Bluena's screen any more — KIMORIN's guess is said to himself in the rocket
+  { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、食べ物なんです。' },
   { t: 'say', who: 'KIMORIN', text: 'たこ焼き、大根ときて。次は、パスタ伯爵が、いるのでしょう。' },
-  { t: 'say', who: 'MONBAN', text: '水星には…冷蔵庫の、フリージーが、いる…。' },
-  { t: 'screen', open: false },
-  { t: 'say', who: 'KIMORIN', text: 'やっぱり、冷蔵庫でしたか。' },
   { t: 'sprite', image: null },
   // 到着カット（止め絵＋ゆっくりしたカメラ）：雲の下は、見わたすかぎりの青い海
   { t: 'still', image: 's/rocket-over-sea' },
@@ -64,6 +59,7 @@ const DAY5_OLD: Step[] = [
   { t: 'se', sound: 'whoosh' }, // ロケットが、氷の大陸に着陸する
   { t: 'still', image: 's/mercury-ice' },
   { t: 'se', sound: 'arrive' },
+  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket lands on the planet (SYS-S001 ①, M-R359)
   { t: 'bgm', track: 'mercury' },
   { t: 'caption', text: '水星に着いた' },
 
@@ -75,10 +71,8 @@ const DAY5_OLD: Step[] = [
   { t: 'say', who: '？？？', text: 'その通りだ。', voice: 'フリージー' },
   { t: 'sprite', image: ['freezy', 'kimorin-sun'] }, // 氷の上に、白い冷蔵庫が一台。ぶーん、と鳴っている
   { t: 'caption', text: 'フリージーが現れた' },
-  { t: 'say', who: 'フリージー', text: '俺の氷の島に、何の用だ。' },
-  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
-  { t: 'say', who: 'フリージー', text: 'なんだ、ネオか。じゃあ、曲を聴きに来たってことだな。' },
-  { t: 'say', who: 'フリージー', text: 'ようこそ。俺は、フリージーだ。海を、見せてやる。' },
+  { t: 'say', who: 'フリージー', text: '水星へ、ようこそ。' },
+  { t: 'say', who: 'フリージー', text: '俺は、フリージーだ。海を、見せてやる。' },
 
   // D06-S005 音楽の船の海／音に乗っけると、100倍（見るだけ。飛ばした曲が、船になって88時間遊泳する）
   { t: 'scene', id: 'D06-S005' },

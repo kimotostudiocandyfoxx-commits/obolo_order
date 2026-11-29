@@ -2,6 +2,7 @@
 
 import type { ContinentView, FavouriteSlots, HomePlanet, HomeWork } from '@obolo/shared';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { KEEP_LABEL, KEEP_TOAST } from '@/lib/planetTemplate/castChoices';
 import { templateConfig } from '@/lib/planetTemplate/config';
 import { clamp, isDrag } from '@/lib/planetTemplate/layout';
 import type { Body } from '@/lib/planetTemplate/motion';
@@ -806,21 +807,20 @@ function WorkOpen({
       <div className={x.acts} onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
-          className={`${x.favb} ${saved ? x.done : ''}`}
-          aria-label="お気に入り（ブルーナに保存）"
+          className={`${x.keepb} ${saved ? x.done : ''}`}
+          aria-pressed={saved}
           data-testid="work-save"
           onClick={async () => {
             if (saved || mine) return;
             if (await source.save(w, true).catch(() => false)) {
               setSaved(true);
               snd.cue(planet, 'skyKeep');
-              toast('⭐ ブルーナに保存したよ');
+              toast(KEEP_TOAST.saved);
             }
           }}
         >
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9L3.4 9.5l6-.8z" />
-          </svg>
+          {/* M-R360: 〔Bluenaにしまう〕 (no ☆) */}
+          {saved ? KEEP_LABEL.done : KEEP_LABEL.keep}
         </button>
         {!mine && (
           <button

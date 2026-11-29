@@ -42,8 +42,9 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   yes('、、、{name}。たまごが、育った。', 'たまごが、育った。'),
   no('、、、最後のたまごは、、、{name}の言葉で、かえる。'), // 「、、、言葉で、かえる。」: whose words is lost
   // day 3 (D04-S002, D04-S002b)
-  yes('{name}たちはまだマナを生成できないし、魔法も何も習得してない。', 'まだマナを生成できないし、魔法も何も習得してない。'),
-  no('そんな{name}たちのことを、、Obolo Neo、と呼ぶ。'),
+  // M-R360 addendum: the mana explanation and Obolo Neo (the only place the name is said)
+  yes('{name}たちは、まだ、体からマナを生成できない。昨日の魔法も、、、マナジェムのマナを、借りて唱えたんだ。', 'まだ、体からマナを生成できない。昨日の魔法も、、、マナジェムのマナを、借りて唱えたんだ。'),
+  no('そんな{name}たちのことを、、、Obolo Neo、と呼ぶ。'), // 「そんな、、、ことを」 loses whom
   yes('ここが、、、月の工房だ。{name}たちの相方の、家で、、、仕事場だ。', 'ここが、、、月の工房だ。相方の、家で、、、仕事場だ。'),
   yes('、、、{name}は、ついに、コロリンを、作れるようになる。', 'ついに、コロリンを、作れるようになる。'),
   yes('、、、作ったコロリンは、飛ばせる。誰に見せるかは、{name}が、選べ。', '作ったコロリンは、飛ばせる。誰に見せるかは、選べ。'),
@@ -67,6 +68,10 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   no('、、、決めるのは、{name}だ。'),
   yes('{name}。1日目、宇宙に行きたいか、\n聞いたな。', '1日目、宇宙に行きたいか、\n聞いたな。'),
   yes('、、、{name}は、もう、八つの星を、渡ってきた。', 'もう、八つの星を、渡ってきた。'),
+  // Obolo Order early, from the settings (SYS-S002; M-R360: OBOLON says what MONBAN said on Bluena's screen)
+  yes('、、、{name}。旅の途中で、Obolo Orderに、なりたいのか。', '旅の途中で、Obolo Orderに、なりたいのか。'),
+  no('Obolo Orderになると、、、{name}の体から、マナが湧くようになる。{bati}のマナも、切れなくなる。'), // {bati}'s name is in it too
+  yes('、、、決めるのは、{name}だ。11日目まで、待っても、いい。', '11日目まで、待っても、いい。'),
   // the invitation (SYS-S004)
   no('{name}のマナジェムも、、、誰かが、贈ったものだ。'), // 「マナジェムも、、、」: whose gem is lost
   // after the journey (M-END-S001)

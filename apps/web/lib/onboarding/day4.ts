@@ -42,19 +42,14 @@ const DAY4_OLD: Step[] = [
   { t: 'sprite', image: null },
   { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
   { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon in the morning (SYS-S001 ①, M-R349)
   { t: 'bgm', track: 'space' },
   { t: 'sprite', image: ['@bati', 'unchi-pinpon'] }, // Bluenaの光に包まれて、となりの席に浮かんでいる
   { t: 'wait', s: 1.2 },
-  { t: 'se', sound: 'blip' }, // KIMORINが、Bluenaを光らせる。ロケットの壁に正方形のスクリーン。門の前のMONBAN
-  { t: 'screen', open: true },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: 'MONBANさん、、、私、分かりました。' },
+  // M-R360: no MONBAN on Bluena's screen any more — KIMORIN's guess is said to himself in the rocket
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '私、分かりました。' },
   { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、たこ焼き。そうですよね？' },
   { t: 'say', who: 'KIMORIN', text: 'OBOLONも、よくよく見たら、焦げたたこ焼きでは、ありませんか。' },
-  { t: 'say', who: 'MONBAN', text: '木星には…大根カイザーが、いる…。' },
-  { t: 'screen', open: false },
-  { t: 'say', who: 'KIMORIN', text: 'なるほど。やはり、大根でしたか。' },
   { t: 'sprite', image: null },
   { t: 'still', image: 's/rocket-jupiter' },
   { t: 'se', sound: 'whoosh' },
@@ -62,6 +57,7 @@ const DAY4_OLD: Step[] = [
   { t: 'se', sound: 'arrive' },
   // 到着カット（止め絵＋ゆっくりしたカメラ）：緑の縞もようの雲が切れると、見わたすかぎりの大森林
   { t: 'arrive', image: 's/arr-jupiter-canopy', caption: '木星に着いた' },
+  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket lands on the planet (SYS-S001 ①, M-R359)
   { t: 'cam', move: 'in' },
   { t: 'still', image: 's/jupiter-forest' },
   { t: 'sprite', image: 'kimorin-sun' },
@@ -72,9 +68,8 @@ const DAY4_OLD: Step[] = [
   { t: 'still', image: 's/jupiter-daikon' }, // 並んだ木のうちの一本だけ、幹が白くて太い。てっぺんに、青い葉の冠。大根だった
   { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
   { t: 'caption', text: '大根カイザーが現れた' },
-  { t: 'say', who: '大根カイザー', text: '木星で、何をしているダ？　お前ら、誰ダ？' },
-  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
-  { t: 'say', who: '大根カイザー', text: 'なんダ、ネオか。アートを、見に来たのダな。' },
+  { t: 'say', who: 'KIMORIN', text: '……たこ焼きでは、ありませんでしたか。' },
+  { t: 'say', who: '大根カイザー', text: '木星へ、ようこそダ。' },
   { t: 'say', who: '大根カイザー', text: '我が、木星の森を、見せてやるダ。' },
 
   // D05-S005 蝶の森／「いい言葉ですね」（見るだけ。飛ばしたアートが、蝶になって88時間羽ばたく）

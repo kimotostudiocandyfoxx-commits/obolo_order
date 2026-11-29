@@ -69,6 +69,12 @@ export class DachiController {
     return this.voice.messages(userId, checkThread(id), { before: before?.slice(0, 40) || undefined, limit: Number(limit) || undefined });
   }
 
+  /** M-R360 〔Bluenaから送る〕: the works kept in your Bluena, each with whether this ダチ may see it */
+  @Get('threads/:id/kept')
+  kept(@UserId() userId: string, @Param('id') id: string) {
+    return this.voice.sendable(userId, checkThread(id));
+  }
+
   /** a voice message (from POST /media/voice, ≤ 60 s) or a Bluena work card — only to a dachi */
   @Post('threads/:id/messages')
   async send(@UserId() userId: string, @Param('id') id: string, @Body() body: unknown, @Req() req: Request) {

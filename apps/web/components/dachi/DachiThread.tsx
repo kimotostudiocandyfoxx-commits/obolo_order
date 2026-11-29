@@ -1,6 +1,7 @@
 'use client';
 
-import type { DachiMessageView, DachiThreadView, DachiWorkCard } from '@obolo/shared';
+import { BLUENA_SEND_WORDS, type DachiMessageView, type DachiThreadView, type DachiWorkCard, type DachiWorkCardView } from '@obolo/shared';
+import { keptRows, type KeptRow } from '@/lib/dachi/kept';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -74,6 +75,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const [err, setErr] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [works, setWorks] = useState<BluenaWork[] | null>(null);
+  const [kept, setKept] = useState<KeptRow[] | null>(null);
   /** client 2026-11-24: the text field is open (the keyboard beside the mic) */
   const [typing, setTyping] = useState(false);
   // client 2026-11-27 (shared/cuteVoice.ts): a member who is not recorded — their words are read by the default cute
@@ -268,6 +270,23 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     }
   };
 
+  // M-R360 〔Bluenaから送る〕: the works kept in Bluena (members' works checked by the server for this ダチ, the residents')
+  const openKept = async () => {
+    setKept([]);
+    const [members, cast] = await Promise.all([getApi().dachiKept(id).catch(() => []), getApi().castChoices().catch(() => null)]);
+    setKept(keptRows(members, cast, typeof window === 'undefined' ? '' : window.location.origin));
+  };
+  const sendKept = async (r: KeptRow) => {
+    if (!r.ok) return;
+    setKept(null);
+    setErr(null);
+    try {
+      sent(await getApi().sendDachiMessage(id, r.from === 'member' ? { kept: { kind: r.row.kind, id: r.row.id } } : { work: r.card }));
+    } catch (e) {
+      setErr(e instanceof ApiError && e.code === 'NOT_FOUND' ? BLUENA_SEND_WORDS.hidden : e instanceof ApiError ? e.message : String(e));
+    }
+  };
+
   const openWorks = async () => {
     if (!me) return;
     setWorks([]);
@@ -361,6 +380,19 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
               </p>
             )}
             {msgs === null && <p className="mb-1 text-center text-xs text-white/40">…</p>}
+            {/* M-R360 〔Bluenaから送る〕: a work kept in Bluena from a planet, sent as a card (a person's thread only) */}
+            {person && !typing && (
+              <div className="mb-1.5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => void openKept()}
+                  data-testid="bluena-send"
+                  className="rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.46)] px-3.5 py-1 text-[12px] font-bold text-[#dfe6ff] backdrop-blur-[10px] active:scale-95"
+                >
+                  {BLUENA_SEND_WORDS.button}
+                </button>
+              </div>
+            )}
             {typing ? (
               <TalkComposer key={bar} micPath="dachi" startTyping placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />
             ) : (
@@ -415,6 +447,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
 
       {ring.node}
       {works && <WorkPicker works={works} onPick={(c) => void sendWork(c)} onClose={() => setWorks(null)} />}
+      {kept && <KeptPicker rows={kept} onPick={(r) => void sendKept(r)} onClose={() => setKept(null)} />}
       {menu && thread && (
         <SafetyMenu
           who={thread}
@@ -472,7 +505,7 @@ const loadGame = (id: string) => getApi().game(id);
 const loadBook = (id: string) => getApi().book(id);
 
 /** a Bluena work sent as a card */
-function WorkCardView({ card, mine, big }: { card: DachiWorkCard; mine?: boolean; big?: boolean }) {
+function WorkCardView({ card, mine, big }: { card: DachiWorkCardView; mine?: boolean; big?: boolean }) {
   const sound = card.kind === 'song' || card.kind === 'kororin' || card.kind === 'radio';
   const film = card.kind === 'mv' || card.kind === 'video';
   return (
@@ -484,6 +517,7 @@ function WorkCardView({ card, mine, big }: { card: DachiWorkCard; mine?: boolean
       <div className="space-y-1 p-2.5">
         <p className="text-[10.5px] tracking-[0.2em] text-amber-200/80">✦ {WORK_WORD[card.kind]}</p>
         {(card.title || card.text) && <p className="line-clamp-3 text-[13.5px] leading-snug text-amber-50">{card.title || card.text}</p>}
+        {card.by && <p className="text-[11px] text-amber-100/70">{BLUENA_SEND_WORDS.by(card.by)}</p>}
         {sound && card.url && <VoicePlay url={card.url} seconds={null} />}
         {film && card.url && (
           <a href={card.url} target="_blank" rel="noreferrer" className="inline-block rounded-full border border-amber-200/40 px-3 py-1 text-xs text-amber-50">
@@ -528,6 +562,36 @@ function WorkPicker({ works, onPick, onClose }: { works: BluenaWork[]; onPick: (
               <p className="truncate px-1.5 py-1 text-[11px] text-white/70">{w.card.title || w.card.text || WORK_WORD[w.card.kind]}</p>
             </button>
           ))}
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+/** M-R360 〔Bluenaから送る〕: the works kept in Bluena; one this ダチ may not see is dimmed and cannot be sent */
+function KeptPicker({ rows, onPick, onClose }: { rows: KeptRow[]; onPick: (r: KeptRow) => void; onClose: () => void }) {
+  return (
+    <Sheet title={BLUENA_SEND_WORDS.title} onClose={onClose}>
+      {rows.length === 0 ? (
+        <p className="py-6 text-center text-xs text-white/45">{BLUENA_SEND_WORDS.empty}</p>
+      ) : (
+        <div className="grid grid-cols-3 gap-2" data-testid="bluena-send-list">
+          {rows.map((r) => {
+            const card = r.from === 'member' ? r.row.card : r.card;
+            const by = r.from === 'member' ? (r.row.card.by ?? '') : r.by;
+            return (
+              <button key={r.key} disabled={!r.ok} onClick={() => onPick(r)} aria-disabled={!r.ok} className={`overflow-hidden rounded-xl border border-white/10 bg-white/5 text-left ${r.ok ? '' : 'opacity-40'}`}>
+                {r.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={r.image} alt="" className="aspect-square w-full object-cover" />
+                ) : (
+                  <span className="flex aspect-square w-full items-center justify-center text-2xl text-amber-100/60">♪</span>
+                )}
+                <p className="truncate px-1.5 pt-1 text-[11px] text-white/80">{card.title || WORK_WORD[card.kind]}</p>
+                <p className="truncate px-1.5 pb-1 text-[10px] text-white/50">{r.ok ? (by ? BLUENA_SEND_WORDS.by(by) : '') : BLUENA_SEND_WORDS.hidden}</p>
+              </button>
+            );
+          })}
         </div>
       )}
     </Sheet>

@@ -1,4 +1,4 @@
-import { JOURNEY_DONE, JOURNEY_PAYMENT, NO_SKIP_INTO_DAYS } from '@obolo/shared';
+import { D02_SKIPPED_KEY, JOURNEY_DONE, JOURNEY_PAYMENT, NO_SKIP_INTO_DAYS } from '@obolo/shared';
 import { describe, expect, it } from 'vitest';
 import { UsersService } from './users.service';
 
@@ -63,6 +63,15 @@ describe('skipping the wait between days (client 2026-11-28)', () => {
       expect((await service(row(day, 24.1)).advanceJourney('u1', false)).journeyDay).toBe(day + 1);
       expect((await service(row(day, 24.1)).advanceJourney('u1', true)).journeyDay).toBe(day + 1);
     }
+  });
+
+  it('M-R360: whether the wait after day 2 was skipped is kept for day 3 (f_d02_skipped)', async () => {
+    expect((await service(row(2, 0.1)).advanceJourney('u1', true)).story?.[D02_SKIPPED_KEY]).toBe('true');
+    expect((await service(row(2, 24.1)).advanceJourney('u1', false)).story?.[D02_SKIPPED_KEY]).toBe('false');
+    // 〔待ちきれない〕 pressed when the 24 hours were over anyway: waited
+    expect((await service(row(2, 24.1)).advanceJourney('u1', true)).story?.[D02_SKIPPED_KEY]).toBe('false');
+    // only after day 2
+    expect((await service(row(4, 0.1)).advanceJourney('u1', true)).story?.[D02_SKIPPED_KEY]).toBeUndefined();
   });
 
   it('without a skip every wait is 24 hours', async () => {

@@ -52,6 +52,11 @@ export const JOURNEY_DONE = 12;
 export const JOURNEY_EIGHT_KEY = 'j.eight';
 export const JOURNEY_WAIT_MS = 24 * 3600_000;
 /**
+ * M-R360: whether the wait after day 2 was skipped with 〔待ちきれない〕 ('true') or waited out ('false') — kept in
+ * Me.story by the server (advanceJourney) and read by day 3's morning greeting (the story flag f_d02_skipped).
+ */
+export const D02_SKIPPED_KEY = 'd2.f_d02_skipped';
+/**
  * Client 2026-11-28: the 24-hour wait after a day can be skipped (〔明日まで待てない〕) after every day except the
  * ones that lead INTO these days — day 3 → 4 and day 7 → 8 are waited out. The fastest path is days 1–3, wait,
  * 4–7, wait, 8–11. One rule for the wait screen (web) and the server (advanceJourney); testers jump past it as before.

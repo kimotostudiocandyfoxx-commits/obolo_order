@@ -106,42 +106,52 @@ export function journeyNotes(day: 3 | 4 | 5 | 6 | 7, steps: readonly Step[]): St
   return at < 0 ? noted : [...noted.slice(0, at + 1), ...D6_MIKIE_MARS, ...noted.slice(at + 1)];
 }
 
-// ───────────────────────────── day 3: the Sushimon board the rocket (M-R336, D04-S002b) ─────────────────────────────
+// ───────────────────────────── day 3: the Saturn rocket, the Sushimon join (M-R336 / M-R360, D04-S002) ─────────────────────────────
 /** the button the scene follows */
 export const D3_BOARD = 'ロケットに乗る';
 const SUSHI_ROW = ['sushi-shari', 'sushi-gari', 'sushi-sapon', 'sushi-ebi', 'sushi-uni', 'sushi-ika', 'sushi-kani'];
-export const D3_SUSHIMON: Step[] = [
-  // 月の広場の発射台。{neo}とKIMORIN、{bati}とうんちピンポンくんが、タラップに足をかけた、その時
+/**
+ * M-R360: 〔豪華映像（曲・約140秒、止め絵のカット）：土星へ向かうロケットの歌。途中で、スシモンの7体が合流する〕 — the
+ * Sushimon's introduction and their lines live inside this song (the script no longer writes them). PLACEHOLDER until the
+ * song and its cut list exist: the rocket over the stills, the seven Sushimon hopping in beside the window, Saturn
+ * coming close. Then: add lib/onboarding/mv/saturn.json to MVS (its `sung` lines are the Sushimon's) and put
+ * `{ t: 'mv', id: 'saturn' }` here in place of these steps (components/story/MvPlayer.tsx plays it, 〔スキップ〕 included).
+ * The 88 minutes do not count during the film (M-R359): the clock starts at the landing below.
+ */
+export const D3_SATURN_MV_PLACEHOLDER: Step[] = [
   { t: 'sprite', image: null },
-  { t: 'se', sound: 'footsteps' },
-  { t: 'say', who: '？？？', text: 'ちょっと待て！' },
-  // 広場の向こうから、お寿司のネタたちが、ころがるように走ってくる。先頭は、海苔の帯をなびかせたシャリのかたまり。そのうしろに、
-  // ふわふわのガリ、四角いサーモン、まるいエビ、イガイガのウニ、白いイカ、ハサミを上げたカニ
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……お寿司が、走ってきました。' },
-  { t: 'sprite', image: SUSHI_ROW.slice(0, 4) },
-  { t: 'say', who: 'サーぽん', text: 'ぼくたちも、ロケットに乗るだポン！' },
-  { t: 'say', who: 'しゃりお', text: 'ぼくら、スシモン！　いっしょに、星を見に行くんだ！' },
-  { t: 'say', who: 'ガリみ♡', text: '土星、ガリみも行きたーい♡' },
-  { t: 'say', who: 'えびすけ', text: 'お、置いてかないでほしいっす……！' },
-  { t: 'sprite', image: SUSHI_ROW.slice(4) },
-  { t: 'say', who: 'ウニまる', text: '……（もじもじ）……い、いっしょに、いい？' },
-  { t: 'say', who: 'いかチョロ', text: 'チョロっと乗せてくれれば、それでいいからさ〜' },
-  { t: 'say', who: 'かにぶぅ', text: 'ぶぅ！（ハサミを高く上げる）' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: 'かわいいので、許可します。' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '{neo}！　みんな、{neo}の作るもの、見たいんだって！' },
-  // スシモンたちが、一体ずつ、{neo}の前でぴょんと跳ねる。そのたびに、小さな♡が浮かぶ
-  { t: 'sprite', image: SUSHI_ROW.slice(0, 4) },
-  { t: 'se', sound: 'boing' },
-  { t: 'wait', s: 0.9 },
-  { t: 'sprite', image: SUSHI_ROW.slice(4) },
-  { t: 'se', sound: 'boing' },
-  { t: 'wait', s: 0.9 },
+  { t: 'bgm', track: 'space' },
+  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
+  { t: 'still', image: 's/rocket-space' },
+  { t: 'wait', s: 1.6 },
+  // 途中で、スシモンの7体が合流する
   { t: 'se', sound: 'sparkle' },
-  { t: 'notice', text: oshiNote('スシモンの7体') },
-  // みんなでタラップをのぼる。スシモンたちは、窓ぎわの席に、ぎゅうぎゅうに並んで座る
+  { t: 'sprite', image: SUSHI_ROW.slice(0, 4) },
+  { t: 'se', sound: 'boing' },
+  { t: 'wait', s: 1.1 },
+  { t: 'sprite', image: SUSHI_ROW.slice(4) },
+  { t: 'se', sound: 'boing' },
+  { t: 'wait', s: 1.1 },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/rocket-saturn' }, // 窓の外に、大きな輪のある星が近づいてくる
+  { t: 'se', sound: 'whoosh' },
+  { t: 'wait', s: 1.2 },
+];
+/** the oshi screen after landing (its last line only this first time: the script's 〔画面〕) */
+export const D3_SUSHIMON_OSHI = `${oshiNote('スシモンの7体')}｜推しは、プロフィールの〔推し〕で外せます`;
+export const D3_SUSHIMON: Step[] = [
+  ...D3_SATURN_MV_PLACEHOLDER,
+  // ロケットが、土星の大地に降りる。Bluenaの上の青い光の球が、ふっと明るくなる（星への門が開いた。ここから、その日の88分）
+  { t: 'se', sound: 'arrive' },
+  { t: 'clock', on: true },
+  { t: 'se', sound: 'sparkle' },
+  // スシモンの7体の紹介と台詞は、豪華映像の曲の中にある。着いたら、推しの画面
+  { t: 'sprite', image: SUSHI_ROW.slice(0, 4) },
+  { t: 'wait', s: 0.6 },
+  { t: 'sprite', image: SUSHI_ROW.slice(4) },
+  { t: 'wait', s: 0.6 },
+  { t: 'sprite', image: null },
+  { t: 'notice', text: D3_SUSHIMON_OSHI },
 ];
 
 // ───────────────────────────── day 4: Jupiter ─────────────────────────────

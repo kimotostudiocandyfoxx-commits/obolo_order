@@ -6,7 +6,7 @@ import { DAY4, DAY4_BEFORE, DAY4_NEW_HOME } from './day4';
 import { DAY5, DAY5_BEFORE, DAY5_NEW_HOME } from './day5';
 import { DAY6, DAY6_BEFORE, DAY6_NEW_HOME } from './day6';
 import { DAY7, DAY7_BEFORE, DAY7_NEW_HOME } from './day7';
-import { D3_GROOVE_BEFORE, D3_GROOVE_NOTE, D3_GROOVE_NOW, D3_PLAY_ALL_NOTE, D3_SUSHIMON, D6_MIKIE_MARS, MIKIE_OSHI_NOTE, OSHI_NOTES, oshiNote } from './newHomeScenes';
+import { D3_GROOVE_BEFORE, D3_GROOVE_NOTE, D3_GROOVE_NOW, D3_PLAY_ALL_NOTE, D3_SATURN_MV_PLACEHOLDER, D3_SUSHIMON, D6_MIKIE_MARS, MIKIE_OSHI_NOTE, OSHI_NOTES, oshiNote } from './newHomeScenes';
 import { HOME_CAST, oshiOn } from '../planetTemplate/roster';
 import type { Step } from './script';
 import { STORIES, STORIES_NEW_HOMES } from './stories';
@@ -143,15 +143,23 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
     }
   });
 
-  it('M-R336 / M-R343: the seven Sushimon board the rocket on day 3 — on both versions, after 〔ロケットに乗る〕 and before the rocket leaves', () => {
-    const who = D3_SUSHIMON.flatMap((s) => (s.t === 'say' ? [s.who] : []));
-    expect(who).toEqual(['？？？', 'KIMORIN', 'サーぽん', 'しゃりお', 'ガリみ♡', 'えびすけ', 'ウニまる', 'いかチョロ', 'かにぶぅ', 'KIMORIN', 'バティ']);
+  it('M-R360: day 3 — after 〔ロケットに乗る〕 the Saturn rocket film (the Sushimon join inside its song: no lines here), the landing starts the 88 minutes, then the Sushimon oshi screen', () => {
+    expect(D3_SUSHIMON.some((s) => s.t === 'say')).toBe(false);
     for (const d of [DAY3_BEFORE, DAY3_NEW_HOME]) {
       const board = d.findIndex((s) => s.t === 'action' && s.label === 'ロケットに乗る');
       expect(d.slice(board + 1, board + 1 + D3_SUSHIMON.length)).toEqual(D3_SUSHIMON);
-      expect(d[board + 1 + D3_SUSHIMON.length]).toEqual({ t: 'sprite', image: null });
+      // the clock: not before the film ends (M-R359)
+      const clock = d.findIndex((s) => s.t === 'clock' && s.on);
+      expect(clock).toBeGreaterThan(board + D3_SATURN_MV_PLACEHOLDER.length);
+      // the old boarding on the Moon plaza is gone, and no MONBAN projection in the morning
+      expect(says(d)).not.toContain('ちょっと待て！');
+      const morning = d.slice(0, board);
+      expect(morning.some((s) => s.t === 'say' && s.who === 'MONBAN')).toBe(false);
+      expect(morning.some((s) => s.t === 'screen')).toBe(false);
+      // KIMORIN's greeting by f_d02_skipped
+      expect(d.some((s) => s.t === 'branch' && s.key === 'f_d02_skipped')).toBe(true);
     }
-    expect(D3_SUSHIMON[D3_SUSHIMON.length - 1]).toEqual({ t: 'notice', text: oshiNote('スシモンの7体') });
+    expect(D3_SUSHIMON[D3_SUSHIMON.length - 1]).toEqual({ t: 'notice', text: `${oshiNote('スシモンの7体')}｜推しは、プロフィールの〔推し〕で外せます` });
   });
 
   it('M-R352: invite-only — day 3 has no branch for nobody having invited; the inviter walks up on the Moon plaza', () => {

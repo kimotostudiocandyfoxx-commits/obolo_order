@@ -45,18 +45,13 @@ const DAY6_OLD: Step[] = [
   { t: 'sprite', image: null },
   { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
   { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, in the morning (SYS-S001 ①, M-R349)
   { t: 'bgm', track: 'space' },
   { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
   { t: 'wait', s: 1.2 },
-  { t: 'se', sound: 'blip' },
-  { t: 'screen', open: true },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  // M-R360: no MONBAN on Bluena's screen any more — KIMORIN's guess is said to himself in the rocket
+  { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、台所にあるもの、なんです。' },
   { t: 'say', who: 'KIMORIN', text: 'たこ焼き、大根、冷蔵庫ときて。次は、電子レンジが、いるのでしょう。' },
-  { t: 'say', who: 'MONBAN', text: '火星には…カバの、ヒポキンが、いる…。' },
-  { t: 'screen', open: false },
-  { t: 'say', who: 'KIMORIN', text: '……やっぱり、カバでしたか。' },
   { t: 'sprite', image: null },
   { t: 'still', image: 's/rocket-mars' },
   { t: 'se', sound: 'whoosh' },
@@ -64,16 +59,15 @@ const DAY6_OLD: Step[] = [
   { t: 'still', image: 's/arr-mars-city', fade: 1.2 },
   { t: 'cam', move: 'in', focus: '50% 60%' },
   { t: 'se', sound: 'arrive' },
+  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket lands on the planet (SYS-S001 ①, M-R359)
   { t: 'bgm', track: 'mars' },
   { t: 'caption', text: '火星に着いた' },
   { t: 'cam', move: 'out' },
   { t: 'still', image: 's/mars-screens', fade: 1 }, // 〔背景 mars-city〕
   { t: 'sprite', image: ['hipokin', 'kimorin-sun'] }, // 黒い大画面の陰から、カバがのっそり。頭に小さな冠、首からメガホン
   { t: 'caption', text: 'ヒポキンが現れた' },
-  { t: 'say', who: 'KIMORIN', text: 'お久しぶりです。' }, // 優雅に一礼
-  { t: 'say', who: 'ヒポキン', text: '……誰だ、お前ら。' }, // メガホンを下ろして
-  { t: 'say', who: 'KIMORIN', text: '……初対面、でしたか。失礼。私たちは、ネオです。' },
-  { t: 'say', who: 'ヒポキン', text: 'ネオか。……映像を、見に来たのだな。' },
+  { t: 'say', who: 'KIMORIN', text: '……電子レンジでは、ありませんでしたか。' },
+  { t: 'say', who: 'ヒポキン', text: '火星へ、ようこそ。' }, // メガホンを下ろして
   { t: 'say', who: 'ヒポキン', text: '火星は、映像の星だ。……見てみろ。' },
   { t: 'se', sound: 'knock' }, // 指をパチン。塔の画面と画面のあいだを、小さなUFOが、何機も、すいすい飛びかう
   { t: 'bgm', track: 'mars-play' },

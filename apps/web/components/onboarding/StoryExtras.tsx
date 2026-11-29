@@ -715,8 +715,8 @@ export function PauseScreen() {
   );
 }
 
-/** SYS-S001: MONBAN on Bluena's screen when the day's 88 minutes are over (the script's line) */
-export const TIME_UP_LINE = '……時間だ…。星への門を、閉める…。地球に、戻ってこい…。';
+/** SYS-S001 (M-R360): {bati}'s line when the day's 88 minutes are over (no MONBAN on Bluena's screen any more) */
+export const TIME_UP_LINE = '今日は、ここまでだね。また明日！';
 /**
  * SYS-S001's 〔画面〕 after the 88 minutes (the script's words, 31e9f357): the day's time is over, tomorrow goes on from
  * this scene; the Moon workshop and Bluena stay open — but the day's new kind of work waits until tomorrow (⑥, M-R349)
@@ -733,23 +733,23 @@ export function TimeUpWords() {
 }
 
 /**
- * SYS-S001: the day's space time passed 88 minutes. Bluena beeps, MONBAN on the square screen calls you
- * back to Earth, the screen closes, and the day's space time is over (tomorrow continues from here).
+ * SYS-S001 (M-R360 + addendum): the day's space time passed 88 minutes. {bati} says 「今日は、ここまでだね。また明日！」 and
+ * goes back into the blue light over Bluena (through the gate, to the Moon); the scene dissolves into motes and {neo} is
+ * back in the Moon temple; then the screen's words (tomorrow continues from here).
  */
-export function TimeUpOverlay({ muted, onDone }: { muted: boolean; onDone: () => void }) {
+export function TimeUpOverlay({ muted, onDone, batiName = 'バティ' }: { muted: boolean; onDone: () => void; batiName?: string }) {
   const [stage, setStage] = useState<'beep' | 'line' | 'closed'>('beep');
   useEffect(() => {
-    playSfx('blip', muted);
-    const t = setTimeout(() => setStage('line'), 1200);
+    playSfx('sparkle', muted);
+    const t = setTimeout(() => setStage('line'), 900);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <div className="absolute inset-0 z-[80] bg-black/60">
-      <BluenaScreen open={stage !== 'closed'} />
       {stage === 'line' && (
         <button className="absolute inset-0 flex items-end justify-center" onClick={() => setStage('closed')}>
-          <Line who="MONBAN">{TIME_UP_LINE}</Line>
+          <Line who={batiName}>{TIME_UP_LINE}</Line>
         </button>
       )}
       {stage === 'closed' && (

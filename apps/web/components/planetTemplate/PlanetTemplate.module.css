@@ -736,14 +736,23 @@
   right: 18px;
   bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   z-index: 58;
-  width: 52px;
+  /* M-R360: 〔Bluenaにしまう〕 — a word pill, not a ☆ */
   height: 52px;
-  border-radius: 50%;
+  padding: 0 20px;
+  border-radius: 26px;
   border: 2px solid rgba(255, 255, 255, 0.85);
   background: rgba(10, 16, 40, 0.6);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   display: grid;
   place-items: center;
   cursor: pointer;
+}
+.castStar.on {
+  color: #3a2a00;
 }
 .castStar svg {
   width: 28px;

@@ -34,6 +34,7 @@ import {
   hasLiveSubscription,
   isMinorPayer,
   type InviterView,
+  D02_SKIPPED_KEY,
 } from '@obolo/shared';
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -385,12 +386,15 @@ export class UsersService {
     if (!cur.journeyCompletedAt || cur.journeyDay >= JOURNEY_DONE) return toMe(cur);
     mustHaveBirthYear(cur);
     // the tester entrance: a tester never waits (users/tester.ts; nobody else)
-    if (!isTester(cur) && !(skip && journeyWaitSkippable(cur.journeyDay)) && Date.now() < cur.journeyCompletedAt.getTime() + JOURNEY_WAIT_MS - 120_000) {
+    const early = Date.now() < cur.journeyCompletedAt.getTime() + JOURNEY_WAIT_MS - 120_000;
+    if (!isTester(cur) && !(skip && journeyWaitSkippable(cur.journeyDay)) && early) {
       throw apiError(HttpStatus.CONFLICT, 'NOT_YET', 'The next day has not opened yet');
     }
+    // M-R360: the wait after day 2 skipped (〔待ちきれない〕) or waited out — day 3's morning greeting reads it (f_d02_skipped)
+    const skipped = cur.journeyDay === 2 ? { onboardingJson: { ...cur.onboardingJson, [D02_SKIPPED_KEY]: String(skip && early) } } : {};
     const [u] = await this.db.write
       .update(users)
-      .set({ journeyDay: nextJourneyDay(cur.journeyDay), journeyCompletedAt: null, updatedAt: new Date() })
+      .set({ journeyDay: nextJourneyDay(cur.journeyDay), journeyCompletedAt: null, ...skipped, updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
     return toMe(u);

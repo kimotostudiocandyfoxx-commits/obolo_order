@@ -58,10 +58,17 @@ export function toggled(c: CastChoices, change: { oshi: CastOshiKey; on: boolean
   return { ...c, saved };
 }
 
+/**
+ * M-R360: the button that keeps someone's work is 〔Bluenaにしまう〕 on every planet (not a ☆ / star). Kept works can be
+ * seen or heard any time in Bluena and sent to a dachi from the dachi chat (〔Bluenaから送る〕).
+ */
+export const KEEP_LABEL = { keep: 'Bluenaにしまう', done: 'Bluenaにしまった', undo: 'Bluenaから出す' } as const;
+export const KEEP_TOAST = { saved: 'Bluenaに、しまったよ', unsaved: 'Bluenaから、出したよ' } as const;
+
 /** the toasts (PROVISIONAL wording for the story session) */
 export const castToast = {
   oshiOff: (name: string) => `${name} の推しを、はずしたよ。もう、ホームには来ないよ`,
   oshiOn: (name: string) => `${name} を、また推しにしたよ。ホームに来てくれるよ`,
-  saved: 'ブルーナに保存したよ',
-  unsaved: 'ブルーナから、はずしたよ',
+  saved: KEEP_TOAST.saved,
+  unsaved: KEEP_TOAST.unsaved,
 };

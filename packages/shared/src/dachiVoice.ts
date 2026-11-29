@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PLANET_WORK_KINDS, type PlanetWorkKind } from './flying';
 import { DELIVERY_KINDS } from './schemas';
 import { TALK_FACES, type TalkBeat, type TalkFace, type TalkLook } from './talk';
 import type { ClipFile } from './clip';
@@ -214,6 +215,38 @@ export const DachiWorkCard = z.object({
 });
 export type DachiWorkCard = z.infer<typeof DachiWorkCard>;
 
+/**
+ * M-R360 〔Bluenaから送る〕: someone else's work kept in Bluena (〔Bluenaにしまう〕 on a planet), sent to a ダチ as a card.
+ * The server builds the card from the work's own store — `by` (who made it) and `kept` (which work) are never taken
+ * from the client — and only when the ダチ may see the work by its scope (planet-scope works of others; dachi-scope ones
+ * when the ダチ is the maker's ダチ too; the maker themself) and nobody involved blocked anybody.
+ */
+export type DachiWorkCardView = DachiWorkCard & { by?: string; kept?: { kind: PlanetWorkKind; id: string } };
+export const KeptWorkRef = z.object({ kind: z.enum(PLANET_WORK_KINDS), id: z.string().uuid() });
+export type KeptWorkRef = z.infer<typeof KeptWorkRef>;
+/** one row of the 〔Bluenaから送る〕 picker in a ダチ thread (GET /dachi/threads/:id/kept) */
+export interface BluenaSendable extends KeptWorkRef {
+  card: DachiWorkCardView;
+  savedAt: string;
+  /** false: this ダチ may not see it (its scope, or a block) — shown dimmed, not sent */
+  ok: boolean;
+}
+/** the picker's words (PROVISIONAL wording for the story session) */
+export const BLUENA_SEND_WORDS = {
+  button: 'Bluenaから送る',
+  title: 'Bluenaにしまった作品を、ダチに送る',
+  empty: 'まだ、Bluenaにしまった作品はない。星で〔Bluenaにしまう〕を押すと、ここに入る。',
+  hidden: 'このダチには、見えない作品',
+  by: (name: string) => `${name}の作品`,
+} as const;
+/**
+ * May a kept work go to this ダチ? The sender still has it in Bluena and may still see it; the ダチ may see it by its
+ * scope (shared workScope.ts: the maker all, the maker's ダチ planet + dachi, anyone else planet only, a block nothing).
+ */
+export function keptSendable(o: { saved: boolean; senderSees: boolean; recipientSees: boolean }): boolean {
+  return o.saved && o.senderSees && o.recipientSees;
+}
+
 export interface DachiMessageView {
   id: string;
   fromMe: boolean;
@@ -226,7 +259,7 @@ export interface DachiMessageView {
   seconds: number | null;
   /** the words of a character's line (shown while its voice is not made), or of a text message */
   text: string | null;
-  work: DachiWorkCard | null;
+  work: DachiWorkCardView | null;
   /**
    * client 2026-11-27 (voiceSound.ts): this voice has a quiet sound mixed in (`audioUrl`); `plainUrl` is the voice
    * alone, for 〔おとをけす〕
@@ -278,6 +311,8 @@ export const SendDachiMessageBody = z.union([
     soft: z.boolean().optional(),
     drop: z.string().uuid().optional(),
   }),
+  // M-R360 〔Bluenaから送る〕: someone else's work kept in Bluena (the server builds its card and checks who may see it)
+  z.object({ kept: KeptWorkRef, face: SendFace }),
   // Bluena's 📎: one of your own files (POST /media/files …/done), sent into the talk
   z.object({ fileId: z.string().uuid(), face: SendFace }),
 ]);

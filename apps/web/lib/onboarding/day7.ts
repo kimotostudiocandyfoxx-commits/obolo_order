@@ -40,22 +40,18 @@ const DAY7_OLD: Step[] = [
   { t: 'sprite', image: null },
   { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
   { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, in the morning (SYS-S001 ①, M-R349)
   { t: 'bgm', track: 'space' },
   { t: 'sprite', image: ['@bati', 'unchi-pinpon'] },
   { t: 'wait', s: 1.2 },
-  { t: 'se', sound: 'blip' },
-  { t: 'screen', open: true },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  // M-R360: no MONBAN on Bluena's screen any more — KIMORIN's guess is said to himself in the rocket
+  { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、王様、なんです。' },
   { t: 'say', who: 'KIMORIN', text: '大根の皇帝に、冠のカバ。次は、女王様が、いるのでしょう。' },
-  { t: 'say', who: 'MONBAN', text: '金星には…ゴリラの、ボスGたちが、いる…。' },
-  { t: 'screen', open: false },
-  { t: 'say', who: 'KIMORIN', text: '……やっぱり、ゴリラでしたか。' },
   { t: 'sprite', image: null },
   { t: 'still', image: 's/rocket-venus' },
   { t: 'se', sound: 'whoosh' },
   { t: 'se', sound: 'arrive' },
+  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket lands on the planet (SYS-S001 ①, M-R359)
   { t: 'bgm', track: 'venus' },
   // 到着カット（止め絵＋ゆっくりしたカメラ）：金色にかすむ金星。星ぜんたいが巨大なレコード。金色の雲に、小さなラジオ
   { t: 'arrive', image: 's/venus-stage', caption: '金星に着いた' }, // 〔背景 venus-booth（仮）〕: no booth picture yet
@@ -63,10 +59,9 @@ const DAY7_OLD: Step[] = [
   { t: 'cam', move: 'in' },
   { t: 'sprite', image: ['hatg', 'bossg', 'longg'] },
   { t: 'caption', text: 'ボスGたちが現れた' },
-  { t: 'say', who: 'ボスG', text: '……誰だ、お前ら。' },
   { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
-  { t: 'say', who: 'ボスG', text: 'ネオか。……番組を、聴きに来たのだな。' },
+  { t: 'say', who: 'KIMORIN', text: '……女王様では、ありませんでしたか。' },
+  { t: 'say', who: 'ボスG', text: '金星へ、ようこそ。' },
   { t: 'say', who: 'ボスG', text: 'ここは、ラジオの星だ。……近づけば、聞こえる。' },
   { t: 'cam', move: 'out' },
   { t: 'notice', text: 'ここには、この88時間に金星へ飛ばされた番組が、小さなラジオになって漂っています（ダチの分も、ほかの人の分も）。近づくと聞こえます' },
