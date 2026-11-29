@@ -205,9 +205,10 @@ function PreviewPlay() {
           inviterMessage: q.get('msg') === '0' ? undefined : '宇宙で待ってる✌️ウヒョヒョ',
           // logged in: the member's own NEO and Bati (made for real on the Moon), like the members' journey
           neo: live && me && day >= 3 ? me.displayName : (neoForm(neo)?.name ?? (day >= 3 ? 'ミナト⭐︎' : undefined)),
-          batiFood: live && me?.bati ? me.bati.food : day >= 3 ? 'ラーメン' : undefined,
-          bati: live && me?.bati?.name ? me.bati.name : day >= 3 ? 'ぽん' : undefined,
-          batiImage: live && me?.bati?.imageUrl ? me.bati.imageUrl : day >= 3 ? demoBati('ラーメン') : undefined,
+          // ?bati=1: the stand-in {bati} on day 2 too (a start past its birth, e.g. at=batitalk)
+          batiFood: live && me?.bati ? me.bati.food : day >= 3 || q.get('bati') === '1' ? 'ラーメン' : undefined,
+          bati: live && me?.bati?.name ? me.bati.name : day >= 3 || q.get('bati') === '1' ? 'ぽん' : undefined,
+          batiImage: live && me?.bati?.imageUrl ? me.bati.imageUrl : day >= 3 || q.get('bati') === '1' ? demoBati('ラーメン') : undefined,
           batiFaces: live ? me?.bati?.faces : undefined,
           look: live ? (me?.avatarUrl ?? undefined) : q.get('look') === '1' ? DEMO_LOOK : undefined,
           lookChibi: live ? (me?.lookChibi ?? undefined) : undefined,

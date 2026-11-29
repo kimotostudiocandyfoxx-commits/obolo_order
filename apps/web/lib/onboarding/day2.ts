@@ -1,5 +1,4 @@
 import { INVITER_NOTE } from './inviterNote';
-import { formatMana, MAKE_COST } from '@obolo/shared';
 import type { Step } from './script';
 
 /**
@@ -424,8 +423,8 @@ export const DAY2: Step[] = [
     example: '髪を銀色にして',
     limit: { t: 'say', who: 'OBOLON', text: '、、、今日の魔法は、ここまでだ。' },
   },
-  // 〔画面〕 after the film and the look shown big (inside the step): it is the profile now, and what it took (M-R338's words)
-  { t: 'notice', text: `この姿が、あなたのプロフィールになった｜マナジェム −${formatMana(MAKE_COST.profileLook)}（表情・後ろ姿・星ごとの姿を作る分）` },
+  // M-R363 (client 2026-11-29): after the film and the look shown big, no small explanation and no mana figure (the mana
+  // is still taken)
   { t: 'label', id: 'look-done' },
 
   // M-R350: the closing beat of the look — 決めの止め絵 (about 6 s): the water rises like a pillar and the visitor comes out
@@ -626,7 +625,7 @@ export const DAY2: Step[] = [
   // M-R338: {bati}'s look was decided at the bowl of water (D03-S005b) — the free four-card restyle is gone
   // (client 2026-11-29: {bati}'s 「ねえ、{neo}！　ボクたち、新しい姿になったね！」 is cut)
   { t: 'set', key: 'f_d03_bati_look', value: 'true' },
-  { t: 'notice', text: '{neo}と{bati}の姿は、しばらくこのまま。Obolo Orderになったら、マナを使って、今の姿から変えられます' },
+  // (M-R363: the notice 「{neo}と{bati}の姿は、しばらくこのまま。…」 is cut)
   { t: 'sprite', image: ['obolon', '@bati'] },
   { t: 'say', who: 'OBOLON', text: '、、、{name}。もう一つ、教えておく。' },
   { t: 'say', who: 'OBOLON', text: '{bati}は、、、マナの力で、調べるのが、得意だ。' },
@@ -649,7 +648,7 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/d2-moon-in' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '今日は、、、月で、好きに過ごせ。{bati}と、いくらでも、話していい。' },
-  { t: 'say', who: 'OBOLON', text: '明日、、、星へ、遊びに行く。' },
+  { t: 'say', who: 'OBOLON', text: '明日、、、惑星に、遊びに行く。' }, // M-R362 (was 星へ)
   { t: 'say', who: 'OBOLON', text: '夜になったら、、、月で、眠れ。' },
   { t: 'say', who: 'KIMORIN', text: 'え！？全然まだこのままいけますよ。' },
   { t: 'say', who: 'OBOLON', text: '急がない。焦らない。目の前を味わう。今を感じる。大事なことだ。' },
@@ -661,19 +660,14 @@ export const DAY2: Step[] = [
   { t: 'black', fade: 0.8 }, // 暗くフェード（0.8秒で暗く：QA 12 R39）
   { t: 'still', image: 's/d2-moon-bed' }, // 月の神殿のベッドに、KIMORINとうんちピンポンくん。KIMORINは、もう、すやすや
   { t: 'wait', s: 2 },
-  // カメラが、となりのベッドへ流れる。{neo}の枕もとで、{bati}が、目をぱっちり開けている。窓の外に、青い地球
-  { t: 'still', image: 's/moon-night', fade: 0.8 },
-  { t: 'cam', move: 'in', focus: '50% 45%' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'face', who: '@bati', expr: 'sparkle' },
-  { t: 'say', who: 'バティ', text: 'ねえ、{neo}。ボク、まだ、ぜんぜん眠くない。' },
-  { t: 'say', who: 'バティ', text: '明日まで、いっぱい、おしゃべりしよ！' },
+  // M-R362 (client 2026-11-29): the sleep talk is back (in their sleep; awake he still says 「うんちピンポンくん」); {bati} at
+  // the pillow (「まだ、ぜんぜん眠くない」「明日まで、いっぱい、おしゃべりしよ！」) is cut
+  { t: 'say', who: 'KIMORIN', text: '……うんちピンポンくん、、、いや、、、うんぽん、、、' }, // 寝言
+  { t: 'say', who: 'うんちピンポンくん', text: '……うんぽーん、、、' }, // 寝言
   // M-R334: the profile look is confirmed and its mana taken at the bowl of water (D03-S004); a look of the preset forms is
   // confirmed without mana when the day is finished (POST /me/journey/complete → LookService.confirmFirstLook)
-  { t: 'sprite', image: null },
   { t: 'black', fade: 0.8 }, // 暗くフェード
-  // 〔完了画面：3日目まで24時間のカウントダウン。その下に、{bati}とのチャット〕〔0になったら、3日目が始まる〕（M-R269: no
-  // 〔明日まで待てない〕 here — only after day 1） — the countdown screen
-  // (TomorrowScreen: 〔{bati}と話す〕 opens the Moon chat during the wait, with the script's note — stories.ts waitNote)
+  // 〔完了画面：3日目まで24時間のカウントダウン〕〔0になったら、3日目が始まる〕 — the countdown screen (TomorrowScreen) with
+  // one button only, 〔もちろん、明日まで待てない〕 (M-R362: no {bati} chat under it, no note, no 〔{bati}と話す〕)
   { t: 'end' },
 ];

@@ -1,5 +1,5 @@
-// the parser and the model only: budoux's index also loads its HTML processor, which reads `window` as it loads (the
-// server render of every story page failed with 「window is not defined」)
+// the plain parser and the Japanese model only — budoux's main entry pulls in its HTML processor, which touches `window`
+// at import and broke the server render of every story page (found 2026-11-29)
 import { Parser } from 'budoux/module/parser.js';
 import { model as jaModel } from 'budoux/module/data/models/ja.js';
 

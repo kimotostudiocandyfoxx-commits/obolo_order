@@ -222,7 +222,8 @@ export function TomorrowScreen({
             )}
           </div>
 
-          <div className="pb-safe absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 pb-14">
+          {/* the safe area plus room under the button (the plain .pb-safe rule overrode Tailwind's pb-14: the button sat on the edge) */}
+          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 56px)' }}>
             {phase === 'wait' && showButton && noSkip && buttons.includes('dachi') && (
               <div data-testid="no-skip-buttons" className="flex animate-[fadeUp_0.8s_ease-out] flex-col items-center gap-3">
                 <Link href={WAIT_BATI_HREF} className="flex items-center gap-3 rounded-full border border-amber-100/25 bg-white/[0.04] py-2 pl-2 pr-7 text-[14px] tracking-[0.2em] text-amber-50/90 backdrop-blur active:scale-95">

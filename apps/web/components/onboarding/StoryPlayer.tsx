@@ -62,7 +62,7 @@ import { nameLineAfter, nameVoiceNow } from '@/lib/story/nameVoiceNow';
 import { FilmReel } from './FilmReel';
 import { SaturnLesson } from '@/components/saturn/SaturnLesson';
 import { SealGate, sealGateSeen } from './SealGate';
-import { SignalStart } from './SignalStart';
+import { PlainStart, SignalStart } from './SignalStart';
 import { VenusLesson } from '@/components/venus/VenusLesson';
 import { tapAction, TAP_FADE } from '@/lib/onboarding/tap';
 import { bgmAt, DAY_TITLE, fill, labelIndex, mediaAt, sayText, speakerName, type PictureFx, type Speaker, type Step, type StoryVars, type TimedCaption } from '@/lib/onboarding/script';
@@ -162,6 +162,11 @@ interface Props {
   textOnly?: boolean;
   /** straight on from a tap that already woke the sound (the second journey's next chapter): no start screen */
   autoStart?: boolean;
+  /**
+   * day 3 on (client 2026-11-29, M-R362): no eclipse start screen (SignalStart is for days 1 and 2) — only a plain tap to
+   * begin, kept because the browser lets the day's music and voices out only inside a tap
+   */
+  plainStart?: boolean;
   /** the check page's gate=1: the seal (E-0) every time, whatever this browser saw before */
   showGate?: boolean;
   /** the check page: every film plays each time (story chat 2026-10-29: the launch "disappeared" on a replay) */
@@ -279,7 +284,7 @@ const STILL_LOOK: Record<string, string> = {
   's/d2-kimorin-after': 'kimorin-sun',
 };
 
-export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, lookApi, onEgg, onLookFixed, onHatch, onBatiName, orderApi, ordered, onNeoName, lessonApi, seals, stamps, onClock, timeUp, onTimeUp, onPause, onEnd, onScene, textOnly = false, autoStart = false, showGate = false, replayFilms = false, atelierTest = false }: Props) {
+export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, lookApi, onEgg, onLookFixed, onHatch, onBatiName, orderApi, ordered, onNeoName, lessonApi, seals, stamps, onClock, timeUp, onTimeUp, onPause, onEnd, onScene, textOnly = false, autoStart = false, plainStart = false, showGate = false, replayFilms = false, atelierTest = false }: Props) {
   const seenFilm = (id: string) => !replayFilms && filmWatched(id);
   const videoA = useRef<HTMLVideoElement>(null);
   const videoB = useRef<HTMLVideoElement>(null);
@@ -2162,6 +2167,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           egg={step.who === 'bati' ? eggOf(stateRef.current.answers, v.story) : undefined}
           noImage={v.mediaOk === false}
           film={step.who === 'self'}
+          // M-R363: no 「マナジェム −◯」 in the story (only 「変身／進化 あと◯回」)
+          showMana={false}
           onSaid={(t) => addLine({ id: `es${i}-${Date.now()}`, kind: 'me', text: t })}
           onLimit={() => addLine({ id: `el${i}`, kind: 'them', who: step.limit.who, text: step.limit.text })}
           onStep={(url, used) => {
@@ -2346,7 +2353,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
 
       {!started && i === 0 && opensWithSeal(steps) && !gateSeen && <SealGate knownYear={vars.birthYear} onOpen={() => start(true)} />}
       {!started && !(i === 0 && opensWithSeal(steps) && !gateSeen) && (
-        <SignalStart label={i === 0 ? '信号を受信する' : '続きから'} onStart={() => start()} />
+        plainStart ? (
+          <PlainStart label={i === 0 ? 'はじめる' : '続きから'} onStart={() => start()} />
+        ) : (
+          <SignalStart label={i === 0 ? '信号を受信する' : '続きから'} onStart={() => start()} />
+        )
       )}
 
       {started && blocked && (
