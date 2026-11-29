@@ -518,11 +518,11 @@
 | D03-S004c | （M-R350：なくした。名前は1日目の呼び名のまま） | — |
 | D03-S004d | （選択なし。宇宙での姿を決めた、決めの場面） | RESUME@D03-S004d |
 | D03-S008 | （選択なし。M-R207 で戻した{bati}とのおしゃべり） | RESUME@D03-S008（話の頭から） |
-| D03-S009 | （選択なし）；完了画面のカウントダウン（0→D04-S002。飛ばしなし：M-R269） | RESUME@D03-S009 |
+| D03-S009 | （選択なし）；完了画面のカウントダウン（0→D04-S002）。〔待ちきれない〕を押した→`f_d02_skipped`＝true ／ 24時間待った→false（M-R360） | RESUME@D03-S009 |
 | SYS-S001 | （選択なし） | 割りこんだ場面の頭から（次の日。星の朝のあいさつは飛ばす） |
-| D04-S002 | （選択なし） | RESUME@D04-S002 |
+| D04-S002 | （選択なし。`f_d02_skipped` で朝のKIMORINのあいさつだけ分ける：M-R360） | RESUME@D04-S002（〔ロケットに乗る〕から／豪華映像の頭から／スシモンの紹介から） |
 | D04-S003 | （選択なし） | RESUME@D04-S003 |
-| D04-S005 | もうひとつ、つぶやいてみる→try ／ 今日は、ここまで→skip | RESUME@D04-S005 |
+| D04-S005 | 〔Bluenaにしまう〕→save ／ 押さずに進む→none（M-R360） | RESUME@D04-S005 |
 | D04-S005b | いくつか答えて決める→ask ／ 〔おまかせ〕→auto ；1つ目→c1 ／ 2つ目→c2 ／ 3つ目→c3 ／ 4つ目→c4 ／ 要望を書いて描き直す（1回だけ）→refine ；1〜4つ目から決める→c1〜c4 | RESUME@D04-S005b（入力済みの答えは保持） |
 | D04-S005c | {inviter}に届ける→send ／ 今はいい→skip | RESUME@D04-S005c |
 | D04-S006 | （選択なし） | RESUME@D04-S006 |
@@ -810,6 +810,7 @@
 - M-R210 で外したフラグ（スペルの札を、チャットで{bati}に言葉で頼む形に置きかえたため）：`f_d05_spell`・`f_d06_spell`。
 - M-R198 で外したフラグ：`f_d03_bati_talk`・`f_bati_voice`・`f_d04_kororin_design`・`f_d04_kororin_card`・`f_d04_kororin_redraw`・`f_d05_butterfly`・`f_d07_screen`・`f_mystery1_open`・`f_mystery4_open`。
 - M-R207 で足したフラグ・値を変えたフラグ：`f_d03_animal`（D03-S004 の好きな動物）・`f_d03_bati_talk`（D03-S008。M-R198 で外したものを戻した）。`f_d03_photo` の値は photo/nophoto から folder/camera に（写真を使わずに作る道をなくした）。
+- M-R360 で足したフラグ：`f_d02_skipped`（true／false。D03-S009 で2日目の終わりに〔待ちきれない〕を押したか。D04-S002 の朝のあいさつを分ける）・`f_d04_bluena_save`（save／none。D04-S005 で知らない誰かのコロリンを〔Bluenaにしまう〕で、しまったか）。
 - M-R202 で足したフラグ：`f_ej_heard`（SYS-S002 を見た）・`f_kimorin_back`（P02）。
 - M-R198 で足したフラグ：`f_join_early`（early/later・3日目の終わり）と、会員になった後の `f_m_*`。
 - 下の付録Cの表は、三周の旅の頃の記録（星の物語の材料のフラグを含む）。
