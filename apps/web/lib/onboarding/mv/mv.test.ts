@@ -93,6 +93,8 @@ describe('the rocket MV as still cuts (M-R358)', () => {
     const moon = at((s) => s.t === 'caption' && s.text === '月に着いた');
     expect(moon).toBeGreaterThan(end);
     // no music step, film or old launch steps between the button and the Moon: the song is the music
-    expect(DAY2.slice(act, moon).some((s) => s.t === 'bgm' || s.t === 'film' || s.t === 'bgvideo')).toBe(false);
+    // only the fade of the music into the black before the song (client 2026-11-29: fade to black, 2 s, then the MV)
+    expect(DAY2.slice(act, moon).some((s) => (s.t === 'bgm' && s.track !== null) || s.t === 'film' || s.t === 'bgvideo')).toBe(false);
+    expect(DAY2.slice(act + 1, m)).toEqual([{ t: 'sprite', image: null }, { t: 'bgm', track: null, fade: 0.8 }, { t: 'black', fade: 0.8 }, { t: 'wait', s: 2 }]);
   });
 });

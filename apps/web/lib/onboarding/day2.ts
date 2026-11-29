@@ -312,6 +312,10 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.5 },
   { t: 'action', label: 'ロケットに乗る' },
   { t: 'sprite', image: null },
+  // a fade to black, then 2 s of dark before the song (client 2026-11-29)
+  { t: 'bgm', track: null, fade: 0.8 },
+  { t: 'black', fade: 0.8 },
+  { t: 'wait', s: 2 },
   // 豪華映像 (M-R358, client 2026-11-29): the rocket song 「今を生きるって」 (KIMORIN sings, 74.68 s) as painted still cuts
   // on the song's clock — lib/onboarding/mv/rocket.json (design/story/rocket-mv.json): 12 cuts, the six lines before
   // the chorus as film subtitles, the chorus without. The BGM stops for it. From 37.5 s the last cut (KIMORIN smiling in
@@ -321,7 +325,8 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'みてください、、、なんと、、美しい、、、。' },
   { t: 'mvend' }, // 〔アウトロが終わる〕
   { t: 'say', who: 'KIMORIN', text: 'おや、もう月についたみたいですね' },
-  { t: 'video', motion: 'd2-landing' }, // 月が近づき、神殿の横に着陸する
+  // its first 0.29 s are a leftover shot of the rocket over the Earth (client 2026-11-29: 「一瞬だけ間違った映像」): start past it
+  { t: 'video', motion: 'd2-landing', from: 0.3 }, // 月が近づき、神殿の横に着陸する
   { t: 'caption', text: '月に着いた' },
 
   { t: 'scene', id: 'D03-S003' }, // 魔法の星、月へようこそ／KIMORINの見本のドラゴン（M-R350、依頼主 2026-11-29 の言葉）
