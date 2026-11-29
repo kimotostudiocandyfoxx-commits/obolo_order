@@ -348,6 +348,16 @@ export const SHOTS: Record<string, Shot> = {
     fx: [{ k: 'dust', n: 30 }],
     cast: ['OBOLON', 'MONBAN'],
   },
+  // after OBOLON has gone to the Moon: MONBAN alone over KIMORIN's shoulder (his send-off, client 2026-11-29)
+  'ots-monban-alone': {
+    from: C(1.08, 62, 52),
+    to: C(1.16, 65, 52),
+    dur: 7,
+    reframe: 0.9,
+    layers: OTS().filter((l) => l.src !== 'obolon'),
+    fx: [{ k: 'dust', n: 18 }],
+    cast: ['MONBAN'],
+  },
   reverse: { from: C(1.04, 50, 50), to: C(1.0, 50, 50), dur: 6 },
   'gem-monban': { from: C(1.0, 50, 60), to: C(1.1, 50, 62), dur: 6, fx: [{ k: 'glow', x: 50, y: 62, r: 16 }, { k: 'dust', n: 20 }], cast: ['MONBAN'] },
   'gem-kimorin': { from: C(1.08, 50, 55), to: C(1.0, 50, 52), dur: 1.2, enter: 'settle', fx: [{ k: 'glow', x: 50, y: 66, r: 14 }], cast: ['KIMORIN'] },

@@ -295,8 +295,8 @@ export const DAY2: Step[] = [
   // C18 he says it from behind, looking up at the rocket
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.4 },
   { t: 'say', who: 'KIMORIN', text: 'すごい、、全然どういう仕組みかわからん、、、。' },
-  { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.25 },
-  { t: 'say', who: 'KIMORIN', text: 'それでは私たちも行きましょう。。。宇宙へ！' }, // M-R358 (was 「…月へ！」)
+  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban-alone', fade: 0.25 },
+  { t: 'say', who: 'MONBAN', text: 'それでは、、、{name}とKIMORINも、行ってこい…。宇宙へ…。' }, // M-R358: MONBAN sends them off (client 2026-11-29; was KIMORIN's 「…宇宙へ！」)
   // C20 the plaza held under the button: the song film (the story session's) starts from this same rocket
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.5 },
   { t: 'action', label: 'ロケットに乗る' },

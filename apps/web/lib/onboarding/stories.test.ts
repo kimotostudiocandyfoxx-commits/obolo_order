@@ -159,7 +159,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const says = steps.filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say');
     expect(says.some((s) => s.who === 'MONBAN' && s.text === 'キモリンのもある')).toBe(true);
     expect(says.some((s) => s.text === 'お前のもある')).toBe(false);
-    expect(says.some((s) => s.who === 'KIMORIN' && s.text === 'それでは私たちも行きましょう。。。宇宙へ！')).toBe(true);
+    expect(says.some((s) => s.who === 'MONBAN' && s.text === 'それでは、、、{name}とKIMORINも、行ってこい…。宇宙へ…。')).toBe(true);
     expect(says.some((s) => s.text === '月だ')).toBe(false);
   });
   it('the Moon temple is the short one (M-R348 / M-R350): 「来たか」, his lab boast, the new look, magic, KIMORIN to the bowl', () => {
