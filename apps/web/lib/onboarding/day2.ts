@@ -128,8 +128,10 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'pop' },
   { t: 'say', who: 'MONBAN', text: '……なんだ、招待か。' },
   // A6 KIMORINが門をくぐろうとして、止まる。こちらに向き直る (he speaks to the visitor: facing us is right here)
-  { t: 'se', sound: 'whip' },
-  { t: 'still', image: 's/d2-gate-kimorin-face', shot: 'kimorin-turn', fade: 0.12 },
+  // the film is back (client 2026-11-29): after showing the invitation he walks from MONBAN's side up to us, ending on
+  // his face close up — then that close-up as a still for his lines
+  { t: 'video', motion: 'd2-kimorin-face' },
+  { t: 'still', image: 's/d2-gate-kimorin-face', shot: 'kimorin-turn' },
   { t: 'say', who: 'KIMORIN', text: 'おや、そこのあなた、もしかして、あなたも招待客？' },
   { t: 'say', who: 'KIMORIN', text: '気をつけなさい。' },
   { t: 'say', who: 'KIMORIN', text: '私は、この世の全ての仕組みを理解しているので、分かります。' },

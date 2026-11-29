@@ -130,7 +130,9 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     // the one exception (client playtest 2026-11-28): the universe in the Earth temple is day 1's films 14 → 15, with
     // KIMORIN's back in front
     // and (client 2026-11-29) the walk into the temple is day 1's film 12 from just past the gate, then OBOLON's loop 13
+    // and (client 2026-11-29) KIMORIN's walk up to us after the invitation, his old film d2-kimorin-face
     expect(span.filter((s) => s.t === 'video' || s.t === 'bgvideo' || s.t === 'loop')).toEqual([
+      { t: 'video', motion: 'd2-kimorin-face' },
       { t: 'video', motion: 12, from: 2.6 },
       { t: 'loop', motion: 13 },
       { t: 'bgvideo', motion: 14, then: [15] }, // day 2: at its own speed
