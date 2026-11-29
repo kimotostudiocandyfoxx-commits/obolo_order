@@ -1,5 +1,5 @@
 {
- "note": "依頼主の試遊（2026-11-28, design/refs/2026-11-28-playtest/README.md）の直し：2日目のピンポンボタンを押す瞬間の差し込み絵（手元・頭の機械の〇・月の神殿の全身）、うんちピンポンくんが卵から生まれる絵（依頼主のデザイン design/story/cast/うんちピンポンくん/99-original.jpg）、門の前・地球の神殿・月の神殿の器のテラス（バティのチャットと同じ場所 /talk/moon/temple-bati.webp）の切り返し（KIMORIN の正面、口あき版つき）。描いた絵は design/cast/playtest/<id>.jpg、scripts/playtest/build.py が apps/web/public/onboarding/s/ に書き出す（OBOLON は依頼主の絵をそのまま重ねる。描かない）。実行：Actions の「UI art」を、このブランチで queue=design/playtest-art-queue.json 2日目の台本 M-R350（2026-11-29）：月ではKIMORINのドラゴンの見本が最初に来て、そのあとはずっとローブ（フード・丸いサングラス・ドラゴンの羽一枚）なので、うんちピンポンくんを抱える絵（kimorin-holds-pinpon）はローブ姿で描く。 追記 e3904ed4（2026-11-29）：KIMORINはドラゴンのあと白衣に戻り、{name}の宇宙での姿が決まる時（D03-S004d）に一緒にローブ・フード・丸いサングラスになる。ドラゴンの羽はなし。羽のある今のローブの絵の描き直し：kimorin-sun-nowing（立ち絵の元。これを元に表情の kimorin-x-*・kimorin-xs-*、アイコン avatars/kimorin-glasses も作り直す）、d2-kimorin-after-nowing、d2-moon-bed-nowing。動き d2-kimorin-back-normal（白衣→ローブ、最後に羽）も羽なしで作り直しが要る（このキューでは作れない動画）。",
+ "note": "依頼主の試遊（2026-11-28, design/refs/2026-11-28-playtest/README.md）の直し：2日目のピンポンボタンを押す瞬間の差し込み絵（手元・頭の機械の〇・月の神殿の全身）、うんちピンポンくんが卵から生まれる絵（依頼主のデザイン design/story/cast/うんちピンポンくん/99-original.jpg）、門の前・地球の神殿・月の神殿の器のテラス（バティのチャットと同じ場所 /talk/moon/temple-bati.webp）の切り返し（KIMORIN の正面、口あき版つき）。描いた絵は design/cast/playtest/<id>.jpg、scripts/playtest/build.py が apps/web/public/onboarding/s/ に書き出す（OBOLON は依頼主の絵をそのまま重ねる。描かない）。実行：Actions の「UI art」を、このブランチで queue=design/playtest-art-queue.json 2日目の台本 M-R350（2026-11-29）：月ではKIMORINのドラゴンの見本が最初に来て、そのあとはずっとローブ（フード・丸いサングラス・ドラゴンの羽一枚）なので、うんちピンポンくんを抱える絵（kimorin-holds-pinpon）はローブ姿で描く。 追記 e3904ed4（2026-11-29）：KIMORINはドラゴンのあと白衣に戻り、{name}の宇宙での姿が決まる時（D03-S004d）に一緒にローブ・フード・丸いサングラスになる。ドラゴンの羽はなし。羽のある今のローブの絵の描き直し：kimorin-sun-nowing（立ち絵の元。これを元に表情の kimorin-x-*・kimorin-xs-*、アイコン avatars/kimorin-glasses も作り直す）、d2-kimorin-after-nowing、d2-moon-bed-nowing。動き d2-kimorin-back-normal（白衣→ローブ、最後に羽）も羽なしで作り直しが要る（このキューでは作れない動画）。 地球の神殿でKIMORINが話す所は、OBOLONの横にいる絵（d2-hall-kimorin-up / -squint、星空の d2-hall-sky-monban）をやめて、KIMORINだけの絵（tk-kimorin・tk-kimorin-shock・tk-kimorin-sky と各 -open）に替える（依頼主 2026-11-29）。",
  "dir": "../../../design/cast/playtest",
  "png": true,
  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
@@ -93,7 +93,7 @@
     "apps/web/public/onboarding/kimorin-iu.webp",
     "apps/web/public/onboarding/s/d2-hall.jpg"
    ],
-   "prompt": "Inside the EARTH TEMPLE of the secret society, exactly the place of the first and third pictures: a vast dark hall of black stone and gold, huge golden armillary rings hanging in the dark, rows of tall carved pillars with small warm lights, a polished black floor with golden circles. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), amazed and excited, both paws raised in front of his chest, ears perked up high. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level. The upper RIGHT of the picture in the foreground is left as dark, softly out-of-focus space (a big dark shape will float there close to the lens) — keep his face and body clear of it. The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind."
+   "prompt": "Inside the EARTH TEMPLE of the secret society, exactly the place of the first and third pictures: a vast dark hall of black stone and gold, huge golden armillary rings hanging in the dark, rows of tall carved pillars with small warm lights, a polished black floor with golden circles. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), amazed and excited, both paws raised in front of his chest, ears perked up high. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
   },
   {
    "id": "tk-kimorin-open",
@@ -367,6 +367,64 @@
     "apps/web/public/onboarding/s/d2-moon-bed.jpg"
    ],
    "prompt": "Copy EVERYTHING in the first picture exactly — the same character, pose, robe, hood, sunglasses, ears, tail feathers, paws, light, background, framing and scale — and change ONLY one thing: REMOVE the small white bat-like dragon wing behind his shoulder completely; where it was, paint what is behind it (the fan of white-and-black tail feathers with red-orange tips, or the background), seamlessly. He has NO wings of any kind. Nothing else changes. No text, no letters, no watermark."
+  },
+  {
+   "id": "tk-kimorin-shock",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-hall-kimorin-up.jpg",
+    "apps/web/public/onboarding/kimorin-iu.webp",
+    "apps/web/public/onboarding/s/d2-hall.jpg"
+   ],
+   "prompt": "Inside the EARTH TEMPLE of the secret society, exactly the place of the first and third pictures: a vast dark hall of black stone and gold, huge golden armillary rings hanging in the dark, rows of tall carved pillars with small warm lights, a polished black floor with golden circles. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), jumping back in shock, one leg lifted, both paws thrown up, ears straight up, the goggles still down over his eyes, his tail feathers flared out wide. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
+  },
+  {
+   "id": "tk-kimorin-shock-open",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "design/cast/playtest/tk-kimorin-shock.jpg"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+  },
+  {
+   "id": "tk-kimorin-sky",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-hall-sky-monban.jpg",
+    "apps/web/public/onboarding/kimorin-iu.webp",
+    "apps/web/public/onboarding/s/d2-hall-sky.jpg"
+   ],
+   "prompt": "Inside the EARTH TEMPLE whose ceiling has opened into the starry universe, exactly the place of the first and third pictures: a deep blue starry sky with the Earth inside golden rings high above, carved pillars at the sides, a polished black floor with golden circles reflecting the stars. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), amazed and excited, both paws raised in front of his chest, ears perked up high. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
+  },
+  {
+   "id": "tk-kimorin-sky-open",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "design/cast/playtest/tk-kimorin-sky.jpg"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
   }
  ]
 }
