@@ -44,7 +44,7 @@ jobs:
           node-version: 22
           cache: pnpm
       # the voice scripts read the story's rules from @obolo/shared (OBOLON's name lines, M-R357)
-      - run: pnpm install --frozen-lockfile --filter "./apps/web..." && pnpm --filter @obolo/shared build
+      - run: pnpm install --frozen-lockfile && pnpm build:packages
       - name: Voices
         env:
           STORY_VOICES_ONLY: ${{ github.event.inputs.only }}
