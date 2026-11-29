@@ -50,3 +50,23 @@ jobs:
         run: pnpm --filter @obolo/web build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+
+  # the voice chain on the API image's own base (apps/api/Dockerfile: node:22-slim + Debian's ffmpeg), so a filter or an
+  # ffmpeg behaviour that differs from the runner's Ubuntu build shows here and not only in production
+  voice-chain-debian:
+    runs-on: ubuntu-latest
+    container: node:22-slim
+    steps:
+      - name: ffmpeg and Praat as in the API image
+        run: |
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg python3 python3-venv ca-certificates
+          python3 -m venv /opt/voice && /opt/voice/bin/pip install -q --no-cache-dir praat-parselmouth==0.4.7
+          # the tests call python3 (VOICE_TUNE_PYTHON is the image's /opt/voice/bin/python): the venv's first on PATH
+          echo /opt/voice/bin >> "$GITHUB_PATH"
+          cat /etc/debian_version; ffmpeg -hide_banner -version | head -1
+          ffmpeg -hide_banner -filters | grep -E ' (arnndn|rubberband|afftdn|agate|silenceremove) '
+      - uses: actions/checkout@v4
+      - run: corepack enable && pnpm install --frozen-lockfile --filter "@obolo/api..."
+      - run: pnpm --filter "./packages/**" -r build
+      - name: the voice chain run for real
+        run: pnpm --filter @obolo/api exec vitest run src/voice/voice-mix.test.ts
