@@ -121,6 +121,8 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         made: madeFrom(me.story),
       }}
       lessonApi={realLessonApi}
+      // client 2026-11-29 (M-R362): the eclipse start screen on days 1 and 2 only
+      plainStart={day >= 3}
       // day 1 answers by voice too (client 2026-11-22: the name and 「宇宙へ行ってみるか？」 with the mic button)
       textOnly={false}
       // the riddle book: 1・7・8 from day 1; 2 (「DJ」) solved on day 3, Saturn

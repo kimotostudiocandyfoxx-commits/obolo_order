@@ -27,23 +27,24 @@ export interface DayStory {
   skippedText?: string;
   /** 〔完了画面〕 words of the day's end, over the countdown (D08-S011: 「最初の旅、おわり。ここから先は、どの星へも自由に」) */
   doneText?: string;
-  /** a line under the countdown when {bati} is there ({bati} = its name): D03-S009's note on the 24 hours with {bati} */
+  /** a line under the countdown when {bati} is there ({bati} = its name) */
   waitNote?: string;
+  /** false: no 〔{bati}と話す〕 under the countdown (D03-S009, M-R362: the wait after day 2 has the skip button only) */
+  waitBati?: boolean;
   /** the words under the countdown (default 「つぎの扉が ひらくまで」) */
   untilText?: string;
 }
 
 export const DEFAULT_SKIP_LABEL = '明日まで待てない';
+/** D03-S009 (M-R362): 〔カウントダウンの下に、ボタンは一つだけ：もちろん、明日まで待てない〕 */
+export const DAY2_SKIP_LABEL = 'もちろん、明日まで待てない';
 
 export const STORIES: Record<number, DayStory> = {
   // the script's telop (QA 14 R53); the countdown waits for the ticket MONBAN promised (client 2026-11-28)
   1: { steps: DAY1, skipLabel: DEFAULT_SKIP_LABEL, skippedText: '24時間スキップした', untilText: '宇宙行きの切符が届くまで' },
-  // the end of day 2 (the Moon): D03-S009 — the 24 hours are waited (M-R269: no 〔明日まで待てない〕 after day 2; testers
-  // still skip); they are {bati}'s (M-R223)
-  2: {
-    steps: DAY2,
-    waitNote: '明日、星へ遊びに行くまでの24時間は、{bati}と好きなだけ話せます',
-  },
+  // the end of day 2 (the Moon): D03-S009 (M-R362, client 2026-11-29) — the countdown with one button only,
+  // 〔もちろん、明日まで待てない〕: no {bati} chat or note under it, no 〔{bati}と話す〕
+  2: { steps: DAY2, skipLabel: DAY2_SKIP_LABEL, waitBati: false },
   3: { steps: DAY3 },
   4: { steps: DAY4 },
   5: { steps: DAY5 },

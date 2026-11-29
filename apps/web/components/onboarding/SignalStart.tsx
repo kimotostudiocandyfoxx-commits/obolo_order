@@ -65,3 +65,19 @@ export function SignalStart({ label, onStart }: { label: string; onStart: () => 
     </button>
   );
 }
+
+/**
+ * Day 3 on (client 2026-11-29, M-R362): no eclipse — the plain start the days had before SignalStart (a small breathing
+ * light on black and one word). It stays only because the music and voices may start only inside a tap.
+ */
+export function PlainStart({ label, onStart }: { label: string; onStart: () => void }) {
+  return (
+    <button className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-6 bg-black" onClick={onStart} data-testid="plain-start">
+      <span className="relative flex h-24 w-24 items-center justify-center">
+        <span className="absolute inset-0 animate-ping rounded-full bg-amber-200/20" />
+        <span className="h-3 w-3 rounded-full bg-amber-100 shadow-[0_0_40px_12px_rgba(255,214,140,0.7)]" />
+      </span>
+      <span className="text-lg tracking-[0.3em] text-amber-100">{label}</span>
+    </button>
+  );
+}

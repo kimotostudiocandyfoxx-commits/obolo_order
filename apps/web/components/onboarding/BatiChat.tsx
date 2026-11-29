@@ -2,7 +2,8 @@
 
 import type { BuddyPicture, BuddySource } from '@obolo/shared';
 import { DrawnPicture, PlaceMap, SourceChips, placeOf } from '@/components/chat/BuddyExtras';
-import { RoomSheet, type RoomMode } from '@/app/moon/BatiRoom';
+import { batiTalkPlace, BowlFx } from '@/components/atelier/BowlFx';
+import { viewsOf } from '@/lib/story/views';
 import { useAuth } from '@/lib/auth';
 import { useEffect, useRef, useState } from 'react';
 import { getApi } from '@/lib/api';
@@ -44,6 +45,8 @@ export function BatiChat(props: Parameters<typeof BatiChatFull>[0] & { muted?: b
 /** how many answers the first talk on the Moon lasts (M-R179: about five rounds, then {bati} grows sleepy) */
 /** D03-S008 (M-R207): about three rounds, then {bati} hops; M-R223: 「1〜2往復すると」 — two */
 const FIRST_ROUNDS = 2;
+/** the Moon temple chat's lettering (AtelierChat) */
+const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 const sentences = (t: string) => (t.match(/[^。！？!?\n]+[。！？!?]*/g) ?? [t]).map((x) => x.trim()).filter(Boolean);
 
 /**
@@ -54,16 +57,13 @@ const sentences = (t: string) => (t.match(/[^。！？!?\n]+[。！？!?]*/g) ??
  */
 function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: { bati: string; neo: string; image?: string; faces?: Partial<Record<string, string>>; me?: string; muted?: boolean; onDone: () => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([]); // its first words were said as a story line just before (no second time)
-  const [face, setFace] = useState<string>('sparkle');
+  const [, setFace] = useState<string>('sparkle');
   const [casting, setCasting] = useState(false);
   const [rounds, setRounds] = useState(0);
   const [talk, setTalk] = useState({ listening: false, keyboard: false });
-  // M-R223: a tap on {bati}'s face (or your own small one) above the chat changes the look; a look changed here wins
+  // a look changed meanwhile (on the Moon) wins
   const { me: auth } = useAuth();
-  const [room, setRoom] = useState<RoomMode | null>(null);
   const changed = auth?.bati?.imageUrl && image && auth.bati.imageUrl !== image ? auth.bati : null;
-  const pic = changed ? changed.faces?.[face as 'smile'] || changed.imageUrl || undefined : faces?.[face] || image;
-  const myIcon = auth?.lookIcon || auth?.avatarUrl || me;
   // the voice: one sentence after another, each played as soon as it is made — through Web Audio (M-R239: quiet with
   // the silent switch on; the AudioContext is let out by the tap that asked)
   const playing = useRef<Clip | null>(null);
@@ -147,8 +147,12 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: {
     }
   };
 
-  // M-R232: the side-by-side talk ({bati} at the left, you at the right, the Moon behind); its old face names → the six
-  const people = talkPeople(bati, neo, changed?.imageUrl || image, changed ? changed.faces : faces, auth?.bati, me, auth);
+  // client 2026-11-29 (M-R362): the same talk as {bati}'s chat after day 2 (the Moon temple's AtelierChat) — face to face
+  // over your shoulder, {bati} in the middle before the water bowl, every bubble in one column (log); no round faces above
+  const people = talkPeople(bati, neo, changed?.imageUrl || image, changed ? changed.faces : faces, auth?.bati, me, auth).map((p) =>
+    p.id === 'me' ? { ...p, views: { ...viewsOf('talk-user'), ...(auth?.lookBack ? { back: auth.lookBack } : {}) } } : p,
+  );
+  const reducedMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const items: TalkItem[] = msgs.map((m) => ({
     id: String(m.id),
     who: m.who,
@@ -160,24 +164,29 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: {
     extra:
       m.who === 'bati' ? (
         <>
-          <SourceChips sources={m.sources} tone="story" />
-          {m.q && !m.noPic && placeOf(m.q) && <PlaceMap place={placeOf(m.q)!} tone="story" />}
+          <SourceChips sources={m.sources} tone="bubble" />
+          {m.q && !m.noPic && placeOf(m.q) && <PlaceMap place={placeOf(m.q)!} tone="bubble" />}
         </>
       ) : undefined,
   }));
   return (
-    <div className="absolute inset-0 z-[12] flex flex-col bg-[#05060f] text-amber-50">
+    <div className="absolute inset-0 z-[12] flex flex-col overflow-hidden bg-[radial-gradient(130%_70%_at_50%_0%,#1d2a52_0%,#0b1027_55%,#05060f_100%)] text-amber-50" style={{ fontFamily: SERIF }}>
       <div className="pt-safe flex min-h-0 flex-1 flex-col">
+        {/* room for the story's own corner buttons (the day, the sound), as in the day's Moon atelier */}
+        <div className="h-12 shrink-0" />
         <TalkScene
           people={people}
           items={items}
           thinking={casting ? 'bati' : null}
+          log
+          framing="ots"
           listening={talk.listening}
           keyboard={talk.keyboard}
-          place={PLACE_BG.moon}
+          {...batiTalkPlace()}
+          placeFx={(m) => <BowlFx state="idle" at={m.at} scale={m.scale} reduced={reducedMotion} />}
           fixedSelfFace={auth?.story?.[TALK_FIXED_FACE_KEY] === '1'}
-          top={36}
-          bar={{ title: bati, right: <LookButtons bati={bati} neo={neo} pic={pic} myIcon={myIcon} onRoom={setRoom} /> }}
+          top={40}
+          bar={{ title: bati }}
           composer={
             <div>
               {rounds < FIRST_ROUNDS && <TalkComposer placeholder="" maxLength={120} disabled={casting} onState={setTalk} onSend={(v) => void ask(v)} />}
@@ -186,7 +195,6 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: {
           }
         />
       </div>
-      {room && <RoomSheet mode={room} name={neo} onClose={() => setRoom(null)} onDone={() => setRoom(null)} />}
     </div>
   );
 }
@@ -399,22 +407,3 @@ function pictureCard(p: BuddyPicture) {
   return { label: p.title, thumb: fig(false), full: fig(true) };
 }
 
-/** M-R223: a tap on {bati}'s small face (or your own) changes the look — two small round buttons at the top right */
-function LookButtons({ bati, neo, pic, myIcon, onRoom }: { bati: string; neo: string; pic?: string; myIcon?: string | null; onRoom: (m: RoomMode) => void }) {
-  return (
-    <div className="flex flex-none gap-2">
-      {pic && (
-        <button type="button" onClick={() => onRoom('bati')} aria-label={`${bati}の見た目を変える`} className="h-[42px] w-[42px] overflow-hidden rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic} alt="" className="h-full w-full object-contain" />
-        </button>
-      )}
-      {myIcon && (
-        <button type="button" onClick={() => onRoom('me')} aria-label={`${neo}の見た目を変える`} className="h-[42px] w-[42px] overflow-hidden rounded-full border border-[rgba(210,220,255,.22)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={myIcon} alt="" className="h-full w-full object-cover" />
-        </button>
-      )}
-    </div>
-  );
-}

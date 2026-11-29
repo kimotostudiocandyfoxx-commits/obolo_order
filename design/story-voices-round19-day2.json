@@ -1,0 +1,17 @@
+{
+ "note": "2日目の夜 D03-S009（依頼主 2026-11-29、M-R362）：OBOLON の「惑星に」と、KIMORIN・うんちピンポンくんの寝言（scripts/voice-coverage.ts --days 2 で声がないのはこの3つ）。Actions の「Story voices」を only=design/story-voices-round19-day2.json で回すと、これだけを作る。",
+ "lines": [
+  {
+   "who": "OBOLON",
+   "text": "明日、、、惑星に、遊びに行く。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "……うんちピンポンくん、、、いや、、、うんぽん、、、"
+  },
+  {
+   "who": "うんちピンポンくん",
+   "text": "……うんぽーん、、、"
+  }
+ ]
+}

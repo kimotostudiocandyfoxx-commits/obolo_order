@@ -31,7 +31,7 @@ export default function TomorrowPreview() {
       skippedText={STORIES[day]?.skippedText ?? WAIT_SKIPPED_TEXT}
       untilText={STORIES[day]?.untilText}
       doneText={STORIES[day]?.doneText}
-      bati={day >= 2 ? { name: bati } : undefined}
+      bati={day >= 2 && STORIES[day]?.waitBati !== false ? { name: bati } : undefined}
       note={STORIES[day]?.waitNote?.replaceAll('{bati}', bati)}
       noSkip={noSkip && { ...noSkip, bati }}
       onUnlocked={() => setTimeout(() => setK((x) => x + 1), 1500)}
