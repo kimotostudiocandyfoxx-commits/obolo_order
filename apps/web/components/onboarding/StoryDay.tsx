@@ -133,8 +133,8 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         name: me.displayName,
         // M-R343: nobody invited (an operator invitation) → no stand-in: the inviter's parts of the story are skipped (f_inviter)
         inviter: me.invitedByName ?? '',
-        // from day 3 the display name is the NEO name (set on the Moon)
-        neo: day >= 3 ? me.displayName : undefined,
+        // {neo} is the display name, the name told on day 1 (M-R350: no NEO name is asked on the Moon any more)
+        neo: me.displayName,
         kimorinStar: day >= 3,
         mediaOk: !!me.mediaOk,
         bati: me.bati?.name ?? undefined,

@@ -1,0 +1,113 @@
+{
+ "note": "2日目の台本 M-R350（依頼主 2026-11-29）で新しく入った・変わった、名前の入らない台詞（scripts/voice-coverage.ts --days 2 --only design/story-voices-round5-day2.json から、名前の入る行そのものを除いたもの。名前の入る行の決まった言葉は残す）。名前の入る行（MONBAN「そうだ、{inviter}から、{name}宛てに…」、KIMORIN「あなた、{name}、という名前なのですね。」、OBOLON「今度は、、、{bati}と一緒に…」）は、name-lines.json に載せたので会員ごとに作られる。Actions の「Story voices」を only=design/story-voices-round5-day2.json で回すと、これだけを作る。",
+ "lines": [
+  {
+   "who": "MONBAN",
+   "text": "そうだ、、"
+  },
+  {
+   "who": "MONBAN",
+   "text": "宛てに、これを預かっている。受け取れ"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "あなた、"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "という名前なのですね。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "私はキモリンです。よろしくお願いします。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "だから、、、宇宙での、新しい姿に、なってもらう。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "、、、KIMORIN。器の前に、来い。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "さあ、、、どんな姿に、なりたい。言ってみろ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "どんな姿にも、なれるんですか？"
+  },
+  {
+   "who": "OBOLON",
+   "text": "なれる。、、、ただ、一気に、あれこれ言うと、変になる。少しずつ、変えるのがいい。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "わかりました。それでは、、、腕80本の、パーティーが大好きなドラゴンにしてください。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "……たった2工程で、最高の姿になれました。成功です。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "よし、、、お前も、宇宙での姿に、なろう。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "決まりは、ひとつだけ。それさえ守れば、、、どんな姿にも、なれる。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "、、、いい姿だ。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "この姿で、、、宇宙へ行く。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "ほう。なかなか、似合ってますね。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "、、、ただし。今のは、、、最初だけの、特別だ。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "ここから先は、、、バティと一緒に、魔法を唱えるんだ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "バティ？"
+  },
+  {
+   "who": "OBOLON",
+   "text": "それでは、、、魔法の相方、バティを、誕生させよう。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "今度は、、、"
+  },
+  {
+   "who": "OBOLON",
+   "text": "と一緒に、"
+  },
+  {
+   "who": "OBOLON",
+   "text": "の姿を、変えるんだ。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "お前の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "……うんちピンポンくんも、負けていませんよ。"
+  }
+ ]
+}

@@ -146,15 +146,17 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(says.some((s) => s.who === 'KIMORIN' && s.text === 'それでは私たちも行きましょう。。。月へ！')).toBe(true);
     expect(says.some((s) => s.text === '月だ')).toBe(false);
   });
-  it('the Moon temple is the short one (M-R348): 「来たか」, his lab boast, magic, the partner', () => {
+  it('the Moon temple is the short one (M-R348 / M-R350): 「来たか」, his lab boast, the new look, magic, KIMORIN to the bowl', () => {
     const k = steps.findIndex((s) => s.t === 'say' && s.text === '、、、来たか。');
-    const says = steps.slice(k).filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say').slice(0, 5).map((s) => `${s.who}:${s.text}`);
+    const says = steps.slice(k).filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say').slice(0, 7).map((s) => `${s.who}:${s.text}`);
     expect(says).toEqual([
       'OBOLON:、、、来たか。',
       'KIMORIN:月の神殿ですか。まぁ、私の研究所の方が、広いですけど。',
+      'OBOLON:秘密結社のことは、、、そのままの姿では、外で話せない。',
+      'OBOLON:だから、、、宇宙での、新しい姿に、なってもらう。',
       'OBOLON:この月の神殿なら、、、魔法を、唱えられる。',
       'KIMORIN:え？　魔法？',
-      'OBOLON:それでは、、、魔法の相方を、誕生させよう。',
+      'OBOLON:、、、KIMORIN。器の前に、来い。',
     ]);
     // the trick question, the SNS talk and the second press are gone; Pinpon 2.5 is shown at the gate
     expect(JSON.stringify(steps)).not.toMatch(/引っかけ問題|SNSに書いても|12回目です|最初は、いっぱい望みすぎないほうがいい/);
@@ -178,16 +180,29 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(steps.findIndex((s) => s.t === 'fx' && s.fx === 'shell-egg')).toBeGreaterThan(t.indexOf('hatch'));
     expect(t.indexOf('baticard')).toBeGreaterThan(t.indexOf('batiname'));
   });
-  it('the order of the Moon (M-R334): 愛 → the food → うんち → うんちピンポンくん → {name}’s food → {bati} → its name → the voice → the bowl → 進化 → the own look → the dragon → the names → the chat', () => {
+  it('the order of the Moon (M-R350): why the look → KIMORIN’s dragon → the own look → its closing beat → the food → うんち → うんちピンポンくん → {name}’s food → {bati} → its name → the voice → the bowl → 進化 → the chat; no name asked', () => {
     const t = kinds(steps);
     expect(t).not.toContain('riddles');
     const scenes = steps.filter((s): s is Extract<Step, { t: 'scene' }> => s.t === 'scene').map((s) => s.id);
-    expect(scenes.slice(scenes.indexOf('D03-S003'))).toEqual(['D03-S003', 'D03-S005', 'D03-S005b', 'D03-S004', 'D03-S004b', 'D03-S004c', 'D03-S008', 'D03-S009']);
+    expect(scenes.slice(scenes.indexOf('D03-S003'))).toEqual(['D03-S003', 'D03-S004', 'D03-S004d', 'D03-S005', 'D03-S005b', 'D03-S008', 'D03-S009']);
     const at = (f: (s: Step) => boolean) => steps.findIndex(f);
     const say = (text: string) => at((s) => s.t === 'say' && s.text === text);
     const evolve = (who: 'bati' | 'self') => at((s) => s.t === 'evolve' && s.who === who);
     const order = [
       at((s) => s.t === 'caption' && s.text === 'マナジェムを手に入れた'),
+      say('あなた、{name}、という名前なのですね。'),
+      say('だから、、、宇宙での、新しい姿に、なってもらう。'),
+      say('、、、KIMORIN。器の前に、来い。'),
+      at((s) => s.t === 'video' && s.motion === 'd2-dragon'),
+      say('……やっぱり、戻してください。'),
+      at((s) => s.t === 'video' && s.motion === 'd2-kimorin-back-normal'),
+      say('……たった2工程で、最高の姿になれました。成功です。'),
+      say('よし、、、お前も、宇宙での姿に、なろう。'),
+      t.indexOf('pick4'),
+      say('気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。'),
+      evolve('self'),
+      at((s) => s.t === 'caption' && s.text === '宇宙での姿になった'),
+      say('それでは、、、魔法の相方、バティを、誕生させよう。'),
       say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。'),
       say('……うんち。'),
       say('うんちピンポンくん！'),
@@ -201,20 +216,20 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       t.indexOf('eggvoice'),
       say('{name}の声、おぼえたよ！'),
       say('魔法を唱える時は、、、この器の前に、来るんだ。'),
-      say('まず、、、{bati}の姿と、お前の姿を、魔法で、変えるんだ。'),
-      say('決まりは、ひとつだけ。、、、今の姿から、どう変えるか、を伝えろ。'),
+      say('今度は、、、{bati}と一緒に、{bati}の姿を、変えるんだ。'),
+      say('お前の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。'),
       evolve('bati'),
       say('これが、ぼくの姿だね！'),
-      say('、、、次は、お前の番だ。'),
-      t.indexOf('pick4'),
-      say('ここからは、、、{bati}の時と、同じだ。今の姿から、どう変えるか、を伝えろ。'),
-      evolve('self'),
-      at((s) => s.t === 'video' && s.motion === 'd2-dragon'),
-      t.indexOf('neoname'),
+      say('……うんちピンポンくんも、負けていませんよ。'),
       say('ねえ、{neo}！　ボクたち、新しい姿になったね！'),
       t.indexOf('batitalk'),
     ];
     expect(order.every((x, k, a) => x > -1 && (k === 0 || x > a[k - 1])), JSON.stringify(order)).toBe(true);
+    // M-R350: no name is asked on day 2 (the day-1 name is {neo}); the old naming scene and KIMORIN's later look are gone
+    expect(t).not.toContain('neoname');
+    expect(JSON.stringify(steps)).not.toMatch(/秘密結社用の、名前|KIMORIN⭐︎。|あなたも、よく似合っていますね/);
+    // うんちピンポンくん is not born yet at the dragon: OBOLON casts, nobody says ピンポーン before the egg
+    expect(steps.slice(0, say('……うんち。')).some((s) => s.t === 'say' && s.who === 'うんちピンポンくん')).toBe(false);
     // M-R348: the food question right after the mana gem (no 「ア、、、アイ//？」 / 「愛、と言っても…」); 「何と話しかければ」 is gone
     expect(steps.slice(say('この卵にマナと、愛が、加われば、、、お前だけの旅の相方、バティが、生まれる。') + 1, say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。')).filter((s) => s.t === 'say')).toEqual([]);
     expect(JSON.stringify(steps)).not.toMatch(/なんて話しかければいいか|たまごに、、、声を、聞かせてやれ|相方は、お前たちの声から、生まれる/);
@@ -227,20 +242,22 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
   it('the two rounds (M-R334): the choices, OBOLON’s last line, {bati}’s spell; the four pictures before the own round', () => {
     const rounds = steps.filter((s): s is Extract<Step, { t: 'evolve' }> => s.t === 'evolve');
     expect(rounds.map((r) => [r.who, r.counter, r.ok, r.more])).toEqual([
-      ['bati', '進化', '{bati}の姿はこれだ', '進化させる'],
       ['self', '変身', 'この姿にする', '変身させる'],
+      ['bati', '進化', '{bati}の姿はこれだ', '進化させる'],
     ]);
     for (const r of rounds) expect(r.limit).toEqual({ t: 'say', who: 'OBOLON', text: '、、、今日の魔法は、ここまでだ。' });
-    expect(rounds[0].spell).toEqual({ t: 'say', who: 'バティ', text: 'いくよ！' });
+    expect(rounds[0].spell).toBeUndefined(); // OBOLON casts one's own (M-R350)
+    expect(rounds[1].spell).toEqual({ t: 'say', who: 'バティ', text: 'いくよ！' });
     const four = steps.find((s): s is Extract<Step, { t: 'pick4' }> => s.t === 'pick4');
-    expect(four?.spell).toEqual({ t: 'say', who: 'バティ', text: 'いくよ、{name}！' });
+    // M-R350: OBOLON casts the first look ({bati} is not born yet): no spell line of {bati}'s
+    expect(four?.spell).toBeUndefined();
     // what the confirmed look took is told right after it (the profile look's price), not at the end of the day
     const k = steps.findIndex((s) => s.t === 'evolve' && s.who === 'self');
     expect(steps[k + 1]).toMatchObject({ t: 'notice' });
     const told = steps[k + 1];
     expect(told.t === 'notice' && told.text).toBe(`この姿が、あなたのプロフィールになった｜マナジェム −${formatMana(MAKE_COST.profileLook)}（表情・後ろ姿・星ごとの姿を作る分）`);
     // OBOLON says the eight (M-R338) before each round
-    expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '魔法は、、、8回まで、唱えられる。変えたい所を、、、1か所ずつ、変えていくのがいい。' });
+    expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: 'お前の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' });
     expect(steps[k - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '8回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' });
     expect(steps.slice(steps.findIndex((s) => s.t === 'scene' && s.id === 'D03-S009')).some((s) => s.t === 'notice')).toBe(false);
   });

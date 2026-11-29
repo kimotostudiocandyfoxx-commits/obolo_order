@@ -12,12 +12,13 @@ import type { Step } from './script';
  *    filmed over KIMORIN's shoulder and his lines are the reverse shot
  *  - the Earth temple, the rocket plaza and the Moon temple are back to the longer conversations (KIMORIN's 24-hour skip,
  *    「魔法、使えるのですか？」, the 「引っかけ問題」)
- *  - on the Moon (M-R334, client 2026-11-27): the eggs (moon = ♀, sun = ♂, shown only as a small mark once {bati} is
- *    born), the favourite food right after 「愛、と言っても…」, うんちピンポンくん, {bati} born from the food's name (the
- *    food itself as a 2D anime character, no frame) and named, THEN the voice ({bati} copies {name}'s voice), the bowl of
- *    water, {bati}'s evolution (D03-S005b: up to 8 steps, each from the look it has now), the visitor's own look
- *    (D03-S004: photo → four pictures → up to 8 transformations → confirmed), KIMORIN's dragon (D03-S004b), the names,
- *    {bati}'s chat (D03-S008) and sleep on the Moon (D03-S009). Bluena comes on the morning of day 3.
+ *  - on the Moon (M-R350, client 2026-11-29; script P02/c01.md): why the new look (D03-S003), then KIMORIN's dragon as the
+ *    quick example (OBOLON casts; he comes back in the red robe, hood, round sunglasses and one dragon wing and stays so
+ *    for the rest of the day), the visitor's own look cast by OBOLON (D03-S004: photo → four pictures → up to 8
+ *    transformations → confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕), the eggs (moon = ♀, sun = ♂, shown
+ *    only as a small mark once {bati} is born), うんちピンポンくん, {bati} born from the food's name and named, the voice,
+ *    {bati}'s evolution (D03-S005b), {bati}'s chat (D03-S008) and sleep on the Moon (D03-S009). No name is asked on
+ *    day 2 any more: the name told on day 1 is {neo} too (the old D03-S004c is gone). Bluena comes on the morning of day 3.
  *  - mana: every picture is taken from the gem as it is made — the birth picture, each step ({mana_step}), the four
  *    first pictures ({mana_pick4}) and the confirmed look ({mana_fix}); the numbers are the live prices (MAKE_COST is
  *    their fallback).
@@ -25,7 +26,7 @@ import type { Step } from './script';
  * the HQ (d1-gate-loop, 9, 11, 12), Seedream stills s/d2-*.
  * The egg (M-R215 / M-R334): the visitor picks the moon egg (♀) or the sun egg (♂), f_egg; KIMORIN⭐︎ gets the other one.
  * Saved: times (+ timesWords), egg, the favourite food (its name only), {bati} and its name, f_d03_voice, f_bati_evolve, the look
- * (f_d03_photo, f_d03_card, f_d03_change), the NEO name, f_d03_bati_look, f_d03_bati_talk.
+ * (f_d03_photo, f_d03_card, f_d03_change), f_neo_created, f_d03_bati_look, f_d03_bati_talk.
  */
 export const DAY2: Step[] = [
   { t: 'bgm', track: 'opening' },
@@ -263,14 +264,18 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.2 },
   { t: 'say', who: 'KIMORIN', text: 'そうですか、わかりました。' },
   { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
-  { t: 'say', who: 'MONBAN', text: 'そうだ、{inviter}からこれを預かっている。受け取れ' },
+  { t: 'say', who: 'MONBAN', text: 'そうだ、{inviter}から、{name}宛てに、これを預かっている。受け取れ' }, // M-R350
   // C11 手のひらに、小さな石。中の光が、ゆっくり揺れている — MONBAN's gloved hand holds it out to us
   { t: 'se', sound: 'sparkle' },
   { t: 'still', image: 's/gh-gem-monban', shot: 'gem-monban', clear: true, fade: 0.3 },
   { t: 'se', sound: 'gem-hum', after: 0.4 },
   { t: 'say', who: 'MONBAN', text: 'マナジェムだ…。' },
   { t: 'caption', text: 'マナジェムを手に入れた' },
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.25 },
+  // M-R350: KIMORIN hears the name on the gift — he learns it here, and introduces himself
+  { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.25 },
+  { t: 'say', who: 'KIMORIN', text: 'あなた、{name}、という名前なのですね。' },
+  { t: 'say', who: 'KIMORIN', text: '私はキモリンです。よろしくお願いします。' },
+  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
   { t: 'say', who: 'MONBAN', text: 'キモリンのもある' }, // MONBANが、KIMORINの手のひらにも、小さな石をのせる（M-R334）
   // C13 KIMORIN staring at the stone in his paws, lit from below
   { t: 'still', image: 's/gh-gem-kimorin-c', shot: 'gem-kimorin', clear: true, fade: 0.15 },
@@ -309,25 +314,116 @@ export const DAY2: Step[] = [
   { t: 'video', motion: 'd2-landing' }, // 月が近づき、神殿の横に着陸する
   { t: 'caption', text: '月に着いた' },
 
-  { t: 'scene', id: 'D03-S003' }, // 月の神殿／姿と名前を変える条件（M-R207：引っかけ問題のくだりを戻した。2日目のまま続く）
+  { t: 'scene', id: 'D03-S003' }, // 月の神殿／宇宙での姿の理由、KIMORINの見本のドラゴン（M-R350）
   { t: 'bgm', track: 'moon' },
   { t: 'video', motion: 'd2-moon-enter' }, // 神殿の中へ。床の器の水、光の柱の中のOBOLON
   { t: 'still', image: 's/d2-moon-in' },
-  // M-R348: the Moon temple cut to its few lines (the 「何回目」 question, the trick question, the SNS talk and the
-  // condition are gone; Pinpon 2.5 was shown at the gate). The talk is at the water bowl — the Bati chat's terrace —
-  // as shot / reverse shot: OBOLON over KIMORIN's shoulder, KIMORIN facing us (his facing picture by the bowl comes with
-  // the next art round; until then his still in the temple)
+  // M-R348: the Moon temple cut to its few lines; the talk is at the water bowl — the Bati chat's terrace — as shot /
+  // reverse shot: OBOLON over KIMORIN's shoulder, KIMORIN facing us (his facing picture by the bowl comes with the next
+  // art round; until then his still in the temple)
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.5 },
   { t: 'say', who: 'OBOLON', text: '、、、来たか。' },
   { t: 'still', image: 's/d2-moon-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '月の神殿ですか。まぁ、私の研究所の方が、広いですけど。' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
+  // M-R350 (client 2026-11-29): why the new look, said first — no new name any more (the day-1 name stays: {neo} = {name})
+  { t: 'say', who: 'OBOLON', text: '秘密結社のことは、、、そのままの姿では、外で話せない。' },
+  { t: 'say', who: 'OBOLON', text: 'だから、、、宇宙での、新しい姿に、なってもらう。' },
   { t: 'say', who: 'OBOLON', text: 'この月の神殿なら、、、魔法を、唱えられる。' },
   { t: 'still', image: 's/d2-moon-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？　魔法？' },
+  // KIMORIN's dragon as the quick example before the visitor's own look (M-R350 correction: OBOLON casts; うんちピンポンくん
+  // is not born yet)
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 }, // 黒い球が、KIMORINのほうへ向く
+  { t: 'say', who: 'OBOLON', text: '、、、KIMORIN。器の前に、来い。' },
+  { t: 'say', who: 'OBOLON', text: 'さあ、、、どんな姿に、なりたい。言ってみろ。' }, // KIMORINが、白衣の裾をひるがえして、水の器の前に立つ
+  { t: 'still', image: 's/d2-moon-kimorin', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: 'どんな姿にも、なれるんですか？' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
-  { t: 'say', who: 'OBOLON', text: 'それでは、、、魔法の相方を、誕生させよう。' },
-  // M-R209: {bati} is born first — the egg, the mana gem, KIMORIN's food (うんちピンポンくん), then {name}'s food and {bati}
+  { t: 'say', who: 'OBOLON', text: 'なれる。、、、ただ、一気に、あれこれ言うと、変になる。少しずつ、変えるのがいい。' },
+  { t: 'still', image: 's/d2-moon-kimorin', fade: 0.12 },
+  // no music under his wish (client 2026-10-29): it comes with the dragon
+  { t: 'bgm', track: null, fade: 0.6 },
+  { t: 'say', who: 'KIMORIN', text: 'わかりました。それでは、、、腕80本の、パーティーが大好きなドラゴンにしてください。' },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'magic' },
+  // 黒い球の目が細くなる。KIMORINのマナジェムから光が器の水へ。水が立ち上がってKIMORINを包む
+  { t: 'video', motion: 'd2-transform' },
+  { t: 'bgm', track: 'party' },
+  { t: 'se', sound: 'crackers' },
+  { t: 'video', motion: 'd2-dragon' }, // 腕80本のドラゴン。いっせいにクラッカー、紙吹雪
+  { t: 'bgm', track: null, fade: 1.5 }, // シーン……
+  { t: 'say', who: 'KIMORIN', text: '……やっぱり、戻してください。' },
+  { t: 'se', sound: 'magic' },
+  // 光が引いて、白衣とゴーグルは消え、深い赤のローブとフードに丸いサングラス。尾のあいだに小さなドラゴンの羽が一枚。
+  // 頭の上のピンポン2.5も、手の押しボタンも、光の中にほどけて消えている — from here on KIMORIN is in the robe all day
+  { t: 'video', motion: 'd2-kimorin-back-normal' },
+  { t: 'bgm', track: 'moon' },
+  { t: 'still', image: 's/d2-kimorin-after' },
+  { t: 'say', who: 'KIMORIN', text: '……たった2工程で、最高の姿になれました。成功です。' },
+  // 黒い球が、くるりと、こちらへ向く
+  { t: 'still', image: 's/moon-bowl', fade: 0.4 },
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: 'よし、、、お前も、宇宙での姿に、なろう。' },
+
+  // M-R334 / M-R350: the visitor's own look, cast by OBOLON (the first magic, before {bati} is born) — photo → four
+  // pictures (anime touches, 2 / 3 / 5 / 7 heads; {mana_pick4}) → one is the base → 〔この姿にする〕 from then on at any
+  // time, up to 8 transformations ({mana_step} each) → confirmed ({mana_fix}: the expressions, the back view, the figures
+  // on every planet). One pass; no name is asked (the day-1 name is kept).
+  { t: 'scene', id: 'D03-S004' }, // 宇宙での姿
+  // M-R250: under 13 (or 13〜15 without the guardian's consent) no photo — the wished look is said by voice
+  { t: 'branch', key: 'f_media', cases: { no: 'look-wish' }, otherwise: 'look-photo' },
+  { t: 'label', id: 'look-photo' },
+  { t: 'say', who: 'OBOLON', text: 'まず、、、お前の姿を、器の水に映せ。' },
+  { t: 'goto', id: 'look-make' },
+  { t: 'label', id: 'look-wish' },
+  { t: 'say', who: 'OBOLON', text: '、、、器の水に、なりたい姿を、思い浮かべろ。' },
+  { t: 'label', id: 'look-make' },
+  { t: 'sprite', image: null },
+  { t: 'pick4' },
+  // a preset form (the four could not be drawn): nothing to transform, nothing taken
+  { t: 'branch', key: 'look', cases: { '': 'look-done' }, otherwise: 'look-change' },
+  { t: 'label', id: 'look-change' },
+  { t: 'sprite', image: ['obolon', '@me'] },
+  { t: 'say', who: 'OBOLON', text: '気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。' },
+  { t: 'say', who: 'OBOLON', text: '決まりは、ひとつだけ。それさえ守れば、、、どんな姿にも、なれる。' },
+  { t: 'say', who: 'OBOLON', text: '8回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' }, // M-R338
+  { t: 'sprite', image: null },
+  {
+    t: 'evolve',
+    who: 'self',
+    counter: '変身',
+    ok: 'この姿にする',
+    more: '変身させる',
+    example: '髪を銀色にして',
+    limit: { t: 'say', who: 'OBOLON', text: '、、、今日の魔法は、ここまでだ。' },
+  },
+  // 〔画面〕 after the film and the look shown big (inside the step): it is the profile now, and what it took (M-R338's words)
+  { t: 'notice', text: `この姿が、あなたのプロフィールになった｜マナジェム −${formatMana(MAKE_COST.profileLook)}（表情・後ろ姿・星ごとの姿を作る分）` },
+  { t: 'label', id: 'look-done' },
+
+  // M-R350: the closing beat of the look — 決めの止め絵 (about 6 s): the water rises like a pillar and the visitor comes out
+  // of the light in the new look, the blue Earth behind. Until its plate is painted: the bowl and the visitor's own figure
+  { t: 'scene', id: 'D03-S004d' }, // この姿で、宇宙へ行く
+  { t: 'still', image: 's/moon-bowl', fade: 0.6 },
+  { t: 'se', sound: 'magic' },
+  { t: 'sprite', image: '@me' },
+  { t: 'wait', s: 2.4 },
+  { t: 'se', sound: 'sparkle' },
+  { t: 'caption', text: '宇宙での姿になった' },
+  { t: 'set', key: 'f_neo_created', value: 'true' },
+  { t: 'sprite', image: ['obolon', '@me'] },
+  { t: 'say', who: 'OBOLON', text: '、、、いい姿だ。' },
+  { t: 'say', who: 'OBOLON', text: 'この姿で、、、宇宙へ行く。' },
+  { t: 'sprite', image: ['kimorin-sun', '@me'] },
+  { t: 'say', who: 'KIMORIN', text: 'ほう。なかなか、似合ってますね。' },
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'OBOLON', text: '、、、ただし。今のは、、、最初だけの、特別だ。' },
+  { t: 'say', who: 'OBOLON', text: 'ここから先は、、、バティと一緒に、魔法を唱えるんだ。' },
+  { t: 'say', who: 'KIMORIN', text: 'バティ？' },
+  { t: 'say', who: 'OBOLON', text: 'それでは、、、魔法の相方、バティを、誕生させよう。' },
+
+  // M-R209 / M-R334: {bati} is born — the egg, the mana gem, KIMORIN's food (うんちピンポンくん), then {name}'s food and {bati}
   { t: 'scene', id: 'D03-S005' }, // 相方の誕生
   { t: 'sprite', image: null },
   // M-R215 / M-R334: the moon egg (♀) and the sun egg (♂) — never told before the birth. PROVISIONAL (docs/placeholders.md P-BATI-EGGS):
@@ -361,7 +457,7 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/d2-egg-earth-gem' },
   { t: 'label', id: 'egg-gem' },
   { t: 'say', who: 'OBOLON', text: 'この卵にマナと、愛が、加われば、、、お前だけの旅の相方、バティが、生まれる。' },
-  { t: 'sprite', image: ['obolon', 'kimorin-iu'] }, // 黒い球が、KIMORINのほうへ向く
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 黒い球が、KIMORINのほうへ向く
   { t: 'say', who: 'OBOLON', text: '好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。' }, // M-R348
   { t: 'say', who: 'KIMORIN', text: '私の好きな食べ物は、、、、、' },
   { t: 'say', who: 'KIMORIN', text: '……うんち。' },
@@ -398,7 +494,7 @@ export const DAY2: Step[] = [
   { t: 'wait', s: 3.2 },
   { t: 'label', id: 'unpon' },
   { t: 'still', image: 's/d2-moon-in' }, // 生まれる映像の最後の絵を残さない（立ち絵と見た目がちがう：QA 5 N26）
-  { t: 'sprite', image: ['kimorin-iu', 'unchi-pinpon'] },
+  { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'OBOLON', text: 'これが、、、お前の、相方だ。' },
   { t: 'say', who: 'KIMORIN', text: 'こ、、、これが、、私の、、相方？' }, // サングラスが鼻先までずり落ち、目の切れ目から青い光がぽろぽろ
   { t: 'say', who: 'KIMORIN', text: 'やっと、会えましたね。' },
@@ -461,16 +557,13 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: ['obolon', '@bati'] },
   { t: 'say', who: 'OBOLON', text: '{name}、{bati}。、、、こっちへ来い。' }, // {name}と{bati}が、器の前へ。器の水に、二人の姿が映る
   { t: 'say', who: 'OBOLON', text: '魔法を唱える時は、、、この器の前に、来るんだ。' },
-  { t: 'say', who: 'OBOLON', text: 'まず、、、{bati}の姿と、お前の姿を、魔法で、変えるんだ。' },
+  { t: 'say', who: 'OBOLON', text: '今度は、、、{bati}と一緒に、{bati}の姿を、変えるんだ。' },
 
   // M-R334: {bati}'s evolution — one rule: say how to change it from the look it has now; up to 8 steps, each
   // {mana_step} from the gem; 〔{bati}の姿はこれだ〕／〔進化させる〕 after every step
   { t: 'scene', id: 'D03-S005b' }, // {bati}の進化
   { t: 'sprite', image: ['obolon', '@bati'] }, // {bati}が、器のふちに、ぴょんと跳びのる
-  { t: 'say', who: 'OBOLON', text: 'まずは、、、{bati}の姿からだ。' },
-  { t: 'say', who: 'OBOLON', text: '決まりは、ひとつだけ。、、、今の姿から、どう変えるか、を伝えろ。' },
-  { t: 'say', who: 'OBOLON', text: 'それさえ守れば、、、どんな姿にも、なれる。' },
-  { t: 'say', who: 'OBOLON', text: '魔法は、、、8回まで、唱えられる。変えたい所を、、、1か所ずつ、変えていくのがいい。' }, // M-R338
+  { t: 'say', who: 'OBOLON', text: 'お前の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' },
   { t: 'sprite', image: null },
   {
     t: 'evolve',
@@ -488,100 +581,10 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'バティ', text: 'これが、ぼくの姿だね！' }, // 器のふちで、くるりと回る。♀／♂ のマークが、そばで小さく光る
   { t: 'sprite', image: ['obolon', '@bati'] },
   { t: 'say', who: 'OBOLON', text: '、、、いい相方だ。' },
-  { t: 'sprite', image: ['kimorin-iu', '@bati'] },
-  { t: 'say', who: 'KIMORIN', text: 'ほう。なかなか、やりますね。' },
+  { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
+  { t: 'say', who: 'KIMORIN', text: '……うんちピンポンくんも、負けていませんよ。' },
 
-  // M-R334: the visitor's own look — photo → four pictures (anime touches, 2 / 3 / 5 / 7 heads; {mana_pick4}) → one is
-  // the base → up to 8 transformations ({mana_step} each) → 〔この姿にする〕 confirms it ({mana_fix}: the expressions,
-  // the back view, the figures on every planet). No animal question and no redraw any more.
-  { t: 'scene', id: 'D03-S004' }, // {name}のネオ
-  { t: 'still', image: 's/moon-bowl', fade: 0.4 },
-  { t: 'sprite', image: 'obolon' },
-  // M-R348: why the new look and name (the condition, said here now that the long talk is cut)
-  { t: 'say', who: 'OBOLON', text: '秘密結社のことは、、、そのままの姿では、外で話せない。' },
-  { t: 'say', who: 'OBOLON', text: 'だから、、、秘密結社用の、姿と名前に、なってもらう。' },
-  { t: 'sprite', image: ['obolon', '@bati'] }, // {bati}が、ころころと、こちらの足もとへ戻ってくる
-  { t: 'say', who: 'OBOLON', text: '、、、次は、お前の番だ。' }, // KIMORINが、両腕を大きく広げて、息を吸いこむ。黒い球は、こちらを向いたまま
-  // M-R250: under 13 (or 13〜15 without the guardian's consent) no photo — the wished look is said by voice
-  { t: 'branch', key: 'f_media', cases: { no: 'look-wish' }, otherwise: 'look-photo' },
-  { t: 'label', id: 'look-photo' },
-  { t: 'say', who: 'OBOLON', text: 'まず、、、お前の姿を、器の水に映せ。' },
-  { t: 'goto', id: 'look-make' },
-  { t: 'label', id: 'look-wish' },
-  { t: 'say', who: 'OBOLON', text: '、、、器の水に、なりたい姿を、思い浮かべろ。' },
-  { t: 'label', id: 'look-make' },
-  { t: 'sprite', image: null },
-  { t: 'pick4', spell: { t: 'say', who: 'バティ', text: 'いくよ、{name}！' } },
-  // a preset form (the four could not be drawn): nothing to transform, nothing taken
-  { t: 'branch', key: 'look', cases: { '': 'look-done' }, otherwise: 'look-change' },
-  { t: 'label', id: 'look-change' },
-  { t: 'sprite', image: ['obolon', '@me'] },
-  { t: 'say', who: 'OBOLON', text: 'ここからは、、、{bati}の時と、同じだ。今の姿から、どう変えるか、を伝えろ。' },
-  { t: 'say', who: 'OBOLON', text: '8回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' }, // M-R338
-  { t: 'sprite', image: null },
-  {
-    t: 'evolve',
-    who: 'self',
-    counter: '変身',
-    ok: 'この姿にする',
-    more: '変身させる',
-    example: '髪を銀色にして',
-    limit: { t: 'say', who: 'OBOLON', text: '、、、今日の魔法は、ここまでだ。' },
-  },
-  // 〔画面〕 after the film and the look shown big (inside the step): it is the profile now, and what it took (M-R338's words)
-  { t: 'notice', text: `この姿が、あなたのプロフィールになった｜マナジェム −${formatMana(MAKE_COST.profileLook)}（表情・後ろ姿・星ごとの姿を作る分）` },
-  { t: 'label', id: 'look-done' },
-
-  // KIMORIN's dragon after the visitor's look (he had been waiting with his arms spread): うんちピンポンくん's magic
-  { t: 'scene', id: 'D03-S004b' }, // パーティー好きのドラゴン
-  { t: 'still', image: 's/d2-moon-kimorin' }, // KIMORINは、両腕を広げたまま、ずっと待っていた
-  { t: 'say', who: 'OBOLON', text: '、、、次は、KIMORINだ。' },
-  { t: 'say', who: 'KIMORIN', text: 'そうですか、、、、じゃあ、、' },
-  // one tap each (client 2026-10-29), the one voice cut at its pauses; no music under them (client 2026-10-29)
-  { t: 'bgm', track: null, fade: 0.6 },
-  { t: 'say', who: 'KIMORIN', text: '筋肉ムキムキの、' }, // 広げたままの両腕を、さらに大きく広げる
-  { t: 'say', who: 'KIMORIN', text: '腕80本の、' },
-  { t: 'say', who: 'KIMORIN', text: 'パーティーが大好きなドラゴン！' },
-  { t: 'say', who: 'OBOLON', text: '、、、大丈夫か？' }, // シーン……
-  { t: 'say', who: 'KIMORIN', text: '大丈夫です。私は、人生で一回も、失敗したことがありませんので。' }, // still no music: it comes with the dragon
-  { t: 'say', who: 'OBOLON', text: 'わかった。マナジェムを出せ。' },
-  { t: 'sprite', image: ['kimorin-iu', 'unchi-pinpon'] }, // うんちピンポンくんが、器のふちに、ぴょんと跳びのる
-  { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
-  { t: 'sprite', image: null },
-  { t: 'se', sound: 'magic' },
-  { t: 'video', motion: 'd2-transform' }, // マナジェムから光が器の水へ。水が立ち上がってKIMORINを包む
-  { t: 'caption', text: 'KIMORINのマナジェム　−3マナ' }, // ⭐︎は、まだ付かない（M-R169）
-  { t: 'bgm', track: 'party' },
-  { t: 'se', sound: 'crackers' },
-  { t: 'video', motion: 'd2-dragon' }, // 腕80本のドラゴン。いっせいにクラッカー、紙吹雪
-  { t: 'bgm', track: null, fade: 1.5 }, // シーン……
-  { t: 'say', who: 'KIMORIN', text: '……やっぱり、戻してください。' },
-  { t: 'say', who: 'うんちピンポンくん', text: 'ピンポーン♪' },
-  { t: 'se', sound: 'magic' },
-  { t: 'video', motion: 'd2-kimorin-back-normal' }, // 光が引いて、深い赤のローブとフードに丸いサングラス。尾のあいだに小さなドラゴンの羽
-  { t: 'bgm', track: 'moon' },
-  { t: 'still', image: 's/d2-kimorin-after' },
-  { t: 'say', who: 'KIMORIN', text: '……これは、足し算をしまくった後、いいもの以外を引き算する。そういう仕組みなのです。' },
-  { t: 'say', who: 'KIMORIN', text: 'たった2工程で、最高の姿になれました。成功です。' },
-  { t: 'sprite', image: ['kimorin-sun', '@me'] },
-  { t: 'say', who: 'KIMORIN', text: 'あなたも、よく似合っていますね。私ほどではありませんが。' },
-
-  // M-R209: the society names last, inside {bati}'s chat (new scene D03-S004c)
-  { t: 'scene', id: 'D03-S004c' }, // 秘密結社の名前
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '次は、、、名前だ。' },
-  { t: 'say', who: 'OBOLON', text: '秘密結社用の、名前は、、どうする？' }, // 黒い球が、KIMORINのほうへ向く
-  { t: 'say', who: 'KIMORIN', text: '私は、KIMORINという、親からもらったこの名前を、気に入っています。' },
-  { t: 'say', who: 'KIMORIN', text: 'できれば、変えたくありません。' },
-  { t: 'say', who: 'OBOLON', text: '、、、それだと、ダメだ。変えないとこの先にいけない。' },
-  { t: 'say', who: 'KIMORIN', text: 'そうですか。わかりました。' },
-  { t: 'say', who: 'KIMORIN', text: 'では、KIMORIN⭐︎で。' },
-  { t: 'say', who: 'OBOLON', text: 'わかった。では、KIMORIN⭐︎。よろしく。' },
-  { t: 'say', who: 'OBOLON', text: 'では{name}、、、名前はどうする？' },
-  { t: 'neoname', placeholder: '秘密結社用の名前', submit: 'この名前にする' },
-  { t: 'notice', text: '名前は、あとでいつでも変えられます' },
-  { t: 'say', who: 'OBOLON', text: '{neo}、、、いい名前だ。' },
-  // M-R338: the looks are decided already; OBOLON says {bati} looks things up, and {neo} asks freely (1〜2 rounds)
+  // M-R338: the looks are decided already; OBOLON says {bati} looks things up, and {neo} (the day-1 name) asks freely (1〜2 rounds)
   { t: 'scene', id: 'D03-S008' }, // 調べるのが得意な{bati}
   { t: 'still', image: 's/moon-temple' },
   { t: 'sprite', image: '@bati' },

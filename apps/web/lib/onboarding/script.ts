@@ -3,7 +3,7 @@
  * wording, order and motions can be changed without touching the player.
  *
  * Text placeholders: {name} = the name the visitor told OBOLON, {inviter} = who invited them, {age} = times round
- * the Sun, {neo} = the NEO name, {food} = the favourite food, {bati} = the Bati's name.
+ * the Sun, {neo} = the name in the society (since M-R350 the day-1 name), {food} = the favourite food, {bati} = the Bati's name.
  */
 import type { MotionId } from './media';
 import { batiLine } from './batiLine';
@@ -379,7 +379,7 @@ export interface StoryVars {
   /** What earlier days made (kororins → stickers → song → MV): lib/onboarding/made.ts. */
   made?: import('./made').Made;
   inviter: string;
-  /** Name of the chosen OBOLO NEO form ({neo}). */
+  /** {neo}: the name in the society — since M-R350 the name told on day 1 (missing → {name}). */
   neo?: string;
   /** The Bati's name ({bati}) and pictures used by the '@bati' / '@egg' / '@me' sprites. */
   bati?: string;
@@ -407,7 +407,8 @@ export function fill(text: string, v: StoryVars): string {
     .replaceAll('{inviter}', v.inviter || '…')
     // the visitor before the NEO name is chosen (the profile notice of D03-S004): the NEO name, else the name told on day 1
     .replaceAll('{me}', v.neo || v.name || '…')
-    .replaceAll('{neo}', v.neo || '…')
+    // M-R350 (client 2026-11-29): no NEO name is asked any more — {neo} is the name told on day 1 unless one was set
+    .replaceAll('{neo}', v.neo || v.name || '…')
     .replaceAll('{bati}', v.bati || 'バティ')
     .replaceAll('{food}', v.batiFood || '…')
     .replaceAll('{age}', v.age || '…')

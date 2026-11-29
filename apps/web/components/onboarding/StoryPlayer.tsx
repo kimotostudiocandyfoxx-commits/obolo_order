@@ -262,6 +262,8 @@ const STILL_LOOK: Record<string, string> = {
   's/d2-moon-kimorin': 'kimorin-iu',
   's/d2-moon-kimorin-squint': 'kimorin-iu',
   's/d2-moon-kimorin-half': 'kimorin-iu',
+  // back from the dragon (M-R350): the red robe and the round sunglasses for the rest of day 2
+  's/d2-kimorin-after': 'kimorin-sun',
 };
 
 export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, lookApi, onEgg, onLookFixed, onHatch, onBatiName, orderApi, ordered, onNeoName, lessonApi, seals, stamps, onClock, timeUp, onTimeUp, onPause, onEnd, onScene, textOnly = false, autoStart = false, showGate = false, replayFilms = false, atelierTest = false }: Props) {
@@ -939,7 +941,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     return () => vc.dispose();
   }, []);
   // the lines with the member's names in them: their own voices, made in the background
-  useNameVoices(voice.current, steps, { name: v.name, neo: v.neo, bati: answers.batiName ?? vars.bati, food: v.batiFood, inviter: v.inviter });
+  useNameVoices(voice.current, steps, { name: v.name, neo: v.neo || v.name, bati: answers.batiName ?? vars.bati, food: v.batiFood, inviter: v.inviter });
   // each spoken line plays its voice (when it has one)
   // the voice's loudness for the speaker's lip sync, and the line's small reaction
   const voiceLevel = useCallback(() => voice.current?.level() ?? 0, []);
