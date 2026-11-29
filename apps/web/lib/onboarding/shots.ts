@@ -164,6 +164,31 @@ export const FOREGROUNDS: Record<string, ShotLayer[]> = {
   ],
 };
 
+/** KIMORIN alone at the Moon temple's bowl (s/moon-bowl), in the lab coat, the given pose: shot id `bowl-kimorin-<pose>` */
+function bowlKimorin(pose: 'talk' | 'think' | 'shock' | 'joy' | 'smug'): Record<string, Shot> {
+  return {
+    [`bowl-kimorin-${pose}`]: {
+      from: C(1.62, 50, 63.5),
+      to: C(1.7, 50, 63),
+      dur: 7,
+      reframe: 0.05,
+      layers: [
+        {
+          src: `kimorin-iu-${pose}`,
+          x: 50,
+          y: 76,
+          h: 23,
+          tone: 'brightness(0.9) saturate(0.92)',
+          key: 'linear-gradient(135deg, rgba(170,195,255,.65) 0%, rgba(120,150,230,.25) 50%, rgba(10,14,40,.45) 100%)',
+          rim: 'rgba(190,215,255,.7)',
+          reflect: true,
+        },
+      ],
+      cast: ['KIMORIN'],
+    },
+  };
+}
+
 export const SHOTS: Record<string, Shot> = {
   // A — the gate
   // heading through the open gate toward the Earth temple (playtest 2026-11-28): a steady push past MONBAN; it is cut
@@ -199,7 +224,7 @@ export const SHOTS: Record<string, Shot> = {
     from: C(1.05, 58, 46),
     to: C(1.13, 59, 43),
     dur: 7,
-    layers: [{ src: 'monban-back', x: 6, y: 135, h: 110, blur: 6, drift: [-2, 0], tone: 'brightness(0.5) contrast(1.05)' }],
+    layers: [{ src: 'monban-back', x: -8, y: 135, h: 110, blur: 6, drift: [-2, 0], tone: 'brightness(0.5) contrast(1.05)' }],
     cast: ['KIMORIN'],
   },
   'gate-two': { from: C(1.05, 50, 50), to: C(1.0), dur: 6, cast: ['KIMORIN', 'MONBAN'] },
@@ -249,18 +274,20 @@ export const SHOTS: Record<string, Shot> = {
   // 「気になりますか？　これが。」: the button held out, a slow push onto it
   'pp-show': { from: C(1.0, 50, 50), to: C(1.1, 42, 46), dur: 5, fx: [{ k: 'glow', x: 38, y: 44, r: 10, color: 'rgba(255,210,130,.55)' }] },
   // the Moon temple's talk at the water bowl (the Bati chat's terrace, s/moon-bowl): OBOLON floating over the bowl, KIMORIN's
-  // back big and soft in front (right), a slow push on OBOLON
+  // back big and soft in front (right), a slow push on OBOLON. A clean cut to and from KIMORIN's solo framing on the same
+  // plate (bowl-kimorin-*), not a pan
   'bowl-obolon': {
     from: C(1.1, 42, 50),
     to: C(1.2, 42, 49),
     dur: 7,
+    reframe: 0.05,
     layers: [
       { src: 'obolon', x: 43, y: 56, h: 10, float: true },
       {
         src: 'kb-ots',
-        x: 70,
+        x: 86,
         y: 118,
-        h: 66,
+        h: 60,
         flip: true,
         blur: 4.5,
         drift: [3, 0],
@@ -271,11 +298,19 @@ export const SHOTS: Record<string, Shot> = {
     ],
     cast: ['OBOLON'],
   },
+  // …and the reverse (client 2026-11-29: KIMORIN's own lines on a solo shot, never beside OBOLON; the whole talk at this
+  // one bowl): KIMORIN in the lab coat standing before the bowl, facing us, OBOLON out of the frame (he is where the
+  // camera is); the moonlight from the upper left. One framing, his pose per line — until a painted solo plate exists
+  ...bowlKimorin('talk'),
+  ...bowlKimorin('think'),
+  ...bowlKimorin('shock'),
+  ...bowlKimorin('joy'),
+  ...bowlKimorin('smug'),
   'pp-moon': {
     from: C(1.0, 50, 50),
     to: C(1.08, 50, 44),
     dur: 7,
-    layers: [{ src: 'obolon-back', x: 26, y: 126, h: 48, blur: 9, drift: [-3, 0] }],
+    layers: [{ src: 'obolon-back', x: 20, y: 126, h: 48, blur: 9, drift: [-3, 0] }],
     fx: [{ k: 'glow', x: 50, y: 32.5, r: 3, color: 'rgba(255,225,160,.8)' }],
     cast: ['KIMORIN', 'OBOLON'],
   },

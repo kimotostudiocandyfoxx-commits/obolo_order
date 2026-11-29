@@ -13,7 +13,7 @@ import type { Step } from './script';
  *    filmed over KIMORIN's shoulder and his lines are the reverse shot
  *  - the Earth temple, the rocket plaza and the Moon temple are back to the longer conversations (KIMORIN's 24-hour skip,
  *    「魔法、使えるのですか？」, the 「引っかけ問題」)
- *  - on the Moon (M-R350, client 2026-11-29; script P02/c01.md): why the new look (D03-S003), then KIMORIN's dragon as the
+ *  - on the Moon (M-R350, client 2026-11-29; script P02/c01.md): 「魔法の星、月へ、ようこそ」 (D03-S003), then KIMORIN's dragon as the
  *    quick example (OBOLON casts; he comes back in the lab coat), the visitor's own look cast by OBOLON (D03-S004: photo →
  *    four pictures → up to 8 transformations → confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
  *    turns KIMORIN into the red robe, hood and round sunglasses, no wing, for the rest of the day), the eggs (moon = ♀, sun = ♂, shown
@@ -313,37 +313,47 @@ export const DAY2: Step[] = [
   { t: 'video', motion: 'd2-landing' }, // 月が近づき、神殿の横に着陸する
   { t: 'caption', text: '月に着いた' },
 
-  { t: 'scene', id: 'D03-S003' }, // 月の神殿／宇宙での姿の理由、KIMORINの見本のドラゴン（M-R350）
+  { t: 'scene', id: 'D03-S003' }, // 魔法の星、月へようこそ／KIMORINの見本のドラゴン（M-R350、依頼主 2026-11-29 の言葉）
   { t: 'bgm', track: 'moon' },
   { t: 'video', motion: 'd2-moon-enter' }, // 神殿の中へ。床の器の水、光の柱の中のOBOLON
-  { t: 'still', image: 's/d2-moon-in' },
-  // M-R348: the Moon temple cut to its few lines; the talk is at the water bowl — the Bati chat's terrace — as shot /
-  // reverse shot: OBOLON over KIMORIN's shoulder, KIMORIN facing us (his facing picture by the bowl comes with the next
-  // art round; until then his still in the temple)
+  // M-R348 / client 2026-11-29: the whole talk on arrival, through the dragon and the line before the look, is at ONE
+  // place — the Moon temple's water bowl, the Bati chat's terrace (s/moon-bowl) — as shot / reverse shot: OBOLON over
+  // KIMORIN's shoulder, and KIMORIN alone before the bowl for his own lines (never beside OBOLON); clean cuts
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.5 },
-  { t: 'say', who: 'OBOLON', text: '、、、来たか。' },
-  { t: 'still', image: 's/d2-moon-kimorin', fade: 0.12 },
-  { t: 'say', who: 'KIMORIN', text: '月の神殿ですか。まぁ、私の研究所の方が、広いですけど。' },
+  { t: 'say', who: 'OBOLON', text: '、、、きたか。魔法の星、月へ、ようこそ。' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-think', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: '魔法の星？' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
-  // M-R350 (client 2026-11-29): why the new look, said first — no new name any more (the day-1 name stays: {neo} = {name})
-  { t: 'say', who: 'OBOLON', text: '秘密結社のことは、、、そのままの姿では、外で話せない。' },
-  { t: 'say', who: 'OBOLON', text: 'だから、、、宇宙での、新しい姿に、なってもらう。' },
-  { t: 'say', who: 'OBOLON', text: 'この月の神殿なら、、、魔法を、唱えられる。' },
-  { t: 'still', image: 's/d2-moon-kimorin', fade: 0.12 },
-  { t: 'say', who: 'KIMORIN', text: 'え？　魔法？' },
+  { t: 'say', who: 'OBOLON', text: 'そうだ。月では、、、魔法が使えるんだ。' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-smug', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: 'え？　流石にそれは、ジョークですよね？' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
+  { t: 'say', who: 'OBOLON', text: 'ジョークじゃない。{name}たちも、魔法を使えるようになる。' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-shock', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: 'え？　そうなの？　魔法って、例えば、どんな魔法ですか？' },
   // KIMORIN's dragon as the quick example before the visitor's own look (M-R350 correction: OBOLON casts; うんちピンポンくん
   // is not born yet)
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 }, // 黒い球が、KIMORINのほうへ向く
-  { t: 'say', who: 'OBOLON', text: '、、、KIMORIN。器の前に、来い。' },
-  { t: 'say', who: 'OBOLON', text: 'さあ、、、どんな姿に、なりたい。言ってみろ。' }, // KIMORINが、白衣の裾をひるがえして、水の器の前に立つ
-  { t: 'still', image: 's/d2-moon-kimorin', fade: 0.12 },
-  { t: 'say', who: 'KIMORIN', text: 'どんな姿にも、なれるんですか？' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
-  { t: 'say', who: 'OBOLON', text: 'なれる。、、、ただ、一気に、あれこれ言うと、変になる。少しずつ、変えるのがいい。' },
-  { t: 'still', image: 's/d2-moon-kimorin', fade: 0.12 },
+  { t: 'say', who: 'OBOLON', text: 'そうだな、、、せっかく、宇宙旅行に来たんだ。' },
+  { t: 'say', who: 'OBOLON', text: '宇宙旅行にぴったりな姿に、変身する魔法でも、唱えてみよう。' },
+  // 黒い球が、KIMORINのほうへ向く
+  { t: 'say', who: 'OBOLON', text: 'KIMORIN、、、この魔法の水の前に、こい。' },
+  // KIMORINが、白衣の裾をひるがえして、水の器の前に立つ
+  { t: 'say', who: 'OBOLON', text: 'どんな姿になりたい？　言ってくれたら、、、魔法で、その姿にする。' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-talk', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: 'どんな姿にも、なれるのですか？' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
+  { t: 'say', who: 'OBOLON', text: 'なれる。でも、、、少しずつ変えて行ったほうがいい。一気にあれこれ変えようとすると、変になるから。' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-think', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: 'そうですか。。' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-talk', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: 'わかりました。' },
   // no music under his wish (client 2026-10-29): it comes with the dragon
   { t: 'bgm', track: null, fade: 0.6 },
-  { t: 'say', who: 'KIMORIN', text: 'わかりました。それでは、、、腕80本の、パーティーが大好きなドラゴンにしてください。' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-joy', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: 'それでは、、、腕が80本の、パーティーが大好きなドラゴンにしてください！' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
+  { t: 'say', who: 'OBOLON', text: '、、、わかった。' },
   { t: 'sprite', image: null },
   { t: 'se', sound: 'magic' },
   // 黒い球の目が細くなる。KIMORINのマナジェムから光が器の水へ。水が立ち上がってKIMORINを包む
@@ -352,11 +362,13 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'crackers' },
   { t: 'video', motion: 'd2-dragon' }, // 腕80本のドラゴン。いっせいにクラッカー、紙吹雪
   { t: 'bgm', track: null, fade: 1.5 }, // シーン……
-  { t: 'say', who: 'KIMORIN', text: '……やっぱり、戻してください。' },
-  // 光が引く。KIMORINは、もとの白衣とゴーグルの姿に戻っている (M-R350 addendum: he changes into the robe only with the
-  // visitor's own look, D03-S004d)
+  // 〔画面が暗転。背景は黒、声だけ〕 (client 2026-11-29): no picture under his line
+  { t: 'black' },
+  { t: 'say', who: 'KIMORIN', text: 'やっぱり、戻してください。' },
+  // 光が引く。KIMORINは、もとの白衣とゴーグルの姿に戻っている — alone at the bowl again (M-R350 addendum: he changes into
+  // the robe only with the visitor's own look, D03-S004d)
   { t: 'se', sound: 'magic' },
-  { t: 'still', image: 's/d2-moon-kimorin', fade: 0.6 },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-talk', fade: 0.6 },
   { t: 'bgm', track: 'moon' },
   { t: 'wait', s: 1.2 },
   // 黒い球が、くるりと、こちらへ向く

@@ -1,0 +1,73 @@
+{
+ "note": "声のない 2日目の台詞（scripts/voice-coverage.ts --days 2 --only design/story-voices-round13-day2.json）。Actions の「Story voices」を only=design/story-voices-round13-day2.json で回すと、これだけを作る。",
+ "lines": [
+  {
+   "who": "OBOLON",
+   "text": "、、、きたか。魔法の星、月へ、ようこそ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "魔法の星？"
+  },
+  {
+   "who": "OBOLON",
+   "text": "そうだ。月では、、、魔法が使えるんだ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "え？　流石にそれは、ジョークですよね？"
+  },
+  {
+   "who": "OBOLON",
+   "text": "ジョークじゃない。魔法を使えるようになる。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "え？　そうなの？　魔法って、例えば、どんな魔法ですか？"
+  },
+  {
+   "who": "OBOLON",
+   "text": "そうだな、、、せっかく、宇宙旅行に来たんだ。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "宇宙旅行にぴったりな姿に、変身する魔法でも、唱えてみよう。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "KIMORIN、、、この魔法の水の前に、こい。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "どんな姿になりたい？　言ってくれたら、、、魔法で、その姿にする。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "どんな姿にも、なれるのですか？"
+  },
+  {
+   "who": "OBOLON",
+   "text": "なれる。でも、、、少しずつ変えて行ったほうがいい。一気にあれこれ変えようとすると、変になるから。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "そうですか。。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "わかりました。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "それでは、、、腕が80本の、パーティーが大好きなドラゴンにしてください！"
+  },
+  {
+   "who": "OBOLON",
+   "text": "、、、わかった。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "やっぱり、戻してください。"
+  }
+ ]
+}

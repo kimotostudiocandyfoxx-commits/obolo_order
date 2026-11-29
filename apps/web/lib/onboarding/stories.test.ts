@@ -162,18 +162,36 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(says.some((s) => s.who === 'MONBAN' && s.text === 'それでは、、、{name}とKIMORINも、行ってこい…。宇宙へ…。')).toBe(true);
     expect(says.some((s) => s.text === '月だ')).toBe(false);
   });
-  it('the Moon temple is the short one (M-R348 / M-R350): 「来たか」, his lab boast, the new look, magic, KIMORIN to the bowl', () => {
-    const k = steps.findIndex((s) => s.t === 'say' && s.text === '、、、来たか。');
-    const says = steps.slice(k).filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say').slice(0, 7).map((s) => `${s.who}:${s.text}`);
+  it('the Moon temple is the short one (M-R348 / M-R350, client 2026-11-29): 魔法の星、月へようこそ, the joke, the magic of a new look, KIMORIN to the water', () => {
+    const k = steps.findIndex((s) => s.t === 'say' && s.text === '、、、きたか。魔法の星、月へ、ようこそ。');
+    const says = steps.slice(k).filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say').slice(0, 9).map((s) => `${s.who}:${s.text}`);
     expect(says).toEqual([
-      'OBOLON:、、、来たか。',
-      'KIMORIN:月の神殿ですか。まぁ、私の研究所の方が、広いですけど。',
-      'OBOLON:秘密結社のことは、、、そのままの姿では、外で話せない。',
-      'OBOLON:だから、、、宇宙での、新しい姿に、なってもらう。',
-      'OBOLON:この月の神殿なら、、、魔法を、唱えられる。',
-      'KIMORIN:え？　魔法？',
-      'OBOLON:、、、KIMORIN。器の前に、来い。',
+      'OBOLON:、、、きたか。魔法の星、月へ、ようこそ。',
+      'KIMORIN:魔法の星？',
+      'OBOLON:そうだ。月では、、、魔法が使えるんだ。',
+      'KIMORIN:え？　流石にそれは、ジョークですよね？',
+      'OBOLON:ジョークじゃない。{name}たちも、魔法を使えるようになる。',
+      'KIMORIN:え？　そうなの？　魔法って、例えば、どんな魔法ですか？',
+      'OBOLON:そうだな、、、せっかく、宇宙旅行に来たんだ。',
+      'OBOLON:宇宙旅行にぴったりな姿に、変身する魔法でも、唱えてみよう。',
+      'OBOLON:KIMORIN、、、この魔法の水の前に、こい。',
     ]);
+    // the reason lines and his lab boast are gone
+    expect(JSON.stringify(steps)).not.toMatch(/そのままの姿では、外で話せない|新しい姿に、なってもらう|研究所の方が、広い|この月の神殿なら/);
+    // one place, the Bati chat's bowl (client 2026-11-29): every still from the arrival to the line before the look is
+    // s/moon-bowl, and each of KIMORIN's lines is on his solo framing (never beside OBOLON)
+    const end = steps.findIndex((s) => s.t === 'say' && s.text === 'よし、、、{name}も、宇宙での姿に、なろう。');
+    const part = steps.slice(k - 1, end);
+    expect(part.filter((s) => s.t === 'still').every((s) => s.t === 'still' && s.image === 's/moon-bowl')).toBe(true);
+    let shot = '';
+    for (const s of part) {
+      if (s.t === 'still') shot = s.shot ?? '';
+      if (s.t === 'black') shot = 'black';
+      if (s.t === 'say' && s.who === 'KIMORIN') expect([s.text, shot.startsWith('bowl-kimorin-') || shot === 'black']).toEqual([s.text, true]);
+    }
+    // 〔画面が暗転。背景は黒、声だけ〕
+    const back = steps.findIndex((s) => s.t === 'say' && s.text === 'やっぱり、戻してください。');
+    expect(steps[back - 1]).toEqual({ t: 'black' });
     // the trick question, the SNS talk and the second press are gone; Pinpon 2.5 is shown at the gate
     expect(JSON.stringify(steps)).not.toMatch(/引っかけ問題|SNSに書いても|12回目です|最初は、いっぱい望みすぎないほうがいい/);
     // client 2026-11-29: the answer in two bubbles, the music stopped before 「キリンです。」
@@ -210,10 +228,10 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const order = [
       at((s) => s.t === 'caption' && s.text === 'マナジェムを手に入れた'),
       say('あなた、{name}、という名前なのですね。'),
-      say('だから、、、宇宙での、新しい姿に、なってもらう。'),
-      say('、、、KIMORIN。器の前に、来い。'),
+      say('ジョークじゃない。{name}たちも、魔法を使えるようになる。'),
+      say('KIMORIN、、、この魔法の水の前に、こい。'),
       at((s) => s.t === 'video' && s.motion === 'd2-dragon'),
-      say('……やっぱり、戻してください。'),
+      say('やっぱり、戻してください。'),
       say('よし、、、{name}も、宇宙での姿に、なろう。'),
       t.indexOf('pick4'),
       say('気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。'),
@@ -250,8 +268,8 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     // M-R350 addendum: back from the dragon in the lab coat; the robe (kimorin-sun) only from the visitor's own look on
     const robe = steps.findIndex((s) => s.t === 'sprite' && [s.image].flat().includes('kimorin-sun'));
     expect(robe).toBeGreaterThan(evolve('self'));
-    const back = say('……やっぱり、戻してください。');
-    expect(steps.slice(back, say('よし、、、{name}も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/d2-moon-kimorin')).toBe(true);
+    const back = say('やっぱり、戻してください。');
+    expect(steps.slice(back, say('よし、、、{name}も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/moon-bowl' && s.shot === 'bowl-kimorin-talk')).toBe(true);
     // うんちピンポンくん is not born yet at the dragon: OBOLON casts, nobody says ピンポーン before the egg
     expect(steps.slice(0, say('……うんち。')).some((s) => s.t === 'say' && s.who === 'うんちピンポンくん')).toBe(false);
     // M-R348: the food question right after the mana gem (no 「ア、、、アイ//？」 / 「愛、と言っても…」); 「何と話しかければ」 is gone

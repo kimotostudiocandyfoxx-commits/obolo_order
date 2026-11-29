@@ -121,21 +121,45 @@ function Layer({ l, dur, reduced, epoch }: { l: ShotLayer; dur: number; reduced:
     const r = requestAnimationFrame(() => requestAnimationFrame(() => setDrift(true)));
     return () => cancelAnimationFrame(r);
   }, [epoch, reduced, l.drift]);
-  // the layer's box: centred on x, its feet on y, h tall (the picture's width is 9/16 of its height: width in % of the
-  // picture's width = h × 16/9 × the cut-out's own aspect, so the box is sized by height and the image keeps its aspect)
+  // the cut-out's own aspect (width / height), read from the image itself once it has loaded
+  const [ar, setAr] = useState<number | null>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const readAr = (im: HTMLImageElement | null) => {
+    if (im && im.naturalWidth > 0 && im.naturalHeight > 0) setAr(im.naturalWidth / im.naturalHeight);
+  };
+  useEffect(() => {
+    if (imgRef.current?.complete) readAr(imgRef.current);
+  }, [url]);
+  // the layer's box: centred on x, its feet on y, h tall, and exactly as wide as the cut-out's own aspect makes it
+  // (client 2026-11-29: an absolute box with only a height shrink-wrapped the image too narrow — KIMORIN's back over
+  // the shoulder came out squeezed to a third of its width). The picture box is 9:16, so in % of its width the box is
+  // h × 16/9 × aspect; until the image has loaded the layer waits unseen.
   const box: CSSProperties = {
     left: `${l.x}%`,
     top: `${l.y - l.h}%`,
     height: `${l.h}%`,
+    width: ar ? `${(l.h * ar) / AR}%` : undefined,
+    visibility: ar ? undefined : 'hidden',
     transform: `translateX(-50%)${drift && l.drift ? ` translate(${l.drift[0]}%, ${l.drift[1]}%)` : ''}`,
     transition: drift ? `transform ${dur}s cubic-bezier(.33,.08,.25,1)` : 'none',
   };
   const anim = reduced ? undefined : l.anim === 'walk-away' ? `shotWalkAway ${l.animDur ?? 3.2}s cubic-bezier(.3,.2,.6,1) forwards` : l.anim === 'vanish' ? `shotVanish ${l.animDur ?? 2.2}s ease-in forwards` : l.anim === 'in' ? 'shotFade 0.8s ease-out both' : undefined;
+  // a soft foreground (over the shoulder) is feathered so it does not look pasted on: a little more blur at its edge
+  // through a soft drop of its own shadow into the plate, and its rim light spread wider (client 2026-11-29)
+  const soft = (l.blur ?? 0) >= 3;
   const img: CSSProperties = {
     height: '100%',
-    width: 'auto',
+    width: '100%',
     transform: l.flip ? 'scaleX(-1)' : undefined,
-    filter: [l.blur ? `blur(${l.blur}px)` : '', l.tone ?? '', l.rim ? `drop-shadow(0 0 1.5px ${l.rim})` : ''].join(' ').trim() || undefined,
+    filter:
+      [
+        l.blur ? `blur(${l.blur}px)` : '',
+        l.tone ?? '',
+        l.rim ? `drop-shadow(0 0 ${soft ? 3 : 1.5}px ${l.rim})` : '',
+        soft ? `drop-shadow(0 0 ${Math.round(l.blur! * 3)}px rgba(0,0,0,.45))` : '',
+      ]
+        .join(' ')
+        .trim() || undefined,
   };
   // the plate's key light, laid over the figure only (masked by the cut-out itself)
   const mask = `url("${url}") center / 100% 100% no-repeat`;
@@ -147,7 +171,7 @@ function Layer({ l, dur, reduced, epoch }: { l: ShotLayer; dur: number; reduced:
           <img src={spriteUrl('monban-halo')} alt="" draggable={false} className="absolute" style={{ left: '50%', top: '5.7%', width: '62%', translate: '-50% -50%', opacity: 0.9 }} />
         )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt="" draggable={false} className="relative block" style={img} />
+        <img ref={imgRef} src={url} alt="" draggable={false} className="relative block" style={img} onLoad={(e) => readAr(e.currentTarget)} />
         {l.key && (
           <div className="absolute inset-0" style={{ background: l.key, mixBlendMode: 'soft-light', mask, WebkitMask: mask, transform: img.transform, filter: l.blur ? `blur(${l.blur}px)` : undefined }} />
         )}
