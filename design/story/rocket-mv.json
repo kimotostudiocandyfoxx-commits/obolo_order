@@ -1,0 +1,165 @@
+{
+ "title": "今を生きるって（ロケットの歌）",
+ "scene": "D02-S009（〔ロケットに乗る〕のあと）",
+ "size": [
+  1080,
+  1920
+ ],
+ "song": {
+  "bucket": "gs://obolo-order-models-asia-southeast1/story/rocket-mv/rocket-song-v2.mp3",
+  "duration": 74.68,
+  "note": "依頼主の楽曲（リポジトリには入れない）。曲は最後まで流し、37.5秒からのアウトロの間に、最後の絵のままロケットの中の会話へ進む"
+ },
+ "crossfade": 0.4,
+ "fadeIn": 1.0,
+ "cuts": [
+  {
+   "t": 0.0,
+   "image": "design/mv-art/refs-mv/ok-aerial.jpg",
+   "zoom": [
+    1.0,
+    1.12
+   ]
+  },
+  {
+   "t": 5.0,
+   "image": "design/mv-art/out/mv2/s06-sus.jpg",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  },
+  {
+   "t": 8.3,
+   "image": "design/mv-art/out/mv2/s05-lens.jpg",
+   "zoom": [
+    1.0,
+    1.12
+   ]
+  },
+  {
+   "t": 12.2,
+   "image": "design/mv-art/out/mv2/s15-stare.jpg",
+   "zoom": [
+    1.0,
+    1.08
+   ]
+  },
+  {
+   "t": 15.9,
+   "image": "design/mv-art/out/mv2/s14-eye.jpg",
+   "zoom": [
+    1.0,
+    1.15
+   ]
+  },
+  {
+   "t": 17.7,
+   "image": "design/mv-art/out/mv2/s19-goggle.jpg",
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "shake": [
+    3,
+    0.4
+   ]
+  },
+  {
+   "t": 19.0,
+   "image": "design/mv-art/out/mv2/s20-ignite.jpg",
+   "zoom": [
+    1.1,
+    1.0
+   ],
+   "flash": 0.5,
+   "shake": [
+    10,
+    1.2
+   ]
+  },
+  {
+   "t": 20.9,
+   "image": "design/mv-art/out/mv2/s21-nozzle.jpg",
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "shake": [
+    6,
+    0.8
+   ]
+  },
+  {
+   "t": 25.0,
+   "image": "design/mv-art/out/mv2/s30-window.jpg",
+   "zoom": [
+    1.08,
+    1.0
+   ]
+  },
+  {
+   "t": 28.9,
+   "image": "design/mv-art/out/mv2/s25-awe.jpg",
+   "zoom": [
+    1.08,
+    1.0
+   ]
+  },
+  {
+   "t": 32.9,
+   "image": "design/mv-art/out/mv2/s27-sushi.jpg",
+   "zoom": [
+    1.0,
+    1.12
+   ]
+  },
+  {
+   "t": 37.5,
+   "image": "design/mv-art/out/mv2/s29-smile.jpg",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "hold": true
+  }
+ ],
+ "subtitles": {
+  "style": "映画の字幕（白い文字・細い黒の縁・画面の下）。映像には焼きこまず、アプリのテロップで上から出す",
+  "lines": [
+   {
+    "s": 5.2,
+    "e": 6.7,
+    "text": "待て　秘密結社"
+   },
+   {
+    "s": 8.5,
+    "e": 10.8,
+    "text": "どう考えても　あやしい"
+   },
+   {
+    "s": 12.4,
+    "e": 15.8,
+    "text": "やっぱりわたしは　宇宙には行きません"
+   },
+   {
+    "s": 16.0,
+    "e": 17.6,
+    "text": "と思わせて"
+   },
+   {
+    "s": 17.9,
+    "e": 18.9,
+    "text": "めちゃくちゃ"
+   },
+   {
+    "s": 19.2,
+    "e": 20.6,
+    "text": "いく"
+   }
+  ],
+  "chorus": "21〜37.5秒のサビは字幕を出さない"
+ },
+ "then": "最後の絵（s29-smile）のまま、アウトロを流しながら KIMORIN「ロケットの中、広すぎませんか？　2人で乗るのもったいないですよ。」→「みてください、、、なんと、、美しい、、、。」→（アウトロが終わる）→「おや、もう月についたみたいですね」→〔テロップ：月に着いた〕",
+ "preview": "ロケットMV v5（依頼主に送った見本の映像）。zoom は [始め, 終わり] の倍率で、そのカットの間ゆっくり寄る／引く"
+}
