@@ -7,6 +7,7 @@ import { useDictation } from '@/lib/useDictation';
 import { RECORD_NOTICE_POLITE } from '@/lib/mic/core';
 import { useRecordNotice } from '@/lib/mic/useRecordNotice';
 import { useHint } from './parts';
+import { NAME_READING_MAX, hasKanji, toKatakana } from '@obolo/shared';
 
 /**
  * The story as a chat (client decision 2026-10-19: 「チャット形式」 is the main axis — it speaks to 15–20 year
@@ -347,14 +348,24 @@ export function MessageBar({
   valid = () => true,
   note,
   onSend,
+  reading: askReading = false,
+  initialReading = '',
 }: {
   placeholder: string;
   initial?: string;
-  valid?: (v: string) => boolean;
+  valid?: (v: string, reading: string) => boolean;
   note?: (v: string) => ReactNode;
-  onSend: (v: string) => Promise<void>;
+  onSend: (v: string, reading?: string) => Promise<void>;
+  /**
+   * M-R350 (client 2026-11-29): a name — when it has kanji, 「読み方（カタカナ）」 appears right under it (hiragana typed
+   * there becomes katakana) and is sent with it
+   */
+  reading?: boolean;
+  initialReading?: string;
 }) {
   const [v, setV] = useState(initial);
+  const [r, setR] = useState(initialReading);
+  const kanji = askReading && hasKanji(v);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -367,14 +378,15 @@ export function MessageBar({
     const t = setTimeout(() => input.current?.focus(), 450);
     return () => clearTimeout(t);
   }, []);
-  const ok = !!v.trim() && valid(v) && !busy;
+  const reading = kanji ? toKatakana(r).trim() : '';
+  const ok = !!v.trim() && valid(v, reading) && !busy;
   const send = async (e: FormEvent) => {
     e.preventDefault();
     if (!ok) return;
     setBusy(true);
     setErr(null);
     try {
-      await onSend(v.trim());
+      await onSend(v.trim(), reading || undefined);
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x));
       setBusy(false);
@@ -423,6 +435,22 @@ export function MessageBar({
             )}
           </button>
         </div>
+        {kanji && (
+          <div className="mt-2 flex items-center rounded-full border border-amber-200/30 bg-[rgba(16,11,26,0.72)] py-2.5 pl-4 pr-4 shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl animate-[chatIn_0.35s_cubic-bezier(.2,.8,.2,1)_both]">
+            <input
+              value={r}
+              // hiragana becomes katakana — once the IME has committed it (changing it mid-composition breaks the IME)
+              onChange={(e) => setR((e.nativeEvent as InputEvent).isComposing ? e.target.value : toKatakana(e.target.value))}
+              onCompositionEnd={(e) => setR(toKatakana(e.currentTarget.value))}
+              onBlur={(e) => setR(toKatakana(e.currentTarget.value))}
+              maxLength={NAME_READING_MAX}
+              placeholder="読み方（カタカナ）"
+              aria-label="読み方（カタカナ）"
+              enterKeyHint="send"
+              className="min-w-0 flex-1 bg-transparent text-[16px] text-amber-50 outline-none placeholder:text-white/35"
+            />
+          </div>
+        )}
       </div>
     </form>
   );

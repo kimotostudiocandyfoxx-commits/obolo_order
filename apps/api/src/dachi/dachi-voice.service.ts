@@ -32,6 +32,7 @@ import {
   type TalkFace,
   isVoiceSound,
   type VoiceSound,
+  readNamesAloud,
 } from '@obolo/shared';
 import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -122,7 +123,7 @@ export class DachiVoiceService {
 
   protected async journey(userId: string) {
     const [u] = await this.db.read
-      .select({ journeyDay: users.journeyDay, journeyCompletedAt: users.journeyCompletedAt, dachiAt: users.dachiAt, displayName: users.displayName, orderedAt: users.orderedAt })
+      .select({ journeyDay: users.journeyDay, journeyCompletedAt: users.journeyCompletedAt, dachiAt: users.dachiAt, displayName: users.displayName, nameReading: users.nameReading, orderedAt: users.orderedAt })
       .from(users)
       .where(eq(users.id, userId));
     return u ?? null;
@@ -453,11 +454,14 @@ export class DachiVoiceService {
     else words = `（作品「${body.work.title || '作品'}」を送りました）`;
     if (!words) return null;
     const past = (await this.rows(this.where(userId, 'kimorin'), 12)).filter((r) => r.id !== sent.id).map((r) => this.turnOf(r)).filter((t): t is ChatTurn => !!t?.text);
-    const name = (await this.journey(userId))?.displayName ?? '';
+    const me = await this.journey(userId);
+    const name = me?.displayName ?? '';
     const text = await kimorinReply(this.llm, { userName: name, history: [...past, { role: 'user', text: words }] });
     if (!text) return null;
+    // M-R350: the member's name with kanji is read aloud by its reading (the words shown stay as written)
+    const spoken = readNamesAloud(text, [{ name, reading: me?.nameReading }]);
     // R18: text only (no read-aloud) for a non-member at 0 mana
-    const url = !voiced ? null : await this.kimorinVoice(userId, text, origin).catch((e: unknown) => (this.log.warn(`kimorin voice: ${String(e)}`), null));
+    const url = !voiced ? null : await this.kimorinVoice(userId, spoken, origin).catch((e: unknown) => (this.log.warn(`kimorin voice: ${String(e)}`), null));
     const row = await this.insertMessage({ senderId: null, recipientId: userId, character: 'kimorin', kind: url ? 'voice' : 'text', audioUrl: url, workJson: { text } });
     return this.toView(userId, row);
   }

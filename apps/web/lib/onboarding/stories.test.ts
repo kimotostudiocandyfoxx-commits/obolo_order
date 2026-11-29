@@ -54,9 +54,11 @@ describe('day 1 (story 2026-10-14)', () => {
     // the inviter's own words are on the invitation card itself (set in code, only when written)
     expect(steps.some((s) => s.t === 'invitation')).toBe(true);
   });
-  it('goes from the name straight on to 「ここは、宇宙秘密結社だ。」 (client 2026-10-15)', () => {
+  it('goes from the name on to 「ここは、宇宙秘密結社だ。」 (client 2026-10-15; M-R350: OBOLON says the name first)', () => {
     const n = steps.findIndex((s) => s.t === 'name');
-    expect(steps.slice(n + 1, n + 3).map((s) => (s.t === 'say' ? s.text : s.t))).toEqual(['そうか、いいな。', 'ここは、宇宙秘密結社だ。']);
+    expect(steps[n - 1]).toMatchObject({ t: 'say', text: 'お前のことは、なんて呼べばいい？' });
+    expect(steps[n]).toMatchObject({ placeholder: '呼び名（本名じゃなくてOK）' });
+    expect(steps.slice(n + 1, n + 4).map((s) => (s.t === 'say' ? s.text : s.t))).toEqual(['{name}、、、か。', '、、、いい名前だ。', 'ここは、宇宙秘密結社だ。']);
   });
   it('the client corrections of 2026-10-20: the gate line while it opens, the temple title, MONBAN before the ticket', () => {
     const g = steps.findIndex((s) => s.t === 'bgvideo' && s.motion === 11);

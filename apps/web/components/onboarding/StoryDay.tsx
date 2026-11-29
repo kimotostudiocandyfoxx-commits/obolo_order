@@ -163,8 +163,8 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
       onTimeUp={space.finish}
       initial={saved}
       onProgress={onProgress}
-      onName={async (n) => {
-        setMe(await getApi().updateMe({ displayName: n }));
+      onName={async (n, reading) => {
+        setMe(await getApi().updateMe({ displayName: n, nameReading: reading ?? null }));
       }}
       onNeoName={async (n) => {
         setMe(await getApi().updateMe({ displayName: n }));

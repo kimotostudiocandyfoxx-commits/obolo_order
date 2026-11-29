@@ -71,15 +71,15 @@ export function InviteStory({ code }: { code: string }) {
   );
 
   const onName = useCallback(
-    async (name: string) => {
+    async (name: string, reading?: string) => {
       const api = getApi();
       try {
         if (status === 'authed') {
-          setMe(await api.updateMe({ displayName: name }));
+          setMe(await api.updateMe({ displayName: name, nameReading: reading ?? null }));
           return;
         }
         // client 2026-11-27: the account is made with the birth year (the server makes none without it)
-        const r = await api.acceptInvite(code, name, localBirthYear());
+        const r = await api.acceptInvite(code, name, localBirthYear(), reading);
         signIn(r.token, r.user);
         // the agreement given at the start, now that the account exists — with the year asked there (M-R252: kept once
         // as the birth year, so the start screen's year is the one the age rules follow)

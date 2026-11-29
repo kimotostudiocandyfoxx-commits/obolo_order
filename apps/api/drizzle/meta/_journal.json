@@ -463,6 +463,13 @@
       "when": 1795856254881,
       "tag": "0065_story_first_cast_choices",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1795914240473,
+      "tag": "0066_name_reading",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,8 @@ export interface Me {
   email: string;
   handle: string;
   displayName: string;
+  /** M-R350: the name's reading (katakana) when it has kanji — voices read it; the name is shown as written */
+  nameReading?: string | null;
   bio: string;
   country: string;
   locale: Locale;

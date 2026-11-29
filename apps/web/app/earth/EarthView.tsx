@@ -1,6 +1,6 @@
 'use client';
 
-import { HANDLE_RE, isActiveMember, neoForm, type Me, type WalletView } from '@obolo/shared';
+import { HANDLE_RE, hasKanji, isActiveMember, NAME_READING_MAX, neoForm, readingOk, toKatakana, type Me, type WalletView } from '@obolo/shared';
 import { openManaGems, WALLET_CHANGED } from '@/components/ManaGemSheet';
 import { NeoEmblem } from '@/components/onboarding/NeoChooser';
 import { useRouter } from 'next/navigation';
@@ -187,16 +187,21 @@ function ProfileCard({ me }: { me: Me }) {
   const { m } = useI18n();
   const { setMe } = useAuth();
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ displayName: me.displayName, handle: me.handle, bio: me.bio });
+  const [form, setForm] = useState({ displayName: me.displayName, handle: me.handle, bio: me.bio, nameReading: me.nameReading ?? '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // M-R350: a name with kanji has its reading (katakana), which every voice made from the name reads
+  const kanji = hasKanji(form.displayName);
+  const reading = toKatakana(form.nameReading).trim();
+  const readingMissing = kanji && !readingOk(reading);
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
+    if (readingMissing) return;
     setBusy(true);
     setErr(null);
     try {
-      setMe(await getApi().updateMe(form));
+      setMe(await getApi().updateMe({ ...form, nameReading: kanji ? reading : null }));
       setEditing(false);
     } catch (e) {
       setErr(e instanceof ApiError && e.code === 'HANDLE_TAKEN' ? m.earth.handleTaken : m.common.error);
@@ -255,6 +260,22 @@ function ProfileCard({ me }: { me: Me }) {
               onChange={(e) => setForm({ ...form, displayName: e.target.value })}
             />
           </label>
+          {kanji && (
+            <label className="block text-xs text-white/60">
+              読み方（カタカナ）
+              <input
+                className="input mt-1"
+                maxLength={NAME_READING_MAX}
+                required
+                placeholder="読み方（カタカナ）"
+                value={form.nameReading}
+                // hiragana becomes katakana once the IME has committed it
+                onChange={(e) => setForm({ ...form, nameReading: (e.nativeEvent as InputEvent).isComposing ? e.target.value : toKatakana(e.target.value) })}
+                onCompositionEnd={(e) => setForm({ ...form, nameReading: toKatakana(e.currentTarget.value) })}
+              />
+              {readingMissing && form.nameReading.trim() && <span className="mt-1 block text-amber-200">カタカナで入れてね</span>}
+            </label>
+          )}
           <label className="block text-xs text-white/60">
             {m.earth.handle} <span className="text-white/35">({m.earth.handleHint})</span>
             <input
@@ -279,7 +300,7 @@ function ProfileCard({ me }: { me: Me }) {
             <button type="button" className="btn btn-ghost flex-1" onClick={() => setEditing(false)}>
               {m.common.cancel}
             </button>
-            <button className="btn btn-primary flex-1" disabled={busy || !HANDLE_RE.test(form.handle) || !form.displayName.trim()}>
+            <button className="btn btn-primary flex-1" disabled={busy || !HANDLE_RE.test(form.handle) || !form.displayName.trim() || readingMissing}>
               {m.common.save}
             </button>
           </div>

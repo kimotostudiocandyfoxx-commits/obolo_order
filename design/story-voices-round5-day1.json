@@ -1,0 +1,13 @@
+{
+ "note": "M-R350 の1日目の新しい台詞（OBOLONが呼び名を聞く／名乗ったあと）。Actions の「Story voices」を only=design/story-voices-round5-day1.json で回すと、これだけを作る。「{name}、、、か。」は会員ごとにその場で作る（POST /voice/lines/now、name-lines.json に追加済み）ので、ここには入れない。",
+ "lines": [
+  {
+   "who": "OBOLON",
+   "text": "お前のことは、なんて呼べばいい？"
+  },
+  {
+   "who": "OBOLON",
+   "text": "、、、いい名前だ。"
+  }
+ ]
+}

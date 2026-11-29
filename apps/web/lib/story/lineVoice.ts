@@ -182,6 +182,24 @@ export class LineVoice {
   }
 
   /**
+   * M-R350: the voice of a line made at once right after the name was given (POST /voice/lines/now) — kept apart from
+   * the polled ones (a poll that left before it was made must not drop it); a new name replaces it.
+   */
+  private quick: Record<string, string> = {};
+  setQuick(who: string, text: string, url: string | null) {
+    this.quick = url ? { [voiceKey(who, undefined, text)]: url } : {};
+  }
+
+  private own(who: string, text: string, act?: string): string | undefined {
+    return this.personal[voiceKey(who, act, text)] ?? this.personal[voiceKey(who, undefined, text)] ?? this.quick[voiceKey(who, undefined, text)];
+  }
+
+  /** the member's own voice of this line with names is there (a needsVoice line is said only with it) */
+  hasOwn(who: string, text: string, act?: string): boolean {
+    return !!this.own(who, text, act);
+  }
+
+  /**
    * The files a line is spoken from, played one after another: its own; for a line with names, the member's voice of the
    * whole line when it is made — until then (right after the name is given, or the server is slow) the line's fixed words
    * (nameParts) at once, so it is never silent (client playtest 2026-11-28). [] = no voice.
@@ -189,7 +207,7 @@ export class LineVoice {
   private async urlsOf(who: string, text: string, act?: string): Promise<string[]> {
     const m = await loadManifest();
     if (hasNames(text)) {
-      const own = this.personal[voiceKey(who, act, text)] ?? this.personal[voiceKey(who, undefined, text)];
+      const own = this.own(who, text, act);
       if (own) return [own];
       return nameParts(text).flatMap((p) => storyVoiceFile(m, who, p) ?? []);
     }
