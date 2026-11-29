@@ -1,3 +1,4 @@
 # one Cloud Logging filter per line (comment lines start with #); freshness in FRESHNESS below
-FRESHNESS=2d
-timestamp>="2026-11-28T00:00:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND (textPayload:"look pick4" OR textPayload:"cut-out failed every retry" OR textPayload:"concurrent" OR textPayload:"insufficient" OR textPayload:"balance")
+FRESHNESS=1d
+timestamp>="2026-11-29T05:00:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND (severity>=WARNING) AND NOT textPayload:"look pick4"
+timestamp>="2026-11-29T05:00:00Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND (httpRequest.requestUrl:"/look/" OR httpRequest.requestUrl:"/me/look") AND httpRequest.status>=400
