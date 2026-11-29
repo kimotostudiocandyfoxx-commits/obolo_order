@@ -1,11 +1,14 @@
-import { loadDefaultJapaneseParser } from 'budoux';
+// the parser and the model only: budoux's index also loads its HTML processor, which reads `window` as it loads (the
+// server render of every story page failed with 「window is not defined」)
+import { Parser } from 'budoux/module/parser.js';
+import { model as jaModel } from 'budoux/module/data/models/ja.js';
 
 /**
  * Where a Japanese line may wrap (client 2026-11-29: two- and three-line bubbles broke in the middle of words). BudouX
  * splits a sentence into phrases (文節); the bubbles allow a line break only between them (`word-break: keep-all`
  * with a <wbr> after each phrase), so 「、、、宇宙へ、行こう。」 never leaves 「う。」 alone on a line.
  */
-const parser = loadDefaultJapaneseParser();
+const parser = new Parser(jaModel);
 const cache = new Map<string, Set<number>>();
 
 /** indices (in code points of `text`) after which a line may break */
