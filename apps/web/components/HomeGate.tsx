@@ -59,7 +59,8 @@ export function HomeGate({ children }: { children: ReactNode }) {
         canSkip={journeyWaitSkippable(day)}
         noSkip={noSkip && { ...noSkip, bati: batiName }}
         // the wait is the time to talk with Bati (client 2026-11-22): its room is the Moon (P-BATI-ROOM)
-        bati={me.bati?.imageUrl ? { name: me.bati.name || 'バティ', image: me.bati.faces?.smile ?? me.bati.imageUrl } : undefined}
+        // M-R362: not after day 2 (its countdown has the skip button only)
+        bati={me.bati?.imageUrl && STORIES[day]?.waitBati !== false ? { name: me.bati.name || 'バティ', image: me.bati.faces?.smile ?? me.bati.imageUrl } : undefined}
         note={STORIES[day]?.waitNote?.replaceAll('{bati}', batiName)}
         onUnlocked={async (skipped) => {
           const elapsed = Date.now() >= Date.parse(me.journeyCompletedAt!) + JOURNEY_WAIT_MS;

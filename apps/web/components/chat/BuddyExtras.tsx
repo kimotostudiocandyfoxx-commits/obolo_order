@@ -7,12 +7,15 @@ import { useEffect, useState } from 'react';
  * M-R208: what {bati} looked up or drew, under its answer — the pages as small link chips (title + site), and a
  * picture it drew as its own bubble. Used by the Moon chat and the story's chat step.
  */
-export function SourceChips({ sources, tone = 'moon' }: { sources?: BuddySource[]; tone?: 'moon' | 'story' }) {
+/** tone 'bubble': inside the Moon temple talk's light parchment bubble (the day-2 story chat, M-R362) */
+export function SourceChips({ sources, tone = 'moon' }: { sources?: BuddySource[]; tone?: 'moon' | 'story' | 'bubble' }) {
   if (!sources?.length) return null;
   const chip =
-    tone === 'story'
-      ? 'border-amber-200/30 bg-amber-200/[0.06] text-amber-50/80'
-      : 'border-white/15 bg-white/[0.06] text-white/75';
+    tone === 'bubble'
+      ? 'border-[#4a3410]/20 bg-[#4a3410]/[0.05] text-[#4a3410]/80'
+      : tone === 'story'
+        ? 'border-amber-200/30 bg-amber-200/[0.06] text-amber-50/80'
+        : 'border-white/15 bg-white/[0.06] text-white/75';
   return (
     <ul className="flex max-w-full flex-wrap gap-1.5" aria-label="調べたページ">
       {sources.slice(0, 3).map((s) => (
@@ -66,7 +69,7 @@ export function osmEmbedUrl(lat: number, lon: number, d = 0.02) {
   return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)},${lon.toFixed(5)}`;
 }
 
-export function PlaceMap({ place, tone = 'moon' }: { place: string; tone?: 'moon' | 'story' }) {
+export function PlaceMap({ place, tone = 'moon' }: { place: string; tone?: 'moon' | 'story' | 'bubble' }) {
   const [at, setAt] = useState<{ lat: number; lon: number } | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -78,7 +81,7 @@ export function PlaceMap({ place, tone = 'moon' }: { place: string; tone?: 'moon
       live = false;
     };
   }, [place]);
-  const chip = tone === 'story' ? 'text-amber-50/70' : 'text-white/65';
+  const chip = tone === 'bubble' ? 'text-[#4a3410]/70' : tone === 'story' ? 'text-amber-50/70' : 'text-white/65';
   // only a place the map knows (「宇宙の果てはどこ？」 gets no map)
   if (!at) return null;
   return (

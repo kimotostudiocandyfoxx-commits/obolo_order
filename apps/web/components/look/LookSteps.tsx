@@ -55,6 +55,7 @@ export function LookStepsPanel({
   noImage = false,
   film = false,
   fixNote = false,
+  showMana = true,
   onSaid,
   onLimit,
   onStep,
@@ -80,6 +81,11 @@ export function LookStepsPanel({
   film?: boolean;
   /** a member's later change: what deciding a changed look takes, small under the button */
   fixNote?: boolean;
+  /**
+   * false: no 「マナジェム −◯」 after a step (the story's day 2, M-R363 — the mana is still taken; only 「変身／進化 あと◯回」
+   * shows). The Moon's BatiRoom keeps it.
+   */
+  showMana?: boolean;
   /** what was said, as said (the chat's bubble) */
   onSaid?: (text: string) => void;
   onLimit?: () => void;
@@ -236,7 +242,7 @@ export function LookStepsPanel({
         <p data-testid="look-steps-left" className="text-[11px] tracking-[0.18em] text-amber-100/75">
           {counter} あと{left}回
         </p>
-        {took != null && took > 0 && phase === 'shown' && <p className="mt-0.5 animate-[fadeIn_0.6s_ease-out] text-[10px] tracking-[0.12em] text-amber-200/60">マナジェム −{formatMana(took)}</p>}
+        {showMana && took != null && took > 0 && phase === 'shown' && <p className="mt-0.5 animate-[fadeIn_0.6s_ease-out] text-[10px] tracking-[0.12em] text-amber-200/60">マナジェム −{formatMana(took)}</p>}
       </div>
 
       {/* the look it has now: no frame — light under it, and (for {bati}) its small ♀ / ♂ mark */}
@@ -407,7 +413,6 @@ export function LookPick4Panel({
   const [phase, setPhase] = useState<'ask' | 'making' | 'pick' | 'failed' | 'forms'>('ask');
   const [wish, setWish] = useState('');
   const [cands, setCands] = useState<{ id: string; url: string }[]>([]);
-  const [took, setTook] = useState(0);
   const [via, setVia] = useState<'folder' | 'camera' | undefined>();
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -424,7 +429,6 @@ export function LookPick4Panel({
       await new Promise((go) => setTimeout(go, Math.max(0, 3600 - (Date.now() - started))));
       if (!r.candidates.length) return setPhase('failed');
       setCands(r.candidates);
-      setTook(r.mana);
       setPhase('pick');
     } catch (e) {
       setErr(words(e, ''));
@@ -482,9 +486,7 @@ export function LookPick4Panel({
   if (phase === 'pick')
     return (
       <Sheet>
-        <p className="text-right text-[10px] tracking-[0.12em] text-amber-200/60" style={{ fontFamily: SERIF }}>
-          {took > 0 ? `マナジェム −${formatMana(took)}` : ''}
-        </p>
+        {/* M-R363 (client 2026-11-29): no 「マナジェム −◯」 over the four (the story's day 2 only uses them; the mana is still taken) */}
         <div className="mt-2 grid grid-cols-2 gap-3">
           {cands.map((c, k) => (
             <button key={c.id} disabled={busy} onClick={() => void choose(c, k)} aria-label={`${k + 1}枚目`} className="overflow-hidden rounded-2xl border border-amber-200/30 bg-white/5 transition active:scale-[0.97] disabled:opacity-60">

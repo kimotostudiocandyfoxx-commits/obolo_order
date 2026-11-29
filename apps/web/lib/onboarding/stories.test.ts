@@ -1,4 +1,4 @@
-import { formatMana, JOURNEY_PAYMENT, MAKE_COST } from '@obolo/shared';
+import { JOURNEY_PAYMENT } from '@obolo/shared';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { hasMotion, PLANNED_MOTIONS } from './media';
@@ -34,11 +34,11 @@ describe('all day scripts', () => {
     });
   }
 
-  it('the first journey is eleven days (M-R341: 8 Pluto, 9 Neptune, 10 Uranus, 11 the Sun); only day 1 has its own skip label (the button itself: journeyWaitSkippable, client 2026-11-28)', () => {
+  it('the first journey is eleven days (M-R341: 8 Pluto, 9 Neptune, 10 Uranus, 11 the Sun); only days 1 and 2 have their own skip labels (the button itself: journeyWaitSkippable, client 2026-11-28)', () => {
     expect(Object.keys(STORIES).map(Number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     expect(JOURNEY_PAYMENT).toBe(11);
     const labels = Object.fromEntries(Object.entries(STORIES).map(([d, s]) => [d, s.skipLabel]));
-    expect(labels).toEqual({ 1: DEFAULT_SKIP_LABEL, 2: undefined, 3: undefined, 4: undefined, 5: undefined, 6: undefined, 7: undefined, 8: undefined, 9: undefined, 10: undefined, 11: undefined });
+    expect(labels).toEqual({ 1: DEFAULT_SKIP_LABEL, 2: 'もちろん、明日まで待てない', 3: undefined, 4: undefined, 5: undefined, 6: undefined, 7: undefined, 8: undefined, 9: undefined, 10: undefined, 11: undefined });
     expect(DEFAULT_SKIP_LABEL).toBe('明日まで待てない');
     expect(STORIES[JOURNEY_PAYMENT].steps.some((s) => s.t === 'order')).toBe(true);
   });
@@ -291,11 +291,10 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const four = steps.find((s): s is Extract<Step, { t: 'pick4' }> => s.t === 'pick4');
     // M-R350: OBOLON casts the first look ({bati} is not born yet): no spell line of {bati}'s
     expect(four?.spell).toBeUndefined();
-    // what the confirmed look took is told right after it (the profile look's price), not at the end of the day
+    // M-R363: no small explanation or mana figure after the confirmed look (the mana is still taken)
     const k = steps.findIndex((s) => s.t === 'evolve' && s.who === 'self');
-    expect(steps[k + 1]).toMatchObject({ t: 'notice' });
-    const told = steps[k + 1];
-    expect(told.t === 'notice' && told.text).toBe(`この姿が、あなたのプロフィールになった｜マナジェム −${formatMana(MAKE_COST.profileLook)}（表情・後ろ姿・星ごとの姿を作る分）`);
+    expect(steps[k + 1]).not.toMatchObject({ t: 'notice' });
+    expect(JSON.stringify(steps)).not.toMatch(/プロフィールになった|何かを答える時|マナジェム −/);
     // OBOLON says the eight (M-R338) before each round
     expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' });
     expect(steps[k - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '8回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' });
@@ -307,16 +306,22 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(t).not.toContain('batilook');
     expect(JSON.stringify(steps)).not.toMatch(/これで、決まり？|ボクの見た目も、\{neo\}の好きにして|この姿、気に入った/);
     const k = steps.findIndex((s) => s.t === 'scene' && s.id === 'D03-S008');
-    // {bati}'s 「ねえ、{neo}！　ボクたち、新しい姿になったね！」 is cut (client 2026-11-29): the chat opens on the notice
+    // {bati}'s 「ねえ、{neo}！　ボクたち、新しい姿になったね！」 is cut (client 2026-11-29), and the notice on the looks (M-R363)
     expect(JSON.stringify(steps)).not.toContain('新しい姿になったね');
-    expect(steps.slice(k).find((s) => s.t === 'notice')).toEqual({ t: 'notice', text: '{neo}と{bati}の姿は、しばらくこのまま。Obolo Orderになったら、マナを使って、今の姿から変えられます' });
+    expect(steps.slice(k, t.indexOf('batitalk')).some((s) => s.t === 'notice')).toBe(false);
+    expect(JSON.stringify(steps)).not.toContain('しばらくこのまま');
     expect(steps.some((s) => s.t === 'set' && s.key === 'f_d03_bati_look' && s.value === 'true')).toBe(true);
     const research = steps.findIndex((s) => s.t === 'say' && s.text === '{bati}は、、、マナの力で、調べるのが、得意だ。');
     expect(research).toBeGreaterThan(k);
     expect(research).toBeLessThan(t.indexOf('batitalk'));
     const wait = steps.findIndex((s) => s.t === 'say' && s.text === '今日は、、、月で、好きに過ごせ。{bati}と、いくらでも、話していい。');
     expect(wait).toBeGreaterThan(t.indexOf('batitalk'));
-    expect(STORIES[2].waitNote).toBe('明日、星へ遊びに行くまでの24時間は、{bati}と好きなだけ話せます'); // M-R340: no look change before Order
+    // M-R362: the countdown after day 2 — one button only (〔もちろん、明日まで待てない〕), no note, no 〔{bati}と話す〕
+    expect(STORIES[2].waitNote).toBeUndefined();
+    expect(STORIES[2].waitBati).toBe(false);
+    expect(STORIES[2].skipLabel).toBe('もちろん、明日まで待てない');
+    expect(JSON.stringify(steps)).not.toMatch(/まだ、ぜんぜん眠くない|いっぱい、おしゃべりしよ/);
+    expect(steps.some((s) => s.t === 'say' && s.text === '明日、、、惑星に、遊びに行く。')).toBe(true);
   });
   it("day 1's countdown waits for the ticket; the other days keep the default words (client 2026-11-28)", () => {
     expect(STORIES[1].untilText).toBe('宇宙行きの切符が届くまで');
