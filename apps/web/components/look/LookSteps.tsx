@@ -6,6 +6,7 @@ import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { VoiceField } from '@/components/onboarding/StoryExtras';
 import { getApi } from '@/lib/api';
 import { fileToReference } from '@/lib/look';
+import { MoonButton } from './MoonButton';
 
 /**
  * Client 2026-11-27 (story M-R334; the rules are shared lookSteps.ts): a look changed step by step.
@@ -412,7 +413,6 @@ export function LookPick4Panel({
   const [busy, setBusy] = useState(false);
   const last = useRef<Parameters<ReturnType<typeof getApi>['lookPick4']>[0] | null>(null);
   const folder = useRef<HTMLInputElement>(null);
-  const camera = useRef<HTMLInputElement>(null);
 
   const draw = async (body: Parameters<ReturnType<typeof getApi>['lookPick4']>[0]) => {
     last.current = body;
@@ -522,13 +522,13 @@ export function LookPick4Panel({
         </>
       ) : (
         <>
-          {[folder, camera].map((r, k) => (
+          {/* one picker (client 2026-11-29): the phone's own menu already offers the library, the camera and files */}
+          {[folder].map((r, k) => (
             <input
               key={k}
               ref={r}
               type="file"
               accept="image/*"
-              {...(k === 1 ? { capture: 'user' as const } : {})}
               className="hidden"
               onChange={async (e) => {
                 const f = e.target.files?.[0];
@@ -536,7 +536,7 @@ export function LookPick4Panel({
                 if (!f) return;
                 try {
                   const p = await fileToReference(f);
-                  const way = k === 1 ? 'camera' : 'folder';
+                  const way = 'folder' as const;
                   setVia(way);
                   // the photo is only handed to the painter (never kept here or there)
                   void draw({ photo: { mime: p.mime, data: p.data }, via: way });
@@ -549,8 +549,7 @@ export function LookPick4Panel({
           <p className="text-[11px] leading-relaxed text-white/55">自分だけが写っている写真にしてね。ほかの人の顔は使えません。写真は、姿を作るためだけに使い、作ったあとは残しません</p>
           {err && <p className="mt-2 text-xs text-amber-200/80">{err}</p>}
           <div className="mt-3 flex flex-col gap-2">
-            <Gold onClick={() => folder.current?.click()}>写真フォルダから器の水に映す</Gold>
-            <Gold onClick={() => camera.current?.click()}>カメラで撮って器の水に映す</Gold>
+            <MoonButton onClick={() => folder.current?.click()}>自分の姿を器の水に映す</MoonButton>
           </div>
         </>
       )}

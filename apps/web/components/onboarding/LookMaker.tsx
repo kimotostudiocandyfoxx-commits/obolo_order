@@ -6,11 +6,12 @@ import { spriteUrl } from '@/lib/onboarding/media';
 import { fileToReference } from '@/lib/look';
 import { NeoChooser } from './NeoChooser';
 import { VoiceField } from './StoryExtras';
+import { MoonButton } from '@/components/look/MoonButton';
 
 /**
  * Day 2 on the Moon (D03-S004, M-R207): the visitor's NEO look, drawn by the bowl of water. OBOLON's
  * 「{name}、、、こっちへ来い。」「まず、お前の姿を、器の水に映せ。」 are story lines just before this screen.
- *  - 〔写真フォルダから器の水に映す〕〔カメラで撮って器の水に映す〕: always their own photo (no way without one)
+ *  - 〔自分の姿を器の水に映す〕 (one button, the phone's own picker; client 2026-11-29): always their own photo (no way without one)
  *  - OBOLON 「何の動物に、アレンジする？」, answered by voice (〔文字で答える〕 in the corner); the words as said are the
  *    bubble and go into the drawing as they are (no list of animals)
  *  - four looks from the photo, each with that animal's ears, the society's hood and round sunglasses, in four
@@ -88,7 +89,6 @@ export function LookMaker({
   // a favourite photo of themselves (M-R148): kept only in this screen, handed to the basin, never stored
   const [photo, setPhoto] = useState<{ mime: 'image/jpeg'; data: string; url: string } | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
-  const cameraInput = useRef<HTMLInputElement>(null);
   const [free, setFree] = useState('');
   const [sel, setSel] = useState<NeoLookCandidate | null>(null);
   const [instruction, setInstruction] = useState('');
@@ -210,13 +210,13 @@ export function LookMaker({
     return (
       <Panel>
         {/* OBOLON's 「まず、お前の姿を、器の水に映せ。」 is the story line just before; the two buttons of the script */}
-        {[photoInput, cameraInput].map((r, k) => (
+        {/* one picker (client 2026-11-29): the phone's own menu already offers the library, the camera and files */}
+        {[photoInput].map((r, k) => (
           <input
             key={k}
             ref={r}
             type="file"
             accept="image/*"
-            {...(k === 1 ? { capture: 'user' as const } : {})}
             className="hidden"
             onChange={async (e) => {
               const f = e.target.files?.[0];
@@ -224,7 +224,7 @@ export function LookMaker({
               if (!f) return;
               try {
                 setPhoto(await fileToReference(f));
-                setAns({ photo: k === 1 ? 'camera' : 'folder' });
+                setAns({ photo: 'folder' });
                 // 写真が器の水に沈み、波紋がゆっくり広がる → OBOLON asks the animal
                 setErr(null);
                 setPhase('animal');
@@ -237,8 +237,7 @@ export function LookMaker({
         <p className="text-[11px] leading-relaxed text-white/55">自分だけが写っている写真にしてね。ほかの人の顔は使えません。写真は、姿を作るためだけに使い、作ったあとは残しません</p>
         {err && <p className="mt-2 text-xs text-amber-200/80">{err}</p>}
         <div className="mt-3 flex flex-col gap-2">
-          <Gold onClick={() => photoInput.current?.click()}>写真フォルダから器の水に映す</Gold>
-          <Gold onClick={() => cameraInput.current?.click()}>カメラで撮って器の水に映す</Gold>
+          <MoonButton onClick={() => photoInput.current?.click()}>自分の姿を器の水に映す</MoonButton>
           {/* the look is always made from their own photo now (client 2026-11-22: 「写真を使わずに作る」 is gone) */}
         </div>
       </Panel>
