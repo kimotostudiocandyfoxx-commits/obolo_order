@@ -208,7 +208,17 @@ export class LookStepsService {
     // painted on a flat key colour — the one farthest from the photo's own colours — and each cut out by the checked
     // cut-out (media/cutting.ts cutLadder, through LookService.cut)
     const key: KeyName = refs[0] ? await chooseKey(refs[0].data).catch(() => 'green' as KeyName) : 'green';
-    const made = await Promise.allSettled(LOOK_PICK4_HEADS.map((_, i) => painter.generate(lookPick4Prompt(i, { photo: !!body.photo, wish, key: KEY_WORDS[key] }), i, refs)));
+    const paint = (i: number) => painter.generate(lookPick4Prompt(i, { photo: !!body.photo, wish, key: KEY_WORDS[key] }), i, refs);
+    const made = await Promise.allSettled(LOOK_PICK4_HEADS.map((_, i) => paint(i)));
+    // the painter refuses bursts when its balance runs low (Runware 「concurrentRequestLimitExceeded」 — R22, 2026-11-29: the
+    // four came back as one): the ones refused are painted again, one after another
+    for (let i = 0; i < made.length; i++) {
+      if (made[i].status === 'fulfilled') continue;
+      made[i] = await paint(i).then(
+        (value) => ({ status: 'fulfilled' as const, value }),
+        (reason: unknown) => ({ status: 'rejected' as const, reason }),
+      );
+    }
     const candidates: { id: string; url: string }[] = [];
     for (const r of made) {
       if (r.status !== 'fulfilled') {
