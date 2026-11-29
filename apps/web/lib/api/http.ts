@@ -737,23 +737,24 @@ export class HttpApi implements Api {
   befriendInviter() {
     return this.req<Awaited<ReturnType<Api['befriendInviter']>>>('POST', '/dachi/inviter', {});
   }
-  createDachiLink() {
-    return this.req<Awaited<ReturnType<Api['createDachiLink']>>>('POST', '/dachi/link', {});
+  oboloCard() {
+    return this.req<Awaited<ReturnType<Api['oboloCard']>>>('GET', '/dachi/card');
   }
-  peekDachiLink(token: string) {
-    return this.req<Awaited<ReturnType<Api['peekDachiLink']>>>('GET', `/dachi/link/${encodeURIComponent(token)}`);
+  renewOboloCard() {
+    return this.req<Awaited<ReturnType<Api['renewOboloCard']>>>('POST', '/dachi/card/renew', {});
   }
-  openDachiLink(token: string) {
-    return this.req<Awaited<ReturnType<Api['openDachiLink']>>>('POST', `/dachi/link/${encodeURIComponent(token)}/open`, {});
+  peekOboloCard(token: string) {
+    return this.req<Awaited<ReturnType<Api['peekOboloCard']>>>('GET', `/dachi/card/${encodeURIComponent(token)}`);
   }
-  dachiLinkAsks() {
-    return this.req<Awaited<ReturnType<Api['dachiLinkAsks']>>>('GET', '/dachi/link/asks');
+  askOboloCard(token: string) {
+    return this.req<Awaited<ReturnType<Api['askOboloCard']>>>('POST', `/dachi/card/${encodeURIComponent(token)}/ask`, {});
   }
-  confirmDachiLink(token: string) {
-    return this.req<Awaited<ReturnType<Api['confirmDachiLink']>>>('POST', `/dachi/link/${encodeURIComponent(token)}/confirm`, {});
+  oboloCardAsks() {
+    return this.req<Awaited<ReturnType<Api['oboloCardAsks']>>>('GET', '/dachi/card/asks');
   }
-  async endDachiLink(token: string) {
-    await this.req<unknown>('DELETE', `/dachi/link/${encodeURIComponent(token)}`);
+  async answerOboloCard(id: string, answer: 'yes' | 'no' | 'block') {
+    const r = await this.req<{ id?: string; displayName?: string; pic?: string | null }>('POST', `/dachi/card/asks/${encodeURIComponent(id)}/${answer}`, {});
+    return answer === 'yes' && r.id ? { id: r.id, displayName: r.displayName ?? '', pic: r.pic ?? null } : null;
   }
   deliver(body: Parameters<Api['deliver']>[0]) {
     return this.req<Awaited<ReturnType<Api['deliver']>>>('POST', '/dachi/deliver', body);

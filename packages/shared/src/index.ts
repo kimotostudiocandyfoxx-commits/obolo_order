@@ -19,6 +19,7 @@ export * from './lap2';
 export * from './radio';
 export * from './flying';
 export * from './dachiVoice';
+export * from './oboloCard';
 export * from './voiceSound';
 export * from './cuteVoice';
 export * from './voiceTune';

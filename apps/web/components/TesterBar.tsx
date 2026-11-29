@@ -156,7 +156,7 @@ export function TesterBar() {
                 </Link>
               ))}
               <Link href="/earth" onClick={() => setOpen(false)} className={`${btn} bg-white/10`}>
-                ダチの招待状
+                オボロカード
               </Link>
             </div>
             {dachi.length === 0 && <p className="mt-1 text-[10px] text-white/45">ダチは3日目から（〔全部ひらく〕でも出ます）</p>}

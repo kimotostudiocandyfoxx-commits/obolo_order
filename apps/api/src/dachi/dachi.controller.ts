@@ -7,7 +7,7 @@ import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
-import { DachiLinkService } from './dachi-link.service';
+import { OboloCardService } from './obolo-card.service';
 import { DachiService } from './dachi.service';
 import { DachiVoiceService } from './dachi-voice.service';
 import { DachiVoiceDraftService } from './voice-draft.service';
@@ -26,7 +26,7 @@ function checkThread(id: string) {
 export class DachiController {
   constructor(
     private readonly dachi: DachiService,
-    private readonly links: DachiLinkService,
+    private readonly cards: OboloCardService,
     private readonly voice: DachiVoiceService,
     @Inject(KV) private readonly kv: KvStore,
     private readonly access: AccessService,
@@ -182,45 +182,60 @@ export class DachiController {
     return this.dachi.oshi(userId, kind && (DELIVERY_KINDS as readonly string[]).includes(kind) ? kind : undefined);
   }
 
-  /** 〔🤝 ダチの招待状〕 (M-R175): a link of one's own, once, 48 hours */
-  @Post('link')
+  // ── オボロカード (client 2026-11-29; it replaced the one-time 〔ダチの招待状〕 — those links in KV just expire) ──
+
+  /** your card (one token, kept until 〔カードを作り直す〕) */
+  @Get('card')
+  card(@UserId() userId: string) {
+    return this.cards.mine(userId);
+  }
+
+  /** 〔カードを作り直す〕: the old card stops opening at once */
+  @Post('card/renew')
   @HttpCode(200)
-  async createLink(@UserId() userId: string) {
-    await rateLimit(this.kv, `dachilink:${userId}`, 10, 3600);
-    return this.links.create(userId);
+  async renewCard(@UserId() userId: string) {
+    await rateLimit(this.kv, `dachicard-renew:${userId}`, 10, 3600);
+    return this.cards.renew(userId);
   }
 
-  /** the giver's side: who opened a link and is waiting for 〔ダチになる〕 */
-  @Get('link/asks')
-  asks(@UserId() userId: string) {
-    return this.links.asks(userId);
+  /** the owner's side: who pressed 〔ダチになる〕 on your card */
+  @Get('card/asks')
+  cardAsks(@UserId() userId: string) {
+    return this.cards.asks(userId);
   }
 
-  @Get('link/:token')
-  peekLink(@UserId() userId: string, @Param('token') token: string) {
-    return this.links.peek(userId, token);
-  }
-
-  /** the one who opened it presses 〔ダチになる〕 */
-  @Post('link/:token/open')
+  @Post('card/asks/:id/yes')
   @HttpCode(200)
-  async openLink(@UserId() userId: string, @Param('token') token: string) {
-    await rateLimit(this.kv, `dachilink-open:${userId}`, 30, 3600);
-    return this.links.open(userId, token);
+  cardYes(@UserId() userId: string, @Param('id') id: string) {
+    return this.cards.yes(userId, id);
   }
 
-  /** the giver presses 〔ダチになる〕 too */
-  @Post('link/:token/confirm')
+  @Post('card/asks/:id/no')
   @HttpCode(200)
-  confirmLink(@UserId() userId: string, @Param('token') token: string) {
-    return this.links.confirm(userId, token);
-  }
-
-  /** 〔やめる〕 */
-  @Delete('link/:token')
-  @HttpCode(200)
-  async endLink(@UserId() userId: string, @Param('token') token: string) {
-    await this.links.end(userId, token);
+  async cardNo(@UserId() userId: string, @Param('id') id: string) {
+    await this.cards.no(userId, id);
     return { ok: true };
+  }
+
+  @Post('card/asks/:id/block')
+  @HttpCode(200)
+  async cardBlock(@UserId() userId: string, @Param('id') id: string) {
+    await this.cards.block(userId, id);
+    return { ok: true };
+  }
+
+  /** what the one who opened a card (scanned, or by its link) sees */
+  @Get('card/:token')
+  async peekCard(@UserId() userId: string, @Param('token') token: string) {
+    await rateLimit(this.kv, `dachicard-peek:${userId}`, 120, 3600);
+    return this.cards.peek(userId, token);
+  }
+
+  /** 〔ダチになる〕 on someone's card: only a request (the per-day cap is in the service) */
+  @Post('card/:token/ask')
+  @HttpCode(200)
+  async askCard(@UserId() userId: string, @Param('token') token: string) {
+    await rateLimit(this.kv, `dachicard-try:${userId}`, 60, 3600);
+    return this.cards.ask(userId, token);
   }
 }

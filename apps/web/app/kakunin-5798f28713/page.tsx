@@ -36,6 +36,7 @@ export default function PreviewIndex() {
     { href: '/kakunin-5798f28713/play?day=11&at=ticket', label: '11日目：地球から（太陽の神殿・エクリプスへ。支払いはデモ）' },
     { href: '/kakunin-5798f28713/play?day=11&at=branch', label: '11日目：太陽の神殿の分かれ道から' },
     { href: '/kakunin-5798f28713/play?day=11&at=order', label: '11日目：エクリプスの支払いから（デモ）' },
+    { href: '/kakunin-5798f28713/card', label: '🤝 オボロカード（名刺・まるいコード・ダチの申しこみ）' },
     { href: '/kakunin-5798f28713/puni-image', label: 'ぷにぷにキャラの試作（絵のキャラ版・メッシュ変形）' },
     { href: '/kakunin-5798f28713/bati-chat', label: 'バティとの会話だけ（D03-S008：5往復＋読み上げ。ログイン中は自分のバティで本番どおり）' },
     { href: '/kakunin-5798f28713/robot', label: 'ロボット声のテスト（土星チュートリアル用：録音→ロボット声で再生）' },

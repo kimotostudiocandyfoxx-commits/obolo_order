@@ -12,6 +12,7 @@ import { JobToasts } from '@/components/JobToasts';
 import { TesterBar } from '@/components/TesterBar';
 import { AudioUnlock } from '@/components/AudioUnlock';
 import { MicCheck } from '@/components/mic/MicCheck';
+import { OboloCardHost } from '@/components/dachi/OboloCardPanel';
 
 export const metadata: Metadata = {
   title: 'Obolo Order',
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <NoManaNotice />
             <NeoSpeaking />
             <ConsentGate />
+            <OboloCardHost />
             <JobToasts />
             {/* iPad: the first real tap lets the voices sound */}
             <AudioUnlock />

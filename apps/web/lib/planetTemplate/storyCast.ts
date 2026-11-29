@@ -45,6 +45,8 @@ export interface StoryCastInput {
   inviter?: string;
   /** the inviter's real work on this planet (GET /planet-home/<planet>/person/<inviter>: the newest), none: nobody in that spot */
   inviterWork?: HomeWork | null;
+  /** オボロカード (client 2026-11-29): the other real ダチ's newest works on this planet — after the inviter, before the cast */
+  dachiWorks?: readonly HomeWork[];
   /** {neo}'s work of this morning flew */
   sent?: boolean;
   /** {neo}'s own work: its words (Saturn), title and picture (the others) */
@@ -117,7 +119,8 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
     ...sample,
     owner: { id: 'story-neo', name: o.neo || 'あなた' },
     own,
-    around: [...(inviter ? [inviter] : []), kimorin('dachi'), ...oshi()],
+    // real friends first: the inviter, then the ダチ made with a オボロカード (each with their real work here), then the cast
+    around: [...(inviter ? [inviter] : []), ...(o.dachiWorks ?? []).map((w) => ({ ...w, rel: 'dachi' as const, flownAt: new Date(now - 2400_000).toISOString() })), kimorin('dachi'), ...oshi()],
     far: [],
   };
 }

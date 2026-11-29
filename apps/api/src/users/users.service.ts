@@ -85,6 +85,7 @@ export function toMe(u: typeof users.$inferSelect): Me {
     journeyDay: u.journeyDay,
     journeyCompletedAt: u.journeyCompletedAt?.toISOString() ?? null,
     invitedByName: u.invitedByName,
+    dachiAt: u.dachiAt?.toISOString() ?? null,
     invitedByMessage: u.invitedByMessage ?? null,
     neoForm: u.neoForm,
     avatarUrl: u.avatarUrl,

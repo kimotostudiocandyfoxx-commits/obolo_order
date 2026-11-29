@@ -214,6 +214,7 @@ import {
   type LinkPreview,
   wordsAndLinks,
 } from '@obolo/shared';
+import { oboloCardOpen, type OboloCardAsk } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
 import { castLook } from '@/lib/talk/demoLooks';
@@ -336,6 +337,10 @@ interface DemoState {
   homeTold?: string[];
   /** R9 review shots: more ダチ for the Moon temple's hall and plain (no talk behind them) */
   reviewDachi?: { id: string; name: string; recent: number; lastAt: string | null; stand?: string; unread?: boolean }[];
+  /** オボロカード in the demo: your card's token, the cards you asked on, stand-in requests (the review's) */
+  cardToken?: string;
+  cardSent?: string[];
+  cardAsks?: OboloCardAsk[];
 }
 
 /** Venus radio samples: the gorilla trio's shows on the demo Venus (their own pictures, no new art). */
@@ -806,7 +811,9 @@ export class DemoApi implements Api {
     if (u?.bati && u.journeyDay >= JOURNEY_DONE && !u.story?.['eggs.day9'])
       u = this.patchMe((x) => ({ story: { ...(x.story ?? {}), 'eggs.day9': new Date(Date.now() + 24 * 3_600_000).toISOString() } }));
     // the egg's day is worked out each time (it grows every day)
-    return withTalk(u?.bati ? { ...u, batiEgg: demoEggOf(u) } : u);
+    const m = withTalk(u?.bati ? { ...u, batiEgg: demoEggOf(u) } : u);
+    // D04-S005c: when the ダチ talk opened (オボロカード opens from it)
+    return m ? { ...m, dachiAt: this.s.dachiAt ?? null } : m;
   }
 
   async updateMe(body: Parameters<Api['updateMe']>[0]) {
@@ -2217,24 +2224,41 @@ export class DemoApi implements Api {
     const inviter = this.s.users[this.uid()]?.invitedByName;
     return inviter ? { id: 'demo-inviter', displayName: inviter, pic: null } : null;
   }
-  // demo: a link of one's own that nobody else can open (there is nobody on the other side)
-  async createDachiLink() {
-    return { token: `demo${uid().replace(/-/g, '').slice(0, 20)}`, expiresAt: new Date(Date.now() + 48 * 3600_000).toISOString() };
-  }
-  async peekDachiLink(): Promise<Awaited<ReturnType<Api['peekDachiLink']>>> {
+  // demo: one card of one's own (kept in this browser); nobody else is on the other side, so a card read in the demo
+  // is a stand-in person's, and the review may lend stand-in requests (s.cardAsks)
+  async oboloCard() {
     const me = this.s.users[this.uid()];
-    return { from: { id: me.id, displayName: me.displayName, pic: null }, state: 'open', mine: true };
+    if (!oboloCardOpen({ journeyDay: me.journeyDay, dachiAt: this.s.dachiAt })) throw new ApiError(403, 'DACHI_CARD_LATER', 'later');
+    this.s.cardToken ??= `demo${uid().replace(/-/g, '').slice(0, 20)}`;
+    this.save();
+    return { token: this.s.cardToken, owner: { id: me.id, displayName: me.displayName, pic: me.avatarUrl ?? null, icon: me.lookIcon ?? null } };
   }
-  async openDachiLink() {
-    return this.peekDachiLink();
+  async renewOboloCard() {
+    this.s.cardToken = undefined;
+    return this.oboloCard();
   }
-  async dachiLinkAsks() {
-    return [];
+  async peekOboloCard(token: string): Promise<Awaited<ReturnType<Api['peekOboloCard']>>> {
+    const mine = await this.oboloCard();
+    if (token === mine.token) return { owner: mine.owner, state: 'mine' };
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) throw new ApiError(404, 'DACHI_CARD_GONE', 'gone');
+    return { owner: { id: 'demo-card', displayName: 'ほしのソラ', pic: null, icon: null }, state: this.s.cardSent?.includes(token) ? 'sent' : 'open' };
   }
-  async confirmDachiLink(): Promise<Awaited<ReturnType<Api['confirmDachiLink']>>> {
-    throw new Error('demo');
+  async askOboloCard(token: string) {
+    const p = await this.peekOboloCard(token);
+    if (p.state !== 'open') return p;
+    this.s.cardSent = [...(this.s.cardSent ?? []), token];
+    this.save();
+    return { ...p, state: 'sent' as const };
   }
-  async endDachiLink() {}
+  async oboloCardAsks() {
+    return this.s.cardAsks ?? [];
+  }
+  async answerOboloCard(id: string, answer: 'yes' | 'no' | 'block') {
+    const a = (this.s.cardAsks ?? []).find((x) => x.id === id);
+    this.s.cardAsks = (this.s.cardAsks ?? []).filter((x) => x.id !== id);
+    this.save();
+    return answer === 'yes' && a ? { id: a.who.id, displayName: a.who.displayName, pic: a.who.pic } : null;
+  }
   async deliver(body: Parameters<Api['deliver']>[0]) {
     const to = (await this.dachi()).length;
     if (to) {

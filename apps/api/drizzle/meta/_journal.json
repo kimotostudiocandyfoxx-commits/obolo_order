@@ -470,6 +470,13 @@
       "when": 1795914240473,
       "tag": "0066_name_reading",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1795917103125,
+      "tag": "0067_obolo_card",
+      "breakpoints": true
     }
   ]
 }

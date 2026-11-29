@@ -6,7 +6,7 @@ import { HALL_ROWS, MOON_ZONES, MOON_ZONES_EYE, strollSlots } from '@/lib/talk/z
 import { placeLabels, type LabelFig, type LabelSpot, type Rect } from '@/lib/talk/labels';
 import { SelfBack, selfBackRects } from '@/components/talk/SelfBack';
 import { dachiZones } from '@obolo/shared';
-import { DachiLinkCard } from '@/components/DachiLinkCard';
+import { OboloCardPanel } from '@/components/dachi/OboloCardPanel';
 import { GLASS } from '@/components/talk/TalkScene';
 import { useAuth } from '@/lib/auth';
 import { characterLook, PLACE_BG } from '@/lib/talk/looks';
@@ -94,7 +94,7 @@ function TabBar({ title, onBack, banner, right, onList }: { title: string; onBac
  * ダチ tab: your ダチ stand in a row on the Moon (the same backdrop as the talk). A tap opens the two-person talk with
  * them — the ダチ thread as it is (DachiThread: the side-by-side talk, voice and text messages, works; the server keeps
  * the under-15 rules), with ← back to the row. KIMORIN⭐︎ is always there (everyone's ダチ, client 2026-11-24); with no
- * real ダチ yet 〔🤝 ダチの招待状〕 sits under the row.
+ * real ダチ yet 〔🤝 オボロカード〕 sits under the row (client 2026-11-29).
  */
 export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, onDevice }: { threads: ThreadInfo[]; open: string | null; onOpen: (id: string | null) => void; onBack?: () => void; banner: React.ReactNode; renderThread?: RenderThread; /** R10: the Bluena device */ onDevice?: () => void }) {
   const [invite, setInvite] = useState(false);
@@ -143,11 +143,11 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
             <div className="absolute inset-x-0 bottom-[14%] z-[5] flex flex-col items-center gap-4 px-8 text-center">
               {/* PLACEHOLDER (P-MOON-TABS-1): the words when there is no ダチ yet */}
               <p className="rounded-2xl bg-[rgba(10,14,44,.6)] px-4 py-2.5 text-[14px] font-bold leading-relaxed text-[#f4f1ff] backdrop-blur">
-                {(me?.journeyDay ?? 0) < 3 ? 'ダチとは、もう少しあとで話せるようになるよ' : 'まだ、ダチはいないみたい。本当に知っている人に、招待状を渡してみよう'}
+                {(me?.journeyDay ?? 0) < 3 ? 'ダチとは、もう少しあとで話せるようになるよ' : 'まだ、ダチはいないみたい。本当に知っている人に、オボロカードを見せてみよう'}
               </p>
               {(me?.journeyDay ?? 0) >= 3 && (
                 <button onClick={() => setInvite(true)} className="rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.7)] px-5 py-2.5 text-[14px] font-bold text-[#f4f1ff] backdrop-blur">
-                  🤝 ダチの招待状
+                  🤝 オボロカード
                 </button>
               )}
             </div>
@@ -156,7 +156,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
           {!!hall.length && lonely && (
             <div className="absolute inset-x-0 bottom-[4%] z-[12] flex justify-center">
               <button onClick={() => setInvite(true)} className="rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.7)] px-4 py-2 text-[13px] font-bold text-[#f4f1ff] backdrop-blur">
-                🤝 ダチの招待状
+                🤝 オボロカード
               </button>
             </div>
           )}
@@ -193,7 +193,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
       {invite && (
         <div className="absolute inset-0 z-[40] flex items-end justify-center bg-black/55 p-3" onClick={() => setInvite(false)}>
           <div className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-3xl bg-[#121a3a] p-4" onClick={(e) => e.stopPropagation()}>
-            <DachiLinkCard />
+            <OboloCardPanel />
             <button onClick={() => setInvite(false)} className="mt-3 w-full rounded-full bg-white/10 py-2.5 text-[13px] text-white/80">
               とじる
             </button>

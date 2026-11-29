@@ -4,7 +4,7 @@ import type { IncantBody, IncantView } from '@obolo/shared';
 import type { ArtTitleBody, ArtTitleView } from '@obolo/shared';
 import type { LyricsBody, LyricsView, SongLyrics, SongTweakBody, SongTweakResult, SongVoiceBody, SongVoiceQuoteView, SongVoiceUseView, SongVoiceVersion } from '@obolo/shared';
 import type { BookView, CompassSpell, GameBrokenBody, GameBuildBody, GameView, GoodsMakeBody, GoodsView, MoonCompassBody, NovelChapterBody, SaveSpellBody, SaveSpellResult, SavedSpell } from '@obolo/shared';
-import type { ClipFile, ClipStartBody, ClipUploadStart, ChangeResult, HomeOshi, HomePlanet, PlanetHomeView, AddVersionBody, CreateMoonWorkBody, DemoJobBody, MakeConfirm, MakeKind, SpellBody, SpellKind, SpellTag, SpellView, HomecomingView, MoonWorkView, WorkVersion, FindTalksQuery, FindWorksQuery, FoundWork, ItemMarksView, ItemMarkView, MarkNames, MarkNamesBody, SetItemMarkBody, TalkDayView, BatiEggKind, BatiRole, DachiHistoryPage, DachiMessageView, DachiThreadView, DachiVoiceDraft, CuteVoiceInfo, VoiceTuneBody, VoiceTuneView, VoicePreviewBody, VoiceVersion, VoiceVersionView, SendDachiMessageBody, PlanetWorkKind, PlanetWorkReportBody, BluenaKeptView, CreateRadioShowBody, RadioDeckSong, RadioHome, RadioLiveState, RadioLiveView, RadioMessageBody, RadioMessageView, RadioNowBody, RadioReportBody, RadioShowView, StartRadioLiveBody, CompassCard, StoryResult, BuddyPicture, DachiLinkAsk, DachiLinkPeek, DachiLinkView, DachiView, DeliverBody, DeliveryView, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, AtelierLayout, CallJoin, CallView, CommsContact, CommsFound, CommsStatus, DmMessage, JobView, MvProjectView, MvEditBody, MvPicturesBody, MvRedrawBody } from '@obolo/shared';
+import type { ClipFile, ClipStartBody, ClipUploadStart, ChangeResult, HomeOshi, HomePlanet, PlanetHomeView, AddVersionBody, CreateMoonWorkBody, DemoJobBody, MakeConfirm, MakeKind, SpellBody, SpellKind, SpellTag, SpellView, HomecomingView, MoonWorkView, WorkVersion, FindTalksQuery, FindWorksQuery, FoundWork, ItemMarksView, ItemMarkView, MarkNames, MarkNamesBody, SetItemMarkBody, TalkDayView, BatiEggKind, BatiRole, DachiHistoryPage, DachiMessageView, DachiThreadView, DachiVoiceDraft, CuteVoiceInfo, VoiceTuneBody, VoiceTuneView, VoicePreviewBody, VoiceVersion, VoiceVersionView, SendDachiMessageBody, PlanetWorkKind, PlanetWorkReportBody, BluenaKeptView, CreateRadioShowBody, RadioDeckSong, RadioHome, RadioLiveState, RadioLiveView, RadioMessageBody, RadioMessageView, RadioNowBody, RadioReportBody, RadioShowView, StartRadioLiveBody, CompassCard, StoryResult, BuddyPicture, OboloCardAsk, OboloCardPeek, OboloCardView, DachiView, DeliverBody, DeliveryView, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, AtelierLayout, CallJoin, CallView, CommsContact, CommsFound, CommsStatus, DmMessage, JobView, MvProjectView, MvEditBody, MvPicturesBody, MvRedrawBody } from '@obolo/shared';
 import type {
   MembersDay,
   BuddyChatResponse,
@@ -334,13 +334,14 @@ export interface Api {
   /** ダチ (draft 21): your dachi; Saturn D04-S005c makes the inviter one; 〔ダチへ〕 delivers; 〔推し〕 lists what came */
   dachi(): Promise<DachiView[]>;
   befriendInviter(): Promise<DachiView | null>;
-  /** 〔🤝 ダチの招待状〕 (M-R175): a link once for 48 hours; both press 〔ダチになる〕 */
-  createDachiLink(): Promise<DachiLinkView>;
-  peekDachiLink(token: string): Promise<DachiLinkPeek>;
-  openDachiLink(token: string): Promise<DachiLinkPeek>;
-  dachiLinkAsks(): Promise<DachiLinkAsk[]>;
-  confirmDachiLink(token: string): Promise<DachiView>;
-  endDachiLink(token: string): Promise<void>;
+  /** オボロカード (client 2026-11-29): your one card (kept until 〔カードを作り直す〕); opening one only asks; the owner answers */
+  oboloCard(): Promise<OboloCardView>;
+  renewOboloCard(): Promise<OboloCardView>;
+  peekOboloCard(token: string): Promise<OboloCardPeek>;
+  askOboloCard(token: string): Promise<OboloCardPeek>;
+  oboloCardAsks(): Promise<OboloCardAsk[]>;
+  /** the owner: 〔ダチになる〕 (the new dachi back), 〔ことわる〕 or block (null back) */
+  answerOboloCard(id: string, answer: 'yes' | 'no' | 'block'): Promise<DachiView | null>;
   deliver(body: Partial<DeliverBody> & Pick<DeliverBody, 'kind'>): Promise<{ to: number }>;
   oshi(kind?: DeliveryView['kind']): Promise<DeliveryView[]>;
   /** ダチの声のメッセージ (M-R212): the atelier drawer's threads ({inviter} / KIMORIN⭐︎ / MIKIE⭐︎DRILL / other dachi), empty until D04-S005c */

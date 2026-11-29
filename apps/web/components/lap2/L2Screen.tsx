@@ -28,7 +28,7 @@ const PANELS: Record<Exclude<L2What, `m-${string}`>, Panel> = {
   'dachi-rules': {
     body: [
       // M-R175: no search, no requests from strangers — invitations between people who really know each other
-      'ダチになれるのは、〔招待状〕でつながった人（招待した人・招待してくれた人。招待状を送る時はマナジェムを添えます）と、〔ダチの招待状〕を交わした人（もう宇宙にいる、本当に知っている人）。物語の仲間（KIMORIN⭐︎たち）とも、ダチになれます（連絡はできません）。',
+      'ダチになれるのは、〔招待状〕でつながった人（招待した人・招待してくれた人。招待状を送る時はマナジェムを添えます）と、〔オボロカード〕でつながった人（もう宇宙にいる、本当に知っている人）。物語の仲間（KIMORIN⭐︎たち）とも、ダチになれます（連絡はできません）。',
       'ダチになれるのは、招待状でつながった、本当に知っている人だけです。知らない人から、ダチの申しこみが来ることはありません',
     ],
     options: [OK()],
@@ -41,10 +41,10 @@ const PANELS: Record<Exclude<L2What, `m-${string}`>, Panel> = {
         then: { title: '招待状の一言', body: ['まん中の〔話してみよう〕で一言。〔おまかせ〕〔パス〕も。', '下書きは{neo}だけに保存されます。まだ誰にも送りません'], options: [OK('下書きのまま残す', { invite: 'draft' })] },
       },
       {
-        label: 'ダチの招待状',
+        label: 'オボロカード',
         answers: { invite: 'dachilink' },
         then: {
-          body: ['一回だけ使えるリンクとQR（48時間で消えます）。〔リンクを送る〕〔QRを見せる〕〔やめる〕', '相手が開いて〔ダチになる〕を押すと、あなたにも「〈名前〉が、ダチの招待状を開きました。ダチになる？」と届きます。あなたも〔ダチになる〕を押したら、ダチです'],
+          body: ['あなたの名刺です。〔カードを保存〕〔送る〕〔見せる〕〔スキャン〕。〔カードを作り直す〕と、前のカードはすぐ使えなくなります', '相手が読みとって〔ダチになる〕を押すと、あなたにも「〈名前〉が、オボロカードを開きました。ダチになる？」と届きます。あなたも〔ダチになる〕を押したら、ダチです'],
           options: [OK('やめる', { invite: 'dachilink' })],
         },
       },
@@ -141,7 +141,7 @@ const PANELS: Record<Exclude<L2What, `m-${string}`>, Panel> = {
   switchboard: { title: '連絡室', body: ['壁一面の古い交換台。まん中に{neo}の名札。隣に『ダチ　KIMORIN⭐︎』『ダチ　{inviter}』。'], options: [OK()] },
   comms: {
     title: '連絡室の机',
-    options: [OK('ダチに連絡する', { comms: 'dachi' }), OK('ダチの招待状を渡す', { comms: 'dachilink' }), OK('招待状を書く・贈る', { comms: 'invite' }), OK('今は何もしない', { comms: 'none' })],
+    options: [OK('ダチに連絡する', { comms: 'dachi' }), OK('オボロカードを見せる', { comms: 'dachilink' }), OK('招待状を書く・贈る', { comms: 'invite' }), OK('今は何もしない', { comms: 'none' })],
   },
 };
 

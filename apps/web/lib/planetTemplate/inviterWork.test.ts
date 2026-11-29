@@ -1,6 +1,6 @@
 import type { HomeWork } from '@obolo/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { invitedBy, inviterWorkOn } from './inviterWork';
+import { dachiWorksOn, invitedBy, inviterWorkOn } from './inviterWork';
 import { storyHome } from './storyCast';
 
 const work = (id: string, demo = false): HomeWork => ({ id, kind: 'jupiter_post', author: { id: 'u-sakura', name: 'さくら', figure: '/f.png' }, rel: 'oshi', text: '', title: 'さくらの絵', url: '/a.png', flownAt: '2026-11-01T00:00:00Z', ...(demo ? { demo: true } : {}) });
@@ -39,5 +39,20 @@ describe('inside the story the inviter comes with their REAL work of that planet
     expect(without.around[0].author.name).toBe('KIMORIN');
     expect(without.around.map((w) => w.author.name)).not.toContain('さくら');
     for (const w of without.around) expect(w.id.startsWith('cast-') || w.id.startsWith('st-')).toBe(true);
+  });
+  it('オボロカード: the other real ダチ come too, after the inviter and before the cast (real friends first)', async () => {
+    const by: Record<string, HomeWork[]> = { 'u-sakura': [work('w-s')], 'u-ken': [{ ...work('w-k'), author: { id: 'u-ken', name: 'ケン', figure: '/k.png' } }], 'u-none': [] };
+    const a = {
+      dachi: async () => [{ id: 'u-ken', displayName: 'ケン', pic: null }, { id: 'u-sakura', displayName: 'さくら', pic: null }, { id: 'u-none', displayName: 'なし', pic: null }],
+      planetPerson: async (_p: string, id: string) => ({ planet: 'jupiter' as const, person: null, rel: 'dachi' as const, works: by[id] ?? [] }),
+    };
+    const r = await dachiWorksOn(a, 'jupiter', 'さくら');
+    expect(r.inviter?.id).toBe('w-s');
+    expect(r.others.map((w) => w.id)).toEqual(['w-k']);
+    const v = storyHome('jupiter', 'neo', { neo: 'ミナト', inviter: 'さくら', inviterWork: r.inviter, dachiWorks: r.others });
+    expect(v.around.slice(0, 3).map((w) => w.author.name)).toEqual(['さくら', 'ケン', 'KIMORIN']);
+    expect(v.around[1].rel).toBe('dachi');
+    // nobody invited: the card ダチ still come
+    expect((await dachiWorksOn(a, 'jupiter', '…')).others.map((w) => w.id)).toEqual(['w-k', 'w-s']);
   });
 });

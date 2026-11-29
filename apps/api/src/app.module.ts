@@ -34,7 +34,7 @@ import { HealthController } from './health.controller';
 import { MicDiagController } from './diag/mic-diag.controller';
 import { DachiController } from './dachi/dachi.controller';
 import { DachiService } from './dachi/dachi.service';
-import { DachiLinkService } from './dachi/dachi-link.service';
+import { OboloCardService } from './dachi/obolo-card.service';
 import { DachiVoiceService } from './dachi/dachi-voice.service';
 import { DachiVoiceDraftService } from './dachi/voice-draft.service';
 import { CuteVoiceService } from './dachi/cute-voice.service';
@@ -230,7 +230,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     MvService,
     JobsService,
     DachiService,
-    DachiLinkService,
+    OboloCardService,
     DachiVoiceService,
     DachiVoiceDraftService,
     CuteVoiceService,

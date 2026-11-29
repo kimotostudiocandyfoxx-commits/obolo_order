@@ -120,6 +120,11 @@ export const users = pgTable(
     journeyCompletedAt: timestamp('journey_completed_at', { withTimezone: true }),
     /** When {name} became dachi with {inviter} on Saturn (D04-S005c, M-R212): the ダチ threads are shown from then (set even with no inviter). */
     dachiAt: timestamp('dachi_at', { withTimezone: true }),
+    /**
+     * オボロカード (client 2026-11-29): the member's one card token — /dachi/<token> keeps working until 〔カードを作り直す〕
+     * (a new token at once, the old one never opens again). Made the first time the card is shown.
+     */
+    cardToken: text('card_token'),
     /** OBOLO NEO form chosen on Day 3 (see @obolo/shared neo.ts). */
     neoForm: text('neo_form'),
     /** Generated OBOLO NEO look chosen on Day 3 (client decision 2026-10-05). */
@@ -144,7 +149,7 @@ export const users = pgTable(
     lastActivityAt: timestamp('last_activity_at', { withTimezone: true }).notNull().defaultNow(),
     ...timestamps,
   },
-  (t) => [uniqueIndex('users_email_uq').on(t.email), uniqueIndex('users_handle_uq').on(t.handle)],
+  (t) => [uniqueIndex('users_email_uq').on(t.email), uniqueIndex('users_handle_uq').on(t.handle), uniqueIndex('users_card_token_uq').on(t.cardToken)],
 );
 
 export const wallets = pgTable(
@@ -852,6 +857,29 @@ export const callSessions = pgTable(
 );
 
 /** Earth: blocks (client: a safe SNS for kids). A block ends the follows both ways and stops mail / calls. */
+/**
+ * オボロカード (client 2026-11-29): someone who opened a member's card pressed 〔ダチになる〕. Nothing happens until the
+ * card's owner presses 〔ダチになる〕 too (then the row goes and they are dachi), 〔ことわる〕 (state `refused`, kept so the
+ * same person can not ask again for a while) or blocks (user_blocks; the row goes). One row per pair (owner, requester).
+ */
+export const dachiRequests = pgTable(
+  'dachi_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id),
+    requesterId: uuid('requester_id')
+      .notNull()
+      .references(() => users.id),
+    /** pending | refused */
+    state: text('state').notNull().default('pending'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+  },
+  (t) => [uniqueIndex('dachi_requests_pair_idx').on(t.ownerId, t.requesterId), index('dachi_requests_owner_idx').on(t.ownerId, t.state)],
+);
+
 export const userBlocks = pgTable(
   'user_blocks',
   {

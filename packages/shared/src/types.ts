@@ -29,6 +29,8 @@ export interface Me {
   /** Set when the current day has been finished (the next unlocks 24 h later or by skipping). */
   journeyCompletedAt: string | null;
   invitedByName: string | null;
+  /** D04-S005c (M-R212): when {inviter} became a dachi and the ダチ talk opened (null = not yet); オボロカード opens from it */
+  dachiAt?: string | null;
   /** the words on the invitation that brought them */
   invitedByMessage?: string | null;
   /** OBOLO NEO form id (Day 2, on the Moon), null until chosen. */

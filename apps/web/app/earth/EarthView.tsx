@@ -12,7 +12,7 @@ import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { CommsTiles } from '@/components/earth/Comms';
 import { InviteCard } from './InviteCard';
-import { DachiLinkCard } from '@/components/DachiLinkCard';
+import { OboloCardPanel } from '@/components/dachi/OboloCardPanel';
 import { useI18n } from '@/lib/i18n/client';
 import { LineIcon } from '@/components/LineIcon';
 
@@ -158,8 +158,8 @@ function Home() {
         </section>
       )}
       <InviteCard />
-      {/* M-R175: dachi only with people one really knows — the desk's second envelope */}
-      <DachiLinkCard />
+      {/* M-R175 → client 2026-11-29: dachi only with people one really knows — the オボロカード (name card) */}
+      <OboloCardPanel />
       <CommsTiles phoneOnly />
       <div className="grid grid-cols-2 gap-3">
         <FeatureTile icon={<LineIcon id="mic" />} title={m.earth.voice} hint={m.earth.voiceHint} />
