@@ -187,6 +187,12 @@ export type Step =
       move?: string;
       /** the music's level while this line is on screen (0–1 of the mix; instead of the usual dip under a voice): a line that must be heard clearly over loud music */
       duck?: number;
+      /**
+       * M-R350 (client 2026-11-29): a line with the member's name that is said only in its own voice — the first {name}
+       * line after the 'name' step is voiced at once (POST /voice/lines/now); not ready within 5 s, the line is skipped
+       * (words and voice). Without the flag such a line plays its fixed words meanwhile (LineVoice.urlsOf).
+       */
+      needsVoice?: boolean;
     }
   /** A single button the visitor must press ("封を開く"). */
   | { t: 'action'; label: string }

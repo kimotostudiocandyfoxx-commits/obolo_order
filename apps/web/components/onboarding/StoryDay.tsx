@@ -12,7 +12,7 @@ import { madeFrom } from '@/lib/onboarding/made';
 import { clearDay, loadDay, saveDay } from '@/lib/onboarding/progress';
 import type { DayStory } from '@/lib/onboarding/stories';
 import { clearLookDraft } from './LookMaker';
-import { knownSealsOn, solvedSealsOn, stampsOn } from './StoryExtras';
+import { knownSealsOn, solvedSealsOn, stampsOn, TimeUpWords } from './StoryExtras';
 
 const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 
@@ -20,7 +20,8 @@ const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
  * The day's space time (SYS-S001, story 2026-10-14): Bluena works 88 minutes a day; after that MONBAN
  * calls you back to Earth and the day's story continues tomorrow from the same scene.
  * M-R22: counted from the day's first rocket departure (a 'clock' step in the script), not in the temples
- * of Earth and the Moon; nothing is shown. PLACEHOLDER (P-SPACE-88): only while the story screen is open and
+ * of Earth and the Moon; nothing is shown. M-R349: on days 3–10 that rocket leaves the Moon in the morning, and the
+ * count stops while {neo} is in the Moon workshop (lib/onboarding/workshop.ts) — it goes on once back on the planet. PLACEHOLDER (P-SPACE-88): only while the story screen is open and
  * visible, per calendar day on this device. The day after a cut-off goes on from the scene that was cut.
  */
 const SPACE_MINUTES = 88;
@@ -159,12 +160,13 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
       seals={{ known: knownSealsOn(day), solved: solvedSealsOn(day, !!me?.orderedAt) }}
       stamps={stampsOn(day)}
       onClock={setClockOn}
-      timeUp={space.timeUp}
+      // SYS-S001 ②⑤: never in the temples or the Moon workshop (the clock is off there) — at the next calm moment once out
+      timeUp={space.timeUp && clockOn}
       onTimeUp={space.finish}
       initial={saved}
       onProgress={onProgress}
-      onName={async (n) => {
-        setMe(await getApi().updateMe({ displayName: n }));
+      onName={async (n, reading) => {
+        setMe(await getApi().updateMe({ displayName: n, nameReading: reading ?? null }));
       }}
       onNeoName={async (n) => {
         setMe(await getApi().updateMe({ displayName: n }));
@@ -264,8 +266,7 @@ function SpaceOver() {
   return (
     <main className="pt-safe pb-safe flex min-h-svh flex-col items-center justify-center gap-3 bg-black px-8 text-center" style={{ fontFamily: SERIF }}>
       <span className="mb-4 h-3 w-3 rounded-full bg-sky-100 shadow-[0_0_40px_12px_rgba(140,200,255,0.45)]" />
-      <p className="text-lg tracking-[0.2em] text-amber-100">今日の宇宙の時間は終わりです</p>
-      <p className="text-sm text-white/60">次の日は、この場面の続きから</p>
+      <TimeUpWords />
     </main>
   );
 }

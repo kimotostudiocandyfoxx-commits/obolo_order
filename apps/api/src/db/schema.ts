@@ -43,6 +43,8 @@ export const users = pgTable(
     email: text('email').notNull(),
     handle: text('handle').notNull(),
     displayName: text('display_name').notNull(),
+    /** M-R350 (client 2026-11-29): the name's reading in katakana when it has kanji — every voice made from the name reads it */
+    nameReading: text('name_reading'),
     bio: text('bio').notNull().default(''),
     /** the round ぷにぷに character (part ids, see @obolo/shared PuniLook) */
     lookJson: jsonb('look_json').$type<PuniLook>(),

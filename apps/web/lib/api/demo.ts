@@ -1031,6 +1031,10 @@ export class DemoApi implements Api {
   async lineVoices(): Promise<{ voices: Record<string, string>; pending: number }> {
     return { voices: {}, pending: 0 };
   }
+  // demo: no voice now either (the player skips a line that needs it, or plays its fixed words)
+  async lineVoiceNow(): Promise<{ url: string | null; ms: number }> {
+    return { url: null, ms: 0 };
+  }
 
   async batiSays(): Promise<{ url: string | null }> {
     // the demo has no voice for {bati}'s free words; the review shots may lend one (R9: words and voice together)
@@ -1866,7 +1870,7 @@ export class DemoApi implements Api {
     return { code, inviterName: inv.inviterName, inviterMessage: inv.message ?? null, status: inv.status, expiresAt: new Date(Date.parse(inv.createdAt) + 14 * 86400_000).toISOString() };
   }
 
-  async acceptInvite(code: string, displayName: string, birthYear?: number | null) {
+  async acceptInvite(code: string, displayName: string, birthYear?: number | null, nameReading?: string | null) {
     await sleep(300);
     // client 2026-11-27: no account without the birth year (as the API)
     if (!validBirthYear(birthYear)) throw new ApiError(428, 'BIRTH_YEAR_REQUIRED', BIRTH_YEAR_REQUIRED_WORDS);
@@ -1880,6 +1884,7 @@ export class DemoApi implements Api {
       email: inv?.email ?? `demo+${id.slice(0, 8)}@example.com`,
       handle: `order_${id.slice(0, 6)}`,
       displayName,
+      nameReading: nameReading ?? null,
       bio: '',
       country: 'JP',
       locale: 'ja',

@@ -6,8 +6,8 @@ import type { Lesson } from '@/lib/atelier/unlock';
  * OBOLON teaches what opened today (M-R210), laid over the chat — the talk stays visible under the sheet, no route
  * change. Shown once per lesson (me.story 'sys.atelier_<lesson>', with this device as the fallback), and never when the
  * atelier opens from a story step (the morning scene teaches there and marks it shown).
- * The words are OBOLON's own lines from the mornings of the script (public/story: D04-S002 for the basics, D04-S002b,
- * D05-S001, D06-S001, D07-S001, D07V-S001), word for word.
+ * The words are OBOLON's own lines of the script (public/story: D04-S002 for the basics; since M-R349 the others are in
+ * the Moon workshop after the planet — D04-S002b, D05-S006, D06-S006, D07-S004, D07V-S001b), word for word.
  */
 const LINES: Record<Lesson, string[]> = {
   basics: ['作る時は、、、門が開いて、この神殿の奥の、月の工房に、つながる。', '作ったものは、、、Bluenaに、しまわれる。見せる時は、、、Bluenaから、星へ、投影する。', '作るのは、月。しまうのは、Bluena。見せるのは、、、星だ。'],

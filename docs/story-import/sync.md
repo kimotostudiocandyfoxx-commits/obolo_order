@@ -2,7 +2,7 @@
 
 台本：public/story（P01・P02・P03・P04・P05m）／画面：lib/onboarding/dayN.ts・outer.ts と各星の練習（SaturnLesson など）の台詞。8〜10日目（冥王星・海王星・天王星、M-R341）は lib/onboarding/outer.ts、11日目（エクリプス）は day11.ts。3〜7日目は、新しい星の家に切りかえた時の台詞（lib/onboarding/newHomeScenes.ts）と照合する
 
-## 1日目：台本 30行／画面 30行 — 画面にない 0・台本にない 0
+## 1日目：台本 31行／画面 31行 — 画面にない 0・台本にない 0
 
 ## 2日目：台本 144行／画面 144行 — 画面にない 0・台本にない 0
 

@@ -9,7 +9,7 @@ import { hasMotion, motionUrl, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows
 import { Bgm } from '@/lib/onboarding/bgm';
 import { MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
 import { DualVideo } from '@/lib/onboarding/dualVideo';
-import { nameCharsOk, neoForm } from '@obolo/shared';
+import { hasKanji, nameCharsOk, nameWithReadingOk, neoForm } from '@obolo/shared';
 import { eggSvg } from '@/lib/look';
 import { EggStep, HatchStep } from './BatiSteps';
 import { EclipsePay, type OrderApi } from './EclipsePay';
@@ -51,6 +51,7 @@ import { filmWatched, markFilmWatched } from '@/lib/story/films';
 import { fastTap, swallowClick } from '@/lib/story/fastTap';
 import { LineVoice, loadMix, saveMix, setSceneBatiVoiceEgg, VOICE_DIP, type Mix } from '@/lib/story/lineVoice';
 import { useNameVoices } from '@/lib/story/useNameVoices';
+import { nameLineAfter, nameVoiceNow } from '@/lib/story/nameVoiceNow';
 import { FilmReel } from './FilmReel';
 import { SaturnLesson } from '@/components/saturn/SaturnLesson';
 import { SealGate, sealGateSeen } from './SealGate';
@@ -111,8 +112,8 @@ interface Props {
   vars: StoryVars;
   initial: StoryProgress | null;
   onProgress: (p: StoryProgress) => void;
-  /** Called by the name step. Resolve to continue, reject with a message to stay. */
-  onName: (name: string) => Promise<void>;
+  /** Called by the name step (M-R350: with its katakana reading when the name has kanji). Resolve to continue, reject with a message to stay. */
+  onName: (name: string, reading?: string) => Promise<void>;
   /** Called by the 'neo' step with the chosen OBOLO NEO form id. */
   onNeo?: (id: string) => Promise<void>;
   /** Day 3 'look' step: generate and choose the OBOLO NEO look. */
@@ -370,6 +371,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   onSceneRef.current = onScene;
   varsRef.current = vars;
   const [blocked, setBlocked] = useState(false);
+  // M-R350: the short 間 after the name is given, while OBOLON's voice of the next line is made (up to 5 s)
+  const [nameWait, setNameWait] = useState(false);
   const [muted, setMuted] = useState(false);
   const placeholderTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Motions still to play behind the dialogue after the current background motion (bgvideo.then). */
@@ -564,6 +567,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         }
         else if (s.t === 'caption' && s.when && !varsRef.current[s.when]) n++;
         else if (s.t === 'caption' && DAY_TITLE.test(s.text)) n++;
+        // M-R350: a line said only in the member's own voice (「{name}、、、か。」) is skipped while that voice is not there
+        else if (s.t === 'say' && s.needsVoice && !voice.current?.hasOwn(s.voice ?? s.who, s.text)) n++;
         else if (s.t === 'bgm') {
           clearTimeout(bgmLater.current);
           const go = () => (s.track === null && s.fade ? bgm.current?.fadeOut(s.fade) : bgm.current?.set(s.track));
@@ -2172,21 +2177,49 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
-      {started && step?.t === 'name' && (
+      {started && step?.t === 'name' && !nameWait && (
         <MessageBar
           key={i}
           placeholder={step.placeholder}
           initial={name}
-          valid={nameCharsOk}
-          note={(t) => <NameNote value={t} />}
-          onSend={async (n) => {
-            await onName(n);
+          reading
+          valid={nameWithReadingOk}
+          note={(t) => <NameNote value={t} kanji />}
+          onSend={async (n, reading) => {
+            await onName(n, reading);
             stateRef.current = { ...stateRef.current, name: n };
             setName(n);
             addLine({ id: `n${i}`, kind: 'me', text: n });
+            // M-R350: OBOLON says the name right after it is given — the first {name} line is voiced now; right after
+            // the name, a short 間 waits for it (up to 5 s), else the story goes on (a needsVoice line is skipped)
+            const ahead = nameLineAfter(steps, iRef.current);
+            const vc = voice.current;
+            if (ahead && vc) {
+              vc.setQuick(ahead.who, ahead.text, null);
+              const body = { names: { name: n, ...(varsRef.current.inviter ? { inviter: varsRef.current.inviter } : {}) }, key: ahead.key };
+              const keep = (url: string) => vc.setQuick(ahead.who, ahead.text, url);
+              const asked = nameVoiceNow((b) => getApi().lineVoiceNow(b), body, undefined, keep);
+              if (ahead.next) {
+                setNameWait(true);
+                const url = await asked;
+                if (url) {
+                  keep(url);
+                  // fetched and decoded meanwhile, so it starts with the line
+                  await vc.prefetch(ahead.who, ahead.text).catch(() => undefined);
+                }
+                setNameWait(false);
+              } else void asked.then((url) => url && keep(url));
+            }
             run(iRef.current + 1);
           }}
         />
+      )}
+      {/* M-R350: the 間 after the name — OBOLON silent, only the light breathing (the start screen's light) */}
+      {started && nameWait && (
+        <span className="pointer-events-none absolute bottom-24 left-1/2 z-[12] flex h-16 w-16 -translate-x-1/2 items-center justify-center" aria-hidden data-testid="name-wait">
+          <span className="absolute inset-0 animate-ping rounded-full bg-amber-200/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-100 shadow-[0_0_40px_12px_rgba(255,214,140,0.7)]" />
+        </span>
       )}
 
       {!started && i === 0 && opensWithSeal(steps) && !gateSeen && <SealGate knownYear={vars.birthYear} onOpen={() => start(true)} />}
@@ -2328,7 +2361,13 @@ function TapLine({ step, vars, onNext }: { step: Step; vars: StoryVars; onNext: 
 }
 
 /** under the message bar: names in hiragana, katakana or English (the voices read them right) */
-function NameNote({ value, extra }: { value: string; extra?: string }) {
+function NameNote({ value, extra, kanji = false }: { value: string; extra?: string; kanji?: boolean }) {
+  // M-R350: the day-1 呼び名 may have kanji — then its reading is asked right under it
+  if (kanji) {
+    const k = hasKanji(value);
+    const bad = !!value.trim() && !nameWithReadingOk(value, k ? 'ア' : undefined);
+    return <p className={`text-[11px] tracking-wide ${bad ? 'text-amber-200' : 'text-white/45'}`}>{bad ? '使えない文字が入っています' : k ? '漢字の名前は、下に読み方（カタカナ）も入れてね' : '本名じゃなくてOK'}</p>;
+  }
   const bad = !!value.trim() && !nameCharsOk(value);
   return <p className={`text-[11px] tracking-wide ${bad ? 'text-amber-200' : 'text-white/45'}`}>{bad ? 'ひらがな・カタカナ・英語で入れてね' : `ひらがな・カタカナ・英語で${extra ? `　${extra}` : ''}`}</p>;
 }

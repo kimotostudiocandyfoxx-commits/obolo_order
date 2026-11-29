@@ -77,12 +77,12 @@ function PreviewPlay() {
       setTyped(sessionStorage.getItem('kakunin.name'));
     } catch {}
   }, []);
-  const onName = async (n: string) => {
+  const onName = async (n: string, reading?: string) => {
     setTyped(n);
     try {
       sessionStorage.setItem('kakunin.name', n);
     } catch {}
-    if (getApi().mode === 'live' && me) setMe(await getApi().updateMe({ displayName: n }));
+    if (getApi().mode === 'live' && me) setMe(await getApi().updateMe({ displayName: n, nameReading: reading ?? null }));
   };
   // review mode (client 2026-11-21): making, publishing and paying are tests here — no real AI, money or publishing —
   // unless real=1 asks for the members' real calls on the logged-in account

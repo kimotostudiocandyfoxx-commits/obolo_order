@@ -77,9 +77,13 @@ export const DAY1: Step[] = [
   { t: 'loop', motion: 13 },
   { t: 'caption', text: 'OBOLONが現れた' },
   { t: 'say', who: 'OBOLON', text: '俺の名前はOBOLON、双子座だ。' },
-  { t: 'say', who: 'OBOLON', text: 'お前の名前は？' },
-  { t: 'name', placeholder: '名前', submit: '名乗る' },
-  { t: 'say', who: 'OBOLON', text: 'そうか、いいな。' }, // M-R347: no {name} — a written name not spoken looked wrong
+  { t: 'say', who: 'OBOLON', text: 'お前のことは、なんて呼べばいい？' },
+  // M-R350 (client 2026-11-29): a 呼び名, with a reading (カタカナ) when it has kanji — shown as written, voiced by the reading
+  { t: 'name', placeholder: '呼び名（本名じゃなくてOK）', submit: '名乗る' },
+  // OBOLON's voice of the next line is made at once (a short 間 while it is); not ready in 5 s → the line is skipped
+  // (words and voice) and OBOLON goes on with 「、、、いい名前だ。」 (StoryPlayer nameVoiceNow, POST /voice/lines/now)
+  { t: 'say', who: 'OBOLON', text: '{name}、、、か。', needsVoice: true },
+  { t: 'say', who: 'OBOLON', text: '、、、いい名前だ。' },
   { t: 'say', who: 'OBOLON', text: 'ここは、宇宙秘密結社だ。' },
   { t: 'say', who: 'OBOLON', text: 'お前は、宇宙に、行ってみたいと思うか？' },
   // answered by voice (M-R169): the voice note and the mic permission come once, here at the first 〔🎙〕

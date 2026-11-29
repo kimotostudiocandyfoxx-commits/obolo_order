@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { BirthYear } from './birthYear';
 import { JOURNEY_DONE, JOURNEY_PAYMENT } from './journey';
+import { NAME_READING_MAX, toKatakana } from './nameReading';
 import { LOCALES, PLAZA_ICONS, PLAZA_NAME_MAX, SATURN_MAX_CHARS } from './config';
 import { NEO_FORM_IDS } from './neo';
 import { VOICE_STYLE_IDS } from './neoVoice';
@@ -28,8 +29,21 @@ export type VerifyCodeBody = z.infer<typeof VerifyCodeBody>;
 
 export const HANDLE_RE = /^[a-z0-9_]{3,20}$/;
 
+/** M-R350: the reading of a 呼び名 with kanji (hiragana typed is kept as katakana); empty → null (none) */
+const NameReading = z
+  .string()
+  .transform((s) => toKatakana(s).trim())
+  .pipe(z.string().max(NAME_READING_MAX).regex(/^[\p{Script=Katakana}ーｰ・ 　]*$/u))
+  .transform((s) => s || null)
+  .nullable();
+
 export const UpdateProfileBody = z.object({
   displayName: z.string().trim().min(1).max(40).optional(),
+  /**
+   * M-R350 (client 2026-11-29): the name's reading in katakana — asked (and needed) only when the name has kanji. Shown
+   * nowhere; every voice made from the name reads it. A new displayName without it clears the old reading.
+   */
+  nameReading: NameReading.optional(),
   handle: z.string().trim().toLowerCase().regex(HANDLE_RE).optional(),
   bio: z.string().trim().max(160).optional(),
   country: z.string().trim().length(2).toUpperCase().optional(),
@@ -151,6 +165,8 @@ export const INVITE_CODE_RE = /^[A-Za-z0-9_-]{6,64}$/;
 /** Name told to OBOLON during the Day-1 story; becomes the display name. */
 export const AcceptInviteBody = z.object({
   displayName: z.string().trim().min(1).max(20),
+  /** M-R350: the reading of a 呼び名 with kanji (katakana) */
+  nameReading: NameReading.optional(),
   /**
    * client 2026-11-27: the year they were born, asked before day 1 — no account is made without it (the service answers
    * BIRTH_YEAR_REQUIRED; optional here only so that the answer is that code and not a schema error)
@@ -402,6 +418,21 @@ export const LineVoicesBody = z.object({
   keys: z.array(z.string().regex(/^[a-z0-9]{4,32}$/)).max(120),
 });
 export type LineVoicesBody = z.infer<typeof LineVoicesBody>;
+/**
+ * M-R350 (client 2026-11-29): one line with the member's name voiced now, right after the name is given (POST
+ * /voice/lines/now): the first {name} line after the story's name step. Kept like the background ones.
+ */
+export const LineVoiceNowBody = z.object({
+  names: LineVoicesBody.shape.names,
+  key: z.string().regex(/^[a-z0-9]{4,32}$/),
+});
+export type LineVoiceNowBody = z.infer<typeof LineVoiceNowBody>;
+export interface LineVoiceNowView {
+  /** the voice file; null = it could not be made now (the player goes on without it) */
+  url: string | null;
+  /** how long the server took (ms) */
+  ms: number;
+}
 export interface LineVoicesView {
   /** key → the voice file */
   voices: Record<string, string>;

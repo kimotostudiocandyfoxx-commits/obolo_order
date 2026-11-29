@@ -7,6 +7,8 @@ import { FOREGROUNDS, SHOTS } from './shots';
 import { AFTER_DAYS } from './after';
 import { SYS002_ALONE } from './sys002';
 import { DEFAULT_SKIP_LABEL, PREVIEW_ONLY, STORIES, STORIES_NEW_HOMES } from './stories';
+import { MAKE_TOLD } from './workshop';
+import { TIME_UP_WORDS } from '@/components/onboarding/StoryExtras';
 
 const all = { ...STORIES, ...PREVIEW_ONLY };
 const kinds = (steps: Step[]) => steps.map((s) => s.t);
@@ -54,9 +56,11 @@ describe('day 1 (story 2026-10-14)', () => {
     // the inviter's own words are on the invitation card itself (set in code, only when written)
     expect(steps.some((s) => s.t === 'invitation')).toBe(true);
   });
-  it('goes from the name straight on to 「ここは、宇宙秘密結社だ。」 (client 2026-10-15)', () => {
+  it('goes from the name on to 「ここは、宇宙秘密結社だ。」 (client 2026-10-15; M-R350: OBOLON says the name first)', () => {
     const n = steps.findIndex((s) => s.t === 'name');
-    expect(steps.slice(n + 1, n + 3).map((s) => (s.t === 'say' ? s.text : s.t))).toEqual(['そうか、いいな。', 'ここは、宇宙秘密結社だ。']);
+    expect(steps[n - 1]).toMatchObject({ t: 'say', text: 'お前のことは、なんて呼べばいい？' });
+    expect(steps[n]).toMatchObject({ placeholder: '呼び名（本名じゃなくてOK）' });
+    expect(steps.slice(n + 1, n + 4).map((s) => (s.t === 'say' ? s.text : s.t))).toEqual(['{name}、、、か。', '、、、いい名前だ。', 'ここは、宇宙秘密結社だ。']);
   });
   it('the client corrections of 2026-10-20: the gate line while it opens, the temple title, MONBAN before the ticket', () => {
     const g = steps.findIndex((s) => s.t === 'bgvideo' && s.motion === 11);
@@ -321,7 +325,7 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
       if (s.t === 'say' && s.who === 'MONBAN') expect(open).toBe(true);
     }
   });
-  it('Bluena in the morning, the first kororins made on the Moon, fly or keep, then the rocket and Saturn to look; MONBAN offers Obolo Order early (SYS-S002)', () => {
+  it('Bluena in the morning, the rocket and Saturn, then the first kororins made in the Moon workshop, fly or keep, back to Saturn (M-R349)', () => {
     const t = kinds(steps);
     expect(t).not.toContain('seal');
     // {bati} was born on day 2 (M-R207): no hatching on day 3; nothing is made on Saturn (M-R208)
@@ -333,9 +337,21 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
     expect(steps.find((s) => s.t === 'atelier')).toMatchObject({ kind: 'voice' });
     const fly = steps.findIndex((s) => s.t === 'choice' && s.key === 'f_d04_fly');
     expect(t.lastIndexOf('atelier')).toBeLessThan(fly);
-    // the 88 minutes start when the rocket leaves the Moon after making (SYS-S001)
-    expect(fly).toBeLessThan(t.indexOf('clock'));
-    expect(t.indexOf('clock')).toBeLessThan(steps.findIndex((s) => s.t === 'scene' && s.id === 'D04-S005'));
+    // M-R349: the 88 minutes start as the rocket leaves the Moon in the morning (SYS-S001 ①), stop in the workshop (⑤)
+    const scene = (id: string) => steps.findIndex((s) => s.t === 'scene' && s.id === id);
+    const clocks = steps.flatMap((s, i) => (s.t === 'clock' ? [{ i, on: s.on }] : []));
+    expect(clocks.map((c) => c.on)).toEqual([true, false, true]);
+    expect(clocks[0].i).toBeLessThan(scene('D04-S003'));
+    expect(scene('D04-S003')).toBeLessThan(scene('D04-S005'));
+    expect(scene('D04-S005')).toBeLessThan(scene('D04-S002b'));
+    expect(clocks[1].i).toBeGreaterThan(scene('D04-S002b'));
+    expect(clocks[1].i).toBeLessThan(t.indexOf('atelier'));
+    expect(clocks[2].i).toBeGreaterThan(fly);
+    expect(clocks[2].i).toBeLessThan(scene('D04-S005c'));
+    // ⑥ (31e9f357): the 88 minutes' screen on day 3 and the one after the 88 minutes both say the day's new work waits
+    const rule = '月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日';
+    expect(steps.some((s) => s.t === 'notice' && s.text.endsWith(rule))).toBe(true);
+    expect(TIME_UP_WORDS[2]).toBe(rule);
     expect(steps.filter((s) => s.t === 'set' && s.key === 'f_d04_fly').map((s) => s.t === 'set' && s.value)).toEqual(['fly', 'skip']);
     // D04-S005c: the first voice message in the inviter's dachi thread (M-R212), then the way on by its answer
     const dv = t.indexOf('dachivoice');
@@ -348,7 +364,7 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
   });
 });
 
-describe('days 3–7: made on the Moon, flown, then seen on the planet (M-R208)', () => {
+describe('days 3–7: the planet first, then made in the Moon workshop, flown, back on the planet (M-R208, M-R349)', () => {
   const plan: [number, string, string, [string, string]][] = [
     [3, 'voice', 'f_d04_fly', ['fly', 'skip']],
     [4, 'art', 'f_d05_sent_jacket', ['send', 'keep']],
@@ -357,18 +373,28 @@ describe('days 3–7: made on the Moon, flown, then seen on the planet (M-R208)'
     [7, 'radio', 'f_d07v_show', ['send', 'keep']],
   ];
   for (const [day, kind, flag, values] of plan) {
-    it(`day ${day}: OBOLON teaches in the Moon temple, the ${kind} is made in {bati}'s chat, ${flag} = ${values.join(' / ')}, then the rocket`, () => {
+    it(`day ${day}: the rocket in the morning, {bati}「工房に行こう！」, OBOLON teaches in the workshop, the ${kind} is made in {bati}'s chat, ${flag} = ${values.join(' / ')}, back to the planet`, () => {
       const steps = STORIES[day].steps;
       const t = kinds(steps);
       const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /お前は、ついに、.+を、作れるようになる。/.test(s.text));
       expect(teach).toBeGreaterThan(-1);
+      // SYS-S001 ⑥: the kind opens at OBOLON's line
+      expect(steps[teach + 1]).toEqual({ t: 'set', key: MAKE_TOLD, value: 'true' });
+      // ① the count starts at the morning's rocket, before the planet; ⑤ it stops in the workshop and goes on after
+      const clocks = steps.flatMap((s, i) => (s.t === 'clock' ? [{ i, on: s.on }] : []));
+      expect(clocks.map((c) => c.on)).toEqual([true, false, true]);
+      const go = steps.findIndex((s) => s.t === 'say' && s.who === 'バティ' && s.text === '工房に行こう！');
+      expect(clocks[0].i).toBeLessThan(go);
+      expect(go).toBeLessThan(clocks[1].i);
+      expect(clocks[1].i).toBeLessThan(teach);
       const made = steps.findIndex((s) => s.t === 'atelier' && s.kind === kind);
       expect(made).toBeGreaterThan(teach);
       const fly = steps.findIndex((s) => s.t === 'choice' && s.key === flag);
       expect(fly).toBeGreaterThan(made);
       expect(steps.filter((s) => s.t === 'set' && s.key === flag).map((s) => s.t === 'set' && s.value)).toEqual(values);
-      // the 88 minutes start as the rocket leaves the Moon, after making; no planet practice any more
-      expect(t.indexOf('clock')).toBeGreaterThan(fly);
+      // back on the planet after sending; no planet practice any more
+      expect(clocks[2].i).toBeGreaterThan(fly);
+      expect(steps.slice(clocks[2].i).some((s) => s.t === 'ticket' && !!s.stamp)).toBe(true);
       for (const p of ['saturn', 'jupiter', 'mercury', 'mars', 'venus']) expect(t).not.toContain(p);
     });
   }
@@ -381,11 +407,15 @@ describe('days 3–7: made on the Moon, flown, then seen on the planet (M-R208)'
 
 describe('Venus (day 7)', () => {
   const steps = STORIES[7].steps;
-  it('the show made on the Moon, then the booth and the fifth stamp; the night is slept on Venus', () => {
+  it('the show made in the Moon workshop (D07V-S001b), then the booth and the fifth stamp; the rocket back to the Moon to sleep (M-R349)', () => {
+    const scenes = steps.flatMap((s) => (s.t === 'scene' ? [s.id] : []));
+    expect(scenes).toEqual(['D07V-S001', 'D07V-S003', 'D07V-S001b', 'D07V-S002', 'D07V-S004']);
     const booth = steps.findIndex((s) => s.t === 'scene' && s.id === 'D07V-S004');
     expect(booth).toBeGreaterThan(steps.findIndex((s) => s.t === 'atelier'));
-    expect(steps.slice(booth).find((s) => s.t === 'ticket')).toEqual({ t: 'ticket', stamp: 'venus' });
-    expect(steps.slice(booth).some((s) => s.t === 'still' && s.image.startsWith('s/moon'))).toBe(false);
+    const stamp = steps.findIndex((s) => s.t === 'ticket' && s.stamp === 'venus');
+    expect(stamp).toBeGreaterThan(booth);
+    expect(steps.slice(stamp).some((s) => s.t === 'still' && s.image === 's/moon-night')).toBe(true);
+    expect(steps.slice(stamp).some((s) => s.t === 'still' && s.image === 's/venus-night')).toBe(false);
   });
 });
 

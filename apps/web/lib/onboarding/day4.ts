@@ -2,16 +2,21 @@ import { kimorinBack } from './kimorinBack';
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D4_NEW, journeyNotes, withNewHomes } from './newHomeScenes';
+import { fromWorkshop, TOLD, toWorkshop } from './workshop';
 
 /**
- * DAY 4 【月 → 木星】 — the simple version (M-R208/M-R210/M-R211; wip/P03/c01.md D05-S001〜S007, c02.md D05-S002〜S009;
- * the scene ids say D05 but it is day 4).
- *  - the Moon morning: OBOLON 「お前は、ついに、アートを、作れるようになる。」; Bluena gains the square-frame shelf
- *  - the Moon atelier: KIMORIN⭐︎'s 『プリプリ・ボカン』 in his chat (D05-S006, f_d05_kimorin_sticker = like / next), then
- *    {neo}'s art in {bati}'s chat (the 'atelier' step: one card, in Bluena at once) and 〔木星へ飛ばす〕 or 〔今は飛ばさない〕
- *    (f_d05_sent_jacket = send / keep); the rocket leaves the Moon — the day's 88 minutes start here ('clock')
- *  - Jupiter only to look: KIMORIN⭐︎'s たこ焼き guess, 大根カイザー, the butterfly forest (D05-S005), {neo}'s atelier
- *    (D05-S008b), the Jupiter stamp, back to the Moon to sleep. Nothing is made on Jupiter (M-R208).
+ * DAY 4 【月 → 木星 → 月の工房 → 木星】 — wip/P03/c01.md D05-S001 → S002, c02.md D05-S005 → S006 → S007 → S008b → S009
+ * (M-R349, the planet first; the scene ids say D05 but it is day 4).
+ *  - the Moon morning, short: KIMORIN⭐︎, OBOLON 「、、、木星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88
+ *    minutes start here ('clock', SYS-S001 ①)
+ *  - Jupiter: KIMORIN⭐︎'s たこ焼き guess, 大根カイザー, the butterfly forest (D05-S005: a stranger's butterfly), {bati}
+ *    「工房に行こう！」
+ *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、アートを、
+ *    作れるようになる。」 (TOLD, ⑥); Bluena gains the square-frame shelf; KIMORIN⭐︎'s 『プリプリ・ボカン』 in his chat
+ *    (D05-S006, f_d05_kimorin_sticker = like / next), then {neo}'s art in {bati}'s chat (the 'atelier' step: one card, in
+ *    Bluena at once) and 〔木星へ飛ばす〕 or 〔今は飛ばさない〕 (f_d05_sent_jacket = send / keep); the gate back to the forest
+ *  - KIMORIN⭐︎'s butterfly (and {neo}'s, when sent), {neo}'s atelier (D05-S008b), the Jupiter stamp, back to the Moon to
+ *    sleep. Nothing is made on Jupiter itself (M-R208).
  */
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY4_OLD: Step[] = [
@@ -24,7 +29,72 @@ const DAY4_OLD: Step[] = [
   ...kimorinBack(4), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます、{neo}。' },
   { t: 'say', who: 'KIMORIN', text: '切符によると、次は、木星です。' },
+  { t: 'say', who: 'OBOLON', text: '、、、木星へ、遊びに行け。' },
+  { t: 'action', label: 'ロケットで木星へ' },
+
+  // D05-S002 たこ焼き推理／大森林の大根
+  { t: 'scene', id: 'D05-S002' },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
+  { t: 'still', image: 's/rocket-space' },
+  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon in the morning (SYS-S001 ①, M-R349)
+  { t: 'bgm', track: 'space' },
+  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] }, // Bluenaの光に包まれて、となりの席に浮かんでいる
+  { t: 'wait', s: 1.2 },
+  { t: 'se', sound: 'blip' }, // KIMORINが、Bluenaを光らせる。ロケットの壁に正方形のスクリーン。門の前のMONBAN
+  { t: 'screen', open: true },
+  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: 'MONBANさん、、、私、分かりました。' },
+  { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、たこ焼き。そうですよね？' },
+  { t: 'say', who: 'KIMORIN', text: 'OBOLONも、よくよく見たら、焦げたたこ焼きでは、ありませんか。' },
+  { t: 'say', who: 'MONBAN', text: '木星には…大根カイザーが、いる…。' },
+  { t: 'screen', open: false },
+  { t: 'say', who: 'KIMORIN', text: 'なるほど。やはり、大根でしたか。' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/rocket-jupiter' },
+  { t: 'se', sound: 'whoosh' },
+  { t: 'bgm', track: 'jupiter-mm' }, // the forest theme (bgm-jupiter-mm; there is no bgm-jupiter)
+  { t: 'se', sound: 'arrive' },
+  // 到着カット（止め絵＋ゆっくりしたカメラ）：緑の縞もようの雲が切れると、見わたすかぎりの大森林
+  { t: 'arrive', image: 's/arr-jupiter-canopy', caption: '木星に着いた' },
+  { t: 'cam', move: 'in' },
+  { t: 'still', image: 's/jupiter-forest' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'すごい、、、神秘的な森ですね。' },
+  { t: 'say', who: '？？？', text: 'おい。', voice: '大根カイザー' },
+  { t: 'say', who: 'KIMORIN', text: 'ん？　どこですか？' },
+  { t: 'say', who: '？？？', text: 'ここダ。', voice: '大根カイザー' },
+  { t: 'still', image: 's/jupiter-daikon' }, // 並んだ木のうちの一本だけ、幹が白くて太い。てっぺんに、青い葉の冠。大根だった
+  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
+  { t: 'caption', text: '大根カイザーが現れた' },
+  { t: 'say', who: '大根カイザー', text: '木星で、何をしているダ？　お前ら、誰ダ？' },
+  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
+  { t: 'say', who: '大根カイザー', text: 'なんダ、ネオか。アートを、見に来たのダな。' },
+  { t: 'say', who: '大根カイザー', text: '我が、木星の森を、見せてやるダ。' },
+
+  // D05-S005 蝶の森／「いい言葉ですね」（見るだけ。飛ばしたアートが、蝶になって88時間羽ばたく）
+  { t: 'scene', id: 'D05-S005' },
+  { t: 'bgm', track: 'jupiter-play' },
+  { t: 'still', image: 's/jupiter-forest' }, // 木漏れ日の中を、数えきれない蝶。どの蝶も、誰かの顔に光る羽。正方形のアートを抱えている
+  { t: 'caption', text: '木星の、蝶の森' },
+  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
+  { t: 'say', who: '大根カイザー', text: '木星は、命が宿る星ダ。' },
+  { t: 'say', who: '大根カイザー', text: '君が見た風景だったり、今日食べたご飯だったり。そんな何気ない日常でも、命を宿し、そして思い出になっていくのダ。' },
+  { t: 'say', who: '大根カイザー', text: '百聞は、一見にしかず、ダ。見てみるダ。' },
+  { t: 'say', who: 'KIMORIN', text: '……百聞は、一見にしかず。いい言葉ですね。今日から、私の言葉にしましょう。' },
+  { t: 'notice', text: 'ここには、この88時間に木星へ飛ばされたアートが、蝶になって羽ばたいています（ダチの分も、ほかの人の分も）。蝶をタップすると、アートが見られます' },
+  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
+  { t: 'say', who: '大根カイザー', text: '88時間、羽ばたいたら、蝶は、自分のアトリエへ帰るダ。' },
+  // 蝶が一羽、パタパタと目の前を横切る。KIMORINがタップすると、知らない誰かのアート（夕焼けの湖の写真）が、大きく広がる
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '工房に行こう！' },
+
+  // D05-S006 月の工房／天才の手本（KIMORINのチャット）
+  { t: 'scene', id: 'D05-S006' },
+  ...toWorkshop(), // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く〕
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、アートを、作れるようになる。' },
+  TOLD, // ⑥: from here the art can be made (the Moon atelier too)
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: 'アートは、、、正方形の、一枚の絵だ。写真でも、描いた絵でも、字だけでも、いい。' },
   { t: 'say', who: 'OBOLON', text: '{bati}に、話せ。どんな絵にしたいか。{bati}が、それを、魔法で、描く。' },
@@ -33,14 +103,8 @@ const DAY4_OLD: Step[] = [
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（正方形の額）が増えた。作ったアートは、できたらすぐ、ここにしまわれます' },
   { t: 'still', image: 's/moon-temple' },
-  { t: 'sprite', image: ['kimorin-sun', '@bati'] },
-  { t: 'say', who: 'KIMORIN', text: 'では、私から。天才の手本を、お見せしましょう。' },
-  { t: 'say', who: 'バティ', text: '工房に行こう！' },
-
-  // D05-S006 月の工房／天才の手本（KIMORINのチャット）
-  { t: 'scene', id: 'D05-S006' },
-  { t: 'cam', move: 'in', focus: '50% 40%' }, // 光の柱が、祭壇の奥へ。月の工房
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
+  { t: 'say', who: 'KIMORIN', text: 'では、私から。天才の手本を、お見せしましょう。' },
   { t: 'say', who: 'KIMORIN', text: 'きのうの、二つ目のつぶやきで。『ぷりぷりぷりり、うひょひょひょ、げへへ！　ピンポン大正解！』。……重い額縁が似合う、本物の名画で、お願いします。' },
   { t: 'say', who: 'うんちピンポンくん', text: 'ピンポン♪' },
   { t: 'se', sound: 'magic' }, // KIMORINのチャットに、アートのカード。金色の滑り台を、うんちピンポンくんが威厳たっぷりに滑り降りる名画
@@ -130,61 +194,12 @@ const DAY4_OLD: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '飛ばしたくなったら、このチャットで、いつでも飛ばせるよ！' },
   { t: 'label', id: 'sent' },
-  { t: 'cam', move: 'out' },
-  { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、木星へ、見に行け。' },
-  { t: 'action', label: 'ロケットで木星へ' },
+  // 〔門が閉じて、木星の森の、大根カイザーの木の前へ戻る〕
+  ...fromWorkshop('s/jupiter-forest', 'jupiter-mm'),
 
-  // D05-S002 たこ焼き推理／大森林の大根
-  { t: 'scene', id: 'D05-S002' },
-  { t: 'sprite', image: null },
-  { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
-  { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket leaves the Moon, after making (SYS-S001)
-  { t: 'bgm', track: 'space' },
-  { t: 'sprite', image: ['@bati', 'unchi-pinpon'] }, // Bluenaの光に包まれて、となりの席に浮かんでいる
-  { t: 'wait', s: 1.2 },
-  { t: 'se', sound: 'blip' }, // KIMORINが、Bluenaを光らせる。ロケットの壁に正方形のスクリーン。門の前のMONBAN
-  { t: 'screen', open: true },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: 'MONBANさん、、、私、分かりました。' },
-  { t: 'say', who: 'KIMORIN', text: 'Obolo Orderは全員、、、たこ焼き。そうですよね？' },
-  { t: 'say', who: 'KIMORIN', text: 'OBOLONも、よくよく見たら、焦げたたこ焼きでは、ありませんか。' },
-  { t: 'say', who: 'MONBAN', text: '木星には…大根カイザーが、いる…。' },
-  { t: 'screen', open: false },
-  { t: 'say', who: 'KIMORIN', text: 'なるほど。やはり、大根でしたか。' },
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/rocket-jupiter' },
-  { t: 'se', sound: 'whoosh' },
-  { t: 'bgm', track: 'jupiter-mm' }, // the forest theme (bgm-jupiter-mm; there is no bgm-jupiter)
-  { t: 'se', sound: 'arrive' },
-  // 到着カット（止め絵＋ゆっくりしたカメラ）：緑の縞もようの雲が切れると、見わたすかぎりの大森林
-  { t: 'arrive', image: 's/arr-jupiter-canopy', caption: '木星に着いた' },
-  { t: 'cam', move: 'in' },
-  { t: 'still', image: 's/jupiter-forest' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: 'すごい、、、神秘的な森ですね。' },
-  { t: 'say', who: '？？？', text: 'おい。', voice: '大根カイザー' },
-  { t: 'say', who: 'KIMORIN', text: 'ん？　どこですか？' },
-  { t: 'say', who: '？？？', text: 'ここダ。', voice: '大根カイザー' },
-  { t: 'still', image: 's/jupiter-daikon' }, // 並んだ木のうちの一本だけ、幹が白くて太い。てっぺんに、青い葉の冠。大根だった
+  // D05-S008b {neo}のアトリエ（自分の場所。建てる所はない：M-R208）— M-R349: back from the workshop, KIMORIN's butterfly and {neo}'s first
+  { t: 'scene', id: 'D05-S008b' },
   { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-  { t: 'caption', text: '大根カイザーが現れた' },
-  { t: 'say', who: '大根カイザー', text: '木星で、何をしているダ？　お前ら、誰ダ？' },
-  { t: 'say', who: 'KIMORIN', text: '私たちは、ネオです。' },
-  { t: 'say', who: '大根カイザー', text: 'なんダ、ネオか。アートを、見に来たのダな。' },
-  { t: 'say', who: '大根カイザー', text: '我が、木星の森を、見せてやるダ。' },
-
-  // D05-S005 蝶の森／「いい言葉ですね」（見るだけ。飛ばしたアートが、蝶になって88時間羽ばたく）
-  { t: 'scene', id: 'D05-S005' },
-  { t: 'bgm', track: 'jupiter-play' },
-  { t: 'still', image: 's/jupiter-forest' }, // 木漏れ日の中を、数えきれない蝶。どの蝶も、誰かの顔に光る羽。正方形のアートを抱えている
-  { t: 'caption', text: '木星の、蝶の森' },
-  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-  { t: 'say', who: '大根カイザー', text: '木星は、命が宿る星ダ。' },
-  { t: 'say', who: '大根カイザー', text: '君が見た風景だったり、今日食べたご飯だったり。そんな何気ない日常でも、命を宿し、そして思い出になっていくのダ。' },
-  { t: 'say', who: '大根カイザー', text: '百聞は、一見にしかず、ダ。見てみるダ。' },
-  { t: 'say', who: 'KIMORIN', text: '……百聞は、一見にしかず。いい言葉ですね。今日から、私の言葉にしましょう。' },
   // KIMORINの蝶が、丸いサングラスごと、パタパタと目の前を横切る。抱えているのは『プリプリ・ボカン』
   { t: 'say', who: 'KIMORIN', text: '……森でいちばん、目立っていますね。当然です。' },
   { t: 'branch', key: 'f_d05_sent_jacket', cases: { send: 'fly-send' }, otherwise: 'fly-keep' },
@@ -196,12 +211,6 @@ const DAY4_OLD: Step[] = [
   { t: 'label', id: 'fly-keep' },
   { t: 'notice', text: '{neo}の蝶は、まだいない。{neo}のアートは、Bluenaの額の棚で待っている' },
   { t: 'label', id: 'fly-end' },
-  { t: 'notice', text: 'ここには、この88時間に木星へ飛ばされたアートが、蝶になって羽ばたいています（ダチの分も、ほかの人の分も）。蝶をタップすると、アートが見られます' },
-  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-  { t: 'say', who: '大根カイザー', text: '88時間、羽ばたいたら、蝶は、自分のアトリエへ帰るダ。' },
-
-  // D05-S008b {neo}のアトリエ（自分の場所。建てる所はない：M-R208）
-  { t: 'scene', id: 'D05-S008b' },
   { t: 'bgm', track: 'jupiter-mm' }, // the forest theme (bgm-jupiter-mm; there is no bgm-jupiter)
   { t: 'still', image: 's/jupiter-daikon' }, // 森の切れ目の丘。木とガラスの、丸いドームのアトリエ。扉の名札は『{neo}』
   { t: 'say', who: '大根カイザー', text: 'ここが、{neo}のアトリエダ。' },

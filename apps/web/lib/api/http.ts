@@ -1,4 +1,4 @@
-import type { BatiEggKind, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
+import type { BatiEggKind, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, Paid } from './types';
 import { ApiError } from './types';
 import { tokenStore } from './token';
@@ -342,6 +342,9 @@ export class HttpApi implements Api {
   lineVoices(body: LineVoicesBody) {
     return this.req<LineVoicesView>('POST', '/voice/lines', body);
   }
+  lineVoiceNow(body: LineVoiceNowBody) {
+    return this.req<LineVoiceNowView>('POST', '/voice/lines/now', body);
+  }
   batiSays(text: string) {
     return this.req<{ url: string | null }>('POST', '/voice/bati-says', { text });
   }
@@ -473,8 +476,8 @@ export class HttpApi implements Api {
   getInvite(code: string) {
     return this.req<Awaited<ReturnType<Api['getInvite']>>>('GET', `/invites/${encodeURIComponent(code)}`);
   }
-  acceptInvite(code: string, displayName: string, birthYear?: number | null) {
-    return this.req<Awaited<ReturnType<Api['acceptInvite']>>>('POST', `/invites/${encodeURIComponent(code)}/accept`, { displayName, ...(birthYear ? { birthYear } : {}) });
+  acceptInvite(code: string, displayName: string, birthYear?: number | null, nameReading?: string | null) {
+    return this.req<Awaited<ReturnType<Api['acceptInvite']>>>('POST', `/invites/${encodeURIComponent(code)}/accept`, { displayName, ...(birthYear ? { birthYear } : {}), ...(nameReading ? { nameReading } : {}) });
   }
   completeLap2(chapter: number, answers?: Record<string, string>) {
     return this.req<Awaited<ReturnType<Api['completeLap2']>>>('POST', '/me/lap2/complete', { chapter, answers });

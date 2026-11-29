@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { idempotencyKey } from '@obolo/ledger';
-import { validBirthYear, type InviteView, type Locale, type MyInviteView } from '@obolo/shared';
+import { cleanReading, hasKanji, validBirthYear, type InviteView, type Locale, type MyInviteView } from '@obolo/shared';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import { AuthService } from '../auth/auth.service';
@@ -109,10 +109,13 @@ export class InvitesService {
   }
 
   /** Visitor tells OBOLON their name → the account is created and a session issued. */
-  async accept(code: string, displayName: string, birthYear?: number | null) {
+  async accept(code: string, displayName: string, birthYear?: number | null, nameReading?: string | null) {
     // client 2026-11-27: no account is made without the year they were born (asked before day 1: the start screen, the
     // seal) — refused before the invitation is touched, so it can be accepted again with the year
     if (!validBirthYear(birthYear)) throw birthYearRequired();
+    // M-R350: a 呼び名 with kanji is told with its reading (katakana) — the voices read it
+    const reading = cleanReading(displayName, nameReading);
+    if (hasKanji(displayName) && !reading) throw apiError(HttpStatus.BAD_REQUEST, 'NAME_READING_REQUIRED', '漢字の名前は、読み方（カタカナ）も入れてね');
     const created = await this.db.write.transaction(async (tx) => {
       const [inv] = await tx.select().from(invites).where(eq(invites.code, code)).for('update');
       if (!inv) throw apiError(HttpStatus.NOT_FOUND, 'INVITE_NOT_FOUND', 'Invitation not found');
@@ -130,6 +133,7 @@ export class InvitesService {
           email: inv.email,
           handle,
           displayName,
+          nameReading: reading,
           locale: 'ja',
           invitedByUserId: inv.inviterUserId,
           invitedByName: inv.inviterName,

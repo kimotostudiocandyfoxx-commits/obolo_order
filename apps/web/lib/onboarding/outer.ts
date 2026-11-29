@@ -1,6 +1,7 @@
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { kimorinBack } from './kimorinBack';
 import { oshiNote } from './newHomeScenes';
+import { fromWorkshop, TOLD, toWorkshop } from './workshop';
 import type { Speaker, Step } from './script';
 
 /**
@@ -9,9 +10,12 @@ import type { Speaker, Step } from './script';
  *   8 冥王星 (stories: クロコパトラ) · 9 海王星 (games: オニモンク) · 10 天王星 (goods: MONBAN, who talks about money:
  *   making goods and showing them in your shop is for everyone, ordering the real thing is for an Obolo Order —
  *   〔購入〕 wears a lock) — and day 11 is the Eclipse (lib/onboarding/day11.ts), whose end is M-END-S001 below.
- * Each day: the Moon morning (KIMORIN, the star map's lock opens) → the rocket → the resident says in a word how works
- * live on this planet → {bati}「工房に行こう！」 → make it in the Moon atelier (the { t: 'l2', what: 'm-…' } screens,
- * components/after) → into Bluena → 〔公開する〕 to the planet → 「では、私も今日はここまで。」 → the 24 hours.
+ * Each day: the Moon morning (KIMORIN, the star map's lock opens) → the rocket (the day's 88 minutes start) → the
+ * resident says in a word how works live on this planet, and a sample (Pluto: one of the sky's lights; Uranus: obolo商店
+ * and MONBAN's money talk, M-R349) → {bati}「工房に行こう！」 → through Bluena's gate to the Moon workshop (the 88 minutes
+ * stop): OBOLON 「お前は、ついに、〜を、作れるようになる。」 (lib/onboarding/workshop.ts) → make it (the { t: 'l2', what:
+ * 'm-…' } screens, components/after) → into Bluena → back on the planet, 〔公開する〕 → 「では、私も今日はここまで。」 →
+ * the 24 hours.
  * Every character line is the script's line, word for word (scripts/story-sync.ts checks these against the M- scenes).
  *
  * These days were the three days AFTER joining until M-R341 (lib/onboarding/after.ts, with other residents and
@@ -27,6 +31,8 @@ import type { Speaker, Step } from './script';
 
 /** day 8's screen note of the stills-version: it names 〔本の空〕〔my図書館〕 and the balloon ride, which the new home does not have */
 const PLUTO_OLD_NOTE = '冥王星｜下に〔本の空〕〔my図書館〕。行きたい場所をタップすると、気球でそこまで渡ります。図書館の形は、あとで{bati}と話して変えられます';
+/** M-R349: Pluto's sample — one of the sky's lights is read (the script's 〔画面〕) */
+const PLUTO_SKY_NOTE = '空の灯りをタップすると、その物語が読めます';
 const NEPTUNE_BYE = 'よう遊んだのう。明日は、天王星じゃ。最後の星じゃな。';
 
 /** Pluto's resident (her standing picture: onboarding/crocopatra.webp) */
@@ -42,11 +48,11 @@ function stamp(planet: 'pluto' | 'neptune' | 'uranus'): Step[] {
   return [{ t: 'se', sound: 'stamp' }, { t: 'ticket', stamp: planet }];
 }
 
-/** steps put right after the first 'say' whose text is `text` */
+/** steps put right after the first 'say' (or 'notice') whose text is `text` */
 function afterSay(steps: readonly Step[], text: string, extra: Step[]): Step[] {
   let done = false;
   return steps.flatMap((s): Step[] => {
-    if (!done && s.t === 'say' && s.text === text) {
+    if (!done && (s.t === 'say' || s.t === 'notice') && s.text === text) {
       done = true;
       return [s, ...extra];
     }
@@ -66,9 +72,8 @@ function beforeSay(steps: readonly Step[], text: string, extra: Step[]): Step[] 
 }
 
 /**
- * the rocket from the Moon to today's planet. No 'clock' step: on these days the making happens AFTER the arrival (in
- * the Moon atelier, through Bluena's gate), so the day's 88 minutes in space are not counted — as on the days after
- * joining they come from
+ * the rocket from the Moon to today's planet — the day's 88 minutes start here (SYS-S001 ①, M-R349: days 3–10 count
+ * from the morning's rocket; they stop in the Moon workshop, lib/onboarding/workshop.ts)
  */
 function rocket(arrive: string, image: string): Step[] {
   return [
@@ -77,6 +82,7 @@ function rocket(arrive: string, image: string): Step[] {
     { t: 'bgm', track: 'space' },
     { t: 'se', sound: 'rocket' },
     { t: 'still', image: 's/rocket-space' },
+    { t: 'clock', on: true },
     { t: 'wait', s: 1.2 },
     { t: 'se', sound: 'arrive' },
     // 到着カット（止め絵＋ゆっくりしたカメラ） + 〔テロップ：〇〇に着いた〕
@@ -102,15 +108,6 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   ...kimorinBack(8), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、冥王星だそうです。' },
-  // 月の神殿。光の柱の中に、黒い球のOBOLON (script a2bbf47b: the morning's magic, as on days 3–7)
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、物語を、作れるようになる。' },
-  { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、本の形の記号
-  { t: 'se', sound: 'sparkle' },
-  { t: 'notice', text: 'Bluenaに、新しい棚（物語）が増えた。作った物語は、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
   // {neo}のBluenaが光る。正方形のスクリーンに、切符の裏の星図。錠の印のついた三つの星のうち、白い小さな星の錠が、かちり、と外れる
   { t: 'se', sound: 'blip' },
   { t: 'ticket', flip: true, unlock: 'pluto' },
@@ -125,6 +122,8 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'say', who: CROCO, text: 'あら。ようこそ、{neo}。わたくし、クロコパトラ。この星の書庫を、おあずかりしておりますの。' },
   { t: 'say', who: CROCO, text: '冥王星は、物語の星。' },
   { t: 'say', who: CROCO, text: '空の灯りは、ぜんぶ、どなたかの物語ですのよ。' }, // 扇子で空を指して
+  // {neo}が、空の灯りの一つに触れる。氷の結晶の本が、ふわりと降りてきて、表紙が開く。どなたかの、短いお話（M-R349）
+  { t: 'notice', text: PLUTO_SKY_NOTE },
   // 平原のはしに、{neo}の名前の札がかかった、小さな氷の書庫。中の棚は、まだ空いている
   { t: 'say', who: CROCO, text: 'こちらが、{neo}の図書館。公開なさった本が、ここに並びますわ。お書きになるのは、月の工房ですわ。' },
   ...oshi('クロコパトラ'),
@@ -136,8 +135,18 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'say', who: CROCO, text: 'お話は、{bati}とお話しして、お書きになるのよ。' },
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '工房に行こう！' },
-  // 〔Bluenaの門が開き、月の工房へ〕 白い石の机に、開いた本。羽ペンが一本、ひとりでに立っている
-  { t: 'se', sound: 'portal' },
+  // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている〕 白い石の机に、開いた本。羽ペンが一本、ひとりでに立っている
+  ...toWorkshop(),
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、物語を、作れるようになる。' },
+  TOLD, // ⑥: from here the story can be made (the Moon atelier too)
+  { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、本の形の記号
+  { t: 'se', sound: 'sparkle' },
+  { t: 'notice', text: 'Bluenaに、新しい棚（物語）が増えた。作った物語は、できたらすぐ、ここにしまわれます' },
+  { t: 'still', image: 's/moon-temple' },
+  { t: 'sprite', image: '@bati' },
   { t: 'label', id: 'p-ask' },
   { t: 'say', who: 'バティ', text: 'どんなお話にする？　だれが、どこで、何をするのか、できるだけ、くわしく教えて！' },
   { t: 'sprite', image: null },
@@ -191,7 +200,7 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
   { t: 'sprite', image: null },
-  { t: 'se', sound: 'whoosh' }, // スクリーンが閉じて、氷の平原へ戻る
+  ...fromWorkshop('s/pluto-plain', 'night'), // スクリーンが閉じて、氷の平原へ戻る
   { t: 'sprite', image: 'crocopatra' },
   { t: 'say', who: CROCO, text: '次は、公開ですわ。' },
   { t: 'sprite', image: null },
@@ -216,7 +225,7 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'label', id: 'p-none' },
   { t: 'set', key: 'f_m_pluto_story', value: 'none' },
   { t: 'set', key: 'f_m_pluto_publish', value: 'nobook' },
-  { t: 'se', sound: 'whoosh' }, // スクリーンが閉じて、氷の平原へ戻る
+  ...fromWorkshop('s/pluto-plain', 'night'), // スクリーンが閉じて、氷の平原へ戻る
   { t: 'sprite', image: 'crocopatra' },
   { t: 'say', who: CROCO, text: 'お書きにならない日も、あってよろしくてよ。ページは、逃げませんわ。' },
   { t: 'label', id: 'p-kimorin' },
@@ -250,15 +259,6 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   ...kimorinBack(9), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、海王星。海の底だそうです。' },
-  // 月の神殿。光の柱の中に、黒い球のOBOLON (script a2bbf47b: the morning's magic, as on days 3–7)
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、ゲームを、作れるようになる。' },
-  { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、コントローラーの形の記号
-  { t: 'se', sound: 'sparkle' },
-  { t: 'notice', text: 'Bluenaに、新しい棚（ゲーム）が増えた。作ったゲームは、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
   // {neo}のBluenaが光る。切符の裏の星図で、深い青の星の錠が、かちり、と外れる
   { t: 'se', sound: 'blip' },
   { t: 'ticket', flip: true, unlock: 'neptune' },
@@ -306,8 +306,18 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: 'ねえ、{neo}。{neo}の曲と絵で、ちっちゃいゲーム、作ってみない？' },
   { t: 'say', who: 'バティ', text: '工房に行こう！' },
-  // 〔Bluenaの門が開き、月の工房へ〕 作業台の上に、Bluenaの中の作品が並ぶ
-  { t: 'se', sound: 'portal' },
+  // 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている〕 作業台の上に、Bluenaの中の作品が並ぶ
+  ...toWorkshop(),
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、ゲームを、作れるようになる。' },
+  TOLD, // ⑥: from here the game can be made (the Moon atelier too)
+  { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、コントローラーの形の記号
+  { t: 'se', sound: 'sparkle' },
+  { t: 'notice', text: 'Bluenaに、新しい棚（ゲーム）が増えた。作ったゲームは、できたらすぐ、ここにしまわれます' },
+  { t: 'still', image: 's/moon-temple' },
+  { t: 'sprite', image: '@bati' },
   { t: 'label', id: 'n-ask' },
   { t: 'say', who: 'バティ', text: 'どんなゲームにする？　だれが、何をして、どうなったら勝ちか、できるだけ、くわしく教えて！' },
   { t: 'sprite', image: null },
@@ -343,7 +353,7 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
   { t: 'sprite', image: null },
-  { t: 'se', sound: 'whoosh' }, // スクリーンが閉じて、潜水艇へ戻る
+  ...fromWorkshop('s/neptune-town', 'night'), // スクリーンが閉じて、潜水艇へ戻る
   { t: 'notice', text: 'Bluenaのゲームの〔公開する〕（行き先：海王星）を押すと、深海の都のゲームセンターに、{neo}の館が並びます。遊ぶのに、マナは使いません。点数の順位や、人と比べる数は出ません' },
   { t: 'choice', key: 'neptune_send', options: [{ label: '公開する', goto: 'n-send' }, { label: '今は、Bluenaにしまっておく', goto: 'n-keep' }] },
   { t: 'label', id: 'n-send' },
@@ -371,7 +381,7 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'label', id: 'n-nogame' },
   { t: 'set', key: 'f_m_neptune_game', value: 'none' },
   { t: 'set', key: 'f_m_neptune_publish', value: 'nogame' },
-  { t: 'se', sound: 'whoosh' }, // スクリーンが閉じて、潜水艇へ戻る
+  ...fromWorkshop('s/neptune-town', 'night'), // スクリーンが閉じて、潜水艇へ戻る
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……作るのは、いつでも。都は、逃げませんね。' },
   { t: 'label', id: 'n-end' },
@@ -388,7 +398,7 @@ export const DAY9_BEFORE: Step[] = [
 // 10日目 — 天王星（グッズの星）
 // ---------------------------------------------------------------------------------------------------------------
 export const DAY10_BEFORE: Step[] = [
-  // M-URANUS-S001 天王星の町／{neo}のお店に並べる
+  // M-URANUS-S001 天王星の町／obolo商店（M-R349）
   { t: 'scene', id: 'M-URANUS-S001' },
   { t: 'bgm', track: 'morning' },
   { t: 'still', image: 's/moon-temple' }, // 〔背景 moon-temple（仮）〕
@@ -396,15 +406,6 @@ export const DAY10_BEFORE: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   ...kimorinBack(10), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、天王星。最後の星だそうです。' },
-  // 月の神殿。光の柱の中に、黒い球のOBOLON (script a2bbf47b: the morning's magic, as on days 3–7)
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、グッズを、作れるようになる。' },
-  { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、Tシャツの形の記号
-  { t: 'se', sound: 'sparkle' },
-  { t: 'notice', text: 'Bluenaに、新しい棚（グッズ）が増えた。作ったグッズは、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
   // {neo}のBluenaが光る。正方形のスクリーンに、切符の裏の星図。錠の印のついた三つの星のうち、青緑の星の錠が、かちり、と外れる
   { t: 'se', sound: 'blip' },
   { t: 'ticket', flip: true, unlock: 'uranus' },
@@ -421,72 +422,7 @@ export const DAY10_BEFORE: Step[] = [
   { t: 'say', who: 'MONBAN', text: '天王星は…俺の…受け持ちだ…。' },
   { t: 'say', who: 'MONBAN', text: '天王星は…グッズの星だ…。月の工房で作ったグッズが…この町で…品物になって並ぶ…。' },
   ...oshi('MONBAN'),
-  { t: 'bgm', track: 'city' },
-  // 町のはしに、{neo}の名前の札がかかった、小さな空き店。窓の向こうの棚は、まだ空いている
-  { t: 'still', image: 's/uranus-shop', fade: 0.8 },
-  { t: 'sprite', image: 'monban' },
-  { t: 'say', who: 'MONBAN', text: 'お前の店だ…。形を選んで…絵をのせて…ハンドルを回すだけだ…。作るのは…月の工房だ…。' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '工房に行こう！' },
-  { t: 'sprite', image: null },
-  { t: 'action', label: 'つくる' }, // 〔画面：〔🌙 つくる〕〕
-  // Bluenaのレンズから光がのび、正方形のスクリーンが広がる。{bati}が、スクリーンをくぐって、黒い鉄の大きな刷り台に、ぴょんと跳びのる
-  { t: 'se', sound: 'portal' },
-  { t: 'still', image: 's/uranus-press', fade: 0.8 }, // the iron press with its handle (the workshop itself opens in the m-goods screen)
-  { t: 'caption', text: '月の工房につながった' },
-  {
-    t: 'notice',
-    text: '月の工房｜宝石（グッズ）が選ばれた状態で開きます｜①形を選ぶ〔Tシャツ〕〔マグカップ〕〔アクリルスタンド〕〔ステッカー〕〔缶バッジ〕〔トート〕〔おまかせ！〕｜②のせる絵を、Bluenaの中の自分のアートから選ぶ｜③ハンドルを回すと、見本が浮かぶ。見本だけでは、注文も支払いもしません',
-  },
-  {
-    t: 'choice',
-    key: 'uranus_pick',
-    options: [
-      { label: '一つ作って、店に並べる', goto: 'u-display' },
-      { label: '作って、Bluenaにしまうだけ', goto: 'u-enough' },
-      { label: '今は作らない', goto: 'u-none' },
-    ],
-  },
-  { t: 'label', id: 'u-display' },
-  { t: 'set', key: 'f_m_uranus_goods', value: 'displayed' },
-  { t: 'goto', id: 'u-make' },
-  { t: 'label', id: 'u-enough' },
-  { t: 'set', key: 'f_m_uranus_goods', value: 'enough' },
-  { t: 'label', id: 'u-make' },
-  // {neo}がハンドルを回す。刷り台の上に、〈選んだ絵〉の〈選んだ形〉の見本が浮かぶ — shape, art, handle (sets f_m_uranus_template)
-  { t: 'l2', what: 'm-goods' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
-  { t: 'sprite', image: null },
-  // 見本が、スクリーンのこちら側へ流れて、Bluenaの中へ。{bati}が戻ってくる。スクリーンが閉じる
-  { t: 'se', sound: 'whoosh' },
-  { t: 'still', image: 's/uranus-shop', fade: 0.6 },
-  { t: 'branch', key: 'f_m_uranus_goods', cases: { displayed: 'u-show' }, otherwise: 'u-kept' },
-  { t: 'label', id: 'u-show' },
-  { t: 'notice', text: '〔公開する〕（行き先：天王星）｜{neo}のお店に並びます。注文はしません' },
-  { t: 'action', label: '公開する' },
-  // Bluenaの側面の小さなレンズが光り、光が{neo}のお店の窓に届く。見本が形になって棚に収まる。店の小窓に、灯りがつく
-  { t: 'l2', what: 'm-publish-goods' },
-  { t: 'notice', text: '{neo}のお店に並べました。注文はしていません' },
-  { t: 'sprite', image: 'monban' },
-  { t: 'say', who: 'MONBAN', text: '……悪くない…。' },
-  { t: 'sprite', image: null },
-  { t: 'goto', id: 'u-join' },
-  { t: 'label', id: 'u-kept' },
-  { t: 'notice', text: 'Bluenaの天王星のフォルダにしまいました。誰にも見えていません。〔公開する〕は、Bluenaから、いつでも押せます' },
-  { t: 'goto', id: 'u-join' },
-  { t: 'label', id: 'u-none' },
-  { t: 'set', key: 'f_m_uranus_goods', value: 'none' },
-  { t: 'still', image: 's/uranus-shop', fade: 0.6 }, // スクリーンが閉じる
-  { t: 'sprite', image: 'monban' },
-  { t: 'say', who: 'MONBAN', text: '作るのは…いつでもいい…。' },
-  { t: 'sprite', image: null },
-  { t: 'label', id: 'u-join' },
-  { t: 'notice', text: '〔ダチの店〕の札を押すと、ダチのお店を訪ねられます。気球で渡ります' },
-
-  // M-URANUS-S002 obolo商店／明日は、地球へ
-  { t: 'scene', id: 'M-URANUS-S002' },
-  // 気球が、縄の橋を渡って、まん中の浮島へ。obolo商店。店番はいない。棚に、公式のグッズと住人たちのグッズの見本。どの品にも『受注生産』の札
+  // M-R349: obolo商店 before the making — 気球が、縄の橋を渡って、まん中の浮島へ。obolo商店。店番はいない。棚に、公式のグッズと住人たちのグッズの見本。どの品にも『受注生産』の札
   { t: 'se', sound: 'whoosh' },
   { t: 'still', image: 's/uranus-shop', fade: 0.8 },
   { t: 'sprite', image: 'monban' },
@@ -532,6 +468,85 @@ export const DAY10_BEFORE: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '公式のじゃなくて、オレが作ったのを、いつか並べるケン。……黒くて、しましまのやつがいいケン。' },
   { t: 'say', who: 'KIMORIN', text: '……失礼。ただの、計画です。' },
   { t: 'sprite', image: null },
+  { t: 'se', sound: 'whoosh' }, // 気球が、縄の橋を渡って、町のはしへ戻る
+
+  // M-URANUS-S002 {neo}のお店に並べる／明日は、地球へ
+  { t: 'scene', id: 'M-URANUS-S002' },
+  { t: 'bgm', track: 'city' },
+  // 町のはしに、{neo}の名前の札がかかった、小さな空き店。窓の向こうの棚は、まだ空いている
+  { t: 'still', image: 's/uranus-shop', fade: 0.8 },
+  { t: 'sprite', image: 'monban' },
+  { t: 'say', who: 'MONBAN', text: 'お前の店だ…。形を選んで…絵をのせて…ハンドルを回すだけだ…。作るのは…月の工房だ…。' },
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: '工房に行こう！' },
+  { t: 'sprite', image: null },
+  { t: 'action', label: 'つくる' }, // 〔画面：〔🌙 つくる〕〕
+  // Bluenaのレンズから光がのび、正方形のスクリーンが広がる。{bati}が、スクリーンをくぐって、黒い鉄の大きな刷り台に、ぴょんと跳びのる
+  { t: 'clock', on: false }, // in the Moon workshop (through the screen) the day's 88 minutes stop (SYS-S001 ⑤)
+  { t: 'se', sound: 'portal' },
+  { t: 'still', image: 's/uranus-press', fade: 0.8 }, // the iron press with its handle (the workshop itself opens in the m-goods screen)
+  { t: 'caption', text: '月の工房につながった' },
+  // スクリーンの向こう、工房の奥に、光の柱。黒い球のOBOLON
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: '、、、{neo}。お前は、ついに、グッズを、作れるようになる。' },
+  TOLD, // ⑥: from here the goods can be made (the Moon atelier too)
+  { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、Tシャツの形の記号
+  { t: 'se', sound: 'sparkle' },
+  { t: 'notice', text: 'Bluenaに、新しい棚（グッズ）が増えた。作ったグッズは、できたらすぐ、ここにしまわれます' },
+  { t: 'still', image: 's/uranus-press', fade: 0.6 },
+  {
+    t: 'notice',
+    text: '月の工房｜宝石（グッズ）が選ばれた状態で開きます｜①形を選ぶ〔Tシャツ〕〔マグカップ〕〔アクリルスタンド〕〔ステッカー〕〔缶バッジ〕〔トート〕〔おまかせ！〕｜②のせる絵を、Bluenaの中の自分のアートから選ぶ｜③ハンドルを回すと、見本が浮かぶ。見本だけでは、注文も支払いもしません',
+  },
+  {
+    t: 'choice',
+    key: 'uranus_pick',
+    options: [
+      { label: '一つ作って、店に並べる', goto: 'u-display' },
+      { label: '作って、Bluenaにしまうだけ', goto: 'u-enough' },
+      { label: '今は作らない', goto: 'u-none' },
+    ],
+  },
+  { t: 'label', id: 'u-display' },
+  { t: 'set', key: 'f_m_uranus_goods', value: 'displayed' },
+  { t: 'goto', id: 'u-make' },
+  { t: 'label', id: 'u-enough' },
+  { t: 'set', key: 'f_m_uranus_goods', value: 'enough' },
+  { t: 'label', id: 'u-make' },
+  // {neo}がハンドルを回す。刷り台の上に、〈選んだ絵〉の〈選んだ形〉の見本が浮かぶ — shape, art, handle (sets f_m_uranus_template)
+  { t: 'l2', what: 'm-goods' },
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
+  { t: 'sprite', image: null },
+  // 見本が、スクリーンのこちら側へ流れて、Bluenaの中へ。{bati}が戻ってくる。スクリーンが閉じる
+  { t: 'se', sound: 'whoosh' },
+  { t: 'still', image: 's/uranus-shop', fade: 0.6 },
+  { t: 'clock', on: true }, // the screen closes: back in the town, the 88 minutes go on
+  { t: 'branch', key: 'f_m_uranus_goods', cases: { displayed: 'u-show' }, otherwise: 'u-kept' },
+  { t: 'label', id: 'u-show' },
+  { t: 'notice', text: '〔公開する〕（行き先：天王星）｜{neo}のお店に並びます。注文はしません' },
+  { t: 'action', label: '公開する' },
+  // Bluenaの側面の小さなレンズが光り、光が{neo}のお店の窓に届く。見本が形になって棚に収まる。店の小窓に、灯りがつく
+  { t: 'l2', what: 'm-publish-goods' },
+  { t: 'notice', text: '{neo}のお店に並べました。注文はしていません' },
+  { t: 'sprite', image: 'monban' },
+  { t: 'say', who: 'MONBAN', text: '……悪くない…。' },
+  { t: 'sprite', image: null },
+  { t: 'goto', id: 'u-join' },
+  { t: 'label', id: 'u-kept' },
+  { t: 'notice', text: 'Bluenaの天王星のフォルダにしまいました。誰にも見えていません。〔公開する〕は、Bluenaから、いつでも押せます' },
+  { t: 'goto', id: 'u-join' },
+  { t: 'label', id: 'u-none' },
+  { t: 'set', key: 'f_m_uranus_goods', value: 'none' },
+  { t: 'still', image: 's/uranus-shop', fade: 0.6 }, // スクリーンが閉じる
+  { t: 'clock', on: true },
+  { t: 'sprite', image: 'monban' },
+  { t: 'say', who: 'MONBAN', text: '作るのは…いつでもいい…。' },
+  { t: 'sprite', image: null },
+  { t: 'label', id: 'u-join' },
+  { t: 'notice', text: '〔ダチの店〕の札を押すと、ダチのお店を訪ねられます。気球で渡ります' },
   { t: 'sprite', image: ['monban', 'kimorin-sun'] },
   { t: 'say', who: 'MONBAN', text: 'これで…星は…ぜんぶだ…。' },
   { t: 'say', who: 'MONBAN', text: '明日は…地球へ帰れ…。OBOLONが…待っている…。' },
@@ -570,11 +585,11 @@ export const HOME_NOTES: Record<'pluto' | 'neptune' | 'uranus', [around: string,
 };
 const homeNotes = (planet: 'pluto' | 'neptune' | 'uranus'): Step[] => HOME_NOTES[planet].map((text): Step => ({ t: 'notice', text }));
 
-/** 冥王星：クロコパトラの書庫 →「こちらが、{neo}の図書館。」→ {neo}の図書館（扉） */
+/** 冥王星：空の灯りを一つ読む（クロコパトラの書庫）→「こちらが、{neo}の図書館。」→ {neo}の図書館（扉） */
 export const DAY8_NEW_HOME: Step[] = afterSay(
   afterSay(
     DAY8_BEFORE.filter((s) => !(s.t === 'notice' && s.text === PLUTO_OLD_NOTE)),
-    '空の灯りは、ぜんぶ、どなたかの物語ですのよ。',
+    PLUTO_SKY_NOTE,
     [{ t: 'home', planet: 'pluto', place: 'host' }, { t: 'sprite', image: 'crocopatra' }],
   ),
   'こちらが、{neo}の図書館。公開なさった本が、ここに並びますわ。お書きになるのは、月の工房ですわ。',

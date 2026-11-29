@@ -27,6 +27,8 @@ import {
   kororinOf,
   BIRTH_YEAR_REQUIRED_WORDS,
   birthYearOf,
+  cleanReading,
+  hasKanji,
 } from '@obolo/shared';
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -75,6 +77,7 @@ export function toMe(u: typeof users.$inferSelect): Me {
     email: u.email,
     handle: u.handle,
     displayName: u.displayName,
+    nameReading: u.nameReading ?? null,
     bio: u.bio,
     country: u.country,
     locale: u.locale as Locale,
@@ -221,16 +224,31 @@ export class UsersService {
         .where(and(eq(users.handle, body.handle), ne(users.id, userId)));
       if (taken) throw apiError(HttpStatus.CONFLICT, 'HANDLE_TAKEN', 'This handle is already taken');
     }
-    const { look, birthYear, ...rest } = body;
+    const { look, birthYear, nameReading, ...rest } = body;
+    // M-R350: a name with kanji comes with its reading (katakana); a new name without one clears the old reading
+    const reading = await this.readingFor(userId, body.displayName, nameReading);
     // the birth year is set once (M-R150): the child settings must not be switched off later by the member
     const cur = birthYear !== undefined ? ((await this.load(userId)).onboardingJson ?? {}) as Record<string, string> : null;
     const year = cur && !cur.birthYear && birthYear !== undefined ? { onboardingJson: { ...cur, birthYear: String(birthYear) } } : {};
     const [u] = await this.db.write
       .update(users)
-      .set({ ...rest, ...year, ...(look !== undefined ? { lookJson: look } : {}), updatedAt: new Date() })
+      .set({ ...rest, ...year, ...reading, ...(look !== undefined ? { lookJson: look } : {}), updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
     return toMe(u);
+  }
+
+  /** the reading to keep with a name change (M-R350): {} = unchanged; a name with kanji and no reading is refused */
+  private async readingFor(userId: string, displayName: string | undefined, nameReading: string | null | undefined): Promise<{ nameReading?: string | null }> {
+    if (displayName === undefined && nameReading === undefined) return {};
+    const name = displayName ?? (await this.load(userId)).displayName;
+    const r = cleanReading(name, nameReading);
+    if (hasKanji(name) && !r) {
+      // the same name again without its reading (an older app): the kept reading stays
+      if (displayName !== undefined && nameReading === undefined && (await this.load(userId)).displayName === name) return {};
+      throw apiError(HttpStatus.BAD_REQUEST, 'NAME_READING_REQUIRED', '漢字の名前は、読み方（カタカナ）も入れてね');
+    }
+    return { nameReading: r };
   }
 
   /**

@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Req, UseGuards } from '@nestjs/common';
-import { BatiSaysBody, BatiVoiceBody, LineVoicesBody, RegisterVoiceBody, SpeakBody, TranscribeBody } from '@obolo/shared';
+import { BatiSaysBody, BatiVoiceBody, LineVoiceNowBody, LineVoicesBody, RegisterVoiceBody, SpeakBody, TranscribeBody } from '@obolo/shared';
 import type { Request } from 'express';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -90,6 +90,17 @@ export class VoiceController {
   async lineVoices(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
     await rateLimit(this.kv, `voice-lines:${userId}`, 40, 60);
     return this.lines.get(userId, parseBody(LineVoicesBody, body), `${req.protocol}://${req.get('host')}`);
+  }
+
+  /**
+   * M-R350: the first story line with the member's name after the name step, voiced at once (the player waits up to 5 s,
+   * then goes on without it). { url | null, ms }.
+   */
+  @Post('lines/now')
+  @HttpCode(200)
+  async lineVoiceNow(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
+    await rateLimit(this.kv, `voice-lines-now:${userId}`, 6, 60);
+    return this.lines.now(userId, parseBody(LineVoiceNowBody, body), `${req.protocol}://${req.get('host')}`);
   }
 
   /** {bati}'s answer in the Moon chat, read aloud in {bati}'s voice (M-R179; M-R342: its egg's fixed voice); null when it cannot be made now */

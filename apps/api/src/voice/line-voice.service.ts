@@ -1,12 +1,12 @@
 import { meteredGemini } from '@obolo/ai';
 import { Inject, Injectable, Logger, Optional, type OnModuleInit } from '@nestjs/common';
-import { BATI_VOICE_SPEED, batiSpeakSpeed, fillNames, speakText, spokenChars, storyVoiceFilter, storyVoicePrompt, type LineVoicesBody, type LineVoicesView, type NameLines } from '@obolo/shared';
+import { BATI_VOICE_SPEED, batiSpeakSpeed, fillNames, readNamesAloud, speakText, spokenChars, spokenName, storyVoiceFilter, storyVoicePrompt, type LineVoiceNowBody, type LineVoiceNowView, type LineVoicesBody, type LineVoicesView, type NameLines, type StoryNames } from '@obolo/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
-import { lineVoices } from '../db/schema';
+import { lineVoices, users } from '../db/schema';
 import type { KvStore } from '../infra/kv';
 import type { JobPayloads, JobQueue } from '../infra/queue';
 import { KV, QUEUE } from '../infra/tokens';
@@ -98,6 +98,49 @@ export class LineVoiceService implements OnModuleInit {
     return this.list.data;
   }
 
+  /**
+   * M-R350 (client 2026-11-29): the names as they are read aloud — the member's own name (and their inviter's) by its
+   * reading when it has one. The app sends the written names; a name that is not the account's stays as sent.
+   */
+  protected async spokenNames(userId: string, names: StoryNames): Promise<StoryNames> {
+    if (!names.name && !names.inviter) return names;
+    try {
+      const [u] = await this.db.write
+        .select({ displayName: users.displayName, nameReading: users.nameReading, invitedBy: users.invitedByUserId, invitedByName: users.invitedByName })
+        .from(users)
+        .where(eq(users.id, userId));
+      if (!u?.displayName) return names;
+      const out = { ...names };
+      if (names.name?.trim() === u.displayName && u.nameReading) out.name = spokenName(u.displayName, u.nameReading);
+      if (names.inviter && u.invitedBy) {
+        const [inv] = await this.db.write.select({ displayName: users.displayName, nameReading: users.nameReading }).from(users).where(eq(users.id, u.invitedBy));
+        const written = names.inviter.trim();
+        if (inv?.nameReading && (written === inv.displayName || written === u.invitedByName)) out.inviter = spokenName(written, inv.nameReading);
+      }
+      return out;
+    } catch (e) {
+      this.log.warn(`names: ${String(e)}`);
+      return names;
+    }
+  }
+
+  /** what one listed line is made from for this member (null: not listed, or a name it needs is not known) */
+  private itemFor(nl: NameLines, key: string, names: StoryNames, batiRef: string | null, userId: string, origin: string): { key: string; hash: string; job: JobPayloads['voice.line'] } | null {
+    const listed = nl.lines[key];
+    const text = listed && fillNames(listed.text, names);
+    if (!listed || !text) return null;
+    const l = listed.who === BATI && batiRef ? { ...listed, spec: { model: batiRef } } : listed;
+    // keyed by what is spoken: a reading fixed later (STORY_READINGS) voices the line again
+    // v2: takes matched to the speaker's speed and loudness (story chat 2026-10-29) — the lines made before are made again
+    const hash = createHash('sha256').update(JSON.stringify([l.who, l.act ?? '', speakText(text), l.spec, l.brief, nl.tempo, nl.model, 'v2'])).digest('hex').slice(0, 32);
+    return { key, hash, job: { userId, hash, origin, who: l.who, act: l.act, text, spec: l.spec, brief: l.brief, model: nl.model, tempo: nl.tempo, pace: nl.pace?.[l.who] } };
+  }
+
+  /** one more voice today (the day's limit, DAILY, shared by every voice made here) */
+  private dayCount(userId: string) {
+    return this.kv.incr(`lv-day:${userId}:${Math.floor(Date.now() / 86_400_000)}`, 86_400);
+  }
+
   async get(userId: string, body: LineVoicesBody, origin: string): Promise<LineVoicesView> {
     const nl = await this.lines();
     if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY)) return { voices: {}, pending: 0 };
@@ -105,17 +148,8 @@ export class LineVoiceService implements OnModuleInit {
     // Gemini voice), at the story's tempo (1.3×, ffmpeg atempo: the pitch stays). Without the voice service: as listed.
     const wanted = [...new Set(body.keys)].map((k) => nl.lines[k]);
     const batiRef = this.cfg.FISH_API_KEY && this.batiVoice && wanted.some((l) => l?.who === BATI) ? await this.batiVoice.voiceOf(userId).catch(() => null) : null;
-    const items: { key: string; hash: string; job: JobPayloads['voice.line'] }[] = [];
-    for (const key of new Set(body.keys)) {
-      const listed = nl.lines[key];
-      const text = listed && fillNames(listed.text, body.names);
-      if (!listed || !text) continue;
-      const l = listed.who === BATI && batiRef ? { ...listed, spec: { model: batiRef } } : listed;
-      // keyed by what is spoken: a reading fixed later (STORY_READINGS) voices the line again
-      // v2: takes matched to the speaker's speed and loudness (story chat 2026-10-29) — the lines made before are made again
-      const hash = createHash('sha256').update(JSON.stringify([l.who, l.act ?? '', speakText(text), l.spec, l.brief, nl.tempo, nl.model, 'v2'])).digest('hex').slice(0, 32);
-      items.push({ key, hash, job: { userId, hash, origin, who: l.who, act: l.act, text, spec: l.spec, brief: l.brief, model: nl.model, tempo: nl.tempo, pace: nl.pace?.[l.who] } });
-    }
+    const names = await this.spokenNames(userId, body.names);
+    const items = [...new Set(body.keys)].flatMap((key) => this.itemFor(nl, key, names, batiRef, userId, origin) ?? []);
     if (!items.length) return { voices: {}, pending: 0 };
     const rows = await this.db.write
       .select({ hash: lineVoices.hash, url: lineVoices.url })
@@ -133,7 +167,7 @@ export class LineVoiceService implements OnModuleInit {
     for (const [hash, job] of missing) {
       const mark = `lv:${userId}:${hash}`;
       if (await this.kv.get(mark)) continue;
-      if ((await this.kv.incr(`lv-day:${userId}:${Math.floor(Date.now() / 86_400_000)}`, 86_400)) > DAILY) break;
+      if ((await this.dayCount(userId)) > DAILY) break;
       await this.kv.set(mark, '1', 900);
       await this.queue.enqueue('voice.line', job, { dedupeKey: `lv-${userId.slice(0, 8)}-${hash}` }).catch((e) => this.log.warn(`queue: ${String(e)}`));
     }
@@ -149,13 +183,15 @@ export class LineVoiceService implements OnModuleInit {
     // client 2026-11-24 (the Moon chat speaks too): the same words are read once a day per person (a cached file)
     // R14: {bati}'s speaking speed (BATI_VOICE_SPEED) is part of the file — a new speed reads the words again
     // M-R342: and so is the voice (the active {bati}'s egg's: another {bati} in the chat reads the words again)
+    // M-R350: the member's written name (kanji) is read by its reading — a 呼び方 that is not the name stays as written
+    text = await this.readAloud(userId, text);
     const speed = batiSpeakSpeed(1, this.cfg.BATI_VOICE_SPEED ?? BATI_VOICE_SPEED);
     const ref = (await this.batiVoice?.voiceOf(userId).catch(() => null)) ?? '';
     const cacheKey = `bs:${userId}:${createHash('sha256').update(`${speakText(text)}|${speed}|${ref}`).digest('hex').slice(0, 32)}`;
     const cached = await this.kv.get(cacheKey).catch(() => null);
     if (cached) return { url: cached };
     // every voice counts toward the day's read-aloud limit (DAILY, shared with the story's line voices) — Fish too
-    if ((await this.kv.incr(`lv-day:${userId}:${Math.floor(Date.now() / 86_400_000)}`, 86_400)) > DAILY) return null;
+    if ((await this.dayCount(userId)) > DAILY) return null;
     const keep = async (url: string) => {
       await this.kv.set(cacheKey, url, 86_400).catch(() => undefined);
       return { url };
@@ -176,6 +212,62 @@ export class LineVoiceService implements OnModuleInit {
     const mp3 = await this.slot(() => this.gemini(p, storyVoiceFilter(p.spec, p.tempo)));
     const m = await this.media.storeAudio(userId, 'audio/mpeg', mp3, origin);
     return keep(m.url);
+  }
+
+  /**
+   * M-R350 (client 2026-11-29): OBOLON says the name right after it is given. One listed line with the member's name
+   * (the first {name} line after the story's name step) is voiced NOW, in the same voice and sound as the background
+   * ones (storyVoiceFilter, then level()) but in one take and, for a Gemini voice, with the quicker model of the same
+   * voices (BATI_SAYS_MODEL); a Fish voice is quick already. Kept under the same hash as the background voice, so the
+   * background asks find it and never make it again. The player waits for it up to 5 s, then goes on without it — a
+   * voice finished after that is kept all the same. The time taken is logged ("name line now") and returned.
+   */
+  async now(userId: string, body: LineVoiceNowBody, origin: string): Promise<LineVoiceNowView> {
+    const t0 = Date.now();
+    const done = (url: string | null, why: string): LineVoiceNowView => {
+      const ms = Date.now() - t0;
+      this.log.log(`name line now: ${ms} ms (${why}) for ${userId}`);
+      return { url, ms };
+    };
+    const nl = await this.lines();
+    if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY)) return done(null, 'no voice service');
+    const listed = nl.lines[body.key];
+    if (!listed?.text.includes('{name}')) return done(null, 'not a name line');
+    const batiRef = this.cfg.FISH_API_KEY && this.batiVoice && listed.who === BATI ? await this.batiVoice.voiceOf(userId).catch(() => null) : null;
+    const it = this.itemFor(nl, body.key, await this.spokenNames(userId, body.names), batiRef, userId, origin);
+    if (!it) return done(null, 'names missing');
+    const [had] = await this.db.write
+      .select({ url: lineVoices.url })
+      .from(lineVoices)
+      .where(and(eq(lineVoices.userId, userId), eq(lineVoices.hash, it.hash)));
+    if (had?.url) return done(had.url, 'made before');
+    if ((await this.dayCount(userId)) > DAILY) return done(null, 'daily limit');
+    // the background asks do not queue it meanwhile (a failure lets them try it again)
+    const mark = `lv:${userId}:${it.hash}`;
+    await this.kv.set(mark, '1', 900).catch(() => undefined);
+    try {
+      const p = it.job;
+      const quick: JobPayloads['voice.line'] = p.spec.model ? p : { ...p, model: BATI_SAYS_MODEL };
+      const filter = storyVoiceFilter(quick.spec, quick.tempo);
+      const raw = quick.spec.model ? await this.fish(quick, filter) : await this.gemini(quick, filter, 2);
+      const m = await this.media.storeAudio(userId, 'audio/mpeg', await level(raw), origin);
+      await this.db.write.insert(lineVoices).values({ userId, hash: it.hash, url: m.url }).onConflictDoNothing();
+      return done(m.url, `${listed.who}, ${quick.spec.model ? 'fish' : quick.model}`);
+    } catch (e) {
+      await this.kv.del(mark).catch(() => undefined);
+      this.log.warn(`name line now failed: ${String(e)}`);
+      return done(null, 'failed');
+    }
+  }
+
+  /** words to be read aloud with the member's name in them: the name by its reading (M-R350) */
+  async readAloud(userId: string, text: string): Promise<string> {
+    try {
+      const [u] = await this.db.write.select({ displayName: users.displayName, nameReading: users.nameReading }).from(users).where(eq(users.id, userId));
+      return u?.displayName && u.nameReading ? readNamesAloud(text, [{ name: u.displayName, reading: u.nameReading }]) : text;
+    } catch {
+      return text;
+    }
   }
 
   private async slot<T>(fn: () => Promise<T>): Promise<T> {
@@ -227,11 +319,11 @@ export class LineVoiceService implements OnModuleInit {
     return finish(raw, [], filter);
   }
 
-  private async gemini(p: JobPayloads['voice.line'], filter: string): Promise<Buffer> {
+  private async gemini(p: JobPayloads['voice.line'], filter: string, attempts = 4): Promise<Buffer> {
     const key = this.cfg.GEMINI_API_KEY;
     if (!key) throw new Error('GEMINI_API_KEY is not set');
     const prompt = storyVoicePrompt(p.spec.brief ?? p.brief, p.act, p.text);
-    for (let attempt = 0; attempt < 4; attempt++) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
       const res = await fetch(`${GEMINI}/models/${p.model}:generateContent`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
