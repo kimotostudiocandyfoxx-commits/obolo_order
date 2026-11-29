@@ -1049,3 +1049,4 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - KIMORIN⭐︎の星：2日目の名前の場面がなくなったので、6日目に MIKIE が「名前に、星くらい、付けなさい。地味なのよ。」「KIMORIN⭐︎。ほら、売れそうになった。」→ KIMORIN「……悪くありませんね。今日から、私は、KIMORIN⭐︎です。」〔テロップ：KIMORINが、KIMORIN⭐︎になった〕。それまで（3〜5日目）の表示は「KIMORIN」（P02/c03・P03/c02 のト書き・テロップ・名札を直した）。
 - 11日目のKIMORIN「……母は、とっくに、Obolo Orderでした。」は削除（KIMORIN自身が母から招待状を受けているので合わない）（P04/c02）。
 - MIKIE の声：住人の投稿で使っている「陽気なシニア女性」（design/home/res/res.json の mikie）を物語でも使う。
+- （M-R351 追記・依頼主 2026-11-29）火星に着いたら、ヒポキン「……そうだ。今日は、MIKIE⭐︎DRILLの新曲が、公開されたんだ！」→ 塔の大画面で『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』のMVをみんなで観る（約108秒・〔スキップ〕あり）→ KIMORIN「……なぜ、私が、出ているのですか。…」MIKIE「ノリよ。」KIMORIN「……でも、ちょっと、かっこいいですね。」→ MIKIE「火星、いいじゃない。…」（P04/c01）。KIMORIN⭐︎の星の付け方・名札の切りかえ・MIKIEの声（陽気なシニア女性）は依頼主OK。MVの絵コンテ案：docs/story-rewrite/wip/drafts/MIKIE_drill_MV_storyboard.md。
