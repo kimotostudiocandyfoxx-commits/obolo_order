@@ -128,6 +128,13 @@ body {
     radial-gradient(circle at 32% 28%, var(--c1) 0%, var(--c2) 72%, #4a2a12 100%);
 }
 
+.planet-pluto {
+  /* the pale heart of Pluto's icon (Tombaugh Regio) */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 74 C30 60 24 50 24 41 C24 33 30 28 37 28 C43 28 47 31 50 36 C53 31 57 28 63 28 C70 28 76 33 76 41 C76 50 70 60 50 74Z' fill='%23f3eeff' fill-opacity='0.72'/%3E%3C/svg%3E") 54% 56% / 46% 46% no-repeat,
+    radial-gradient(circle at 32% 28%, var(--c1) 0%, var(--c2) 72%, #2e2466 100%);
+}
+
 .float {
   animation: float 6s ease-in-out infinite;
 }
