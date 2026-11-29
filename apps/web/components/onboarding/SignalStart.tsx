@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * The start screen of each day (〔信号を受信する〕 / 〔続きから〕; client 2026-11-29): the golden eclipse over the dark
@@ -10,6 +10,13 @@ import { useState } from 'react';
  */
 export function SignalStart({ label, onStart }: { label: string; onStart: () => void }) {
   const [img, setImg] = useState(true);
+  // a picture that failed before React was listening (the server-rendered <img>) never fires onError: the browser's
+  // broken-image mark showed in the corner (2026-11-29). Checked once on mount too.
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth === 0) setImg(false);
+  }, []);
   return (
     <button className="absolute inset-0 z-20 overflow-hidden bg-black text-left" onClick={onStart} aria-label={`${label}（Sounds ON）`}>
       {/* the eclipse drawn in CSS (always there, under the picture) */}
@@ -17,9 +24,10 @@ export function SignalStart({ label, onStart }: { label: string; onStart: () => 
       <span aria-hidden className="absolute left-1/2 top-[30%] h-[34vmin] w-[34vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black shadow-[0_0_0_2px_rgba(255,214,140,0.85),0_0_30px_6px_rgba(255,190,90,0.55)]" />
       {img && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/onboarding/signal-bg.webp" alt="" onError={() => setImg(false)} className="absolute inset-0 h-full w-full object-cover sig-breathe" />
+        <img ref={ref} src="/onboarding/signal-bg.webp" alt="" onError={() => setImg(false)} className="absolute inset-0 h-full w-full object-cover sig-breathe" />
       )}
-      {/* the corona's light breathing over the picture */}
+      {/* the corona's light breathing over the picture (centred by Tailwind's `translate`; its keyframes only scale — a
+          translate in them too put the glow in the top-left corner) */}
       <span aria-hidden className="pointer-events-none absolute left-1/2 top-[30%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full sig-glow" />
       {/* gold dust */}
       {Array.from({ length: 22 }, (_, k) => (
@@ -46,7 +54,7 @@ export function SignalStart({ label, onStart }: { label: string; onStart: () => 
         .sig-dust{opacity:0;box-shadow:0 0 6px 1px rgba(255,214,140,.8);animation-name:sigDust;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
         .sig-title{background:linear-gradient(100deg,#b8862e 0%,#fff1c8 35%,#e9b95a 55%,#fff7dc 70%,#b8862e 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,200,110,.45));animation:sigIn 1.6s ease-out both,sigSheen 5s linear 1.6s infinite}
         .sig-sub{animation:sigIn 1.6s ease-out .5s both,sigBlink 3.2s ease-in-out 2.2s infinite}
-        @keyframes sigGlow{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+        @keyframes sigGlow{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
         @keyframes sigBreathe{from{transform:scale(1)}to{transform:scale(1.06)}}
         @keyframes sigDust{0%{opacity:0;transform:translateY(0)}30%{opacity:.9}100%{opacity:0;transform:translateY(-60px)}}
         @keyframes sigIn{from{opacity:0;letter-spacing:.8em;filter:blur(6px)}to{opacity:1}}

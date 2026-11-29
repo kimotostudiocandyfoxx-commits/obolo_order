@@ -76,7 +76,7 @@ import { TalkScene } from '@/components/talk/TalkScene';
 import { defaultSprite, speakerOfSprite, stillShowsAny, storyItems, storyPeople, storySelfLook, storyTone, talkId } from '@/components/story/StoryTalk';
 import { VoiceChoice } from './VoiceChoice';
 import { Invitation } from '@/components/story/Invitation';
-import { TicketArt } from '@/components/story/Ticket';
+import { preloadTicketArt, TicketArt } from '@/components/story/Ticket';
 import {
   AgeInput,
   BluenaScreen,
@@ -1166,6 +1166,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       const img = s.t === 'still' || s.t === 'arrive' ? s.image : null;
       if (img) void loadStill(img);
       if (s.t === 'still' && s.shot) for (const l of SHOTS[s.shot]?.layers ?? []) new Image().src = spriteUrl(l.src);
+      // the ticket's picture too: its overlay waits for it, over the ticket film's last frame (playtest 2026-11-29)
+      if (s.t === 'ticket') void preloadTicketArt();
       // the hatching egg's picture is decoded before the bright motion ends (QA 14 R52: black for a frame, then the egg)
       if (s.t === 'hatch') for (const e of ['sun', 'earth']) void loadStill(`s/d2-egg-${e}-cracked`);
     }

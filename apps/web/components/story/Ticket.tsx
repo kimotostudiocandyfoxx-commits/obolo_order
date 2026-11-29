@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import type { StampId } from '@/components/onboarding/StoryExtras';
+import { imageReady, preloadImage } from '@/lib/onboarding/imageReady';
 
 /**
  * The space ticket. Client 2026-11-28: back to the tall ticket of 2026-10-21 (s/d2-ticket.jpg — the blank picture the
@@ -43,7 +45,27 @@ const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Ser
 /** the stamp: a five-pointed star (24 × 24) */
 const STAR = 'M12 0.5 14.6 8.4 23 8.4 16.3 13.4 18.9 21.6 12 16.6 5.1 21.6 7.7 13.4 1 8.4 9.4 8.4Z';
 
-export function TicketArt({ dest, stamped, fresh, pressed, leaving }: { dest?: string; stamped: (id: StampId) => boolean; fresh?: StampId; pressed?: boolean; leaving?: boolean }) {
+/** fetch and decode the ticket's picture ahead (the story does it a few steps before the ticket comes) */
+export const preloadTicketArt = () => preloadImage(TICKET.art);
+
+export function TicketArt(props: { dest?: string; stamped: (id: StampId) => boolean; fresh?: StampId; pressed?: boolean; leaving?: boolean }) {
+  // client playtest 2026-11-29: the overlay's black ground came up at once while the picture was still downloading — the
+  // screen went black for about a second after the ticket film. Now it mounts only once its picture is decoded: until
+  // then the film's last frame (the same blank ticket) stays on screen, and the words seep in from that moment.
+  const [ready, setReady] = useState(() => imageReady(TICKET.art));
+  useEffect(() => {
+    if (ready) return;
+    let live = true;
+    void preloadTicketArt().then(() => live && setReady(true));
+    return () => {
+      live = false;
+    };
+  }, [ready]);
+  if (!ready) return null;
+  return <TicketArtShown {...props} />;
+}
+
+function TicketArtShown({ dest, stamped, fresh, pressed, leaving }: { dest?: string; stamped: (id: StampId) => boolean; fresh?: StampId; pressed?: boolean; leaving?: boolean }) {
   const ink = (k: number) => (leaving ? { animation: `wordsOff 0.8s ${k * 0.06}s ease-in forwards` } : { animation: `inkBleed 2.2s ${0.4 + k * 0.4}s cubic-bezier(.3,.1,.2,1) both`, WebkitMaskImage: 'radial-gradient(closest-side, #000 55%, transparent 100%)', maskImage: 'radial-gradient(closest-side, #000 55%, transparent 100%)', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' });
   const at = ([x, top]: [number, number], down = 0) => ({ top: `${top + down}%`, left: `${x}%`, transform: 'translateX(-50%)' });
   return (
