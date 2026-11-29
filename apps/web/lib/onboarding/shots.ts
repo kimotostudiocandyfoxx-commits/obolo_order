@@ -10,6 +10,7 @@
  *           `reflect` mirrors it faintly on a polished floor; `anim` a move of its own.
  *   fx      light effects in picture coordinates (they move with the camera); `at` / `dur` in seconds from the cut.
  *   enter   how the cut comes in when it is not a plain cross-fade.
+ *   grade   a colour laid over the whole picture (a night grade), with its blend
  *   cast    who is in the picture: the cinema brings no close-up of them while they speak (OBOLON and MONBAN in the
  *           over-the-shoulder shot are filmed there, KIMORIN from behind speaks from behind).
  * Everything moves with transform / opacity only; with prefers-reduced-motion the camera rests on `to`, layers stand
@@ -29,7 +30,11 @@ export type ShotLayerAnim =
   /** dissolves into rising light (OBOLON leaving for the Moon) */
   | 'vanish';
 
+/** a layer whose picture is the member's own cut-out look (resolved by the stage at play time, ShotView `resolve`) */
+export const ME_LAYER = '@me';
+
 export interface ShotLayer {
+  /** onboarding/<src>.webp, or a dynamic picture: '@me' (the member's own look) */
   src: string;
   x: number;
   y: number;
@@ -92,6 +97,8 @@ export interface Shot {
   bloomOut?: number;
   /** who is in the picture (speaker names) */
   cast?: string[];
+  /** a grade over the whole picture (moonlight): a CSS background and how it blends */
+  grade?: { bg: string; blend?: 'multiply' | 'soft-light' | 'screen' | 'overlay' | 'color' };
 }
 
 const C = (s: number, x = 50, y = 50): ShotCam => ({ s, x, y });
@@ -189,7 +196,43 @@ function bowlKimorin(pose: 'talk' | 'think' | 'shock' | 'joy' | 'smug'): Record<
   };
 }
 
+/**
+ * The member answering on the Moon (client playtest 2026-11-29: not their look pasted big over whatever was behind):
+ * the water-bowl terrace of day 2 (s/moon-bowl) at night, the member's own cut-out look (`@me`, its own proportions)
+ * standing on the lapis floor beyond the bowl, under the gate's arch, the moonlight from the upper left as on KIMORIN's solo framing there, a
+ * faint reflection on the polished floor; a slow night-time push in with a slight drift, a cool grade, stars and dust.
+ * The stage plays it over the picture behind while a voice answer is open (StoryPlayer), and lifts it off when the
+ * answer is sent — the picture behind was never touched, so it is exactly as it was.
+ */
+export const ANSWER_MOON_PLATE = 's/moon-bowl';
+export const ANSWER_MOON: Shot = {
+  from: C(1.5, 49.5, 62.5),
+  to: C(1.64, 50.8, 61.6),
+  dur: 22,
+  layers: [
+    {
+      // on the floor between the bowl's far rim and the gate, framed by the arch: high enough on the screen to stand
+      // clear above the answer's words and mic
+      src: ME_LAYER,
+      x: 50,
+      y: 58.2,
+      h: 18,
+      drift: [1.2, -0.6],
+      tone: 'brightness(0.92) saturate(0.9)',
+      key: 'linear-gradient(135deg, rgba(185,205,255,.7) 0%, rgba(130,160,235,.25) 50%, rgba(10,14,40,.5) 100%)',
+      rim: 'rgba(195,218,255,.75)',
+      reflect: true,
+    },
+  ],
+  fx: [
+    { k: 'stars', n: 34, top: 2, bottom: 30 },
+    { k: 'dust', n: 16 },
+  ],
+  grade: { bg: 'linear-gradient(180deg, rgba(70,95,190,.32) 0%, rgba(40,60,150,.18) 45%, rgba(8,12,40,.42) 100%)', blend: 'multiply' },
+};
+
 export const SHOTS: Record<string, Shot> = {
+  'answer-moon': ANSWER_MOON,
   // A — the gate
   // heading through the open gate toward the Earth temple (playtest 2026-11-28): a steady push past MONBAN; it is cut
   // off by the black of 「待ちなさい。」 before it arrives anywhere

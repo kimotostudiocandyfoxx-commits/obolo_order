@@ -37,7 +37,28 @@ const camTransform = (c: ShotCam) => {
   return `scale(${c.s}) translate(${dx.toFixed(2)}%, ${dy.toFixed(2)}%)`;
 };
 
-export function ShotView({ src, spec, mouth, under, reduced: forced }: { src: string; spec: ShotSpec; mouth?: ReactNode; under?: boolean; reduced?: boolean }) {
+/** a layer's picture: onboarding/<src>.webp, or a dynamic one ('@me': the member's own look) through `resolve` */
+export function layerUrl(src: string, resolve?: (src: string) => string | null | undefined): string | null {
+  if (src.startsWith('@')) return resolve?.(src) ?? null;
+  return spriteUrl(src);
+}
+
+export function ShotView({
+  src,
+  spec,
+  mouth,
+  under,
+  reduced: forced,
+  resolve,
+}: {
+  src: string;
+  spec: ShotSpec;
+  mouth?: ReactNode;
+  under?: boolean;
+  reduced?: boolean;
+  /** the pictures of dynamic layers ('@me' → the member's look); a layer with none is left out */
+  resolve?: (src: string) => string | null | undefined;
+}) {
   const rm = useReducedMotion();
   const reduced = forced ?? rm;
   // the camera: set to `from` on the first frame, then moved to `to`; a later spec on the same picture (a reframe)
@@ -70,9 +91,11 @@ export function ShotView({ src, spec, mouth, under, reduced: forced }: { src: st
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
           {mouth}
-          {(spec.layers ?? []).map((l, k) => (
-            <Layer key={`${l.src}-${k}`} l={l} dur={spec.dur} reduced={reduced} epoch={epoch} />
-          ))}
+          {(spec.layers ?? []).map((l, k) => {
+            const url = layerUrl(l.src, resolve);
+            return url ? <Layer key={`${l.src}-${k}`} l={l} url={url} dur={spec.dur} reduced={reduced} epoch={epoch} /> : null;
+          })}
+          {spec.grade && <div className="absolute inset-0" style={{ background: spec.grade.bg, mixBlendMode: spec.grade.blend ?? 'multiply' }} />}
           {!reduced && (spec.fx ?? []).map((f, k) => <Fx key={`${epoch}-${k}`} f={f} />)}
           {reduced && (spec.fx ?? []).filter((f) => f.k === 'ring' || f.k === 'glow').map((f, k) => <Fx key={k} f={f} still />)}
         </div>
@@ -98,7 +121,7 @@ export function ForegroundView({ layers, dur = 8 }: { layers: ShotLayer[]; dur?:
       <style>{SHOT_CSS}</style>
       <div className="shot-box absolute left-1/2 top-1/2" style={{ translate: '-50% -50%' }}>
         {layers.map((l, k) => (
-          <Layer key={`${l.src}-${k}`} l={l} dur={dur} reduced={reduced} epoch={0} />
+          <Layer key={`${l.src}-${k}`} l={l} url={spriteUrl(l.src)} dur={dur} reduced={reduced} epoch={0} />
         ))}
       </div>
     </div>
@@ -112,8 +135,7 @@ const ENTER: Record<NonNullable<ShotSpec['enter']>, string> = {
   settle: 'shotFade 0.12s linear both',
 };
 
-function Layer({ l, dur, reduced, epoch }: { l: ShotLayer; dur: number; reduced: boolean; epoch: number }) {
-  const url = spriteUrl(l.src);
+function Layer({ l, url, dur, reduced, epoch }: { l: ShotLayer; url: string; dur: number; reduced: boolean; epoch: number }) {
   const [drift, setDrift] = useState(false);
   useEffect(() => {
     setDrift(false);

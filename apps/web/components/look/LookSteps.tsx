@@ -301,7 +301,7 @@ export function LookStepsPanel({
                 </div>
               )}
               {/* the shared voice answer: what was heard can be put right before it is sent */}
-              <VoiceField value={wish} onChange={setWish} placeholder={`例「${example}」`} maxLength={60} />
+              <VoiceField steady value={wish} onChange={setWish} placeholder={`例「${example}」`} maxLength={60} />
               {err && <p className="text-center text-xs text-amber-200/85">{err}</p>}
               <div className="flex gap-2">
                 {!noImage && (
@@ -503,6 +503,7 @@ export function LookPick4Panel({
       {noPhoto ? (
         <>
           <VoiceField
+            steady
             value={wish}
             onChange={setWish}
             placeholder="例「銀色の髪の、星の旅人」"

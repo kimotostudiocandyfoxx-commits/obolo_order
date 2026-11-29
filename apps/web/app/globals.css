@@ -889,29 +889,36 @@ body {
 
 /* the story's voice answer (components/onboarding/StoryExtras VoiceField, VoiceChoice): a thin halo turning slowly round
    the mic, the words heard floating between two hairlines of gold instead of a grey box */
-.voice-magic > button.rounded-full { isolation: isolate; }
-.voice-magic > button.rounded-full::before {
+/* (the mic by its test id too: in the steady layout it stands in a bar of its own, client playtest 2026-11-29) */
+.voice-magic > button.rounded-full, .voice-magic [data-testid='voice-mic'] { isolation: isolate; }
+/* its breathing glow and rings grow past the button: only the button itself answers a tap */
+[data-testid='voice-mic'] > span { pointer-events: none; }
+.voice-magic > button.rounded-full::before, .voice-magic [data-testid='voice-mic']::before {
   content: '';
   position: absolute;
   inset: -13px;
   z-index: -1;
+  /* the halo and the glow reach out past the mic: they must not take a tap meant for 〔けす〕 or the words above it
+     (client playtest 2026-11-29: a press of 〔けす〕 started the mic) */
+  pointer-events: none;
   border-radius: 9999px;
   background: conic-gradient(from 0deg, transparent 0 8%, rgba(255, 226, 160, 0.75) 16%, transparent 30% 55%, rgba(170, 200, 255, 0.55) 64%, transparent 78%);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
   animation: mysticHalo 14s linear infinite;
 }
-.voice-magic > button.rounded-full::after {
+.voice-magic > button.rounded-full::after, .voice-magic [data-testid='voice-mic']::after {
   content: '';
   position: absolute;
   inset: -34px;
   z-index: -2;
+  pointer-events: none;
   border-radius: 9999px;
   background: radial-gradient(circle, rgba(255, 214, 140, 0.16), rgba(140, 170, 255, 0.07) 55%, transparent 72%);
   animation: mysticTwinkle 5s ease-in-out infinite;
 }
-.voice-magic > div.mb-3 > p,
-.voice-magic > [data-testid='voice-choice-line'] {
+.voice-magic div.mb-3 > p[data-testid='voice-text'],
+.voice-magic [data-testid='voice-choice-line'] {
   border: 0;
   border-radius: 0;
   border-top: 1px solid rgba(255, 226, 160, 0.3);
@@ -926,7 +933,8 @@ body {
   text-shadow: 0 0 14px rgba(255, 214, 140, 0.6), 0 1px 3px rgba(0, 0, 0, 0.9);
   animation: mysticWordsIn 0.7s ease-out both, mysticFloat 6s ease-in-out 0.7s infinite;
 }
-.voice-magic > p {
+.voice-magic > p,
+.voice-magic [data-testid='voice-mic-bar'] > p {
   font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -943,7 +951,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .mystic-motes, .egg-mark, .look-water, .look-rise, .look-cast, .look-arrive, .bati-card-mystic,
   .voice-magic > button.rounded-full::before, .voice-magic > button.rounded-full::after,
-  .voice-magic > div.mb-3 > p, .voice-magic > [data-testid='voice-choice-line'] { animation: none; }
+  .voice-magic [data-testid='voice-mic']::before, .voice-magic [data-testid='voice-mic']::after,
+  .voice-magic div.mb-3 > p[data-testid='voice-text'], .voice-magic [data-testid='voice-choice-line'] { animation: none; }
   .look-rise { opacity: 0.5; }
   .film-water, .film-spiral, .film-surface, .look-boom { animation: none; }
   .film-water, .film-spiral { opacity: 0; }

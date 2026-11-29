@@ -8,6 +8,7 @@ import { hear, type HearPhase, type Hearing } from '@/lib/mic/hear';
 import { LineIcon } from '@/components/LineIcon';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
 import { insertAt } from '@/lib/mic/edit';
+import { useMicTapGuard } from '@/components/mic/useMicTapGuard';
 
 /**
  * A choice answered by voice (D01-S006, story M-R169): a big mic button 〔話してみよう〕 with the answers as a small
@@ -162,13 +163,31 @@ export function VoiceChoice({ options, onPick }: { options: string[]; onPick: (k
     setRecordNote(h.engine() === 'record' && recordNoticeOnce());
   };
 
+  // client playtest 2026-11-29: the mic never moves under the finger — it stands in a fixed bar; the heard words grow
+  // upwards from above it (absolutely placed, so their lines, the caret's 〔けす〕 and a note never push it), and the
+  // place of 〔これで答える〕 under it is kept even while it is hidden. A tap that would start the mic is ignored for a
+  // moment after the words changed size or were touched (lib/mic/tapGuard.ts)
+  const wordsBox = useRef<HTMLDivElement>(null);
+  const tapGuard = useMicTapGuard(wordsBox);
+  const listening = useRef(false);
+  listening.current = mode === 'listen';
   if (mode === 'keys') return <ReplyChips options={options} onPick={onPick} />;
   const on = mode === 'listen';
   // the heard words, to be tapped and fixed (while listening for a first answer the line says what the mic does)
   const words = !!heard && (!on || fixing);
   const lineClass = 'mb-4 min-h-[2rem] rounded-2xl border border-amber-200/15 bg-black/55 px-4 py-1.5 text-center text-[12px] tracking-[0.08em] text-amber-50/85 backdrop-blur';
   return (
-    <div className="voice-magic pb-safe absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-5 pb-8">
+    <div className="voice-magic pb-safe absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-5 pb-8" data-testid="voice-answer">
+      <div className="relative flex w-full flex-col items-center" data-testid="voice-mic-bar">
+      {/* the heard words: above the mic, growing upwards; never part of the mic's layout */}
+      <div
+        ref={wordsBox}
+        className="absolute inset-x-0 bottom-full flex flex-col items-center"
+        data-testid="voice-words"
+        onPointerDownCapture={tapGuard.arm}
+        onPointerUpCapture={tapGuard.arm}
+        onClickCapture={tapGuard.arm}
+      >
       {words ? (
         <VoiceText testId="voice-choice-line" value={heard} edit={edit} locked={on} hint={false} onTouch={hold} className={`${lineClass} ${fixing ? '!mb-2' : ''}`} toolClass="mb-3" />
       ) : (
@@ -177,7 +196,8 @@ export function VoiceChoice({ options, onPick }: { options: string[]; onPick: (k
         </p>
       )}
       {fixing && !on && note && <div className="mb-2 text-center text-[11px] text-amber-100/80" style={{ fontFamily: SERIF }}>{note}</div>}
-      <button onClick={on ? () => stopNow.current() : listen} className="relative flex h-24 w-24 items-center justify-center rounded-full active:scale-95" aria-label="話してみよう">
+      </div>
+      <button onClick={tapGuard.guard(() => (listening.current ? stopNow.current() : listen()), () => listening.current)} data-testid="voice-mic" className="relative flex h-24 w-24 items-center justify-center rounded-full active:scale-95" aria-label="話してみよう">
         {/* rings of light going out while it listens; a slow breath while it waits */}
         {on ? (
           [0, 0.6, 1.2].map((d) => <span key={d} className="absolute inset-0 rounded-full border border-amber-200/70" style={{ animation: `micRing 1.8s ${d}s ease-out infinite` }} />)
@@ -196,11 +216,15 @@ export function VoiceChoice({ options, onPick }: { options: string[]; onPick: (k
       <p className="mt-3 text-[12px] tracking-[0.4em] text-amber-100/90" style={{ fontFamily: SERIF }}>
         {on ? '話してください' : '話してみよう'}
       </p>
+      {/* 〔これで答える〕's place is always kept, so it showing never lifts the mic */}
+      <div className="mt-3 flex h-[46px] items-center justify-center">
       {fixing && !on && (
-        <button onClick={() => answer(heard)} disabled={!heard.trim()} data-testid="voice-choice-go" className="mt-3 rounded-full border border-amber-200/80 bg-gradient-to-b from-amber-200/25 to-amber-500/10 px-7 py-2.5 text-[14px] tracking-[0.2em] text-amber-50 shadow-[0_0_24px_rgba(255,210,130,0.25)] disabled:opacity-40" style={{ fontFamily: SERIF }}>
+        <button onClick={() => answer(heard)} disabled={!heard.trim()} data-testid="voice-choice-go" className="rounded-full border border-amber-200/80 bg-gradient-to-b from-amber-200/25 to-amber-500/10 px-7 py-2.5 text-[14px] tracking-[0.2em] text-amber-50 shadow-[0_0_24px_rgba(255,210,130,0.25)] disabled:opacity-40" style={{ fontFamily: SERIF }}>
           {VOICE_ANSWER_GO}
         </button>
       )}
+      </div>
+      </div>
       <button onClick={() => setMode('keys')} className="absolute bottom-[calc(12px+env(safe-area-inset-bottom))] right-4 rounded-lg bg-white/10 px-2 py-1 text-[16px] text-white/60" aria-label="文字で答える">
         <LineIcon id="keyboard" className="h-5 w-5" />
       </button>

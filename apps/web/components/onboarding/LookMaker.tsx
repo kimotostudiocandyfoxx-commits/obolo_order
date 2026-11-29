@@ -264,12 +264,11 @@ export function LookMaker({
         <Obolon>{ask}</Obolon>
         {/* the mic first, 〔文字で答える〕 in the corner (VoiceField); the words as said, never matched to a list */}
         <div className="mt-3" />
-        <VoiceField value={free} onChange={setFree} placeholder="例「しろくま」" />
-        {free.trim() && (
-          <div className="mt-2 flex flex-col gap-2">
-            <Gold onClick={() => drawAnimal(free.trim())}>これにする</Gold>
-          </div>
-        )}
+        <VoiceField steady value={free} onChange={setFree} placeholder="例「しろくま」" />
+        {/* 〔これにする〕's place is kept while nothing is said yet, so its coming never lifts the mic (client playtest 2026-11-29) */}
+        <div className={`mt-2 flex flex-col gap-2 ${free.trim() ? '' : 'invisible'}`} aria-hidden={!free.trim()}>
+          <Gold disabled={!free.trim()} onClick={() => drawAnimal(free.trim())}>これにする</Gold>
+        </div>
         {!photo && !noPhoto && <Back onClick={() => setPhase('photo')} />}
       </Panel>
     );
@@ -303,7 +302,7 @@ export function LookMaker({
         ) : (
           <div className="mt-3">
             {/* the wish by voice (〔文字で答える〕 in the corner); the words as said */}
-            <VoiceField value={instruction} onChange={setInstruction} placeholder="例「もっとかっこよく」" maxLength={60} />
+            <VoiceField steady value={instruction} onChange={setInstruction} placeholder="例「もっとかっこよく」" maxLength={60} />
             <div className="mt-3 flex flex-col gap-2">
               <Gold disabled={!instruction.trim()} onClick={add}>
                 これにする

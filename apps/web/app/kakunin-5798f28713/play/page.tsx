@@ -26,6 +26,7 @@ import { SYS003 } from '@/lib/onboarding/sys003';
  * /kakunin-5798f28713/play?day=N[&at=<step type>][&timeup=1][&gate=1: the seal E-0 every time] — plays one day's story from the start (or from its first
  * step of that type, e.g. at=jupiter) with a test name. Logged in, it runs as the members get it (the look, Bati and
  * the talk with Bati for real, saved to that account); otherwise with the browser's stand-ins.
+ * look=1: a stand-in look already made (a sample cut-out), e.g. day=2&at=egg&look=1 answers on the Moon with it.
  * timeup=1: the 88 minutes of space time run out 20 seconds in (SYS-S001).
  * thru=N: each day ends on the members' own 「また明日」 screen (the 24-hour countdown, 〔明日まで待てない〕 and the clock that
  * skips it), which opens the next day, up to day N (e.g. day=1&thru=3: from the start to Saturn).
@@ -208,9 +209,9 @@ function PreviewPlay() {
           bati: live && me?.bati?.name ? me.bati.name : day >= 3 ? 'ぽん' : undefined,
           batiImage: live && me?.bati?.imageUrl ? me.bati.imageUrl : day >= 3 ? demoBati('ラーメン') : undefined,
           batiFaces: live ? me?.bati?.faces : undefined,
-          look: live ? (me?.avatarUrl ?? undefined) : undefined,
+          look: live ? (me?.avatarUrl ?? undefined) : q.get('look') === '1' ? DEMO_LOOK : undefined,
           lookChibi: live ? (me?.lookChibi ?? undefined) : undefined,
-          lookStandee: live ? (me?.lookStandee ?? undefined) : undefined,
+          lookStandee: live ? (me?.lookStandee ?? undefined) : q.get('look') === '1' ? DEMO_LOOK : undefined,
           talkLook: live ? (me?.talk ?? null) : null,
           batiTalk: live ? (me?.bati?.talk ?? null) : null,
           kimorinStar: kimorinStarOf(day),
@@ -288,6 +289,8 @@ function Ended({ text, again, next }: { text: string; again?: string; next?: { h
 
 /** the review run's answers (d<day>.<key>, sys.<key>), kept in this browser across the days */
 const REVIEW_STORY = 'obolo.review.story';
+/** look=1: a sample member cut-out (the talk's stand-in figure) */
+const DEMO_LOOK = '/talk/user/stand.webp';
 function loadReviewStory(): Record<string, string> {
   try {
     return JSON.parse(localStorage.getItem(REVIEW_STORY) ?? '{}') as Record<string, string>;

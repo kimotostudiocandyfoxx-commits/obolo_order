@@ -32,13 +32,14 @@ export function EggStep({ onEgg, submit = 'これにする' }: { onEgg: (food: s
   };
   return (
     <div className="pb-safe absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/85 to-transparent px-6 pt-20">
-      <div className="mx-auto mb-10 flex max-w-sm animate-[fadeUp_0.6s_ease-out] flex-col gap-3">
-        <VoiceField value={food} onChange={setFood} placeholder="例：おにぎり／カレー／いちご／ラーメン" maxLength={30} />
+      <div className="mx-auto mb-4 flex max-w-sm animate-[fadeUp_0.6s_ease-out] flex-col gap-3">
+        <VoiceField steady value={food} onChange={setFood} placeholder="例：おにぎり／カレー／いちご／ラーメン" maxLength={30} />
         {/* answered by voice (the mic button), or 〔文字で答える〕; the words are kept as said (M-R207) */}
         <button onClick={go} disabled={!food.trim() || busy} className="rounded-full border border-amber-200/80 bg-gradient-to-b from-amber-200/25 to-amber-500/10 py-3.5 text-lg tracking-widest text-amber-50 disabled:opacity-40">
           {busy ? '……' : submit}
         </button>
-        {err && <p className={`text-center text-sm ${err === SEED_REASK ? 'text-amber-100' : 'text-rose-300'}`}>{err}</p>}
+        {/* its place kept (client playtest 2026-11-29: a line appearing under the mic lifted it under the finger) */}
+        <p className={`line-clamp-2 min-h-[2.5rem] text-center text-sm ${err === SEED_REASK ? 'text-amber-100' : 'text-rose-300'}`}>{err}</p>
       </div>
     </div>
   );

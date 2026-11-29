@@ -50,7 +50,8 @@ import type { LessonApi } from '@/lib/onboarding/lessonApi';
 import { madeFrom } from '@/lib/onboarding/made';
 import { Camera, Cast, CutIn, Motes, OFFSTAGE, Smoke, Spark, speakerSprite, StillMouth } from '@/components/story/Stage';
 import { ForegroundView, ShotView } from '@/components/story/Shot';
-import { FOREGROUNDS, SHOTS, type Shot } from '@/lib/onboarding/shots';
+import { ANSWER_MOON, ANSWER_MOON_PLATE, FOREGROUNDS, ME_LAYER, SHOTS, type Shot } from '@/lib/onboarding/shots';
+import { answerStage, isVoiceAnswer } from '@/lib/onboarding/answerStage';
 import { exprFor, reactFor } from '@/lib/story/expression';
 import { DialogueWindow, IconButton, MixerPanel, Telop } from '@/components/story/parts';
 import { filmWatched, markFilmWatched } from '@/lib/story/films';
@@ -225,8 +226,10 @@ function chipsHeight(labels: string[], width = 362): number {
 function chatBottom(s: Step | undefined): number {
   if (!s) return 28;
   if (s.t === 'action') return chipsHeight([`✦${s.label}`]);
-  // the voice answer (a big 〔🎙〕) needs the room under the question (QA 6 R2)
-  if (s.t === 'choice' && s.voice) return 230;
+  // the voice answer (a big 〔🎙〕) needs the room under the question (QA 6 R2); with the mic in its fixed bar, the heard
+  // words (two lines) and their 〔けす〕 have a place of their own kept between the question and the mic (client playtest
+  // 2026-11-29)
+  if (s.t === 'choice' && s.voice) return 310;
   if (s.t === 'choice') return Math.max(s.options.length > 2 ? 128 : 78, chipsHeight(s.options.map((o) => o.label)));
   if (s.t === 'name' || s.t === 'batiname' || s.t === 'neoname') return 112;
   if (s.t === 'eggvoice') return 290;
@@ -1056,10 +1059,22 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     const m = MOTION_CAST[motionBehind(i) ?? ''];
     return m && m.who === talkId(st.who) ? m : null;
   })();
+  // once the look is made, an answer is given on the Moon with the member's own look standing in it (client playtest
+  // 2026-11-29; it was their look pasted big over the picture behind, client 2026-11-22): laid over the stage, which
+  // stays as it is underneath, so the picture before is back exactly as it was once the answer is sent
+  const answerLook = stateRef.current.answers.look ?? v.lookStandee ?? v.look;
+  const answerOn = answerStage({ step: steps[i], look: answerLook, lookMade: !!(stateRef.current.answers.look || v.story?.['d2.look'] || i > lookStepAt) });
+  // the Moon stays a moment after the answer is sent, fading off the picture before (which never left)
+  const [answerMoon, setAnswerMoon] = useState<{ look: string; leaving: boolean } | null>(null);
+  const answerMoonOn = started && answerOn && answerLook ? answerLook : null;
+  useEffect(() => {
+    if (answerMoonOn) return setAnswerMoon({ look: answerMoonOn, leaving: false });
+    setAnswerMoon((m) => (m ? { ...m, leaving: true } : m));
+    const t = setTimeout(() => setAnswerMoon(null), 520);
+    return () => clearTimeout(t);
+  }, [answerMoonOn]);
   const autoStandee = (() => {
     const st = steps[i];
-    // once the look is made, answering puts the visitor's own look big on screen (client 2026-11-22)
-    if (st && ['choice', 'name', 'neoname', 'batiname', 'egg'].includes(st.t) && v.look && (stateRef.current.answers.look || v.story?.['d2.look'] || i > lookStepAt)) return sprite ? null : '@me';
     if (st?.t !== 'say' || sprite || screen || placeholder || mvShow) return null;
     // the cinema (days 1–2, client review of M-R251): whoever speaks comes up close — over a still or a motion alike —
     // unless the still is itself their painted close-up (its mouth moves) or the screen is black (a voice in the dark)
@@ -1165,6 +1180,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       }
       const img = s.t === 'still' || s.t === 'arrive' ? s.image : null;
       if (img) void loadStill(img);
+      // an answer coming up after the look is made: the Moon it is given on (and the look standing in it)
+      if (isVoiceAnswer(s) && (v.lookStandee ?? v.look ?? stateRef.current.answers.look)) void loadStill(ANSWER_MOON_PLATE);
       if (s.t === 'still' && s.shot) for (const l of SHOTS[s.shot]?.layers ?? []) new Image().src = spriteUrl(l.src);
       // the ticket's picture too: its overlay waits for it, over the ticket film's last frame (playtest 2026-11-29)
       if (s.t === 'ticket') void preloadTicketArt();
@@ -1605,6 +1622,16 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           cinema={cinema}
           shot={cineShot}
         />
+        </div>
+      )}
+      {answerMoon && (
+        <div
+          data-testid="answer-moon"
+          className="pointer-events-none absolute inset-0 z-[5] transition-opacity duration-500 ease-out"
+          style={{ opacity: answerMoon.leaving ? 0 : 1, animation: answerMoon.leaving ? undefined : 'shotFade 0.9s ease-out' }}
+          aria-hidden
+        >
+          <ShotView src={stillUrl(ANSWER_MOON_PLATE)} spec={ANSWER_MOON} resolve={(n) => (n === ME_LAYER ? answerMoon.look : null)} />
         </div>
       )}
       {smoke > 0 && <Smoke key={smoke} />}

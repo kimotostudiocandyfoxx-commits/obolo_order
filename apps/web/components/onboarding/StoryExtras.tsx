@@ -12,6 +12,7 @@ import { micTrouble, useDictation } from '@/lib/useDictation';
 import { RECORD_NOTICE_POLITE, TYPING_FALLBACK, nextMisses, offerTyping } from '@/lib/mic/core';
 import { useRecordNotice } from '@/lib/mic/useRecordNotice';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
+import { useMicTapGuard } from '@/components/mic/useMicTapGuard';
 import { nameCharsOk } from '@obolo/shared';
 import { LineIcon } from '@/components/LineIcon';
 
@@ -126,6 +127,10 @@ function exampleOf(placeholder: string): string {
  * middle, the words heard shown above it; a small ⌨ in the corner only for when you cannot speak (the first
  * press shows 「声が出せる場所で、また来てね。ここは、声で作る宇宙です」 once, then the keyboard opens anyway).
  * `textFirst`: names (and the days before the voice comes out, MicAllowed=false) stay a plain text field.
+ * `steady` (the story's voice answers, client playtest 2026-11-29): the mic never moves under the finger — the heard
+ * words have a place of their own kept above it (they grow upwards from its bottom, so a second line, the caret's
+ * 〔けす〕, clearing them or the typing field never push the mic), and everything under the mic keeps one size. A tap
+ * that would start the mic is ignored for a moment after a layout change or a touch on the words (lib/mic/tapGuard.ts).
  */
 export function VoiceField({
   value,
@@ -135,6 +140,7 @@ export function VoiceField({
   multiline = false,
   light = false,
   textFirst = false,
+  steady = false,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -145,12 +151,20 @@ export function VoiceField({
   light?: boolean;
   /** a name: typed, not spoken */
   textFirst?: boolean;
+  /** the mic in a fixed place (the story's voice answers) */
+  steady?: boolean;
 }) {
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   // client 2026-11-27: the heard words are fixed in place (a tap: the caret; the mic puts the new words there)
   const edit = useVoiceEdit(value, onChange);
   const mic = useDictation({ field: ref, value, onChange, maxLength, path: 'story', caret: edit });
   const recordNote = useRecordNotice(mic.listening, mic.engine);
+  // the guard on the mic (every layout: the words above it change size, the keyboard opens) — see `steady`
+  const wordsBox = useRef<HTMLDivElement>(null);
+  const tapGuard = useMicTapGuard(wordsBox);
+  const listeningNow = useRef(false);
+  listeningNow.current = mic.listening;
+  const micTap = tapGuard.guard(() => mic.toggle(), () => listeningNow.current);
   // while they speak, their own figure comes up big (M-R149, components/NeoSpeaking.tsx)
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('obolo:speaking', { detail: mic.listening }));
@@ -202,37 +216,13 @@ export function VoiceField({
     );
 
   const sub = light ? 'text-slate-400' : 'text-white/55';
-  return (
-    <div className={`relative flex flex-col items-center ${light ? '' : 'voice-magic'}`}>
-      {/* what was heard (tap ⌨ to touch it up by hand); client 2026-11-27: the dark (story) field's mystical look is `.voice-magic` in globals.css */}
-      {(value || typing) && (
-        <div className={`mb-3 flex w-full gap-2 ${typing ? 'items-center' : 'flex-col'}`}>
-          {typing ? field : <VoiceText value={value} edit={edit} interim={mic.interim} locked={mic.listening} tone={light ? 'light' : 'dark'} className={`w-full rounded-xl px-3 py-2 text-center text-[16px] font-bold ${light ? 'bg-amber-50 text-slate-700' : 'bg-white/10 text-amber-50'}`} />}
-        </div>
-      )}
-      <button
-        type="button"
-        onClick={mic.toggle}
-        disabled={!mic.supported}
-        aria-label={mic.listening ? '録音をとめる' : '話してみよう'}
-        className="relative flex h-24 w-24 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40"
-      >
-        {/* the gold mic of the voice answers (client 2026-10-29): rings of light while it listens, a slow breath while it waits */}
-        {mic.listening ? (
-          [0, 0.6, 1.2].map((d) => <span key={d} className="absolute inset-0 rounded-full border border-amber-200/70" style={{ animation: `micRing 1.8s ${d}s ease-out infinite` }} />)
-        ) : (
-          <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,206,120,0.28),transparent_70%)]" style={{ animation: 'micBreath 2.6s ease-in-out infinite' }} />
-        )}
-        <span className={`absolute inset-0 rounded-full border transition-colors duration-300 ${mic.listening ? 'border-amber-100 bg-[radial-gradient(circle_at_50%_35%,rgba(255,214,140,0.35),rgba(40,26,8,0.92)_70%)] shadow-[0_0_34px_rgba(255,204,120,0.65)]' : 'border-amber-200/70 bg-[radial-gradient(circle_at_50%_30%,rgba(70,48,18,0.95),rgba(8,6,12,0.95)_72%)] shadow-[0_0_22px_rgba(255,204,120,0.3)]'}`} />
-        <span className="absolute inset-[7px] rounded-full border border-amber-200/25" />
-        <svg viewBox="0 0 24 24" className={`relative h-9 w-9 ${mic.listening ? 'text-amber-50' : 'text-amber-200'}`} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <rect x="9" y="3" width="6" height="11" rx="3" fill={mic.listening ? 'currentColor' : 'none'} />
-          <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
-          <path d="M12 17.5V21M9 21h6" />
-        </svg>
-      </button>
-      <p className={`mt-2 text-[15px] font-black ${light ? 'text-amber-700' : 'text-amber-100'}`}>{mic.listening ? '話しおわったら、もう一度タップ' : value ? 'もう一度、話してみる' : '話してみよう'}</p>
-      <p className={`mt-0.5 text-center text-[11px] ${sub}`}>{mic.listening ? mic.interim || (mic.phase === 'thinking' ? '文字にしています…' : mic.phase === 'hearing' ? '聞こえています…' : 'きいています…') : ((typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? (placeholder ? `例「${exampleOf(placeholder)}」` : ''))}</p>
+  const heardWords = (value || typing) && (
+    <div className={`mb-3 flex w-full gap-2 ${typing ? 'items-center' : 'flex-col'}`}>
+      {typing ? field : <VoiceText value={value} edit={edit} interim={mic.interim} locked={mic.listening} tone={light ? 'light' : 'dark'} className={`w-full rounded-xl px-3 py-2 text-center text-[16px] font-bold ${light ? 'bg-amber-50 text-slate-700' : 'bg-white/10 text-amber-50'}`} />}
+    </div>
+  );
+  const notes = (
+    <>
       {recordNote && <p className={`mt-0.5 text-center text-[11px] ${sub}`} data-testid="mic-record-notice">{RECORD_NOTICE_POLITE}</p>}
       {typeInstead && (
         <div className="mt-2 flex flex-col items-center" data-testid="mic-type-instead">
@@ -242,40 +232,107 @@ export function VoiceField({
         </div>
       )}
       {example}
-      {/* the emergency exit: only when you cannot speak */}
-      {!typing && (
-        <button
-          type="button"
-          onClick={() => {
-            if (kbNoticeSeen()) return setTyping(true);
-            setNotice(true);
-          }}
-          className={`absolute bottom-0 right-0 p-1.5 text-lg ${light ? 'text-slate-300' : 'text-white/40'}`}
-          aria-label="声が出せない時だけ、文字で"
-        >
-          <LineIcon id="keyboard" className="h-5 w-5" />
-        </button>
+    </>
+  );
+  const noticeBox = notice && (
+    <div className={`mt-3 w-full rounded-2xl p-3 text-center text-[13px] leading-relaxed ${light ? 'bg-slate-100 text-slate-600' : 'bg-black/60 text-amber-50'}`}>
+      声が出せる場所で、また来てね。ここは、声で作る宇宙です
+      <button
+        type="button"
+        onClick={() => {
+          try {
+            localStorage.setItem(KB_NOTICE, '1');
+          } catch {
+            /* private mode */
+          }
+          setNotice(false);
+          setTyping(true);
+        }}
+        className="mt-2 block w-full text-[12px] underline"
+      >
+        いまは文字で進む
+      </button>
+    </div>
+  );
+  const micButton = (
+    <button
+      type="button"
+      onClick={micTap}
+      disabled={!mic.supported}
+      aria-label={mic.listening ? '録音をとめる' : '話してみよう'}
+      data-testid="voice-mic"
+      className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40"
+    >
+      {/* the gold mic of the voice answers (client 2026-10-29): rings of light while it listens, a slow breath while it waits */}
+      {mic.listening ? (
+        [0, 0.6, 1.2].map((d) => <span key={d} className="absolute inset-0 rounded-full border border-amber-200/70" style={{ animation: `micRing 1.8s ${d}s ease-out infinite` }} />)
+      ) : (
+        <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,206,120,0.28),transparent_70%)]" style={{ animation: 'micBreath 2.6s ease-in-out infinite' }} />
       )}
-      {notice && (
-        <div className={`mt-3 w-full rounded-2xl p-3 text-center text-[13px] leading-relaxed ${light ? 'bg-slate-100 text-slate-600' : 'bg-black/60 text-amber-50'}`}>
-          声が出せる場所で、また来てね。ここは、声で作る宇宙です
-          <button
-            type="button"
-            onClick={() => {
-              try {
-                localStorage.setItem(KB_NOTICE, '1');
-              } catch {
-                /* private mode */
-              }
-              setNotice(false);
-              setTyping(true);
-            }}
-            className="mt-2 block w-full text-[12px] underline"
+      <span className={`absolute inset-0 rounded-full border transition-colors duration-300 ${mic.listening ? 'border-amber-100 bg-[radial-gradient(circle_at_50%_35%,rgba(255,214,140,0.35),rgba(40,26,8,0.92)_70%)] shadow-[0_0_34px_rgba(255,204,120,0.65)]' : 'border-amber-200/70 bg-[radial-gradient(circle_at_50%_30%,rgba(70,48,18,0.95),rgba(8,6,12,0.95)_72%)] shadow-[0_0_22px_rgba(255,204,120,0.3)]'}`} />
+      <span className="absolute inset-[7px] rounded-full border border-amber-200/25" />
+      <svg viewBox="0 0 24 24" className={`relative h-9 w-9 ${mic.listening ? 'text-amber-50' : 'text-amber-200'}`} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="9" y="3" width="6" height="11" rx="3" fill={mic.listening ? 'currentColor' : 'none'} />
+        <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
+        <path d="M12 17.5V21M9 21h6" />
+      </svg>
+    </button>
+  );
+  const micWords = mic.listening ? '話しおわったら、もう一度タップ' : value ? 'もう一度、話してみる' : '話してみよう';
+  const micSub = mic.listening ? mic.interim || (mic.phase === 'thinking' ? '文字にしています…' : mic.phase === 'hearing' ? '聞こえています…' : 'きいています…') : ((typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? (placeholder ? `例「${exampleOf(placeholder)}」` : ''));
+  const kbButton = !typing && (
+    <button
+      type="button"
+      onClick={() => {
+        if (kbNoticeSeen()) return setTyping(true);
+        setNotice(true);
+      }}
+      className={`absolute bottom-0 right-0 p-1.5 text-lg ${light ? 'text-slate-300' : 'text-white/40'}`}
+      aria-label="声が出せない時だけ、文字で"
+    >
+      <LineIcon id="keyboard" className="h-5 w-5" />
+    </button>
+  );
+
+  if (steady)
+    return (
+      <div className={`relative flex flex-col items-center ${light ? '' : 'voice-magic'}`} data-testid="voice-answer">
+        {/* the heard words' own place, kept even while empty: they (and the notes, the typing field) grow upwards from
+            its bottom, over what is above if they run long, and never move the mic */}
+        <div className="relative h-[6.75rem] w-full shrink-0">
+          <div
+            ref={wordsBox}
+            className="absolute inset-x-0 bottom-0 flex flex-col items-center"
+            data-testid="voice-words"
+            onPointerDownCapture={tapGuard.arm}
+            onPointerUpCapture={tapGuard.arm}
+            onClickCapture={tapGuard.arm}
           >
-            いまは文字で進む
-          </button>
+            {noticeBox}
+            {notes}
+            {heardWords}
+          </div>
         </div>
-      )}
+        {micButton}
+        <p className={`mt-2 h-[22px] truncate text-[15px] font-black leading-[22px] ${light ? 'text-amber-700' : 'text-amber-100'}`}>{micWords}</p>
+        <p className={`mt-0.5 line-clamp-2 h-[33px] w-full text-center text-[11px] leading-[16.5px] ${sub}`}>{micSub}</p>
+        {kbButton}
+      </div>
+    );
+
+  return (
+    <div className={`relative flex flex-col items-center ${light ? '' : 'voice-magic'}`}>
+      {/* what was heard (tap ⌨ to touch it up by hand); client 2026-11-27: the dark (story) field's mystical look is `.voice-magic` in globals.css */}
+      <div ref={wordsBox} className="w-full" onPointerDownCapture={tapGuard.arm} onPointerUpCapture={tapGuard.arm}>
+        {heardWords}
+      </div>
+      {micButton}
+      <p className={`mt-2 text-[15px] font-black ${light ? 'text-amber-700' : 'text-amber-100'}`}>{micWords}</p>
+      <p className={`mt-0.5 text-center text-[11px] ${sub}`}>{micSub}</p>
+      {notes}
+      {/* the emergency exit: only when you cannot speak */}
+      {kbButton}
+      {noticeBox}
     </div>
   );
 }
