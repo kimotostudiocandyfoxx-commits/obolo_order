@@ -9,9 +9,10 @@
  * look. ({bati}'s own dress-up keeps its stricter rules: batiPersona.ts LOOK_WISH_RULES.)
  *
  * The playtest refusal of 「筋肉ムキムキにしてほしい」: no word of LOOK_WISH_RULES matches it — it was refused by the
- * model checks, both written for minors: the general moderator ("a social app used by minors", every category) and the
- * look check ("a child's wish for their cute partner creature", weapons and injuries refused); a refused answer was then
- * kept for 30 minutes (moderateText's cache), so saying it again was refused at once (≈ 0.026 s).
+ * model checks written for minors (the general moderator "for a social app used by minors" and the look check "a
+ * child's wish for their cute partner creature"): the lab (design/refs/2026-11-30-look-steps) has them answer
+ * FLAG:sexual for it, self_harm for a scar or a tattoo, violent for a sword or a vampire. moderateText keeps an answer
+ * 30 minutes, so the same words said again were refused at once (≈ 0.026 s in the logs).
  */
 
 export type OwnLookRefusal = 'sexual' | 'gore' | 'real_person' | 'other_work' | 'hate';

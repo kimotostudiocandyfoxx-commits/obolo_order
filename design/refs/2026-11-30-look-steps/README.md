@@ -138,3 +138,16 @@ pic fuku-aka now-flux3klein: FAILED Error: [{"code":"unsupportedParameter","mess
 pic fuku-aka now-pimage-edit: FAILED Error: [{"code":"unsupportedParameter","message":"Unsupported use of 'referenceImages' parameter. This parameter is not supported for the selected model.","parameter":"referenceImages","documentation"
 pic fuku-aka now-seedream-flash: change 0.1332 $0.01926 12.7 s (spent $0.0968)
 ```
+
+## Conclusions (client 2026-11-30)
+
+- **Checks**: R28 refused 「筋肉ムキムキにしてほしい」 as *sexual* (and a scar / a tattoo as *self_harm*, a sword / a vampire
+  as *violent*). The own-look check passes all 22 ordinary wishes and refuses all 13 real problems.
+- **Pictures**: the R28 prompt (Japanese wish inside "Do not redesign it… Change ONLY this") left 「金髪にしてほしい」 black-haired
+  on FLUX.2 klein 4B — the playtest's "nothing changed". The new prompt (the wish as one English instruction, first, "clearly
+  visible") on the **same klein 4B** made every change (blond, muscular, a hat, red clothes) and kept the face, glasses and
+  outfit. klein 9B: similar at 2.5× the price; Seedream 5.0 Flash: similar at 17×. FLUX 3 klein and P-Image Edit refuse
+  `referenceImages` on Runware. **Kept: `runware:400@4`, $0.0011 a picture (≈ ¥0.17); the step's mana is unchanged.**
+- **Change measure**: the `change` column above is the lab's first measure (whole square), which framing dominates
+  (R28 unchanged 0.099). The API measures the figure only (apps/api/src/look/change.ts, cropped to each figure's box):
+  R28 unchanged 「金髪」 0.061, the visible changes 0.116–0.224 → threshold 0.085 (apps/api/src/look/change.test.ts).

@@ -10,7 +10,7 @@ async function pic(fill = '#e05050') {
   return sharp(dot).png().toBuffer();
 }
 
-function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean } = {}) {
+function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once' } = {}) {
   const user: Record<string, unknown> = {
     id: 'u',
     email: 'u@example.com',
@@ -50,6 +50,7 @@ function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail
     generate: async (prompt: string, _i: number, refs: unknown[] = []) => {
       prompts.push({ prompt, refs: refs.length });
       if (o.fail) throw new Error('painter down');
+      if (o.same === 'always' || (o.same === 'once' && prompts.length === 1)) return { data: await pic(), mime: 'image/png' };
       return { data: await pic('#50e050'), mime: 'image/png' };
     },
   };
@@ -195,19 +196,19 @@ describe('the reference picture (client 2026-11-29: 「参照画像を見せる�
     const r = await t.s.step('u', { who: 'self', wish: '', image, part: 'この髪型' }, 'https://x');
     expect(r.steps.used).toBe(1);
     expect(t.prompts[0].refs).toBe(2);
-    expect(t.prompts[0].prompt).toContain('Use only the "この髪型" from the second picture.');
+    expect(t.prompts[0].prompt).toContain('Use only the "この髪型" from the second image.');
     // never stored: only the painted, cut-out step is
     expect(t.stored).toHaveLength(1);
     const b = await t.s.step('u', { who: 'bati', wish: '翼を生やして', image, part: 'この服の色' }, 'https://x');
     expect(b.steps.used).toBe(1);
     expect(t.prompts[1].prompt).toContain('"翼を生やして"');
-    expect(t.prompts[1].prompt).toContain('Use only the "この服の色" from the second picture.');
+    expect(t.prompts[1].prompt).toContain('Use only the "この服の色" from the second image.');
   });
   it('without a picture: one reference (the look now), no part clause — a part alone is ignored', async () => {
     const t = make({ media: true });
     await t.s.step('u', { who: 'bati', wish: '色を水色に', part: 'この髪型' }, 'https://x');
     expect(t.prompts[0].refs).toBe(1);
-    expect(t.prompts[0].prompt).not.toContain('second picture');
+    expect(t.prompts[0].prompt).not.toContain('second image');
   });
   it('refused (403 PHOTO_NOT_ALLOWED) when pictures may not be used: no agreement, or under 13 — nothing charged or painted', async () => {
     for (const o of [{}, { child: true }]) {
@@ -375,5 +376,65 @@ describe('{name} の変身 (D03-S004)', () => {
     const f = await m.s.fix('u', 'self', 'https://x');
     expect(f.mana).toBe(MAKE_COST.profileLook);
     expect(m.balance()).toBe(Math.round((before - MAKE_COST.profileLook) * 10) / 10);
+  });
+});
+
+describe('the own look’s steps (client 2026-11-30, R28 playtest)', () => {
+  const own = (o: Parameters<typeof make>[0] = {}) => {
+    const t = make(o);
+    t.user.avatarUrl = 'https://x/look.png';
+    return t;
+  };
+  it('an ordinary bold wish is painted (「筋肉ムキムキにしてほしい」, a sword, a scar)', async () => {
+    const t = own();
+    for (const wish of ['筋肉ムキムキにしてほしい', '剣を持たせて', '頬に傷あとをつけて']) await t.s.step('u', { who: 'self', wish }, 'https://x');
+    expect(t.charged).toEqual(['lookStep', 'lookStep', 'lookStep']);
+    expect(t.prompts[0].prompt).toMatch(/^Edit the first image/);
+    expect(t.prompts[0].prompt).toContain('"筋肉ムキムキにしてほしい"');
+    expect(t.prompts[0].prompt).not.toContain('no weapons');
+  });
+  it('a real problem is refused with OBOLON’s reason and another way to say it — nothing charged or painted', async () => {
+    const t = own();
+    const tries: [string, string][] = [
+      ['血まみれにして', '血やケガ'],
+      ['セクシーな水着にして', '肌を見せる'],
+      ['ピカチュウの格好にして', 'ほかの作品'],
+      ['大谷翔平にそっくりにして', '本当にいる人'],
+    ];
+    for (const [wish, why] of tries) {
+      const e = (await t.s.step('u', { who: 'self', wish }, 'https://x').catch((x: unknown) => x)) as { getStatus(): number; getResponse(): { error: { code: string; message: string } } };
+      expect(e.getStatus()).toBe(422);
+      expect(e.getResponse().error.code).toBe('MODERATION');
+      expect(e.getResponse().error.message).toContain(why);
+      expect(e.getResponse().error.message).toMatch(/言って|伝えて|できるぞ/);
+    }
+    expect(t.charged).toEqual([]);
+    expect(t.prompts).toEqual([]);
+  });
+  it("{bati}'s round keeps {bati}'s rules (a sword is refused there)", async () => {
+    const t = make();
+    const e = (await t.s.step('u', { who: 'bati', wish: '剣を持たせて' }, 'https://x').catch((x: unknown) => x)) as { getStatus(): number };
+    expect(e.getStatus()).toBe(422);
+  });
+  it('a picture that came back unchanged is painted once more, stronger — one charge', async () => {
+    const t = own({ same: 'once' });
+    const r = await t.s.step('u', { who: 'self', wish: '金髪にしてほしい' }, 'https://x');
+    expect(r.steps.used).toBe(1);
+    expect(t.prompts).toHaveLength(2);
+    expect(t.prompts[0].prompt).toContain('clearly visible');
+    expect(t.prompts[1].prompt).toContain('big, bold and obvious');
+    expect(t.charged).toEqual(['lookStep']);
+    expect(t.refunded).toEqual([]);
+  });
+  it('unchanged twice: never paid for, the step does not count, OBOLON asks to say it another way', async () => {
+    const t = own({ same: 'always' });
+    const e = (await t.s.step('u', { who: 'self', wish: '金髪にしてほしい' }, 'https://x').catch((x: unknown) => x)) as { getStatus(): number; getResponse(): { error: { code: string; message: string } } };
+    expect(e.getStatus()).toBe(422);
+    expect(e.getResponse().error.code).toBe('LOOK_NO_CHANGE');
+    expect(e.getResponse().error.message).toContain('くわしく');
+    expect(t.prompts).toHaveLength(2);
+    expect(t.refunded).toEqual(['lookStep']);
+    expect(t.balance()).toBe(88);
+    expect(stepsOf(t.user as never, 'self').used).toBe(0);
   });
 });

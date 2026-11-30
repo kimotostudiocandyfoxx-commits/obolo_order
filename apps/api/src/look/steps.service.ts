@@ -23,7 +23,7 @@ import { apiError } from '../common/errors';
 import { Database } from '../db/db';
 import { users } from '../db/schema';
 import { LLM, LOOK_IMAGES, LOOK_STEP_IMAGES } from '../infra/tokens';
-import { chooseKey, KEY_WORDS, KEYS, onKey, type KeyName } from '../media/keying';
+import { chooseKey, KEY_WORDS, onKey, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
 import { activeMember } from '../users/tester';
 import { toMe } from '../users/users.service';
@@ -185,7 +185,7 @@ export class LookStepsService {
       // client 2026-11-30 (R28: 「金髪にしてほしい」 came back the same): a picture that is (almost) the one it was painted
       // from is painted once more with a stronger instruction; the same again: nothing taken, the screen asks to say it
       // another way (LOOK_NO_CHANGE). A failed measure counts as changed.
-      const changed = async (img: GeneratedImage) => (await pictureChange(on.data, img.data, KEYS[key]).catch(() => 1)) >= LOOK_STEP_MIN_CHANGE;
+      const changed = async (img: GeneratedImage) => (await pictureChange(on.data, img.data).catch(() => 1)) >= LOOK_STEP_MIN_CHANGE;
       let img = await paint(false);
       if (!(await changed(img))) {
         this.log.log(`look step (${who}) of ${userId}: no visible change, painted again stronger (${edit || wish})`);
