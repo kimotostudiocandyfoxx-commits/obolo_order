@@ -238,8 +238,8 @@ export const ANSWER_MOON: Shot = {
  * Day 3's morning in the Moon temple's great hall (D04-S002, client 2026-11-29, story M-R362 addendum): the hall where
  * the ダチ and the oshi stroll in the Moon's home (talk/moon/temple-hall.webp, as the still s/moon-hall). OBOLON in his
  * pillar of light at the centre of the floor's star; {neo}'s own back (`@me-back`: their look's back view, else the
- * talk's stand-in back) big and soft in the right foreground, KIMORIN's back in the robe (kimorin-sun-back-nowing: the
- * dragon wing taken off) big and soft on the left, うんちピンポンくん and {bati} small between them. KIMORIN's own lines cut to him
+ * talk's stand-in back) big and soft in the right foreground, KIMORIN's back in the robe (kimorin-sun-back: the wingless
+ * painted back view, 2026-11-30) big and soft on the left, うんちピンポンくん and {bati} small between them. KIMORIN's own lines cut to him
  * alone in the same hall, facing us (OBOLON out of the frame, where the camera is): `d3m-kimorin-<pose>`, his robe
  * cut-out with the sunglasses (kimorin-xs-<pose>, repainted without the wing 2026-11-30;
  * no wing, as on day 2's change, M-R350). Clean cuts (reframe 0.05), the moonlight cool from the upper left.
@@ -255,7 +255,7 @@ const D3M_THREE: Shot = {
     { src: 'unchi-pinpon', x: 51, y: 88.5, h: 7.5, blur: 0.8, tone: 'brightness(0.85) saturate(0.95)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.6)', reflect: true },
     { src: '@bati', x: 60.5, y: 89, h: 7, blur: 0.8, tone: 'brightness(0.9)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.6)', reflect: true },
     {
-      src: 'kimorin-sun-back-nowing',
+      src: 'kimorin-sun-back',
       x: 19,
       y: 128,
       h: 64,

@@ -1235,7 +1235,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       // the ticket's picture too: its overlay waits for it, over the ticket film's last frame (playtest 2026-11-29)
       if (s.t === 'ticket') void preloadTicketArt();
       // the hatching egg's picture is decoded before the bright motion ends (QA 14 R52: black for a frame, then the egg)
-      if (s.t === 'hatch') for (const e of ['sun', 'earth']) void loadStill(`s/d2-egg-${e}-cracked`);
+      if (s.t === 'hatch') for (const e of ['sun', 'moon']) void loadStill(`s/egg-bowl-hatch-${e}`);
     }
   }, [i, steps]);
   // the next theme is decoded ahead

@@ -607,11 +607,16 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'magic' },
   { t: 'se', sound: 'egg-crack' },
   { t: 'branch', key: 'f_egg', cases: { sun: 'hatch-sun' }, otherwise: 'hatch-earth' },
+  // client 2026-11-30: the member's egg hatches at the water bowl too, as KIMORIN⭐︎'s did (no more altar films
+  // d2-hatch-sun / -earth): it cracks into light over the water, then bursts open — the shell's halves on the rim, an
+  // empty ball of light (s/egg-bowl-hatch-<egg>, design/playtest-art-queue.json) — and {bati} comes out of it (HatchStep)
   { t: 'label', id: 'hatch-sun' },
-  { t: 'video', motion: 'd2-hatch-sun' },
+  { t: 'still', image: 's/egg-bowl-crack-sun', shot: 'egg-crack', fade: 0.2 },
+  { t: 'wait', s: 1.4 },
   { t: 'goto', id: 'hatch' },
   { t: 'label', id: 'hatch-earth' },
-  { t: 'video', motion: 'd2-hatch-earth' },
+  { t: 'still', image: 's/egg-bowl-crack-moon', shot: 'egg-crack', fade: 0.2 },
+  { t: 'wait', s: 1.4 },
   { t: 'label', id: 'hatch' },
   { t: 'hatch' }, // 〈{food}〉みたいな、小さくてかわいい生き物が、ころんと転がり出る。目が開く
   { t: 'sprite', image: '@bati' },

@@ -97,6 +97,10 @@ SRC = 'design/cast/playtest'
 PLATES = ['pp-hand', 'pp-head', 'pp-moon-kimorin', 'hatch-pinpon-earth', 'hatch-pinpon-sun', 'kimorin-holds-pinpon',
           # the eggs over the Moon temple's water bowl (the same terrace as s/moon-bowl)
           'egg-bowl-stir', 'egg-bowl-rise', 'egg-bowl-float', 'egg-bowl-gem-moon', 'egg-bowl-crack-moon', 'egg-bowl-gem-sun', 'egg-bowl-crack-sun',
+          # the member's egg burst open at the bowl, an empty ball of light where {bati} comes out (HatchStep, 2026-11-30)
+          'egg-bowl-hatch-moon', 'egg-bowl-hatch-sun',
+          # KIMORIN in the lab coat where d2-kimorin-after-nowing stands: the first frame of the robe change (2026-11-30)
+          'd2-kimorin-labcoat-before',
           # the robe without the dragon wing (e3904ed4) and the run back with the goggles up (playtest 2026-11-30)
           'kimorin-sun-nowing', 'd2-kimorin-after-nowing', 'd2-moon-bed-nowing', 'd2-hall-run-goggles-up']
 # KIMORIN facing us, painted twice (the second an edit with the mouth open): the box around his mouth in the painting

@@ -52,8 +52,8 @@ describe("day 3's morning in the Moon temple's hall (D04-S002)", () => {
     const by = (src: string) => L.find((l) => l.src === src)!;
     expect(by('obolon').x).toBe(50);
     expect(by('@me-back').x).toBeGreaterThan(70);
-    expect(by('kimorin-sun-back-nowing').x).toBeLessThan(30);
-    for (const b of ['@me-back', 'kimorin-sun-back-nowing']) expect(by(b).blur).toBeGreaterThanOrEqual(3);
+    expect(by('kimorin-sun-back').x).toBeLessThan(30);
+    for (const b of ['@me-back', 'kimorin-sun-back']) expect(by(b).blur).toBeGreaterThanOrEqual(3);
     for (const s of ['unchi-pinpon', '@bati']) expect(by(s).h).toBeLessThan(by('@me-back').h / 4);
     for (const l of L) if (!l.src.startsWith('@')) expect(existsSync(join(PUB, `${l.src}.webp`)), l.src).toBe(true);
   });
