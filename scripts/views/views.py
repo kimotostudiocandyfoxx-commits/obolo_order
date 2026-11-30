@@ -46,7 +46,13 @@ CAST = {
                         refs=[],  # (talk-kimorin.jpg dropped 2026-11-30: it shows the old dragon wing)
                         notes={'back': 'From behind, the huge fan of many white, black and red-tipped feather tails spreads out wide on BOTH '
                                        'sides behind the robe, as wide as in the reference, symmetric; the hood and the two fox ears seen from '
-                                       'the back; NO wings of any kind (client e3904ed4, 2026-11-29: the robe has no dragon wing).'},
+                                       'the back; NO wings of any kind (client e3904ed4, 2026-11-29: the robe has no dragon wing). '
+                                       'The jewel brooch and its blue tassels are on his chest at the FRONT, so they are NOT seen from '
+                                       'behind: the back of the robe is plain velvet down to the embroidered hem.',
+                               # try 3 gave him a pointed fox snout in profile
+                               'side': 'His face is a smooth round flat porcelain mask with NO nose, NO snout and NO muzzle: in profile the '
+                                       'front of the face is one smooth rounded curve, like the side of an egg, the round sunglasses sitting on it.',
+                               'q3': 'His face is a smooth round porcelain mask with no nose and no muzzle.'},
                         desc='a small white fox-like mascot with big white-and-blue fox ears, wearing a dark red velvet hooded robe with '
                              'white lattice trim, a blue jewel brooch with blue tassels, round black sunglasses, white paws, white feet '
                              'with blue paw pads, a huge fan of white, black and red-tipped feather tails behind, and NO wings of any kind (no bat or dragon wing)'),
