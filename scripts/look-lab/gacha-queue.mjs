@@ -197,6 +197,9 @@ if (stage === 1) {
 // butterflies, pluto-bookmarks, earth-gatekeeper / gamer for both photos; uranus-candymage (boy); uranus-cottoncandy,
 // saturn-firsttrain, mercury-seasick (girl). uranus-genius was missed under a wrong id: painted again second.)
 const REDO = ['c-boy-uranus-genius-sd', 'c-girl-uranus-genius-sd'];
+// stage 4, looked at by eye (2026-11-30): the camel's shoulders came out bare, the horror hero in a skin-tight suit, the
+// one-petal daisy too small to read — painted again once with the costume words made clearer
+const REDO4 = ['d-boy-mars-camel-pink', 'd-boy-mars-horror-yellow', 'd-boy-venus-petals-green'];
 const path = 'design/look-lab/gacha-queue.json';
 let keep = [];
 try {
@@ -204,7 +207,7 @@ try {
     // stage 1 leftovers: only what was painted, and the references still wanted (painted again if missing)
     .filter((x) => existsSync(`${OUT}/${x.id}.jpg`) || SETUP.refs.includes(x.id));
 } catch {}
-writeFileSync(path, JSON.stringify({ note: 'Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)', out: OUT, redo: stage === 3 ? REDO : [], items: [...keep, ...items] }, null, 2) + '\n');
+writeFileSync(path, JSON.stringify({ note: 'Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)', out: OUT, redo: stage === 3 ? REDO : stage === 4 ? REDO4 : [], items: [...keep, ...items] }, null, 2) + '\n');
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/setup.json`, JSON.stringify(SETUP, null, 2) + '\n'); // read by gacha-sheets.py
 console.log(`${items.length} items (stage ${stage}), ${keep.length} kept`);
