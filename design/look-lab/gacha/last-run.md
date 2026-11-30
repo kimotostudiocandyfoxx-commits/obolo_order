@@ -1,30 +1,6 @@
-# Look lab — 2026-11-30T09:07:45.943Z
+# Look lab — 2026-11-30T09:12:30.040Z
 
-26枚 / 約188円
+2枚 / 約14円
 
-- ✅ c-boy-earth-gamer-sd (7.22円)
-- ✅ c-boy-earth-gatekeeper-sd (7.22円)
-- ✅ c-boy-jupiter-butterflies-sd (7.22円)
-- ✅ c-boy-jupiter-yatai-sd (7.22円)
-- ✅ c-boy-mars-credits-sd (7.22円)
-- ✅ c-boy-mars-villain-sd (7.22円)
-- ✅ c-boy-mercury-sunburn-sd (7.22円)
-- ✅ c-boy-pluto-bookmarks-sd (7.22円)
-- ✅ c-boy-uranus-candymage-sd (7.22円)
-- ✅ c-boy-venus-crydj-sd (7.22円)
-- ✅ c-boy-venus-cupid-sd (7.22円)
-- ✅ c-boy-venus-poem-sd (7.22円)
-- ✅ c-girl-earth-gamer-sd (7.22円)
-- ✅ c-girl-earth-gatekeeper-sd (7.22円)
-- ✅ c-girl-jupiter-butterflies-sd (7.22円)
-- ✅ c-girl-jupiter-yatai-sd (7.22円)
-- ✅ c-girl-mars-credits-sd (7.22円)
-- ✅ c-girl-mars-villain-sd (7.22円)
-- ✅ c-girl-mercury-seasick-sd (7.22円)
-- ✅ c-girl-mercury-sunburn-sd (7.22円)
-- ✅ c-girl-pluto-bookmarks-sd (7.22円)
-- ✅ c-girl-saturn-firsttrain-sd (7.22円)
-- ✅ c-girl-uranus-cottoncandy-sd (7.22円)
-- ✅ c-girl-venus-crydj-sd (7.22円)
-- ✅ c-girl-venus-cupid-sd (7.22円)
-- ✅ c-girl-venus-poem-sd (7.22円)
+- ✅ c-boy-uranus-genius-sd (7.22円)
+- ✅ c-girl-uranus-genius-sd (7.22円)
