@@ -1,8 +1,10 @@
-# UI art — 2026-11-30T04:10:14.983Z
+# UI art — 2026-11-30T06:47:15.139Z
 
-Seedream 5.0 Pro / 4枚 / 約62円
+Seedream 5.0 Pro / 6枚 / 約88円
 
-- ✅ mvs/17-run-rocket
-- ✅ mvs/26-moon-window
-- ✅ mvs/41-saturn-aerial
-- ✅ mvs/42-takoyaki-wave
+- ✅ mvs2/bg-moon-a
+- ✅ mvs2/bg-moon-b
+- ✅ mvs2/bg-rocket-a
+- ✅ mvs2/bg-rocket-b
+- ✅ mvs2/bg-temple-a
+- ✅ mvs2/bg-temple-b
