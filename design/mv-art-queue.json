@@ -22958,6 +22958,174 @@
         "apps/web/public/onboarding/takoyaki-sister.webp"
       ],
       "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character: Takoyaki Sister, exactly like the reference (tall slender figure with a takoyaki-ball head, long blue hair and a dark long dress). Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. LOW ANGLE: she stands on a giant record waving welcome elegantly, mysterious smile, glowing rim light. No other characters."
+    },
+    {
+      "id": "mvs4/style-a-film-shari-mouth",
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime): soft clean line art, gorgeous painterly backgrounds, luminous glowing light, dreamy lens flares, rich emotional colour gradients, highly detailed sky and stars, cinematic and beautiful. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Shari-o, an upright block of white sushi rice with a black nori belt. EXTREME CLOSE-UP of ONLY its mouth area (the bottom of its face filling the frame, eyes out of frame or just at the top edge): mouth wide open SHOUTING into a small gold microphone held right in front of it, rice grains in detail, spit and shout energy, background: the Moon at night with the blue Earth, blurred.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-a-film-sapon-pose",
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime): soft clean line art, gorgeous painterly backgrounds, luminous glowing light, dreamy lens flares, rich emotional colour gradients, highly detailed sky and stars, cinematic and beautiful. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with tiny arms and stubby legs. LOW ANGLE full body: a cool signature pose under a bright spotlight on the grey Moon ground, pointing at the camera with a confident wink, the big blue Earth in the starry sky.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-b-pop-shari-mouth",
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "Trendy pop Japanese anime illustration style popular with teens on social media: flat bright saturated colours, thick clean outlines, neon pink, cyan and yellow accents, halftone dots, sticker-like graphic shapes, playful and stylish, music-video poster look. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Shari-o, an upright block of white sushi rice with a black nori belt. EXTREME CLOSE-UP of ONLY its mouth area (the bottom of its face filling the frame, eyes out of frame or just at the top edge): mouth wide open SHOUTING into a small gold microphone held right in front of it, rice grains in detail, spit and shout energy, background: the Moon at night with the blue Earth, blurred.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-b-pop-sapon-pose",
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Trendy pop Japanese anime illustration style popular with teens on social media: flat bright saturated colours, thick clean outlines, neon pink, cyan and yellow accents, halftone dots, sticker-like graphic shapes, playful and stylish, music-video poster look. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with tiny arms and stubby legs. LOW ANGLE full body: a cool signature pose under a bright spotlight on the grey Moon ground, pointing at the camera with a confident wink, the big blue Earth in the starry sky.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-c-toon3d-shari-mouth",
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "Modern Japanese anime-style 3D toon render (cel-shaded 3D like a high-end anime game or 3DCG anime): crisp toon outlines, smooth cel shading with soft gradients, glossy highlights, vivid colours, dynamic camera, polished and cute. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Shari-o, an upright block of white sushi rice with a black nori belt. EXTREME CLOSE-UP of ONLY its mouth area (the bottom of its face filling the frame, eyes out of frame or just at the top edge): mouth wide open SHOUTING into a small gold microphone held right in front of it, rice grains in detail, spit and shout energy, background: the Moon at night with the blue Earth, blurred.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-c-toon3d-sapon-pose",
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Modern Japanese anime-style 3D toon render (cel-shaded 3D like a high-end anime game or 3DCG anime): crisp toon outlines, smooth cel shading with soft gradients, glossy highlights, vivid colours, dynamic camera, polished and cute. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with tiny arms and stubby legs. LOW ANGLE full body: a cool signature pose under a bright spotlight on the grey Moon ground, pointing at the camera with a confident wink, the big blue Earth in the starry sky.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-d-retro90-shari-mouth",
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "1990s Japanese retro anime cel style: hand-painted cel look, slightly grainy film texture, VHS-like warm colour cast, airbrushed highlights, bold shadows, nostalgic city-pop mood with sunset magenta and teal. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Shari-o, an upright block of white sushi rice with a black nori belt. EXTREME CLOSE-UP of ONLY its mouth area (the bottom of its face filling the frame, eyes out of frame or just at the top edge): mouth wide open SHOUTING into a small gold microphone held right in front of it, rice grains in detail, spit and shout energy, background: the Moon at night with the blue Earth, blurred.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-d-retro90-sapon-pose",
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "1990s Japanese retro anime cel style: hand-painted cel look, slightly grainy film texture, VHS-like warm colour cast, airbrushed highlights, bold shadows, nostalgic city-pop mood with sunset magenta and teal. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with tiny arms and stubby legs. LOW ANGLE full body: a cool signature pose under a bright spotlight on the grey Moon ground, pointing at the camera with a confident wink, the big blue Earth in the starry sky.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-e-graphic-shari-mouth",
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "Edgy Japanese street-graphic anime music-video style: high-contrast black shapes with a limited palette of hot pink, electric cyan and acid yellow, screen-print texture, chromatic aberration, glitch streaks, manga tone screens, bold graphic composition. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Shari-o, an upright block of white sushi rice with a black nori belt. EXTREME CLOSE-UP of ONLY its mouth area (the bottom of its face filling the frame, eyes out of frame or just at the top edge): mouth wide open SHOUTING into a small gold microphone held right in front of it, rice grains in detail, spit and shout energy, background: the Moon at night with the blue Earth, blurred.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/style-e-graphic-sapon-pose",
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Edgy Japanese street-graphic anime music-video style: high-contrast black shapes with a limited palette of hot pink, electric cyan and acid yellow, screen-print texture, chromatic aberration, glitch streaks, manga tone screens, bold graphic composition. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture. The character: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with tiny arms and stubby legs. LOW ANGLE full body: a cool signature pose under a bright spotlight on the grey Moon ground, pointing at the camera with a confident wink, the big blue Earth in the starry sky.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/02-far-kimorin-back",
+      "refs": [
+        "design/home/chibi-ref/kimorin.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame: thick bold ink line art, hard cel shading, dramatic lighting. Vertical 9:16 frame filled edge to edge. No text, no letters, no logo, no watermark, no border. Setting: the grey cratered Moon ground stretching to the horizon, the gigantic blue Earth rising huge on the horizon behind, its bright glow back-lighting everything, long dramatic shadows stretching toward the camera, glowing particles in the air. Far away in the middle distance, SEVEN small SILHOUETTES stand in a row against the glowing Earth, in heroic poses: a rectangular block, a fluffy round mop, an upright block with a belt, a spiky ball, a shrimp with antennae, a crab with raised claws, a squid with tentacles. They are tiny, dark silhouettes, nothing else in the distance. FOREGROUND RIGHT, huge and close to the camera, cut off by the frame: KIMORIN (white fox-like character in the red-brown hooded robe, exactly like the reference) seen from BEHIND, looking at the seven silhouettes, robe and white tail feathers blowing in the wind, rim-lit. Over-the-shoulder composition.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "mvs4/02-far-kimorin-front",
+      "refs": [
+        "design/home/chibi-ref/kimorin.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame: thick bold ink line art, hard cel shading, dramatic lighting. Vertical 9:16 frame filled edge to edge. No text, no letters, no logo, no watermark, no border. Setting: the grey cratered Moon ground stretching to the horizon, the gigantic blue Earth rising huge on the horizon behind, its bright glow back-lighting everything, long dramatic shadows stretching toward the camera, glowing particles in the air. Far away in the middle distance, SEVEN small SILHOUETTES stand in a row against the glowing Earth, in heroic poses: a rectangular block, a fluffy round mop, an upright block with a belt, a spiky ball, a shrimp with antennae, a crab with raised claws, a squid with tentacles. They are tiny, dark silhouettes, nothing else in the distance. FOREGROUND RIGHT, big and close to the camera: KIMORIN (white fox-like character in the red-brown hooded robe and round sunglasses, exactly like the reference) FACING THE CAMERA with a stunned speechless face, sweat drop, while the seven silhouettes stand behind him in the distance. Rim-lit by the Earth glow.",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ]
     }
   ],
   "redo": []
