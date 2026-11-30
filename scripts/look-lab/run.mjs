@@ -43,7 +43,8 @@ async function seedream(x) {
     signal: AbortSignal.timeout(300_000),
   });
   const j = await res.json().catch(() => ({}));
-  if (!res.ok || j.errors?.length) throw new Error(`${res.status} ${JSON.stringify(j.errors ?? j).slice(0, 300)}`);
+  // (a 500 can still carry the finished picture: 2026-11-30, two references)
+  if (j.errors?.length || (!res.ok && !j.data?.[0]?.imageURL)) throw new Error(`${res.status} ${JSON.stringify(j.errors ?? j).slice(0, 300)}`);
   let d = j.data?.[0];
   // a picture still being made comes back without its URL: ask for it by its task
   for (let k = 0; d && !d.imageURL && k < 60; k++) {
