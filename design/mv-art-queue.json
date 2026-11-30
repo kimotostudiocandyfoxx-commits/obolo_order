@@ -22140,6 +22140,104 @@
         "design/mv-art/out/mvr/p-rocket3f-front.jpg"
       ],
       "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. The rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles) standing upright on this plain Moon ground, GIGANTIC. No buildings, no temple: only the Moon ground, the starry sky, the Earth and the rocket. Its round side hatch is OPEN at the bottom with a metal BOARDING STAIRWAY folded down to the moon dust, warm light spilling out of the doorway. WIDE SHOT from a distance, the whole rocket and the stairs visible. No characters, no people, nothing alive. Same rocket design as the reference."
+    },
+    {
+      "id": "mvs2/roll2-1-sapon",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting with a blazing white spotlight and strong rim light, a glowing power aura around the character, wind blast, flying moon dust and small rocks, impact sparks, dynamic speed lines in the background, extreme perspective and foreshortening, cinematic and full of power. Background: the grey cratered Moon ground and a black starry sky with the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character - no other characters, no other sushi, no crowd, no small creatures, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture (it is a small cute mascot, drawn heroic and cool). The character: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with tiny arms and stubby legs. Music video character introduction, KIME-GAO and KIME-POSE: EXTREME LOW ANGLE worm's-eye view from the moon dust: it towers over the lens, pointing straight down at the camera, smug fearless grin, one eye winking."
+    },
+    {
+      "id": "mvs2/roll2-2-gari",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/gari-ref.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting with a blazing white spotlight and strong rim light, a glowing power aura around the character, wind blast, flying moon dust and small rocks, impact sparks, dynamic speed lines in the background, extreme perspective and foreshortening, cinematic and full of power. Background: the grey cratered Moon ground and a black starry sky with the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character - no other characters, no other sushi, no crowd, no small creatures, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture (it is a small cute mascot, drawn heroic and cool). The character: Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Music video character introduction, KIME-GAO and KIME-POSE: LOW ANGLE with a strong dutch tilt: idol pose with a peace sign beside its eye, the curly ginger fluff whipping wildly in the power wind, a sparkling confident wink."
+    },
+    {
+      "id": "mvs2/roll2-3-shari",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting with a blazing white spotlight and strong rim light, a glowing power aura around the character, wind blast, flying moon dust and small rocks, impact sparks, dynamic speed lines in the background, extreme perspective and foreshortening, cinematic and full of power. Background: the grey cratered Moon ground and a black starry sky with the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character - no other characters, no other sushi, no crowd, no small creatures, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture (it is a small cute mascot, drawn heroic and cool). The character: Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, little arms and legs. Music video character introduction, KIME-GAO and KIME-POSE: EXTREME LOW ANGLE straight up from between its feet: arms crossed, the nori belt bow flapping hard in the wind, a fierce cool grin looking down at the camera, the Earth behind its head like a halo."
+    },
+    {
+      "id": "mvs2/roll2-4-uni",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/uni-ref.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting with a blazing white spotlight and strong rim light, a glowing power aura around the character, wind blast, flying moon dust and small rocks, impact sparks, dynamic speed lines in the background, extreme perspective and foreshortening, cinematic and full of power. Background: the grey cratered Moon ground and a black starry sky with the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character - no other characters, no other sushi, no crowd, no small creatures, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture (it is a small cute mascot, drawn heroic and cool). The character: Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Music video character introduction, KIME-GAO and KIME-POSE: LOW ANGLE: leaping up into the air over the camera, spines blazing with golden light, a determined battle face, dust exploding from the ground below."
+    },
+    {
+      "id": "mvs2/roll2-5-ebi",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ebi-ref.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting with a blazing white spotlight and strong rim light, a glowing power aura around the character, wind blast, flying moon dust and small rocks, impact sparks, dynamic speed lines in the background, extreme perspective and foreshortening, cinematic and full of power. Background: the grey cratered Moon ground and a black starry sky with the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character - no other characters, no other sushi, no crowd, no small creatures, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture (it is a small cute mascot, drawn heroic and cool). The character: Ebisuke, a chubby orange shrimp with long antennae and a fan tail. Music video character introduction, KIME-GAO and KIME-POSE: LOW ANGLE close to the ground: a flying martial-arts kick right toward the camera with heavy foreshortening, fan tail flared, antennae streaming, fierce eyes, shockwave ring around the kick."
+    },
+    {
+      "id": "mvs2/roll2-6-kani",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/kani-ref.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting with a blazing white spotlight and strong rim light, a glowing power aura around the character, wind blast, flying moon dust and small rocks, impact sparks, dynamic speed lines in the background, extreme perspective and foreshortening, cinematic and full of power. Background: the grey cratered Moon ground and a black starry sky with the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character - no other characters, no other sushi, no crowd, no small creatures, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture (it is a small cute mascot, drawn heroic and cool). The character: Kanibu, a round orange crab with big claws. Music video character introduction, KIME-GAO and KIME-POSE: LOW ANGLE FISHEYE from the ground in front of it: both giant claws raised high in a victory V, a huge proud battle grin, the claws filling the top of the frame."
+    },
+    {
+      "id": "mvs2/roll2-7-ika",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ika-ref.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting with a blazing white spotlight and strong rim light, a glowing power aura around the character, wind blast, flying moon dust and small rocks, impact sparks, dynamic speed lines in the background, extreme perspective and foreshortening, cinematic and full of power. Background: the grey cratered Moon ground and a black starry sky with the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character - no other characters, no other sushi, no crowd, no small creatures, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture (it is a small cute mascot, drawn heroic and cool). The character: Ika-choro, a white squid with a pointed head and wavy tentacles. Music video character introduction, KIME-GAO and KIME-POSE: LOW ANGLE from behind and below: it turns to look back over its shoulder at the camera with a cool cheeky smile, tentacles swirling in a powerful spiral of aura."
     }
   ],
   "redo": []
