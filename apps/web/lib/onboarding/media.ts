@@ -119,7 +119,11 @@ const REPLACED: Record<string, number> = {
   's/hatch-pinpon-earth': 2,
   's/hatch-pinpon-sun': 2,
   's/rv-kimorin': 2,
-  // KIMORIN's robe without the dragon wing (client e3904ed4; design/kimorin-art-queue.json repainted 2026-11-30)
+  // KIMORIN's robe without the dragon wing (client e3904ed4; design/kimorin-art-queue.json repainted 2026-11-30, and
+  // the angle views from scripts/views/views.py)
+  'kimorin-sun-back': 2,
+  'kimorin-sun-q3': 2,
+  'kimorin-sun-side': 2,
   'kimorin-sun': 2,
   'kimorin-sun-body': 2,
   'kimorin-sun-tail': 2,
