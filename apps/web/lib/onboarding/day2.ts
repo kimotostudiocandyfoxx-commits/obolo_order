@@ -333,7 +333,8 @@ export const DAY2: Step[] = [
   { t: 'mv', id: 'rocket' },
   { t: 'say', who: 'KIMORIN', text: 'ロケットの中、広すぎませんか？　2人で乗るのもったいないですよ。' },
   { t: 'say', who: 'KIMORIN', text: 'みてください、、、なんと、、美しい、、、。' },
-  { t: 'mvend' }, // 〔アウトロが終わる〕
+  // client 2026-11-30: no waiting for the outro's end — his lines run on over it (lower), and when the landing comes in
+  // the outro fades out under it (MvPlayer's fade on leaving)
   { t: 'say', who: 'KIMORIN', text: 'おや、もう月についたみたいですね' },
   // its first 0.29 s are a leftover shot of the rocket over the Earth (client 2026-11-29: 「一瞬だけ間違った映像」): start past it
   { t: 'video', motion: 'd2-landing', from: 0.3 }, // 月が近づき、神殿の横に着陸する

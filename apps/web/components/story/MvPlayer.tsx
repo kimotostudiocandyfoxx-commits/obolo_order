@@ -5,7 +5,7 @@ import { audioCtx, masterBus } from '@/lib/onboarding/audio';
 import { cutLook, holdAt, mvFrame, mvImage, subtitleAt, type MvData } from '@/lib/onboarding/mv';
 
 /** the song's level under the story's lines once the last picture holds (KIMORIN talks over the outro) */
-const OUTRO_LEVEL = 0.55;
+const OUTRO_LEVEL = 0.35;
 
 /**
  * A story MV as painted still cuts (M-R358; the `mv` step, lib/onboarding/mv): the song plays on the story's unlocked
@@ -123,12 +123,13 @@ export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvD
       cancelled = true;
       clearTimeout(giveUp);
       cancelAnimationFrame(raf);
-      // gone before the song ended (the day ends or is skipped): a short fade, no click
+      // gone before the song ended (the next picture, the day ends or is skipped): a fade, no click
       const g = gain.current;
       if (g && node) {
-        g.gain.setTargetAtTime(0, c.currentTime, 0.25);
+        // client 2026-11-30: the outro fades out under the next picture (about 2 s), not cut
+        g.gain.setTargetAtTime(0, c.currentTime, 0.6);
         try {
-          node.stop(c.currentTime + 1.2);
+          node.stop(c.currentTime + 3.5);
         } catch {
           /* already stopped */
         }

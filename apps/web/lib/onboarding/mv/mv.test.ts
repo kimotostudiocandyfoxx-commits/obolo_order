@@ -75,12 +75,12 @@ describe('the rocket MV as still cuts (M-R358)', () => {
     expect(mvFrame(mv, 40)).toMatchObject({ cut: 11, under: null, alpha: 1, flash: 0 });
     expect(mvFrame(mv, 74)).toMatchObject({ cut: 11 });
   });
-  it('day 2: 「…宇宙へ！」 → 〔ロケットに乗る〕 → the MV → KIMORIN over the outro → its end → 「おや…」 → 〔月に着いた〕', () => {
+  it('day 2: 「…宇宙へ！」 → 〔ロケットに乗る〕 → the MV → KIMORIN over the outro → 「おや…」 (no wait for its end: it fades under the landing, client 2026-11-30) → 〔月に着いた〕', () => {
     const at = (f: (s: (typeof DAY2)[number]) => boolean) => DAY2.findIndex(f);
     const go = at((s) => s.t === 'say' && s.text === 'それでは、{name}とKIMORINも行ってこい。');
     const act = at((s) => s.t === 'action' && s.label === 'ロケットに乗る');
     const m = at((s) => s.t === 'mv');
-    const end = at((s) => s.t === 'mvend');
+    const end = at((s) => s.t === 'say' && s.text === 'おや、もう月についたみたいですね');
     expect(go).toBeGreaterThan(-1);
     expect(act).toBeGreaterThan(go);
     expect(DAY2[m]).toEqual({ t: 'mv', id: 'rocket' });
@@ -89,7 +89,7 @@ describe('the rocket MV as still cuts (M-R358)', () => {
       { t: 'say', who: 'KIMORIN', text: 'ロケットの中、広すぎませんか？　2人で乗るのもったいないですよ。' },
       { t: 'say', who: 'KIMORIN', text: 'みてください、、、なんと、、美しい、、、。' },
     ]);
-    expect(DAY2[end + 1]).toEqual({ t: 'say', who: 'KIMORIN', text: 'おや、もう月についたみたいですね' });
+    expect(DAY2.some((s) => s.t === 'mvend')).toBe(false);
     const moon = at((s) => s.t === 'caption' && s.text === '月に着いた');
     expect(moon).toBeGreaterThan(end);
     // no music step, film or old launch steps between the button and the Moon: the song is the music
