@@ -22005,6 +22005,141 @@
         1920
       ],
       "prompt": "Top-tier Japanese TV anime key art in the style of a modern high-budget dark-fantasy battle anime (sakuga quality): crisp confident line art, bold cel shading with hard shadow shapes, dramatic cinematic lighting with strong rim light and glowing highlights, rich deep colours, painterly detailed anime background art, dynamic camera, film grain, anamorphic feel. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive in the picture. A simple Moon landscape at a low camera height: grey moon dust and small craters in the foreground, a smooth horizon, a deep black starry sky with a faint milky way and the blue Earth low in the sky. Nothing else: no buildings, no rocket, no objects. Open empty ground for characters. Minimal and atmospheric."
+    },
+    {
+      "id": "mvs2/roll-1-sapon",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character, nothing else alive - no other characters, no other sushi, no crowd, no small creatures, no food items in the background. The character looks EXACTLY like its character reference picture (same shape, colours, face, proportions). The character: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with tiny arms and stubby legs. Character introduction shot of a music video, KIME-GAO (cool signature face) and KIME-POSE: LOW ANGLE from the ground, full body: one hand on its hip and the other pointing straight at the camera, chest out, confident smug wink. A single bright white SPOTLIGHT beam from above hits the character, a bright pool of light on the moon dust around its feet, the rest of the scene slightly darker, a few sparkles in the beam. Drawn in the same style as the background, the character fully integrated into the scene with matching lighting."
+    },
+    {
+      "id": "mvs2/roll-2-gari",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character, nothing else alive - no other characters, no other sushi, no crowd, no small creatures, no food items in the background. The character looks EXACTLY like its character reference picture (same shape, colours, face, proportions). The character: Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Character introduction shot of a music video, KIME-GAO (cool signature face) and KIME-POSE: EYE-LEVEL MEDIUM CLOSE SHOT, slightly tilted (dutch angle): a cute idol pose, peace sign beside its eye, a playful wink, curly ginger fluff bouncing. A single bright white SPOTLIGHT beam from above hits the character, a bright pool of light on the moon dust around its feet, the rest of the scene slightly darker, a few sparkles in the beam. Drawn in the same style as the background, the character fully integrated into the scene with matching lighting."
+    },
+    {
+      "id": "mvs2/roll-3-shari",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character, nothing else alive - no other characters, no other sushi, no crowd, no small creatures, no food items in the background. The character looks EXACTLY like its character reference picture (same shape, colours, face, proportions). The character: Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, little arms and legs. Character introduction shot of a music video, KIME-GAO (cool signature face) and KIME-POSE: HIGH ANGLE looking down from above: arms crossed, feet planted wide, a tough cool grin looking up at the camera, the nori bow fluttering. A single bright white SPOTLIGHT beam from above hits the character, a bright pool of light on the moon dust around its feet, the rest of the scene slightly darker, a few sparkles in the beam. Drawn in the same style as the background, the character fully integrated into the scene with matching lighting."
+    },
+    {
+      "id": "mvs2/roll-4-uni",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character, nothing else alive - no other characters, no other sushi, no crowd, no small creatures, no food items in the background. The character looks EXACTLY like its character reference picture (same shape, colours, face, proportions). The character: Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Character introduction shot of a music video, KIME-GAO (cool signature face) and KIME-POSE: SIDE THREE-QUARTER VIEW, full body: a dynamic jumping pose in mid-air, spines glowing in the light, determined heroic face. A single bright white SPOTLIGHT beam from above hits the character, a bright pool of light on the moon dust around its feet, the rest of the scene slightly darker, a few sparkles in the beam. Drawn in the same style as the background, the character fully integrated into the scene with matching lighting."
+    },
+    {
+      "id": "mvs2/roll-5-ebi",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character, nothing else alive - no other characters, no other sushi, no crowd, no small creatures, no food items in the background. The character looks EXACTLY like its character reference picture (same shape, colours, face, proportions). The character: Ebisuke, a chubby orange shrimp with long antennae and a fan tail. Character introduction shot of a music video, KIME-GAO (cool signature face) and KIME-POSE: LOW ANGLE CLOSE-UP from the side: a sharp martial-arts kick pose, fan tail flared, antennae streaming, fierce cool eyes. A single bright white SPOTLIGHT beam from above hits the character, a bright pool of light on the moon dust around its feet, the rest of the scene slightly darker, a few sparkles in the beam. Drawn in the same style as the background, the character fully integrated into the scene with matching lighting."
+    },
+    {
+      "id": "mvs2/roll-6-kani",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character, nothing else alive - no other characters, no other sushi, no crowd, no small creatures, no food items in the background. The character looks EXACTLY like its character reference picture (same shape, colours, face, proportions). The character: Kanibu, a round orange crab with big claws. Character introduction shot of a music video, KIME-GAO (cool signature face) and KIME-POSE: FRONT VIEW, FULL BODY, centered: both big claws raised high in a V-for-victory pose, a big proud grin, legs spread. A single bright white SPOTLIGHT beam from above hits the character, a bright pool of light on the moon dust around its feet, the rest of the scene slightly darker, a few sparkles in the beam. Drawn in the same style as the background, the character fully integrated into the scene with matching lighting."
+    },
+    {
+      "id": "mvs2/roll-7-ika",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character, nothing else alive - no other characters, no other sushi, no crowd, no small creatures, no food items in the background. The character looks EXACTLY like its character reference picture (same shape, colours, face, proportions). The character: Ika-choro, a white squid with a pointed head and wavy tentacles. Character introduction shot of a music video, KIME-GAO (cool signature face) and KIME-POSE: BACK THREE-QUARTER VIEW turning to look over its shoulder at the camera: a graceful dance pose with tentacles swirling, a cool cheeky smile. A single bright white SPOTLIGHT beam from above hits the character, a bright pool of light on the moon dust around its feet, the rest of the scene slightly darker, a few sparkles in the beam. Drawn in the same style as the background, the character fully integrated into the scene with matching lighting."
+    },
+    {
+      "id": "mvs2/bg-rocket-moon-a",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. The rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles) standing upright on this plain Moon ground, GIGANTIC. No buildings, no temple: only the Moon ground, the starry sky, the Earth and the rocket. Its round side hatch is OPEN at the bottom with a metal BOARDING STAIRWAY folded down to the moon dust, warm light spilling out of the doorway. LOW ANGLE from the ground near the stairs. No characters, no people, nothing alive. Same rocket design as the reference."
+    },
+    {
+      "id": "mvs2/bg-rocket-moon-b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-moon-a.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Same art style, rendering and colours as the Moon background reference picture (it is the background of this shot: the same grey Moon ground, black starry sky and big blue Earth). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. The rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles) standing upright on this plain Moon ground, GIGANTIC. No buildings, no temple: only the Moon ground, the starry sky, the Earth and the rocket. Its round side hatch is OPEN at the bottom with a metal BOARDING STAIRWAY folded down to the moon dust, warm light spilling out of the doorway. WIDE SHOT from a distance, the whole rocket and the stairs visible. No characters, no people, nothing alive. Same rocket design as the reference."
     }
   ],
   "redo": []
