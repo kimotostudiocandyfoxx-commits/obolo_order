@@ -1433,6 +1433,14 @@
   {
    "name": "gacha-c-girl-venus-poem",
    "src": "design/look-lab/gacha/c-girl-venus-poem.jpg"
+  },
+  {
+   "name": "gacha-c-boy-uranus-genius-sd",
+   "src": "design/look-lab/gacha/c-boy-uranus-genius-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-uranus-genius-sd",
+   "src": "design/look-lab/gacha/c-girl-uranus-genius-sd.jpg"
   }
  ]
 }
