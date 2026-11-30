@@ -1,44 +1,11 @@
-# UI art — 2026-11-30T09:03:37.530Z
+# UI art — 2026-11-30T09:10:32.098Z
 
-Seedream 5.0 Pro / 40枚 / 約545円
+Seedream 5.0 Pro / 7枚 / 約88円
 
-- ✅ mvs3/01-shari-shout
-- ✅ mvs3/02-shari-wide
-- ✅ mvs3/03-lasers
-- ✅ mvs3/04-sapon-mic
-- ✅ mvs3/13-gari-pompom
-- ✅ mvs3/14-uni-pompom
-- ✅ mvs3/15-kani-pompom
-- ✅ mvs3/16-ika-pompom
-- ✅ mvs3/17-sapon-tuna
-- ✅ mvs3/18-tuna-close
-- ✅ mvs3/19-shari-run
-- ✅ mvs3/20-ebi-dash
-- ✅ mvs3/21-sapon-hatch
-- ✅ mvs3/22-uni-hatch
-- ✅ mvs3/23-ika-hatch
-- ✅ mvs3/24-shari-launch
-- ✅ mvs3/25-liftoff
-- ✅ mvs3/26-soar
-- ✅ mvs3/27-watch-fly
-- ✅ mvs3/28-obolon-up
-- ✅ mvs3/29-moon-below
-- ✅ mvs3/30-gari-window
-- ✅ mvs3/31-shari-groove
-- ✅ mvs3/32-lounge-empty
-- ✅ mvs3/33-ebi-dance
-- ✅ mvs3/34-uni-spin
-- ✅ mvs3/35-sapon-dance
-- ✅ mvs3/36-kani-dance
-- ✅ mvs3/37-kimorin-dance
-- ✅ mvs3/38-user-dance
-- ✅ mvs3/39-ebi-point
-- ✅ mvs3/40-saturn-near
-- ✅ mvs3/41-shari-think
-- ✅ mvs3/42-land-1
-- ✅ mvs3/43-land-2
-- ✅ mvs3/45-sapon-peek
-- ✅ mvs3/48-shari-jump
-- ❌ mvs3/44-land-3: Error: 500 {"data":[{"taskUUID":"2a78b5ea-a81e-45ec-bc01-5e1d2f9448ca","taskType":"imageInference","status":"processing"}]}
-- ❌ mvs3/46-gari-peek: Error: 500 {"data":[{"taskUUID":"82ba7fd9-4b5e-4689-b16c-ac9225da27e7","taskType":"imageInference","status":"processing"}]}
-- ❌ mvs3/47-shari-peek: Error: 500 {"data":[{"taskUUID":"94f113d7-f426-4700-b6bb-c9c3ebba2c50","taskType":"imageInference","status":"processing"}]}
+- ✅ mvs3/44-land-3
+- ✅ mvs3/46-gari-peek
+- ✅ mvs3/47-shari-peek
+- ✅ mvs3/49-kani-jump
+- ✅ mvs3/50-saturn-aerial
+- ✅ mvs3/51-brother
+- ❌ mvs3/52-sister: Error: 500 {"data":[{"taskUUID":"1c129f48-6110-41b1-aa8c-4ee7bdbdb5f6","taskType":"imageInference","status":"processing"}]}
