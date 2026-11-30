@@ -467,7 +467,7 @@ export function makeCostEstimates(s: MakeSetup = DEFAULT_MAKE_SETUP): Record<Mak
     // what was said, and the checked cut-out every picture goes through (the background-removal model + one look by the
     // vision model: CUT_CHECK_USD) → 0.6 mana (client 2026-11-27: the checks are in the price, nothing absorbed)
     lookStep: { usd: pictureUsd(LOOK_STEP_MODEL, true) + WORDS_USD + CUT_CHECK_USD, note: `進化・変身の1回 ${LOOK_STEP_MODEL} ×1 枚（今の姿を参照）＋言葉の確認＋切り抜きの確かめ＋保存12か月`, storedBytes: PICTURE_STORED_BYTES },
-    // the four first pictures of one's own look (four touches, 2 / 3 / 5 / 7 heads), each from the photo, each cut out
+    // the four first pictures of one's own look (four touches, 3 / 4 / 5 / 6 heads), each from the photo, each cut out
     lookPick4: {
       usd: LOOK_PICK4_HEADS.length * (pictureUsd(s.lookModel, true) + CUT_CHECK_USD) + WORDS_USD,
       note: `自分の姿の4枚 ${s.lookModel} ×${LOOK_PICK4_HEADS.length} 枚（写真を参照）＋言葉の確認＋切り抜きの確かめ ×${LOOK_PICK4_HEADS.length}＋保存12か月`,

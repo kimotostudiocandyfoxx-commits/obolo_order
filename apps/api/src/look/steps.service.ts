@@ -63,7 +63,7 @@ export function stepsOf(u: Pick<Row, 'onboardingJson'>, who: LookStepWho): LookS
  *  - `step`: one edit of the picture it has now (LOOK_STEP_MODEL) by what was said and / or a reference picture; one
  *    step's mana (MakeKind 'lookStep') is taken from the gem before it is painted and given back when nothing came;
  *    LOOK_STEP_MAX steps a round.
- *  - `pick4` / `base`: the four first pictures of one's own look (four touches, 2 / 3 / 5 / 7 heads; 'lookPick4') and the
+ *  - `pick4` / `base`: the four first pictures of one's own look (four touches, 3 / 4 / 5 / 6 heads; 'lookPick4') and the
  *    one chosen as the round's base.
  *  - `fix`: the round is decided — the picture is worn (its expressions and the rest are painted from it then, not at
  *    every step); one's own look is confirmed with it (the profile look's mana, 'profileLook': the first one through
