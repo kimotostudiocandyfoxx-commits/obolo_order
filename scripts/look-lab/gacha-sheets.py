@@ -66,7 +66,9 @@ def cutout(pid):
         im, info = Image.open(cp).convert('RGBA'), {}
     else:
         rgb = np.asarray(Image.open(p).convert('RGB'))
-        rgba, info = keying.cut(rgb)
+        # M-R370: model first, like the app (the background-removal model's mask art/cut-masks/gacha-<id>.png, made by
+        # .github/workflows/cut-masks.yml from design/cut-mask-queue.json); the colour cut only without one
+        rgba, info = keying.cut(rgb, name='gacha-' + pid)
         box = keying.trim_box(rgba[..., 3], pad=4)
         im = Image.fromarray(rgba, 'RGBA').crop(box) if box else Image.fromarray(rgba, 'RGBA')
         im.save(cp, optimize=True)
@@ -104,6 +106,18 @@ def photo_thumb(sample, size):
     return im.resize((size, size), Image.LANCZOS)
 
 
+def wrap(text, f, width):
+    """Japanese text into lines that fit `width` (characters, no spaces needed)"""
+    lines, cur = [], ''
+    for ch in text:
+        if f.getlength(cur + ch) > width:
+            lines.append(cur)
+            cur = ch
+        else:
+            cur += ch
+    return lines + ([cur] if cur else [])
+
+
 class Sheet:
     def __init__(self, w):
         self.w, self.parts, self.h = w, [], 0
@@ -113,12 +127,14 @@ class Sheet:
         self.h += im.height
 
     def text(self, s, px=30, col=INK, h=None, pad=16, bg=BG, sub=None):
-        h = h or px + pad * 2 + (px if sub else 0)
+        sf = font(int(px * 0.62))
+        sl = wrap(sub, sf, self.w - pad * 2) if sub else []
+        h = h or px + pad * 2 + len(sl) * (int(px * 0.62) + 8) + (6 if sl else 0)
         im = Image.new('RGB', (self.w, h), bg)
         d = ImageDraw.Draw(im)
         d.text((pad, pad), s, font=font(px), fill=col)
-        if sub:
-            d.text((pad, pad + px + 6), sub, font=font(int(px * 0.62)), fill=DIM)
+        for k, line in enumerate(sl):
+            d.text((pad, pad + px + 10 + k * (int(px * 0.62) + 8)), line, font=sf, fill=DIM)
         self.add(im)
 
     def row(self, pids, labels, cw, ch, inset=True):
@@ -181,18 +197,6 @@ def sheet01(sample):
 
 
 TONE = {'cool': 'かっこいい＋ひとひねり', 'gag': 'ネタ'}
-
-
-def wrap(text, f, width):
-    """Japanese text into lines that fit `width` (characters, no spaces needed)"""
-    lines, cur = [], ''
-    for ch in text:
-        if f.getlength(cur + ch) > width:
-            lines.append(cur)
-            cur = ch
-        else:
-            cur += ch
-    return lines + ([cur] if cur else [])
 
 
 def legend(sheet, pl):
@@ -323,13 +327,14 @@ def selector(pid='neptune', sample='boy'):
     d.text((Wp // 2, 196), 'えらんだ星の4つの姿から、きみの姿が生まれる', font=font(32), fill=DIM, anchor='mm')
     pl = PLANETS[pid]
     # the four silhouettes (hint), on a soft arc
-    sh = 560
+    sh = 420
     glow = (255, 214, 140) if pid == 'earth' else (120, 210, 255)
     sils = [silhouette(f'c-{sample}-{a["id"]}-sd', sh, glow) for a in pl['archetypes']]
     xs = [Wp * (i + 0.5) / 4 for i in range(4)]
     base = 940
     for i, sil in enumerate(sils):
-        k = sil.resize((min(sil.width, int(Wp / 4 * 1.25)), int(sil.height * min(sil.width, int(Wp / 4 * 1.25)) / sil.width)), Image.LANCZOS) if sil.width > Wp / 4 * 1.25 else sil
+        cap = int(Wp / 4 * 0.98)
+        k = sil.resize((cap, int(sil.height * cap / sil.width)), Image.LANCZOS) if sil.width > cap else sil
         y = base - k.height + (30 if i in (0, 3) else 0)
         out.alpha_composite(k, (int(xs[i] - k.width / 2), int(y)))
         d.text((int(xs[i]), base + 50 + (30 if i in (0, 3) else 0)), '？', font=font(40), fill=glow, anchor='mm')
