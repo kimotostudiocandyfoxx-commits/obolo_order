@@ -179,15 +179,15 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'うわ！なんやこの喋る黒い玉は！　宙に浮いとる！　どういう仕組み！？' },
   // KIMORIN ↔ OBOLON as shot / reverse shot (playtest 2026-11-28, story M-R347 addendum): OBOLON's lines over KIMORIN's
   // shoulder, KIMORIN's facing us (goggles pushed up), a clean cut on each change of speaker
-  { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.15 },
+  { t: 'still', image: 's/d2-hall-noorb', shot: 'tr-obolon', fade: 0.15 },
   { t: 'say', who: 'OBOLON', text: 'ここは、宇宙秘密結社だ。' },
   { t: 'still', image: 's/tk-kimorin', shot: 'tk-solo', fade: 0.12 }, // KIMORIN alone (client 2026-11-29), not beside OBOLON
   { t: 'say', who: 'KIMORIN', text: '宇宙秘密結社?…すごそう...' },
-  { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.12 },
+  { t: 'still', image: 's/d2-hall-noorb', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'お前は宇宙に行ってみたいと思うか？' },
   { t: 'still', image: 's/tk-kimorin', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？宇宙、、、行ってみたい' },
-  { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.12 },
+  { t: 'still', image: 's/d2-hall-noorb', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: '実はな、お前は、、、もう宇宙にいる。' },
   { t: 'sprite', image: null },
   // B6 神殿の天井が夜空になる。金の輪をまとった地球が浮かぶ: a slow dissolve while the camera tilts up to the Earth (replaces d2-sky)
@@ -210,22 +210,28 @@ export const DAY2: Step[] = [
   // comedy theme and its stop before 「…………。」
   { t: 'bgm', track: 'd2-crimson' },
   { t: 'spark', image: 's/d2-kimorin-pin-a', sound: 'pin' }, // 差し込み絵：ピンとくるKIMORIN
+  // his face matches his words through the money talk (client 2026-11-30; design/playtest-art-queue.json): sly, paw on
+  // his chin, as if he has seen through a scam (tk-kimorin-sly) for the cough and 「…お金が、かかりますよねー？」; genuinely
+  // surprised for 「え？　本当に？」 (tk-kimorin-surprised); wary for 「後から請求書を…」 and the silence after; cheerful again
+  // (tk-kimorin-sky) for 「、、、そうですか！…」
+  { t: 'still', image: 's/tk-kimorin-sly', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '、、、は！、、ゴホンゴホン！' }, // 咳払い
   { t: 'say', who: 'KIMORIN', text: 'なるほどなるほど。わかりました。そういう手口ですか。' },
   { t: 'say', who: 'KIMORIN', text: '宇宙に行ってみたいかですって？ふふ、、' },
   { t: 'say', who: 'KIMORIN', text: 'もちろんそれには、、お金が、かかりますよねー？' },
   { t: 'still', image: 's/d2-hall-sky-monban', fade: 0.12 },
   { t: 'say', who: 'MONBAN', text: 'かからない。' },
-  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
+  { t: 'still', image: 's/tk-kimorin-surprised', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？　本当に？' },
   { t: 'still', image: 's/d2-hall-sky-monban', fade: 0.12 },
   { t: 'say', who: 'MONBAN', text: '本当だ' },
-  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
+  { t: 'still', image: 's/tk-kimorin-wary', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '後から請求書を送ってきたりしない？' },
   { t: 'still', image: 's/d2-hall-sky-monban', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'しない。' },
-  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
+  { t: 'still', image: 's/tk-kimorin-wary', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
+  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '、、、そうですか！それではめちゃくちゃ宇宙に行かせていただきます！' },
   { t: 'say', who: 'KIMORIN', text: '宇宙行きの切符、私の家に、送っといてください。' },
   { t: 'sprite', image: null },

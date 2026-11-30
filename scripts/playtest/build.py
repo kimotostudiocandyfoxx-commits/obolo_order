@@ -124,7 +124,11 @@ PLATES = ['pp-hand', 'pp-head', 'pp-moon-kimorin', 'hatch-pinpon-earth', 'hatch-
           # KIMORIN in the lab coat where d2-kimorin-after-nowing stands: the first frame of the robe change (2026-11-30)
           'd2-kimorin-labcoat-before',
           # the robe without the dragon wing (e3904ed4) and the run back with the goggles up (playtest 2026-11-30)
-          'kimorin-sun-nowing', 'd2-kimorin-after-nowing', 'd2-moon-bed-nowing', 'd2-hall-run-goggles-up']
+          'kimorin-sun-nowing', 'd2-kimorin-after-nowing', 'd2-moon-bed-nowing', 'd2-hall-run-goggles-up',
+          # the over-the-shoulder shots painted whole, KIMORIN's back in the picture (client 2026-11-30: the cut-out over the
+          # plate looked roughly cut): the gate (goggles over his eyes), the Earth temple (no orb: the client's OBOLON is laid
+          # over it), the rocket plaza (goggles up)
+          'd2-gate-near-ots', 'd2-hall-noorb-kb', 'gh-ots-base-kb']
 # KIMORIN facing us, painted twice (the second an edit with the mouth open): the box around his mouth in the painting
 # (x0, y0, x1, y1 at 1080×1920) where the open mouth is cut out as the still's mouth patch (media.ts STILL_MOUTH)
 # client 2026-11-30: the found box missed the mouth on four (the edit changed more than the mouth) — set by eye
@@ -132,7 +136,7 @@ MOUTHS = {'rv-kimorin': None, 'tk-kimorin': None, 'tk-kimorin-shock': None, 'tk-
           'bw-kimorin': None, 'bw-kimorin-robe': (406, 876, 518, 948), 'd2-gate-kimorin-face-goggles-up': (462, 993, 628, 1077),
           'd2-hall-run-goggles-up': (489, 1402, 601, 1474), 'd2-kimorin-after-nowing': (480, 832, 592, 904)}
 # KIMORIN's back views painted on chroma green → cut-outs in apps/web/public/onboarding (as scripts/rocket/build.py)
-CUTOUTS = ['kb-ots-robe', 'kb-back-straight']
+CUTOUTS = ['kb-ots-robe', 'kb-back-straight', 'kb-back-straight-2', 'kb-back-plaza', 'kb-ots-up']
 
 
 def moon_bowl():
