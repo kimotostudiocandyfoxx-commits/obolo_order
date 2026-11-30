@@ -1,0 +1,472 @@
+{
+ "seedream-5-pro": {
+  "model": "bytedance:seedream@5.0-pro",
+  "pulls": [
+   {
+    "pull": 0,
+    "wall": 81.7,
+    "pictures": [
+     {
+      "id": "boy-earth-futon-red",
+      "paintS": 65,
+      "cutS": 10.4,
+      "doneS": 75.5,
+      "yen": 7.2225,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 65,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-neptune-mermaid-sky",
+      "paintS": 68.6,
+      "cutS": 9.1,
+      "doneS": 77.7,
+      "yen": 7.2225,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 68.6,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-saturn-mirrorball-white",
+      "paintS": 66.7,
+      "cutS": null,
+      "doneS": 73.9,
+      "yen": 7.2225,
+      "cutYen": 0,
+      "tries": [
+       {
+        "s": 66.7,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-pluto-overdue-purple",
+      "paintS": 76.3,
+      "cutS": 5.4,
+      "doneS": 81.7,
+      "yen": 7.2225,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 76.3,
+        "ok": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "pull": 1,
+    "wall": 88.1,
+    "pictures": [
+     {
+      "id": "girl-earth-futon-red",
+      "paintS": 77.9,
+      "cutS": 10.2,
+      "doneS": 88.1,
+      "yen": 7.2225,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 77.9,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "girl-neptune-mermaid-sky",
+      "paintS": 70.7,
+      "cutS": 5,
+      "doneS": 75.8,
+      "yen": 7.2225,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 70.7,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "girl-saturn-mirrorball-white",
+      "paintS": 73,
+      "cutS": 8.7,
+      "doneS": 81.7,
+      "yen": 7.2225,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 73,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "girl-pluto-overdue-purple",
+      "paintS": 76.9,
+      "cutS": 5.1,
+      "doneS": 82,
+      "yen": 7.2225,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 76.9,
+        "ok": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": [
+   "boy-saturn-mirrorball-white: Error: cut 500 [{\"code\":\"inferenceError\",\"error\":\"standardError\",\"message\":\"An error has occurred please read documentation for additional details.\",\"documentation\":\"https://runware.ai/docs\",\"taskUUID\":\"d580307b-f7fe-41a1-a7c2-31b0a1b8e481\"}]"
+  ],
+  "size": [
+   1248,
+   1664
+  ],
+  "yen": 57.77999999999999,
+  "cutYen": 0.6299999999999999,
+  "concurrencyRefused": false
+ },
+ "seedream-5-flash": {
+  "model": "bytedance:seedream@5.0-flash",
+  "pulls": [
+   {
+    "pull": 0,
+    "wall": 25,
+    "pictures": [
+     {
+      "id": "boy-earth-futon-red",
+      "paintS": 18.6,
+      "cutS": 4.8,
+      "doneS": 23.4,
+      "yen": 2.889,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 18.6,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-neptune-mermaid-sky",
+      "paintS": 17.8,
+      "cutS": null,
+      "doneS": 25,
+      "yen": 2.889,
+      "cutYen": 0,
+      "tries": [
+       {
+        "s": 17.8,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-saturn-mirrorball-white",
+      "paintS": 18.1,
+      "cutS": 4.7,
+      "doneS": 22.8,
+      "yen": 2.889,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 18.1,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-pluto-overdue-purple",
+      "paintS": 19.1,
+      "cutS": 5.1,
+      "doneS": 24.2,
+      "yen": 2.889,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 19.1,
+        "ok": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": [
+   "boy-neptune-mermaid-sky: Error: cut 500 [{\"code\":\"inferenceError\",\"error\":\"standardError\",\"message\":\"An error has occurred please read documentation for additional details.\",\"documentation\":\"https://runware.ai/docs\",\"taskUUID\":\"5fe3fdce-d585-43e2-be2b-464a739cca20\"}]"
+  ],
+  "size": [
+   1248,
+   1664
+  ],
+  "yen": 11.556,
+  "cutYen": 0.27,
+  "concurrencyRefused": false
+ },
+ "nano-banana-2-lite": {
+  "model": "google:nano-banana@2-lite",
+  "pulls": [
+   {
+    "pull": 0,
+    "wall": 1.6,
+    "pictures": []
+   }
+  ],
+  "errors": [
+   "boy-saturn-mirrorball-white: size 864x1184 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "boy-earth-futon-red: size 864x1184 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "boy-neptune-mermaid-sky: size 864x1184 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "boy-pluto-overdue-purple: size 864x1184 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "boy-saturn-mirrorball-white: size 896x1152 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "boy-earth-futon-red: size 896x1152 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "boy-neptune-mermaid-sky: size 896x1152 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "boy-pluto-overdue-purple: size 896x1152 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "boy-saturn-mirrorball-white: size 768x1024 refused: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024",
+   "pull 1: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024x1024', '1264x848', '848x1264', '1200x896', '896x1200', '928x1152', '1152x928', '768x1376', '1376x768', '1584x672', '2048x512', '512x2048', '3072x384', '384x3072'.\",\"parameter\":[\"width\",\"height\"],\"typ",
+   "pull 1: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024x1024', '1264x848', '848x1264', '1200x896', '896x1200', '928x1152', '1152x928', '768x1376', '1376x768', '1584x672', '2048x512', '512x2048', '3072x384', '384x3072'.\",\"parameter\":[\"width\",\"height\"],\"typ",
+   "pull 1: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024x1024', '1264x848', '848x1264', '1200x896', '896x1200', '928x1152', '1152x928', '768x1376', '1376x768', '1584x672', '2048x512', '512x2048', '3072x384', '384x3072'.\",\"parameter\":[\"width\",\"height\"],\"typ",
+   "pull 1: Error: Error: 400 [{\"code\":\"unsupportedDimensions\",\"message\":\"Unsupported use of width/height parameters. The specified dimensions are not supported for the selected model. Supported values are: '1024x1024', '1264x848', '848x1264', '1200x896', '896x1200', '928x1152', '1152x928', '768x1376', '1376x768', '1584x672', '2048x512', '512x2048', '3072x384', '384x3072'.\",\"parameter\":[\"width\",\"height\"],\"typ"
+  ],
+  "size": null,
+  "yen": 0,
+  "cutYen": 0,
+  "concurrencyRefused": false
+ },
+ "qwen-image-2-1-turbo": {
+  "model": "alibaba:qwen-image@2.1-turbo",
+  "pulls": [
+   {
+    "pull": 0,
+    "wall": 27.6,
+    "pictures": [
+     {
+      "id": "boy-earth-futon-red",
+      "paintS": 17.6,
+      "cutS": 5.1,
+      "doneS": 22.7,
+      "yen": 2.11995,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 17.6,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-neptune-mermaid-sky",
+      "paintS": 17.8,
+      "cutS": 8.5,
+      "doneS": 26.3,
+      "yen": 2.11995,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 17.8,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-saturn-mirrorball-white",
+      "paintS": 19.2,
+      "cutS": 8.4,
+      "doneS": 27.6,
+      "yen": 2.11995,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 19.2,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-pluto-overdue-purple",
+      "paintS": 21,
+      "cutS": 4.5,
+      "doneS": 25.5,
+      "yen": 2.11995,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 21,
+        "ok": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "size": [
+   960,
+   1280
+  ],
+  "yen": 8.4798,
+  "cutYen": 0.36,
+  "concurrencyRefused": false
+ },
+ "flux2-klein-9b": {
+  "model": "runware:400@2",
+  "pulls": [
+   {
+    "pull": 0,
+    "wall": 11.9,
+    "pictures": [
+     {
+      "id": "boy-earth-futon-red",
+      "paintS": 7,
+      "cutS": 4.7,
+      "doneS": 11.7,
+      "yen": 0.6044999999999999,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 7,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-neptune-mermaid-sky",
+      "paintS": 6.8,
+      "cutS": 5.1,
+      "doneS": 11.9,
+      "yen": 0.4095,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 6.8,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-saturn-mirrorball-white",
+      "paintS": 3.6,
+      "cutS": 4.1,
+      "doneS": 7.8,
+      "yen": 0.4095,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 3.6,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-pluto-overdue-purple",
+      "paintS": 7.1,
+      "cutS": 4.7,
+      "doneS": 11.8,
+      "yen": 0.4095,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 7.1,
+        "ok": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "size": [
+   960,
+   1280
+  ],
+  "yen": 1.8329999999999997,
+  "cutYen": 0.36,
+  "concurrencyRefused": false
+ },
+ "flux2-klein-4b": {
+  "model": "runware:400@4",
+  "pulls": [
+   {
+    "pull": 0,
+    "wall": 10.6,
+    "pictures": [
+     {
+      "id": "boy-earth-futon-red",
+      "paintS": 3.7,
+      "cutS": 4.1,
+      "doneS": 7.8,
+      "yen": 0.315,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 3.7,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-neptune-mermaid-sky",
+      "paintS": 2.4,
+      "cutS": 8.1,
+      "doneS": 10.6,
+      "yen": 0.315,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 2.4,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-saturn-mirrorball-white",
+      "paintS": 2.9,
+      "cutS": 4.5,
+      "doneS": 7.4,
+      "yen": 0.315,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 2.9,
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "boy-pluto-overdue-purple",
+      "paintS": 2.5,
+      "cutS": 4.4,
+      "doneS": 7,
+      "yen": 0.315,
+      "cutYen": 0.09,
+      "tries": [
+       {
+        "s": 2.5,
+        "ok": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "size": [
+   960,
+   1280
+  ],
+  "yen": 1.26,
+  "cutYen": 0.36,
+  "concurrencyRefused": false
+ }
+}
