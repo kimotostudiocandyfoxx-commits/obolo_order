@@ -8,6 +8,7 @@ import type { PictureFx, SoundFx } from '@/lib/onboarding/script';
 import { playPreset, type Preset } from '@/lib/story/sfx';
 import { IconButton } from '@/components/story/parts';
 import { TicketArt } from '@/components/story/Ticket';
+import { SpeakingDots } from '@/components/story/SpeakingDots';
 import { micTrouble, useDictation } from '@/lib/useDictation';
 import { RECORD_NOTICE_POLITE, TYPING_FALLBACK, nextMisses, offerTyping } from '@/lib/mic/core';
 import { useRecordNotice } from '@/lib/mic/useRecordNotice';
@@ -301,7 +302,11 @@ export function VoiceField({
       </svg>
     </button>
   );
-  const micWords = mic.listening ? '話しおわったら、もう一度タップ' : value ? 'もう一度、話してみる' : '話してみよう';
+  // client 2026-11-30: while the take is being written into words, the characters' three bouncing dots stand above
+  // 「文字にしています…」 — in the line that said 「話しおわったら、もう一度タップ」 (the same height: nothing moves)
+  const transcribing = mic.listening && mic.phase === 'thinking';
+  const dots = <SpeakingDots className="inline-flex h-[1em] justify-center align-middle" dot={`h-1.5 w-1.5 ${light ? 'bg-amber-600/80' : 'bg-amber-100/85'}`} testId="voice-transcribing" />;
+  const micWords = transcribing ? dots : mic.listening ? '話しおわったら、もう一度タップ' : value ? 'もう一度、話してみる' : '話してみよう';
   const micSub = mic.listening ? mic.interim || (mic.phase === 'thinking' ? '文字にしています…' : mic.phase === 'hearing' ? '聞こえています…' : 'きいています…') : ((typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? (placeholder ? `例「${exampleOf(placeholder)}」` : ''));
   const kbButton = !typing && (
     <button
@@ -352,7 +357,11 @@ export function VoiceField({
             </button>
           </div>
         </div>
-        <p className={`mt-1.5 h-[16px] w-full truncate text-center text-[11px] leading-[16px] ${sub}`}>{status}</p>
+        {/* one fixed place under the mic (24 px): the dots while the words are being written, then the status line */}
+        <div className="flex h-[24px] w-full flex-col items-center justify-end">
+          {transcribing && <SpeakingDots className="h-[8px] items-end gap-1" dot="h-[5px] w-[5px] bg-amber-100/85" testId="voice-transcribing" />}
+          <p className={`h-[16px] w-full truncate text-center text-[11px] leading-[16px] ${sub}`}>{status}</p>
+        </div>
       </div>
     );
   }

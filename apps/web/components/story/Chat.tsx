@@ -8,6 +8,7 @@ import { useDictation } from '@/lib/useDictation';
 import { RECORD_NOTICE_POLITE } from '@/lib/mic/core';
 import { useRecordNotice } from '@/lib/mic/useRecordNotice';
 import { useHint } from './parts';
+import { SpeakingDots } from './SpeakingDots';
 import { NAME_READING_MAX, hasKanji, toKatakana } from '@obolo/shared';
 
 /**
@@ -189,11 +190,7 @@ function PremiumLine({ entry, fresh, reveal, live }: { entry: Extract<ChatEntry,
           <span className="h-px w-3 bg-gradient-to-l from-transparent to-amber-200/80" />
         </span>
         {phase === 'dots' ? (
-          <span className="flex h-[28px] items-center justify-center gap-1.5" aria-label="…">
-            {[0, 1, 2].map((d) => (
-              <span key={d} className="h-1.5 w-1.5 rounded-full bg-amber-100/80" style={{ animation: `typingDot 1s ${d * 0.16}s ease-in-out infinite` }} />
-            ))}
-          </span>
+          <SpeakingDots className="h-[28px] justify-center" />
         ) : (
           <p lang="ja" className="whitespace-pre-line text-center [line-break:strict] [word-break:keep-all] [overflow-wrap:anywhere] [text-wrap:balance]" style={{ fontFamily: SERIF, textShadow: '0 1px 8px rgba(0,0,0,0.6)' }}>
             <Phrased chars={chars} n={n} typing={phase === 'typing'} />
@@ -263,11 +260,7 @@ function TheirLine({
           }}
         >
           {phase === 'dots' ? (
-            <span className="flex h-[24px] items-center gap-1 px-1" aria-label="…">
-              {[0, 1, 2].map((d) => (
-                <span key={d} className="h-1.5 w-1.5 rounded-full bg-amber-100/80" style={{ animation: `typingDot 1s ${d * 0.16}s ease-in-out infinite` }} />
-              ))}
-            </span>
+            <SpeakingDots className="h-[24px] gap-1 px-1" />
           ) : (
             <p lang="ja" className="whitespace-pre-line [word-break:keep-all] [overflow-wrap:anywhere] [line-break:strict] [text-wrap:pretty]">
               <Phrased chars={chars} n={n} typing={phase === 'typing'} />
