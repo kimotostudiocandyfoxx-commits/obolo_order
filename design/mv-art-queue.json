@@ -21925,6 +21925,86 @@
         "apps/web/public/onboarding/takoyaki-sister.webp"
       ],
       "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM WIDE SHOT on Saturn among giant records: Takoyaki Brother (left, exactly like the first reference) and Takoyaki Sister (right, exactly like the second reference) standing and waving welcome, pink sunset, huge rings in the sky."
+    },
+    {
+      "id": "mvs2/bg-temple-a",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Top-tier Japanese TV anime key art in the style of a modern high-budget dark-fantasy battle anime (sakuga quality): crisp confident line art, bold cel shading with hard shadow shapes, dramatic cinematic lighting with strong rim light and glowing highlights, rich deep colours, painterly detailed anime background art, dynamic camera, film grain, anamorphic feel. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive in the picture. The white marble Moon temple of the reference picture (blue domes, grand arches, grand stairs, glowing blue magic-circle floor) seen from the front at a low angle, standing on the grey cratered Moon surface, the big blue Earth in the black starry sky behind. Majestic and mysterious. Same temple design as the reference, redrawn as anime background art."
+    },
+    {
+      "id": "mvs2/bg-temple-b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Top-tier Japanese TV anime key art in the style of a modern high-budget dark-fantasy battle anime (sakuga quality): crisp confident line art, bold cel shading with hard shadow shapes, dramatic cinematic lighting with strong rim light and glowing highlights, rich deep colours, painterly detailed anime background art, dynamic camera, film grain, anamorphic feel. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive in the picture. WIDE ESTABLISHING SHOT from slightly above: the white marble Moon temple of the reference picture (blue domes, arches, stairs, glowing blue magic-circle plaza) on the grey cratered Moon, the big blue Earth rising over the horizon, stars. Same temple design as the reference, redrawn as anime background art."
+    },
+    {
+      "id": "mvs2/bg-rocket-a",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg",
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Top-tier Japanese TV anime key art in the style of a modern high-budget dark-fantasy battle anime (sakuga quality): crisp confident line art, bold cel shading with hard shadow shapes, dramatic cinematic lighting with strong rim light and glowing highlights, rich deep colours, painterly detailed anime background art, dynamic camera, film grain, anamorphic feel. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive in the picture. The rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles) standing upright on the grey Moon surface in front of the white Moon temple, GIGANTIC, as tall as a 20-storey building. Its round side hatch is OPEN at the bottom with a metal BOARDING STAIRWAY folded down to the moon dust, warm light spilling out of the door. LOW ANGLE from the ground near the stairs. Big blue Earth in the starry sky. Same rocket design as the reference, redrawn as anime art."
+    },
+    {
+      "id": "mvs2/bg-rocket-b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg",
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Top-tier Japanese TV anime key art in the style of a modern high-budget dark-fantasy battle anime (sakuga quality): crisp confident line art, bold cel shading with hard shadow shapes, dramatic cinematic lighting with strong rim light and glowing highlights, rich deep colours, painterly detailed anime background art, dynamic camera, film grain, anamorphic feel. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive in the picture. WIDE SHOT: the rocket of the rocket reference (black hull with gold filigree, pink and cyan neon, swept-back fins level with three bronze nozzles) standing upright on the grey Moon plaza in front of the white Moon temple, its round hatch OPEN with a metal BOARDING STAIRWAY extended down to the ground, light pouring out of the doorway. Blue Earth in the black starry sky. Same rocket design as the reference, redrawn as anime art."
+    },
+    {
+      "id": "mvs2/bg-moon-a",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Top-tier Japanese TV anime key art in the style of a modern high-budget dark-fantasy battle anime (sakuga quality): crisp confident line art, bold cel shading with hard shadow shapes, dramatic cinematic lighting with strong rim light and glowing highlights, rich deep colours, painterly detailed anime background art, dynamic camera, film grain, anamorphic feel. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive in the picture. A simple, clean Moon landscape: grey cratered lunar ground with soft rolling hills, a calm black starry sky and the big blue Earth hanging in the sky. Nothing else: no buildings, no rocket, no objects. Plenty of open ground in the foreground for characters to be added later. Calm, beautiful."
+    },
+    {
+      "id": "mvs2/bg-moon-b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Top-tier Japanese TV anime key art in the style of a modern high-budget dark-fantasy battle anime (sakuga quality): crisp confident line art, bold cel shading with hard shadow shapes, dramatic cinematic lighting with strong rim light and glowing highlights, rich deep colours, painterly detailed anime background art, dynamic camera, film grain, anamorphic feel. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive in the picture. A simple Moon landscape at a low camera height: grey moon dust and small craters in the foreground, a smooth horizon, a deep black starry sky with a faint milky way and the blue Earth low in the sky. Nothing else: no buildings, no rocket, no objects. Open empty ground for characters. Minimal and atmospheric."
     }
   ],
   "redo": []
