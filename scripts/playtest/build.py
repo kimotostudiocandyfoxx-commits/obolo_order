@@ -94,10 +94,17 @@ def obolon_back():
 
 SRC = 'design/cast/playtest'
 # the painted pictures shown as they are (design/playtest-art-queue.json)
-PLATES = ['pp-hand', 'pp-head', 'pp-moon-kimorin', 'hatch-pinpon-earth', 'hatch-pinpon-sun', 'kimorin-holds-pinpon']
+PLATES = ['pp-hand', 'pp-head', 'pp-moon-kimorin', 'hatch-pinpon-earth', 'hatch-pinpon-sun', 'kimorin-holds-pinpon',
+          # the eggs over the Moon temple's water bowl (the same terrace as s/moon-bowl)
+          'egg-bowl-stir', 'egg-bowl-rise', 'egg-bowl-float', 'egg-bowl-gem-moon', 'egg-bowl-crack-moon', 'egg-bowl-gem-sun', 'egg-bowl-crack-sun',
+          # the robe without the dragon wing (e3904ed4) and the run back with the goggles up (playtest 2026-11-30)
+          'kimorin-sun-nowing', 'd2-kimorin-after-nowing', 'd2-moon-bed-nowing', 'd2-hall-run-goggles-up']
 # KIMORIN facing us, painted twice (the second an edit with the mouth open): the box around his mouth in the painting
 # (x0, y0, x1, y1 at 1080×1920) where the open mouth is cut out as the still's mouth patch (media.ts STILL_MOUTH)
-MOUTHS = {'rv-kimorin': (622, 892, 734, 962), 'tk-kimorin': None}
+MOUTHS = {'rv-kimorin': None, 'tk-kimorin': None, 'tk-kimorin-shock': None, 'tk-kimorin-sky': None,
+          'bw-kimorin': None, 'bw-kimorin-robe': None, 'd2-gate-kimorin-face-goggles-up': None}
+# KIMORIN's back views painted on chroma green → cut-outs in apps/web/public/onboarding (as scripts/rocket/build.py)
+CUTOUTS = ['kb-ots-robe', 'kb-back-straight']
 
 
 def moon_bowl():
@@ -149,6 +156,22 @@ def talking(i):
     return True
 
 
+def cutouts():
+    import importlib.util
+    # scripts/rocket/build.py (the shared matte and the green taken out of the feathers), loaded under its own name:
+    # it imports scripts/cast/build.py as `build`
+    spec = importlib.util.spec_from_file_location('rocket_build', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rocket', 'build.py'))
+    rocket = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rocket)
+    rocket.SRC = SRC
+    done = []
+    for i in CUTOUTS:
+        if os.path.exists(f'{SRC}/{i}.jpg'):
+            im, a, n = rocket.cutout(i)
+            done.append((i, im.size, n))
+    return done
+
+
 if __name__ == '__main__':
     gate_open()
     mouth_only()
@@ -156,3 +179,4 @@ if __name__ == '__main__':
     print('wrote', f'{OUT}/d2-gate-open.jpg', f'{OUT}/d2-kimorin-mouth-only.jpg', f'{OUT}/d2-kimorin-mouth-only-mouth.webp')
     print('plates', plates())
     print('talking', [i for i in MOUTHS if talking(i)])
+    print('cutouts', cutouts())

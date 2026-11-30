@@ -24,7 +24,8 @@ COLOUR = {'green': 'green', 'blue': 'blue', 'magenta': 'magenta', 'cyan': 'cyan'
 # a trial: only the stems given (python3 scripts/kimorin/make-queue.py kimorin-i-talk …)
 ARGS = sys.argv[1:]
 REDO_STEMS = set(ARGS[ARGS.index('--redo') + 1:]) if '--redo' in ARGS else set()
-ONLY = set(ARGS[:ARGS.index('--redo')] if '--redo' in ARGS else ARGS) | REDO_STEMS
+# --redo alone keeps the whole queue (only the stems named are painted again); stems before it are a trial
+ONLY = set(ARGS[:ARGS.index('--redo')] if '--redo' in ARGS else ARGS)
 
 FACE_REF = 'design/story/refs/cast/kimorin-face-ref.png'
 RAW = 'design/kimorin'
@@ -51,11 +52,12 @@ LOOKS = {
                    "He wears a white, slightly worn laboratory coat over a black shirt, a leather tool belt with small brass gadgets, "
                    "brass steampunk goggles pushed UP onto the top of his head above the forehead mark (his glowing eye slits are visible), "
                    "and a small silver box-shaped device on top of his head between the ears with a thin coiled cable."),
-    # after the dragon on the Moon: red robe, sunglasses on
-    'kimorin-xs': ("apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    # the robe of his space look (D03-S004d), sunglasses on — NO dragon wing (client e3904ed4, 2026-11-29): the costume
+    # reference is the wingless repaint design/cast/playtest/kimorin-sun-nowing.jpg (design/playtest-art-queue.json)
+    'kimorin-xs': ("design/cast/playtest/kimorin-sun-nowing.jpg",
                    "He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, "
                    "a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes "
-                   "(the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side."),
+                   "(the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers."),
 }
 POSES = {
     'stand': "Pose: standing relaxed and upright facing the viewer, arms down at his sides. Calm expression, mouth closed.",
@@ -100,7 +102,7 @@ for look, (costume, dress) in LOOKS.items():
         src = f'{RAW}/{stem}.jpg'
         items.append({'id': f'{stem}-o', 'w': 1536, 'h': 2048, 'size': [960, 1280], 'always': False, 'refs': [src], 'prompt': OPEN})
         items.append({'id': f'{stem}-notail', 'w': 1536, 'h': 2048, 'size': [960, 1280], 'always': False, 'refs': [src],
-                      'prompt': NOTAIL.format(wing=' and the small dragon wing' if look == 'kimorin-xs' else '')})
+                      'prompt': NOTAIL.format(wing='')})
 
 # a repainted pose: its old pictures are deleted, so the pose is painted first and its edits wait for it
 # (paint.mjs's redo would edit the old picture in the same pass)

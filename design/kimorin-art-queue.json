@@ -31,7 +31,7 @@
    "refs": [
     "design/kimorin/kimorin-i.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-notail",
@@ -45,7 +45,7 @@
    "refs": [
     "design/kimorin/kimorin-i.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-talk",
@@ -74,7 +74,7 @@
    "refs": [
     "design/kimorin/kimorin-i-talk.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-talk-notail",
@@ -88,7 +88,7 @@
    "refs": [
     "design/kimorin/kimorin-i-talk.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-lecture",
@@ -117,7 +117,7 @@
    "refs": [
     "design/kimorin/kimorin-i-lecture.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-lecture-notail",
@@ -131,7 +131,7 @@
    "refs": [
     "design/kimorin/kimorin-i-lecture.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-joy",
@@ -160,7 +160,7 @@
    "refs": [
     "design/kimorin/kimorin-i-joy.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-joy-notail",
@@ -174,7 +174,7 @@
    "refs": [
     "design/kimorin/kimorin-i-joy.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-point",
@@ -203,7 +203,7 @@
    "refs": [
     "design/kimorin/kimorin-i-point.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-point-notail",
@@ -217,7 +217,7 @@
    "refs": [
     "design/kimorin/kimorin-i-point.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-shock",
@@ -246,7 +246,7 @@
    "refs": [
     "design/kimorin/kimorin-i-shock.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-shock-notail",
@@ -260,7 +260,7 @@
    "refs": [
     "design/kimorin/kimorin-i-shock.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-smug",
@@ -289,7 +289,7 @@
    "refs": [
     "design/kimorin/kimorin-i-smug.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-smug-notail",
@@ -303,7 +303,7 @@
    "refs": [
     "design/kimorin/kimorin-i-smug.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-tears",
@@ -332,7 +332,7 @@
    "refs": [
     "design/kimorin/kimorin-i-tears.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-tears-notail",
@@ -346,7 +346,7 @@
    "refs": [
     "design/kimorin/kimorin-i-tears.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-think",
@@ -375,7 +375,7 @@
    "refs": [
     "design/kimorin/kimorin-i-think.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-think-notail",
@@ -389,7 +389,7 @@
    "refs": [
     "design/kimorin/kimorin-i-think.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-i-blush",
@@ -418,7 +418,7 @@
    "refs": [
     "design/kimorin/kimorin-i-blush.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-i-blush-notail",
@@ -432,7 +432,7 @@
    "refs": [
     "design/kimorin/kimorin-i-blush.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu",
@@ -461,7 +461,7 @@
    "refs": [
     "design/kimorin/kimorin-iu.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-notail",
@@ -475,7 +475,7 @@
    "refs": [
     "design/kimorin/kimorin-iu.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-talk",
@@ -504,7 +504,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-talk.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-talk-notail",
@@ -518,7 +518,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-talk.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-lecture",
@@ -547,7 +547,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-lecture.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-lecture-notail",
@@ -561,7 +561,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-lecture.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-joy",
@@ -590,7 +590,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-joy.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-joy-notail",
@@ -604,7 +604,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-joy.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-point",
@@ -633,7 +633,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-point.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-point-notail",
@@ -647,7 +647,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-point.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-shock",
@@ -676,7 +676,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-shock.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-shock-notail",
@@ -690,7 +690,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-shock.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-smug",
@@ -719,7 +719,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-smug.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-smug-notail",
@@ -733,7 +733,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-smug.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-tears",
@@ -762,7 +762,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-tears.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-tears-notail",
@@ -776,7 +776,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-tears.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-think",
@@ -805,7 +805,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-think.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-think-notail",
@@ -819,7 +819,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-think.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-iu-blush",
@@ -848,7 +848,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-blush.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-iu-blush-notail",
@@ -862,7 +862,7 @@
    "refs": [
     "design/kimorin/kimorin-iu-blush.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-sun",
@@ -874,10 +874,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: standing relaxed and upright facing the viewer, arms down at his sides. Calm expression, mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: standing relaxed and upright facing the viewer, arms down at his sides. Calm expression, mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-sun-o",
@@ -891,7 +891,7 @@
    "refs": [
     "design/kimorin/kimorin-sun.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-sun-notail",
@@ -905,7 +905,7 @@
    "refs": [
     "design/kimorin/kimorin-sun.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-talk",
@@ -917,10 +917,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: facing the viewer, one paw held out forward, open palm up, as if calmly explaining something. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: facing the viewer, one paw held out forward, open palm up, as if calmly explaining something. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-talk-o",
@@ -934,7 +934,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-talk.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-talk-notail",
@@ -948,7 +948,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-talk.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-lecture",
@@ -960,10 +960,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: facing the viewer, one paw raised with the index finger pointing straight up like a teacher, the other paw open at his side. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: facing the viewer, one paw raised with the index finger pointing straight up like a teacher, the other paw open at his side. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-lecture-o",
@@ -977,7 +977,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-lecture.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-lecture-notail",
@@ -991,7 +991,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-lecture.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-joy",
@@ -1003,10 +1003,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: both arms spread wide open, delighted and happy, body bouncing. A wide closed-mouth smile. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: both arms spread wide open, delighted and happy, body bouncing. A wide closed-mouth smile. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-joy-o",
@@ -1020,7 +1020,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-joy.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-joy-notail",
@@ -1034,7 +1034,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-joy.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-point",
@@ -1046,10 +1046,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: facing the viewer, pointing one paw straight at the viewer, confident, the other paw on his hip. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: facing the viewer, pointing one paw straight at the viewer, confident, the other paw on his hip. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-point-o",
@@ -1063,7 +1063,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-point.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-point-notail",
@@ -1077,7 +1077,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-point.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-shock",
@@ -1089,10 +1089,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: startled, leaning back a little, both paws raised up beside his head, tiny round surprised mouth. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: startled, leaning back a little, both paws raised up beside his head, tiny round surprised mouth. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-shock-o",
@@ -1106,7 +1106,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-shock.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-shock-notail",
@@ -1120,7 +1120,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-shock.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-smug",
@@ -1132,10 +1132,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: one paw under his chin, the other paw on his hip, chin raised proudly, smug and pleased with himself. Mouth closed in a smug little smile. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: one paw under his chin, the other paw on his hip, chin raised proudly, smug and pleased with himself. Mouth closed in a smug little smile. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-smug-o",
@@ -1149,7 +1149,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-smug.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-smug-notail",
@@ -1163,7 +1163,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-smug.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-tears",
@@ -1175,10 +1175,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: both paws clasped together in front of his chest, deeply moved, small drops of glowing blue light falling like tears from under his sunglasses. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: both paws clasped together in front of his chest, deeply moved, small drops of glowing blue light falling like tears from under his sunglasses. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-tears-o",
@@ -1192,7 +1192,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-tears.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-tears-notail",
@@ -1206,7 +1206,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-tears.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-think",
@@ -1218,10 +1218,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: one paw at his chin, head tilted slightly, thinking hard. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: one paw at his chin, head tilted slightly, thinking hard. Mouth closed. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-think-o",
@@ -1235,7 +1235,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-think.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-think-notail",
@@ -1249,7 +1249,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-think.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   },
   {
    "id": "kimorin-xs-blush",
@@ -1261,10 +1261,10 @@
    ],
    "always": false,
    "refs": [
-    "apps/web/public/onboarding/s/kimorin-xs-talk.jpg",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "design/story/refs/cast/kimorin-face-ref.png"
    ],
-   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely), and a small white dragon wing behind him on one side. Pose: shy and flustered, shoulders raised, both paws held together in front of his chest, fidgeting. His face is blushing: soft pink-red blush across both cheeks, two small embarrassed sweat drops beside his head, tiny wobbly closed mouth. (Only the blush is new; the face design stays the same.) Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
+   "prompt": "Picture 1 shows his costume and body; picture 2 shows his exact face design — copy both faithfully, the same character in every detail. KIMORIN is a small chibi fox-spirit character, about three heads tall, standing. His face (copy it exactly from the face reference picture): a smooth round pure-white porcelain fox-mask face with no nose and no muzzle; on the forehead a small blue three-petal leaf mark; his eyes are hidden: the two dark round lenses of his round black sunglasses sit directly ON his face over the eyes and cover them completely, no eye slits visible (in picture 2 the eyes show and the glasses are pushed up — NOT here: here the lenses are worn down over the eyes, nothing is pushed up onto his head); a blue spiral on each cheek; a tiny thin dark ω-shaped cat mouth in the middle of the lower face. Big pointed white fox ears with deep blue insides and white fluffy fur. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. White paw hands with blue paw pads, white feet with blue paw pads. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels, round black sunglasses with a thin silver frame worn over his eyes (the black lenses hide the eye slits completely). NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers. Pose: shy and flustered, shoulders raised, both paws held together in front of his chest, fidgeting. His face is blushing: soft pink-red blush across both cheeks, two small embarrassed sweat drops beside his head, tiny wobbly closed mouth. (Only the blush is new; the face design stays the same.) Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline. Highly detailed painterly anime render, soft studio light from the front. No text, no letters."
   },
   {
    "id": "kimorin-xs-blush-o",
@@ -1278,7 +1278,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-blush.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the eyes, not the face marks, not the cheeks or any blush on them, not the hands. No text."
   },
   {
    "id": "kimorin-xs-blush-notail",
@@ -1292,7 +1292,7 @@
    "refs": [
     "design/kimorin/kimorin-xs-blush.jpg"
    ],
-   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure green (#00FF00) background — but remove the whole fan of tail feathers and the small dragon wing behind him, so the flat pure green background shows where they were. Everything else stays exactly as it is. No text."
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
   }
  ],
  "redo": []
