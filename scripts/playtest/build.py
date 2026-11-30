@@ -92,6 +92,28 @@ def obolon_back():
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').save('apps/web/public/onboarding/obolon-back.webp', 'WEBP', quality=90, method=6, exact=True)
 
 
+def hall_no_orb(cx=360, cy=730, r=66, pad=6):
+    """s/d2-hall without the black orb painted in its pillar of light (client 2026-11-30: in the Earth temple's
+    over-the-shoulder shot 'tr-obolon' the client's OBOLON is laid over that painted orb and floats — the painted
+    corona peeked out above / below his and read as two OBOLONs overlapping). Each column of the orb's disc (centre
+    (360, 730), ring radius 46, glow to ~66 at 720×1280) is filled from the hall just above to just below it, so the
+    vertical beam and the pillars' lines run on through; feathered, a faint grain"""
+    a = np.asarray(Image.open(f'{OUT}/d2-hall.jpg').convert('RGB')).astype(np.float32)
+    out = a.copy()
+    h, w = a.shape[:2]
+    for x in range(cx - r - pad, cx + r + pad + 1):
+        half = int(np.sqrt(max((r + pad) ** 2 - (x - cx) ** 2, 0)))
+        y0, y1 = cy - half - 1, cy + half + 1
+        top, bot = a[y0 - 4:y0 + 1, x].mean(0), a[y1:y1 + 5, x].mean(0)
+        t = np.linspace(0, 1, y1 - y0 + 1)[:, None]
+        out[y0:y1 + 1, x] = top * (1 - t) + bot * t
+    y, x = np.mgrid[0:h, 0:w]
+    m = np.clip((r + pad - np.hypot(x - cx, y - cy)) / pad, 0, 1)[..., None]
+    out = out + np.random.default_rng(3).normal(0, 3.0, out.shape) * m
+    res = a * (1 - m) + out * m
+    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/d2-hall-noorb.jpg', quality=88, optimize=True, progressive=True)
+
+
 SRC = 'design/cast/playtest'
 # the painted pictures shown as they are (design/playtest-art-queue.json)
 PLATES = ['pp-hand', 'pp-head', 'pp-moon-kimorin', 'hatch-pinpon-earth', 'hatch-pinpon-sun', 'kimorin-holds-pinpon',
@@ -182,7 +204,8 @@ if __name__ == '__main__':
     gate_open()
     mouth_only()
     obolon_back()
-    print('wrote', f'{OUT}/d2-gate-open.jpg', f'{OUT}/d2-kimorin-mouth-only.jpg', f'{OUT}/d2-kimorin-mouth-only-mouth.webp')
+    hall_no_orb()
+    print('wrote', f'{OUT}/d2-hall-noorb.jpg', f'{OUT}/d2-gate-open.jpg', f'{OUT}/d2-kimorin-mouth-only.jpg', f'{OUT}/d2-kimorin-mouth-only-mouth.webp')
     print('plates', plates())
     print('talking', [i for i in MOUTHS if talking(i)])
     print('cutouts', cutouts())
