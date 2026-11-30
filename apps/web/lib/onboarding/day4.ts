@@ -30,6 +30,17 @@ const DAY4_OLD: Step[] = [
   { t: 'bgm', track: 'moon' },
   { t: 'caption', text: '4日目' },
   { t: 'still', image: 's/moon-temple' }, // 月の神殿。窓の外に、青い地球。光の柱の中に、黒い球のOBOLON
+  // M-R366 (client 2026-11-30): opened once day 3's countdown has reached 0 — the new planet; Bluena is handed over here
+  // now (moved from day 3's morning, provisional: the client is asked)
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: 'よし、、、それでは、新しい惑星に、行くぞ。' },
+  // 光の柱から、丸いものが一つ、ふわりと降りてくる。白くて低い円柱。ふちが紫に光り、上の面に、地球と月がひとつになった青い光の球
+  { t: 'still', image: 's/bluena' },
+  { t: 'se', sound: 'sparkle' },
+  { t: 'say', who: 'OBOLON', text: 'これを、持っていけ。、、、Bluenaだ。使い方は、あとで、教える。' },
+  { t: 'caption', text: 'Bluenaを手に入れた' },
+  { t: 'set', key: 'f_d04_bluena', value: 'true' },
+  { t: 'still', image: 's/moon-temple', fade: 0.6 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   ...kimorinBack(4), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます、{neo}。' },

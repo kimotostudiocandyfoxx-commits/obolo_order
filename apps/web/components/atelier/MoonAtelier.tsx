@@ -12,6 +12,8 @@ import { MiniPlayer } from './MiniPlayer';
 import { useAtelierCtx } from './ctx';
 import { editWithBati, VIEW_EVENT, type ViewAsk } from '@/lib/bluena/edit';
 import { hasBluena, Shell } from './Shell';
+import { CardScanButton } from '@/components/dachi/CardScan';
+import { PlanetSelector } from './PlanetSelector';
 import { dachiLinkOf, threadsInDrawer, type RenderThread, type ThreadInfo } from './threads';
 
 /** the old atelier kinds a link may still carry (?kind=…) → what the chat asks for */
@@ -97,7 +99,18 @@ export function MoonAtelier({ threads, renderThread }: { threads?: ThreadInfo[];
     const s = q.toString();
     router.push(s ? `${path}?${s}` : path, { scroll: false });
   };
-  const banner = <MoonTabs tab={tab} bati={partner.name} unread={threads?.some((t) => !!t.unread)} onTab={(t) => go(t)} />;
+  // M-R366 (D04-S007): at the banner's right, the small オボロカード button (read someone's card: camera or a picture);
+  // it glints on day 3, the day it is first shown
+  const banner = (
+    <div className="flex flex-col items-center" data-testid="moon-banner">
+      {/* 094b8a43: where to go — the Moon under the cursor, the planets visited beside it */}
+      <PlanetSelector />
+      <div className="flex items-center">
+        <MoonTabs tab={tab} bati={partner.name} unread={threads?.some((t) => !!t.unread)} onTab={(t) => go(t)} />
+        <CardScanButton glint={me?.journeyDay === 3} />
+      </div>
+    </div>
+  );
   const back = () => router.back();
   // a ダチ talk opened here goes back by the history; one opened by a link / a refresh goes to the row in its place
   const openedHere = useRef(false);

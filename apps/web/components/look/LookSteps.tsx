@@ -390,7 +390,7 @@ export function LookStepsPanel({
 }
 
 /** where the bowl of water is on the screen (px), from the temple plate as it covers the screen */
-interface Bowl {
+export interface Bowl {
   x: number;
   y: number;
   w: number;
@@ -402,7 +402,7 @@ interface Bowl {
  * Client 2026-11-29: the background of the latest {bati} chat (BatiFirstTalk / AtelierChat) — the Moon temple with its
  * water bowl (TEMPLE_PLATE), not blurred, covering the screen; the children are placed by the bowl's place on it.
  */
-function TemplePlate({ children }: { children: (bowl: Bowl) => ReactNode }) {
+export function TemplePlate({ children }: { children: (bowl: Bowl) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ W: number; H: number } | null>(null);
   useEffect(() => {
@@ -456,7 +456,7 @@ const MOTES: [number, number, number, number, number, number][] = [
  * on the figure only, a beam from the water, light motes drifting up round it, a slow float and sway. Transform and
  * opacity only; prefers-reduced-motion: still (no float, no motes).
  */
-function Hologram({ picture, x, bottom, height, beam, width, casting, children }: { picture: string; x: number; bottom: number; height: number; beam: number; width: number; casting: boolean; children?: ReactNode }) {
+export function Hologram({ picture, x, bottom, height, beam, width, casting, children }: { picture: string; x: number; bottom: number; height: number; beam: number; width: number; casting: boolean; children?: ReactNode }) {
   const w = Math.min(height * 0.9, width * 2.1);
   const mask = { WebkitMaskImage: `url("${picture}")`, maskImage: `url("${picture}")`, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'bottom', maskPosition: 'bottom' } as const;
   return (

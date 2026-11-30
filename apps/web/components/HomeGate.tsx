@@ -2,7 +2,8 @@
 
 import { isActiveMember, JOURNEY_DONE, JOURNEY_WAIT_MS, journeyWaitSkippable, LAP2_DONE, lap2Done } from '@obolo/shared';
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { MoonHome } from '@/components/atelier/MoonHome';
 import { Lap2Story } from '@/components/lap2/Lap2Story';
 import { EggMorning } from '@/components/bati/EggMorning';
 import { eggReady } from '@/components/bati/BatiSheet';
@@ -42,6 +43,14 @@ export function HomeGate({ children }: { children: ReactNode }) {
     if (isActiveMember(me) && lap2Done(me.story) < LAP2_DONE) return <Lap2Gate>{children}</Lap2Gate>;
     return <>{children}</>;
   }
+  // M-R366 (client 2026-11-30): day 3 ends on the Moon home — {bati}'s chat and the great hall of the ダチ, free to talk and
+  // to add ダチ — with the day's countdown at the top right (NewPlanetClock, root layout); at 0 day 4 opens
+  if (me.journeyCompletedAt && day === 3)
+    return (
+      <Suspense fallback={<div className="fixed inset-0 bg-black" />}>
+        <MoonHome />
+      </Suspense>
+    );
   if (me.journeyCompletedAt) {
     const batiName = me.bati?.name || 'バティ';
     const noSkip = noSkipWaitWords(day, batiName);

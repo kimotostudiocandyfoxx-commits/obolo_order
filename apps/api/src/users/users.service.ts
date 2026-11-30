@@ -10,6 +10,7 @@ import {
   nextJourneyDay,
   JOURNEY_PAYMENT,
   JOURNEY_WAIT_MS,
+  waitStartOf,
   journeyWaitSkippable,
   MONTHLY_GRANT_MANA,
   type AtelierLayout,
@@ -341,7 +342,8 @@ export class UsersService {
     const [u] = await this.db.write
       .update(users)
       .set({
-        journeyCompletedAt: new Date(),
+        // M-R366: day 3's wait counts from the moment its countdown appeared in the story (waitStartOf)
+        journeyCompletedAt: new Date(waitStartOf(body.answers)),
         // M-R231: the first journey's last day done — the day after (the 2nd egg's morning) opens after the day's wait
         ...(body.day === JOURNEY_PAYMENT && !cur.batiEggAt ? { batiEggAt: new Date(Date.now() + JOURNEY_WAIT_MS) } : {}),
         onboardingJson: { ...cur.onboardingJson, ...Object.fromEntries(Object.entries(body.answers ?? {}).map(([k, v]) => [`d${body.day}.${k}`, v])) },

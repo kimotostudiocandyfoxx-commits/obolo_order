@@ -32,7 +32,8 @@ describe('M-R360 〔Bluenaにしまう〕 / 〔Bluenaから送る〕', () => {
   });
 
   it('day 3: the first stranger’s kororin on Saturn — {bati}’s hint once, [save / none] as f_d04_bluena_save', () => {
-    for (const d of [DAY3_BEFORE, DAY3_NEW_HOME]) {
+    // M-R366: the light day 3 (DAY3_NEW_HOME) has no words on Saturn — only the long day of before asks it
+    for (const d of [DAY3_BEFORE]) {
       const home = d.findIndex((s) => s.t === 'home' && s.planet === 'saturn' && s.place === 'takoyaki');
       expect(d.slice(home + 1, home + 1 + D3_BLUENA_SAVE.length)).toEqual(D3_BLUENA_SAVE);
     }

@@ -76,7 +76,12 @@ export type PictureFx =
   | 'grown-egg'
   | 'grown-egg-choose'
   | 'grown-egg-moon'
-  | 'grown-egg-sun';
+  | 'grown-egg-sun'
+  /**
+   * D04-S007 (M-R366): the Moon home's top bar as it will be — the {bati}・ダチ banner and, at its right, the small
+   * オボロカード button glinting (OBOLON 「ここのボタンで、、、読み込める。」)
+   */
+  | 'card-button';
 
 export type Step =
   /**
@@ -321,7 +326,31 @@ export type Step =
    * M-R356 (D04-S007): 〔オボロカードを見る〕 — the card sheet (lib/oboloCard/unlock.ts introduceOboloCard, the root
    * layout's OboloCardHost); the story goes on when it is closed.
    */
-  | { t: 'obolocard' }
+  | {
+      t: 'obolocard';
+      /**
+       * M-R366 (D04-S007): the small, simple magic card instead of the sheet — {neo}'s space look and the round code;
+       * a tap puts it away and the story goes on (f_obolo_card_seen)
+       */
+      small?: boolean;
+    }
+  /**
+   * D04-S004 (M-R366): the first kororin at the Moon temple's water bowl — a hold-to-record mic; nothing heard → `retry`
+   * ({bati}); the words become a kororin made for real (POST /media/voice → its words → POST /saturn/posts, kept for
+   * {neo}) that rises over the water like the look's hologram and sings them in {neo}'s own voice (`sing`); then `made`
+   * ({bati}) and the magic-light buttons 〔土星に飛ばす〕〔マイレコードに飛ばす〕 (no dachi yet on day 3): it flies for real
+   * (POST /saturn/posts/:id/publish with the scope), fades away and OBOLON says `flown[scope]`. Another one from the mic,
+   * as often as wanted; 〔次へ〕 goes on. Saves f_d04_colorin, f_send_scope_d04 (planet / mine), f_send_scope_planet /
+   * f_send_scope_mine, kororinWords.
+   */
+  | { t: 'bowl'; retry: ScriptLine; sing: ScriptLine; made: ScriptLine; flown: { planet: ScriptLine; mine: ScriptLine } }
+  /**
+   * D04-S007 (M-R366): the countdown to the next planet — text only, fading up in the middle 「新しい惑星まで　24:00:00」
+   * (unlike days 1–2's), then gliding to the top right, small, where it counts the 24 hours for the rest of the day (the
+   * Moon plaza, the chats) and afterwards on the Moon home (components/onboarding/NewPlanetClock). Its first second is
+   * kept in the day's answers (WAIT_FROM_KEY): the day's wait counts from it.
+   */
+  | { t: 'countdown'; text: string }
   /**
    * 星のホーム inside the story (M-R257 / M-R258 / M-R259): the planet home full screen with a scripted place
    * (lib/planetHome/storyHomes) — `takoyaki`: the takoyaki siblings' record (D04-S005), `neo`: {neo}'s record with the
@@ -338,8 +367,14 @@ export type Step =
       // M-R343: days 8–10 too — Pluto / Neptune / Uranus, the resident's place and {neo}'s (new homes only)
       planet: 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'pluto' | 'neptune' | 'uranus';
       place: 'takoyaki' | 'host' | 'neo';
-      /** what lets the story go on: 〔次へ〕 (the default), or opening {neo}'s own place (`door`: then 〔次へ〕 appears) */
-      until?: 'next' | 'door';
+      /**
+       * what lets the story go on: 〔次へ〕 (the default), or opening {neo}'s own place (`door`: then 〔次へ〕 appears).
+       * `cypher` (M-R366, D04-S003): no words at all, only hands — pop about `pops` kororins, then a hand at ▶; ▶ starts
+       * the cypher and the story goes on once about `pops` have sung in it (f_d04_touched, f_d04_cypher)
+       */
+      until?: 'next' | 'door' | 'cypher';
+      /** with `cypher`: how many kororins first (on the home) and then in the cypher (the script's 「6個ぐらい」) */
+      pops?: number;
       /** M-R352: today's work is in {neo}'s own place once it was sent (any scope: SEND_SCOPE_FLAGS of the planet) */
       sent?: boolean;
     }

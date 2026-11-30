@@ -1,0 +1,104 @@
+import { journeyWaitSkippable, waitStartOf, WAIT_FROM_KEY, WAIT_FROM_MAX_MS } from '@obolo/shared';
+import { describe, expect, it } from 'vitest';
+import { D3_COUNTDOWN, D3_POPS, DAY3, DAY3_LIGHT } from './day3';
+import { DAY4_NEW_HOME } from './day4';
+import { MVS } from './mv';
+import { SATURN_SONG_URL } from './media';
+import type { Step } from './script';
+import { STORIES } from './stories';
+import { NEW_PLANET_TEXT, clockText } from '@/components/onboarding/NewPlanetClock';
+
+const at = (d: Step[], f: (s: Step) => boolean) => d.findIndex(f);
+const says = (d: Step[]) => d.flatMap((s) => (s.t === 'say' ? [s.text] : []));
+const sets = (d: Step[]) => d.flatMap((s) => (s.t === 'set' ? [`${s.key}=${s.value}`] : []));
+
+describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
+  const d = DAY3_LIGHT;
+  it('is the day played (the new homes are on)', () => {
+    expect(DAY3).toBe(DAY3_LIGHT);
+    expect(STORIES[3].steps).toBe(DAY3_LIGHT);
+  });
+  it('the morning without Bluena → 〔ロケットに乗る〕 → the Saturn song (one placeholder still, the song on R2) → straight onto the home', () => {
+    expect(says(d).some((t) => t.includes('Bluena'))).toBe(false);
+    expect(d.some((s) => s.t === 'caption' && s.text === 'Bluenaを手に入れた')).toBe(false);
+    const board = at(d, (s) => s.t === 'action' && s.label === 'ロケットに乗る');
+    const mv = at(d, (s) => s.t === 'mv');
+    const home = at(d, (s) => s.t === 'home');
+    expect(d[mv]).toEqual({ t: 'mv', id: 'saturn' });
+    expect(board).toBeGreaterThan(0);
+    expect(mv).toBeGreaterThan(board);
+    // no lines, no notices (no oshi screen) between the button and the home
+    expect(d.slice(board, home).some((s) => s.t === 'say' || s.t === 'notice' || s.t === 'caption')).toBe(false);
+    expect(MVS.saturn.src).toBe(SATURN_SONG_URL);
+    expect(SATURN_SONG_URL).toBe('https://media.obolo.life/story/saturn-mv/saturn-song.mp3');
+    expect(MVS.saturn.duration).toBe(85.7);
+    expect(MVS.saturn.cuts).toHaveLength(1);
+    expect(MVS.saturn.cuts.some((c) => c.hold)).toBe(false);
+  });
+  it('Saturn: no words, only hands — about six pops, ▶, about six in the cypher; the sister and {bati} → the Moon; the 88 minutes on Saturn only', () => {
+    const home = d.find((s) => s.t === 'home');
+    expect(home).toEqual({ t: 'home', planet: 'saturn', place: 'takoyaki', until: 'cypher', pops: D3_POPS });
+    expect(D3_POPS).toBe(6);
+    const i = d.indexOf(home!);
+    const on = at(d, (s) => s.t === 'clock' && s.on);
+    const off = at(d, (s) => s.t === 'clock' && !s.on);
+    expect(on).toBeGreaterThan(at(d, (s) => s.t === 'mvend'));
+    expect(on).toBeLessThan(i);
+    expect(off).toBeGreaterThan(i);
+    expect(off).toBeLessThan(at(d, (s) => s.t === 'scene' && s.id === 'D04-S004'));
+    const sceneSays = d.slice(at(d, (s) => s.t === 'scene' && s.id === 'D04-S003'), i).filter((s) => s.t === 'say' || s.t === 'notice');
+    expect(sceneSays).toEqual([]);
+    expect(says(d)).toContain('{name}、コロリンが何か、もう分かったワね。');
+    expect(says(d)).toContain('それじゃあ、コロリンを、作りに行こう！');
+    expect(says(d)).not.toContain('{name}、コロリンが何か、もう分かったよね！');
+    expect(sets(d)).toEqual(expect.arrayContaining(['f_d04_touched=true', 'f_d04_cypher=true']));
+    // the siblings' talk of before is gone
+    expect(says(d).some((t) => t.includes('ZE'))).toBe(false);
+  });
+  it('the water bowl: the kororin made and flown for real, its lines kept in the step', () => {
+    const b = d.find((s) => s.t === 'bowl');
+    expect(b).toBeTruthy();
+    if (b?.t !== 'bowl') return;
+    expect(b.made.text).toBe('できた！　土星に、飛ばしてみよう！');
+    expect(b.flown.planet.text).toBe('、、、無事に、土星へ、飛んだな。');
+    expect(b.flown.mine.text).toBe('、、、無事に、マイレコードへ、飛んだな。');
+    expect(b.retry.who).toBe('バティ');
+    expect(d.some((s) => s.t === 'atelier' || s.t === 'kororin' || s.t === 'recordcolour')).toBe(false);
+  });
+  it('the Moon plaza: the countdown, the inviter, KIMORIN, the small card, its button — and the day ends there (no night)', () => {
+    const c = at(d, (s) => s.t === 'countdown');
+    expect(d[c]).toEqual({ t: 'countdown', text: D3_COUNTDOWN });
+    expect(D3_COUNTDOWN).toBe(NEW_PLANET_TEXT);
+    expect(d[c - 1]).toMatchObject({ t: 'say', who: 'OBOLON', text: '、、、明日は、、、別の惑星に、行くぞ。' });
+    const order = ['やぁ！', '私も、うんぽん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。', 'その時は、、、このOboloカードを、見せるんだ。', 'ここのボタンで、、、読み込める。'].map((t) => at(d, (s) => s.t === 'say' && s.text === t));
+    expect(order.every((k, j) => k > c && (j === 0 || k > order[j - 1]))).toBe(true);
+    expect(d.find((s) => s.t === 'obolocard')).toEqual({ t: 'obolocard', small: true });
+    expect(d[order[3] - 1]).toEqual({ t: 'fx', fx: 'card-button' });
+    expect(sets(d)).toEqual(expect.arrayContaining(['f_d04_inviter_dachi=true', 'f_kimorin_dachi=true', 'f_dachi_kimorin=true', 'f_obolo_card_seen=true']));
+    expect(d.some((s) => s.t === 'caption' && s.text === 'その夜')).toBe(false);
+    expect(d[d.length - 1]).toEqual({ t: 'end' });
+    // nobody invited: no one walks up
+    const br = d.find((s) => s.t === 'branch' && s.key === 'f_inviter');
+    expect(br).toMatchObject({ cases: { none: 'd3-plaza-end' } });
+  });
+  it('day 3 → 4 cannot be skipped; the wait counts from the countdown’s first second', () => {
+    expect(journeyWaitSkippable(1)).toBe(true);
+    expect(journeyWaitSkippable(2)).toBe(true);
+    expect(journeyWaitSkippable(3)).toBe(false);
+    const now = Date.parse('2026-11-30T10:00:00Z');
+    expect(waitStartOf({ [WAIT_FROM_KEY]: '2026-11-30T09:55:00Z' }, now)).toBe(Date.parse('2026-11-30T09:55:00Z'));
+    expect(waitStartOf({}, now)).toBe(now);
+    expect(waitStartOf({ [WAIT_FROM_KEY]: '2026-11-30T11:00:00Z' }, now)).toBe(now);
+    expect(waitStartOf({ [WAIT_FROM_KEY]: new Date(now - WAIT_FROM_MAX_MS - 1).toISOString() }, now)).toBe(now);
+    expect(clockText(24 * 3600_000)).toBe('24:00:00');
+    expect(clockText(3_723_400)).toBe('01:02:04');
+    expect(clockText(-5)).toBe('00:00:00');
+  });
+  it('day 4 opens with OBOLON 「よし、、、それでは、新しい惑星に、行くぞ。」 and Bluena', () => {
+    const s = says(DAY4_NEW_HOME);
+    expect(s.indexOf('よし、、、それでは、新しい惑星に、行くぞ。')).toBe(0);
+    expect(s.indexOf('これを、持っていけ。、、、Bluenaだ。使い方は、あとで、教える。')).toBe(1);
+    expect(s.indexOf('、、、木星へ、遊びに行け。')).toBeGreaterThan(1);
+    expect(sets(DAY4_NEW_HOME)).toContain('f_d04_bluena=true');
+  });
+});

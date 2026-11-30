@@ -13,6 +13,8 @@ import { samplePast } from '@/lib/planetTemplate/saturn';
 import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { storyHome, type StoryCastInput, type StoryPlace, type StoryPlanet } from '@/lib/planetTemplate/storyCast';
 import { viewsOf } from '@/lib/story/views';
+import { grooveRides, ridePopMs, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
+import { HandHint } from '@/components/story/HandHint';
 
 const KIND: Record<StoryPlanet, AtelierWork['kind']> = { saturn: 'voice', jupiter: 'art', mercury: 'song', mars: 'video', venus: 'radio', pluto: 'novel', neptune: 'game', uranus: 'goods' };
 
@@ -42,6 +44,7 @@ export function StoryNewHome({
   planet,
   place,
   until,
+  pops = 6,
   neo,
   inviter,
   sent,
@@ -50,7 +53,9 @@ export function StoryNewHome({
 }: {
   planet: StoryPlanet;
   place: StoryPlace;
-  until: 'next' | 'door';
+  until: 'next' | 'door' | 'cypher';
+  /** with `cypher`: about how many to pop on the home, then to hear in the cypher (D04-S003) */
+  pops?: number;
   neo: string;
   inviter?: string;
   sent: boolean;
@@ -107,9 +112,41 @@ export function StoryNewHome({
     done.current = true;
     onDone();
   };
+  // M-R366 (D04-S003, until 'cypher'): no words — a hand on the floor until the first pop; after about `pops` pops a hand
+  // at ▶; ▶ starts the cypher and once about `pops` kororins have sung in it the story goes on by itself
+  const [popped, setPopped] = useState(0);
+  const [cypher, setCypher] = useState(false);
+  const cypherAt = useMemo(() => {
+    // the cypher's kororins (everyone but {neo}'s own) ride in the groove's order: when the `pops`-th has said its words
+    const n = Math.max(1, view.around.length);
+    const k = Math.min(pops, n);
+    const at = grooveRides(n)
+      .map(ridePopMs)
+      .sort((a, b) => a - b)[k - 1];
+    return at + VOICE_AFTER_POP_MS + 2600;
+  }, [view.around.length, pops]);
+  useEffect(() => {
+    if (until !== 'cypher' || !cypher) return;
+    const t = setTimeout(go, cypherAt);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cypher, cypherAt, until]);
   const onEvent = (e: HomeEvent, id?: string) => {
     if (e === 'profile' && id === view.owner.id) setDoor(true);
+    if (e === 'open') setPopped((n) => n + 1);
+    if (e === 'play') setCypher(true);
   };
+  if (until === 'cypher')
+    return (
+      <div className="absolute inset-0 z-[40] overflow-hidden bg-[#04050d]" data-testid={`story-new-home-${planet}-${place}`} data-planet-home="new" data-popped={popped} data-cypher={cypher ? '1' : '0'}>
+        <PlanetTemplateHome key={`${planet}-${place}`} planet={p} view={view} me={me} hooks={hooks} onEvent={onEvent} />
+        {/* first: touch them (a hand tapping the record floor, then dragging) */}
+        {!cypher && popped === 0 && <HandHint x="50%" y="64%" kind="tap" testId="hand-pop" />}
+        {!cypher && popped === 1 && <HandHint x="38%" y="70%" kind="drag" testId="hand-drag" />}
+        {/* then ▶ (top right) */}
+        {!cypher && popped >= pops && <HandHint x="87%" y="calc(7.5% + env(safe-area-inset-top, 0px) + 22px)" kind="tap" testId="hand-play" />}
+      </div>
+    );
   const ready = until === 'next' || door;
   return (
     <div className="absolute inset-0 z-[40] overflow-hidden bg-[#04050d]" data-testid={`story-new-home-${planet}-${place}`} data-planet-home="new">

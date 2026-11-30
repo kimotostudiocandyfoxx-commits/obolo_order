@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DAY3 } from '../../lib/onboarding/day3';
+// M-R366: the light day 3 makes its kororin at the water bowl (no atelier step): the long day of before keeps it
+import { DAY3_BEFORE as DAY3 } from '../../lib/onboarding/day3';
 import { DAY4 } from '../../lib/onboarding/day4';
 import { DAY7 } from '../../lib/onboarding/day7';
 import type { Step } from '../../lib/onboarding/script';

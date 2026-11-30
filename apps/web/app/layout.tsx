@@ -14,6 +14,7 @@ import { AudioUnlock } from '@/components/AudioUnlock';
 import { MicCheck } from '@/components/mic/MicCheck';
 import { OboloCardHost } from '@/components/dachi/OboloCardPanel';
 import { SessionLostHost } from '@/components/SessionLostHost';
+import { NewPlanetClock } from '@/components/onboarding/NewPlanetClock';
 
 export const metadata: Metadata = {
   title: 'Obolo Order',
@@ -61,6 +62,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <OrderSoonNotice />
             <ConsentGate />
             <OboloCardHost />
+            {/* M-R366: day 3's countdown to the new planet, at the top right until day 4 opens */}
+            <NewPlanetClock />
             <SessionLostHost />
             <JobToasts />
             {/* iPad: the first real tap lets the voices sound */}

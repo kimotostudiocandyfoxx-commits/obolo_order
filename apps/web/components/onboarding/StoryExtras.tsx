@@ -1,5 +1,6 @@
 'use client';
 
+import { CardGlyph } from '@/components/dachi/CardScan';
 import { ShellEggFx, SmallEgg } from '@/components/bati/SmallEgg';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -795,6 +796,7 @@ export function Takoyaki({ face, size, speaking = false, hue = 28 }: { face?: st
 export function FxLayer({ fx }: { fx: PictureFx | null }) {
   if (!fx) return null;
   if (fx === 'shell-egg') return <ShellEggFx />;
+  if (fx === 'card-button') return <CardButtonFx />;
   if (fx.startsWith('grown-egg'))
     return (
       <div className="pointer-events-none absolute inset-x-0 top-[26svh] z-[3] flex justify-center">
@@ -896,6 +898,27 @@ function Line({ who, children }: { who: string; children: ReactNode }) {
       <div className="relative mx-auto mb-6 min-h-28 w-full max-w-xl rounded-2xl border border-amber-200/35 bg-black/60 px-5 pb-6 pt-7 text-left backdrop-blur-md">
         <span className="absolute -top-3.5 left-5 rounded-full border border-amber-200/50 bg-black px-3 py-0.5 text-xs font-bold tracking-[0.25em] text-amber-200">{who}</span>
         <p className="whitespace-pre-wrap text-[17px] leading-relaxed">{children}</p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * D04-S007 (M-R366): the Moon home's top bar as it will be after the day — the {bati}・ダチ banner, and at its right the
+ * small オボロカード button glinting (it is the real button there: components/dachi/CardScan CardScanButton).
+ */
+function CardButtonFx() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-[30] flex animate-[fadeIn_0.6s_ease-out] justify-center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 60px)' }} data-testid="fx-card-button" aria-hidden>
+      <div className="flex items-center">
+        <div className="flex h-[28px] items-stretch rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(10,14,44,.55)] p-[2px] backdrop-blur-[10px]">
+          <span className="flex min-w-[64px] items-center justify-center rounded-full px-3 text-[12px] font-bold tracking-[0.06em] text-[#dfe4ff]/80">ダチ</span>
+          <span className="flex min-w-[64px] items-center justify-center rounded-full bg-[rgba(223,230,255,.92)] px-3 text-[12px] font-bold tracking-[0.06em] text-[#070b24]">バティ</span>
+        </div>
+        <span className="card-glint relative ml-2 grid h-[28px] w-[24px] place-items-center rounded-[6px]">
+          <CardGlyph />
+          <span className="absolute -inset-3 animate-ping rounded-full border border-amber-200/60" />
+        </span>
       </div>
     </div>
   );

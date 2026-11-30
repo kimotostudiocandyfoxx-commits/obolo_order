@@ -38,6 +38,10 @@ import { SEND_SCOPE_FLAGS, sendScopeOf, type WorkScope } from '@obolo/shared';
 import { DACHI_CHAT_OPEN } from '@/lib/onboarding/dachiChat';
 import { INVITER_NOTE } from '@/lib/onboarding/inviterNote';
 import { introduceOboloCard } from '@/lib/oboloCard/unlock';
+import { OboloCardMini } from '@/components/dachi/OboloCardMini';
+import { BowlKororin, type BowlSay } from './BowlKororin';
+import { NewPlanetCountdown } from './NewPlanetClock';
+import { JOURNEY_WAIT_MS, WAIT_FROM_KEY } from '@obolo/shared';
 import { Shell as AtelierShell } from '@/components/atelier/Shell';
 import type { StoryMode as AtelierStory } from '@/components/atelier/story';
 import type { Work as AtelierWork } from '@/components/atelier/work';
@@ -475,6 +479,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const mvEnded = useRef(true);
   /** Picture effect ('fx' steps) and Bluena's square screen ('screen' steps). */
   const [fx, setFx] = useState<PictureFx | null>(null);
+  /** D04-S007 (M-R366): the countdown to the new planet — in the middle as it comes, then at the top right for the day */
+  const [countdown, setCountdown] = useState<{ target: number; text: string; corner: boolean } | null>(null);
   const [screen, setScreen] = useState(false);
   // M-R352: the planet on the workshop's wall (the screen's picture; none: MONBAN)
   const [screenImage, setScreenImage] = useState<string | undefined>(undefined);
@@ -616,7 +622,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         }
         else if (s.t === 'goto') n = labelIndex(steps, s.id);
         // M-R356: 〔オボロカードを見る〕 — the card sheet over the story, which goes on once it is closed
-        else if (s.t === 'obolocard') {
+        // M-R366: the small card is a screen of its own (rendered below); the sheet of before goes on by itself
+        else if (s.t === 'obolocard' && !s.small) {
           setI(n);
           const after = n + 1;
           if (!introduceOboloCard({ onClose: () => runRef.current(after) })) n++;
@@ -715,6 +722,18 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           setScreen(s.open);
           if (s.open) setScreenImage(s.image);
           n++;
+        } else if (s.t === 'countdown') {
+          // its first second is kept (a reopened day goes on with the same countdown; the day's wait counts from it)
+          const kept = Date.parse(stateRef.current.answers[WAIT_FROM_KEY] ?? '');
+          const t0 = Number.isFinite(kept) ? kept : Date.now();
+          if (!Number.isFinite(kept)) remember(WAIT_FROM_KEY, new Date(t0).toISOString());
+          setCountdown({ target: t0 + JOURNEY_WAIT_MS, text: s.text, corner: false });
+          clearLog();
+          setI(n);
+          const after = n + 1;
+          setTimeout(() => setCountdown((c) => (c ? { ...c, corner: true } : c)), 2600);
+          setTimeout(() => runRef.current(after), 3900);
+          return;
         } else if (s.t === 'clock') {
           onClock?.(s.on);
           n++;
@@ -1259,6 +1278,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     }
     const lastClock = before.find((s) => s.t === 'clock');
     if (lastClock?.t === 'clock') onClock?.(lastClock.on);
+    // M-R366: past the countdown, it is at the top right again
+    const lastCount = before.find((s) => s.t === 'countdown');
+    if (lastCount?.t === 'countdown') {
+      const kept = Date.parse(stateRef.current.answers[WAIT_FROM_KEY] ?? '');
+      setCountdown({ target: (Number.isFinite(kept) ? kept : Date.now()) + JOURNEY_WAIT_MS, text: lastCount.text, corner: true });
+    }
     const lastBack = before.find((s) => s.t === 'still' || s.t === 'video' || s.t === 'loop' || s.t === 'bgvideo' || s.t === 'black' || s.t === 'mv');
     const onStill = lastBack?.t === 'still' || lastBack?.t === 'mv';
     // reopened in the lines after an MV: its last picture, without the song
@@ -2043,6 +2068,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           planet={step.planet}
           place={step.place}
           until={step.until ?? 'next'}
+          pops={step.pops}
           neo={v.neo || v.name || ''}
           inviter={v.inviter}
           sent={(step.planet === 'saturn' || !!step.sent) && sendScopeOf(step.planet, stateRef.current.answers, v.story) !== null}
@@ -2085,6 +2111,51 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
+      {/* D04-S004 (M-R366): the first kororin at the Moon temple's water bowl, made and flown for real */}
+      {started && step?.t === 'bowl' && (() => {
+        const line = (w: BowlSay) => (w === 'retry' ? step.retry : w === 'sing' ? step.sing : w === 'made' ? step.made : step.flown[w]);
+        const face = (who: Speaker) => (who === 'バティ' ? (v.batiFaces?.smile ?? v.batiImage) : spriteUrl(who === 'OBOLON' ? 'obolon' : 'kimorin-sun'));
+        const prev = [...steps.slice(0, i)].reverse().find((x) => x.t === 'say');
+        return (
+          <BowlKororin
+            key={i}
+            bati={v.batiFaces?.smile ?? v.batiImage}
+            test={atelierTest}
+            intro={prev?.t === 'say' ? { name: speakerName(prev.who, v), text: sayText(prev.who, prev.text, v), face: face(prev.who) } : undefined}
+            lineOf={(w) => {
+              const l = line(w);
+              return { name: speakerName(l.who, v), text: sayText(l.who, l.text, v), face: face(l.who) };
+            }}
+            say={(w) => {
+              if (w === 'sing') return;
+              const l = line(w);
+              voice.current?.stop();
+              void voice.current?.say(l.who, l.text);
+            }}
+            onWords={(t) => remember('kororinWords', t.slice(0, 100))}
+            onFlown={(scope) => {
+              remember('f_d04_colorin', 'true');
+              remember(SEND_SCOPE_FLAGS.saturn.key, scope);
+              remember(`f_send_scope_${scope}`, 'true');
+            }}
+            onDone={() => {
+              voice.current?.stop();
+              run(iRef.current + 1);
+            }}
+          />
+        );
+      })()}
+      {/* D04-S007 (M-R366): the small オボロカード; a tap puts it away */}
+      {started && step?.t === 'obolocard' && step.small && (
+        <OboloCardMini
+          key={i}
+          onClose={() => {
+            remember('f_obolo_card_seen', 'true');
+            run(iRef.current + 1);
+          }}
+        />
+      )}
+      {countdown && <NewPlanetCountdown target={countdown.target} text={countdown.text} corner={countdown.corner} />}
       {/* D03-S005 (M-R246 / M-R247): 「声を聞かせる」 — the mic and its ring; {name}'s own voice model (M-R342: not {bati}'s voice) */}
       {started && step?.t === 'eggvoice' && (
         <EggVoiceStep

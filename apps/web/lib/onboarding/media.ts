@@ -206,3 +206,11 @@ export const BGM_LOOPS: Record<string, readonly [number, number]> = {
  * KIMORIN's lines in the rocket after the last cut.
  */
 export const ROCKET_SONG_URL = 'https://media.obolo.life/story/rocket-mv/rocket-song-v2.mp3';
+
+/**
+ * M-R366 (client 2026-11-30): the Saturn rocket's song of day 3 (85.7 s; the seven Sushimon join in it), played by the
+ * `mv` step (lib/onboarding/mv/saturn.json: until its video exists, one placeholder still for the whole song). Copied
+ * from the client's Google Cloud Storage (story/saturn-mv/saturn-song.mp3) to Cloudflare R2 by the "Story media to R2"
+ * workflow, like the rocket song. Until it is there the still runs on the page clock alone (MvPlayer), 〔スキップ〕 too.
+ */
+export const SATURN_SONG_URL = 'https://media.obolo.life/story/saturn-mv/saturn-song.mp3';

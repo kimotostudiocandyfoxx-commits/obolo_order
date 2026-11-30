@@ -76,6 +76,7 @@ import {
   JOURNEY_PAYMENT,
   JOURNEY_WAIT_MS,
   journeyWaitSkippable,
+  waitStartOf,
   D02_SKIPPED_KEY,
   MEMBERS_DAYS,
   type MembersDay,
@@ -1984,7 +1985,8 @@ export class DemoApi implements Api {
         story['look.confirmed'] = u.avatarUrl ?? '-';
         if (u.avatarUrl) this.chargeWhole('profileLook');
       }
-      return { journeyCompletedAt: now(), story };
+      // M-R366: the wait counts from the moment day 3's countdown appeared (like the API)
+      return { journeyCompletedAt: new Date(waitStartOf(answers)).toISOString(), story };
     });
   }
 

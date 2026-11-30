@@ -1,6 +1,6 @@
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
-import { day3NewHomes, journeyNotes } from './newHomeScenes';
+import { journeyNotes } from './newHomeScenes';
 import { OBOLO_CARD_CHOICE } from './dachiChat';
 import { D3M_POSES } from './shots';
 import { projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from './workshop';
@@ -77,8 +77,8 @@ const D3M_THREE_CUT = (fade = 0.12): Step[] => [{ t: 'still', image: D3M_STILL, 
 /** …and the clean cut to KIMORIN alone in the same hall for each of his lines */
 const D3M_KIMORIN = (pose: (typeof D3M_POSES)[number]): Step => ({ t: 'still', image: D3M_STILL, shot: `d3m-kimorin-${pose}`, fade: 0.12 });
 
-/** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
-const DAY3_OLD: Step[] = [
+/** D04-S002 the morning in the Moon temple's great hall, up to OBOLON 「説明するより、、、」 (both versions of the day) */
+const D3_MORNING: Step[] = [
   // D04-S002 おはようございます／ロケットで土星へ（M-R360：スキップのあいさつ、コロリンは魔法のしゃべる玉、Bluenaは一言で渡す）
   { t: 'scene', id: 'D04-S002' },
   { t: 'bgm', track: 'moon' }, // 月の神殿の朝
@@ -125,6 +125,11 @@ const DAY3_OLD: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '魔法のしゃべる玉？　意味がわかりません。' },
   ...D3M_THREE_CUT(),
   { t: 'say', who: 'OBOLON', text: '説明するより、、、実際に土星に行って、見た方が早い。' },
+];
+
+/** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
+const DAY3_OLD: Step[] = [
+  ...D3_MORNING,
   // 光の柱から、丸いものが二つ、ふわりと降りてくる。白くて低い円柱。ふちが紫に光り、上の面に、地球と月がひとつになった青い光の球
   { t: 'still', image: 's/bluena' },
   { t: 'se', sound: 'sparkle' },
@@ -418,11 +423,135 @@ const DAY3_OLD: Step[] = [
 /** the day on the planet's screen of before: played until the planet's switch is on */
 export const DAY3_BEFORE: Step[] = journeyNotes(3, DAY3_OLD);
 
+/** how many kororins first on the home, then in the cypher (D04-S003's 「6個ぐらい」, the app may tune it) */
+export const D3_POPS = 6;
+/** D04-S007's countdown words (text only, M-R366) */
+export const D3_COUNTDOWN = '新しい惑星まで';
+
+/**
+ * M-R366 (client 2026-11-30, story 0a365677): day 3 made much lighter, so that days 1–3 can be played in one go — it ends
+ * once {neo} can talk with the dachi who invited them. wip/P02/c02.md D04-S002 → D04-S003, c03.md D04-S004 → D04-S007:
+ *  - D04-S002: the morning as before, without Bluena (handed over on day 4's morning now, D05-S001) → 〔ロケットに乗る〕 →
+ *    the Saturn rocket's song (MVS.saturn: one placeholder still until its video exists); no talk in the rocket or on
+ *    arrival, no oshi screen — the seven Sushimon join {neo}'s oshi silently (the day's roster, lib/planetTemplate/roster)
+ *  - D04-S003: straight onto Saturn's new home — no words, only hands: pop about six kororins, ▶, about six in the
+ *    cypher ('home' until 'cypher'), {bati}'s two lines → the Moon (the 88 minutes count on Saturn only)
+ *  - D04-S004: the first kororin at the Moon temple's water bowl, made and flown for real ('bowl')
+ *  - D04-S007: OBOLON 「明日は、、、別の惑星に、行くぞ。」 → the countdown ('countdown') → the inviter on the Moon plaza
+ *    (「やぁ！」, the dachi talk opens) → the small オボロカード → its reading button at the top → the day ends on the Moon
+ *    home with the countdown at the top right (HomeGate). No Moon night.
+ */
+export const DAY3_LIGHT: Step[] = [
+  ...D3_MORNING,
+  { t: 'say', who: 'OBOLON', text: 'よし。、、、ロケットに、乗れ。' },
+  { t: 'wait', s: 0.8, keepChat: true },
+  { t: 'action', label: 'ロケットに乗る' },
+  { t: 'sprite', image: null },
+  { t: 'bgm', track: null, fade: 0.8 },
+  { t: 'black', fade: 0.8 },
+  { t: 'wait', s: 1 },
+  // 豪華映像（曲・約86秒）：映像ができるまでは、仮の止め絵1枚をベタで置き、曲だけ流す。途中で、スシモンの7体が合流する
+  { t: 'mv', id: 'saturn' },
+  { t: 'mvend' },
+
+  // D04-S003 土星のホームを、触ってみる（台詞は出さない。手ぶりだけ）
+  { t: 'scene', id: 'D04-S003' },
+  // 豪華映像が終わると、そのまま土星のホーム。ここから、その日の88分の計測が裏で始まる（画面には出さない）
+  { t: 'clock', on: true },
+  { t: 'bgm', track: 'saturn' },
+  { t: 'still', image: 's/saturn-records' },
+  { t: 'home', planet: 'saturn', place: 'takoyaki', until: 'cypher', pops: D3_POPS },
+  { t: 'set', key: 'f_d04_touched', value: 'true' },
+  { t: 'set', key: 'f_d04_cypher', value: 'true' },
+  // レコードの陰から、たこ焼きシスターが、ひょいと顔を出す（094b8a43）
+  { t: 'se', sound: 'pop' },
+  { t: 'sprite', image: 'takoyaki-sister' },
+  { t: 'say', who: 'たこ焼きシスター', text: '{name}、コロリンが何か、もう分かったワね。' },
+  { t: 'sprite', image: '@bati' },
+  { t: 'say', who: 'バティ', text: 'それじゃあ、コロリンを、作りに行こう！' },
+  // 景色が、光の粒になってほどけ、月の神殿の、水の器の前へ（月へ戻る間は、88分に数えない）
+  { t: 'clock', on: false },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'dissolve' },
+  { t: 'motes', count: 40 },
+  { t: 'black', fade: 0.9 },
+  { t: 'motes', count: 0 },
+
+  // D04-S004 月の水の器で、はじめてのコロリン
+  { t: 'scene', id: 'D04-S004' },
+  { t: 'bgm', track: 'moon' },
+  { t: 'still', image: 's/moon-bowl', fade: 0.8 }, // 月の神殿。水の器の前。{bati}が、器のふちに、ぴょんと跳びのる
+  { t: 'sprite', image: '@bati' },
+  { t: 'se', sound: 'boing' },
+  { t: 'face', who: '@bati', expr: 'smile' },
+  { t: 'say', who: 'バティ', text: 'さっそく、コロリンを作ろう！' },
+  { t: 'say', who: 'バティ', text: '{name}、なんでもいいから、話してみて！' },
+  {
+    t: 'bowl',
+    retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
+    sing: { t: 'say', who: 'コロリン', text: '♪〈{name}が吹き込んだ言葉、そのまま〉♪' },
+    made: { t: 'say', who: 'バティ', text: 'できた！　土星に、飛ばしてみよう！' },
+    flown: {
+      planet: { t: 'say', who: 'OBOLON', text: '、、、無事に、土星へ、飛んだな。' },
+      mine: { t: 'say', who: 'OBOLON', text: '、、、無事に、マイレコードへ、飛んだな。' },
+    },
+  },
+  { t: 'sprite', image: null },
+
+  // D04-S007 明日は、別の惑星へ／月の広場の招待者
+  { t: 'scene', id: 'D04-S007' },
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: '、、、明日は、、、別の惑星に、行くぞ。' },
+  // 画面のまん中に、文字だけが、ふわっと浮かぶ → すうっと右上へ動いて小さくなり、24時間のカウントダウン
+  { t: 'countdown', text: D3_COUNTDOWN },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/moon-surface', fade: 0.8 }, // 月の神殿の外の、月の広場。白い砂の上に、ロケットの発射台。空に、青い地球
+  // nobody invited (an operator's invitation, M-R343): no one walks up
+  { t: 'branch', key: 'f_inviter', cases: { none: 'd3-plaza-end' }, otherwise: 'd3-inviter' },
+  { t: 'label', id: 'd3-inviter' },
+  { t: 'se', sound: 'footsteps' },
+  // 広場の向こうから、{inviter}が自分で選んだ宇宙での姿で歩いてくる。頭の上に、名札『{inviter}』
+  { t: 'sprite', image: '@inviter' },
+  { t: 'wait', s: 1.4 },
+  { t: 'say', who: '{inviter}', text: 'やぁ！' }, // 文字だけ。声は出さない
+  { t: 'se', sound: 'chime' },
+  { t: 'caption', text: '{inviter}がダチになった' },
+  { t: 'set', key: 'f_dachi_inviter', value: 'true' },
+  { t: 'set', key: 'f_d04_dachi_inviter', value: 'true' },
+  { t: 'set', key: 'f_d04_inviter_dachi', value: 'true' },
+  { t: 'sprite', image: null },
+  // ピロン。チャットが開く（{inviter}との会話ができるようになった）— the inviter's dachi talk (POST /dachi/inviter), the
+  // オボロカード's unlock point (DACHI_CHAT_OPEN)
+  { t: 'se', sound: 'blip' },
+  { t: 'dachivoice', unlock: true },
+  { t: 'label', id: 'd3-plaza-end' },
+  // 094b8a43: KIMORIN asks to be a dachi too (he is everyone's dachi in the great hall: components/atelier/MoonTabs)
+  { t: 'still', image: 's/moon-surface' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '私も、うんぽん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。' },
+  { t: 'se', sound: 'chime' },
+  { t: 'caption', text: 'KIMORINがダチになった' },
+  { t: 'set', key: 'f_dachi_kimorin', value: 'true' },
+  { t: 'set', key: 'f_kimorin_dachi', value: 'true' },
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: 'もし、、、{name}の周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。' },
+  { t: 'say', who: 'OBOLON', text: 'その時は、、、このOboloカードを、見せるんだ。' },
+  // {name}のOboloカードが、ふわりと出る（小さくて、シンプルな、魔法のカード）。タップすると、すっとしまわれる
+  { t: 'obolocard', small: true },
+  { t: 'set', key: 'f_obolo_card_seen', value: 'true' },
+  { t: 'say', who: 'OBOLON', text: 'それか、、、相手のOboloカードを、読み込め。' },
+  // 画面の上の、{bati}・ダチのバナーの右に、小さなOboloカードの形のボタンが、きらっと光る
+  { t: 'fx', fx: 'card-button' },
+  { t: 'say', who: 'OBOLON', text: 'ここのボタンで、、、読み込める。' },
+  // ここから、月のホーム（{bati}とのチャット／大広間）で、自由に過ごせる（右上に、新しい惑星までのカウントダウン）
+  { t: 'end' },
+];
+
 /**
  * story 2026-11-27 (M-R330): the day on the planet's NEW home — the script of now, word for word (story-sync checks
- * this one). Played only when the planet's switch is on (lib/planetHomes.ts, off by default).
+ * this one). M-R366: the light day 3 (DAY3_LIGHT); the long day of before is kept in DAY3_BEFORE (the switch off).
  */
-export const DAY3_NEW_HOME: Step[] = journeyNotes(3, day3NewHomes(DAY3_OLD));
+export const DAY3_NEW_HOME: Step[] = DAY3_LIGHT;
 
 /** the day as played: its steps of before, unchanged, until saturn's switch is on */
 export const DAY3: Step[] = planetHomeIsNew('saturn', PLANET_HOMES_ENV) ? DAY3_NEW_HOME : DAY3_BEFORE;

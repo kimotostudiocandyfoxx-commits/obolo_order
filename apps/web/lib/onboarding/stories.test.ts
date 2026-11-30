@@ -8,6 +8,7 @@ import { AFTER_DAYS } from './after';
 import { SYS002_ALONE } from './sys002';
 import { DEFAULT_SKIP_LABEL, PREVIEW_ONLY, STORIES, STORIES_NEW_HOMES } from './stories';
 import { MAKE_TOLD } from './workshop';
+import { DAY3_BEFORE } from './day3';
 import { TIME_UP_WORDS } from '@/components/onboarding/StoryExtras';
 
 const all = { ...STORIES, ...PREVIEW_ONLY };
@@ -350,8 +351,9 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
   });
 });
 
+// M-R366: the long day 3 of before (DAY3_BEFORE, the switch off); the light day is lib/onboarding/day3Light.test.ts
 describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
-  const steps = STORIES[3].steps;
+  const steps = DAY3_BEFORE;
   it('MONBAN only speaks through Bluena’s square screen', () => {
     let open = false;
     // until SYS-S002 (becoming Obolo Order early), where MONBAN meets you at the Earth temple
@@ -427,7 +429,7 @@ describe('days 3–7: the planet first, then made in the Moon workshop, sent wit
   ];
   for (const [day, kind, flag, own] of plan) {
     it(`day ${day}: the rocket in the morning, {bati}「工房に行こう！」, OBOLON teaches in the workshop, the ${kind} is made in {bati}'s chat, ${flag} = planet / dachi / mine, ${own} on the wall, the night on the Moon`, () => {
-      const steps = STORIES[day].steps;
+      const steps = day === 3 ? DAY3_BEFORE : STORIES[day].steps;
       const t = kinds(steps);
       const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /\{name\}は、ついに、.+を、作れるようになる。/.test(s.text));
       expect(teach).toBeGreaterThan(-1);

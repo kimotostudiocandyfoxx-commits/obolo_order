@@ -62,6 +62,20 @@ export const D02_SKIPPED_KEY = 'd2.f_d02_skipped';
  * 4–7, wait, 8–11. One rule for the wait screen (web) and the server (advanceJourney); testers jump past it as before.
  */
 export const NO_SKIP_INTO_DAYS: readonly number[] = [4, 8];
+
+/**
+ * M-R366 (client 2026-11-30): day 3 shows its 24-hour countdown 「新しい惑星まで」 in the story itself (D04-S007, after
+ * OBOLON 「、、、明日は、、、別の惑星に、行くぞ。」) — before the inviter and the オボロカード. The day's answers carry the
+ * moment it appeared (this key, ISO), and the day's wait is counted from it, so the countdown on the Moon home afterwards
+ * goes on from the same second. Only a moment shortly before the day is finished is taken (WAIT_FROM_MAX_MS).
+ */
+export const WAIT_FROM_KEY = 'f_wait_from';
+export const WAIT_FROM_MAX_MS = 6 * 3600_000;
+/** when the wait after a day starts: its countdown's first second when the day's answers carry it (and it is sane), else `now` */
+export function waitStartOf(answers: Record<string, string | undefined> | null | undefined, now: number = Date.now()): number {
+  const t = Date.parse(answers?.[WAIT_FROM_KEY] ?? '');
+  return Number.isFinite(t) && t <= now && t >= now - WAIT_FROM_MAX_MS ? t : now;
+}
 /** whether the wait after finishing `day` may be skipped (false past the journey's end) */
 export function journeyWaitSkippable(day: number): boolean {
   if (!Number.isInteger(day) || day < 1 || day >= JOURNEY_DONE) return false;

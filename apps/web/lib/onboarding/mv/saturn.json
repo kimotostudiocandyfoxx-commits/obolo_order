@@ -1,0 +1,12 @@
+{
+  "id": "saturn",
+  "title": "土星へ向かうロケットの歌",
+  "source": "story 0a365677 (M-R366, D04-S002): the song story/saturn-mv/saturn-song.mp3 (85.7 s); no video yet — PLACEHOLDER: one still for the whole song, public/art/saturn-bg.jpg as public/onboarding/mv/saturn/saturn-bg.webp (replace with the cut list when the MV exists)",
+  "duration": 85.7,
+  "crossfade": 0.4,
+  "fadeIn": 1.0,
+  "base": "/onboarding/mv/saturn/",
+  "cuts": [{ "t": 0.0, "image": "saturn-bg", "zoom": [1.0, 1.12] }],
+  "subtitles": [],
+  "sung": []
+}

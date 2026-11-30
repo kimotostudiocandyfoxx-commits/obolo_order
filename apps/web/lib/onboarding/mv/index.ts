@@ -1,5 +1,6 @@
-import { ROCKET_SONG_URL } from '../media';
+import { ROCKET_SONG_URL, SATURN_SONG_URL } from '../media';
 import rocket from './rocket.json';
+import saturn from './saturn.json';
 
 /**
  * Story MVs as painted still cuts (client decision M-R358, 2026-11-29): a song plays whole and its pictures change on the
@@ -47,6 +48,9 @@ export interface MvData {
 export const MVS = {
   // the song itself stays out of the public repository (lib/onboarding/media.ts ROCKET_SONG_URL)
   rocket: { ...(rocket as unknown as Omit<MvData, 'src'>), src: ROCKET_SONG_URL },
+  // M-R366: day 3's Saturn rocket song — one placeholder still for the whole song until its video exists (no `hold` cut:
+  // the story goes on when the song has ended or is skipped)
+  saturn: { ...(saturn as unknown as Omit<MvData, 'src'>), src: SATURN_SONG_URL },
 } satisfies Record<string, MvData>;
 export type MvId = keyof typeof MVS;
 

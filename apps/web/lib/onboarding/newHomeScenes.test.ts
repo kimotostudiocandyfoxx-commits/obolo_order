@@ -34,15 +34,13 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
   });
 
   it('switch on: Saturn tells the play button as dropping onto the record; the other days open the resident’s place, then {neo}’s (door)', () => {
-    expect(says(DAY3_NEW_HOME)).toContain(D3_GROOVE_NOW);
-    expect(says(DAY3_NEW_HOME)).not.toContain(D3_GROOVE_BEFORE);
-    // M-R340: the note about 〔▶ 全部流す〕 and the needle's mic is only for the home that has them (the one of before)
+    // M-R366: the light day 3 says nothing on Saturn — only hands (day3Light.test.ts); the long day keeps its words
     const notes3 = (d: Step[]) => d.flatMap((s) => (s.t === 'notice' ? [s.text] : []));
     expect(notes3(DAY3_BEFORE)).toContain(D3_PLAY_ALL_NOTE);
-    expect(notes3(DAY3_NEW_HOME)).not.toContain(D3_PLAY_ALL_NOTE);
-    expect(notes3(DAY3_NEW_HOME).some((t) => t.includes('全部流す') || t.includes('針のマイク'))).toBe(false);
-    expect(notes3(DAY3_NEW_HOME)).toContain(D3_GROOVE_NOTE);
-    expect(DAY3_NEW_HOME).toHaveLength(DAY3_BEFORE.length);
+    expect(notes3(DAY3_NEW_HOME)).toEqual([]);
+    expect(says(DAY3_NEW_HOME)).not.toContain(D3_GROOVE_NOW);
+    expect(homes(DAY3_NEW_HOME)).toEqual(['saturn:takoyaki:cypher']);
+    void D3_GROOVE_NOTE;
     expect(homes(DAY4_NEW_HOME)).toEqual(['jupiter:host:next', 'jupiter:neo:door']);
     expect(homes(DAY5_NEW_HOME)).toEqual(['mercury:host:next', 'mercury:neo:door']);
     expect(homes(DAY6_NEW_HOME)).toEqual(['mars:host:next', 'mars:neo:door']);
@@ -68,11 +66,13 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       const ls = labels(now);
       expect(new Set(ls).size).toBe(ls.length);
       for (const t of targets(now)) expect(ls).toContain(t);
+      expect(now[now.length - 1]).toEqual({ t: 'end' });
+      // M-R366: the light day 3 is a day of its own (day3Light.test.ts), not the long day with new homes
+      if (now === DAY3_NEW_HOME) continue;
       expect(scenes(now)).toEqual(scenes(before));
       expect(now.filter((s) => s.t === 'ticket')).toEqual(before.filter((s) => s.t === 'ticket'));
       expect(now.filter((s) => s.t === 'set')).toEqual(before.filter((s) => s.t === 'set'));
       expect(now.filter((s) => s.t === 'clock')).toEqual(before.filter((s) => s.t === 'clock'));
-      expect(now[now.length - 1]).toEqual({ t: 'end' });
     }
   });
 
@@ -129,7 +129,8 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       const note = oshiNote(OSHI_NOTES[day].who);
       expect(note).toContain('が、{neo}の推しになった｜推しは、どの星でも、{neo}の島に遊びに来ます');
       expect(note).not.toContain('M-R341');
-      for (const d of [before, now]) {
+      // M-R366: the light day 3 shows no oshi screen (the Sushimon join silently)
+      for (const d of day === 3 ? [before] : [before, now]) {
         expect(notes(d).filter((t) => t === note)).toHaveLength(1);
         // the last thing of its scene: the next step starts another scene — or, M-R349, {bati}'s 「工房に行こう！」 closes it
         const at = d.findIndex((s) => s.t === 'notice' && s.text === note);
@@ -148,7 +149,8 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
 
   it('M-R360: day 3 — after 〔ロケットに乗る〕 the Saturn rocket film (the Sushimon join inside its song: no lines here), the landing starts the 88 minutes, then the Sushimon oshi screen', () => {
     expect(D3_SUSHIMON.some((s) => s.t === 'say')).toBe(false);
-    for (const d of [DAY3_BEFORE, DAY3_NEW_HOME]) {
+    // M-R366: the light day 3 plays the song itself (MVS.saturn) and no oshi screen — day3Light.test.ts
+    for (const d of [DAY3_BEFORE]) {
       const board = d.findIndex((s) => s.t === 'action' && s.label === 'ロケットに乗る');
       expect(d.slice(board + 1, board + 1 + D3_SUSHIMON.length)).toEqual(D3_SUSHIMON);
       // the clock: not before the film ends (M-R359)
@@ -166,7 +168,8 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
   });
 
   it('M-R352: invite-only — day 3 has no branch for nobody having invited; the inviter walks up on the Moon plaza', () => {
-    for (const d of [DAY3_BEFORE, DAY3_NEW_HOME]) {
+    // M-R366: the light day 3 passes the inviter by when nobody invited (day3Light.test.ts)
+    for (const d of [DAY3_BEFORE]) {
       expect(d.some((s) => s.t === 'branch' && s.key === 'f_inviter')).toBe(false);
       expect(says(d)).not.toContain('今のは、招待者の、{inviter}のだZE。');
       expect(says(d)).toContain('やぁ！');
