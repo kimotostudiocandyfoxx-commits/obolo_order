@@ -1,0 +1,80 @@
+{
+  "note": "Look gacha prototype (client 2026-11-30): the member's own space look from their photo, as one of these prepared archetypes. From the photo only loose traits (hair colour / length / style, face vibe, boyish or girlish as they are); the costume, props, colours and the art direction are the archetype's. Each archetype has the key colour it is painted on (M-R370: absent from its costume; the photo's hair can move it). scripts/look-lab/gacha-queue.mjs builds the queue; design/refs/2026-11-30-look-gacha/ shows the results.",
+  "artDirection": "Art style: a Japanese anime feature-film key visual in the most beautifully animated, high-budget \"kami-sakuga\" style — delicate expressive line art, rich painterly cel shading, luminous eyes with detailed highlights, glowing hair highlights, cinematic rim light and soft magical glow. Body proportions about 5 heads tall, a good-looking 15 to 20 year old. ONE single character, the WHOLE body from the top of the head (and anything above it) to the shoes fully inside the picture with a little space around, centred, a dramatic, confident dynamic pose (a three-quarter turn, the costume and hair moving as if in a magical wind), facing the viewer. A rich, detailed, beautifully designed costume as described.",
+  "fromPhoto": "The attached photo is a person: draw, do not photograph. Take from them ONLY loose traits — their hair colour, hair length and hairstyle, the shape and vibe of their face and eyes, their skin tone, and whether they come across boyish or girlish, as they are — so they can feel it is them as this character. Do NOT keep their clothes or the photo's background: they wear the costume below. Never a retouched photo, never photographic.",
+  "rules": "No text, no letters, no logo, no watermark. Original design: it must not resemble or copy any character, costume or logo from an existing anime, game, film or brand. Nothing sexual or revealing (a fully covered, modest costume), nothing scary or gory, no blood; props are magical items, not weapons.",
+  "archetypes": [
+    {
+      "id": "angel",
+      "ja": "天使",
+      "key": "green",
+      "costume": "A celestial angel of the secret society: a long flowing white robe with layers of gold embroidery and a high collar, a short gold-trimmed cape, gold arm guards; large, soft white feathered wings spread behind them with golden tips; a thin glowing golden halo floating above the head; holding a slender gold staff topped with a radiant star. Colours: white, ivory and warm gold with a little pale sky blue."
+    },
+    {
+      "id": "devil",
+      "ja": "小悪魔",
+      "key": "green",
+      "costume": "A mischievous little devil of the secret society: a fitted black long coat with deep crimson lining and gold buttons, a high-collared crimson waistcoat, black trousers or a long layered skirt with gold chains, black boots; two small curved dark horns in the hair, small black bat wings, a thin black tail ending in a heart-shaped tip; a playful confident grin; a small floating crimson flame in one hand. Colours: black, deep crimson and gold."
+    },
+    {
+      "id": "wizard",
+      "ja": "魔法使い",
+      "key": "green",
+      "costume": "A star wizard of the secret society: a deep midnight-blue long robe embroidered with gold constellations, a wide-brimmed tall pointed hat with a gold star band, a gold-clasped short cape, a thick spell book open and floating beside them with glowing pages, holding a twisted wooden wand with a glowing golden tip, small sparkles and rune circles around. Colours: midnight blue, gold and warm parchment."
+    },
+    {
+      "id": "demon",
+      "ja": "魔王",
+      "key": "green",
+      "costume": "A young demon lord of the secret society: ornate black armour with gold filigree over a dark violet long coat, a heavy cape with a high stand collar and violet inner lining, large curled black horns, a gold circlet; violet magic flames swirling around the hands and the hem of the cape; a cool, powerful smile. Colours: black, dark violet and gold."
+    },
+    {
+      "id": "vampire",
+      "ja": "吸血鬼",
+      "key": "green",
+      "costume": "An elegant young vampire noble of the secret society: a black Victorian tailcoat or dress coat with wine-red brocade, a white ruffled cravat with a ruby brooch, a long black cape with a tall upturned collar and wine-red lining, white gloves, holding a single dark red rose; a few small bats fluttering around; pale glowing red eyes, a calm noble smile. Colours: black, wine red, white and gold."
+    },
+    {
+      "id": "space-knight",
+      "ja": "宇宙騎士",
+      "key": "magenta",
+      "costume": "A space knight of the secret society: sleek white and gold armour plates with glowing cyan-blue light lines, a flowing navy cape with a gold star emblem, a futuristic open visor headpiece (the face fully visible), holding a round glowing energy shield with a constellation pattern, small orbiting light motes. Colours: white, gold, navy and glowing cyan."
+    },
+    {
+      "id": "ninja",
+      "ja": "星忍",
+      "key": "green",
+      "costume": "A star ninja of the secret society: a dark indigo shinobi outfit with a fitted jacket and wide trousers, gold star patterns on the sleeves, a very long flowing scarf in gold and indigo, leg wraps and tabi boots, a half mask pulled down under the chin (the face fully visible), holding an open glowing secret scroll, golden star-shaped sparks drifting around. Colours: indigo, black and gold."
+    },
+    {
+      "id": "fairy",
+      "ja": "森の精霊",
+      "key": "magenta",
+      "costume": "A forest spirit of the secret society: a layered long tunic or dress of leaves and soft emerald fabric with gold vine embroidery, a light hooded capelet, a crown of small white flowers and leaves, large translucent glittering green-gold insect wings, glowing seed-lights and tiny leaves floating around, holding a small glowing sprout. Colours: emerald green, moss green, gold and white."
+    },
+    {
+      "id": "dragon-knight",
+      "ja": "竜騎士",
+      "key": "magenta",
+      "costume": "A dragon knight of the secret society: teal and bronze scale armour over a long dark coat, a cape like a dragon's wing membrane, a horned bronze head ornament (the face fully visible), holding a long banner pole with a dragon pennant; a small cute baby dragon companion with teal scales perched on the shoulder. Colours: teal, bronze, dark brown and gold."
+    },
+    {
+      "id": "shrine",
+      "ja": "星の巫女",
+      "key": "green",
+      "costume": "A star shrine keeper of the secret society: layered white and deep red Shinto shrine robes (a white haori with wide sleeves and red hakama trousers), a sheer outer robe with gold star patterns, gold hair ornaments with dangling stars, holding a kagura bell wand with long ribbons in red, white and gold; floating paper talismans with star marks (no letters). Colours: white, deep red and gold."
+    },
+    {
+      "id": "clockwork",
+      "ja": "機械仕掛け",
+      "key": "blue",
+      "costume": "A clockwork alchemist of the secret society: a brown leather long coat with brass buttons and copper trim, a waistcoat full of little gears and pocket watches, brass goggles on the head, one mechanical brass wing made of gears on the back, holding a glowing amber potion flask; small floating gears and steam around. Colours: brown, brass, copper and warm amber."
+    },
+    {
+      "id": "moon-fox",
+      "ja": "月の妖狐",
+      "key": "green",
+      "costume": "A moon fox spirit of the secret society: white fox ears and a big fluffy white fox tail, an elegant indigo and white kimono-style long coat with silver moon and cloud patterns, a gold obi sash with a tassel, a fox mask worn on the side of the head (the face fully visible), pale blue fox-fire flames floating around. Colours: white, indigo, silver and pale blue."
+    }
+  ]
+}

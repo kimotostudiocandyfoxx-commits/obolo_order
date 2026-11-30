@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+/**
+ * Look gacha prototype (client 2026-11-30): how should the member's own space look (day 2, from a photo) be made?
+ * Writes design/look-lab/gacha-queue.json (painted by .github/workflows/look-lab.yml → scripts/look-lab/run.mjs into
+ * design/look-lab/gacha/); scripts/look-lab/gacha-sheets.py cuts them out and lays out the comparison sheets.
+ *
+ *   node scripts/look-lab/gacha-queue.mjs 1   stage 1: two synthetic sample "member photos" + the style references
+ *   node scripts/look-lab/gacha-queue.mjs 2   stage 2: A / B / C from the chosen photos and references (SETUP below)
+ *
+ *  A 今のやり方: lookPick4Prompt × 4 (3 / 4 / 5 / 6 heads) on the photo, the live model (LOOK_MODEL runware:400@4)
+ *  B 見本つき:   photo + one curated style reference per touch (same four touches), on the live model and on Seedream
+ *  C ガチャ:     the photo put into prepared archetypes (design/look-lab/archetypes.json), two pulls of four
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const stage = Number(process.argv[2] ?? 2);
+const OUT = 'design/look-lab/gacha';
+const LIVE = 'runware:400@4'; // FLUX.2 [klein] 4B — LOOK_MODEL default (apps/api config.ts, deploy-api.yml)
+const SEEDREAM = 'bytedance:seedream@5.0-pro';
+const A = JSON.parse(readFileSync('design/look-lab/archetypes.json', 'utf8'));
+
+/** the choices after stage 1 (looked at by eye): which photo, which reference, the key from the photo (keying chooseKey) */
+const SETUP = {
+  samples: {
+    boy: { photo: 'photo-boy-1', key: 'green' },
+    girl: { photo: 'photo-girl-1', key: 'green' },
+  },
+  refs: ['ref-3h-a', 'ref-4h-a', 'ref-5h-a', 'ref-6h-a'],
+  pulls: {
+    // two pulls of four per sample, drawn once (fixed so the sheets can be redone)
+    boy: [
+      ['angel', 'demon', 'ninja', 'clockwork'],
+      ['vampire', 'space-knight', 'moon-fox', 'wizard'],
+    ],
+    girl: [
+      ['fairy', 'shrine', 'devil', 'dragon-knight'],
+      ['wizard', 'angel', 'moon-fox', 'vampire'],
+    ],
+  },
+};
+
+// --- the server's key words (apps/api/src/media/keying.ts KEY_WORDS) and background words (packages/ai images.ts) ---
+const KEY_WORDS = {
+  green: 'pure chroma-key green (#00FF00)',
+  magenta: 'pure magenta (#FF00FF)',
+  blue: 'pure chroma-key blue (#0000FF)',
+  red: 'pure red (#FF0000)',
+  cyan: 'pure cyan (#00FFFF)',
+};
+const keyedBackground = (key) =>
+  `a perfectly flat, solid ${key} background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it`;
+
+// --- A: packages/ai/src/prompts/lookSteps.ts lookPick4Prompt, verbatim as of 9a7d8422 (photo: true) ---
+const HEADS = [3, 4, 5, 6];
+const PICK4_TOUCHES = [
+  'a cute 2D anime character with a big head and a small body, clean outlines and bright cel colours — drawn straight on the background: NO white outline, NO white border, NO sticker edge or halo around the body',
+  'a Japanese battle-manga style character: bold dynamic ink line art, strong contrast, sharp cel shading with crisp shadows, confident heroic stance, energetic shonen-manga look in full colour',
+  'a Japanese anime feature-film character in the most beautifully animated, high-budget "kami-sakuga" style: delicate expressive line art, rich painterly cel shading, luminous eyes and hair highlights, cinematic film lighting',
+  'a semi-realistic, mysterious character: realistic anatomy and proportions, refined painterly rendering between anime and realism, subtle moody lighting, an enigmatic calm expression and an air of mystery',
+];
+const lookPick4Prompt = (i, key) =>
+  'Draw, do not photograph: turn the person in the attached photo into a drawn anime character — keep a clear likeness of their face shape, hairstyle, hair colour and the clothes they wear, as they are (do not make them more boyish or more girlish). Never a retouched photo. ' +
+  `Style: ${PICK4_TOUCHES[i]}. Body proportions: exactly ${HEADS[i]} heads tall. ` +
+  `One single character, full body from head to toe, standing, facing the viewer, centred, on ${keyedBackground(key)}. ` +
+  'No outline or border around the figure. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.';
+
+const RULES = 'No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.';
+
+// --- stage 1: the sample photos (synthetic people, never real ones) ---
+const PHOTO = {
+  boy:
+    'A casual smartphone selfie photo of an ordinary Japanese teenage boy, about 17 years old, short slightly messy black hair with a natural fringe, ' +
+    'wearing a plain navy zip hoodie over a white T-shirt, a relaxed friendly half-smile, holding the phone at arm\'s length, chest-up, ' +
+    'in his room at home with soft window daylight, an ordinary phone-camera photo with slight noise, natural skin, not retouched. ' +
+    'An ordinary, fictional person — not a model, not a celebrity, not any real person. No text, no watermark.',
+  girl:
+    'A casual smartphone selfie photo of an ordinary Japanese teenage girl, about 16 years old, shoulder-length soft brown hair with see-through bangs, ' +
+    'wearing an oversized beige knit cardigan over a light blue striped shirt, a small happy smile, holding the phone at arm\'s length, chest-up, ' +
+    'at a bright café table by a window, an ordinary phone-camera photo with slight noise, natural skin, not retouched. ' +
+    'An ordinary, fictional person — not a model, not a celebrity, not any real person. No text, no watermark.',
+};
+
+// --- stage 1: one curated style reference per touch (a neutral original character on a flat key) ---
+const REF_CHARACTER =
+  'an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories';
+const REF_STYLE = [
+  `a cute chibi-like 2D anime character exactly 3 heads tall: a big round head, a small body with short limbs, big sparkling eyes, clean even outlines and bright flat cel colours with one soft shadow tone — drawn straight on the background with NO white outline, NO sticker border`,
+  `a Japanese battle-manga (shonen) character exactly 4 heads tall: bold dynamic ink line art with varied line weight, strong contrast, sharp two-tone cel shading with crisp black shadows, spiky energetic hair strands, a confident heroic stance with clenched fist`,
+  `a Japanese anime feature-film character exactly 5 heads tall, in the most beautifully animated, high-budget "kami-sakuga" style: delicate expressive line art, rich painterly cel shading, luminous detailed eyes, soft glowing hair highlights, cinematic rim light`,
+  `a semi-realistic, mysterious character exactly 6 heads tall (realistic anatomy and proportions): refined painterly digital rendering between anime and realism, subtle moody lighting, an enigmatic calm expression, an air of mystery`,
+];
+const refPrompt = (i) =>
+  `A character design style reference sheet picture: ${REF_STYLE[i]}. The character is ${REF_CHARACTER}. ` +
+  `One single character, the whole body from head to toe, standing, facing the viewer, centred, on ${keyedBackground(KEY_WORDS.green)}. ` +
+  'Original character design. ' +
+  RULES;
+
+// --- B: photo + reference ---
+const bPrompt = (i, key) =>
+  'Draw, do not photograph: turn the person in the FIRST image (a photo) into a drawn character. ' +
+  `Match exactly the art style of the SECOND image — its line work, shading, colouring, eyes, rendering and its body proportions (exactly ${HEADS[i]} heads tall). ` +
+  'The second image is only a style reference: do not copy its character, face, hair or clothes. ' +
+  'From the photo take the hair colour, the hairstyle, the face shape, the clothes they wear and their vibe, as they are (do not make them more boyish or more girlish), so they can see it is them. Never a retouched photo. ' +
+  `One single character, full body from head to toe, standing, facing the viewer, centred, on ${keyedBackground(key)}. ` +
+  'No outline or border around the figure. ' +
+  RULES;
+
+// --- C: archetype gacha ---
+const cPrompt = (a, key) => `${A.fromPhoto} The character: ${a.costume} ${A.artDirection} Background: ${keyedBackground(key)}. ${A.rules}`;
+/** the key of an archetype: its own (chosen against its costume), unless that is the photo's hair-side problem key */
+const archKey = (a) => KEY_WORDS[a.key];
+
+const items = [];
+const photoPath = (s) => `${OUT}/${SETUP.samples[s].photo}.jpg`;
+if (stage === 1) {
+  for (const s of ['boy', 'girl']) for (const v of ['1', '2']) items.push({ id: `photo-${s}-${v}`, engine: 'runware', model: SEEDREAM, prompt: PHOTO[s], w: 1536, h: 1536 });
+  for (let i = 0; i < 4; i++) for (const v of ['a', 'b']) items.push({ id: `ref-${HEADS[i]}h-${v}`, engine: 'runware', model: SEEDREAM, prompt: refPrompt(i), w: 1536, h: 1536 });
+} else {
+  for (const s of ['boy', 'girl']) {
+    const key = KEY_WORDS[SETUP.samples[s].key];
+    const photo = photoPath(s);
+    for (let i = 0; i < 4; i++) {
+      items.push({ id: `a-${s}-${HEADS[i]}h`, engine: 'runware', model: LIVE, prompt: lookPick4Prompt(i, key), refs: [photo], w: 1024, h: 1024 });
+      const ref = `${OUT}/${SETUP.refs[i]}.jpg`;
+      items.push({ id: `b-${s}-${HEADS[i]}h`, engine: 'runware', model: LIVE, prompt: bPrompt(i, key), refs: [photo, ref], w: 1024, h: 1024 });
+      items.push({ id: `b-${s}-${HEADS[i]}h-sd`, engine: 'runware', model: SEEDREAM, prompt: bPrompt(i, key), refs: [photo, ref], w: 1536, h: 1536 });
+    }
+    SETUP.pulls[s].forEach((pull, p) =>
+      pull.forEach((aid) => {
+        const a = A.archetypes.find((x) => x.id === aid);
+        items.push({ id: `c-${s}-p${p + 1}-${aid}`, engine: 'runware', model: LIVE, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1024, h: 1024 });
+        items.push({ id: `c-${s}-p${p + 1}-${aid}-sd`, engine: 'runware', model: SEEDREAM, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1536, h: 1536 });
+      }),
+    );
+  }
+}
+const path = 'design/look-lab/gacha-queue.json';
+let keep = [];
+try {
+  keep = JSON.parse(readFileSync(path, 'utf8')).items.filter((x) => !items.some((y) => y.id === x.id));
+} catch {}
+writeFileSync(path, JSON.stringify({ note: 'Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)', out: OUT, redo: [], items: [...keep, ...items] }, null, 2) + '\n');
+console.log(`${items.length} items (stage ${stage}), ${keep.length} kept`);

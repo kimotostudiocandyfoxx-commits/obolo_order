@@ -1,0 +1,103 @@
+{
+  "note": "Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)",
+  "out": "design/look-lab/gacha",
+  "redo": [],
+  "items": [
+    {
+      "id": "photo-boy-1",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A casual smartphone selfie photo of an ordinary Japanese teenage boy, about 17 years old, short slightly messy black hair with a natural fringe, wearing a plain navy zip hoodie over a white T-shirt, a relaxed friendly half-smile, holding the phone at arm's length, chest-up, in his room at home with soft window daylight, an ordinary phone-camera photo with slight noise, natural skin, not retouched. An ordinary, fictional person — not a model, not a celebrity, not any real person. No text, no watermark.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "photo-boy-2",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A casual smartphone selfie photo of an ordinary Japanese teenage boy, about 17 years old, short slightly messy black hair with a natural fringe, wearing a plain navy zip hoodie over a white T-shirt, a relaxed friendly half-smile, holding the phone at arm's length, chest-up, in his room at home with soft window daylight, an ordinary phone-camera photo with slight noise, natural skin, not retouched. An ordinary, fictional person — not a model, not a celebrity, not any real person. No text, no watermark.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "photo-girl-1",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A casual smartphone selfie photo of an ordinary Japanese teenage girl, about 16 years old, shoulder-length soft brown hair with see-through bangs, wearing an oversized beige knit cardigan over a light blue striped shirt, a small happy smile, holding the phone at arm's length, chest-up, at a bright café table by a window, an ordinary phone-camera photo with slight noise, natural skin, not retouched. An ordinary, fictional person — not a model, not a celebrity, not any real person. No text, no watermark.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "photo-girl-2",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A casual smartphone selfie photo of an ordinary Japanese teenage girl, about 16 years old, shoulder-length soft brown hair with see-through bangs, wearing an oversized beige knit cardigan over a light blue striped shirt, a small happy smile, holding the phone at arm's length, chest-up, at a bright café table by a window, an ordinary phone-camera photo with slight noise, natural skin, not retouched. An ordinary, fictional person — not a model, not a celebrity, not any real person. No text, no watermark.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "ref-3h-a",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A character design style reference sheet picture: a cute chibi-like 2D anime character exactly 3 heads tall: a big round head, a small body with short limbs, big sparkling eyes, clean even outlines and bright flat cel colours with one soft shadow tone — drawn straight on the background with NO white outline, NO sticker border. The character is an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories. One single character, the whole body from head to toe, standing, facing the viewer, centred, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Original character design. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "ref-3h-b",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A character design style reference sheet picture: a cute chibi-like 2D anime character exactly 3 heads tall: a big round head, a small body with short limbs, big sparkling eyes, clean even outlines and bright flat cel colours with one soft shadow tone — drawn straight on the background with NO white outline, NO sticker border. The character is an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories. One single character, the whole body from head to toe, standing, facing the viewer, centred, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Original character design. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "ref-4h-a",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A character design style reference sheet picture: a Japanese battle-manga (shonen) character exactly 4 heads tall: bold dynamic ink line art with varied line weight, strong contrast, sharp two-tone cel shading with crisp black shadows, spiky energetic hair strands, a confident heroic stance with clenched fist. The character is an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories. One single character, the whole body from head to toe, standing, facing the viewer, centred, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Original character design. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "ref-4h-b",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A character design style reference sheet picture: a Japanese battle-manga (shonen) character exactly 4 heads tall: bold dynamic ink line art with varied line weight, strong contrast, sharp two-tone cel shading with crisp black shadows, spiky energetic hair strands, a confident heroic stance with clenched fist. The character is an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories. One single character, the whole body from head to toe, standing, facing the viewer, centred, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Original character design. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "ref-5h-a",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A character design style reference sheet picture: a Japanese anime feature-film character exactly 5 heads tall, in the most beautifully animated, high-budget \"kami-sakuga\" style: delicate expressive line art, rich painterly cel shading, luminous detailed eyes, soft glowing hair highlights, cinematic rim light. The character is an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories. One single character, the whole body from head to toe, standing, facing the viewer, centred, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Original character design. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "ref-5h-b",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A character design style reference sheet picture: a Japanese anime feature-film character exactly 5 heads tall, in the most beautifully animated, high-budget \"kami-sakuga\" style: delicate expressive line art, rich painterly cel shading, luminous detailed eyes, soft glowing hair highlights, cinematic rim light. The character is an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories. One single character, the whole body from head to toe, standing, facing the viewer, centred, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Original character design. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "ref-6h-a",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A character design style reference sheet picture: a semi-realistic, mysterious character exactly 6 heads tall (realistic anatomy and proportions): refined painterly digital rendering between anime and realism, subtle moody lighting, an enigmatic calm expression, an air of mystery. The character is an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories. One single character, the whole body from head to toe, standing, facing the viewer, centred, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Original character design. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.",
+      "w": 1536,
+      "h": 1536
+    },
+    {
+      "id": "ref-6h-b",
+      "engine": "runware",
+      "model": "bytedance:seedream@5.0-pro",
+      "prompt": "A character design style reference sheet picture: a semi-realistic, mysterious character exactly 6 heads tall (realistic anatomy and proportions): refined painterly digital rendering between anime and realism, subtle moody lighting, an enigmatic calm expression, an air of mystery. The character is an original neutral teenage character (15 to 18 years old, androgynous), medium-length dark grey hair, a plain light grey long-sleeved shirt, plain charcoal trousers and simple dark shoes, no accessories. One single character, the whole body from head to toe, standing, facing the viewer, centred, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Original character design. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.",
+      "w": 1536,
+      "h": 1536
+    }
+  ]
+}

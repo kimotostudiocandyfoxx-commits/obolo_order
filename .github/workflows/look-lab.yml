@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**', main]
-    paths: ['design/look-lab-queue.json']
+    paths: ['design/look-lab-queue.json', 'design/look-lab/*-queue.json']
 
 concurrency:
   group: look-lab-${{ github.ref }}
@@ -40,6 +40,8 @@ jobs:
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           export GEMINI_API_KEY="$(gcloud secrets versions access latest --secret=obolo-gemini-api-key)"
           node scripts/look-lab/run.mjs
+          # other queues (the look gacha 2026-11-30: design/look-lab/gacha-queue.json → design/look-lab/gacha/)
+          for q in design/look-lab/*-queue.json; do [ -f "$q" ] && node scripts/look-lab/run.mjs "$q"; done
       - name: Save to the branch
         if: always()
         run: |
