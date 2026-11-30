@@ -123,11 +123,11 @@ export const STORY_READINGS: [RegExp, string][] = [
 export const STORY_LINE_READINGS: Record<string, { say: string; hint?: string }> = {
   '俺の名前はOBOLON、双子座だ。': {
     say: '俺の名前は、オボロン。双子座だ。',
-    hint: 'Pronounce the name 「オボロン」 (OBOLON) as one calm Japanese proper noun with a FLAT (heiban) pitch accent: オ low, then ボ・ロ・ン high and level with no fall, like 「ガチャピン」 — never English-like, never stressing the first syllable. 「双子座」 is ふたござ.',
+    hint: 'Pronounce the name 「オボロン」 (OBOLON) as one calm Japanese proper noun with a HEAD-HIGH (atamadaka) pitch accent: the first mora オ is high and the pitch falls right after it — オ high, ボ・ロ・ン low (like 「メロン」「ライオン」) — never English-like, never flat. 「双子座」 is ふたござ.',
   },
   'キモリンのもある': {
     say: 'キモリンのも、ある。',
-    hint: 'Pronounce the name 「キモリン」 (KIMORIN) as a Japanese proper noun with a FLAT (heiban) pitch accent: キ low, then モ・リ・ン high and level with no fall, flowing straight into の — like 「ガチャピン」. Short and dry, a matter-of-fact remark.',
+    hint: 'Pronounce the name 「キモリン」 (KIMORIN) as a Japanese proper noun with a HEAD-HIGH (atamadaka) pitch accent: the first mora キ is high and the pitch falls right after it — キ high, モ・リ・ン low (like 「メロン」), then の — never flat. Short and dry, a matter-of-fact remark.',
   },
 };
 
@@ -145,6 +145,9 @@ export const ttsText = (text: string): string => pauseText(speakText(text));
 /** What the Gemini voice is told before the line. */
 export function storyVoicePrompt(brief: string, act: string | undefined, text: string): string {
   const how = act ? ` This time it is said ${act} (stage direction, in Japanese: 「${act}」).` : '';
-  const hint = STORY_LINE_READINGS[text.trim()]?.hint;
+  const said = speakText(text);
+  // client 2026-11-30: both names are said with the first mora high (頭高) — every line that says them
+  const names = [/オボロン/.test(said) && '「オボロン」 (オ high, then ボロン low)', /キモリン/.test(said) && '「キモリン」 (キ high, then モリン low)'].filter(Boolean);
+  const hint = STORY_LINE_READINGS[text.trim()]?.hint ?? (names.length ? `Say ${names.join(' and ')} with a head-high (atamadaka) Japanese pitch accent: the first mora high, falling right after it, like 「メロン」 — never flat.` : undefined);
   return `You are voicing a character in a Japanese anime adventure for children. ${brief}.${how}${hint ? ` ${hint}` : ''} Speak only the Japanese line below, in character, naturally — do not read these instructions.\n\n${ttsText(text)}`;
 }
