@@ -1,6 +1,7 @@
-# Story images — 2026-11-24T10:25:09.178Z
+# Story images — 2026-11-30T04:35:34.772Z
 
-Seedream 5.0 Pro（runware）/ 新しく描いた: 6枚 / キューの項目: 148件 / 費用の目安: 約42円
+Seedream 5.0 Pro（runware）/ 新しく描いた: 3枚 / キューの項目: 151件 / 費用の目安: 約21円
 
-- ✅ moon-zone-outside-v6（1152x2048, 参考 2枚）: 3枚
-- ✅ moon-zone-bati-v6（1152x2048, 参考 1枚）: 3枚
+- ✅ view-kimorin-sun-back-v3（1152x1536, 参考 1枚）: 1枚
+- ✅ view-kimorin-sun-side-v3（1152x1536, 参考 1枚）: 1枚
+- ✅ view-kimorin-sun-q3-v3（1152x1536, 参考 1枚）: 1枚
