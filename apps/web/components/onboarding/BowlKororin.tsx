@@ -160,7 +160,9 @@ export function BowlKororin({
           post.current = await api.createSaturnPost({ text, voiceMediaId: media.id, voiceDurationSec: Math.round(seconds * 10) / 10, room: true });
         } else post.current = null;
       } catch {
-        return retry();
+        // the words were heard: the kororin rises and sings all the same (a bad line, or the review page without an
+        // account) — it is just not kept, and flying it is then the story's only
+        post.current = null;
       }
       setWords(text);
       onWords(text);

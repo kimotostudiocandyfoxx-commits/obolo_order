@@ -337,7 +337,8 @@ export function PlanetTemplateHome({
       if (!d || d.id !== e.pointerId || !b) return;
       press.current = null;
       e.currentTarget.classList.remove(s.dragging);
-      if (!d.moved) return openPerson(p, n);
+      // Saturn: a tap while one pops waits its turn (a drag goes on — M-R366)
+      if (!d.moved) return opened && motion.kind === 'floor' ? undefined : openPerson(p, n);
       const { W, H } = sizeRef.current;
       motion.drop(b, W, H, cfg.allowed);
       b.drag = false;
