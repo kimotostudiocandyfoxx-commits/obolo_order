@@ -55,6 +55,7 @@ const SETUP = {
   },
   futon: ['red', 'green', 'yellow', 'purple'],
   // the semi-real touch on eight of the added archetypes (one colour each: pink, white, sky, yellow, black, green, red, blue)
+  heads: ['earth-bedhair', 'saturn-maou'],
   semi: ['mercury-kakigori', 'venus-letter', 'earth-bedhair', 'jupiter-thunder', 'saturn-maou', 'uranus-alchemist', 'pluto-scarf', 'neptune-mimic'],
   // the model race: two cool, two gag, each in one palette colour
   race: { 'earth-futon': 'red', 'neptune-mermaid': 'sky', 'saturn-mirrorball': 'white', 'pluto-overdue': 'purple' },
@@ -159,7 +160,9 @@ if (stage === 1) {
   for (const s of ['boy', 'girl']) for (const v of ['1', '2']) items.push({ id: `photo-${s}-${v}`, engine: 'runware', model: SEEDREAM, prompt: PHOTO[s], w: 1536, h: 1536 });
   for (let i = 0; i < 4; i++) for (const v of ['a', 'b']) items.push({ id: `ref-${HEADS[i]}h-${v}`, engine: 'runware', model: SEEDREAM, prompt: refPrompt(i), w: 1536, h: 1536 });
 } else if (stage === 5) {
-  const pulls = ['boy', 'girl'].map((smp) => Object.entries(SETUP.race).map(([aid, cid]) => ({ id: `${smp}-${aid}-${cid}`, prompt: dPrompt(ARCH[aid], cid), refs: [photoPath(smp)] })));
+  // (painted at 6 heads, the touch's first wording, so every model and pull stays comparable)
+  const six = A.artDirection.replace(/Body proportions about 5 heads tall \([^)]*\)/, 'Body proportions about 6 heads tall');
+  const pulls = ['boy', 'girl'].map((smp) => Object.entries(SETUP.race).map(([aid, cid]) => ({ id: `${smp}-${aid}-${cid}`, prompt: dPrompt(ARCH[aid], cid, six), refs: [photoPath(smp)] })));
   const rq = 'design/look-lab/model-race-queue.json';
   writeFileSync(rq, JSON.stringify({ note: 'Look gacha model race 2026-11-30 (scripts/look-lab/gacha-queue.mjs 5 → model-race.mjs)', race: true, out: 'design/look-lab/models', redo: [], models: RACE_MODELS, pulls }, null, 2) + '\n');
   console.log(`${RACE_MODELS.length} models × ${pulls.flat().length} pictures → ${rq}`);
@@ -171,7 +174,15 @@ if (stage === 1) {
   for (const [aid, cid] of Object.entries(SETUP.colours)) items.push(d(aid, cid));
   for (const cid of SETUP.futon) items.push(d('earth-futon', cid));
   // the unified semi-real touch (client decision 2026-11-30): eight of the added archetypes again, same colours
-  for (const aid of SETUP.semi) items.push({ id: `s-boy-${aid}-${SETUP.colours[aid]}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], SETUP.colours[aid]), refs: [photo], w: 1248, h: 1664 });
+  // (the eight were painted at 6 heads, the touch's first wording; the client then asked for about 5)
+  const six = A.artDirection.replace(/Body proportions about 5 heads tall \([^)]*\)/, 'Body proportions about 6 heads tall');
+  for (const aid of SETUP.semi) items.push({ id: `s-boy-${aid}-${SETUP.colours[aid]}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], SETUP.colours[aid], six), refs: [photo], w: 1248, h: 1664 });
+  // 4.5 or 5 heads (client 2026-11-30): two of them at both, side by side
+  for (const aid of SETUP.heads)
+    for (const [h, words] of [['45', 'exactly 4.5 heads tall'], ['5', 'exactly 5 heads tall']]) {
+      const art = A.artDirection.replace(/about 5 heads tall \([^)]*\)/, words);
+      items.push({ id: `h${h}-boy-${aid}-${SETUP.colours[aid]}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], SETUP.colours[aid], art), refs: [photo], w: 1248, h: 1664 });
+    }
 } else {
   for (const s of ['boy', 'girl']) {
     const key = KEY_WORDS[SETUP.samples[s].key];
