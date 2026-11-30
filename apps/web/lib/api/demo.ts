@@ -191,6 +191,8 @@ import {
   type BatiRestyleResult,
   isChild,
   lookWishCategory,
+  ownLookWishCategory,
+  lookRefusalLine,
   type BatiEggKind,
   type BatiRole,
   callRequest,
@@ -2905,6 +2907,11 @@ export class DemoApi implements Api {
     if (body.who === 'self' && s.fixed) demoUnlocked(this.s.users[this.uid()]);
     if (body.who === 'bati') demoBatiRoundOpen(this.s.users[this.uid()]);
     if (!canLookStep(s)) throw new ApiError(409, 'LOOK_STEPS_DONE', '、、、今日の魔法は、ここまでだ。');
+    // the API's first screen (one's own look: shared lookWish.ts; {bati}'s: LOOK_WISH_RULES), with OBOLON's reason
+    for (const said of [body.wish, body.part ?? ''].filter((t) => t.trim())) {
+      const why = body.who === 'self' ? ownLookWishCategory(said) : lookWishCategory(said);
+      if (why) throw new ApiError(422, 'MODERATION', lookRefusalLine(why, body.who));
+    }
     const from = s.url ?? this.wornOf(body.who);
     if (!from) throw new ApiError(409, body.who === 'bati' ? 'NO_BATI' : 'NO_LOOK', 'nothing to change yet');
     this.charge('lookStep');
@@ -2950,8 +2957,12 @@ export class DemoApi implements Api {
         demoBatiRoundOpen(me);
         if (s.url && s.url !== this.wornOf('bati')) me = this.wearBati(s.url, true);
       } else if (s.url && s.url !== me.avatarUrl) {
-        this.charge('profileLook');
-        mana = MAKE_COST.profileLook;
+        // like the API: the first look is never refused here (its mana is taken when day 2 ends, waiting with the tenths
+        // when short — R28 playtest: a short balance stopped 〔この姿にする〕); a confirmed look's later change is charged
+        if (me.story?.['look.confirmed']) {
+          this.charge('profileLook');
+          mana = MAKE_COST.profileLook;
+        }
         const url = s.url;
         me = this.patchMe((u) => {
           const h = [...(u.lookHistory ?? [])];

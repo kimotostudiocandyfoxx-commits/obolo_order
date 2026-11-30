@@ -326,7 +326,10 @@ export function VoiceField({
   if (steady && bare) {
     const status = mic.listening ? micSub : (typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? '';
     return (
-      <div className="relative flex flex-col items-center voice-magic" data-testid="voice-answer">
+      // R28 playtest (client 2026-11-30): only the words, the send key and the three keys take a touch — the block's own
+      // empty box (≈ 260 px high, the whole width) never does, so a key placed just above it (the look's 〔この姿にする〕 on
+      // a short screen) is never covered by an invisible layer
+      <div className="pointer-events-none relative flex flex-col items-center voice-magic" data-testid="voice-answer">
         <div className="pointer-events-none relative h-[7.5rem] w-full shrink-0">
           <div
             ref={wordsBox}
@@ -343,9 +346,9 @@ export function VoiceField({
         </div>
         {/* the mic in the middle, a small key at each side: three fixed widths, so nothing moves it */}
         <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center" data-testid="voice-mic-bar">
-          <div className="flex justify-end pr-5">{beside}</div>
-          {micButton}
-          <div className="flex justify-start pl-5">
+          <div className="flex justify-end pr-5 [&>*]:pointer-events-auto">{beside}</div>
+          <div className="pointer-events-auto">{micButton}</div>
+          <div className="flex justify-start pl-5 [&>*]:pointer-events-auto">
             <button
               type="button"
               onClick={() => setTyping(!typing)}

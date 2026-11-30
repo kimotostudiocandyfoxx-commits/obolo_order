@@ -27,6 +27,9 @@ import { MoonButton } from './MoonButton';
  */
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 
+/** the voice block at the bottom (VoiceField steady + bare: the words' place 120 + the mic 96 + its status 24 + pb-5 20) */
+const VOICE_BLOCK = 260;
+
 /** the one short line when a picture could not be made or cut cleanly (the API's LOOK_AGAIN) */
 const AGAIN = 'うまく描けなかった……もういちど';
 
@@ -38,10 +41,19 @@ export interface StepLine {
 
 type Ref = { mime: 'image/jpeg'; data: string; url: string };
 
-const words = (e: unknown, fallback: string) => {
+/**
+ * Client 2026-11-30 (R28 playtest): a short balance is said plainly, with what to do next — never a silent stop.
+ * `ok`: the deciding key's words; `fixing`: it was the deciding itself that ran short (a member's later change).
+ */
+export const noManaLine = (ok: string, fixing: boolean) =>
+  fixing
+    ? `、、、マナが足りない。この姿にするには、マナジェムを満たしてから、もう一度〔${ok}〕を押せ。`
+    : `、、、マナが足りなくて、もう変身できない。今の姿で決めるなら〔${ok}〕を押せ。`;
+
+const words = (e: unknown, fallback: string, ok = 'この姿にする', fixing = false) => {
   const x = e as { code?: string; message?: string } | null;
-  if (x?.code === 'NO_MANA') return 'マナジェムが、光らなくなった……';
-  if (x?.code === 'MODERATION' || x?.code === 'LOOK_LOCKED' || x?.code === 'BATI_LOOK_LOCKED' || x?.code === 'LOOK_STEPS_DONE') return x.message || fallback;
+  if (x?.code === 'NO_MANA') return noManaLine(ok, fixing);
+  if (x?.code === 'MODERATION' || x?.code === 'LOOK_NO_CHANGE' || x?.code === 'LOOK_LOCKED' || x?.code === 'BATI_LOOK_LOCKED' || x?.code === 'LOOK_STEPS_DONE') return x.message || fallback;
   // nothing was taken and nothing counted: the picture could not be made, or not cut cleanly (never shown badly cut)
   if (x?.code === 'LOOK_CUT_FAILED' || x?.code === 'LOOK_STEP_FAILED') return AGAIN;
   if (x?.code === 'PHOTO_NOT_ALLOWED') return 'ここでは、画像は使えません';
@@ -171,7 +183,7 @@ export function LookStepsPanel({
       setRef(null);
       if (r.steps.url) onStep?.(r.steps.url, r.steps.used);
     } catch (e) {
-      setErr(words(e, AGAIN));
+      setErr(words(e, AGAIN, ok));
     }
     setPhase('ask');
     setBusy(false);
@@ -191,25 +203,33 @@ export function LookStepsPanel({
     setBusy(false);
   };
 
-  // decided: (the film of the bowl of water →) the round is closed and the look worn → (the look full screen →) on
+  // decided: the round is closed and the look worn (asked at once, R28: while the film of the bowl of water plays) →
+  // (the look full screen →) on. A refusal (a short balance, a lapsed round) is said in the bubble after the film.
+  const fixing = useRef<ReturnType<ReturnType<typeof getApi>['lookStepFix']> | null>(null);
   const settle = async () => {
     try {
-      const r = await getApi().lookStepFix(who);
+      const r = await (fixing.current ?? getApi().lookStepFix(who));
       const done = { url: r.steps.url, used: r.steps.used, mana: r.mana };
       if (!film) return finish(done);
       if (r.steps.url) setView(r.steps);
       setPhase('reveal');
       setTimeout(() => finish(done), 2800);
     } catch (e) {
-      setErr(words(e, 'うまく決められなかった……もういちど'));
+      setErr(words(e, 'うまく決められなかった……もういちど', ok, true));
       setPhase('ask');
       setBusy(false);
+    } finally {
+      fixing.current = null;
     }
   };
   const decide = () => {
     if (busy) return;
     setBusy(true);
     setErr(null);
+    const asked = getApi().lookStepFix(who);
+    // (its refusal is said when the film ends: never an unhandled rejection meanwhile)
+    asked.catch(() => undefined);
+    fixing.current = asked;
     if (film) return setPhase('film');
     void settle();
   };
@@ -274,7 +294,9 @@ export function LookStepsPanel({
       {(bowl) => {
         const picBottom = bowl.y - bowl.w * 0.06;
         const picH = Math.max(150, Math.min(bowl.H * 0.4, picBottom - 196));
-        const rowTop = bowl.y + bowl.w * 0.16;
+        // R28 playtest (client 2026-11-30): on a short screen (a phone's browser bars) the row under the bowl fell inside
+        // the voice block at the bottom and 〔この姿にする〕 could not be pressed — it stays above that block (and in front)
+        const rowTop = last ? bowl.y + bowl.w * 0.16 : Math.min(bowl.y + bowl.w * 0.16, bowl.H - VOICE_BLOCK - 40);
         return (
           <>
             {/* the one bubble, OBOLON's small round icon beside it; the reference picture small at its end */}
@@ -313,7 +335,7 @@ export function LookStepsPanel({
 
             {/* small, under the bowl: the look before the last step (M-R338) and deciding it */}
             {!casting && (
-              <div className={`absolute inset-x-0 z-10 flex items-center justify-center gap-2 px-4 ${last ? 'flex-col' : ''}`} style={{ top: last ? rowTop + 24 : rowTop, fontFamily: SERIF }}>
+              <div className={`pointer-events-none absolute inset-x-0 z-20 flex items-center justify-center gap-2 px-4 [&>*]:pointer-events-auto ${last ? 'flex-col' : ''}`} style={{ top: last ? rowTop + 24 : rowTop, fontFamily: SERIF }}>
                 {view.canBack && (
                   <button type="button" disabled={busy} onClick={() => void goBack()} data-testid="look-step-back" className="rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-[11px] tracking-wider text-white/75 backdrop-blur-sm disabled:opacity-40">
                     ↶ ひとつ前の姿にもどす
@@ -333,7 +355,7 @@ export function LookStepsPanel({
 
             {/* the controls: the big mic in a fixed place, the keyboard beside it, the reference picture at its left */}
             {!last && (
-              <div className={`pb-safe absolute inset-x-0 bottom-0 z-10 px-4 pb-5 transition-opacity ${casting ? 'pointer-events-none opacity-40' : ''}`}>
+              <div inert={casting || undefined} className={`pb-safe pointer-events-none absolute inset-x-0 bottom-0 z-10 px-4 pb-5 transition-opacity ${casting ? 'opacity-40' : ''}`}>
                 <div className="mx-auto max-w-sm">
                   <VoiceField
                     steady

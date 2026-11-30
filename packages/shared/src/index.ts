@@ -71,6 +71,7 @@ export * from './planetHomesSwitch';
 export * from './planetWorks';
 export * from './goods';
 export * from './lookSteps';
+export * from './lookWish';
 export * from './storyFirst';
 export * from './workScope';
 export * from './inviteGift';

@@ -1,0 +1,66 @@
+name: Look steps lab
+
+# Client 2026-11-30 (R28 playtest): the own-look transform steps — the wish checks (R28 vs now) and the step pictures on a
+# sample look (R28 prompt vs the new one, on klein 4B and stronger edit models). scripts/look-lab/look-steps.mjs; results
+# in design/refs/2026-11-30-look-steps on this branch. About $0.2 of Runware and a few cents of Gemini.
+on:
+  workflow_dispatch:
+    inputs:
+      budget_usd:
+        description: 'stop painting once this much is spent (USD)'
+        required: false
+        default: '0.8'
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/look-lab/look-steps.mjs', '.github/workflows/look-steps-lab.yml']
+
+concurrency:
+  group: look-steps-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build shared and ai
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @obolo/shared build
+          pnpm --filter @obolo/ai build
+      - name: Run
+        env:
+          BUDGET_USD: ${{ inputs.budget_usd || '0.8' }}
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          export GEMINI_API_KEY="$(gcloud secrets versions access latest --secret=obolo-gemini-api-key)"
+          node scripts/look-lab/look-steps.mjs
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "look-lab"
+          git config user.email "look-lab@users.noreply.github.com"
+          git add -f design/refs/2026-11-30-look-steps
+          git diff --cached --quiet && exit 0
+          git commit -m "Look steps lab: wish checks and step pictures [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

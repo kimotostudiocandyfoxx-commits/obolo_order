@@ -28,19 +28,18 @@ export function batiCharacterPrompt(seed: string, kind: 'food' | 'sound' | 'word
   );
 }
 
-/** what must stay when a look is changed step by step (scripts/art-lab/runware_evolve_chain.py KEEP) */
-const KEEP = 'Edit the first image. Keep the SAME character: same face, same body shape, same art style, same pose, same framing and the same plain background. Do not redesign it. ';
+/** what must stay when a look is changed step by step (scripts/art-lab/runware_evolve_chain.py KEEP) — the R28 words, kept for the lab */
+const KEEP_R28 = 'Edit the first image. Keep the SAME character: same face, same body shape, same art style, same pose, same framing and the same plain background. Do not redesign it. ';
 const STEP_RULES =
   'Rules: it must not resemble any real, existing person other than the character already in the first image; it must not copy any character, mascot, costume, logo or brand ' +
   'from an existing anime, game, film, book or company; nothing sexual or revealing; nothing violent (no weapons, blood or injuries). No text, no letters.';
+/** client 2026-11-30: one's own look may be bold (armour, a sword, a scar …); only the real problems stay forbidden */
+const OWN_RULES =
+  'Rules: it must not resemble any real, existing person other than the character already in the first image; it must not copy any character, costume, logo or brand ' +
+  'from an existing anime, game, film or company; nothing sexual or revealing; no blood, gore or open wounds. No text, no letters.';
 
-/**
- * One evolve / transform step: the picture it has now (the first image) changed ONLY by what was said; `withRef`: a second
- * image was sent — a reference for the shape or the colours of that change only, never a face to copy. `part` (client
- * 2026-11-29): which part of the second image to use (「この髪型」「この服の色」) — only that part is taken from it.
- * `key`: the flat key colour it stands on, kept so it can be cut out again (every picture of a round is cut out).
- */
-export function lookStepPrompt(who: LookStepWho, wish: string, withRef = false, key?: string, part?: string): string {
+/** the R28 step prompt (before 2026-11-30), only for the lab's comparison (scripts/look-lab/look-steps.mjs) */
+export function lookStepPromptR28(who: LookStepWho, wish: string, withRef = false, key?: string, part?: string): string {
   const w = wish.trim();
   const pt = withRef ? (part ?? '').trim() : '';
   const change = w
@@ -49,12 +48,79 @@ export function lookStepPrompt(who: LookStepWho, wish: string, withRef = false, 
       ? `Change ONLY this, starting from how it looks now: make its "${pt}" like the "${pt}" in the second picture.`
       : 'Change ONLY this, starting from how it looks now: make the part the second image shows look like it does there.';
   const only = pt ? ` Use only the "${pt}" from the second picture.` : '';
-  const ref = withRef
-    ? `${only} The second image is only a reference for the shape and the colours of that change: take nothing else from it, and never copy a face or a person from it.`
-    : '';
+  const ref = withRef ? `${only} The second image is only a reference for the shape and the colours of that change: take nothing else from it, and never copy a face or a person from it.` : '';
   const bg = key ? ` It stays on ${keyedBackground(key)}.` : '';
   const kept = who === 'bati' ? ' It stays the same small, cute mascot character (the same eyes, cheeks and charm).' : ' It stays the same person-like character with the same face and likeness.';
-  return `${KEEP}${change}${ref}${kept}${bg} ${STEP_RULES}`;
+  return `${KEEP_R28}${change}${ref}${kept}${bg} ${STEP_RULES}`;
+}
+
+/**
+ * One evolve / transform step: the picture it has now (the first image) changed by what was said; `withRef`: a second
+ * image was sent — a reference for the shape or the colours of that change only, never a face to copy. `part` (client
+ * 2026-11-29): which part of the second image to use (「この髪型」「この服の色」) — only that part is taken from it.
+ * `key`: the flat key colour it stands on, kept so it can be cut out again (every picture of a round is cut out).
+ *
+ * Client 2026-11-30 (R28 playtest: 「金髪にしてほしい」 came back unchanged): the change comes FIRST and is asked to be
+ * clearly visible — `o.edit` is the wish as one concrete English instruction (lookEditOf; the image model reads English
+ * far better than a Japanese sentence), the words as said kept beside it; what stays is said once, after it, without
+ * the old 「do not redesign it / change ONLY this」 that made the model change nothing. `o.stronger`: the second try
+ * when the first came back (almost) the same picture.
+ */
+export function lookStepPrompt(who: LookStepWho, wish: string, withRef = false, key?: string, part?: string, o: { edit?: string; stronger?: boolean } = {}): string {
+  const w = wish.trim();
+  const pt = withRef ? (part ?? '').trim() : '';
+  const edit = (o.edit ?? '').trim();
+  const said = w ? ` (asked in Japanese as: "${w}")` : '';
+  const change = edit
+    ? `${edit.replace(/[.。]?$/, '.')}${said}`
+    : w
+      ? `Change it like this: "${w}".`
+      : pt
+        ? `Make its "${pt}" like the "${pt}" in the second image.`
+        : 'Make the part the second image shows look like it does there.';
+  const only = pt ? ` Use only the "${pt}" from the second image.` : '';
+  const ref = withRef ? `${only} The second image is only a reference for the shape and the colours of that change: take nothing else from it, and never copy a face or a person from it.` : '';
+  const visible = o.stronger
+    ? ' The last try changed almost nothing: this time make the change big, bold and obvious at first glance.'
+    : ' Make this change clearly visible.';
+  const kept =
+    who === 'bati'
+      ? ' Everything the change does not touch stays as it is: the same small, cute mascot character (the same eyes, cheeks and charm), the same art style, pose and framing'
+      : ' Everything the change does not touch stays as it is: the same character with the same face and likeness, the same art style, pose and framing';
+  const bg = key ? `, on ${keyedBackground(key)}.` : ', on the same plain background.';
+  return `Edit the first image (an illustrated character): ${change}${ref}${visible}${kept}${bg} ${who === 'self' ? OWN_RULES : STEP_RULES}`;
+}
+
+/**
+ * The wish as one concrete English instruction for the image model (client 2026-11-30: 「金髪にしてほしい」 →
+ * "Change the hair colour to bright golden blonde."). Asked of the language model; anything odd (no model, an error,
+ * an empty, Japanese or over-long answer) gives '' and the step prompt keeps the words as said.
+ */
+export async function lookEditOf(llm: LlmProvider | undefined, who: LookStepWho, wish: string, part?: string): Promise<string> {
+  const w = wish.trim();
+  const pt = (part ?? '').trim();
+  if (!llm || llm.name === 'mock' || (!w && !pt)) return '';
+  try {
+    const out = await llm.chat({
+      system:
+        `You turn a short wish (usually Japanese, often voice-transcribed) into ONE concrete English instruction for an image-editing model that edits a picture of ${who === 'bati' ? 'a small cute mascot character' : "a person's anime-style avatar"}. ` +
+        'Say exactly what to change and how it must look afterwards — colours, sizes, shapes, which part of the body or clothes — so the change is easy to see. ' +
+        'Add nothing that was not asked; do not mention what stays the same; no quotes, no preface. ' +
+        (pt ? 'A second image is attached as a reference: say to take the named part "like in the second image". ' : '') +
+        'Examples: 金髪にしてほしい → Change the hair colour to bright golden blonde. ' +
+        '筋肉ムキムキにして → Make the body very muscular: big arms, broad shoulders and a strong chest, the clothes fitting the bigger muscles. ' +
+        '帽子をかぶせて → Put a hat on the head. 服を赤に → Change the colour of the clothes to bright red.',
+      history: [{ role: 'user', text: pt ? `${w || '(no words)'} / part of the second image: ${pt}` : w }],
+      temperature: 0,
+      maxOutputTokens: 90,
+    });
+    const line = out.trim().split('\n')[0].replace(/^["'「]+|["'」]+$/g, '').trim();
+    // English only (a Japanese answer would be no better than the words as said), short
+    if (!line || line.length > 300 || /[぀-ヿ一-鿿]/.test(line)) return '';
+    return line;
+  } catch {
+    return '';
+  }
 }
 
 /**
