@@ -22238,6 +22238,86 @@
         "design/mv-art/out/sushi/ika-ref.jpg"
       ],
       "prompt": "Intense Japanese battle anime key frame, sakuga climax shot: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting with a blazing white spotlight and strong rim light, a glowing power aura around the character, wind blast, flying moon dust and small rocks, impact sparks, dynamic speed lines in the background, extreme perspective and foreshortening, cinematic and full of power. Background: the grey cratered Moon ground and a black starry sky with the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture: only this character - no other characters, no other sushi, no crowd, no small creatures, no food items. The character keeps EXACTLY the shape, colours and face of its reference picture (it is a small cute mascot, drawn heroic and cool). The character: Ika-choro, a white squid with a pointed head and wavy tentacles. Music video character introduction, KIME-GAO and KIME-POSE: LOW ANGLE from behind and below: it turns to look back over its shoulder at the camera with a cool cheeky smile, tentacles swirling in a powerful spiral of aura."
+    },
+    {
+      "id": "mvs2/all-line-a",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg",
+        "design/mv-art/out/mvs2/roll2-2-gari.jpg",
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "design/mv-art/out/mvs2/roll2-4-uni.jpg",
+        "design/mv-art/out/mvs2/roll2-5-ebi.jpg",
+        "design/mv-art/out/mvs2/roll2-6-kani.jpg",
+        "design/mv-art/out/mvs2/roll2-7-ika.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot, in EXACTLY the same art style as the reference pictures: thick bold ink line art, hard high-contrast cel shading, blazing spotlights and strong rim light, glowing power auras, wind blast, flying moon dust and rocks, impact sparks, speed lines. Background: the grey cratered Moon ground, black starry sky, the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY SEVEN characters, the seven of the reference pictures and NO ONE ELSE (no extra sushi, no crowd, no small creatures, no food items): Sa-pon (salmon block), Gari-mi (pink curly ginger fluff), Shari-o (white rice block with black nori belt), Uni-maru (golden spiky sea urchin), Ebisuke (orange shrimp), Kanibu (orange crab), Ika-choro (white squid). Each one looks EXACTLY like its reference (shape, colours, face) and each strikes its own signature KIME-POSE with a KIME-GAO. EXTREME LOW ANGLE from the moon dust: the seven lined up side by side in a straight row facing the camera like a super-sentai team, Shari-o in the centre, towering over the lens, each with its own coloured aura, explosions of light behind them."
+    },
+    {
+      "id": "mvs2/all-line-b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg",
+        "design/mv-art/out/mvs2/roll2-2-gari.jpg",
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "design/mv-art/out/mvs2/roll2-4-uni.jpg",
+        "design/mv-art/out/mvs2/roll2-5-ebi.jpg",
+        "design/mv-art/out/mvs2/roll2-6-kani.jpg",
+        "design/mv-art/out/mvs2/roll2-7-ika.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot, in EXACTLY the same art style as the reference pictures: thick bold ink line art, hard high-contrast cel shading, blazing spotlights and strong rim light, glowing power auras, wind blast, flying moon dust and rocks, impact sparks, speed lines. Background: the grey cratered Moon ground, black starry sky, the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY SEVEN characters, the seven of the reference pictures and NO ONE ELSE (no extra sushi, no crowd, no small creatures, no food items): Sa-pon (salmon block), Gari-mi (pink curly ginger fluff), Shari-o (white rice block with black nori belt), Uni-maru (golden spiky sea urchin), Ebisuke (orange shrimp), Kanibu (orange crab), Ika-choro (white squid). Each one looks EXACTLY like its reference (shape, colours, face) and each strikes its own signature KIME-POSE with a KIME-GAO. LOW ANGLE FISHEYE looking up: the seven standing in a tight curved line around the camera, leaning in toward the lens, poses overlapping, the Earth framed in the middle of the sky above them."
+    },
+    {
+      "id": "mvs2/all-line-c",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg",
+        "design/mv-art/out/mvs2/roll2-2-gari.jpg",
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "design/mv-art/out/mvs2/roll2-4-uni.jpg",
+        "design/mv-art/out/mvs2/roll2-5-ebi.jpg",
+        "design/mv-art/out/mvs2/roll2-6-kani.jpg",
+        "design/mv-art/out/mvs2/roll2-7-ika.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot, in EXACTLY the same art style as the reference pictures: thick bold ink line art, hard high-contrast cel shading, blazing spotlights and strong rim light, glowing power auras, wind blast, flying moon dust and rocks, impact sparks, speed lines. Background: the grey cratered Moon ground, black starry sky, the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY SEVEN characters, the seven of the reference pictures and NO ONE ELSE (no extra sushi, no crowd, no small creatures, no food items): Sa-pon (salmon block), Gari-mi (pink curly ginger fluff), Shari-o (white rice block with black nori belt), Uni-maru (golden spiky sea urchin), Ebisuke (orange shrimp), Kanibu (orange crab), Ika-choro (white squid). Each one looks EXACTLY like its reference (shape, colours, face) and each strikes its own signature KIME-POSE with a KIME-GAO. LOW ANGLE, V-FORMATION: Shari-o at the front point, the others fanning out behind it in a V on both sides, giant spotlight beams crossing above, dust exploding outward from their feet."
+    },
+    {
+      "id": "mvs2/all-line-d",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg",
+        "design/mv-art/out/mvs2/roll2-2-gari.jpg",
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "design/mv-art/out/mvs2/roll2-4-uni.jpg",
+        "design/mv-art/out/mvs2/roll2-5-ebi.jpg",
+        "design/mv-art/out/mvs2/roll2-6-kani.jpg",
+        "design/mv-art/out/mvs2/roll2-7-ika.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax shot, in EXACTLY the same art style as the reference pictures: thick bold ink line art, hard high-contrast cel shading, blazing spotlights and strong rim light, glowing power auras, wind blast, flying moon dust and rocks, impact sparks, speed lines. Background: the grey cratered Moon ground, black starry sky, the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY SEVEN characters, the seven of the reference pictures and NO ONE ELSE (no extra sushi, no crowd, no small creatures, no food items): Sa-pon (salmon block), Gari-mi (pink curly ginger fluff), Shari-o (white rice block with black nori belt), Uni-maru (golden spiky sea urchin), Ebisuke (orange shrimp), Kanibu (orange crab), Ika-choro (white squid). Each one looks EXACTLY like its reference (shape, colours, face) and each strikes its own signature KIME-POSE with a KIME-GAO. LOW ANGLE WIDE SHOT with a dutch tilt: the seven in a staggered row on a ridge of moon rock, silhouetted rim light from the Earth behind them, capes of aura flaring, an epic team-up shot before a battle."
     }
   ],
   "redo": []
