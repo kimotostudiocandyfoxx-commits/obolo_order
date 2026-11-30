@@ -5,8 +5,8 @@ import { isFivePlanet } from './five';
  * The planet homes' sounds (story session 2026-11-25: one sound pass for all the new planet homes; M-R275 / M-R276 /
  * M-R277 / M-R282 / M-R289 / M-R319「効果音は全惑星まとめて」). Everything is made in the browser (Web Audio), as in the
  * prototype design/home/template.html: chime (鈴), popSound (シャボン玉のポッ), splash (ザバッ), whoosh (シュッ), chip
- * (ピコピコ), the fireworks' thump, the club music on Saturn's ▶ and the forest festival on Jupiter's ▶. This file is
- * the pure part (which event plays what, the music's patterns, the ducking rules); lib/planetTemplate/sfx.ts plays them.
+ * (ピコピコ), the fireworks' thump and the forest festival on Jupiter's ▶; Saturn's music — its home's and its club's on
+ * ▶ — is the client's own (2026-11-30, files: MUSIC_TRACK / HOME_TRACK). This file is the pure part (which event plays what, the music's patterns, the ducking rules); lib/planetTemplate/sfx.ts plays them.
  */
 
 export type Sfx =
@@ -139,7 +139,7 @@ export function cuesFor(planet: HomePlanet, event: SoundEvent): Cue[] {
   }
 }
 
-// --- the music on ▶ ----------------------------------------------------------------------------------------------
+// --- the music: the home's own, and ▶'s --------------------------------------------------------------------------
 
 export type MusicKind = 'club' | 'festival';
 /** ▶'s music: Saturn's club (M-R275 / M-R289: the lasers and the club music stay), Jupiter's forest festival (M-R276) */
@@ -149,37 +149,57 @@ export function musicOf(planet: HomePlanet): MusicKind | null {
   return null;
 }
 
-/** the club's three styles (clubStart): tempo and the four bass notes (Hz), one picked at random each ▶ */
-export const CLUB_STYLES = [
-  { bpm: 124, bass: [55, 55, 65.4, 49] },
-  { bpm: 128, bass: [61.7, 61.7, 73.4, 55] },
-  { bpm: 120, bass: [49, 58.3, 65.4, 43.7] },
-] as const;
-export type ClubStyle = (typeof CLUB_STYLES)[number];
+/**
+ * Music from the client's files (2026-11-30) in place of music made in the browser: public/onboarding/bgm-<track>.m4a,
+ * −16 LUFS like the story's music, looped inside the file where lib/onboarding/media.ts BGM_LOOPS says, at its
+ * BGM_LEVELS level. Saturn's club on ▶ is the cypher track (it replaced the synthesized club); the festival stays made.
+ */
+export const MUSIC_TRACK: Readonly<Partial<Record<MusicKind, string>>> = { club: 'saturn-cypher' };
+/** the home's own music while it is open (Saturn: "Neon Diner"; it gives way to ▶'s music and comes back after); none: quiet */
+export const HOME_TRACK: Readonly<Partial<Record<HomePlanet, string>>> = { saturn: 'saturn-home' };
+export const homeMusicOf = (planet: HomePlanet): string | null => HOME_TRACK[planet] ?? null;
+
+/**
+ * A track's beat (measured 2026-11-30: spectral-flux onsets, autocorrelation, then the beat phase per 10 s window, flat
+ * to ±25 ms over the whole file): its tempo, the first beat in the file (s) and how many beats make one hop. The cypher
+ * runs at 171.7 BPM with the kick on every beat; the kororins hop on every other one (85.85 a minute: each of them about
+ * once in 1.4 s, as on the old 120–128 BPM club, so a hop in the air — up to 0.76 s — fits between).
+ */
+export interface TrackBeat {
+  bpm: number;
+  first: number;
+  every: number;
+}
+export const TRACK_BEATS: Readonly<Record<string, TrackBeat>> = { 'saturn-cypher': { bpm: 171.7, first: 0.23, every: 2 } };
+
+/**
+ * the hop beat `t` seconds after a track started from its beginning (null before its first beat). After `loop[1]` the
+ * file is back at `loop[0]`: the count follows the file's position and each pass adds the loop's whole number of hops
+ * (the cypher's loop is 80 bars), so it keeps rising and stays on the music after the jump.
+ */
+export function trackBeatAt(t: number, g: TrackBeat, loop?: readonly [number, number]): number | null {
+  if (!(t >= 0)) return null;
+  const hop = (60 / g.bpm) * g.every;
+  if (!loop || t < loop[1] || loop[1] <= loop[0]) return t < g.first ? null : Math.floor((t - g.first) / hop);
+  const len = loop[1] - loop[0];
+  const passes = Math.floor((t - loop[1]) / len) + 1;
+  const pos = loop[0] + ((t - loop[1]) % len);
+  return Math.floor((pos - g.first) / hop) + passes * Math.round(len / hop);
+}
+
+/** where in a file `t` s of playing from its beginning are: inside its loop once past `loop[1]` (else round from its end) */
+export function loopPos(t: number, dur: number, loop?: readonly [number, number]): number {
+  if (!(t > 0)) return 0;
+  if (loop && loop[1] > loop[0] && loop[1] <= dur) return t < loop[1] ? t : loop[0] + ((t - loop[1]) % (loop[1] - loop[0]));
+  return dur > 0 ? t % dur : t;
+}
+
 /** the festival's tempi (festStart) and its pentatonic-ish scale (D major without the 4th and 7th … the prototype's) */
 export const FEST_BPMS = [92, 96, 100] as const;
 export const FEST_SCALE = [293.7, 329.6, 370, 440, 493.9, 587.3, 659.3, 740] as const;
 const FEST_MELODY = [0, 2, 4, 5, 4, 2, 3, 4, 5, 7, 5, 4, 2, 1, 2, 0] as const;
 
-export type Note =
-  | { kind: 'kick' }
-  | { kind: 'hat'; v: number }
-  | { kind: 'bass'; f: number }
-  | { kind: 'pad'; k: number }
-  | { kind: 'taiko'; v: number }
-  | { kind: 'shaker'; v: number }
-  | { kind: 'pluck'; f: number; v: number };
-
-/** the club, one sixteenth (spb / 4) at a time: kick on the beat, an open hat between, a bass on the off sixteenths, a pad every 4 bars */
-export function clubNotes(step: number, style: ClubStyle): Note[] {
-  const q = step % 16;
-  const out: Note[] = [];
-  if (q % 4 === 0) out.push({ kind: 'kick' });
-  out.push({ kind: 'hat', v: q % 4 === 2 ? 0.18 : 0.05 });
-  if (q % 2 === 1) out.push({ kind: 'bass', f: style.bass[Math.floor(step / 16) % 4] });
-  if (q === 0 && step % 64 === 0) out.push({ kind: 'pad', k: style.bass[0] / 55 });
-  return out;
-}
+export type Note = { kind: 'taiko'; v: number } | { kind: 'shaker'; v: number } | { kind: 'pluck'; f: number; v: number };
 
 /** the festival, one eighth (spb / 2) at a time: taiko on 1 and 3, a shaker between, the koto-like melody on the beats */
 export function festNotes(step: number): Note[] {
@@ -196,20 +216,13 @@ export function festNotes(step: number): Note[] {
   return out;
 }
 
-/** a music's tempo and grid: seconds per beat and per step (club: sixteenths; festival: eighths) */
-export function gridOf(kind: MusicKind, bpm: number): { spb: number; step: number } {
+/** the festival's tempo and grid: seconds per beat and per step (eighths) */
+export function gridOf(bpm: number): { spb: number; step: number } {
   const spb = 60 / bpm;
-  return { spb, step: kind === 'club' ? spb / 4 : spb / 2 };
+  return { spb, step: spb / 2 };
 }
-/** a style / tempo picked with `r` in 0…1 (Math.random) */
-export const pickClub = (r: number): ClubStyle => CLUB_STYLES[Math.min(CLUB_STYLES.length - 1, Math.floor(r * CLUB_STYLES.length))];
+/** a tempo picked with `r` in 0…1 (Math.random) */
 export const pickFestBpm = (r: number): number => FEST_BPMS[Math.min(FEST_BPMS.length - 1, Math.floor(r * FEST_BPMS.length))];
-
-/** the beat the music is on `t` seconds after it started (null before it starts) — Saturn's kororins hop on it */
-export function beatAt(t: number, bpm: number): number | null {
-  if (!(t >= 0)) return null;
-  return Math.floor(t / (60 / bpm));
-}
 
 // --- the works are always clearly heard: ducking -----------------------------------------------------------------
 
@@ -217,6 +230,12 @@ export function beatAt(t: number, bpm: number): number | null {
 export type WorkSound = 'voice' | 'long';
 /** the music's level (the prototype's out gain, .5) */
 export const MUSIC_LEVEL = 0.5;
+/**
+ * a file track's gain (its story level, lib/onboarding/media.ts BGM_LEVELS): as loud as in the story — level × the story
+ * mixer's default 0.8 — over the planets' master (MASTER_LEVEL). Under a voice it dips to DUCK_VOICE (−9.9 dB), i.e.
+ * level − 11.8 dB in all, so a track whose BGM_LEVELS keeps it ≥ 10 dB under the story's lines does so here too.
+ */
+export const trackGain = (level: number) => (level * 0.8) / MASTER_LEVEL;
 /** under a voice the music dips to this share (playVoice: .5 → .16) */
 export const DUCK_VOICE = 0.32;
 /** under a song / MV / radio the music goes quiet (it comes back when the work stops) */

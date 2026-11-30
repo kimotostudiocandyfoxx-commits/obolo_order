@@ -1,22 +1,24 @@
 import type { HomePlanet } from '@obolo/shared';
-import { audioCtx, masterBus } from '@/lib/onboarding/audio';
+import { audioCtx, isMicBusy, masterBus, MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
+import { BGM_LOOPS, bgmLevel, bgmUrl } from '@/lib/onboarding/media';
 import {
-  clubNotes,
   cuesFor,
   duckOf,
   festNotes,
   gridOf,
   levelsOf,
+  loopPos,
   MASTER_LEVEL,
   MIX_KEY,
   MUSIC_LEVEL,
+  MUSIC_TRACK,
   MUTE_KEY,
-  pickClub,
   pickFestBpm,
   thumpLevel,
+  trackBeatAt,
+  trackGain,
+  TRACK_BEATS,
   workSoundOf,
-  beatAt,
-  type ClubStyle,
   type MusicKind,
   type Note,
   type Sfx,
@@ -29,19 +31,24 @@ import {
  * (lib/onboarding/audio: the silent switch is respected, the first tap anywhere lets it out) — touched only once the
  * visitor has tapped (never a sound on page load), one master gain for the planets with an effects bus and a music bus
  * under it, both following the device's settings (the talk's 声を消す mutes; the story mixer's music / sounds levels).
- * The music on ▶ ducks under a work's own voice and goes quiet under a song / MV / radio (any <audio> / <video> on
- * the page, and the Audio() objects handed to trackMedia), so the works are always clearly heard.
+ * The music — the home's own and ▶'s — ducks under a work's own voice and goes quiet under a song / MV / radio (any
+ * <audio> / <video> on the page, and the Audio() objects handed to trackMedia), so the works are always clearly heard;
+ * it is silent while a mic take is open (lib/onboarding/audio micBusy), so it is never recorded.
  */
 
 let master: GainNode | null = null;
 let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
+/** the story's own 音を消す (StoryPlayer: not stored, so it is told) */
+let storyMuted = false;
 
 let gestured = false;
 const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'] as const;
 function onGesture() {
   gestured = true;
   for (const e of GESTURES) window.removeEventListener(e, onGesture, true);
+  // the home's music waits for the first tap (autoplay): it starts inside it
+  applyHome();
 }
 /** the visitor has tapped (a sound before that never plays) */
 function hasGesture(): boolean {
@@ -62,7 +69,7 @@ function storageGet(k: string): string | null {
 /** the context, ready to play (null: no Web Audio, no tap yet, or muted) — the buses at the device's levels */
 function ready(): AudioContext | null {
   if (typeof window === 'undefined' || !hasGesture()) return null;
-  const lv = levelsOf(storageGet(MUTE_KEY), storageGet(MIX_KEY));
+  const lv = levelsOf(storyMuted ? '1' : storageGet(MUTE_KEY), storageGet(MIX_KEY));
   const c = audioCtx();
   if (!c) return null;
   if (c.state !== 'running') void c.resume().catch(() => undefined);
@@ -78,6 +85,22 @@ function ready(): AudioContext | null {
   sfxBus!.gain.value = lv.sfx;
   musicBus!.gain.value = lv.music;
   return lv.sfx > 0 || lv.music > 0 ? c : null;
+}
+
+/**
+ * the story's sound settings changed (its 音を消す, its mixer): the planet's sounds follow at once (the home's music is
+ * started again if it had waited for them)
+ */
+export function setStoryMuted(m: boolean): void {
+  storyMuted = m;
+  refreshPlanetLevels();
+}
+export function refreshPlanetLevels(): void {
+  if (!master || !sfxBus || !musicBus) return;
+  const lv = levelsOf(storyMuted ? '1' : storageGet(MUTE_KEY), storageGet(MIX_KEY));
+  sfxBus.gain.value = lv.sfx;
+  musicBus.gain.value = lv.music;
+  if (lv.music > 0) applyHome();
 }
 
 function noise(c: AudioContext, seconds: number, shape: (x: number) => number): AudioBufferSourceNode {
@@ -436,74 +459,43 @@ export function playSfx(s: Sfx): void {
   }
 }
 
-// --- the music on ▶ ------------------------------------------------------------------------------------------------
+// --- the music: ▶'s (Jupiter's made here, Saturn's club a file) and the home's own (a file) -----------------------
 
+/** a music playing: its own gain (its level × the ducking) under the music bus, made on a timer or a file's looped source */
 interface Music {
-  kind: MusicKind;
+  kind: MusicKind | 'home';
   out: GainNode;
-  timer: ReturnType<typeof setInterval>;
+  /** its level before the ducking */
+  base: number;
+  timer: ReturnType<typeof setInterval> | null;
+  /** a file's: the track, its source once decoded and its length */
+  track: string | null;
+  src: AudioBufferSourceNode | null;
+  dur: number;
+  /** the context time the file's beginning was at (it may have started further in); NaN until it sounds */
   t0: number;
+  /** the made music's tempo */
   bpm: number;
 }
+/** ▶'s music */
 let music: Music | null = null;
+/** the home's own music, the track the open home asks for, and where it was when ▶'s music took over */
+let home: Music | null = null;
+let homeWanted: string | null = null;
+let homeAt: { track: string; pos: number } | null = null;
 
-function playNote(c: AudioContext, out: AudioNode, n: Note, t0: number, spb: number) {
-  if (n.kind === 'kick') {
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.frequency.setValueAtTime(140, t0);
-    o.frequency.exponentialRampToValueAtTime(42, t0 + 0.12);
-    g.gain.setValueAtTime(1, t0);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
-    o.connect(g);
-    g.connect(out);
-    o.start(t0);
-    o.stop(t0 + 0.32);
-  } else if (n.kind === 'hat' || n.kind === 'shaker') {
-    const hat = n.kind === 'hat';
-    const src = noise(c, hat ? 0.05 : 0.04, (x) => (hat ? 1 : 1 - x));
+function playNote(c: AudioContext, out: AudioNode, n: Note, t0: number) {
+  if (n.kind === 'shaker') {
+    const src = noise(c, 0.04, (x) => 1 - x);
     const f = c.createBiquadFilter();
     f.type = 'highpass';
-    f.frequency.value = hat ? 7000 : 6000;
+    f.frequency.value = 6000;
     const g = c.createGain();
-    if (hat) {
-      g.gain.setValueAtTime(n.v, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
-    } else g.gain.value = n.v;
+    g.gain.value = n.v;
     src.connect(f);
     f.connect(g);
     g.connect(out);
     src.start(t0);
-  } else if (n.kind === 'bass') {
-    const o = c.createOscillator();
-    const f = c.createBiquadFilter();
-    const g = c.createGain();
-    o.type = 'sawtooth';
-    o.frequency.value = n.f;
-    f.type = 'lowpass';
-    f.frequency.value = 420;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.28, t0 + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + spb * 0.45);
-    o.connect(f);
-    f.connect(g);
-    g.connect(out);
-    o.start(t0);
-    o.stop(t0 + spb * 0.5);
-  } else if (n.kind === 'pad') {
-    for (const fr of [220, 277.2, 329.6]) {
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.type = 'triangle';
-      o.frequency.value = fr * n.k;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(0.035, t0 + 0.4);
-      g.gain.linearRampToValueAtTime(0.0001, t0 + spb * 15.5);
-      o.connect(g);
-      g.connect(out);
-      o.start(t0);
-      o.stop(t0 + spb * 16);
-    }
   } else if (n.kind === 'taiko') {
     const o = c.createOscillator();
     const g = c.createGain();
@@ -541,48 +533,74 @@ function playNote(c: AudioContext, out: AudioNode, n: Note, t0: number, spb: num
   }
 }
 
-/** start ▶'s music (clubStart / festStart: a style picked at random, scheduled 0.2 s ahead every 50 ms) */
-export function startMusic(kind: MusicKind): void {
-  stopMusic();
-  const c = ready();
-  if (!c || !musicBus) return;
-  const out = c.createGain();
-  out.gain.value = MUSIC_LEVEL * duckOf(playingWorks());
-  out.connect(musicBus);
-  const style: ClubStyle | null = kind === 'club' ? pickClub(Math.random()) : null;
-  const bpm = style ? style.bpm : pickFestBpm(Math.random());
-  const grid = gridOf(kind, bpm);
-  const t0 = c.currentTime + 0.05;
-  let step = 0;
-  let next = t0;
-  const tick = () => {
-    prune();
-    while (next < c.currentTime + 0.2) {
-      const notes = style ? clubNotes(step, style) : festNotes(step);
-      for (const n of notes) {
-        try {
-          playNote(c, out, n, next, grid.spb);
-        } catch {
-          // a node the browser does not have
-        }
-      }
-      next += grid.step;
-      step++;
-    }
-  };
-  tick();
-  music = { kind, out, timer: setInterval(tick, 50), t0, bpm };
+/** the files, fetched and decoded once (the shared context lives as long as the page) */
+const buffers = new Map<string, Promise<AudioBuffer>>();
+function loadTrack(c: AudioContext, track: string): Promise<AudioBuffer> {
+  let p = buffers.get(track);
+  if (!p) {
+    p = fetch(bgmUrl(track))
+      .then((r) => {
+        if (!r.ok) throw new Error(`${track}: ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then((b) => c.decodeAudioData(b));
+    buffers.set(track, p);
+    p.catch(() => buffers.delete(track));
+  }
+  return p;
 }
 
-/** stop the music (a short fade, as clubStop / festStop) */
-export function stopMusic(): void {
-  if (!music) return;
-  const m = music;
-  music = null;
-  clearInterval(m.timer);
+/** the music's level now: its own × the ducking under the works (none at all while a mic take is open) */
+const levelOf = (m: Music) => (isMicBusy() ? 0 : m.base * duckOf(playingWorks()));
+
+/** a file looped (its BGM_LOOPS points), from `from` s into it, fading in over `fade` s, at its story level (trackGain) */
+function playTrack(c: AudioContext, kind: Music['kind'], track: string, from: number, fade: number): Music {
+  const out = c.createGain();
+  out.gain.value = 0;
+  out.connect(musicBus!);
+  // the works that stop without telling are looked for now and then (the made music did it on its own timer)
+  const m: Music = { kind, out, base: trackGain(bgmLevel(track)), timer: setInterval(prune, 250), track, src: null, dur: 0, t0: NaN, bpm: 0 };
+  void loadTrack(c, track).then(
+    (buf) => {
+      if (music !== m && home !== m) return;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const lp = BGM_LOOPS[track];
+      if (lp && lp[1] <= buf.duration) {
+        src.loopStart = lp[0];
+        src.loopEnd = lp[1];
+      }
+      src.connect(out);
+      const t = c.currentTime + 0.02;
+      const at = loopPos(from, buf.duration, lp);
+      const g = out.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(0, t);
+      g.linearRampToValueAtTime(levelOf(m), t + fade);
+      src.start(t, at);
+      m.src = src;
+      m.dur = buf.duration;
+      m.t0 = t - from;
+    },
+    () => {
+      // no file (offline): no music, and the story's own comes back
+      if (home === m) home = null;
+      storyBgm();
+    },
+  );
+  return m;
+}
+
+/** a music's end: a short fade (as clubStop / festStop), then its nodes go */
+function fadeStop(m: Music) {
+  if (m.timer) clearInterval(m.timer);
+  const now = m.out.context.currentTime;
   try {
-    m.out.gain.cancelScheduledValues(m.out.context.currentTime);
-    m.out.gain.setTargetAtTime(0, m.out.context.currentTime, 0.2);
+    m.out.gain.cancelScheduledValues(now);
+    m.out.gain.setValueAtTime(m.out.gain.value, now);
+    m.out.gain.setTargetAtTime(0, now, 0.2);
+    m.src?.stop(now + 1.4);
   } catch {
     // closed
   }
@@ -595,10 +613,102 @@ export function stopMusic(): void {
   }, 1500);
 }
 
-/** the club's beat now (null: no club music) — Saturn's kororins hop on it */
+/** where in its file a playing track is now (s) */
+function posOf(m: Music): number {
+  if (!m.src || !m.track) return 0;
+  return loopPos(m.out.context.currentTime - m.t0, m.dur, BGM_LOOPS[m.track]);
+}
+
+/**
+ * The story's own music steps aside while a planet's music from a file plays (StoryPlayer listens for this, as for the
+ * Saturn lesson's: the day-3 visits to Saturn's home), and comes back when it stops. Nothing listens outside the story.
+ */
+let storyDucked = false;
+function storyBgm() {
+  const on = !!home || !!music?.track;
+  if (on === storyDucked || typeof window === 'undefined' || typeof CustomEvent === 'undefined') return;
+  storyDucked = on;
+  window.dispatchEvent(new CustomEvent('obolo:bgm-duck', { detail: on ? 0 : 1 }));
+}
+
+/** the home's music as it should be: playing while the home asks for it and ▶'s music is not on (from where it was) */
+function applyHome() {
+  if (home && (home.track !== homeWanted || music)) {
+    if (music && home.track) homeAt = { track: home.track, pos: posOf(home) };
+    fadeStop(home);
+    home = null;
+  }
+  if (homeWanted && !home && !music) {
+    const c = ready();
+    if (c && musicBus && musicBus.gain.value > 0) {
+      const from = homeAt?.track === homeWanted ? homeAt.pos : 0;
+      home = playTrack(c, 'home', homeWanted, from, from ? 1.2 : 0.8);
+    }
+  }
+  storyBgm();
+}
+
+/** the open home's own music (homeMusicOf), null when it closes; it starts with the first tap, never on page load */
+export function setHomeMusic(track: string | null): void {
+  if (track === homeWanted) return applyHome();
+  homeWanted = track;
+  homeAt = null;
+  applyHome();
+}
+
+/** start ▶'s music: Saturn's club is its file (the home's music fades under it), the festival is made here (festStart: a tempo picked at random, scheduled 0.2 s ahead every 50 ms) */
+export function startMusic(kind: MusicKind): void {
+  stopMusic();
+  const c = ready();
+  if (!c || !musicBus) return;
+  const track = MUSIC_TRACK[kind];
+  if (track) {
+    music = playTrack(c, kind, track, 0, 0.8);
+    applyHome();
+    return;
+  }
+  const out = c.createGain();
+  out.connect(musicBus);
+  const bpm = pickFestBpm(Math.random());
+  const grid = gridOf(bpm);
+  const t0 = c.currentTime + 0.05;
+  let step = 0;
+  let next = t0;
+  const tick = () => {
+    prune();
+    while (next < c.currentTime + 0.2) {
+      for (const n of festNotes(step)) {
+        try {
+          playNote(c, out, n, next);
+        } catch {
+          // a node the browser does not have
+        }
+      }
+      next += grid.step;
+      step++;
+    }
+  };
+  music = { kind, out, base: MUSIC_LEVEL, timer: null, track: null, src: null, dur: 0, t0, bpm };
+  out.gain.value = levelOf(music);
+  tick();
+  music.timer = setInterval(tick, 50);
+  applyHome();
+}
+
+/** stop ▶'s music (a short fade); the home's own comes back from where it was */
+export function stopMusic(): void {
+  if (!music) return;
+  const m = music;
+  music = null;
+  fadeStop(m);
+  applyHome();
+}
+
+/** the club's hop beat now (null: no club music, or before its first beat) — Saturn's kororins hop on it */
 export function clubBeat(): number | null {
-  if (!music || music.kind !== 'club') return null;
-  return beatAt(music.out.context.currentTime - music.t0, music.bpm);
+  if (!music || music.kind !== 'club' || !music.track || !music.src) return null;
+  const g = TRACK_BEATS[music.track];
+  return g ? trackBeatAt(music.out.context.currentTime - music.t0, g, BGM_LOOPS[music.track]) : null;
 }
 
 // --- ducking under the works' own sound ----------------------------------------------------------------------------
@@ -620,17 +730,20 @@ function prune() {
   if (changed) duck();
 }
 function duck() {
-  if (!music) return;
-  const g = music.out.gain;
-  const now = music.out.context.currentTime;
-  const target = MUSIC_LEVEL * duckOf(playingWorks());
-  try {
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(g.value, now);
-    // down quickly (0.04 s) under a voice, back up gently (0.25 s) — playVoice's ramps
-    g.setTargetAtTime(target, now, target < g.value ? 0.04 : 0.25);
-  } catch {
-    g.value = target;
+  for (const m of [music, home]) {
+    // a file not sounding yet fades in to its level when it starts
+    if (!m || (m.track && !m.src)) continue;
+    const g = m.out.gain;
+    const now = m.out.context.currentTime;
+    const target = levelOf(m);
+    try {
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      // down quickly (0.04 s) under a voice, back up gently (0.25 s) — playVoice's ramps
+      g.setTargetAtTime(target, now, target < g.value ? 0.04 : 0.25);
+    } catch {
+      g.value = target;
+    }
   }
 }
 function mediaEvent(e: Event) {
@@ -712,12 +825,20 @@ export function armPlanetSound(): () => void {
   if (!armed++) {
     for (const e of GESTURES) window.addEventListener(e, onGesture, { capture: true, passive: true });
     for (const t of MEDIA_EVENTS) document.addEventListener(t, mediaEvent, true);
+    window.addEventListener(MIC_BUSY_EVENT, duck);
   }
   return () => {
     if (--armed) return;
     for (const e of GESTURES) window.removeEventListener(e, onGesture, true);
     for (const t of MEDIA_EVENTS) document.removeEventListener(t, mediaEvent, true);
-    stopMusic();
+    window.removeEventListener(MIC_BUSY_EVENT, duck);
+    homeWanted = null;
+    homeAt = null;
+    if (music) {
+      fadeStop(music);
+      music = null;
+    }
+    applyHome();
     works.clear();
   };
 }
@@ -725,6 +846,10 @@ export function armPlanetSound(): () => void {
 /** for the tests: forget the state */
 export function resetSoundForTest(): void {
   stopMusic();
+  setHomeMusic(null);
+  buffers.clear();
+  storyMuted = false;
+  storyDucked = false;
   works.clear();
   master = sfxBus = musicBus = null;
   gestured = false;

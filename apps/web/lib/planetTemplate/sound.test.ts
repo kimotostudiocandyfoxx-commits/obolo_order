@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { floorStart, beatHop, floorMotion } from './saturn';
+import { BGM_LEVELS, BGM_LOOPS } from '@/lib/onboarding/media';
 import {
-  beatAt,
-  CLUB_STYLES,
-  clubNotes,
   cuesFor,
   duckOf,
   DUCK_LONG,
@@ -12,13 +10,19 @@ import {
   festNotes,
   gridOf,
   JUPITER_ART_POP_MS,
+  homeMusicOf,
   levelsOf,
+  loopPos,
+  MASTER_LEVEL,
+  MUSIC_TRACK,
   musicOf,
-  pickClub,
   pickFestBpm,
   SATURN_LAND_MS,
   SOUND_PLANETS,
   thumpLevel,
+  TRACK_BEATS,
+  trackBeatAt,
+  trackGain,
   workSoundOf,
   type SoundEvent,
 } from './sound';
@@ -93,15 +97,43 @@ describe('▶ music', () => {
     expect(musicOf('mercury')).toBeNull();
     expect(musicOf('neptune')).toBeNull();
   });
-  it('the club: kick on each beat, a louder hat between, the bass on the off sixteenths, a pad every 4 bars', () => {
-    const st = CLUB_STYLES[0];
-    expect(clubNotes(0, st).map((n) => n.kind)).toEqual(['kick', 'hat', 'pad']);
-    expect(clubNotes(16, st).map((n) => n.kind)).toEqual(['kick', 'hat']);
-    expect(clubNotes(2, st)).toEqual([{ kind: 'hat', v: 0.18 }]);
-    expect(clubNotes(1, st)).toEqual([{ kind: 'hat', v: 0.05 }, { kind: 'bass', f: 55 }]);
-    expect(clubNotes(16 * 2 + 1, st)[1]).toEqual({ kind: 'bass', f: 65.4 });
-    const kicks = Array.from({ length: 64 }, (_, i) => clubNotes(i, st).some((n) => n.kind === 'kick')).filter(Boolean).length;
-    expect(kicks).toBe(16);
+  it('Saturn’s music is the client’s (2026-11-30): its home "Neon Diner", the cypher on ▶; the others have no home music', () => {
+    expect(homeMusicOf('saturn')).toBe('saturn-home');
+    expect(MUSIC_TRACK.club).toBe('saturn-cypher');
+    expect(MUSIC_TRACK.festival).toBeUndefined();
+    for (const p of SOUND_PLANETS.filter((x) => x !== 'saturn')) expect(homeMusicOf(p)).toBeNull();
+    for (const t of ['saturn-home', 'saturn-cypher']) {
+      expect(BGM_LEVELS[t]).toBeGreaterThan(0);
+      expect(BGM_LOOPS[t]).toBeTruthy();
+    }
+  });
+  it('a file track is as loud as in the story (level × the mixer’s 0.8) and dips under a voice to ≥ 10 dB under it', () => {
+    expect(trackGain(1) * MASTER_LEVEL).toBeCloseTo(0.8);
+    // −11.8 dB under a voice (the cypher’s loud parts −15.3 LUFS → −27.1, the voices about −16)
+    expect(20 * Math.log10(trackGain(1) * MASTER_LEVEL * DUCK_VOICE)).toBeLessThan(-11);
+  });
+  it('the cypher’s hop grid: every other beat of 171.7 BPM from 0.23 s, on through its loop', () => {
+    const g = TRACK_BEATS['saturn-cypher'];
+    const hop = (60 / 171.7) * 2;
+    expect(trackBeatAt(0.1, g)).toBeNull();
+    expect(trackBeatAt(0.231, g)).toBe(0);
+    expect(trackBeatAt(0.23 + hop * 3 + 0.01, g)).toBe(3);
+    const lp = BGM_LOOPS['saturn-cypher'];
+    // the loop is a whole number of hops (80 bars): the count just after the jump is the one just before + 0…1
+    const before = trackBeatAt(lp[1] - 0.001, g, lp)!;
+    const after = trackBeatAt(lp[1] + 0.001, g, lp)!;
+    expect(after - before).toBeGreaterThanOrEqual(0);
+    expect(after - before).toBeLessThanOrEqual(1);
+    expect(Math.abs((lp[1] - lp[0]) / hop - Math.round((lp[1] - lp[0]) / hop))).toBeLessThan(0.1);
+    // and it keeps rising over passes
+    expect(trackBeatAt(lp[1] + (lp[1] - lp[0]) * 2 + 1, g, lp)!).toBeGreaterThan(after);
+  });
+  it('a looping file’s position: straight on until its loop end, then inside the loop', () => {
+    expect(loopPos(-1, 100)).toBe(0);
+    expect(loopPos(30, 100, [20, 80])).toBe(30);
+    expect(loopPos(85, 100, [20, 80])).toBe(25);
+    expect(loopPos(145, 100, [20, 80])).toBe(25);
+    expect(loopPos(130, 100)).toBe(30);
   });
   it('the festival: taiko on 1 and 3, the shaker between, the melody on the beats (up a step every other 4 bars)', () => {
     expect(festNotes(0).map((n) => n.kind)).toEqual(['taiko', 'pluck', 'pluck']);
@@ -112,15 +144,9 @@ describe('▶ music', () => {
     expect(festNotes(34)).toEqual([{ kind: 'pluck', f: FEST_SCALE[3], v: 0.16 }]);
     expect(festNotes(0)[2]).toEqual({ kind: 'pluck', f: FEST_SCALE[0] / 2, v: 0.12 });
   });
-  it('the grids, the random picks and the beat', () => {
-    expect(gridOf('club', 120)).toEqual({ spb: 0.5, step: 0.125 });
-    expect(gridOf('festival', 120)).toEqual({ spb: 0.5, step: 0.25 });
-    expect(pickClub(0).bpm).toBe(124);
-    expect(pickClub(0.999).bpm).toBe(120);
+  it('the festival’s grid and its random tempo', () => {
+    expect(gridOf(120)).toEqual({ spb: 0.5, step: 0.25 });
     expect(pickFestBpm(0.5)).toBe(96);
-    expect(beatAt(-0.1, 120)).toBeNull();
-    expect(beatAt(0, 120)).toBe(0);
-    expect(beatAt(1.26, 120)).toBe(2);
   });
 });
 

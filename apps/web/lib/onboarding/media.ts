@@ -243,6 +243,11 @@ export const BGM_LEVELS: Record<string, number> = {
   'd2-crimson': 0.9,
   // M-R364: as loud as the day-2 temple music; under a line it dips like every track (never cut by the voice / the mic)
   'd2-profile': 0.85,
+  // client 2026-11-30: day 2's arrival (−13.9), Saturn's home "Neon Diner" (−15.0) and its cypher on ▶ (−15.3); the two
+  // Saturn tracks play on the planet home (lib/planetTemplate/sfx.ts, trackGain), dipping under a kororin's voice there
+  'd2-arrive': 0.85,
+  'saturn-home': 1,
+  'saturn-cypher': 1,
 };
 export const bgmLevel = (track: string) => BGM_LEVELS[track] ?? BGM_VOLUME;
 /**
@@ -255,6 +260,11 @@ export const BGM_LOOPS: Record<string, readonly [number, number]> = {
   'd2-kimorin': [50.1574, 101.07],
   'd2-temple': [66.1089, 154.78],
   'd2-crimson': [82.9066, 168.44],
+  // client 2026-11-30 (design/bgm/tools/build.py; each ends in a fade or a stop): day 2's arrival, Saturn's home, the
+  // cypher (its loop is 80 bars at 171.7 BPM, so the kororins' hop count stays on the beat — lib/planetTemplate/sound.ts)
+  'd2-arrive': [81.8121, 212.99],
+  'saturn-home': [40.146, 146.59],
+  'saturn-cypher': [49.6763, 161.52],
 };
 
 /**

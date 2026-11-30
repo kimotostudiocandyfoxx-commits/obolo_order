@@ -28,7 +28,7 @@ import type { Step } from './script';
  * (f_d03_photo, f_d03_card, f_d03_change), f_neo_created, f_d03_bati_look, f_d03_bati_talk.
  */
 export const DAY2: Step[] = [
-  { t: 'bgm', track: 'opening' },
+  { t: 'bgm', track: 'd2-arrive' }, // client 2026-11-30: day 2's own arrival music (day 1 keeps 'opening')
   { t: 'scene', id: 'D02-S001' }, // 宇宙行きの切符（no email check before it since 2026-11-28: stories.ts）
   { t: 'caption', text: '2日目' },
   { t: 'se', sound: 'sparkle' },

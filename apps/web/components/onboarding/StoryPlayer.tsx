@@ -83,6 +83,7 @@ import { defaultSprite, speakerOfSprite, stillShowsAny, storyItems, storyPeople,
 import { VoiceChoice } from './VoiceChoice';
 import { Invitation } from '@/components/story/Invitation';
 import { preloadTicketArt, TicketArt } from '@/components/story/Ticket';
+import { refreshPlanetLevels, setStoryMuted } from '@/lib/planetTemplate/sfx';
 import {
   AgeInput,
   BluenaScreen,
@@ -999,7 +1000,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     bgm.current?.setMuted(muted);
     dual.current?.setMuted(muted);
     voice.current?.setMuted(muted);
+    // the planet homes in the story (Saturn's home music, the effects) follow the story's 音を消す too
+    setStoryMuted(muted);
   }, [muted]);
+  useEffect(() => () => setStoryMuted(false), []);
 
   // the mixer: music (dipping while someone speaks), sounds, voices
   // a lesson can quiet the music under itself (Saturn: low while kororins sing, silent while the mic records — QA 5 N14)
@@ -1036,6 +1040,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const lineDuck = lineNow?.t === 'say' ? lineNow.duck : undefined;
   useEffect(() => {
     saveMix(mix);
+    refreshPlanetLevels();
     voice.current?.setVolume(mix.voice);
     const dip = lineDuck ?? (talking ? VOICE_DIP : 1);
     bgm.current?.setScale(mix.bgm * dip * duck * (micOpen ? 0 : 1), micOpen ? 0.15 : talking || lineDuck !== undefined ? 0.25 : 0.6);

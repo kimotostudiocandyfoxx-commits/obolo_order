@@ -6,7 +6,11 @@ The day-2 tracks (2026-11-28; S/E from search.py, then enc.sh to -16 LUFS AAC 12
 lib/onboarding/media.ts BGM_LOOPS, the refined S printed here):
   build.py day2-kimorin-theme-source.mp3 k.wav 50.16 101.07    && enc.sh k.wav bgm-d2-kimorin.m4a
   build.py day2-earth-temple-source.mp3 t.wav 66.105 154.78    && enc.sh t.wav bgm-d2-temple.m4a
-  build.py day2-crimson-pulse-source.mp3 c.wav 82.905 168.44   && enc.sh c.wav bgm-d2-crimson.m4a"""
+  build.py day2-crimson-pulse-source.mp3 c.wav 82.905 168.44   && enc.sh c.wav bgm-d2-crimson.m4a
+The client's tracks of 2026-11-30 (day 2's arrival; Saturn's home "Neon Diner"; Saturn's cypher on ▶, 171.7 BPM):
+  build.py day2-arrive-source.mp3 a.wav 81.81 212.99           && enc.sh a.wav bgm-d2-arrive.m4a
+  build.py saturn-home-source.mp3 h.wav 40.15 146.59           && enc.sh h.wav bgm-saturn-home.m4a
+  build.py saturn-cypher-source.mp3 c.wav 49.675 161.52        && enc.sh c.wav bgm-saturn-cypher.m4a"""
 import sys, wave
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from env import load
