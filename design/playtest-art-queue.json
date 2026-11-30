@@ -507,6 +507,50 @@
    ],
    "always": false,
    "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, robe, hood, sunglasses, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+  },
+  {
+    "id": "d2-kimorin-labcoat-before",
+    "refs": [
+      "design/cast/playtest/d2-kimorin-after-nowing.jpg",
+      "apps/web/public/onboarding/s/d2-moon-kimorin.jpg",
+      "apps/web/public/onboarding/kb-back.webp"
+    ],
+    "always": false,
+    "w": 1152,
+    "h": 2048,
+    "size": [
+      1080,
+      1920
+    ],
+    "prompt": "Keep the first picture EXACTLY — the same moonlit marble colonnade, the same full moon and castle behind, the same reflecting water channels, the same gold magic circle on the floor, the same camera, and KIMORIN standing in exactly the same place, at exactly the same size, in the same frontal pose with the same head position and the same big round fan of black-and-white tail feathers with red-orange tips spread behind him. Change ONLY his clothes, copying them from the second picture: instead of the red robe and hood he wears the white, patched, slightly baggy LABORATORY COAT over his body, brass steampunk goggles pushed up on his forehead, a small retro silver box device on top of his head between his white fox ears with a thin coiled cable, and he holds a small push-button switch in one paw. No hood, no robe, no sunglasses, no wings of any kind. His face is the white fox mask with thin glowing blue slit eyes and blue swirl marks on the cheeks; white plush fox ears with deep blue insides, white paws. No text."
+  },
+  {
+    "id": "egg-bowl-hatch-moon",
+    "refs": [
+      "design/cast/playtest/egg-bowl-crack-moon.jpg",
+      "apps/web/public/onboarding/egg-pick-earth.webp"
+    ],
+    "w": 1152,
+    "h": 2048,
+    "size": [
+      1080,
+      1920
+    ],
+    "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera, the same composition): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains, the wide shallow white marble BOWL OF GLOWING WATER in the lower middle of the frame. Keep the camera and the bowl exactly as in the first picture. THE MOMENT JUST AFTER IT: the chosen MOON EGG (its shell copied from the second picture: half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve) has BURST OPEN above the water of the bowl: the shell has split into two big halves that have fallen apart to the left and right and rest tilted on the rim of the bowl and in the water, small glowing shell pieces float in the air, and in the middle of the frame, just above the water, hangs a large soft round ball of calm white-silver light, bright and glowing, its rays and sparkles spreading over the water and the terrace. The ball of light is EMPTY: nothing inside it, no creature, no face, no figure. No characters, no people, no creatures, no pedestal, no altar."
+  },
+  {
+    "id": "egg-bowl-hatch-sun",
+    "refs": [
+      "design/cast/playtest/egg-bowl-crack-sun.jpg",
+      "apps/web/public/onboarding/egg-pick-sun.webp"
+    ],
+    "w": 1152,
+    "h": 2048,
+    "size": [
+      1080,
+      1920
+    ],
+    "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera, the same composition): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains, the wide shallow white marble BOWL OF GLOWING WATER in the lower middle of the frame. Keep the camera and the bowl exactly as in the first picture. THE MOMENT JUST AFTER IT: the chosen SUN EGG (its shell copied from the second picture: half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve) has BURST OPEN above the water of the bowl: the shell has split into two big halves that have fallen apart to the left and right and rest tilted on the rim of the bowl and in the water, small glowing shell pieces float in the air, and in the middle of the frame, just above the water, hangs a large soft round ball of warm golden light, bright and glowing, its rays and sparkles spreading over the water and the terrace. The ball of light is EMPTY: nothing inside it, no creature, no face, no figure. No characters, no people, no creatures, no pedestal, no altar."
   }
  ]
 }
