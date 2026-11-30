@@ -1,5 +1,5 @@
 {
- "_": "M-R370: the cast figures' paintings (scripts/planet-home/roster-figures.py) sent once through the background-removal model; masks in art/cut-masks (.github/workflows/cut-masks.yml)",
+ "_": "M-R370: the cast figures' paintings (scripts/planet-home/roster-figures.py) sent once through the background-removal model; masks in art/cut-masks (.github/workflows/cut-masks.yml); a run makes only the masks still missing",
  "model": "runware:109@1",
  "items": [
   {
