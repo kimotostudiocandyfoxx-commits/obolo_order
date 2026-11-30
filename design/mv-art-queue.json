@@ -22318,6 +22318,646 @@
         "design/mv-art/out/mvs2/roll2-7-ika.jpg"
       ],
       "prompt": "Intense Japanese battle anime key frame, sakuga climax shot, in EXACTLY the same art style as the reference pictures: thick bold ink line art, hard high-contrast cel shading, blazing spotlights and strong rim light, glowing power auras, wind blast, flying moon dust and rocks, impact sparks, speed lines. Background: the grey cratered Moon ground, black starry sky, the big blue Earth. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY SEVEN characters, the seven of the reference pictures and NO ONE ELSE (no extra sushi, no crowd, no small creatures, no food items): Sa-pon (salmon block), Gari-mi (pink curly ginger fluff), Shari-o (white rice block with black nori belt), Uni-maru (golden spiky sea urchin), Ebisuke (orange shrimp), Kanibu (orange crab), Ika-choro (white squid). Each one looks EXACTLY like its reference (shape, colours, face) and each strikes its own signature KIME-POSE with a KIME-GAO. LOW ANGLE WIDE SHOT with a dutch tilt: the seven in a staggered row on a ridge of moon rock, silhouetted rim light from the Earth behind them, capes of aura flaring, an epic team-up shot before a battle."
+    },
+    {
+      "id": "mvs3/01-shari-shout",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The character: Shari-o (an upright block of white sushi rice with a black nori belt). EXTREME CLOSE-UP from below of its face and mouth wide open SHOUTING at the top of its lungs into a small gold microphone, eyes squeezed, sweat drops flying, shockwave lines bursting from the mic."
+    },
+    {
+      "id": "mvs3/02-shari-wide",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. The character: Shari-o (an upright block of white sushi rice with a black nori belt). EXTREME LOW ANGLE WIDE: tiny Shari-o standing in front of the GIGANTIC rocket, one fist thrust up to the sky holding the microphone, pleading desperate determined face, wind blowing its nori belt."
+    },
+    {
+      "id": "mvs3/03-lasers",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. WIDE SHOT: pink and cyan laser beams and a storm of colourful confetti and flower petals explode into the sky over the rocket, fireworks of light, a party erupting on the Moon."
+    },
+    {
+      "id": "mvs3/04-sapon-mic",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The character: Sa-pon (a block of salmon sashimi with tiny arms and stubby legs). CLOSE-UP from a low side angle: it leans into a small gold microphone with a sly scheming grin, one eyebrow raised, finger raised as if about to explain a big secret, dramatic shadow across its face."
+    },
+    {
+      "id": "mvs3/13-gari-pompom",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-2-gari.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The character: Gari-mi (a fluffy round mop of curly pink pickled ginger). LOW ANGLE: it jumps high shaking two colourful cheerleader pom-poms over its head, ecstatic huge open-mouth smile, hearts and confetti bursting around it."
+    },
+    {
+      "id": "mvs3/14-uni-pompom",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-4-uni.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The character: Uni-maru (a round golden spiky sea urchin with orange uni on top). DUTCH-TILTED LOW ANGLE: it spins like a top with two colourful pom-poms, spines blazing, laughing wildly, confetti tornado."
+    },
+    {
+      "id": "mvs3/15-kani-pompom",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-6-kani.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The character: Kanibu (a round orange crab with big claws). FISHEYE LOW ANGLE: it holds colourful pom-poms in both claws and dances a crazy crab side-step, overjoyed tears of happiness, confetti flying."
+    },
+    {
+      "id": "mvs3/16-ika-pompom",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-7-ika.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The character: Ika-choro (a white squid with wavy tentacles). LOW ANGLE: it twirls with a colourful pom-pom in every tentacle, eyes sparkling with love, glitter and confetti swirling around."
+    },
+    {
+      "id": "mvs3/17-sapon-tuna",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The character: Sa-pon (a block of salmon sashimi with tiny arms and stubby legs). LOW ANGLE MEDIUM SHOT: it holds up one piece of maguro (red tuna) nigiri sushi high above its head like a sacred treasure, drooling with an over-the-top hungry face, golden light rays shining from the sushi."
+    },
+    {
+      "id": "mvs3/18-tuna-close",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXTREME CLOSE-UP of ONE piece of maguro nigiri sushi held up by Sa-pon's tiny orange hands (only the hands visible), glistening red tuna on white rice, divine golden glow, sparkles, mouth-watering, battle-anime power shot. No other characters, no other food."
+    },
+    {
+      "id": "mvs3/19-shari-run",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. The character: Shari-o (an upright block of white sushi rice with a black nori belt). LOW ANGLE from the ground: it sprints toward the camera at full speed, rocket behind it in the distance, dust exploding behind each step, fierce 'let's go' battle cry face, motion blur and speed lines."
+    },
+    {
+      "id": "mvs3/20-ebi-dash",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-5-ebi.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. The character: Ebisuke (a chubby orange shrimp with long antennae and a fan tail). SIDE TRACKING SHOT close to the ground: it dashes toward the rocket's boarding stairs like a bullet, antennae streaming, determined grin, heavy speed lines."
+    },
+    {
+      "id": "mvs3/21-sapon-hatch",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. The character: Sa-pon (a block of salmon sashimi with tiny arms and stubby legs). LOW ANGLE at the bottom of the rocket's boarding stairs: it leaps up into the glowing open hatch, arms spread, excited face, light pouring out of the doorway."
+    },
+    {
+      "id": "mvs3/22-uni-hatch",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-4-uni.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. The character: Uni-maru (a round golden spiky sea urchin with orange uni on top). LOW ANGLE: it bounces up the rocket's boarding stairs toward the glowing hatch like a cannonball, spines sparkling, big grin."
+    },
+    {
+      "id": "mvs3/23-ika-hatch",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-7-ika.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. The character: Ika-choro (a white squid with wavy tentacles). LOW ANGLE from the stairs: it slips into the glowing open hatch, turning back to wink and wave a tentacle at the camera."
+    },
+    {
+      "id": "mvs3/24-shari-launch",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The character: Shari-o (an upright block of white sushi rice with a black nori belt). LOW ANGLE in the rocket cockpit: it grips a big steering wheel and SLAMS a big glowing launch button, screaming LAUNCH with its whole body, G-force wind blasting, warning lights flashing, stars through the windshield."
+    },
+    {
+      "id": "mvs3/25-liftoff",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. EXTREME LOW ANGLE from the moon dust: the gigantic rocket blasts off right above the camera, colossal flame and shockwave of smoke and dust exploding outward, ground cracking, confetti blown away."
+    },
+    {
+      "id": "mvs3/26-soar",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. The rocket shoots up past the camera into the starry sky, huge flame trail, the Moon surface falling away below, the blue Earth in the distance, extreme speed lines."
+    },
+    {
+      "id": "mvs3/27-watch-fly",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. Setting: the grey cratered Moon ground, black starry sky, the big blue Earth. VERY WIDE SHOT from the Moon's surface: a tiny rocket flame trail streaking away into the starry sky over the plain grey Moon, quiet after the storm, glittering confetti still settling."
+    },
+    {
+      "id": "mvs3/28-obolon-up",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/r08b-obolon.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character: OBOLON, a perfectly black sphere with thin white crescent eyes (exactly like the reference), floating in a pillar of soft light on the grey Moon, LOW ANGLE, looking up at a fading rocket trail in the starry sky, calm and kind, its crescent eyes smiling a little. Battle-anime lighting, strong rim light. No other characters, no people, no creatures, nothing alive. "
+    },
+    {
+      "id": "mvs3/29-moon-below",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. AERIAL SHOT from the rocket looking straight down: the grey Moon far below, the rocket's flame trail and fins in the foreground, Earth on the horizon, dizzying height."
+    },
+    {
+      "id": "mvs3/30-gari-window",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-2-gari.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-c.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The character: Gari-mi (a fluffy round mop of curly pink pickled ginger). Inside the rocket at a round porthole: it presses its face against the glass waving goodbye with big emotional tears flying, the small Moon outside getting smaller."
+    },
+    {
+      "id": "mvs3/31-shari-groove",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The character: Shari-o (an upright block of white sushi rice with a black nori belt). LOW ANGLE in the cockpit: one hand on the steering wheel, the other pumping in the air, head-banging with a wild party grin, sunglasses-like glint in its eyes, neon lights streaking."
+    },
+    {
+      "id": "mvs3/32-lounge-empty",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp",
+        "docs/story-rewrite/design/refs/places/rocket-inside-c.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. Setting: inside the rocket, a neon space party lounge with a glowing disco dance floor, sushi-bar counter and big windows full of stars (layout like the interior reference), drawn in battle-anime style. WIDE SHOT of the empty lounge with a clear empty dance floor in the foreground for characters to be added later, a distant Saturn visible through the big window."
+    },
+    {
+      "id": "mvs3/33-ebi-dance",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-5-ebi.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: inside the rocket, a neon space party lounge with a glowing disco dance floor, sushi-bar counter and big windows full of stars (layout like the interior reference), drawn in battle-anime style. The character: Ebisuke (a chubby orange shrimp with long antennae and a fan tail). LOW ANGLE: it dances wildly on the glowing disco floor, one arm up pointing at the ceiling, hips swinging, disco lights and lasers."
+    },
+    {
+      "id": "mvs3/34-uni-spin",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-4-uni.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: inside the rocket, a neon space party lounge with a glowing disco dance floor, sushi-bar counter and big windows full of stars (layout like the interior reference), drawn in battle-anime style. The character: Uni-maru (a round golden spiky sea urchin with orange uni on top). TOP-DOWN DUTCH ANGLE: it does a breakdance head-spin on the glowing disco floor, spines throwing sparks, ecstatic face."
+    },
+    {
+      "id": "mvs3/35-sapon-dance",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: inside the rocket, a neon space party lounge with a glowing disco dance floor, sushi-bar counter and big windows full of stars (layout like the interior reference), drawn in battle-anime style. The character: Sa-pon (a block of salmon sashimi with tiny arms and stubby legs). CLOSE LOW ANGLE: it dances, sweating and glistening, eyes closed in bliss, motion blur, neon light."
+    },
+    {
+      "id": "mvs3/36-kani-dance",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-6-kani.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Setting: inside the rocket, a neon space party lounge with a glowing disco dance floor, sushi-bar counter and big windows full of stars (layout like the interior reference), drawn in battle-anime style. The character: Kanibu (a round orange crab with big claws). CLOSE FISHEYE: it shakes its claws to the beat, tongue out, crazy party face, disco ball reflections."
+    },
+    {
+      "id": "mvs3/37-kimorin-dance",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/kimorin.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character: KIMORIN (white fox-like character in the red-brown hooded robe and round sunglasses, exactly like the reference). Setting: inside the rocket, a neon space party lounge with a glowing disco dance floor, sushi-bar counter and big windows full of stars (layout like the interior reference), drawn in battle-anime style. LOW ANGLE: KIMORIN dances on the RIGHT side of the frame with a surprised-but-enjoying face, robe flaring, the LEFT side of the frame left empty for another character. Battle-anime style. No other characters."
+    },
+    {
+      "id": "mvs3/38-user-dance",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character: the young man of the reference (black jacket, white shirt, glasses, black hair) as a stylised anime character. Setting: inside the rocket, a neon space party lounge with a glowing disco dance floor, sushi-bar counter and big windows full of stars (layout like the interior reference), drawn in battle-anime style. LOW ANGLE: he dances on the LEFT side of the frame, laughing, the RIGHT side left empty. Battle-anime style. No other characters."
+    },
+    {
+      "id": "mvs3/39-ebi-point",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-5-ebi.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-c.webp",
+        "apps/web/public/art/saturn-bg.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The character: Ebisuke (a chubby orange shrimp with long antennae and a fan tail). Inside the rocket at the big window: it points at a huge pastel Saturn outside with an over-the-top shocked face, eyes popping, antennae shooting straight up, LOW ANGLE."
+    },
+    {
+      "id": "mvs3/40-saturn-near",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/art/saturn-bg.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. WIDE SHOT in space: the rocket rushing toward a gigantic pastel lavender-and-peach Saturn with glowing rings, speed lines, dramatic scale."
+    },
+    {
+      "id": "mvs3/41-shari-think",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The character: Shari-o (an upright block of white sushi rice with a black nori belt). CLOSE-UP in the cockpit: it grins mischievously with one eyebrow up, finger on the steering wheel, Saturn filling the windshield behind it."
+    },
+    {
+      "id": "mvs3/42-land-1",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. WIDE SHOT: the rocket plunging down onto Saturn's land, flames roaring from the nozzles, records flying up from the blast."
+    },
+    {
+      "id": "mvs3/43-land-2",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. EXTREME LOW ANGLE at ground level: the three nozzles SLAM onto Saturn's ground, a huge shockwave ring of dust and sparks, vinyl records flipping into the air."
+    },
+    {
+      "id": "mvs3/44-land-3",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, nothing alive. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. LOW ANGLE: the rocket stands triumphant on Saturn among the giant records, smoke clearing, rings arching in the pink sky, heroic."
+    },
+    {
+      "id": "mvs3/45-sapon-peek",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-1-sapon.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. The character: Sa-pon (a block of salmon sashimi with tiny arms and stubby legs). CLOSE-UP at the rocket's open hatch on Saturn: it peeks out, eyes huge and sparkling with excitement, pink sunset light on its face."
+    },
+    {
+      "id": "mvs3/46-gari-peek",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-2-gari.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. The character: Gari-mi (a fluffy round mop of curly pink pickled ginger). CLOSE-UP at the open hatch on Saturn: it peeks out trembling with excitement, fluff standing on end."
+    },
+    {
+      "id": "mvs3/47-shari-peek",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. The rocket is exactly the rocket of the rocket reference (long black hull with gold filigree, pink and cyan neon lines, orange emblem, swept-back fins level with three bronze nozzles), redrawn in battle-anime style. Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. The character: Shari-o (an upright block of white sushi rice with a black nori belt). CLOSE-UP at the open hatch on Saturn: it peeks out with a fierce 'here we go' grin."
+    },
+    {
+      "id": "mvs3/48-shari-jump",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-3-shari.jpg",
+        "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. The character: Shari-o (an upright block of white sushi rice with a black nori belt). EXTREME LOW ANGLE FISHEYE: it LEAPS out of the rocket's hatch onto Saturn with both arms up, screaming with joy, confetti and dust exploding, the rings above."
+    },
+    {
+      "id": "mvs3/49-kani-jump",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs2/roll2-6-kani.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character in the whole picture - no other characters, no other sushi, no crowd, no small creatures, no food items in the background (unless named). The character keeps EXACTLY the shape, colours and face of the reference picture, drawn in the same battle-anime style as that reference. Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. The character: Kanibu (a round orange crab with big claws). LOW ANGLE: it lands on a giant vinyl record with claws up in triumph, tears of joy, sparks."
+    },
+    {
+      "id": "mvs3/50-saturn-aerial",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/art/saturn-bg.jpg"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. No characters, no people, no creatures, Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. AERIAL ESTABLISHING SHOT, battle-anime background art, epic scale, little colourful glowing round balls rolling on the records. No characters other than the little round balls."
+    },
+    {
+      "id": "mvs3/51-brother",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/takoyaki-brother.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character: Takoyaki Brother, exactly like the reference (huge muscular creature with a takoyaki-ball head and chains). Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. LOW ANGLE: he stands on a giant record waving a big welcome with a powerful grin, heroic battle-anime lighting. No other characters."
+    },
+    {
+      "id": "mvs3/52-sister",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/takoyaki-sister.webp"
+      ],
+      "prompt": "Intense Japanese battle anime key frame, sakuga climax quality: thick bold ink line art, hard high-contrast cel shading with sharp black shadow shapes, explosive dramatic lighting, strong rim light, glowing auras, flying debris and sparks, speed lines, extreme perspective and foreshortening, cinematic and full of power. Vertical 9:16 frame filled edge to edge. No text, no letters, no sound-effect lettering, no numbers, no logo, no watermark, no border. EXACTLY ONE character: Takoyaki Sister, exactly like the reference (tall slender figure with a takoyaki-ball head, long blue hair and a dark long dress). Saturn's land: sunset red-brown ground covered with endless giant vinyl records half buried in it, gigantic pastel rings arching across a pink-lavender sky. LOW ANGLE: she stands on a giant record waving welcome elegantly, mysterious smile, glowing rim light. No other characters."
     }
   ],
   "redo": []
