@@ -124,11 +124,18 @@ if (stage === 1) {
       const planet = A.planets.find((x) => x.id === pid);
       for (const a of planet.archetypes) {
         items.push({ id: `c-${s}-${a.id}`, engine: 'runware', model: LIVE, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1024, h: 1024 });
-        items.push({ id: `c-${s}-${a.id}-sd`, engine: 'runware', model: SEEDREAM, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1536, h: 1536 });
+        items.push({ id: `c-${s}-${a.id}-sd`, engine: 'runware', model: SEEDREAM, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1248, h: 1664 }); // 3:4 (square made Seedream crop the gags at the knees)
       }
     }
   }
 }
+// painted again once, looked at by eye (2026-11-30): Seedream cropped these at the waist / thighs / knees on a square
+// canvas; saturn-firsttrain (girl) painted a dawn scene instead of the flat key
+const REDO = [
+  ...['mercury-sunburn', 'venus-crydj', 'venus-cupid', 'venus-poem', 'mars-villain', 'mars-credits', 'jupiter-yatai', 'jupiter-butterflies', 'uranus-painter', 'pluto-bookmarks', 'earth-gatekeeper', 'earth-gamer'].flatMap((a) => [`c-boy-${a}-sd`, `c-girl-${a}-sd`]),
+  ...['uranus-candymage'].map((a) => `c-boy-${a}-sd`),
+  ...['uranus-cottoncandy', 'saturn-firsttrain', 'mercury-seasick'].map((a) => `c-girl-${a}-sd`),
+];
 const path = 'design/look-lab/gacha-queue.json';
 let keep = [];
 try {
@@ -136,7 +143,7 @@ try {
     // stage 1 leftovers: only what was painted, and the references still wanted (painted again if missing)
     .filter((x) => existsSync(`${OUT}/${x.id}.jpg`) || SETUP.refs.includes(x.id));
 } catch {}
-writeFileSync(path, JSON.stringify({ note: 'Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)', out: OUT, redo: [], items: [...keep, ...items] }, null, 2) + '\n');
+writeFileSync(path, JSON.stringify({ note: 'Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)', out: OUT, redo: stage === 3 ? REDO : [], items: [...keep, ...items] }, null, 2) + '\n');
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/setup.json`, JSON.stringify(SETUP, null, 2) + '\n'); // read by gacha-sheets.py
 console.log(`${items.length} items (stage ${stage}), ${keep.length} kept`);

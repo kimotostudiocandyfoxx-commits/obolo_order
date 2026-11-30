@@ -22,7 +22,8 @@ import keying  # noqa: E402
 
 SRC = os.path.join(ROOT, 'design', 'look-lab', 'gacha')
 DST = os.path.join(ROOT, 'design', 'refs', '2026-11-30-look-gacha')
-CUTS = os.path.join(SRC, 'cut')
+# cut-outs are a cache, never committed (redo: delete it)
+CUTS = os.environ.get('GACHA_CUTS') or os.path.join(__import__('tempfile').gettempdir(), 'look-gacha-cuts')
 BOWL = os.path.join(ROOT, 'apps', 'web', 'public', 'onboarding', 's', 'moon-bowl.jpg')
 FONT = '/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'
 PLANETS = {p['id']: p for p in json.load(open(os.path.join(ROOT, 'design', 'look-lab', 'archetypes.json')))['planets']}
