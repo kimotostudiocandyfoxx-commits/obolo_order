@@ -2258,7 +2258,9 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     } catch {
       /* no memory on this device */
     }
-    const next = openLessons(day, told).find((l) => !local.includes(l) && me.story?.[`sys.atelier_${l}`] !== '1');
+    // M-R366: the basics are Bluena's (handed over on day 4's morning now): not before it is in hand
+    const bluena = me.journeyDay >= 4 || me.story?.['d3.f_d04_bluena'] === 'true';
+    const next = openLessons(day, told).find((l) => (l !== 'basics' || bluena) && !local.includes(l) && me.story?.[`sys.atelier_${l}`] !== '1');
     setLesson(next ?? null);
   }, [me, day, told]);
   function taught(l: Lesson) {

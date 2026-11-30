@@ -793,10 +793,10 @@ export function Takoyaki({ face, size, speaking = false, hue = 28 }: { face?: st
 }
 
 /** Picture effects over the background: the sky ring of kororins, KIMORIN⭐︎'s kororin. */
-export function FxLayer({ fx }: { fx: PictureFx | null }) {
+export function FxLayer({ fx, bati }: { fx: PictureFx | null; /** {bati}'s name (the banner of 'card-button') */ bati?: string }) {
   if (!fx) return null;
   if (fx === 'shell-egg') return <ShellEggFx />;
-  if (fx === 'card-button') return <CardButtonFx />;
+  if (fx === 'card-button') return <CardButtonFx bati={bati} />;
   if (fx.startsWith('grown-egg'))
     return (
       <div className="pointer-events-none absolute inset-x-0 top-[26svh] z-[3] flex justify-center">
@@ -907,13 +907,13 @@ function Line({ who, children }: { who: string; children: ReactNode }) {
  * D04-S007 (M-R366): the Moon home's top bar as it will be after the day — the {bati}・ダチ banner, and at its right the
  * small オボロカード button glinting (it is the real button there: components/dachi/CardScan CardScanButton).
  */
-function CardButtonFx() {
+function CardButtonFx({ bati }: { bati?: string }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[30] flex animate-[fadeIn_0.6s_ease-out] justify-center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 60px)' }} data-testid="fx-card-button" aria-hidden>
       <div className="flex items-center">
         <div className="flex h-[28px] items-stretch rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(10,14,44,.55)] p-[2px] backdrop-blur-[10px]">
           <span className="flex min-w-[64px] items-center justify-center rounded-full px-3 text-[12px] font-bold tracking-[0.06em] text-[#dfe4ff]/80">ダチ</span>
-          <span className="flex min-w-[64px] items-center justify-center rounded-full bg-[rgba(223,230,255,.92)] px-3 text-[12px] font-bold tracking-[0.06em] text-[#070b24]">バティ</span>
+          <span className="flex min-w-[64px] items-center justify-center rounded-full bg-[rgba(223,230,255,.92)] px-3 text-[12px] font-bold tracking-[0.06em] text-[#070b24]">{bati || 'バティ'}</span>
         </div>
         <span className="card-glint relative ml-2 grid h-[28px] w-[24px] place-items-center rounded-[6px]">
           <CardGlyph />

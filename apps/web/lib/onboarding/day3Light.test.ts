@@ -69,7 +69,7 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     const c = at(d, (s) => s.t === 'countdown');
     expect(d[c]).toEqual({ t: 'countdown', text: D3_COUNTDOWN });
     expect(D3_COUNTDOWN).toBe(NEW_PLANET_TEXT);
-    expect(d[c - 1]).toMatchObject({ t: 'say', who: 'OBOLON', text: '、、、明日は、、、別の惑星に、行くぞ。' });
+    expect(d.slice(0, c).reverse().find((s) => s.t === 'say')).toMatchObject({ who: 'OBOLON', text: '、、、明日は、、、別の惑星に、行くぞ。' });
     const order = ['やぁ！', '私も、うんぽん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。', 'その時は、、、このOboloカードを、見せるんだ。', 'ここのボタンで、、、読み込める。'].map((t) => at(d, (s) => s.t === 'say' && s.text === t));
     expect(order.every((k, j) => k > c && (j === 0 || k > order[j - 1]))).toBe(true);
     expect(d.find((s) => s.t === 'obolocard')).toEqual({ t: 'obolocard', small: true });

@@ -503,8 +503,8 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: '、、、明日は、、、別の惑星に、行くぞ。' },
   // 画面のまん中に、文字だけが、ふわっと浮かぶ → すうっと右上へ動いて小さくなり、24時間のカウントダウン
-  { t: 'countdown', text: D3_COUNTDOWN },
   { t: 'sprite', image: null },
+  { t: 'countdown', text: D3_COUNTDOWN },
   { t: 'still', image: 's/moon-surface', fade: 0.8 }, // 月の神殿の外の、月の広場。白い砂の上に、ロケットの発射台。空に、青い地球
   // nobody invited (an operator's invitation, M-R343): no one walks up
   { t: 'branch', key: 'f_inviter', cases: { none: 'd3-plaza-end' }, otherwise: 'd3-inviter' },

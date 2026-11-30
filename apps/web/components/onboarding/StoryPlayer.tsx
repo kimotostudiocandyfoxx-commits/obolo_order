@@ -1681,7 +1681,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {motes > 0 && <Motes count={motes} />}
       {cutin && spriteSrc(cutin) && <CutIn key={cutin} url={spriteSrc(cutin)!} onDone={() => setCutin(null)} />}
       {spark && <Spark key={spark} url={stillUrl(spark)} />}
-      <FxLayer fx={fx} />
+      <FxLayer fx={fx} bati={v.bati} />
       <BluenaScreen open={screen} image={screenImage} />
       {overlayCaption && (
         <div className="pointer-events-none absolute inset-x-0 bottom-[calc(18vh+env(safe-area-inset-bottom))] z-[6] flex animate-[fadeUp_0.8s_ease-out] justify-center">
@@ -2137,6 +2137,14 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
               remember('f_d04_colorin', 'true');
               remember(SEND_SCOPE_FLAGS.saturn.key, scope);
               remember(`f_send_scope_${scope}`, 'true');
+              // the kororin is taught by making one here: the Moon home's OBOLON sheet for it (atelier 'voice') is not shown
+              try {
+                const k = 'obolo.atelier.taught';
+                localStorage.setItem(k, JSON.stringify([...new Set([...(JSON.parse(localStorage.getItem(k) ?? '[]') as string[]), 'voice'])]));
+              } catch {
+                /* no memory on this device */
+              }
+              if (!atelierTest) void getApi().saveSysStory({ atelier_voice: '1' }).catch(() => undefined);
             }}
             onDone={() => {
               voice.current?.stop();
