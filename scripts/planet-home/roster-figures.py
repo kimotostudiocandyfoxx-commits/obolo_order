@@ -9,7 +9,11 @@ unwhite / legacy_key) took white kororins and pale parts with the paper.
 
   python3 scripts/planet-home/roster-figures.py <art folder> [--only saturn,neptune] [--names fig-saturn-user,...] [--out <dir>]
   → apps/web/public/planets/sample/ (or <dir>)
-A figure whose mask is not made yet stops the script (queue it in design/cut-mask-queue.json)."""
+A figure whose mask is not made yet stops the script (queue it in design/cut-mask-queue.json).
+The KEEP list of before (white parts that looked like paper) is gone: the model is the arbiter of what is figure.
+ship4-hatg was repainted on 2026-11-30 (a coloured, outlined note: design/mercury-fig-art-queue.json →
+design/cast/mercury-fig/ship4-hatg.jpg) and cut then with the colour cut and its gap check; art/cut-masks/ship4-hatg.png
+is the mask of the painting of BEFORE — to cut the new one model-first, queue it under its own name first."""
 import os
 import sys
 

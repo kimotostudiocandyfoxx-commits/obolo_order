@@ -4,6 +4,11 @@ sunglasses, kimorin-sun). Pictures from scripts/story-images/m-r251/stage1-3.jso
 
 python3 scripts/talk-assets/kimorin.py  →  apps/web/public/talk/kimorin/*.webp (the exact file set of friend / bati)
 The sunglasses cover the eyes: the blink pictures are the open ones (nothing to close behind the glasses).
+
+2026-11-30 (the robe has no dragon wing, client e3904ed4): the poses come from the story sprites repainted without the
+wing (design/kimorin/<stem>.jpg and its open-mouth edit <stem>-o.jpg, scripts/kimorin/make-queue.py) — stand =
+kimorin-sun, smile = kimorin-xs-joy, surprised = -shock, thinking = -think, sad = -tears, shy = -blush. Only the
+kororin icon is still the old picture (it has no wing).
 """
 
 import os
@@ -11,6 +16,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 SRC = 'design/story/out'
+SPR = 'design/kimorin'
+POSE = {'smile': 'kimorin-xs-joy', 'surprised': 'kimorin-xs-shock', 'thinking': 'kimorin-xs-think', 'sad': 'kimorin-xs-tears', 'shy': 'kimorin-xs-blush'}
 OUT = 'apps/web/public/talk'
 
 
@@ -42,7 +49,7 @@ def place(img, scale, canvas_w, canvas_h, foot_y):
 def kimorin():
     c = 'kimorin'
     os.makedirs(f'{OUT}/{c}', exist_ok=True)
-    base = key(f'{SRC}/{c}-talk-base-1.jpg')
+    base = key(f'{SPR}/kimorin-sun.jpg')
     bx0, by0, bx1, by1 = bbox(base)
     scale = HP / (by1 - by0)
     canvas_h = int(HP * 1.25)
@@ -52,17 +59,17 @@ def kimorin():
     stand = place(base, scale, canvas_w, canvas_h, foot)
     save(stand, 'stand')
     save(stand, 'stand-blink')
-    im = key(f'{SRC}/{c}-talk-talk-1.jpg')
+    im = key(f'{SPR}/kimorin-sun-o.jpg')
     ix0, iy0, ix1, iy1 = bbox(im)
     save(place(im, scale * (by1 - by0) / (iy1 - iy0), canvas_w, canvas_h, foot), 'stand-talk')
     for f in ['smile', 'surprised', 'thinking', 'sad', 'shy']:
-        pose = key(f'{SRC}/{c}-talk-{f}-pose-1.jpg')
+        pose = key(f'{SPR}/{POSE[f]}.jpg')
         p = place(pose, scale, canvas_w, canvas_h, foot)
         save(p, f'{f}-pose')
         if f == 'smile':
             save(p, 'smile-pose-blink')
         px0, py0, px1, py1 = bbox(pose)
-        path = f'{SRC}/{c}-talk-{f}-pose-talk-1.jpg'
+        path = f'{SPR}/{POSE[f]}-o.jpg'
         if os.path.exists(path):
             im = key(path)
             ix0, iy0, ix1, iy1 = bbox(im)

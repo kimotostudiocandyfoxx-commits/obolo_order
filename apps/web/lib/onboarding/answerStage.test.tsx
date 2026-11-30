@@ -31,7 +31,7 @@ describe('answering on the Moon (client playtest 2026-11-29)', () => {
     expect([egg - 1, egg, egg + 1].map(on)).toEqual([null, null, null]);
     // the egg they chose (moon / sun, the gem before it) is the still on screen while they answer
     const stills = steps.slice(egg - 10, egg).filter((s): s is Extract<Step, { t: 'still' }> => s.t === 'still').map((s) => s.image);
-    expect(stills).toEqual(expect.arrayContaining(['s/d2-egg-sun-gem', 's/d2-egg-earth-gem']));
+    expect(stills).toEqual(expect.arrayContaining(['s/egg-bowl-gem-sun', 's/egg-bowl-gem-moon']));
     expect(steps.some((s) => s.t === 'still' && (s as Extract<Step, { t: 'still' }>).shot === 'answer-moon')).toBe(false);
   });
 

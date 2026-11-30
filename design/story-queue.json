@@ -1229,6 +1229,30 @@
     "design/story/out/moon-zone-bati-v2-2.jpg"
    ],
    "prompt": "Repaint picture 1 exactly: the same composition, the same low level camera at child eye height, the same horizon line, the same white marble temple front with the wide staircase, the gateway arch, the blue-domed pavilions left and right, the same grey lunar ground in the lower half with soft craters, the same painterly style and cool moonlight as both pictures. ONLY CHANGE THE SKY: there is NO planet and NO Earth in the sky at all (it is behind the viewer). The sky is a deep black-blue starry night with the Milky Way faint, one small grey moon at the upper left, and a faint cool blue glow along the horizon. No people, no figures, no creatures, no footprints. No text, no letters, no logos, no watermark."
+  },
+  {
+   "id": "view-kimorin-sun-back-v3",
+   "size": "1152x1536",
+   "refs": [
+    "design/story/refs/views/kimorin-sun-front.jpg"
+   ],
+   "prompt": "The same character as in the reference picture — a small white fox-like mascot with big white-and-blue fox ears, wearing a dark red velvet hooded robe with white lattice trim, a blue jewel brooch with blue tassels, round black sunglasses, white paws, white feet with blue paw pads, a huge fan of white, black and red-tipped feather tails behind, and NO wings of any kind (no bat or dragon wing) — drawn seen exactly from behind (back view, rear view): we see the back of the head and the back of the body and outfit; the face is NOT visible at all, no eyes, no mouth. Full body from the top of the head to the feet, standing upright, neutral relaxed pose, the whole character inside the frame with a small margin, the same size in the frame as the reference. Exactly the same design: the same outfit, the same colours, the same materials and details, the same proportions and the same art style and rendering as the reference picture. Do not add or remove anything. One character only, no extra limbs. From behind, the huge fan of many white, black and red-tipped feather tails spreads out wide on BOTH sides behind the robe, as wide as in the reference, symmetric; the hood and the two fox ears seen from the back; NO wings of any kind (client e3904ed4, 2026-11-29: the robe has no dragon wing). Background: a completely flat, solid, pure magenta (#FF00FF) everywhere around the character — one single even colour, no gradient, no floor, no shadow, no light spill on the character, no other objects. Nothing on the character is that colour. No text, no letters."
+  },
+  {
+   "id": "view-kimorin-sun-q3-v3",
+   "size": "1152x1536",
+   "refs": [
+    "design/story/refs/views/kimorin-sun-front.jpg"
+   ],
+   "prompt": "The same character as in the reference picture — a small white fox-like mascot with big white-and-blue fox ears, wearing a dark red velvet hooded robe with white lattice trim, a blue jewel brooch with blue tassels, round black sunglasses, white paws, white feet with blue paw pads, a huge fan of white, black and red-tipped feather tails behind, and NO wings of any kind (no bat or dragon wing) — drawn in a three-quarter view: body and head turned about 45 degrees toward the LEFT side of the picture, so the character looks toward the left edge; we see the face and the front at an angle, and a little of the right side of the body. Full body from the top of the head to the feet, standing upright, neutral relaxed pose, the whole character inside the frame with a small margin, the same size in the frame as the reference. Exactly the same design: the same outfit, the same colours, the same materials and details, the same proportions and the same art style and rendering as the reference picture. Do not add or remove anything. One character only, no extra limbs.  Background: a completely flat, solid, pure magenta (#FF00FF) everywhere around the character — one single even colour, no gradient, no floor, no shadow, no light spill on the character, no other objects. Nothing on the character is that colour. No text, no letters."
+  },
+  {
+   "id": "view-kimorin-sun-side-v3",
+   "size": "1152x1536",
+   "refs": [
+    "design/story/refs/views/kimorin-sun-front.jpg"
+   ],
+   "prompt": "The same character as in the reference picture — a small white fox-like mascot with big white-and-blue fox ears, wearing a dark red velvet hooded robe with white lattice trim, a blue jewel brooch with blue tassels, round black sunglasses, white paws, white feet with blue paw pads, a huge fan of white, black and red-tipped feather tails behind, and NO wings of any kind (no bat or dragon wing) — drawn in a strict side profile: turned 90 degrees, facing the LEFT side of the picture; we see exactly one side of the head and body in profile, nose and toes pointing left. Full body from the top of the head to the feet, standing upright, neutral relaxed pose, the whole character inside the frame with a small margin, the same size in the frame as the reference. Exactly the same design: the same outfit, the same colours, the same materials and details, the same proportions and the same art style and rendering as the reference picture. Do not add or remove anything. One character only, no extra limbs.  Background: a completely flat, solid, pure magenta (#FF00FF) everywhere around the character — one single even colour, no gradient, no floor, no shadow, no light spill on the character, no other objects. Nothing on the character is that colour. No text, no letters."
   }
  ]
 }

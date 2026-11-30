@@ -102,7 +102,8 @@ PLATES = ['pp-hand', 'pp-head', 'pp-moon-kimorin', 'hatch-pinpon-earth', 'hatch-
 # KIMORIN facing us, painted twice (the second an edit with the mouth open): the box around his mouth in the painting
 # (x0, y0, x1, y1 at 1080×1920) where the open mouth is cut out as the still's mouth patch (media.ts STILL_MOUTH)
 MOUTHS = {'rv-kimorin': None, 'tk-kimorin': None, 'tk-kimorin-shock': None, 'tk-kimorin-sky': None,
-          'bw-kimorin': None, 'bw-kimorin-robe': None, 'd2-gate-kimorin-face-goggles-up': None}
+          'bw-kimorin': None, 'bw-kimorin-robe': None, 'd2-gate-kimorin-face-goggles-up': None,
+          'd2-hall-run-goggles-up': None, 'd2-kimorin-after-nowing': None}
 # KIMORIN's back views painted on chroma green → cut-outs in apps/web/public/onboarding (as scripts/rocket/build.py)
 CUTOUTS = ['kb-ots-robe', 'kb-back-straight']
 

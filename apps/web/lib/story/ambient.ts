@@ -258,6 +258,11 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   'moon-surface': { planet: 'moon', skyMask: { y: 0.55, keep: 'dark', t: 0.2 } },
   // M-R366 (D04-S004): the water bowl in the Moon temple, before the first kororin (no sky in the picture)
   'moon-bowl': { planet: 'moon' },
+  // MIKIE⭐︎DRILL on the Moon (design/mikie-art-queue.json, 2026-11-30)
+  'd6-mikie-rocket': { planet: 'moon' },
+  'd6-mikie-reveal': { planet: 'moon' },
+  'd6-mikie-wink': { planet: 'moon' },
+  'd6-mars-pink': { planet: 'mars' },
   'moon-night': { planet: 'moon', night: true, skyMask: { y: 0.66, keep: 'dark', t: 0.2 }, regions: [{ at: [0.51, 0.43], r: 0.15, motion: 'float', amp: 1.8, period: 16 }], addSky: [{ kind: 'glow', color: '#8fc4ff', speed: 0.1, at: [0.51, 0.43], radius: 0.18, alpha: 0.12, mask: false }] },
   bluena: { planet: 'moon' },
   // Pluto's ice plain (M-R251 review): the far library's warm windows glow softly

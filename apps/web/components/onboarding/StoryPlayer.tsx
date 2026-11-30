@@ -284,6 +284,19 @@ const STILL_LOOK: Record<string, string> = {
   's/d2-moon-kimorin-half': 'kimorin-iu',
   // back from the dragon (M-R350): the red robe and the round sunglasses for the rest of day 2
   's/d2-kimorin-after': 'kimorin-sun',
+  // painted 2026-11-30 (design/playtest-art-queue.json): the gate with the goggles down, then up from 「実は、私の母が…」
+  's/rv-kimorin': 'kimorin-i',
+  's/d2-gate-kimorin-face-goggles-up': 'kimorin-iu',
+  's/tk-kimorin': 'kimorin-iu',
+  's/tk-kimorin-shock': 'kimorin-iu',
+  's/tk-kimorin-sky': 'kimorin-iu',
+  's/d2-hall-run-goggles-up': 'kimorin-iu',
+  's/bw-kimorin': 'kimorin-iu',
+  // …and the robe without the wing
+  's/d2-kimorin-after-nowing': 'kimorin-sun',
+  's/bw-kimorin-robe': 'kimorin-sun',
+  's/kimorin-holds-pinpon': 'kimorin-sun',
+  's/d2-moon-bed-nowing': 'kimorin-sun',
 };
 
 export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, lookApi, onEgg, onLookFixed, onHatch, onBatiName, orderApi, ordered, onNeoName, lessonApi, seals, stamps, onClock, timeUp, onTimeUp, onPause, onEnd, onScene, textOnly = false, autoStart = false, plainStart = false, showGate = false, replayFilms = false, atelierTest = false }: Props) {
