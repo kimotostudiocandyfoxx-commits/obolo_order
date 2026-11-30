@@ -1,0 +1,16 @@
+{
+ "note": "水星の住人の見本 fig-mercury-hatg（docs/planets.md）：ゴリラ（hatg）の音符の帆の右の柱の下がりんかくなしで紙に溶けていたので、描き直し（2026-11-30、Runware のチャージのあと）。物語の枝の design/mv-art-queue.json ship4-hatg と同じプロンプト・同じ絵の見本に、柱の端までりんかくを付ける一文を足した。描いた絵は design/cast/mercury-fig/ship4-hatg.jpg、scripts/planet-home/roster-figures.py design/cast/mercury-fig --only mercury で切る（KEEP から ship4-hatg を外す）。実行：Actions の「UI art」を queue=design/mercury-fig-art-queue.json。",
+ "dir": "../../../design/cast/mercury-fig",
+ "redo": [],
+ "items": [
+  {
+   "id": "ship4-hatg",
+   "w": 1024,
+   "h": 1024,
+   "size": [512, 512],
+   "refs": ["apps/web/public/onboarding/hatg.webp", "design/cast/mercury-fig/refs/ship4-kimorin.jpg"],
+   "always": false,
+   "prompt": "In exactly the same art style as the 2nd reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail in its colours (black fur, yellow hat and blue mist). The music-note sail and its stems are coloured (not white) and have a clear dark outline all the way round, every stem ending in a clean outlined end at the hull; no part of the boat or sail is left white or fades into the background. Riding in the boat is a cute super-deformed chibi of the character in the FIRST reference picture (a chubby black gorilla in a yellow bucket hat and sunglasses with a gold chain, holding a spray can with blue mist), friendly happy face, carrying a big boombox. No water. Centered, everything inside the frame. Plain solid pure white background, no shadow, no text."
+  }
+ ]
+}
