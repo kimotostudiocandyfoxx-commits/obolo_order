@@ -357,13 +357,14 @@ export class LineVoiceService implements OnModuleInit {
     const off = (sec: number) => (chars / sec > 13 ? 9 : Math.abs(Math.log(chars / sec / pace)));
     let best: { mp3: Buffer; off: number } | null = null;
     for (let take = 0; take < 3; take++) {
-      const mp3 = p.spec.model ? await this.fish(p, filter) : await this.gemini(p, filter);
+      // client 2026-11-30: no long silence inside the line (@obolo/shared voicePause.ts; our MP3s are 64 kbit/s) — cut
+      // before it is timed, as the pre-made lines its pace is measured from are
+      const mp3 = await tightenPauses(p.spec.model ? await this.fish(p, filter) : await this.gemini(p, filter), 64);
       const o = off(seconds(mp3));
       if (!best || o < best.off) best = { mp3, off: o };
       if (chars < 6 || best.off < 0.12) break;
     }
-    // client 2026-11-30: no long silence inside the line (@obolo/shared voicePause.ts; our MP3s are 64 kbit/s)
-    return tightenPauses(await level(best!.mp3), 64);
+    return level(best!.mp3);
   }
 
   private async fish(p: JobPayloads['voice.line'], filter: string): Promise<Buffer> {
