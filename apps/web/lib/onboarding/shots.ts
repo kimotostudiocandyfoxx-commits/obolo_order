@@ -111,31 +111,23 @@ const MONBAN_FAR: ShotLayer = { src: 'monban', x: 58, y: 75.5, h: 11, reflect: t
 /** KIMORIN from behind on the plaza, warmed to the dusk light */
 // graded to the plate (client 2026-11-28: it read darker and greyer than the evening light): warmer, a touch of
 // contrast, the ring's and lanterns' warm key from his right, a thin gold rim
+// client 2026-11-30: kb-back read roughly cut and wore the goggles over his eyes (they are up from 「実は…」 on) —
+// repainted on green with the goggles up, cut model-first (kb-back-plaza, M-R370); the rim softer
 const KIMORIN_BACK: ShotLayer = {
-  src: 'kb-back',
+  src: 'kb-back-plaza',
   x: 27,
   y: 106,
   h: 40,
   drift: [-4, -2],
   tone: 'brightness(1.0) contrast(1.08) sepia(0.32) saturate(1.3)',
   key: 'linear-gradient(255deg, rgba(255,190,110,.85) 0%, rgba(255,170,100,.35) 40%, rgba(40,50,110,.35) 100%)',
-  rim: 'rgba(255,205,140,.75)',
+  rim: 'rgba(255,205,140,.45)',
 };
-/** the over-the-shoulder shot: KIMORIN's shoulder soft in front, OBOLON and MONBAN before the rocket's steps */
+/** the over-the-shoulder shot on s/gh-ots-base-kb: KIMORIN's shoulder is painted into the plate (client 2026-11-30: the
+ * cut-out read roughly cut; goggles up), OBOLON before the rocket's door clear of his ear, MONBAN before the steps */
 const OTS = (obolon?: ShotLayer['anim']): ShotLayer[] => [
-  { src: 'obolon', x: 47, y: 49, h: 8.5, float: !obolon, anim: obolon, animDur: 2.2 },
+  { src: 'obolon', x: 55, y: 40, h: 8, float: !obolon, anim: obolon, animDur: 2.2 },
   { src: 'monban', x: 68, y: 72, h: 30, reflect: true, tone: 'brightness(0.88)', halo: true },
-  {
-    src: 'kb-ots',
-    x: 11,
-    y: 106,
-    h: 58,
-    blur: 2.5,
-    drift: [-3, 0],
-    tone: 'brightness(0.86) contrast(1.06) sepia(0.34) saturate(1.3)',
-    key: 'linear-gradient(260deg, rgba(255,186,105,.8) 0%, rgba(255,160,95,.3) 45%, rgba(30,40,95,.45) 100%)',
-    rim: 'rgba(255,200,130,.6)',
-  },
 ];
 
 /**
@@ -161,9 +153,10 @@ export const FOREGROUNDS: Record<string, ShotLayer[]> = {
       rim: 'rgba(255,215,150,.35)',
     },
   ],
+  // (the goggles-up back view as on the plaza: client 2026-11-30)
   'kimorin-watch': [
     {
-      src: 'kb-back',
+      src: 'kb-back-plaza',
       x: 24,
       y: 122,
       h: 62,
@@ -347,24 +340,15 @@ export const SHOTS: Record<string, Shot> = {
   // the Earth temple exchange as shot / reverse shot (playtest 2026-11-28, story M-R347 addendum): OBOLON over KIMORIN's
   // shoulder — OBOLON (the client's picture, laid over the painted orb in its place) floating in the hall, KIMORIN's back
   // big and soft in the gold-lit foreground; a slow push on OBOLON
+  // Client 2026-11-30: (1) OBOLON's corona looked doubled — the hall had its own orb painted in the pillar of light under
+  // the client's floating OBOLON, its ring peeking out as he bobbed; (2) KIMORIN's cut-out shoulder read roughly cut. Now
+  // one painted plate with no orb and KIMORIN's back in it (s/d2-hall-noorb-kb, design/playtest-art-queue.json; goggles
+  // up), the client's OBOLON the only orb, floating in the beam above KIMORIN's ear
   'tr-obolon': {
-    from: C(1.14, 55, 56),
-    to: C(1.26, 53, 56),
+    from: C(1.1, 52, 52),
+    to: C(1.2, 51, 50),
     dur: 7,
-    layers: [
-      { src: 'obolon', x: 50.1, y: 62.5, h: 11.3, float: true },
-      {
-        src: 'kb-ots',
-        x: 7,
-        y: 116,
-        h: 68,
-        blur: 4.5,
-        drift: [-3, 0],
-        tone: 'brightness(0.5) contrast(1.08) sepia(0.45) saturate(1.3)',
-        key: 'linear-gradient(240deg, rgba(255,186,100,.85) 0%, rgba(230,150,70,.3) 45%, rgba(10,8,20,.6) 100%)',
-        rim: 'rgba(255,196,120,.7)',
-      },
-    ],
+    layers: [{ src: 'obolon', x: 50.5, y: 52, h: 10, float: true }],
     cast: ['OBOLON'],
   },
   // the ping-pong press (playtest 2026-11-28): the paw on the button, the ○ on the box on his head, KIMORIN in the Moon
@@ -384,7 +368,7 @@ export const SHOTS: Record<string, Shot> = {
     layers: [
       { src: 'obolon', x: 43, y: 56, h: 10, float: true },
       {
-        src: 'kb-ots',
+        src: 'kb-ots-up', // goggles up, cut model-first (client 2026-11-30)
         x: 86,
         y: 118,
         h: 60,
@@ -505,8 +489,8 @@ export const SHOTS: Record<string, Shot> = {
     cast: ['OBOLON', 'MONBAN'],
   },
   'ots-obolon': {
-    from: C(1.08, 48, 46),
-    to: C(1.18, 47, 45),
+    from: C(1.08, 54, 42),
+    to: C(1.18, 55, 40),
     dur: 7,
     reframe: 0.9,
     layers: OTS(),
@@ -514,8 +498,8 @@ export const SHOTS: Record<string, Shot> = {
     cast: ['OBOLON', 'MONBAN'],
   },
   'ots-vanish': {
-    from: C(1.18, 47, 45),
-    to: C(1.12, 52, 48),
+    from: C(1.18, 55, 40),
+    to: C(1.12, 57, 45),
     dur: 3,
     reframe: 0.6,
     layers: OTS('vanish'),

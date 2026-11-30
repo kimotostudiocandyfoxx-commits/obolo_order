@@ -179,15 +179,15 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'うわ！なんやこの喋る黒い玉は！　宙に浮いとる！　どういう仕組み！？' },
   // KIMORIN ↔ OBOLON as shot / reverse shot (playtest 2026-11-28, story M-R347 addendum): OBOLON's lines over KIMORIN's
   // shoulder, KIMORIN's facing us (goggles pushed up), a clean cut on each change of speaker
-  { t: 'still', image: 's/d2-hall-noorb', shot: 'tr-obolon', fade: 0.15 },
+  { t: 'still', image: 's/d2-hall-noorb-kb', shot: 'tr-obolon', fade: 0.15 },
   { t: 'say', who: 'OBOLON', text: 'ここは、宇宙秘密結社だ。' },
   { t: 'still', image: 's/tk-kimorin', shot: 'tk-solo', fade: 0.12 }, // KIMORIN alone (client 2026-11-29), not beside OBOLON
   { t: 'say', who: 'KIMORIN', text: '宇宙秘密結社?…すごそう...' },
-  { t: 'still', image: 's/d2-hall-noorb', shot: 'tr-obolon', fade: 0.12 },
+  { t: 'still', image: 's/d2-hall-noorb-kb', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'お前は宇宙に行ってみたいと思うか？' },
   { t: 'still', image: 's/tk-kimorin', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？宇宙、、、行ってみたい' },
-  { t: 'still', image: 's/d2-hall-noorb', shot: 'tr-obolon', fade: 0.12 },
+  { t: 'still', image: 's/d2-hall-noorb-kb', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: '実はな、お前は、、、もう宇宙にいる。' },
   { t: 'sprite', image: null },
   // B6 神殿の天井が夜空になる。金の輪をまとった地球が浮かぶ: a slow dissolve while the camera tilts up to the Earth (replaces d2-sky)
@@ -277,19 +277,19 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/gh-hall-low-b', shot: 'plaza-low', fade: 0.3 },
   { t: 'say', who: 'OBOLON', text: 'これがロケットだ。月に行く。乗れ。' },
   // C4– over KIMORIN's shoulder to OBOLON and MONBAN; KIMORIN's lines are the reverse (the plaza behind him, his close-up)
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.25 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban', fade: 0.25 },
   { t: 'say', who: 'MONBAN', text: 'では、いってこい。' },
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.2 },
   { t: 'say', who: 'KIMORIN', text: 'え？あなた達は乗らないのですか？' },
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban', fade: 0.2 },
   { t: 'say', who: 'MONBAN', text: '俺は…門を、守る必要がある…。' },
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.2 },
   { t: 'say', who: 'KIMORIN', text: 'え？知らない人といきなり2人っきりで宇宙？おかしいやろ。' },
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-obolon', fade: 0.2 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-obolon', fade: 0.2 },
   { t: 'say', who: 'OBOLON', text: '俺は先に月に行って待ってる。大丈夫だ' },
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.2 },
   { t: 'say', who: 'KIMORIN', text: 'そうですか、わかりました。' },
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban', fade: 0.2 },
   { t: 'say', who: 'MONBAN', text: 'そうだ、{inviter}から、{name}宛てに、これを預かっている。受け取れ' }, // M-R350
   // C11 手のひらに、小さな石。中の光が、ゆっくり揺れている — MONBAN's gloved hand holds it out to us
   { t: 'se', sound: 'sparkle' },
@@ -299,7 +299,7 @@ export const DAY2: Step[] = [
   { t: 'caption', text: 'マナジェムを手に入れた' },
   // M-R354: the inviter's letter comes with the gem. Client playtest 2026-11-30: ALWAYS — their own note when they wrote
   // one, else the default letter from the inviter (INVITER_LETTER_DEFAULT, lib/onboarding/script.ts; MIKIE⭐︎DRILL too)
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban', fade: 0.2 },
   { t: 'say', who: 'MONBAN', text: '……それと、手紙も、預かっている…。' },
   // 小さな封筒。羅針盤の形の金の封印。開くと、{inviter}の字で
   { t: 'se', sound: 'paper' },
@@ -308,26 +308,26 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.25 },
   { t: 'say', who: 'KIMORIN', text: 'あなた、{name}、という名前なのですね。' },
   { t: 'say', who: 'KIMORIN', text: '私はキモリンです。よろしくお願いします。' },
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban', fade: 0.2 },
   { t: 'say', who: 'MONBAN', text: 'キモリンのもある' }, // MONBANが、KIMORINの手のひらにも、小さな石をのせる（M-R334）
   // C13 KIMORIN staring at the stone in his paws, lit from below
   { t: 'still', image: 's/gh-gem-kimorin-c', shot: 'gem-kimorin', clear: true, fade: 0.15 },
   { t: 'se', sound: 'gem-hum' },
   { t: 'say', who: 'KIMORIN', text: 'なんやこれ！　光っとる！　どういう仕組み！？' },
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban', fade: 0.2 },
   { t: 'say', who: 'MONBAN', text: '使い方は…そのうち、わかる…。' },
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.2 },
   { t: 'say', who: 'KIMORIN', text: 'いや今教えてくださいよ。' },
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-obolon', fade: 0.2 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-obolon', fade: 0.2 },
   { t: 'say', who: 'OBOLON', text: 'それでは、先に月に行ってる' },
   // C17 OBOLONが消える: 神秘的に、光の粒になって薄れていく（client 2026-10-29）
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-vanish' },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-vanish' },
   { t: 'se', sound: 'dissolve' },
   { t: 'wait', s: 2.4 },
   // C18 he says it from behind, looking up at the rocket
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.4 },
   { t: 'say', who: 'KIMORIN', text: 'すごい、、全然どういう仕組みかわからん、、、。' },
-  { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban-alone', fade: 0.25 },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban-alone', fade: 0.25 },
   // M-R358: MONBAN sends them off (client 2026-11-29; was KIMORIN's 「…宇宙へ！」). Client playtest 2026-11-30: tight, no
   // 「、、、」 and no 「宇宙へ…」
   { t: 'say', who: 'MONBAN', text: 'それでは、{name}とKIMORINも行ってこい。' },
