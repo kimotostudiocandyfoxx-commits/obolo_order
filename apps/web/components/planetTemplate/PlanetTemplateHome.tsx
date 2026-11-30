@@ -43,7 +43,8 @@ import {
   PinchTracker,
   WheelPinch,
 } from "@/lib/planetTemplate/pinch";
-import { armPlanetSound, clubBeat, soundScope } from "@/lib/planetTemplate/sfx";
+import { armPlanetSound, clubBeat, setHomeMusic, soundScope } from "@/lib/planetTemplate/sfx";
+import { homeMusicOf } from "@/lib/planetTemplate/sound";
 import { PlayView, type PlayStage } from "./PlayView";
 import { Profile, type ProfileMiddleSlot, type ProfilePerson } from "./Profile";
 import {
@@ -256,6 +257,12 @@ export function PlanetTemplateHome({
       off();
     };
   }, []);
+  // the home's own music (Saturn: the client's "Neon Diner", 2026-11-30): from the first tap, looped; ▶'s music takes
+  // its place and it comes back when the view closes; it ducks under the works like ▶'s
+  useEffect(() => {
+    setHomeMusic(homeMusicOf(planet));
+    return () => setHomeMusic(null);
+  }, [planet]);
   useEffect(() => {
     let raf = 0;
     let last = performance.now();

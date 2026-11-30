@@ -219,11 +219,11 @@ export const stillMouthUrl = (name: string) => `${MEDIA_BASE}/${name}-mouth.webp
  * Tracks that are not in the public folder but come from the media bucket (kept out of the public repository like the
  * rocket song; docs/media.md). Everything else is public/onboarding/bgm-<track>.m4a. Such a track loops from its start
  * when it ends (no BGM_LOOPS points).
+ *  - (2026-11-30: 'd2-profile', the client's look-making music, moved to public/onboarding/bgm-d2-profile.m4a — v2)
  *  - 'd2-profile' (M-R364, client 2026-11-29): the client's music while the member makes their space look on day 2 —
  *    photo → the four pictures → the transforms → decided (D03-S004 → D03-S004d); about 287 s.
  */
 export const BGM_REMOTE: Record<string, string> = {
-  'd2-profile': 'https://media.obolo.life/story/bgm/profile-bgm.mp3',
 };
 /** Background music tracks (by the client, DJ SHACHO). Converted to AAC 128 kbps. */
 export const bgmUrl = (track: string) => BGM_REMOTE[track] ?? `${MEDIA_BASE}/bgm-${track}.m4a`;
@@ -253,6 +253,11 @@ export const BGM_LEVELS: Record<string, number> = {
   'd2-crimson': 0.9,
   // M-R364: as loud as the day-2 temple music; under a line it dips like every track (never cut by the voice / the mic)
   'd2-profile': 0.85,
+  // client 2026-11-30: day 2's arrival (−13.9), Saturn's home "Neon Diner" (−15.0) and its cypher on ▶ (−15.3); the two
+  // Saturn tracks play on the planet home (lib/planetTemplate/sfx.ts, trackGain), dipping under a kororin's voice there
+  'd2-arrive': 0.85,
+  'saturn-home': 1,
+  'saturn-cypher': 1,
 };
 export const bgmLevel = (track: string) => BGM_LEVELS[track] ?? BGM_VOLUME;
 /**
@@ -265,6 +270,11 @@ export const BGM_LOOPS: Record<string, readonly [number, number]> = {
   'd2-kimorin': [50.1574, 101.07],
   'd2-temple': [66.1089, 154.78],
   'd2-crimson': [82.9066, 168.44],
+  // client 2026-11-30 (design/bgm/tools/build.py; each ends in a fade or a stop): day 2's arrival, Saturn's home, the
+  // cypher (its loop is 80 bars at 171.7 BPM, so the kororins' hop count stays on the beat — lib/planetTemplate/sound.ts)
+  'd2-arrive': [81.8121, 212.99],
+  'saturn-home': [40.146, 146.59],
+  'saturn-cypher': [49.6763, 161.52],
 };
 
 /**

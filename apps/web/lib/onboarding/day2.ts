@@ -28,7 +28,7 @@ import type { Step } from './script';
  * (f_d03_photo, f_d03_card, f_d03_change), f_neo_created, f_d03_bati_look, f_d03_bati_talk.
  */
 export const DAY2: Step[] = [
-  { t: 'bgm', track: 'opening' },
+  { t: 'bgm', track: 'd2-arrive' }, // client 2026-11-30: day 2's own arrival music (day 1 keeps 'opening')
   { t: 'scene', id: 'D02-S001' }, // 宇宙行きの切符（no email check before it since 2026-11-28: stories.ts）
   { t: 'caption', text: '2日目' },
   { t: 'se', sound: 'sparkle' },
@@ -425,6 +425,9 @@ export const DAY2: Step[] = [
   { t: 'scene', id: 'D03-S004' }, // 宇宙での姿
   // M-R364 (client 2026-11-29): the client's look-making music (media bucket, BGM_REMOTE) from here — before the photo —
   // through the four pictures and the transforms until the look is decided; it loops from its start if it runs out
+  // client 2026-11-30: the music before fades out, about 1 s of quiet, then the (re-edited, v2) look-making music
+  { t: 'bgm', track: null, fade: 1.2 },
+  { t: 'wait', s: 2.2 },
   { t: 'bgm', track: 'd2-profile' },
   // M-R250: under 13 (or 13〜15 without the guardian's consent) no photo — the wished look is said by voice
   { t: 'branch', key: 'f_media', cases: { no: 'look-wish' }, otherwise: 'look-photo' },

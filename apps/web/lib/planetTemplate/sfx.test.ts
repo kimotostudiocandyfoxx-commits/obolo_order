@@ -35,10 +35,19 @@ class Node {
   }
   connect() {}
   disconnect() {}
-  start() {
+  loopStart = 0;
+  loopEnd = 0;
+  loop = false;
+  at: number[] = [];
+  stopped = false;
+  start(...at: number[]) {
     this.ctx.started++;
+    this.at = at;
+    this.ctx.sources.push(this);
   }
-  stop() {}
+  stop() {
+    this.stopped = true;
+  }
 }
 class FakeCtx {
   state = 'running';
@@ -69,6 +78,10 @@ class FakeCtx {
     for (const k of ['threshold', 'knee', 'ratio', 'attack', 'release']) n[k] = new Param();
     return n;
   }
+  sources: Node[] = [];
+  decodeAudioData() {
+    return Promise.resolve({ duration: 162.02 });
+  }
   createBuffer(_c: number, len: number) {
     const d = new Float32Array(len);
     return { getChannelData: () => d };
@@ -78,19 +91,47 @@ class FakeCtx {
 const store = new Map<string, string>();
 let ctx: FakeCtx;
 let gestureListeners: (() => void)[] = [];
+let fetched: string[] = [];
+/** what the story's music was told (obolo:bgm-duck) and the other window listeners (the mic) */
+let storyDuck: number[] = [];
+let winListeners = new Map<string, () => void>();
 
 beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers();
   store.clear();
   gestureListeners = [];
+  fetched = [];
+  storyDuck = [];
+  winListeners = new Map();
   ctx = new FakeCtx();
   vi.stubGlobal('window', {
     AudioContext: function () {
       return ctx;
     },
-    addEventListener: (t: string, f: () => void) => t === 'click' && gestureListeners.push(f),
+    addEventListener: (t: string, f: () => void) => (t === 'click' ? gestureListeners.push(f) : winListeners.set(t, f)),
     removeEventListener: () => undefined,
+    dispatchEvent: (e: { type: string; detail: unknown }) => {
+      if (e.type === 'obolo:bgm-duck') storyDuck.push(e.detail as number);
+      else winListeners.get(e.type)?.();
+      return true;
+    },
+  });
+  vi.stubGlobal(
+    'CustomEvent',
+    class {
+      constructor(
+        public type: string,
+        o: { detail?: unknown } = {},
+      ) {
+        this.detail = o.detail;
+      }
+      detail: unknown;
+    },
+  );
+  vi.stubGlobal('fetch', async (url: string) => {
+    fetched.push(url);
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
   });
   vi.stubGlobal('navigator', {});
   vi.stubGlobal('document', { addEventListener: () => undefined, removeEventListener: () => undefined, visibilityState: 'visible' });
@@ -136,14 +177,79 @@ describe('the planet sound player', () => {
     sc.stop();
     vi.advanceTimersByTime(500);
     expect(ctx.started).toBe(afterChime);
+    // Saturn's club is the cypher file: no beat until it is decoded and sounding, then every other beat of 171.7 BPM
     sc.music('club');
+    expect(fetched).toEqual(['/onboarding/bgm-saturn-cypher.m4a']);
     expect(s.clubBeat()).toBeNull();
-    ctx.currentTime = 0.06;
+    await vi.advanceTimersByTimeAsync(0);
+    const src = ctx.sources.at(-1)!;
+    expect([src.loop, src.loopStart, src.loopEnd]).toEqual([true, 49.6763, 161.52]);
+    expect(src.at).toEqual([0.02, 0]);
+    ctx.currentTime = 0.02 + 0.1;
+    expect(s.clubBeat()).toBeNull();
+    ctx.currentTime = 0.02 + 0.231;
     expect(s.clubBeat()).toBe(0);
-    ctx.currentTime = 0.05 + 60 / 120 + 0.001; // the slowest club (120 BPM): one beat on whichever style was picked
-    expect(s.clubBeat()).toBeGreaterThanOrEqual(1);
+    ctx.currentTime = 0.02 + 0.23 + (60 / 171.7) * 2 + 0.001;
+    expect(s.clubBeat()).toBe(1);
     sc.stop();
     expect(s.clubBeat()).toBeNull();
+    expect(src.stopped).toBe(true);
+  });
+  it('the home’s music waits for the first tap, gives way to ▶’s music, comes back from where it was and stops with the home', async () => {
+    const s = await load();
+    const off = s.armPlanetSound();
+    s.setHomeMusic('saturn-home');
+    expect(fetched).toEqual([]);
+    tap();
+    expect(fetched).toEqual(['/onboarding/bgm-saturn-home.m4a']);
+    // the story's own music steps aside
+    expect(storyDuck).toEqual([0]);
+    await vi.advanceTimersByTimeAsync(0);
+    const home = ctx.sources.at(-1)!;
+    expect([home.loopStart, home.loopEnd, home.at]).toEqual([40.146, 146.59, [0.02, 0]]);
+    ctx.currentTime = 10.02;
+    s.startMusic('club');
+    expect(home.stopped).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    const club = ctx.sources.at(-1)!;
+    expect(club.loopEnd).toBe(161.52);
+    ctx.currentTime = 20;
+    s.stopMusic();
+    expect(club.stopped).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    const back = ctx.sources.at(-1)!;
+    expect(back).not.toBe(home);
+    expect(back.loopEnd).toBe(146.59);
+    expect(back.at[1]).toBeCloseTo(10);
+    expect(storyDuck).toEqual([0]);
+    off();
+    expect(back.stopped).toBe(true);
+    expect(storyDuck).toEqual([0, 1]);
+  });
+  it('the home’s music is silent while a mic take is open', async () => {
+    const s = await load();
+    const audio = await import('@/lib/onboarding/audio');
+    s.armPlanetSound();
+    tap();
+    s.setHomeMusic('saturn-home');
+    await vi.advanceTimersByTimeAsync(0);
+    const out = ctx.gains.at(-1)!;
+    audio.micBusy(true);
+    expect(out.gain.value).toBe(0);
+    audio.micBusy(false);
+    expect(out.gain.value).toBeGreaterThan(1);
+  });
+  it('the story’s 音を消す mutes the planet', async () => {
+    const s = await load();
+    s.armPlanetSound();
+    tap();
+    s.setStoryMuted(true);
+    s.playSfx('pop');
+    s.setHomeMusic('saturn-home');
+    expect(ctx.started).toBe(0);
+    expect(fetched).toEqual([]);
+    s.setStoryMuted(false);
+    expect(fetched).toEqual(['/onboarding/bgm-saturn-home.m4a']);
   });
   it('the festival is not a club (no beat for the kororins)', async () => {
     const s = await load();
@@ -173,7 +279,7 @@ describe('the planet sound player', () => {
     const s = await load();
     s.armPlanetSound();
     tap();
-    s.startMusic('club');
+    s.startMusic('festival');
     const out = ctx.gains.find((g) => g.gain.value === 0.5)!;
     expect(out).toBeTruthy();
     const voice = s.trackMedia(new Media() as unknown as HTMLMediaElement) as unknown as Media;
