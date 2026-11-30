@@ -21262,6 +21262,669 @@
         "design/mv-art/refs-mv/kimorin-face-eyes.jpg"
       ],
       "prompt": "Cinematic semi-realistic 3DCG film still in exactly the same style, rendering, materials and colour palette as the reference pictures (glossy black stone and gold filigree, pink and cyan neon, soft volumetric light, shallow depth of field, anamorphic lens look). Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Mood: emotional, uplifting and dreamy - warm golden backlight, soft bloom, gentle lens flare, sparkling light particles. Exactly these characters and no others, no duplicates: KIMORIN. MEDIUM SHOT from below at the top of the rocket's boarding staircase on the Moon: KIMORIN stands in the glowing open hatch and looks out in wonder at the white marble Moon temple with blue domes and the big blue Earth in the black starry sky, one hand raised to shade his eyes, the feather fan spread behind him. KIMORIN exactly as in the KIMORIN reference pictures: a small chibi white fox about three heads tall, white fox-mask face (blue three-leaf mark on the forehead, blue spirals on both cheeks, tiny ω cat mouth), tall fox ears with blue insides, a small silver box with a screen on the head between the ears, an oversized patched, stained WHITE LAB COAT with rolled-up sleeves, a tool belt with dangling wires, white gloves, white shoes with blue paw pads; a huge fan of white, black and vermilion-tipped feathers grows from his BACK (from the front it spreads behind him, from behind it covers his back). White lab coat - NO red robe, NO hood. The round brass goggles are pushed UP onto his forehead; his eyes show as thin glowing blue upward-curved arcs (no pupils, no whites), as in the face reference picture. "
+    },
+    {
+      "id": "mvs/01-shari-mouth",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. EXTREME CLOSE-UP of Shari-o's mouth shouting into a small gold microphone held in its little hand, rice grains in sharp detail, pink neon rim light. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs.On the Moon: the rocket plaza in front of the white marble Moon temple (reference), grey moon dust, the big blue Earth in the black starry sky, the gigantic black-and-gold rocket (reference) standing behind. Night, party mood."
+    },
+    {
+      "id": "mvs/02-shari-full",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg",
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. LOW ANGLE WIDE SHOT from the ground: Shari-o standing tiny but proud on the moon dust holding the microphone up, the gigantic rocket towering behind it. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs.On the Moon: the rocket plaza in front of the white marble Moon temple (reference), grey moon dust, the big blue Earth in the black starry sky, the gigantic black-and-gold rocket (reference) standing behind. "
+    },
+    {
+      "id": "mvs/03-lasers",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg",
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT: pink and cyan laser beams and a storm of colourful confetti and flower petals suddenly burst into the air over the Moon's rocket plaza, the rocket glowing, Earth in the sky. On the Moon: the rocket plaza in front of the white marble Moon temple (reference), grey moon dust, the big blue Earth in the black starry sky, the gigantic black-and-gold rocket (reference) standing behind. No characters."
+    },
+    {
+      "id": "mvs/04-sapon-mouth",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. EXTREME CLOSE-UP of Sa-pon's mouth talking into a small gold microphone, salmon texture in sharp detail, cyan rim light, confetti. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs."
+    },
+    {
+      "id": "mvs/05-roll-sapon",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT, hero pose: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs strikes a cool signature pose with a confident wink-like smug face, a single bright white SPOTLIGHT from above in the dark, sparkles, the rest of the scene dark, a hint of the moon ground. Character introduction shot of a music video."
+    },
+    {
+      "id": "mvs/06-roll-gari",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/gari-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT, hero pose: Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face strikes a cool signature pose with a confident wink-like smug face, a single bright white SPOTLIGHT from above in the dark, sparkles, the rest of the scene dark, a hint of the moon ground. Character introduction shot of a music video."
+    },
+    {
+      "id": "mvs/07-roll-shari",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT, hero pose: Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs strikes a cool signature pose with a confident wink-like smug face, a single bright white SPOTLIGHT from above in the dark, sparkles, the rest of the scene dark, a hint of the moon ground. Character introduction shot of a music video."
+    },
+    {
+      "id": "mvs/08-roll-uni",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/uni-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT, hero pose: Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face strikes a cool signature pose with a confident wink-like smug face, a single bright white SPOTLIGHT from above in the dark, sparkles, the rest of the scene dark, a hint of the moon ground. Character introduction shot of a music video."
+    },
+    {
+      "id": "mvs/09-roll-ebi",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ebi-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT, hero pose: Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face strikes a cool signature pose with a confident wink-like smug face, a single bright white SPOTLIGHT from above in the dark, sparkles, the rest of the scene dark, a hint of the moon ground. Character introduction shot of a music video."
+    },
+    {
+      "id": "mvs/10-roll-kani",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/kani-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT, hero pose: Kanibu, a round orange crab with big claws, cute face strikes a cool signature pose with a confident wink-like smug face, a single bright white SPOTLIGHT from above in the dark, sparkles, the rest of the scene dark, a hint of the moon ground. Character introduction shot of a music video."
+    },
+    {
+      "id": "mvs/11-roll-ika",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ika-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT, hero pose: Ika-choro, a white squid with a pointed head and wavy tentacles, cute face strikes a cool signature pose with a confident wink-like smug face, a single bright white SPOTLIGHT from above in the dark, sparkles, the rest of the scene dark, a hint of the moon ground. Character introduction shot of a music video."
+    },
+    {
+      "id": "mvs/12-all-fisheye",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. LOW ANGLE FISHEYE SHOT looking up: all seven sushi characters lined up side by side in their signature poses, towering over the lens, stars and Earth above, spotlights and lasers. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face. Kanibu, a round orange crab with big claws, cute face. Ika-choro, a white squid with a pointed head and wavy tentacles, cute face."
+    },
+    {
+      "id": "mvs/13-bonbon-a",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT: all seven sushi characters dancing happily holding colourful cheerleader pom-poms on the Moon's rocket plaza, confetti flying everywhere, lasers. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face. Kanibu, a round orange crab with big claws, cute face. Ika-choro, a white squid with a pointed head and wavy tentacles, cute face.On the Moon: the rocket plaza in front of the white marble Moon temple (reference), grey moon dust, the big blue Earth in the black starry sky, the gigantic black-and-gold rocket (reference) standing behind. "
+    },
+    {
+      "id": "mvs/14-bonbon-b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT: four of the sushi characters (Sa-pon, Gari-mi, Shari-o, Uni-maru) jumping with colourful pom-poms, confetti flying, joyful. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face."
+    },
+    {
+      "id": "mvs/15-sapon-tuna",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT: Sa-pon proudly holding up a piece of maguro (red tuna) nigiri sushi with both little hands, happy face, sparkles. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs.Moon plaza at night behind, blurred."
+    },
+    {
+      "id": "mvs/16-tuna-close",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. EXTREME CLOSE-UP of the maguro nigiri sushi held in Sa-pon's tiny hands: glistening red tuna on white rice, mouth-watering food-commercial shot, bokeh."
+    },
+    {
+      "id": "mvs/17-run-rocket",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT from behind: the seven sushi characters running in a line across the moon dust toward the open door of the gigantic rocket, dust kicking up, excited. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face. Kanibu, a round orange crab with big claws, cute face. Ika-choro, a white squid with a pointed head and wavy tentacles, cute face.On the Moon: the rocket plaza in front of the white marble Moon temple (reference), grey moon dust, the big blue Earth in the black starry sky, the gigantic black-and-gold rocket (reference) standing behind. "
+    },
+    {
+      "id": "mvs/18-enter-1",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT at the rocket's glowing open hatch (black hull with gold filigree): Sa-pon hopping inside, Gari-mi next in line. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face."
+    },
+    {
+      "id": "mvs/19-enter-2",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT at the rocket's glowing open hatch: Uni-maru hopping inside, Ebisuke next. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face."
+    },
+    {
+      "id": "mvs/20-enter-3",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT at the rocket's glowing open hatch: Kanibu and Ika-choro jumping inside together, waving. Kanibu, a round orange crab with big claws, cute face. Ika-choro, a white squid with a pointed head and wavy tentacles, cute face."
+    },
+    {
+      "id": "mvs/21-shari-drive",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT inside the rocket cockpit (neon interior of the reference): Shari-o in the pilot seat gripping a big steering wheel, shouting LAUNCH, buttons glowing, stars through the windshield. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs."
+    },
+    {
+      "id": "mvs/22-liftoff",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg",
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT: the gigantic rocket blasting off from the Moon, bright flame and smoke from its three nozzles, moon dust blowing, confetti still in the air, the Moon temple below, Earth in the sky. Spectacular."
+    },
+    {
+      "id": "mvs/23-watch-fly",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg",
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. VERY WIDE SHOT from the Moon's surface: the rocket flying away into the starry sky leaving a long glowing trail, tiny above the Moon temple. "
+    },
+    {
+      "id": "mvs/24-obolon-up",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/r08b-obolon.jpg",
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. LOW ANGLE SHOT: OBOLON (a perfectly black sphere with thin white crescent eyes, exactly like the reference) floating in a pillar of soft light on the Moon plaza, looking up at the sky where a small rocket trail fades. Calm, a little lonely, kind."
+    },
+    {
+      "id": "mvs/25-moon-below",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/moon-temple-aerial-1.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. AERIAL SHOT from the rocket looking down: the Moon's surface and the white Moon temple far below, the rocket's flame trail in the foreground."
+    },
+    {
+      "id": "mvs/26-moon-window",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/rocket-inside-c.webp"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. SHOT from inside the rocket through a round porthole: the Moon small in the black starry sky, getting smaller, neon reflections on the glass."
+    },
+    {
+      "id": "mvs/27-shari-groove",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM CLOSE SHOT in the cockpit: Shari-o grooving happily with one hand on the steering wheel, head bobbing, neon lights, speed lines of stars outside. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs."
+    },
+    {
+      "id": "mvs/28-interior-empty",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp",
+        "docs/story-rewrite/design/refs/places/rocket-inside-c.webp"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT of the rocket's interior: a neon space sushi-bar lounge (exactly like the references), a big window with stars and a distant Saturn, a clear empty floor in the foreground for two characters to be added later. No characters, no people."
+    },
+    {
+      "id": "mvs/29-floor-dance",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT: the seven sushi characters dancing wildly on the glowing dance floor of the neon sushi-bar lounge inside the rocket, disco lights. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face. Kanibu, a round orange crab with big claws, cute face. Ika-choro, a white squid with a pointed head and wavy tentacles, cute face."
+    },
+    {
+      "id": "mvs/30-dance-close",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. CLOSE SHOT: Ebisuke, Kanibu and Uni-maru dancing close to camera, motion blur, neon light, sweaty fun. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face. Kanibu, a round orange crab with big claws, cute face. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face."
+    },
+    {
+      "id": "mvs/31-user-kimorin",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/home/chibi-ref/kimorin.jpg",
+        "design/mv-art/refs-mv/kimorin-face-eyes.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT inside the neon rocket lounge: the young man of the first reference (black jacket, glasses) on the LEFT and KIMORIN (white fox-like character in the red-brown hooded robe and round sunglasses, exactly like the second reference) on the RIGHT, both dancing happily, disco lights. Stylised 3DCG characters."
+    },
+    {
+      "id": "mvs/32-point-saturn",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "docs/story-rewrite/design/refs/places/rocket-inside-c.webp",
+        "apps/web/public/art/saturn-bg.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM SHOT: the sushi characters crowding at the big window of the rocket lounge, pointing excitedly at a huge pastel Saturn with rings appearing outside. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face. Kanibu, a round orange crab with big claws, cute face. Ika-choro, a white squid with a pointed head and wavy tentacles, cute face."
+    },
+    {
+      "id": "mvs/33-saturn-near",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/art/saturn-bg.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT in space: the small black-and-gold rocket approaching a gigantic pastel lavender-and-peach Saturn with glowing rings, stars."
+    },
+    {
+      "id": "mvs/34-land-1",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT: the gigantic rocket descending onto Saturn's sunset red-brown ground covered with endless giant vinyl records half buried in the land, huge rings arching across the pink sky, flame from the nozzles."
+    },
+    {
+      "id": "mvs/35-land-2",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. LOW SHOT: the rocket's three nozzles touching down on Saturn's ground, dust and sparkles bursting outward, giant records around."
+    },
+    {
+      "id": "mvs/36-land-3",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT: the rocket landed upright on Saturn among giant vinyl records, smoke clearing, huge rings in the pink sunset sky, triumphant."
+    },
+    {
+      "id": "mvs/37-exit-1",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. CLOSE SHOT at the rocket's open hatch on Saturn: Sa-pon and Gari-mi peeking out, wide-eyed and excited, pink sunset light. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face."
+    },
+    {
+      "id": "mvs/38-exit-2",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. CLOSE SHOT at the rocket's open hatch on Saturn: Shari-o, Uni-maru and Ebisuke peeking out, excited. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face."
+    },
+    {
+      "id": "mvs/39-exit-3",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. CLOSE SHOT at the rocket's open hatch on Saturn: Kanibu and Ika-choro peeking out, excited. Kanibu, a round orange crab with big claws, cute face. Ika-choro, a white squid with a pointed head and wavy tentacles, cute face."
+    },
+    {
+      "id": "mvs/40-burst-out",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvr/p-rocket3f-front.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. WIDE SHOT: all seven sushi characters leaping out of the rocket's hatch onto Saturn with arms up, confetti, giant records and huge rings behind, pure joy. Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with a cute face, tiny arms and stubby legs. Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, cute face, little arms and legs. Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Ebisuke, a chubby orange shrimp with long antennae and a fan tail, cute face. Kanibu, a round orange crab with big claws, cute face. Ika-choro, a white squid with a pointed head and wavy tentacles, cute face."
+    },
+    {
+      "id": "mvs/41-saturn-aerial",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/art/saturn-bg.jpg"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. AERIAL WIDE SHOT of Saturn's land: endless giant vinyl records half buried in sunset red-brown ground, little colourful round characters rolling on them, gigantic rings arching across the pink-lavender sky. Beautiful establishing shot. No big characters."
+    },
+    {
+      "id": "mvs/42-takoyaki-wave",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/takoyaki-brother.webp",
+        "apps/web/public/onboarding/takoyaki-sister.webp"
+      ],
+      "prompt": "Cinematic 3DCG animated film still, glossy high-end CG like a premium animated music video, vibrant party colours (hot pink, cyan, gold neon), soft volumetric light, shallow depth of field. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. Every character looks EXACTLY like its reference picture (same shape, colours, face, proportions); the sushi characters are small cute mascots, about knee height. MEDIUM WIDE SHOT on Saturn among giant records: Takoyaki Brother (left, exactly like the first reference) and Takoyaki Sister (right, exactly like the second reference) standing and waving welcome, pink sunset, huge rings in the sky."
     }
   ],
   "redo": []
