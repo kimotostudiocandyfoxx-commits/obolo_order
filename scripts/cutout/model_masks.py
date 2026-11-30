@@ -42,7 +42,22 @@ def runware(task, timeout=120):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
-        return json.loads(e.read().decode('utf-8', 'replace') or '{}')
+        body = e.read().decode('utf-8', 'replace')
+        try:
+            return json.loads(body or '{}')
+        except ValueError:
+            return {'errors': [{'http': e.code, 'body': body[:400]}]}
+    except (urllib.error.URLError, TimeoutError) as e:
+        return {'errors': [{'error': str(e)[:200]}]}
+
+
+def smaller(data):
+    """the picture again as a 1024 px JPEG (a picture Runware refuses as it is)"""
+    im = Image.open(io.BytesIO(data)).convert('RGB')
+    im.thumbnail((1024, 1024))
+    b = io.BytesIO()
+    im.save(b, 'JPEG', quality=92)
+    return b.getvalue()
 
 
 def main():
@@ -61,13 +76,20 @@ def main():
             continue
         if done >= MAX:
             break
-        data = source(it['src'])
-        mime = 'image/png' if data[:1] == b'\x89' else 'image/jpeg'
+        try:
+            data = source(it['src'])
+        except Exception as e:  # noqa: BLE001
+            failed.append(it['name'])
+            print('NO SOURCE', it['name'], str(e)[:200])
+            continue
         size = Image.open(io.BytesIO(data)).size
-        task = {'taskType': 'removeBackground', 'taskUUID': str(uuid.uuid4()), 'model': model,
-                'inputImage': f'data:{mime};base64,{base64.b64encode(data).decode()}', 'outputType': 'URL', 'outputFormat': 'PNG', 'includeCost': True}
         got = None
         for attempt in range(3):
+            # the 2nd and 3rd tries send the picture re-encoded (a refused upload)
+            body = data if attempt == 0 else smaller(data)
+            mime = 'image/png' if body[:1] == b'\x89' else 'image/jpeg'
+            task = {'taskType': 'removeBackground', 'taskUUID': str(uuid.uuid4()), 'model': model,
+                    'inputImage': f'data:{mime};base64,{base64.b64encode(body).decode()}', 'outputType': 'URL', 'outputFormat': 'PNG', 'includeCost': True}
             got = runware(task)
             d = (got.get('data') or [{}])[0]
             if d.get('imageURL') and not got.get('errors'):
@@ -91,6 +113,7 @@ def main():
         costs['items'][it['name']] = cost
         done += 1
         print(it['name'], size, cost)
+        json.dump(costs, open(cpath, 'w'), indent=1)
     json.dump(costs, open(cpath, 'w'), indent=1)
     print(f'{done} mask(s) made this run, {costs["calls"]} calls in all, ${costs["usd"]:.4f}')
     if failed:
