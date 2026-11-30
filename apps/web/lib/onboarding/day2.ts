@@ -1,4 +1,3 @@
-import { INVITER_NOTE } from './inviterNote';
 import type { Step } from './script';
 
 /**
@@ -60,7 +59,8 @@ export const DAY2: Step[] = [
   // 黒い煙が湧き、MONBANが現れる。金色の目が、こちらへ向く (the day-1 film of his arrival; his music comes with him)
   // his music 2 s earlier than it was (client playtest 2026-11-28: 6.5 s → 4.5 s into the smoke)
   { t: 'video', motion: 'd1-monban', bgmAt: { track: 'monban', at: 4.5 } },
-  { t: 'loop', motion: '9-l' },
+  // client playtest 2026-11-30: MONBAN's loop slower, its passes joined by a very short crossfade, every other one mirrored
+  { t: 'loop', motion: '9-l', mode: 'mirror-xfade', rate: 0.85 },
   { t: 'say', who: 'MONBAN', text: '来たか…切符は持ってきたか？' },
   { t: 'action', label: '切符を見せる' },
   { t: 'se', sound: 'chime' },
@@ -78,13 +78,15 @@ export const DAY2: Step[] = [
   { t: 'black' },
   // no music under 「待ちなさい。」 (client 2026-11-29): MONBAN's theme stops with the cut to black
   { t: 'bgm', track: null, fade: 0.3 },
+  // A2 (client 2026-11-29: his full figure is not shown at all — the whip pan to s/d2-reveal-end is gone) from the black
+  // straight to only his mouth in a pool of light, moving with his voice — his eyes are not seen yet (playtest 3).
+  // Client playtest 2026-11-30: the mouth-only still from 「待ちなさい。」 on, and nothing else between (a wrong picture
+  // flashed before 「なんですか…」): the black lifts only once this still is in place (StoryPlayer, still over black)
+  { t: 'still', image: 's/d2-kimorin-mouth-only', clear: true, fade: 0.5 },
   { t: 'say', who: 'KIMORIN', text: '待ちなさい。' }, // 後ろから
   // the client's KIMORIN theme (2026-11-28) from his appearance until just before the Earth temple: it crossfades from
   // MONBAN's theme as we look back, and replaces the pause, MONBAN's theme and the comedy theme that played here
   { t: 'bgm', track: 'd2-kimorin' },
-  // A2 (client 2026-11-29: his full figure is not shown at all — the whip pan to s/d2-reveal-end is gone) from the black
-  // straight to only his mouth in a pool of light, moving with his voice — his eyes are not seen yet (playtest 3)
-  { t: 'still', image: 's/d2-kimorin-mouth-only', clear: true, fade: 0.5 },
   { t: 'say', who: 'KIMORIN', text: 'なんですか、この怪しい建物は。' }, // こちらの横まで歩いてきて、本部の建物を、下から上まで、じろじろと見上げる
   // A4 shot / reverse shot (playtest 2026-11-28, story M-R347): MONBAN over KIMORIN's shoulder, then KIMORIN
   { t: 'still', image: 's/d2-gate-near', shot: 'gate-ots-monban', fade: 0.35 },
@@ -98,12 +100,14 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'キリンです。' },
   { t: 'se', sound: 'pinpon' }, // ポチッ。ピンポンピンポン♪　頭の上の本体の画面に、◎が光る
   { t: 'sprite', image: null },
-  { t: 'still', image: 's/pp-hand', shot: 'pp-hand', fade: 0.08 },
-  { t: 'wait', s: 1.2, keepChat: true },
+  // client playtest 2026-11-30: after the press and the 大正解 the screen no longer goes back to KIMORIN with his
+  // 「キリンです。」 bubble — the cut-ins without it, then MONBAN's silence (「、、、、」), then 「気になりますか？」
+  { t: 'still', image: 's/pp-hand', shot: 'pp-hand', fade: 0.08, clear: true },
+  { t: 'wait', s: 1.2 },
   { t: 'still', image: 's/pp-head', shot: 'pp-head', fade: 0.08 },
-  { t: 'wait', s: 1.6, keepChat: true },
-  { t: 'still', image: 's/rv-kimorin', shot: 'gate-rv-kimorin', fade: 0.12 }, // シーン……
-  { t: 'wait', s: 3.6, keepChat: true },
+  { t: 'wait', s: 1.6 },
+  { t: 'still', image: 's/d2-gate-near', shot: 'gate-ots-monban', fade: 0.12 }, // シーン……
+  { t: 'say', who: 'MONBAN', text: '、、、、' },
   { t: 'bgm', track: 'd2-kimorin' },
   // he shows the button, proudly, to us and MONBAN — the device itself on screen for 「これが。」
   { t: 'still', image: 's/pp-hand', shot: 'pp-show', fade: 0.2 },
@@ -135,6 +139,13 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '気をつけなさい。' },
   { t: 'say', who: 'KIMORIN', text: '私は、この世の全ての仕組みを理解しているので、分かります。' },
   { t: 'say', who: 'KIMORIN', text: 'こいつらは、大してすごくもないことを、めちゃくちゃすごそうに言い、そのあとに、超高額の入会費を請求してくる詐欺グループに違いありません。' },
+  // client playtest 2026-11-30: KIMORIN has his goggles over his eyes at the gate (every picture of him until here shows
+  // them so) and takes them off — pushes them up onto his forehead — right before 「実は、私の母が…」; off from here on.
+  // Until the painted close-up with the goggles up (d2-gate-kimorin-face-goggles-up, design/playtest-art-queue.json) is
+  // made: the gate behind him and his cut-out with the goggles pushed up (kimorin-iu), close up as he speaks
+  { t: 'still', image: 's/d2-gate-near', fade: 0.3 },
+  { t: 'se', sound: 'pop' },
+  { t: 'sprite', image: 'kimorin-iu' },
   // M-R201/M-R207: his mother gave him the invitation; he came to expose them (her name and face are never shown)
   { t: 'say', who: 'KIMORIN', text: '実は、私の母が、この怪しい組織に、入れ込んでしまっておりましてね。' },
   { t: 'say', who: 'KIMORIN', text: 'ついに、私にまで、この招待状を渡してきたのです。『あなたも来なさい』と。' },
@@ -273,15 +284,13 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'gem-hum', after: 0.4 },
   { t: 'say', who: 'MONBAN', text: 'マナジェムだ…。' },
   { t: 'caption', text: 'マナジェムを手に入れた' },
-  // M-R354: the inviter's letter comes with the gem — only when they wrote a note (the invitation no longer shows it)
-  { t: 'branch', key: INVITER_NOTE, cases: { yes: 'inviter-letter' }, otherwise: 'inviter-letter-end' },
-  { t: 'label', id: 'inviter-letter' },
+  // M-R354: the inviter's letter comes with the gem. Client playtest 2026-11-30: ALWAYS — their own note when they wrote
+  // one, else the default letter from the inviter (INVITER_LETTER_DEFAULT, lib/onboarding/script.ts; MIKIE⭐︎DRILL too)
   { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban', fade: 0.2 },
   { t: 'say', who: 'MONBAN', text: '……それと、手紙も、預かっている…。' },
   // 小さな封筒。羅針盤の形の金の封印。開くと、{inviter}の字で
   { t: 'se', sound: 'paper' },
-  { t: 'letter', text: '「{inviter_message}」\n差出人　{inviter}' },
-  { t: 'label', id: 'inviter-letter-end' },
+  { t: 'letter', to: '{name}へ', text: '{inviter_letter}', from: '{inviter}' },
   // M-R350: KIMORIN hears the name on the gift — he learns it here, and introduces himself
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.25 },
   { t: 'say', who: 'KIMORIN', text: 'あなた、{name}、という名前なのですね。' },
@@ -306,7 +315,9 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.4 },
   { t: 'say', who: 'KIMORIN', text: 'すごい、、全然どういう仕組みかわからん、、、。' },
   { t: 'still', image: 's/gh-ots-base', shot: 'ots-monban-alone', fade: 0.25 },
-  { t: 'say', who: 'MONBAN', text: 'それでは、、、{name}とKIMORINも、行ってこい…。宇宙へ…。' }, // M-R358: MONBAN sends them off (client 2026-11-29; was KIMORIN's 「…宇宙へ！」)
+  // M-R358: MONBAN sends them off (client 2026-11-29; was KIMORIN's 「…宇宙へ！」). Client playtest 2026-11-30: tight, no
+  // 「、、、」 and no 「宇宙へ…」
+  { t: 'say', who: 'MONBAN', text: 'それでは、{name}とKIMORINも行ってこい。' },
   // C20 the plaza held under the button: the song film (the story session's) starts from this same rocket
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.5 },
   { t: 'action', label: 'ロケットに乗る' },
@@ -366,7 +377,8 @@ export const DAY2: Step[] = [
   // no music under his wish (client 2026-10-29): it comes with the dragon
   { t: 'bgm', track: null, fade: 0.6 },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-joy', fade: 0.12 },
-  { t: 'say', who: 'KIMORIN', text: 'それでは、、、腕が80本の、パーティーが大好きなドラゴンにしてください！' },
+  // client playtest 2026-11-30: said in one breath (no 「、、、」 pause)
+  { t: 'say', who: 'KIMORIN', text: 'それでは、腕が80本の、パーティーが大好きなドラゴンにしてください。' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: '、、、わかった。' },
   { t: 'sprite', image: null },
@@ -501,13 +513,15 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 黒い球が、KIMORINのほうへ向く
   { t: 'say', who: 'KIMORIN', text: 'ア、、、アイ//？' }, // 声が裏返る。狐の耳の先まで赤くなる（client 2026-11-29: back）
+  { t: 'say', who: 'OBOLON', text: '愛といっても、そんなに構えなくていい。' }, // client playtest 2026-11-30
   { t: 'say', who: 'OBOLON', text: '好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。' }, // M-R348
   { t: 'say', who: 'KIMORIN', text: '私の好きな食べ物は、、、、、' },
   // no music under 「……うんち。」 (client 2026-11-29)
   { t: 'bgm', track: null, fade: 0.3 },
   { t: 'say', who: 'KIMORIN', text: '……うんち。' },
   // ポチッ — the button pressed and the ◎ on his head, the same two cut-ins as at the gate (client 2026-11-29); then
-  // KIMORIN⭐︎'s egg answers from inside: ピンポンピンポン♪
+  // KIMORIN⭐︎'s egg. The ピンポンピンポン♪ rings ONCE, with the press (client playtest 2026-11-30: it rang twice — the egg's
+  // second one is gone; the egg is held until the one ring is over)
   { t: 'sprite', image: null },
   { t: 'se', sound: 'pinpon' },
   { t: 'still', image: 's/pp-hand', shot: 'pp-hand', fade: 0.08 },
@@ -521,8 +535,7 @@ export const DAY2: Step[] = [
   { t: 'label', id: 'pinpon-sun' },
   { t: 'still', image: 's/d2-egg-sun-gem' },
   { t: 'label', id: 'pinpon' },
-  { t: 'se', sound: 'pinpon' },
-  { t: 'wait', s: 7.1, keepChat: true }, // シーン…… ピンポンが鳴り終わってから、曲が戻る
+  { t: 'wait', s: 4.4, keepChat: true }, // シーン…… ピンポン（7.1秒、押した時から）が鳴り終わってから、曲が戻る
   { t: 'bgm', track: 'tender' },
   { t: 'se', sound: 'magic' }, // KIMORIN⭐︎のマナジェムが光る。体からも、あたたかい光がにじみ出て、たまごの中へ
   { t: 'se', sound: 'egg-crack' },
@@ -546,18 +559,26 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/d2-moon-in' }, // 生まれる映像の最後の絵を残さない（立ち絵と見た目がちがう：QA 5 N26）
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'OBOLON', text: 'これが、、、お前の、相方だ。' },
-  { t: 'say', who: 'KIMORIN', text: 'こ、、、これが、、私の、、相方？' }, // サングラスが鼻先までずり落ち、目の切れ目から青い光がぽろぽろ
-  // うんちピンポンくん big on the screen while KIMORIN says it (client 2026-11-29)
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/moon-bowl', shot: 'pinpon-big', fade: 0.25 },
-  { t: 'say', who: 'KIMORIN', text: 'やっと、会えましたね。' },
-  { t: 'still', image: 's/d2-moon-in', fade: 0.25 },
-  { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
+  // サングラスが鼻先までずり落ち、目の切れ目から青い光がぽろぽろ — client playtest 2026-11-30: KIMORIN crying, holding
+  // うんちピンポンくん (the painted still kimorin-holds-pinpon is in design/playtest-art-queue.json); until it is made, the
+  // two side by side with KIMORIN's tears face
+  { t: 'say', who: 'KIMORIN', text: 'こ、、、これが、、私の、、相方？', expr: 'tears' },
+  // (client playtest 2026-11-30: 「やっと、会えましたね。」 and うんちピンポンくん big on the screen for it are cut)
   { t: 'say', who: 'OBOLON', text: '名前を、つけろ' },
   { t: 'say', who: 'KIMORIN', text: 'うんちピンポンくん！' }, // M-R347: the name as it is (「…いや、うんぽん」 and the cry after it cut)
   // 黒い球が、くるりと、こちらへ向く
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: '次は、、、{name}だ。好きな食べ物は？' },
+  // client playtest 2026-11-30: while the member says their favourite food, their own egg (the one they chose, the gem
+  // before it) is on the screen — not OBOLON, not their look on the Moon (answerStage leaves the egg step to this)
+  { t: 'sprite', image: null },
+  { t: 'branch', key: 'f_egg', cases: { sun: 'food-egg-sun' }, otherwise: 'food-egg-moon' },
+  { t: 'label', id: 'food-egg-sun' },
+  { t: 'still', image: 's/d2-egg-sun-gem', fade: 0.4 },
+  { t: 'goto', id: 'food-egg' },
+  { t: 'label', id: 'food-egg-moon' },
+  { t: 'still', image: 's/d2-egg-earth-gem', fade: 0.4 },
+  { t: 'label', id: 'food-egg' },
   { t: 'egg', submit: 'これにする' }, // the food by voice (the words as said); saves the food and the egg on the account
   { t: 'say', who: 'OBOLON', text: '{food}、か。愛が伝わってくる。わかった。' },
   // 映画の場面：{neo}のマナジェムが光る。体からも光。二つの光がたまごの中へ。模様が速く回り、ひび、〈{food}〉の香りの光の粒、殻が割れて転がり出る

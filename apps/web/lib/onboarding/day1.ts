@@ -52,7 +52,8 @@ export const DAY1: Step[] = [
   // 門へ進みながら、門が閉まる → 門の前に黒い煙が湧いて、MONBANが現れる; the telop shows over his arrival and goes (QA 6 N18: it stayed in the chat)
   // day 1: the client's HQ music keeps playing through MONBAN (2026-11-28; MONBAN's own theme used to start here)
   { t: 'video', motion: 'd1-monban', captions: [{ text: 'MONBANが現れた', from: 7, to: 9.8 }] },
-  { t: 'loop', motion: '9-l' }, // no camera shake here: it looked cheap (client 2026-10-22)
+  // client playtest 2026-11-30: the seam jumped — a little slower, each pass crossfading into the next, every other one mirrored
+  { t: 'loop', motion: '9-l', mode: 'mirror-xfade', rate: 0.85 }, // no camera shake here: it looked cheap (client 2026-10-22)
   { t: 'cam', move: 'in', focus: '50% 30%' }, // 喋るMONBANに寄る
   { t: 'say', who: 'MONBAN', text: '誰だお前…。\nここは秘密結社だ…。' },
   { t: 'say', who: 'MONBAN', text: 'この先はObolo Orderしか入れない…帰れ…。' },
@@ -79,7 +80,8 @@ export const DAY1: Step[] = [
   { t: 'say', who: 'OBOLON', text: '俺の名前はOBOLON、双子座だ。' },
   { t: 'say', who: 'OBOLON', text: 'お前のことは、なんて呼べばいい？' },
   // M-R350 (client 2026-11-29): a 呼び名, with a reading (カタカナ) when it has kanji — shown as written, voiced by the reading
-  { t: 'name', placeholder: '呼び名（本名じゃなくてOK）', submit: '名乗る' },
+  // client playtest 2026-11-30: the placeholder 「呼び名orニックネーム」, no 「本名じゃなくてOK」 note
+  { t: 'name', placeholder: '呼び名orニックネーム', submit: '名乗る' },
   // OBOLON's voice of the next line is made at once (a short 間 while it is); not ready in 5 s → the line is skipped
   // (words and voice) and OBOLON goes on with 「、、、いい名前だ。」 (StoryPlayer nameVoiceNow, POST /voice/lines/now)
   { t: 'say', who: 'OBOLON', text: '{name}、、、か。', needsVoice: true },

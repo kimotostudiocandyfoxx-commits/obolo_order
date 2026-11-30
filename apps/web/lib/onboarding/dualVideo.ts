@@ -27,6 +27,17 @@ export interface DualVideoCallbacks {
 /** how long before a play-once motion's end onNearEnd is told (s) — a little more than the dissolve */
 export const NEAR_END = 0.9;
 
+/**
+ * How a loop joins its end to its start. 'cut' (the default): it restarts in the other element on the same frame.
+ * 'mirror-xfade' (client playtest 2026-11-30, MONBAN at the gate: the seam jumped): each pass dissolves into the next
+ * a little before its end — a very short crossfade — and every other pass is mirrored left to right, so the end and the
+ * start never have to match: pass 1 as made → pass 2 mirrored → pass 3 as made …
+ */
+export type LoopMode = 'cut' | 'mirror-xfade';
+/** the crossfade between two passes of a 'mirror-xfade' loop (s), unless the step asks another */
+export const LOOP_XFADE = 0.35;
+const MIRROR = 'scaleX(-1)';
+
 export class DualVideo {
   private front = 0;
   private token = 0;
@@ -47,6 +58,9 @@ export class DualVideo {
   private until: number | null = null;
   /** a play-once motion started partway in: from this second of the file (the `from` of a video step) */
   private from = 0;
+  /** how the loop on screen joins its passes (LoopMode), and the crossfade of a 'mirror-xfade' loop (s) */
+  private loopMode: LoopMode = 'cut';
+  private loopXfade = LOOP_XFADE;
 
   constructor(
     private readonly els: [HTMLVideoElement, HTMLVideoElement],
@@ -58,6 +72,7 @@ export class DualVideo {
       el.addEventListener('ended', () => this.handleEnded(el));
       el.addEventListener('timeupdate', () => {
         this.checkUntil(el);
+        this.checkLoopJoin(el);
         if (el !== this.frontEl || this.loop || this.pending || this.nearFor === this.token || !this.cb.onNearEnd) return;
         if (el.dataset.src !== this.url || !isFinite(el.duration) || el.duration <= 0) return;
         if (el.duration - el.currentTime <= NEAR_END) {
@@ -101,16 +116,20 @@ export class DualVideo {
    * Show a motion. freeze = show its last frame without playing (resuming mid-story). xfade = seconds the new motion
    * dissolves in over the one on screen, which plays on under it (consecutive background motions, 2026-11-28).
    */
-  show(url: string, loop: boolean, freeze = false, xfade = 0, rate = 1, until: number | null = null, from = 0) {
+  show(url: string, loop: boolean, freeze = false, xfade = 0, rate = 1, until: number | null = null, from = 0, loopMode: LoopMode = 'cut', loopXfade = LOOP_XFADE) {
     const t = ++this.token;
     this.rate = rate;
     this.until = loop ? null : until;
     this.from = loop ? 0 : Math.max(0, from);
     this.loop = loop;
+    this.loopMode = loop ? loopMode : 'cut';
+    this.loopXfade = Math.max(0.05, loopXfade);
     this.xfade = freeze ? 0 : xfade;
     this.url = url;
     const el = this.backEl;
     this.pending = el;
+    // every motion starts as made (a mirrored pass of a 'mirror-xfade' loop before it stays mirrored until it is covered)
+    el.style.transform = '';
     // a loop's own sound repeating every few seconds stood out (the HQ gate, client 2026-10-26): loops are silent
     el.muted = this.muted || loop;
     this.setSrc(el, url);
@@ -265,6 +284,35 @@ export class DualVideo {
     }
     // Pre-load the same motion at 0:00 in the hidden element for a seamless loop restart (after a dissolve: at its end).
     if (this.loop && this.url && this.fadeTimer === undefined) this.primeLoop(old);
+    // a 'mirror-xfade' loop: its join is watched every frame (timeupdate alone comes only every ~250 ms)
+    if (this.loop && this.loopMode === 'mirror-xfade' && typeof requestAnimationFrame === 'function') {
+      const t = this.token;
+      const tick = () => {
+        if (t !== this.token || !this.loop) return;
+        this.checkLoopJoin(this.frontEl);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+
+  /**
+   * A 'mirror-xfade' loop near the end of its pass: the next pass starts at 0:00 in the other element, mirrored if this
+   * one is not (and the other way round), and dissolves in over the last LOOP_XFADE seconds of this one.
+   */
+  private checkLoopJoin(el: HTMLVideoElement) {
+    if (!this.loop || this.loopMode !== 'mirror-xfade' || !this.url) return;
+    if (el !== this.frontEl || this.pending || this.fadeTimer !== undefined || el.dataset.src !== this.url) return;
+    if (!isFinite(el.duration) || el.duration <= 0) return;
+    // the time left on the file's clock that the crossfade takes at this speed
+    if (el.duration - el.currentTime > this.loopXfade * this.rate + 0.03) return;
+    const next = this.backEl;
+    this.setSrc(next, this.url);
+    next.muted = true;
+    next.style.transform = el.style.transform === MIRROR ? '' : MIRROR;
+    this.xfade = this.loopXfade;
+    this.pending = next;
+    this.startIn(next, this.token);
   }
 
   private primeLoop(old: HTMLVideoElement) {
@@ -285,6 +333,13 @@ export class DualVideo {
     // not the end of the new one — keep its last frame (Day 1: MONBAN's arrival was skipped when the gate's loop
     // ended before his film had loaded, client 2026-10-29)
     if (this.pending && this.pending !== el && el.dataset.src !== this.url) return;
+    // a 'mirror-xfade' loop whose next pass is already coming in: this pass just holds its last frame under it
+    if (this.loop && this.loopMode === 'mirror-xfade' && this.pending) return;
+    if (this.loop && this.loopMode === 'mirror-xfade' && this.url) {
+      // the join was missed (a stalled frame clock): start the next pass now, still mirrored the other way
+      this.checkLoopJoin(el);
+      if (this.pending) return;
+    }
     if (this.loop && this.url) {
       this.xfade = 0; // a loop restarts with a cut on the same frame
       const next = this.backEl;

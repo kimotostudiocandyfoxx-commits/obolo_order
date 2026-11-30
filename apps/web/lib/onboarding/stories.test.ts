@@ -59,7 +59,7 @@ describe('day 1 (story 2026-10-14)', () => {
   it('goes from the name on to 「ここは、宇宙秘密結社だ。」 (client 2026-10-15; M-R350: OBOLON says the name first)', () => {
     const n = steps.findIndex((s) => s.t === 'name');
     expect(steps[n - 1]).toMatchObject({ t: 'say', text: 'お前のことは、なんて呼べばいい？' });
-    expect(steps[n]).toMatchObject({ placeholder: '呼び名（本名じゃなくてOK）' });
+    expect(steps[n]).toMatchObject({ placeholder: '呼び名orニックネーム' });
     expect(steps.slice(n + 1, n + 4).map((s) => (s.t === 'say' ? s.text : s.t))).toEqual(['{name}、、、か。', '、、、いい名前だ。', 'ここは、宇宙秘密結社だ。']);
   });
   it('the client corrections of 2026-10-20: the gate line while it opens, the temple title, MONBAN before the ticket', () => {
@@ -108,14 +108,12 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     // his entrance is held only briefly: one still after the look back, then he talks (the walk-up and the long reveal are cut)
     expect(steps.some((s) => s.t === 'video' && (s.motion === 'd2-kimorin-walkup' || s.motion === 'd2-reveal'))).toBe(false);
     const between = steps.slice(wait + 1, say('なんですか、この怪しい建物は。'));
-    // no generated video from here to the rocket (client 2026-11-28), and his full figure is not shown (client 2026-11-29):
-    // from the black straight to his mouth in the dark
-    expect(between.filter((s) => s.t === 'video' || s.t === 'bgvideo')).toEqual([]);
-    expect(between.some((s) => s.t === 'still' && s.image === 's/d2-reveal-end')).toBe(false);
-    expect(between.filter((s) => s.t === 'still').map((s) => s.t === 'still' && s.image)).toEqual(['s/d2-kimorin-mouth-only']);
-    expect(between.filter((s) => s.t === 'wait')).toEqual([]);
+    // no generated video from here to the rocket (client 2026-11-28), and his full figure is not shown (client 2026-11-29);
+    // client playtest 2026-11-30: from the black straight to his mouth in the dark, already for 「待ちなさい。」, and no
+    // other picture between it and 「なんですか…」 (a wrong one flashed there)
+    expect(between.filter((s) => s.t === 'video' || s.t === 'bgvideo' || s.t === 'still' || s.t === 'sprite' || s.t === 'wait')).toEqual([]);
     // through the gate on day 1's film, cut just past the archway, then black (client 2026-11-29)
-    expect(steps.slice(go + 1, wait)).toEqual([{ t: 'video', motion: 12, until: 2.6 }, { t: 'black' }, { t: 'bgm', track: null, fade: 0.3 }]); // and no music under 「待ちなさい。」 (client 2026-11-29)
+    expect(steps.slice(go + 1, wait)).toEqual([{ t: 'video', motion: 12, until: 2.6 }, { t: 'black' }, { t: 'bgm', track: null, fade: 0.3 }, { t: 'still', image: 's/d2-kimorin-mouth-only', clear: true, fade: 0.5 }]); // and no music under 「待ちなさい。」 (client 2026-11-29)
     // the crane's flight to HQ is back before the gate (client 2026-11-28), after the ticket's 〔本部へ向かう〕
     const fly = at((s) => s.t === 'video' && s.motion === '5-f');
     const arrive = at((s) => s.t === 'video' && s.motion === 'd1-arrive');
@@ -161,7 +159,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const says = steps.filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say');
     expect(says.some((s) => s.who === 'MONBAN' && s.text === 'キモリンのもある')).toBe(true);
     expect(says.some((s) => s.text === 'お前のもある')).toBe(false);
-    expect(says.some((s) => s.who === 'MONBAN' && s.text === 'それでは、、、{name}とKIMORINも、行ってこい…。宇宙へ…。')).toBe(true);
+    expect(says.some((s) => s.who === 'MONBAN' && s.text === 'それでは、{name}とKIMORINも行ってこい。')).toBe(true); // client playtest 2026-11-30
     expect(says.some((s) => s.text === '月だ')).toBe(false);
   });
   it('the Moon temple is the short one (M-R348 / M-R350, client 2026-11-29): 魔法の星、月へようこそ, the joke, the magic of a new look, KIMORIN to the water', () => {
@@ -213,7 +211,8 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(steps.filter((s) => s.t === 'set' && s.key === 'f_egg').map((s) => s.t === 'set' && s.value)).toEqual(['moon', 'sun']);
     const b = steps.filter((s): s is Extract<Step, { t: 'branch' }> => s.t === 'branch' && s.key === 'f_egg');
     // the gem, KIMORIN⭐︎'s egg (its pinpon and うんちピンポンくん), then the visitor's own egg hatching (M-R207: on day 2 again)
-    expect(b.map((x) => x.cases.sun)).toEqual(['gem-sun', 'pinpon-earth', 'unpon-earth', 'hatch-sun']);
+    // (client playtest 2026-11-30: the visitor's own egg is on screen while they say the food: food-egg-sun / -moon)
+    expect(b.map((x) => x.cases.sun)).toEqual(['gem-sun', 'pinpon-earth', 'unpon-earth', 'food-egg-sun', 'hatch-sun']);
     // the shell no longer becomes a small egg (client 2026-11-29); the card after the name
     const t = steps.map((s) => s.t);
     expect(steps.some((s) => s.t === 'fx' && s.fx === 'shell-egg')).toBe(false);
@@ -271,7 +270,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(steps.slice(0, say('……うんち。')).some((s) => s.t === 'say' && s.who === 'うんちピンポンくん')).toBe(false);
     // M-R348: the food question right after the mana gem (no 「愛、と言っても…」); 「何と話しかければ」 is gone — but KIMORIN's
     // 「ア、、、アイ//？」 is back between them (client 2026-11-29)
-    expect(steps.slice(say('この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。') + 1, say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。')).filter((s) => s.t === 'say')).toEqual([{ t: 'say', who: 'KIMORIN', text: 'ア、、、アイ//？' }]);
+    expect(steps.slice(say('この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。') + 1, say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。')).filter((s) => s.t === 'say')).toEqual([{ t: 'say', who: 'KIMORIN', text: 'ア、、、アイ//？' }, { t: 'say', who: 'OBOLON', text: '愛といっても、そんなに構えなくていい。' }]); // client playtest 2026-11-30
     expect(JSON.stringify(steps)).not.toMatch(/なんて話しかければいいか|たまごに、、、声を、聞かせてやれ|相方は、お前たちの声から、生まれる/);
     // the animal question and the redraw of the old look screen are gone
     expect(t).not.toContain('look');

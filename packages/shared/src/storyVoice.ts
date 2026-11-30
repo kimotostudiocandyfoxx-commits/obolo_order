@@ -112,12 +112,31 @@ export const STORY_READINGS: [RegExp, string][] = [
   [/MIKIE/g, 'ミキエ'],
   [/DRILL/g, 'ドリル'],
 ];
+/**
+ * Whole lines read in a way of their own (client playtest 2026-11-30: the names' intonation was wrong): by the line as
+ * written, `say` is what the voice reads instead (the names in katakana, a 、 where the breath goes) and `hint` is told to
+ * the Gemini voice before it (how the name sounds). The line on screen and its voice file's key stay as written.
+ * The names are said 平板 (flat, no fall — the way a mascot's name like 「ガチャピン」 is said).
+ */
+export const STORY_LINE_READINGS: Record<string, { say: string; hint?: string }> = {
+  '俺の名前はOBOLON、双子座だ。': {
+    say: '俺の名前は、オボロン。双子座だ。',
+    hint: 'Pronounce the name 「オボロン」 (OBOLON) as one calm Japanese proper noun with a FLAT (heiban) pitch accent: オ low, then ボ・ロ・ン high and level with no fall, like 「ガチャピン」 — never English-like, never stressing the first syllable. 「双子座」 is ふたござ.',
+  },
+  'キモリンのもある': {
+    say: 'キモリンのも、ある。',
+    hint: 'Pronounce the name 「キモリン」 (KIMORIN) as a Japanese proper noun with a FLAT (heiban) pitch accent: キ low, then モ・リ・ン high and level with no fall, flowing straight into の — like 「ガチャピン」. Short and dry, a matter-of-fact remark.',
+  },
+};
+
 export function speakText(text: string): string {
-  return STORY_READINGS.reduce((t, [re, kana]) => t.replace(re, kana), text.replace(/\n/g, ' '));
+  const own = STORY_LINE_READINGS[text.trim()];
+  return STORY_READINGS.reduce((t, [re, kana]) => t.replace(re, kana), (own?.say ?? text).replace(/\n/g, ' '));
 }
 
 /** What the Gemini voice is told before the line. */
 export function storyVoicePrompt(brief: string, act: string | undefined, text: string): string {
   const how = act ? ` This time it is said ${act} (stage direction, in Japanese: 「${act}」).` : '';
-  return `You are voicing a character in a Japanese anime adventure for children. ${brief}.${how} Speak only the Japanese line below, in character, naturally — do not read these instructions.\n\n${speakText(text)}`;
+  const hint = STORY_LINE_READINGS[text.trim()]?.hint;
+  return `You are voicing a character in a Japanese anime adventure for children. ${brief}.${how}${hint ? ` ${hint}` : ''} Speak only the Japanese line below, in character, naturally — do not read these instructions.\n\n${speakText(text)}`;
 }

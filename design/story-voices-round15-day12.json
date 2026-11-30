@@ -1,0 +1,29 @@
+{
+ "note": "依頼主の試遊（2026-11-30、1・2日目）の新しい・変わった台詞と、言い方の作り直し。OBOLON「俺の名前はOBOLON、双子座だ。」と MONBAN「キモリンのもある」は名前の抑揚が違うので作り直し（古い声のファイルは消した。読み方と抑揚の指示は packages/shared/src/storyVoice.ts STORY_LINE_READINGS：オボロン・キモリンを平板で）。MONBAN「それでは、{name}とKIMORINも行ってこい。」は会員ごとの声（name-lines.json）で、ここには名前のない決まった言葉だけ。間をあけず、詰めて言う。Actions の「Story voices」を only=design/story-voices-round15-day12.json で回すと、これだけを作る（scripts/voice-coverage.ts --days 1,2 で声がないのはこの6つ）。",
+ "lines": [
+  {
+   "who": "OBOLON",
+   "text": "俺の名前はOBOLON、双子座だ。"
+  },
+  {
+   "who": "MONBAN",
+   "text": "キモリンのもある"
+  },
+  {
+   "who": "MONBAN",
+   "text": "それでは、"
+  },
+  {
+   "who": "MONBAN",
+   "text": "とKIMORINも行ってこい。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "それでは、腕が80本の、パーティーが大好きなドラゴンにしてください。"
+  },
+  {
+   "who": "OBOLON",
+   "text": "愛といっても、そんなに構えなくていい。"
+  }
+ ]
+}

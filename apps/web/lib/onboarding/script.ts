@@ -161,8 +161,12 @@ export type Step =
   | { t: 'black'; fade?: number }
   /** a foreground over the background motion (lib/onboarding/shots.ts FOREGROUNDS; null takes it away) */
   | { t: 'fore'; layers: string | null }
-  /** Start a looping background motion and continue immediately. */
-  | { t: 'loop'; motion: MotionId }
+  /**
+   * Start a looping background motion and continue immediately. `mode` 'mirror-xfade' (client playtest 2026-11-30: the
+   * seam of MONBAN's loop jumped): each pass dissolves into the next over `xfade` s (default LOOP_XFADE, very short),
+   * every other pass mirrored left to right (lib/onboarding/dualVideo.ts); `rate`: its speed (1 = as made).
+   */
+  | { t: 'loop'; motion: MotionId; mode?: 'cut' | 'mirror-xfade'; rate?: number; xfade?: number }
   /** テロップ: a short line in the middle of the screen (e.g. "MONBANが現れた"). Never spoken. Tap to continue. */
   /** a title; `when`: only if that story value is there (e.g. the inviter's words) */
   | { t: 'caption'; text: string; when?: 'inviterMessage' }
@@ -280,8 +284,11 @@ export type Step =
    * "もう少し考える" jumps to the `cancel` label.
    */
   | { t: 'order'; cancel: string; /** what MONBAN says when the payment did not go through (D08-S006), shown on the payment screen */ failLine?: ScriptLine }
-  /** A handwritten-style letter card. Tap to continue. */
-  | { t: 'letter'; text: string }
+  /**
+   * A handwritten-style letter card. Tap to continue. `to`: the salutation at its top (「{name}へ」), `from`: the sender
+   * signed at its foot (「{inviter}」) — the inviter's letter of day 2 (client playtest 2026-11-30).
+   */
+  | { t: 'letter'; text: string; to?: string; from?: string }
   /**
    * Go to a label by an earlier day's answer (Me.story, e.g. "d1.f_d01_talk"): `cases` maps answers to
    * labels, `otherwise` is the label for anything else (or no answer).
@@ -437,8 +444,20 @@ export interface StoryVars {
   lookBack?: string;
 }
 
+/**
+ * The inviter's letter of day 2 when they wrote no note on the invitation (client playtest 2026-11-30: a letter always
+ * comes with the mana gem — also from the default inviter MIKIE⭐︎DRILL). In the voice of a member of the Order welcoming
+ * the one they invited; signed by the letter card itself (差出人 {inviter}).
+ */
+export const INVITER_LETTER_DEFAULT =
+  'ようこそ、宇宙へ。\nこの小さな石は、旅のはじまりに、わたしから贈るマナジェム。\n月に着いたら、きっと使い方がわかるはず。\n楽しむ心を、忘れずに。\n宇宙のどこかで、また会いましょう。';
+
+/** the inviter's letter: their own note when they wrote one, else INVITER_LETTER_DEFAULT */
+export const inviterLetter = (v: Pick<StoryVars, 'inviterMessage'>) => v.inviterMessage?.trim() || INVITER_LETTER_DEFAULT;
+
 export function fill(text: string, v: StoryVars): string {
   return text
+    .replaceAll('{inviter_letter}', inviterLetter(v))
     // the words {neo} put into the day-3 kororin (the atelier's card), as said; until the atelier hands them back: ……
     .replaceAll('〈{neo}が吹き込んだ言葉、そのまま〉', v.story?.['d3.kororinWords'] || '……')
     .replaceAll('{name}', v.name || '…')
@@ -478,11 +497,12 @@ export function labelIndex(steps: Step[], id: string): number {
 }
 
 /** The media that should be on screen at step i (for resuming mid-story). null = black screen. */
-export function mediaAt(steps: Step[], i: number): { motion: MotionId; loop: boolean } | null {
+export function mediaAt(steps: Step[], i: number): { motion: MotionId; loop: boolean; mode?: 'cut' | 'mirror-xfade'; rate?: number; xfade?: number } | null {
   for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
     const s = steps[k];
     if (s.t === 'black') return null;
-    if (s.t === 'video' || s.t === 'loop') return { motion: s.motion, loop: s.t === 'loop' };
+    if (s.t === 'loop') return { motion: s.motion, loop: true, mode: s.mode, rate: s.rate, xfade: s.xfade };
+    if (s.t === 'video') return { motion: s.motion, loop: false };
     if (s.t === 'bgvideo') return { motion: s.then?.length ? s.then[s.then.length - 1] : s.motion, loop: false };
   }
   return null;

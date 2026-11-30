@@ -7,7 +7,6 @@ import './globals.css';
 import { SuspendedNotice } from '@/components/SuspendedNotice';
 import { NoManaNotice } from '@/components/NoManaNotice';
 import { OrderSoonNotice } from '@/components/OrderSoonNotice';
-import { NeoSpeaking } from '@/components/NeoSpeaking';
 import { ConsentGate } from '@/components/ConsentGate';
 import { JobToasts } from '@/components/JobToasts';
 import { TesterBar } from '@/components/TesterBar';
@@ -60,7 +59,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <SuspendedNotice />
             <NoManaNotice />
             <OrderSoonNotice />
-            <NeoSpeaking />
             <ConsentGate />
             <OboloCardHost />
             <SessionLostHost />

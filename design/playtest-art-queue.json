@@ -1,5 +1,5 @@
 {
- "note": "依頼主の試遊（2026-11-28, design/refs/2026-11-28-playtest/README.md）の直し：2日目のピンポンボタンを押す瞬間の差し込み絵（手元・頭の機械の〇・月の神殿の全身）、うんちピンポンくんが卵から生まれる絵（依頼主のデザイン design/story/cast/うんちピンポンくん/99-original.jpg）、門の前・地球の神殿・月の神殿の器のテラス（バティのチャットと同じ場所 /talk/moon/temple-bati.webp）の切り返し（KIMORIN の正面、口あき版つき）。描いた絵は design/cast/playtest/<id>.jpg、scripts/playtest/build.py が apps/web/public/onboarding/s/ に書き出す（OBOLON は依頼主の絵をそのまま重ねる。描かない）。実行：Actions の「UI art」を、このブランチで queue=design/playtest-art-queue.json 2日目の台本 M-R350（2026-11-29）：月ではKIMORINのドラゴンの見本が最初に来て、そのあとはずっとローブ（フード・丸いサングラス・ドラゴンの羽一枚）なので、うんちピンポンくんを抱える絵（kimorin-holds-pinpon）はローブ姿で描く。 追記 e3904ed4（2026-11-29）：KIMORINはドラゴンのあと白衣に戻り、{name}の宇宙での姿が決まる時（D03-S004d）に一緒にローブ・フード・丸いサングラスになる。ドラゴンの羽はなし。羽のある今のローブの絵の描き直し：kimorin-sun-nowing（立ち絵の元。これを元に表情の kimorin-x-*・kimorin-xs-*、アイコン avatars/kimorin-glasses も作り直す）、d2-kimorin-after-nowing、d2-moon-bed-nowing。動き d2-kimorin-back-normal（白衣→ローブ、最後に羽）も羽なしで作り直しが要る（このキューでは作れない動画）。 地球の神殿でKIMORINが話す所は、OBOLONの横にいる絵（d2-hall-kimorin-up / -squint、星空の d2-hall-sky-monban）をやめて、KIMORINだけの絵（tk-kimorin・tk-kimorin-shock・tk-kimorin-sky と各 -open）に替える（依頼主 2026-11-29）。 kb-back-straight：2日目に地球の神殿へ向かう時、手前にぼかして出すKIMORINの白衣の後ろ姿を、斜め上を見る kb-back から、まっすぐ正面の後ろ姿に替える（依頼主 2026-11-29）。できたら切り抜いて apps/web/public/onboarding/kb-back-straight.webp にし、lib/onboarding/shots.ts の 'kimorin-walk' の src を替える。",
+ "note": "依頼主の試遊（2026-11-28, design/refs/2026-11-28-playtest/README.md）の直し：2日目のピンポンボタンを押す瞬間の差し込み絵（手元・頭の機械の〇・月の神殿の全身）、うんちピンポンくんが卵から生まれる絵（依頼主のデザイン design/story/cast/うんちピンポンくん/99-original.jpg）、門の前・地球の神殿・月の神殿の器のテラス（バティのチャットと同じ場所 /talk/moon/temple-bati.webp）の切り返し（KIMORIN の正面、口あき版つき）。描いた絵は design/cast/playtest/<id>.jpg、scripts/playtest/build.py が apps/web/public/onboarding/s/ に書き出す（OBOLON は依頼主の絵をそのまま重ねる。描かない）。実行：Actions の「UI art」を、このブランチで queue=design/playtest-art-queue.json 2日目の台本 M-R350（2026-11-29）：月ではKIMORINのドラゴンの見本が最初に来て、そのあとはずっとローブ（フード・丸いサングラス・ドラゴンの羽一枚）なので、うんちピンポンくんを抱える絵（kimorin-holds-pinpon）はローブ姿で描く。 追記 e3904ed4（2026-11-29）：KIMORINはドラゴンのあと白衣に戻り、{name}の宇宙での姿が決まる時（D03-S004d）に一緒にローブ・フード・丸いサングラスになる。ドラゴンの羽はなし。羽のある今のローブの絵の描き直し：kimorin-sun-nowing（立ち絵の元。これを元に表情の kimorin-x-*・kimorin-xs-*、アイコン avatars/kimorin-glasses も作り直す）、d2-kimorin-after-nowing、d2-moon-bed-nowing。動き d2-kimorin-back-normal（白衣→ローブ、最後に羽）も羽なしで作り直しが要る（このキューでは作れない動画）。 地球の神殿でKIMORINが話す所は、OBOLONの横にいる絵（d2-hall-kimorin-up / -squint、星空の d2-hall-sky-monban）をやめて、KIMORINだけの絵（tk-kimorin・tk-kimorin-shock・tk-kimorin-sky と各 -open）に替える（依頼主 2026-11-29）。 kb-back-straight：2日目に地球の神殿へ向かう時、手前にぼかして出すKIMORINの白衣の後ろ姿を、斜め上を見る kb-back から、まっすぐ正面の後ろ姿に替える（依頼主 2026-11-29）。できたら切り抜いて apps/web/public/onboarding/kb-back-straight.webp にし、lib/onboarding/shots.ts の 'kimorin-walk' の src を替える。 依頼主の試遊（2026-11-30）：門の前ではKIMORINはゴーグルを目にかけていて（今の絵はどれもそう）、「実は、私の母が…」の直前に額に押し上げ、そこから先はずっと額のまま。押し上げた顔の止め絵 d2-gate-kimorin-face-goggles-up（と -open）、地球の神殿に走って戻る d2-hall-run-goggles-up を描く。できるまでは門の絵の上にKIMORINの切り抜き（kimorin-iu、ゴーグルは額）で代用している（lib/onboarding/day2.ts）。「これが、、私の、、相方？」の泣きながらうんちピンポンくんを抱える絵は kimorin-holds-pinpon（すでにこのキュー）。できるまでは二人の立ち絵と、KIMORINの泣き顔（kimorin-x-tears）で代用。",
  "dir": "../../../design/cast/playtest",
  "png": true,
  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
@@ -440,6 +440,48 @@
    ],
    "always": false,
    "prompt": "Copy the POSE and VIEW of the first picture exactly: KIMORIN seen straight from behind, standing upright and level, head facing straight ahead (NOT looking up, not turned to the side), both ears straight up, the big round fan of tail feathers spread symmetrically behind him. But dress him exactly as in the second picture: the white, patched, slightly baggy laboratory coat seen from the back, the small retro silver box device on top of his head between the ears with its thin coiled cable, brass steampunk goggles' strap around the back of the head, white plush fox ears with deep blue insides, white paws, black-and-white tail feathers with red-orange tips. No hood, no robe, no wings. Full body from the top of the ears to the feet, centred, on a plain flat pure green (#00ff00) background for cutting out, soft even light."
+  },
+  {
+   "id": "d2-gate-kimorin-face-goggles-up",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-gate-kimorin-face.jpg",
+    "apps/web/public/onboarding/kimorin-iu.webp"
+   ],
+   "prompt": "Copy the FIRST picture EXACTLY — the same place (the golden archway of the secret society's headquarters gate behind him, the warm cloudy light), the same camera, framing and scale (KIMORIN close up from his chest to the tips of his ears, facing us, holding the silver push-button device in one paw), the same pose, coat, device, ears, tail feathers, light and colours — and change ONLY his goggles: the brass steampunk goggles that were over his eyes are now PUSHED UP onto his forehead, so his eyes show. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead, resting above his eyes against the base of the device — the lenses no longer over his eyes (exactly as in the second picture); a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits now clearly visible, a blue spiral on each cheek, a tiny ω mouth, closed. A calm, slightly serious face, about to confide something. Nothing else changes. Client playtest 2026-11-30 (day 2, the gate): he takes the goggles off right before 「実は、私の母が…」 and keeps them up from then on; this still replaces the interim (s/d2-gate-near + the kimorin-iu cut-out) at that line in lib/onboarding/day2.ts, with its mouth layer from the -open version (like s/d2-gate-kimorin-face and its -mouth.webp)."
+  },
+  {
+   "id": "d2-gate-kimorin-face-goggles-up-open",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "design/cast/playtest/d2-gate-kimorin-face-goggles-up.jpg"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles pushed up on the forehead, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+  },
+  {
+   "id": "d2-hall-run-goggles-up",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-hall-run.jpg",
+    "apps/web/public/onboarding/kimorin-iu.webp"
+   ],
+   "prompt": "Copy the FIRST picture EXACTLY — the same Earth temple hall (black stone and gold, the golden rings and the pillar of light, the black orb OBOLON floating in it, the dark hooded MONBAN on the left), the same camera, framing and scale, KIMORIN in the same crouched, out-of-breath pose on the right after running back, the same coat, device, ears, tail feathers, light and colours — and change ONLY his goggles: the brass steampunk goggles that were over his eyes are now PUSHED UP onto his forehead, so his eyes show. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead, resting above his eyes against the base of the device — the lenses no longer over his eyes (exactly as in the second picture); a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits now clearly visible, a blue spiral on each cheek, a tiny ω mouth, closed. Panting, shoulders heaving. Nothing else changes. Client playtest 2026-11-30: from 「実は、私の母が…」 at the gate on, KIMORIN keeps his goggles up for the rest of day 2 (this replaces s/d2-hall-run before 「どういう仕組みかわからんけど……24時間、スキップできた！」)."
   }
  ]
 }

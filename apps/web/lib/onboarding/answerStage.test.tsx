@@ -11,8 +11,9 @@ const LOOK = '/talk/user/stand.webp';
 
 describe('answering on the Moon (client playtest 2026-11-29)', () => {
   it('only a voice answer after the look exists is given on the Moon', () => {
-    expect(answerStage({ step: { t: 'egg' }, look: LOOK, lookMade: true })).toBe('answer-moon');
     expect(answerStage({ step: { t: 'choice', voice: true }, look: LOOK, lookMade: true })).toBe('answer-moon');
+    // client playtest 2026-11-30: the favourite food is said over the member's own egg, not on the Moon
+    expect(answerStage({ step: { t: 'egg' }, look: LOOK, lookMade: true })).toBeNull();
     // before the look exists (day 1's answers, day 2 until it is made): the stage as it is
     expect(answerStage({ step: { t: 'choice', voice: true }, look: undefined, lookMade: false })).toBeNull();
     expect(answerStage({ step: { t: 'egg' }, look: LOOK, lookMade: false })).toBeNull();
@@ -21,21 +22,25 @@ describe('answering on the Moon (client playtest 2026-11-29)', () => {
     expect(answerStage({ step: { t: 'choice' }, look: LOOK, lookMade: true })).toBeNull();
   });
 
-  it('the previous picture comes back exactly once the answer is sent: the Moon is laid over the stage, never put in its place', () => {
-    // day 2: OBOLON on the stage asks for the food, the food is said, OBOLON answers
+  it('day 2: the favourite food is said over the egg the member chose (client playtest 2026-11-30), never on the Moon', () => {
     const steps: Step[] = DAY2;
     const egg = steps.findIndex((s) => s.t === 'egg');
     const look = steps.findIndex((s) => s.t === 'look' || s.t === 'pick4');
     expect(egg).toBeGreaterThan(look);
     const on = (k: number) => answerStage({ step: steps[k], look: LOOK, lookMade: k > look });
-    expect(on(egg - 1)).toBeNull();
-    expect(on(egg)).toBe('answer-moon');
-    // the step after the answer: no Moon; and the Moon is not a step of the story, so the stage under it (its still, its
-    // motion, OBOLON standing) was never changed by it and is what shows again
-    expect(on(egg + 1)).toBeNull();
+    expect([egg - 1, egg, egg + 1].map(on)).toEqual([null, null, null]);
+    // the egg they chose (moon / sun, the gem before it) is the still on screen while they answer
+    const stills = steps.slice(egg - 10, egg).filter((s): s is Extract<Step, { t: 'still' }> => s.t === 'still').map((s) => s.image);
+    expect(stills).toEqual(expect.arrayContaining(['s/d2-egg-sun-gem', 's/d2-egg-earth-gem']));
     expect(steps.some((s) => s.t === 'still' && (s as Extract<Step, { t: 'still' }>).shot === 'answer-moon')).toBe(false);
+  });
+
+  it('the previous picture comes back exactly once the answer is sent: the Moon is laid over the stage, never put in its place', () => {
+    // a voice choice once the look exists (days 3 on): the Moon only while it is on screen
+    const steps: Step[] = [{ t: 'say', who: 'OBOLON', text: 'どうだ？' }, { t: 'choice', key: 'x', voice: true, options: [{ label: 'はい' }] }, { t: 'say', who: 'OBOLON', text: 'そうか。' }];
+    const on = (k: number) => answerStage({ step: steps[k], look: LOOK, lookMade: true });
     // the answer is decided by the step on screen alone: back and forth gives the same picture each time
-    expect([egg - 1, egg, egg + 1, egg].map(on)).toEqual([null, 'answer-moon', null, 'answer-moon']);
+    expect([0, 1, 2, 1].map(on)).toEqual([null, 'answer-moon', null, 'answer-moon']);
   });
 
   it("the Moon shot is a painted shot like the others, with the member's own look standing in it", () => {

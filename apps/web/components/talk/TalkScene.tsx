@@ -754,7 +754,7 @@ export function TalkScene({
         return { id: it.id, at: new Date(Date.now() - (visible.length - k) * 60_000).toISOString(), color: t.line, title: talkPlain(it.text) || (it.voice ? '♪ 声' : (it.card?.label ?? it.relicLabel ?? '')), sub: it.name ?? byId.get(it.who)?.name };
       })
     : [];
-  // <html data-sidetalk>: you stand in the row here (NeoSpeaking's big figure from below stays away)
+  // <html data-sidetalk>: you stand in the row here (the old big figure from below, NeoSpeaking, is gone since 2026-11-30)
   useEffect(() => {
     document.documentElement.dataset.sidetalk = '1';
     return () => void delete document.documentElement.dataset.sidetalk;
