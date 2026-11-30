@@ -1,80 +1,107 @@
 {
-  "note": "Look gacha prototype (client 2026-11-30): the member's own space look from their photo, as one of these prepared archetypes. From the photo only loose traits (hair colour / length / style, face vibe, boyish or girlish as they are); the costume, props, colours and the art direction are the archetype's. Each archetype has the key colour it is painted on (M-R370: absent from its costume; the photo's hair can move it). scripts/look-lab/gacha-queue.mjs builds the queue; design/refs/2026-11-30-look-gacha/ shows the results.",
-  "artDirection": "Art style: a Japanese anime feature-film key visual in the most beautifully animated, high-budget \"kami-sakuga\" style — delicate expressive line art, rich painterly cel shading, luminous eyes with detailed highlights, glowing hair highlights, cinematic rim light and soft magical glow. Body proportions about 5 heads tall, a good-looking 15 to 20 year old. ONE single character, the WHOLE body from the top of the head (and anything above it) to the shoes fully inside the picture with a little space around, centred, a dramatic, confident dynamic pose (a three-quarter turn, the costume and hair moving as if in a magical wind), facing the viewer. A rich, detailed, beautifully designed costume as described.",
+  "note": "Look gacha prototype (client 2026-11-30): the member picks their favourite planet out of 9 (when a planet is highlighted, its 4 archetypes show above it as silhouettes — a hint), then the gacha makes 4 looks from THAT planet's 4 archetypes, from their photo. Each archetype is a funny twist on a classic RPG character tied to the planet's own motif — on every planet two are cool with a twist (tone 'cool') and two are pure gags (tone 'gag'); appealing to 15–20 year olds, affectionate, never mean, nothing sexual or revealing. From the photo only loose traits (hair colour / length / style, face vibe, skin tone, boyish or girlish as they are); the costume, props, colours and the art direction are the archetype's. `desc`: the line on the selection screen (planet) or under the look (archetype), in a funny voice. `key`: the flat key colour it is painted on (M-R370: a colour absent from its costume). scripts/look-lab/gacha-queue.mjs builds the queue; design/refs/2026-11-30-look-gacha/ shows the results.",
+  "artDirection": "Art style: a Japanese anime feature-film key visual in the most beautifully animated, high-budget \"kami-sakuga\" style — delicate expressive line art, rich painterly cel shading, luminous eyes with detailed highlights, glowing hair highlights, cinematic rim light and a soft magical glow; drawn with comic timing and a lovable sense of humour (an expressive face that sells the joke). Body proportions about 5 heads tall, a good-looking 15 to 20 year old. ONE single character, the WHOLE figure from the top of the head (and anything above it) to the feet (or tail) fully inside the picture with a little space around, centred, a dramatic, characterful dynamic pose, facing the viewer. A rich, detailed, beautifully designed costume as described.",
   "fromPhoto": "The attached photo is a person: draw, do not photograph. Take from them ONLY loose traits — their hair colour, hair length and hairstyle, the shape and vibe of their face and eyes, their skin tone, and whether they come across boyish or girlish, as they are — so they can feel it is them as this character. Do NOT keep their clothes or the photo's background: they wear the costume below. Never a retouched photo, never photographic.",
-  "rules": "No text, no letters, no logo, no watermark. Original design: it must not resemble or copy any character, costume or logo from an existing anime, game, film or brand. Nothing sexual or revealing (a fully covered, modest costume), nothing scary or gory, no blood; props are magical items, not weapons.",
-  "archetypes": [
+  "rules": "No text, no letters, no numbers, no logo, no watermark (signs and labels are blank or use simple pictures). Original design: it must not resemble or copy any character, costume or logo from an existing anime, game, film or brand. Nothing sexual or revealing (a fully covered, modest costume), nothing scary or gory, no blood; affectionate humour, never mean; props are magical or everyday items, not weapons.",
+  "planets": [
     {
-      "id": "angel",
-      "ja": "天使",
-      "key": "green",
-      "costume": "A celestial angel of the secret society: a long flowing white robe with layers of gold embroidery and a high collar, a short gold-trimmed cape, gold arm guards; large, soft white feathered wings spread behind them with golden tips; a thin glowing golden halo floating above the head; holding a slender gold staff topped with a radiant star. Colours: white, ivory and warm gold with a little pale sky blue."
+      "id": "mercury",
+      "ja": "水星",
+      "desc": "陽ざしの海を、音楽の船がわたる星。",
+      "archetypes": [
+        { "id": "mercury-sunburn", "ja": "日焼けしすぎた勇者", "tone": "cool", "desc": "伝説の鎧。ただしゴーグルの跡だけ白い。", "key": "magenta", "costume": "A legendary hero of the sunny sea, cool and heroic: shining white and gold armour plates over a turquoise tunic, a flowing white cape, a gold circlet — but their face and arms are comically bright red from sunburn with pale white goggle tan lines around the eyes, licking a melting blue ice pop with a proud heroic grin, the sun blazing behind. Colours: white, gold, turquoise." },
+        { "id": "mercury-courier", "ja": "音速の出前持ち", "tone": "cool", "desc": "どの星より速い。ラーメンは一滴もこぼさない。", "key": "magenta", "costume": "The fastest courier of the planets, mid-dash at supersonic speed: a sleek white and sky-blue racing jacket with a short flowing cape, little white wings on the ankles of the boots, hair blown completely back by the wind, speed lines and a sonic ring behind — carefully balancing a steaming lacquered delivery box with a bowl of ramen on one hand, perfectly calm. Colours: white, sky blue, gold, lacquer red." },
+        { "id": "mercury-seasick", "ja": "船酔いの船長", "tone": "gag", "desc": "海の男。ただし三半規管はよわい。", "key": "magenta", "costume": "A grand captain of the music ship: a magnificent white captain's long coat with gold music-note buttons, epaulettes and a tall captain's hat — but comically seasick, face a little pale-greenish with swirly dizzy eyes, clinging to a ship's wheel, a paper sick bag (blank) sticking out of a pocket, little dizzy stars and music notes spinning around the head. Colours: white, gold, navy." },
+        { "id": "mercury-floatbard", "ja": "浮き輪の吟遊詩人", "tone": "gag", "desc": "ウクレレ一本で、海をただよう。", "key": "magenta", "costume": "A wandering bard on holiday: a loud tropical shirt with hibiscus and music-note prints buttoned up, knee-length board shorts, flip-flops, heart-shaped sunglasses pushed up, white sunscreen stripe on the nose, sitting inside a big yellow duck-shaped swim ring as if it were a throne, strumming a tiny ukulele with blissful closed eyes. Colours: sunny yellow, coral, sky blue." }
+      ]
     },
     {
-      "id": "devil",
-      "ja": "小悪魔",
-      "key": "green",
-      "costume": "A mischievous little devil of the secret society: a fitted black long coat with deep crimson lining and gold buttons, a high-collared crimson waistcoat, black trousers or a long layered skirt with gold chains, black boots; two small curved dark horns in the hair, small black bat wings, a thin black tail ending in a heart-shaped tip; a playful confident grin; a small floating crimson flame in one hand. Colours: black, deep crimson and gold."
+      "id": "venus",
+      "ja": "金星",
+      "desc": "声と歌のラジオが流れる、パステルの星。",
+      "archetypes": [
+        { "id": "venus-antenna", "ja": "電波の大魔導士", "tone": "cool", "desc": "とんがり帽子は、じつはアンテナ。恋の歌しか受信しない。", "key": "green", "costume": "A grand radio-wave wizard, cool and mysterious: a long pastel lavender and pink wizard robe with silver star embroidery, a tall pointed wizard hat whose tip is a telescopic silver antenna with a glowing pearl, holding a staff topped with a vintage radio dial, pastel heart-shaped sound waves swirling around. Colours: lavender, baby pink, silver." },
+        { "id": "venus-crydj", "ja": "もらい泣きDJ", "tone": "cool", "desc": "恋のおたより、毎回号泣。", "key": "green", "costume": "A stylish late-night radio DJ: an oversized pastel satin bomber jacket with star patches, big cream headphones, a vintage silver microphone in one hand — and in the other a letter (blank) with a heart seal, crying a waterfall of comical anime tears, a tissue box under the arm, little hearts and tissues floating. Colours: lavender, baby pink, cream." },
+        { "id": "venus-cupid", "ja": "告白練習中のキューピッド", "tone": "gag", "desc": "人の恋は叶えるのに、自分の番になるとこうなる。", "key": "green", "costume": "A cupid of love: a cream and baby-pink tunic coat with gold trim, small white feathered wings, a little gold heart-shaped harp on the back — but blushing bright red all the way up to the ears, holding out a bouquet of pink roses to an imaginary someone, eyes squeezed shut, steam puffing from the head, little hearts popping. Colours: baby pink, cream, gold." },
+        { "id": "venus-poem", "ja": "ポエム職人", "tone": "gag", "desc": "一晩で書いた愛の詩、全長30メートル。", "key": "green", "costume": "A romantic poet: a pastel peach velvet jacket with a huge lace jabot, a beret with a long feather, a single rose held in the teeth, dramatically swooning, holding a quill, an endless pastel paper scroll (blank, no writing) unrolling around the whole body and trailing off in loops, petals falling. Colours: peach, cream, rose pink." }
+      ]
     },
     {
-      "id": "wizard",
-      "ja": "魔法使い",
-      "key": "green",
-      "costume": "A star wizard of the secret society: a deep midnight-blue long robe embroidered with gold constellations, a wide-brimmed tall pointed hat with a gold star band, a gold-clasped short cape, a thick spell book open and floating beside them with glowing pages, holding a twisted wooden wand with a glowing golden tip, small sparkles and rune circles around. Colours: midnight blue, gold and warm parchment."
+      "id": "earth",
+      "ja": "地球",
+      "desc": "秘密結社の神殿がある、金と黒のはじまりの星。",
+      "archetypes": [
+        { "id": "earth-futon", "ja": "お布団の守り神", "tone": "cool", "desc": "聖なる掛け布団のマント、枕の盾。二度寝を守りぬく。", "key": "magenta", "costume": "A holy guardian of sleep, posed like a noble paladin: soft navy and gold pajamas with a star pattern worn like a knight's tunic, a thick quilted futon draped as a grand cape with gold trim, a fluffy pillow held as a shield, a nightcap with a gold pom-pom like a crown, half-closed sleepy eyes, a sleeping-mask pushed up, small sleepy 'Zzz'-like bubbles (no letters) and floating stars. Colours: navy, cream, gold." },
+        { "id": "earth-gatekeeper", "ja": "鍵をなくした門番", "tone": "cool", "desc": "結社の神殿の門番。ただいま鍵を捜索中。", "key": "green", "costume": "A gatekeeper of the secret society's temple: a heavy black long coat with a very tall stand collar and wide gold-embroidered cuffs, gold shoulder ornaments, a gold lantern on the belt, cool and imposing — but frantically patting all the pockets with a sweat drop, the coat's pockets turned out, an empty golden key ring dangling (the huge golden key is visibly hanging from the back of the collar, unnoticed). Colours: black and gold." },
+        { "id": "earth-gamer", "ja": "寝不足ネトゲ野郎", "tone": "gag", "desc": "あと1回だけ…を朝まで。", "key": "magenta", "costume": "A sleep-deprived online gamer: an oversized black hoodie with a small glowing gold sigil, a gaming headset with a glowing microphone, dark circles under bloodshot but determined eyes, messy bed hair, a controller in one hand, several energy-drink cans (blank, no labels) in the other arm, a blanket tied around the shoulders like a hero's cape, a triumphant tired grin. Colours: black, gold, electric blue." },
+        { "id": "earth-neet", "ja": "ニート", "tone": "gag", "desc": "伝説の自宅警備員。今日も平和を守った。", "key": "green", "costume": "A happy stay-at-home hero: a huge comfy beige hoodie with bunny ears on the hood, fluffy slippers, sweatpants, a big bag of potato chips (blank) under one arm, a smartphone in the other hand, a door-hanger sign with a sleeping moon picture (no letters) hanging from the neck, a completely content relaxed smile, little snack crumbs floating. Colours: beige, cream, soft brown." }
+      ]
     },
     {
-      "id": "demon",
-      "ja": "魔王",
-      "key": "green",
-      "costume": "A young demon lord of the secret society: ornate black armour with gold filigree over a dark violet long coat, a heavy cape with a high stand collar and violet inner lining, large curled black horns, a gold circlet; violet magic flames swirling around the hands and the hem of the cape; a cool, powerful smile. Colours: black, dark violet and gold."
+      "id": "mars",
+      "ja": "火星",
+      "desc": "赤い映画館の星。だれもが主役になれるスクリーン。",
+      "archetypes": [
+        { "id": "mars-villain", "ja": "悪役俳優（素は良い人）", "tone": "cool", "desc": "スクリーンでは最凶。楽屋ではポップコーンを配る。", "key": "green", "costume": "A dramatic movie villain actor: a sweeping black and crimson high-collared cape, a black and gold baroque coat, gloves, a dark crown, posing menacingly with a villainous smirk — but holding out a big striped popcorn bucket to share and giving a friendly little wave, a film clapperboard (blank) tucked under the arm. Colours: black, crimson, gold." },
+        { "id": "mars-desert", "ja": "砂漠の勇者", "tone": "cool", "desc": "赤い砂漠を越える伝説の旅人。日傘は手放せない。", "key": "blue", "costume": "A legendary wanderer of the red desert: layered sand and rust-red robes, a long scarf flowing in the wind, goggles on the forehead, leather satchel and boots, a heroic far-off gaze — carrying a frilly pastel parasol for shade and a huge water bottle with a straw on a strap, red sand blowing. Colours: sand, rust red, brown, pastel pink." },
+        { "id": "mars-credits", "ja": "エンドロールまで帰らない観客", "tone": "gag", "desc": "おまけ映像が始まるまで、絶対に席を立たない。", "key": "green", "costume": "The ultimate moviegoer: a red cinema-seat-patterned hoodie, a fleece blanket around the shoulders, round 3D glasses, a gigantic popcorn bucket hugged in both arms and an enormous soda cup with a straw, eyes sparkling with emotion, single tear of joy, a cinema ticket stub (blank) stuck in the hood. Colours: cinema red, cream, gold." },
+        { "id": "mars-kaiju", "ja": "着ぐるみ怪獣の中の人", "tone": "gag", "desc": "撮影の合間。中はサウナ。", "key": "green", "costume": "The actor inside a monster-movie costume between takes: a big fluffy red monster suit with spikes on the back and a tail, the monster head pushed back like a hood with its mouth wide open, their own sweaty face peeking out, a small hand fan blowing at their face, a towel around the neck, a straw juice box in the other claw. Colours: red, orange, cream." }
+      ]
     },
     {
-      "id": "vampire",
-      "ja": "吸血鬼",
-      "key": "green",
-      "costume": "An elegant young vampire noble of the secret society: a black Victorian tailcoat or dress coat with wine-red brocade, a white ruffled cravat with a ruby brooch, a long black cape with a tall upturned collar and wine-red lining, white gloves, holding a single dark red rose; a few small bats fluttering around; pale glowing red eyes, a calm noble smile. Colours: black, wine red, white and gold."
+      "id": "jupiter",
+      "ja": "木星",
+      "desc": "写真が蝶になって舞う、森のお祭りの星。",
+      "archetypes": [
+        { "id": "jupiter-storm", "ja": "嵐の大魔導士", "tone": "cool", "desc": "大赤斑をあやつる。傘はいつも裏返る。", "key": "green", "costume": "A grand storm mage of the giant planet, cool and powerful: a long coat in swirling bands of cream, ochre and rust like the planet's stripes, a high collar, a staff crowned with a small spinning red storm, gold harmless lightning sparks spiralling — while the umbrella in the other hand has flipped completely inside out and the hair is blown sideways, still keeping a perfectly cool face. Colours: cream, ochre, rust red, gold." },
+        { "id": "jupiter-goldfish", "ja": "金魚すくいの達人", "tone": "cool", "desc": "ポイ一枚で百匹。伝説の屋台荒らし。", "key": "blue", "costume": "A legendary festival goldfish-scooping master: a sharp festival happi coat in deep green and gold with leaf patterns, a twisted headband, wide trousers, holding a paper scoop like a master's tool with a confident smirk, a dozen glowing water bags with goldfish hanging from both arms, paper lanterns and fireflies around. Colours: deep green, gold, goldfish orange." },
+        { "id": "jupiter-butterflies", "ja": "蝶に好かれすぎた写真家", "tone": "gag", "desc": "写真を撮りたいのに、撮られる側になる。", "key": "magenta", "costume": "A butterfly photographer: a forest green explorer jacket with many pockets, a cream scarf, boots, a vintage camera — completely covered by dozens of colourful butterflies (on the head, shoulders, arms, the camera lens) with only the face showing, a resigned but happy smile, butterflies with little photographs as wings. Colours: forest green, amber, many bright butterfly colours." },
+        { "id": "jupiter-yatai", "ja": "屋台を全部まわった人", "tone": "gag", "desc": "お祭りは、食べてこそ。", "key": "blue", "costume": "A festival-goer who visited every food stall: a summer festival happi coat in orange and white, a fox festival mask on the side of the head (face fully visible), cotton candy in one hand, a candy apple, takoyaki tray, chocolate banana and yakisoba balanced in both arms, cheeks full and happy, a goldfish bag dangling from a finger. Colours: orange, white, pastel pink." }
+      ]
     },
     {
-      "id": "space-knight",
-      "ja": "宇宙騎士",
-      "key": "magenta",
-      "costume": "A space knight of the secret society: sleek white and gold armour plates with glowing cyan-blue light lines, a flowing navy cape with a gold star emblem, a futuristic open visor headpiece (the face fully visible), holding a round glowing energy shield with a constellation pattern, small orbiting light motes. Colours: white, gold, navy and glowing cyan."
+      "id": "saturn",
+      "ja": "土星",
+      "desc": "声のレコードがまわる、クラブとサイファーの星。",
+      "archetypes": [
+        { "id": "saturn-mirrorball", "ja": "ミラーボールの騎士", "tone": "cool", "desc": "全身ミラーボール。眩しすぎて敵が近寄れない。", "key": "green", "costume": "A disco knight of the club planet, cool and dazzling: full armour made of tiny mirror-ball tiles that sparkle with rainbow reflections, a helmet shaped like a disco ball pushed up (face fully visible), a violet velvet cape, light beams shooting off in every direction, striking a dramatic dance-floor pose. Colours: silver mirror, violet, gold." },
+        { "id": "saturn-ringdj", "ja": "輪っかのDJ", "tone": "cool", "desc": "土星の輪を、ターンテーブル代わりに。", "key": "green", "costume": "A DJ of the rings: an oversized black hoodie with a gold ring pattern, wide black trousers and chunky sneakers, enormous headphones far too big for the head, scratching a glowing golden planetary ring as if it were a vinyl record, purple and gold light beams. Colours: black, gold, violet." },
+        { "id": "saturn-fastrap", "ja": "早口すぎるラッパー", "tone": "gag", "desc": "速すぎて、だれも聞き取れない。本人も。", "key": "green", "costume": "A rapper who raps far too fast: a baggy violet and gold varsity-style jacket (no letters), a backwards cap, wide cargo trousers, high-top sneakers, the mouth a comical blur of motion, sweat flying, the microphone smoking, lots of empty speech bubbles (no letters) bursting and tangling in the air. Colours: violet, gold, black." },
+        { "id": "saturn-firsttrain", "ja": "始発待ちのダンサー", "tone": "gag", "desc": "朝まで踊った。もう立ったまま寝てる。", "key": "red", "costume": "A club dancer waiting for the first train home: a dark navy jacket with neon light strips (cyan and violet) half run out of battery, glow sticks drooping in both hands, a visor sliding down, standing perfectly asleep with a big snot-bubble-free sleepy face and a little drool, sneakers untied, a crescent moon and dawn light behind. Colours: dark navy, neon cyan, neon violet." }
+      ]
     },
     {
-      "id": "ninja",
-      "ja": "星忍",
-      "key": "green",
-      "costume": "A star ninja of the secret society: a dark indigo shinobi outfit with a fitted jacket and wide trousers, gold star patterns on the sleeves, a very long flowing scarf in gold and indigo, leg wraps and tabi boots, a half mask pulled down under the chin (the face fully visible), holding an open glowing secret scroll, golden star-shaped sparks drifting around. Colours: indigo, black and gold."
+      "id": "uranus",
+      "ja": "天王星",
+      "desc": "空のアトリエと風船の、ポップでパステルな星。",
+      "archetypes": [
+        { "id": "uranus-genius", "ja": "空のアトリエの天才画家", "tone": "cool", "desc": "天才。ただし絵の具は顔にもぬる。", "key": "blue", "costume": "A genius painter of the sky ateliers: an elegant pastel smock coat with a long cape, a lilac beret, a giant paintbrush leaving a rainbow trail across the sky, a confident artist's pose — with paint smeared all over the cheeks and nose and a paintbrush stuck behind the ear. Colours: pastel pink, mint, lemon, lilac, white." },
+        { "id": "uranus-candymage", "ja": "キャンディの魔法使い", "tone": "cool", "desc": "杖はペロペロキャンディ。呪文の途中でなめる。", "key": "green", "costume": "A candy magician, cool and sparkly: a pink and white candy-striped magician's coat with a big bow and a short cape, a little top hat with sweets, a giant swirl lollipop staff glowing with magic, one cheek puffed out with a candy, sweets and wrapped candies orbiting. Colours: candy pink, white, lemon yellow." },
+        { "id": "uranus-balloon", "ja": "風船で飛びすぎた冒険者", "tone": "gag", "desc": "ちょっと浮きたかっただけなのに。", "key": "green", "costume": "An adventurer who tied on far too many balloons: a pastel aviator jacket in sky blue and peach, goggles, a scarf, floating up into the sky holding the strings of an enormous cluster of pastel balloons, legs dangling, one shoe falling off, a surprised wide-eyed grin. Colours: sky blue, peach, pastel balloons." },
+        { "id": "uranus-cottoncandy", "ja": "綿あめになりかけた人", "tone": "gag", "desc": "食べすぎて、髪までふわふわに。", "key": "blue", "costume": "Someone turning into cotton candy: a pastel pink and lilac puffy coat, the scarf and the ends of the hair turning into fluffy pink cotton candy clouds, happily nibbling a piece of their own fluffy scarf, little sugar sparkles floating. Colours: pastel pink, lilac, white." }
+      ]
     },
     {
-      "id": "fairy",
-      "ja": "森の精霊",
-      "key": "magenta",
-      "costume": "A forest spirit of the secret society: a layered long tunic or dress of leaves and soft emerald fabric with gold vine embroidery, a light hooded capelet, a crown of small white flowers and leaves, large translucent glittering green-gold insect wings, glowing seed-lights and tiny leaves floating around, holding a small glowing sprout. Colours: emerald green, moss green, gold and white."
+      "id": "pluto",
+      "ja": "冥王星",
+      "desc": "物語と絵本の図書館がある、ラベンダー色のハートの星。",
+      "archetypes": [
+        { "id": "pluto-overdue", "ja": "返却期限の番人", "tone": "cool", "desc": "星のはての図書館の騎士。延滞は見のがさない。", "key": "green", "costume": "A knight of the library at the edge of the stars: lavender and silver armour made of book covers, a cape like a library card, holding a giant silver library date stamp like a holy hammer (a stamp, not a weapon) and a stack of books, a stern but cute glare through round glasses, floating bookmarks. Colours: lavender, silver, navy." },
+        { "id": "pluto-hero", "ja": "自称・物語の主人公", "tone": "cool", "desc": "まだ一行も書いてないけど、主人公の自覚はある。", "key": "green", "costume": "A self-declared fairy-tale hero: a lavender and gold storybook prince/princess outfit with a heart emblem and a flowing cape, a paper crown, striking an over-the-top heroic pose, holding a tiny handheld spotlight pointed at their own face, sparkles they are throwing themselves. Colours: lavender, gold, white." },
+        { "id": "pluto-cold", "ja": "寒がりの冒険者", "tone": "gag", "desc": "いちばん遠くて寒い星。服は12枚。", "key": "magenta", "costume": "An adventurer on the coldest, farthest planet who is very bad with cold: wrapped in about twelve layers — coats, five scarves, a huge hat with ear flaps, mittens, fluffy boots — almost a round ball, only the face peeking out with red cheeks and a red nose, shivering, clutching a hot water bottle with a heart cover, snowflakes around. Colours: lavender, white, pale blue." },
+        { "id": "pluto-bookmarks", "ja": "しおりだらけの読書家", "tone": "gag", "desc": "全部読みかけ。全部おもしろい。", "key": "green", "costume": "A bookworm with every book half read: a cosy lavender cardigan and a long skirt or trousers, round glasses, carrying a wobbling tower of storybooks taller than themselves, colourful bookmarks sticking out of every book and also out of their hair and pockets, reading the top book while walking. Colours: lavender, cream, many bookmark colours." }
+      ]
     },
     {
-      "id": "dragon-knight",
-      "ja": "竜騎士",
-      "key": "magenta",
-      "costume": "A dragon knight of the secret society: teal and bronze scale armour over a long dark coat, a cape like a dragon's wing membrane, a horned bronze head ornament (the face fully visible), holding a long banner pole with a dragon pennant; a small cute baby dragon companion with teal scales perched on the shoulder. Colours: teal, bronze, dark brown and gold."
-    },
-    {
-      "id": "shrine",
-      "ja": "星の巫女",
-      "key": "green",
-      "costume": "A star shrine keeper of the secret society: layered white and deep red Shinto shrine robes (a white haori with wide sleeves and red hakama trousers), a sheer outer robe with gold star patterns, gold hair ornaments with dangling stars, holding a kagura bell wand with long ribbons in red, white and gold; floating paper talismans with star marks (no letters). Colours: white, deep red and gold."
-    },
-    {
-      "id": "clockwork",
-      "ja": "機械仕掛け",
-      "key": "blue",
-      "costume": "A clockwork alchemist of the secret society: a brown leather long coat with brass buttons and copper trim, a waistcoat full of little gears and pocket watches, brass goggles on the head, one mechanical brass wing made of gears on the back, holding a glowing amber potion flask; small floating gears and steam around. Colours: brown, brass, copper and warm amber."
-    },
-    {
-      "id": "moon-fox",
-      "ja": "月の妖狐",
-      "key": "green",
-      "costume": "A moon fox spirit of the secret society: white fox ears and a big fluffy white fox tail, an elegant indigo and white kimono-style long coat with silver moon and cloud patterns, a gold obi sash with a tassel, a fox mask worn on the side of the head (the face fully visible), pale blue fox-fire flames floating around. Colours: white, indigo, silver and pale blue."
+      "id": "neptune",
+      "ja": "海王星",
+      "desc": "深い青の海がどこまでも広がる星。",
+      "archetypes": [
+        { "id": "neptune-pirate", "ja": "方向音痴の海賊", "tone": "cool", "desc": "七つの海の大海賊。地図はいつも逆さま。", "key": "green", "costume": "A dashing pirate captain of the deep-blue sea: a long navy captain's coat with gold buttons and red-lined cuffs, a tricorn hat with a white feather, a white ruffled shirt, red sash, tall boots, a confident grin — holding the treasure map upside down, a compass spinning wildly, a parrot on the shoulder covering its face with a wing (no swords). Colours: navy, gold, red, white." },
+        { "id": "neptune-swimring", "ja": "泳げない魚人", "tone": "cool", "desc": "海の戦士の一族。ただし浮き輪は必須。", "key": "red", "costume": "A proud fish-folk warrior of the deep: fin-shaped ears, small fins on the forearms, faint scale patterns on the cheeks (the face stays human and theirs), sea-green and deep blue armour with wave patterns, a coral trident-shaped staff with blunt round tips — wearing a snorkel and a pastel swim ring with a duck head around the waist, cool serious face. Colours: sea green, deep blue, pearl, pastel yellow." },
+        { "id": "neptune-mermaid", "ja": "陸でがんばる人魚", "tone": "gag", "desc": "陸の学校に通いたくて、バケツで移動中。", "key": "magenta", "costume": "A merfolk trying life on land: from the waist down a long shimmering teal fish tail (the whole tail visible) sitting inside a big wheeled water bucket, a modest long-sleeved school-style cardigan with pearl buttons, a satchel, spraying their own tail with a little water mister, a determined smile, bubbles around. Colours: teal, pearly blue, cream." },
+        { "id": "neptune-angler", "ja": "ボウズの釣り人", "tone": "gag", "desc": "大物しか狙わない。今日も長靴が釣れた。", "key": "magenta", "costume": "A proud angler who never catches fish: a bright yellow raincoat over navy overalls, a wide rain hat, rubber boots, holding up a long bending fishing rod with an old boot and seaweed on the hook, an empty bucket, a tiny fish in the bucket laughing at them, a brave tearful smile. Colours: yellow, navy, white." }
+      ]
     }
   ]
 }

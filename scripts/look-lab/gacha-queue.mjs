@@ -9,9 +9,9 @@
  *
  *  A 今のやり方: lookPick4Prompt × 4 (3 / 4 / 5 / 6 heads) on the photo, the live model (LOOK_MODEL runware:400@4)
  *  B 見本つき:   photo + one curated style reference per touch (same four touches), on the live model and on Seedream
- *  C ガチャ:     the photo put into prepared archetypes (design/look-lab/archetypes.json), two pulls of four
+ *  C ガチャ:     the member's favourite planet → 4 of that planet's archetypes (design/look-lab/archetypes.json)
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const stage = Number(process.argv[2] ?? 2);
 const OUT = 'design/look-lab/gacha';
@@ -26,16 +26,11 @@ const SETUP = {
     girl: { photo: 'photo-girl-1', key: 'green' },
   },
   refs: ['ref-3h-a', 'ref-4h-a', 'ref-5h-a', 'ref-6h-a'],
-  pulls: {
-    // two pulls of four per sample, drawn once (fixed so the sheets can be redone)
-    boy: [
-      ['angel', 'demon', 'ninja', 'clockwork'],
-      ['vampire', 'space-knight', 'moon-fox', 'wizard'],
-    ],
-    girl: [
-      ['fairy', 'shrine', 'devil', 'dragon-knight'],
-      ['wizard', 'angel', 'moon-fox', 'vampire'],
-    ],
+  // C (client update 2026-11-30): the member picks a planet; the gacha draws 4 of THAT planet's archetypes. One pull per
+  // planet shown, four planets per sample (eight of the nine across the two samples)
+  planets: {
+    boy: ['saturn', 'mars', 'neptune', 'earth'],
+    girl: ['pluto', 'uranus', 'venus', 'jupiter'],
   },
 };
 
@@ -107,7 +102,7 @@ const bPrompt = (i, key) =>
 
 // --- C: archetype gacha ---
 const cPrompt = (a, key) => `${A.fromPhoto} The character: ${a.costume} ${A.artDirection} Background: ${keyedBackground(key)}. ${A.rules}`;
-/** the key of an archetype: its own (chosen against its costume), unless that is the photo's hair-side problem key */
+/** the key of an archetype: its own, chosen against its costume */
 const archKey = (a) => KEY_WORDS[a.key];
 
 const items = [];
@@ -125,13 +120,13 @@ if (stage === 1) {
       items.push({ id: `b-${s}-${HEADS[i]}h`, engine: 'runware', model: LIVE, prompt: bPrompt(i, key), refs: [photo, ref], w: 1024, h: 1024 });
       items.push({ id: `b-${s}-${HEADS[i]}h-sd`, engine: 'runware', model: SEEDREAM, prompt: bPrompt(i, key), refs: [photo, ref], w: 1536, h: 1536 });
     }
-    SETUP.pulls[s].forEach((pull, p) =>
-      pull.forEach((aid) => {
-        const a = A.archetypes.find((x) => x.id === aid);
-        items.push({ id: `c-${s}-p${p + 1}-${aid}`, engine: 'runware', model: LIVE, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1024, h: 1024 });
-        items.push({ id: `c-${s}-p${p + 1}-${aid}-sd`, engine: 'runware', model: SEEDREAM, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1536, h: 1536 });
-      }),
-    );
+    for (const pid of SETUP.planets[s]) {
+      const planet = A.planets.find((x) => x.id === pid);
+      for (const a of planet.archetypes) {
+        items.push({ id: `c-${s}-${a.id}`, engine: 'runware', model: LIVE, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1024, h: 1024 });
+        items.push({ id: `c-${s}-${a.id}-sd`, engine: 'runware', model: SEEDREAM, prompt: cPrompt(a, archKey(a)), refs: [photo], w: 1536, h: 1536 });
+      }
+    }
   }
 }
 const path = 'design/look-lab/gacha-queue.json';
@@ -140,4 +135,6 @@ try {
   keep = JSON.parse(readFileSync(path, 'utf8')).items.filter((x) => !items.some((y) => y.id === x.id));
 } catch {}
 writeFileSync(path, JSON.stringify({ note: 'Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)', out: OUT, redo: [], items: [...keep, ...items] }, null, 2) + '\n');
+mkdirSync(OUT, { recursive: true });
+writeFileSync(`${OUT}/setup.json`, JSON.stringify(SETUP, null, 2) + '\n'); // read by gacha-sheets.py
 console.log(`${items.length} items (stage ${stage}), ${keep.length} kept`);

@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""
+Look gacha prototype (client 2026-11-30): the comparison sheets for the client, from the pictures the look lab painted
+(design/look-lab/gacha/, scripts/look-lab/gacha-queue.mjs). Each picture is cut off its flat key colour
+(scripts/lib/keying.py, the colour cut) and stood on the Moon temple's bowl (onboarding/s/moon-bowl.jpg, the day-2
+backdrop) the way the app shows it; the painting as it came (on its key) is the small inset in the corner.
+
+  python3 scripts/look-lab/gacha-sheets.py      → design/refs/2026-11-30-look-gacha/*.jpg
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'scripts', 'lib'))
+import keying  # noqa: E402
+
+SRC = os.path.join(ROOT, 'design', 'look-lab', 'gacha')
+DST = os.path.join(ROOT, 'design', 'refs', '2026-11-30-look-gacha')
+CUTS = os.path.join(SRC, 'cut')
+BOWL = os.path.join(ROOT, 'apps', 'web', 'public', 'onboarding', 's', 'moon-bowl.jpg')
+FONT = '/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'
+PLANETS = {p['id']: p for p in json.load(open(os.path.join(ROOT, 'design', 'look-lab', 'archetypes.json')))['planets']}
+SETUP = json.load(open(os.path.join(SRC, 'setup.json')))
+HEADS = [3, 4, 5, 6]
+TOUCH = ['3頭身・かわいい', '4頭身・バトル漫画', '5頭身・アニメ映画', '6頭身・セミリアル']
+SAMPLE_JA = {'boy': 'サンプル写真①（男の子っぽい）', 'girl': 'サンプル写真②（女の子っぽい）'}
+BG = (14, 14, 26)
+GOLD = (222, 190, 120)
+INK = (236, 232, 222)
+DIM = (150, 146, 160)
+os.makedirs(DST, exist_ok=True)
+os.makedirs(CUTS, exist_ok=True)
+
+
+def font(px):
+    return ImageFont.truetype(FONT, px)
+
+
+_bowl = Image.open(BOWL).convert('RGB')
+
+
+def backdrop(w, h):
+    """the bowl backdrop cropped to w×h (the lower part of the 9:16 picture: the temple, the bowl and the star floor)"""
+    W, H = _bowl.size
+    ch = int(W * h / w)
+    top = min(H - ch, int(H * 0.28))
+    return _bowl.crop((0, top, W, top + ch)).resize((w, h), Image.LANCZOS)
+
+
+_cut_cache: dict[str, tuple[Image.Image, dict]] = {}
+
+
+def cutout(pid):
+    if pid in _cut_cache:
+        return _cut_cache[pid]
+    p = os.path.join(SRC, pid + '.jpg')
+    cp = os.path.join(CUTS, pid + '.png')
+    if os.path.exists(cp):
+        im, info = Image.open(cp).convert('RGBA'), {}
+    else:
+        rgb = np.asarray(Image.open(p).convert('RGB'))
+        rgba, info = keying.cut(rgb)
+        box = keying.trim_box(rgba[..., 3], pad=4)
+        im = Image.fromarray(rgba, 'RGBA').crop(box) if box else Image.fromarray(rgba, 'RGBA')
+        im.save(cp, optimize=True)
+    _cut_cache[pid] = (im, info)
+    return im, info
+
+
+def cell(pid, w, h, inset=True):
+    """one picture as the member would see it: the cut-out standing on the bowl, the raw painting inset"""
+    out = backdrop(w, h).convert('RGBA')
+    if not os.path.exists(os.path.join(SRC, pid + '.jpg')):
+        d = ImageDraw.Draw(out)
+        d.rectangle((0, 0, w, h), fill=(30, 20, 30, 255))
+        d.text((w // 2, h // 2), 'できなかった', font=font(22), fill=(240, 120, 120), anchor='mm')
+        return out.convert('RGB')
+    fig, _ = cutout(pid)
+    fw, fh = fig.size
+    s = min(h * 0.82 / fh, w * 0.94 / fw)
+    fig2 = fig.resize((max(1, int(fw * s)), max(1, int(fh * s))), Image.LANCZOS)
+    x = (w - fig2.width) // 2
+    y = int(h * 0.965) - fig2.height
+    out.alpha_composite(fig2, (x, max(0, y)))
+    if inset:
+        raw = Image.open(os.path.join(SRC, pid + '.jpg')).convert('RGB')
+        iw = int(w * 0.30)
+        raw = raw.resize((iw, int(raw.height * iw / raw.width)), Image.LANCZOS)
+        d = ImageDraw.Draw(out)
+        d.rectangle((5, 5, 8 + raw.width, 8 + raw.height), fill=GOLD + (255,))
+        out.paste(raw, (7, 7))
+    return out.convert('RGB')
+
+
+def photo_thumb(sample, size):
+    im = Image.open(os.path.join(SRC, SETUP['samples'][sample]['photo'] + '.jpg')).convert('RGB')
+    return im.resize((size, size), Image.LANCZOS)
+
+
+class Sheet:
+    def __init__(self, w):
+        self.w, self.parts, self.h = w, [], 0
+
+    def add(self, im):
+        self.parts.append(im)
+        self.h += im.height
+
+    def text(self, s, px=30, col=INK, h=None, pad=16, bg=BG, sub=None):
+        h = h or px + pad * 2 + (px if sub else 0)
+        im = Image.new('RGB', (self.w, h), bg)
+        d = ImageDraw.Draw(im)
+        d.text((pad, pad), s, font=font(px), fill=col)
+        if sub:
+            d.text((pad, pad + px + 6), sub, font=font(int(px * 0.62)), fill=DIM)
+        self.add(im)
+
+    def row(self, pids, labels, cw, ch, inset=True):
+        n = len(pids)
+        gap = (self.w - n * cw) // (n + 1)
+        lab = 40
+        im = Image.new('RGB', (self.w, ch + lab + 10), BG)
+        d = ImageDraw.Draw(im)
+        for i, (pid, l) in enumerate(zip(pids, labels)):
+            x = gap + i * (cw + gap)
+            im.paste(cell(pid, cw, ch, inset), (x, 0))
+            d.text((x + cw // 2, ch + 8), l, font=font(22), fill=GOLD, anchor='mt')
+        self.add(im)
+
+    def save(self, name):
+        out = Image.new('RGB', (self.w, self.h), BG)
+        y = 0
+        for p in self.parts:
+            out.paste(p, (0, y))
+            y += p.height
+        out.save(os.path.join(DST, name), quality=86, optimize=True, progressive=True)
+        print(name, out.size)
+
+
+def header_photo(sheet, sample, title, sub, extra=None):
+    """the title, and the sample photo (with extra thumbnails beside it: the style references)"""
+    sheet.text(title, px=34, col=GOLD, sub=sub)
+    th = 230
+    im = Image.new('RGB', (sheet.w, th + 46), BG)
+    d = ImageDraw.Draw(im)
+    im.paste(photo_thumb(sample, th), (16, 0))
+    d.text((16 + th // 2, th + 8), '写真（合成のサンプル）', font=font(20), fill=DIM, anchor='mt')
+    if extra:
+        x = 16 + th + 24
+        tw = (sheet.w - x - 16 - 12 * (len(extra) - 1)) // len(extra)
+        for pid, l in extra:
+            r = Image.open(os.path.join(SRC, pid + '.jpg')).convert('RGB').resize((tw, tw), Image.LANCZOS)
+            im.paste(r, (x, (th - tw) // 2))
+            d.text((x + tw // 2, (th - tw) // 2 + tw + 8), l, font=font(19), fill=DIM, anchor='mt')
+            x += tw + 12
+    sheet.add(im)
+
+
+W, CW, CH = 1200, 282, 400
+
+
+def sheet01(sample):
+    s = Sheet(W)
+    refs = [(SETUP['refs'][i], f'見本 {TOUCH[i]}') for i in range(4)]
+    header_photo(s, sample, f'今のやり方 vs 見本つき — {SAMPLE_JA[sample]}',
+                 '下の絵はすべて、切り抜いて月の神殿（水盤）に立たせた見え方。左上の小窓は描かれたままの絵（キー色の背景）。', refs)
+    tl = [TOUCH[i] for i in range(4)]
+    s.text('「今のやり方」 写真 → 4つのタッチ（今の命令文・今のモデル FLUX.2 klein）', px=26)
+    s.row([f'a-{sample}-{h}h' for h in HEADS], tl, CW, CH)
+    s.text('「見本つき」 写真＋タッチごとの見本の絵（同じモデル FLUX.2 klein）', px=26)
+    s.row([f'b-{sample}-{h}h' for h in HEADS], tl, CW, CH)
+    s.text('「見本つき」 写真＋見本の絵（高画質モデル Seedream 5.0 Pro）', px=26)
+    s.row([f'b-{sample}-{h}h-sd' for h in HEADS], tl, CW, CH)
+    s.save(f'01-current-vs-reference-{sample}.jpg')
+
+
+def sheet02(sample, pid):
+    s = Sheet(W)
+    pl = PLANETS[pid]
+    ids = [a['id'] for a in pl['archetypes']]
+    header_photo(s, sample, f'{pl["ja"]}のガチャ — {SAMPLE_JA[sample]}',
+                 f'好きな星に{pl["ja"]}を選んだ人の4枚。「{pl["desc"]}」 写真からは髪の色・髪型・雰囲気だけ。切り抜いて水盤に立たせた見え方。')
+    labels = [a['ja'] for a in pl['archetypes']]
+    s.text(f'{pl["ja"]}のガチャ　高画質モデル Seedream 5.0 Pro', px=26)
+    s.row([f'c-{sample}-{a}-sd' for a in ids], labels, CW, CH)
+    s.text(f'{pl["ja"]}のガチャ　今と同じモデル FLUX.2 klein（安い）', px=26)
+    s.row([f'c-{sample}-{a}' for a in ids], labels, CW, CH)
+    s.save(f'02-gacha-{sample}-{pid}.jpg')
+
+
+def overview():
+    s = Sheet(W)
+    s.text('自分の姿の作り方 — 3つのやり方の比べ（2026-11-30）', px=34, col=GOLD,
+           sub='どれも同じ写真から。切り抜いて月の神殿（水盤）に立たせた見え方。詳しくは 01・02 の各シート。')
+    cw, ch = 282, 380
+    b = SETUP.get('overviewB', 'sd')
+    for sample in ('boy', 'girl'):
+        header_photo(s, sample, SAMPLE_JA[sample], None)
+        s.text('「今のやり方」', px=24, pad=10)
+        s.row([f'a-{sample}-{h}h' for h in HEADS], TOUCH, cw, ch, inset=False)
+        s.text('「見本つき」' + ('（Seedream）' if b == 'sd' else '（FLUX.2 klein）'), px=24, pad=10)
+        s.row([f'b-{sample}-{h}h' + ('-sd' if b == 'sd' else '') for h in HEADS], TOUCH, cw, ch, inset=False)
+        for pid in SETUP['planets'][sample]:
+            pl = PLANETS[pid]
+            s.text(f'「{pl["ja"]}のガチャ」（Seedream）', px=24, pad=10)
+            s.row([f'c-{sample}-{a["id"]}-sd' for a in pl['archetypes']], [a['ja'] for a in pl['archetypes']], cw, ch, inset=False)
+    s.save('00-overview.jpg')
+
+
+PLANET_ORDER = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune']
+ICONS = os.path.join(ROOT, 'apps', 'web', 'public', 'planets')
+
+
+def planet_icon(pid, d):
+    p = os.path.join(ICONS, f'icon-{pid}.webp')
+    if os.path.exists(p):
+        return Image.open(p).convert('RGBA').resize((d, d), Image.LANCZOS)
+    # no Earth icon in the app yet: a black and gold sphere (the secret society's colours)
+    im = Image.new('RGBA', (d, d), (0, 0, 0, 0))
+    yy, xx = np.mgrid[0:d, 0:d].astype(np.float32)
+    r = np.hypot(xx - d * 0.4, yy - d * 0.38) / d
+    inside = np.hypot(xx - d / 2, yy - d / 2) <= d / 2 - 1
+    g = np.clip(1 - r * 1.6, 0, 1)
+    rgb = np.dstack([40 + 180 * g, 32 + 150 * g, 18 + 80 * g])
+    a = np.where(inside, 255, 0)
+    im = Image.fromarray(np.dstack([rgb, a]).astype(np.uint8), 'RGBA')
+    ImageDraw.Draw(im).ellipse((2, 2, d - 3, d - 3), outline=GOLD + (255,), width=max(2, d // 40))
+    return im
+
+
+def silhouette(pid, h, glow=(120, 210, 255)):
+    """a generated look as a hint: a solid dark shape with a faint rim glow"""
+    fig, _ = cutout(pid)
+    s = h / fig.height
+    fig = fig.resize((max(1, int(fig.width * s)), h), Image.LANCZOS)
+    a = np.asarray(fig)[..., 3].astype(np.float32) / 255
+    pad = 24
+    A = np.pad(a, pad)
+    import cv2
+    halo = cv2.GaussianBlur(A, (0, 0), 9) * 0.55
+    rim = np.clip(cv2.GaussianBlur(A, (0, 0), 2.2) - cv2.erode(A, np.ones((5, 5), np.uint8)), 0, 1)
+    H, Wd = A.shape
+    out = np.zeros((H, Wd, 4), np.float32)
+    # the halo behind, the dark body, a thin light rim on top
+    out[..., :3] = np.array(glow, np.float32)
+    out[..., 3] = halo
+    body = A
+    dark = np.array((14, 18, 34), np.float32)
+    out[..., :3] = out[..., :3] * (1 - body[..., None]) + dark * body[..., None]
+    out[..., 3] = np.maximum(out[..., 3], body)
+    r = np.clip(rim * 0.9, 0, 1)[..., None]
+    out[..., :3] = out[..., :3] * (1 - r) + np.array(glow, np.float32) * r
+    out[..., 3] = np.maximum(out[..., 3], r[..., 0] * 0.9)
+    out[..., 3] *= 255
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
+
+
+def selector(pid='neptune', sample='boy'):
+    """03: the planet selector mockup — a planet highlighted, its 4 archetypes above it as silhouettes"""
+    Wp, Hp = 1080, 1920
+    bg = Image.open(os.path.join(ICONS, f'hv-{pid}.webp')).convert('RGB') if os.path.exists(os.path.join(ICONS, f'hv-{pid}.webp')) else _bowl
+    s = max(Wp / bg.width, Hp / bg.height)
+    bg = bg.resize((int(bg.width * s), int(bg.height * s)), Image.LANCZOS)
+    bg = bg.crop(((bg.width - Wp) // 2, (bg.height - Hp) // 2, (bg.width - Wp) // 2 + Wp, (bg.height - Hp) // 2 + Hp))
+    from PIL import ImageEnhance
+    bg = ImageEnhance.Brightness(bg).enhance(0.32).convert('RGBA')
+    shade = Image.new('RGBA', (Wp, Hp), (8, 8, 20, 90))
+    out = Image.alpha_composite(bg, shade)
+    d = ImageDraw.Draw(out)
+    d.text((Wp // 2, 120), '好きな星を、ひとつえらんで', font=font(54), fill=INK, anchor='mm')
+    d.text((Wp // 2, 196), 'えらんだ星の4つの姿から、きみの姿が生まれる', font=font(32), fill=DIM, anchor='mm')
+    pl = PLANETS[pid]
+    # the four silhouettes (hint), on a soft arc
+    sh = 560
+    sils = [silhouette(f'c-{sample}-{a["id"]}-sd', sh) for a in pl['archetypes']]
+    xs = [Wp * (i + 0.5) / 4 for i in range(4)]
+    base = 940
+    for i, sil in enumerate(sils):
+        k = sil.resize((min(sil.width, int(Wp / 4 * 1.25)), int(sil.height * min(sil.width, int(Wp / 4 * 1.25)) / sil.width)), Image.LANCZOS) if sil.width > Wp / 4 * 1.25 else sil
+        y = base - k.height + (30 if i in (0, 3) else 0)
+        out.alpha_composite(k, (int(xs[i] - k.width / 2), int(y)))
+        d.text((int(xs[i]), base + 50 + (30 if i in (0, 3) else 0)), '？', font=font(40), fill=(150, 200, 235), anchor='mm')
+    # the carousel of the nine planets, this one in the middle
+    i0 = PLANET_ORDER.index(pid)
+    cy = 1300
+    for off, dsz, xc in [(-2, 120, 110), (-1, 170, 300), (0, 300, 540), (1, 170, 780), (2, 120, 970)]:
+        p2 = PLANET_ORDER[(i0 + off) % 9]
+        ic = planet_icon(p2, dsz)
+        if off:
+            ic.putalpha(ic.getchannel('A').point(lambda v: int(v * 0.55)))
+        else:
+            glow = Image.new('RGBA', (dsz + 120, dsz + 120), (0, 0, 0, 0))
+            ImageDraw.Draw(glow).ellipse((20, 20, dsz + 100, dsz + 100), outline=GOLD + (255,), width=6)
+            from PIL import ImageFilter
+            g2 = glow.filter(ImageFilter.GaussianBlur(10))
+            out.alpha_composite(g2, (xc - (dsz + 120) // 2, cy - (dsz + 120) // 2))
+            out.alpha_composite(glow, (xc - (dsz + 120) // 2, cy - (dsz + 120) // 2))
+        out.alpha_composite(ic, (xc - dsz // 2, cy - dsz // 2))
+        d.text((xc, cy + dsz // 2 + (70 if not off else 34)), PLANETS[p2]['ja'], font=font(60 if not off else 30),
+               fill=GOLD if not off else DIM, anchor='mm')
+    d.text((Wp // 2, 1600), pl['desc'], font=font(36), fill=INK, anchor='mm')
+    # dots: nine planets
+    for k in range(9):
+        x = Wp // 2 + (k - 4) * 34
+        d.ellipse((x - 7, 1680 - 7, x + 7, 1680 + 7), fill=GOLD if k == i0 else (90, 90, 110))
+    d.rounded_rectangle((Wp // 2 - 300, 1740, Wp // 2 + 300, 1840), radius=50, outline=GOLD, width=4, fill=(30, 26, 20))
+    d.text((Wp // 2, 1790), f'〔{pl["ja"]}のガチャをひく〕', font=font(42), fill=GOLD, anchor='mm')
+    out.convert('RGB').save(os.path.join(DST, f'03-selector-{pid}.jpg'), quality=86, optimize=True, progressive=True)
+    print(f'03-selector-{pid}.jpg')
+
+
+if __name__ == '__main__':
+    what = sys.argv[1:] or ['all']
+    for sample in ('boy', 'girl'):
+        if 'all' in what or '01' in what:
+            sheet01(sample)
+        if 'all' in what or '02' in what:
+            for pid in SETUP['planets'][sample]:
+                sheet02(sample, pid)
+    if 'all' in what or '00' in what:
+        overview()
+    if 'all' in what or '03' in what:
+        selector('neptune', 'boy')
