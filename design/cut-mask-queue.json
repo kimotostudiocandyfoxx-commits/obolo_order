@@ -757,6 +757,14 @@
   {
    "name": "p5-neptune-user",
    "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-user.jpg"
+  },
+  {
+   "name": "kb-back-straight-2",
+   "src": "design/cast/playtest/kb-back-straight-2.jpg"
+  },
+  {
+   "name": "kb-ots-up",
+   "src": "design/cast/playtest/kb-ots-up.jpg"
   }
  ]
 }
