@@ -1,487 +1,484 @@
 {
- "note": "依頼主の試遊（2026-11-28, design/refs/2026-11-28-playtest/README.md）の直し：2日目のピンポンボタンを押す瞬間の差し込み絵（手元・頭の機械の〇・月の神殿の全身）、うんちピンポンくんが卵から生まれる絵（依頼主のデザイン design/story/cast/うんちピンポンくん/99-original.jpg）、門の前・地球の神殿・月の神殿の器のテラス（バティのチャットと同じ場所 /talk/moon/temple-bati.webp）の切り返し（KIMORIN の正面、口あき版つき）。描いた絵は design/cast/playtest/<id>.jpg、scripts/playtest/build.py が apps/web/public/onboarding/s/ に書き出す（OBOLON は依頼主の絵をそのまま重ねる。描かない）。実行：Actions の「UI art」を、このブランチで queue=design/playtest-art-queue.json 2日目の台本 M-R350（2026-11-29）：月ではKIMORINのドラゴンの見本が最初に来て、そのあとはずっとローブ（フード・丸いサングラス・ドラゴンの羽一枚）なので、うんちピンポンくんを抱える絵（kimorin-holds-pinpon）はローブ姿で描く。 追記 e3904ed4（2026-11-29）：KIMORINはドラゴンのあと白衣に戻り、{name}の宇宙での姿が決まる時（D03-S004d）に一緒にローブ・フード・丸いサングラスになる。ドラゴンの羽はなし。羽のある今のローブの絵の描き直し：kimorin-sun-nowing（立ち絵の元。これを元に表情の kimorin-x-*・kimorin-xs-*、アイコン avatars/kimorin-glasses も作り直す）、d2-kimorin-after-nowing、d2-moon-bed-nowing。動き d2-kimorin-back-normal（白衣→ローブ、最後に羽）も羽なしで作り直しが要る（このキューでは作れない動画）。 地球の神殿でKIMORINが話す所は、OBOLONの横にいる絵（d2-hall-kimorin-up / -squint、星空の d2-hall-sky-monban）をやめて、KIMORINだけの絵（tk-kimorin・tk-kimorin-shock・tk-kimorin-sky と各 -open）に替える（依頼主 2026-11-29）。 kb-back-straight：2日目に地球の神殿へ向かう時、手前にぼかして出すKIMORINの白衣の後ろ姿を、斜め上を見る kb-back から、まっすぐ正面の後ろ姿に替える（依頼主 2026-11-29）。できたら切り抜いて apps/web/public/onboarding/kb-back-straight.webp にし、lib/onboarding/shots.ts の 'kimorin-walk' の src を替える。 依頼主の試遊（2026-11-30）：門の前ではKIMORINはゴーグルを目にかけていて（今の絵はどれもそう）、「実は、私の母が…」の直前に額に押し上げ、そこから先はずっと額のまま。押し上げた顔の止め絵 d2-gate-kimorin-face-goggles-up（と -open）、地球の神殿に走って戻る d2-hall-run-goggles-up を描く。できるまでは門の絵の上にKIMORINの切り抜き（kimorin-iu、ゴーグルは額）で代用している（lib/onboarding/day2.ts）。「これが、、私の、、相方？」の泣きながらうんちピンポンくんを抱える絵は kimorin-holds-pinpon（すでにこのキュー）。できるまでは二人の立ち絵と、KIMORINの泣き顔（kimorin-x-tears）で代用。",
- "dir": "../../../design/cast/playtest",
- "png": true,
- "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
- "redo": [
-  "hatch-pinpon-earth",
-  "hatch-pinpon-sun"
- ],
- "items": [
-  {
-   "id": "pp-hand",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/refs/2026-11-28-playtest/refs/kimorin-button-device.jpg",
-    "apps/web/public/onboarding/s/d2-pinpon.jpg"
-   ],
-   "prompt": "EXTREME CLOSE-UP INSERT SHOT of a hand pressing a button. Copy the device and the hand EXACTLY from the first picture: a chunky brushed-silver metal box with softly rounded corners (like a big metal pebble, about the size of a palm) with one large ROUND push button on top — a clear glass cap in a polished steel ring with a thin warm golden ring of light around it; the box rests on the open palm of a big fluffy WHITE PLUSH GLOVED PAW (rounded stubby plush fingers like a soft toy, one small blue oval pad). THE ACTION: the plush thumb of the same white paw comes down from above and PRESSES the round glass button firmly, the button pushed down into its ring; at the moment of the press the golden ring of light around the button flares brightly and a soft burst of warm light spills over the plush fingers and the steel. The box and the paw fill the middle of the frame, seen from slightly above and in front, very close. A sliver of the white lab-coat sleeve at the edge. Background: very dark, out of focus, deep black with a few soft round warm bokeh lights. No face in the picture."
-  },
-  {
-   "id": "pp-head",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-pinpon-end.jpg",
-    "design/refs/2026-11-28-playtest/refs/kimorin-button-device.jpg"
-   ],
-   "prompt": "EXTREME CLOSE-UP INSERT SHOT of the little device on top of KIMORIN's head. Copy it EXACTLY from the reference pictures: a small retro brushed-silver box with rounded corners like a tiny old television, a dark glass screen in a raised silver frame and a small speaker grille below it, mounted on top of a white plush fox head between two big pointed white fox ears with deep blue insides (the ears frame the box on the left and right edges of the picture); the top edge of brass steampunk goggles is just visible at the bottom of the frame, with a thin coiled cable running down. ON THE SCREEN: one single big bright CIRCLE outline — the Japanese quiz-show 'correct answer' maru mark ○ — drawn as a thick glowing ring of warm white-gold light, centred, filling most of the screen, pure and simple (one ring only, NOT two rings, NOT the infinity sign, no text); it glows and casts a soft golden light on the silver frame and the white fur around it. Seen straight from the front, slightly below, very close: the box fills the middle third of the frame. Background: very dark and out of focus, a few soft warm bokeh lights."
-  },
-  {
-   "id": "pp-moon-kimorin",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-moon-kimorin.jpg",
-    "apps/web/public/onboarding/kimorin-iu.webp",
-    "apps/web/public/onboarding/s/d2-pinpon-end.jpg"
-   ],
-   "prompt": "Inside the MOON TEMPLE exactly as in the first picture: a round hall of white marble columns and arches under a dome open to the starry night, a shallow round pool of glowing blue water in the floor, a thin vertical shaft of white light from the top, cool moonlit blue-white light. Remove the black orb from the shaft of light (no orb, no other character). KIMORIN stands in the middle distance just beyond the pool, FULL BODY, facing the camera, proud and smug, feet planted, chest out; in one paw he holds out the silver push-button box toward us (copy it from the third picture), the other paw on his hip. KIMORIN (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears with a thin coiled cable; brass steampunk goggles over his eyes; a white, slightly worn laboratory coat over a black shirt with a leather tool belt and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face, a small blue three-petal mark on the forehead, a blue spiral on each cheek, a tiny ω mouth. ON THE SCREEN of the box on his head: one big glowing white-gold CIRCLE ○ (the quiz-show 'correct' mark, a single ring, no text), lighting the tips of his ears gold. He is small in the frame: his whole figure takes about the middle 40% of the picture's height, centred a little above the middle. The lower third of the picture is the empty marble floor and the near edge of the pool (it will be partly covered by a dark out-of-focus shape in the foreground), the top is the dome and columns."
-  },
-  {
-   "id": "rv-kimorin",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-reveal-end.jpg",
-    "apps/web/public/onboarding/kimorin-iu.webp",
-    "apps/web/public/onboarding/s/d2-gate-kimorin-face.jpg"
-   ],
-   "prompt": "REVERSE SHOT at the gate of the secret society's headquarters at dusk: the camera stands in the open gateway looking back out along the grand avenue we came from — exactly the place of the first picture: tall dark gothic black-and-gold arcades on both sides, golden lanterns, a polished black stone floor with gold lines, the evening sun low and bright far down the avenue behind, warm hazy golden backlight. KIMORIN has walked up to the gate and stands close to the camera, facing us, looking straight into the lens with a smug, know-it-all little smile, one paw raised to his chest as if introducing himself ('I am the genius inventor'), the silver push-button box hanging from his belt by its cable. KIMORIN (copy him exactly from the second and third pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles over his eyes; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little RIGHT of centre and takes about 55% of the picture's height, his face in the upper third; the camera at his eye level. The LEFT third of the picture in the foreground is left as dark, out-of-focus shadow (something big and dark will stand there, close to the lens) — keep his face and body clear of it. The background is softly out of focus. He is lit warmly from the front by the gate's golden lights, rim-lit by the sunset behind."
-  },
-  {
-   "id": "rv-kimorin-open",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/cast/playtest/rv-kimorin.jpg"
-   ],
-   "always": false,
-   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
-  },
-  {
-   "id": "tk-kimorin",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-hall-kimorin-up.jpg",
-    "apps/web/public/onboarding/kimorin-iu.webp",
-    "apps/web/public/onboarding/s/d2-hall.jpg"
-   ],
-   "prompt": "Inside the EARTH TEMPLE of the secret society, exactly the place of the first and third pictures: a vast dark hall of black stone and gold, huge golden armillary rings hanging in the dark, rows of tall carved pillars with small warm lights, a polished black floor with golden circles. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), amazed and excited, both paws raised in front of his chest, ears perked up high. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
-  },
-  {
-   "id": "tk-kimorin-open",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/cast/playtest/tk-kimorin.jpg"
-   ],
-   "always": false,
-   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
-  },
-  {
-   "id": "kimorin-holds-pinpon",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/story/cast/うんちピンポンくん/99-original.jpg",
-    "apps/web/public/onboarding/kimorin-sun.webp",
-    "apps/web/public/onboarding/s/d2-moon-in.jpg",
-    "design/story/cast/うんちピンポンくん/01-main.png"
-   ],
-   "prompt": "Inside the MOON TEMPLE exactly as in the third picture: white marble columns and arches, the dome open to the deep blue starry night, a shaft of soft white light from above, the shallow round pool of glowing blue water behind, cool silver-blue moonlight with a warm glow on the characters. KIMORIN holds the newborn UNCHI PINPON-KUN up in both paws in front of his chest, gently, like a precious treasure, and gazes down at him, deeply moved: his round black sunglasses have slid down to the tip of his face and small glowing light-blue tears drop from his thin eye slits above them, his ears tilted softly. KIMORIN (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; KIMORIN in his NEW LOOK (M-R350: he changed into it with the visitor's own look, just before this): the ears poke out through the hood of a deep-red velvet HOODED ROBE with white-and-silver embroidered borders and a round blue gem clasp with two blue tassels at the chest; ROUND BLACK SUNGLASSES; NO device on his head, NO goggles, NO lab coat, NO wings of any kind; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, a blue spiral on each cheek, a tiny ω mouth. UNCHI PINPON-KUN — copy him EXACTLY from the first and fourth pictures, the same design: a cute round spiral-shell creature like a soft-serve swirl / conch shell standing upright, five stacked rounded tiers getting smaller toward a little pointed spiral tip on top and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth; NO band, NO hat, NO arms, NO legs. He is about the size of KIMORIN's head, beaming up at KIMORIN. FRAMING: medium shot from KIMORIN's waist to the tips of his ears, both characters in the middle of the frame, the feather tail fanning behind him; camera at his chest height, slightly to the side. The background softly out of focus."
-  },
-  {
-   "id": "bw-kimorin",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/kimorin-iu.webp"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE, the SAME place as the first picture (copy its look exactly: a floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, a wide shallow white marble bowl of glowing water, the black starry night sky, grey lunar mountains beyond, cool moonlight with a soft blue glow from the bowl's water) — but seen from the OPPOSITE direction: the camera stands on the far side of the bowl looking back toward the temple's tall white arched entrance and columns, the edge of the glowing bowl in the lower left foreground. KIMORIN (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears with a thin coiled cable; brass steampunk goggles pushed up on his forehead; a white, slightly worn laboratory coat over a black shirt with a leather tool belt; white plush paws with blue pads; behind him a large round fan of tail feathers: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. He looks pleased with himself, one paw on his chest. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre facing the camera and takes about 55% of the picture's height, his face in the upper third, talking toward someone floating just in front of the camera at his eye level (NOT in the picture). The upper RIGHT of the picture in the foreground is left as dark, softly out-of-focus space (a big dark round shape will float there close to the lens) — keep his face and body clear of it. The background softly out of focus.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "bw-kimorin-open",
-   "refs": [
-    "design/cast/playtest/bw-kimorin.jpg"
-   ],
-   "always": false,
-   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "bw-kimorin-robe",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/kimorin-sun.webp"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE, the SAME place as the first picture (copy its look exactly: a floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, a wide shallow white marble bowl of glowing water, the black starry night sky, grey lunar mountains beyond, cool moonlight with a soft blue glow from the bowl's water) — but seen from the OPPOSITE direction: the camera stands on the far side of the bowl looking back toward the temple's tall white arched entrance and columns, the edge of the glowing bowl in the lower left foreground. KIMORIN in his NEW LOOK (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides poking out of a deep-red velvet HOODED ROBE with white-and-silver embroidered borders, a round blue gem clasp with two blue tassels at the chest; ROUND BLACK SUNGLASSES; a smooth round pure-white porcelain fox face, a small blue three-petal leaf mark on the forehead, a blue spiral on each cheek, a tiny ω mouth, closed; white paws with blue pads; NO wings of any kind; behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. He stands calm and dignified, paws folded in front of the robe. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre facing the camera and takes about 55% of the picture's height, his face in the upper third, talking toward someone floating just in front of the camera at his eye level (NOT in the picture). The upper RIGHT of the picture in the foreground is left as dark, softly out-of-focus space (a big dark round shape will float there close to the lens) — keep his face and body clear of it. The background softly out of focus.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "bw-kimorin-robe-open",
-   "refs": [
-    "design/cast/playtest/bw-kimorin-robe.jpg"
-   ],
-   "always": false,
-   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, sunglasses, hood, robe, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "kb-ots-robe",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    1152,
-    1536
-   ],
-   "refs": [
-    "apps/web/public/onboarding/kb-ots.webp",
-    "apps/web/public/onboarding/kimorin-sun.webp"
-   ],
-   "always": false,
-   "prompt": "Copy the view from behind of the first picture exactly (the same pose and angle: his head and shoulders seen from behind and a little to the side, big, the tail feathers spreading below), but dress him in the costume of the second picture: a deep-red velvet HOODED ROBE with white-and-silver embroidered borders, the hood up with his big pointed white fox ears with deep blue insides poking out through it, the earpiece of round black sunglasses just visible at the side, NO wings of any kind, the large round fan of tail feathers (white inside, black outside with red-orange tips) behind. We do NOT see his face. Lit softly from the front with a cool blue rim light. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. Clean sharp outline. No text, no letters, no watermark."
-  },
-  {
-   "id": "egg-bowl-stir",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera direction): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is closer to the wide shallow white marble BOWL OF WATER, which is in the middle of the frame, seen slightly from above, at about the lower middle of the picture. THE MOMENT: the water in the bowl has begun to stir by itself — slow concentric ripples spreading from the centre, the surface glowing from below with a soft swirl of white and gold light, a few tiny motes of light lifting off the water into the air, a faint mist. Nothing is in the bowl yet. No characters, no people, no creatures, no eggs.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "egg-bowl-rise",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/egg-pick-earth.webp",
-    "apps/web/public/onboarding/egg-pick-sun.webp"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera direction): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is closer to the wide shallow white marble BOWL OF WATER, which is in the middle of the frame, seen slightly from above, at about the lower middle of the picture. THE MOMENT: two eggs are RISING UP OUT OF THE WATER of the bowl side by side, half emerged, water streaming off their shells and falling back in sparkling drops, rings of ripples around them, light pouring up from the water. THE TWO EGGS (copy their designs exactly from the second and third pictures): the MOON EGG — an egg whose shell is half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang, glowing with calm WHITE MOONLIGHT; the SUN EGG — an egg whose shell is half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve, glowing with warm GOLD SUNLIGHT. The moon egg on the left, the sun egg on the right, each about the size of a melon. No characters, no people, no creatures.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "egg-bowl-float",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/egg-pick-earth.webp",
-    "apps/web/public/onboarding/egg-pick-sun.webp"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera direction): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is closer to the wide shallow white marble BOWL OF WATER, which is in the middle of the frame, seen slightly from above, at about the lower middle of the picture. THE MOMENT: the two eggs FLOAT in the air just above the calm glowing water of the bowl, side by side with a little space between them, slowly turning, each wrapped in its own soft light and casting its colour on the water and the rim (white on the left, gold on the right), a few drops of water still falling from them. THE TWO EGGS (copy their designs exactly from the second and third pictures): the MOON EGG — an egg whose shell is half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang, glowing with calm WHITE MOONLIGHT; the SUN EGG — an egg whose shell is half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve, glowing with warm GOLD SUNLIGHT. The moon egg on the left, the sun egg on the right, each about the size of a melon, large and clear in the middle of the frame. No characters, no people, no creatures.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "egg-bowl-gem-moon",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/egg-pick-earth.webp",
-    "apps/web/public/onboarding/s/d2-egg-earth-gem.jpg"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — floats in the air just above the calm water of the bowl, large and clear in the middle of the frame, and right in front of it, a little lower, hovers a MANA GEM (copy it from the third picture: an egg-shaped clear crystal pebble with swirling golden light inside) glowing brightly; their light shines on the water. Beside it, a little further back and smaller, floats the other egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight, softly lit. No characters, no people, no creatures, no pedestal, no altar.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "egg-bowl-crack-moon",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/egg-pick-earth.webp"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — floating just above the water of the bowl has just CRACKED open: bright warm light bursts out of the glowing crack lines and the top of the shell is breaking into big glowing pieces that tip away, tiny sparkles fly, the light floods the water and the terrace; nothing has come out yet (the inside is only blinding light). No characters, no people, no creatures, no pedestal, no altar.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "egg-bowl-gem-sun",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/egg-pick-sun.webp",
-    "apps/web/public/onboarding/s/d2-egg-earth-gem.jpg"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — floats in the air just above the calm water of the bowl, large and clear in the middle of the frame, and right in front of it, a little lower, hovers a MANA GEM (copy it from the third picture: an egg-shaped clear crystal pebble with swirling golden light inside) glowing brightly; their light shines on the water. Beside it, a little further back and smaller, floats the other egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight, softly lit. No characters, no people, no creatures, no pedestal, no altar.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "egg-bowl-crack-sun",
-   "refs": [
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/egg-pick-sun.webp"
-   ],
-   "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — floating just above the water of the bowl has just CRACKED open: bright warm light bursts out of the glowing crack lines and the top of the shell is breaking into big glowing pieces that tip away, tiny sparkles fly, the light floods the water and the terrace; nothing has come out yet (the inside is only blinding light). No characters, no people, no creatures, no pedestal, no altar.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "hatch-pinpon-earth",
-   "refs": [
-    "design/story/cast/うんちピンポンくん/99-original.jpg",
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/egg-pick-earth.webp",
-    "design/story/cast/うんちピンポンくん/01-main.png"
-   ],
-   "prompt": "Copy the newborn character UNCHI PINPON-KUN EXACTLY from the first and fourth pictures — it must be the same design: a cute round spiral-shell creature like a soft-serve swirl / conch shell standing upright, five stacked rounded tiers getting smaller toward a little pointed spiral tip on top and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth; NO band, NO hat, NO arms, NO legs. THE PLACE: the Moon temple's water-bowl terrace exactly as in the second picture (lapis-blue floor with gold magic circles, white marble balustrades, blue-domed pavilions, the starry night, lunar mountains), close to the wide shallow white marble bowl of glowing water. THE MOMENT: above the water of the bowl, KIMORIN's egg — the MOON EGG (copy it exactly from the third picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — has just cracked open in mid-air, its top broken into glowing shell pieces tipping away, warm light pouring out, drops of light falling into the water; UNCHI PINPON-KUN bounces up out of it, beaming with joy, the hero of the shot, centred, about a quarter of the picture's height. No pedestal, no altar, no other characters.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "hatch-pinpon-sun",
-   "refs": [
-    "design/story/cast/うんちピンポンくん/99-original.jpg",
-    "apps/web/public/talk/moon/temple-bati.webp",
-    "apps/web/public/onboarding/egg-pick-sun.webp",
-    "design/story/cast/うんちピンポンくん/01-main.png"
-   ],
-   "prompt": "Copy the newborn character UNCHI PINPON-KUN EXACTLY from the first and fourth pictures — it must be the same design: a cute round spiral-shell creature like a soft-serve swirl / conch shell standing upright, five stacked rounded tiers getting smaller toward a little pointed spiral tip on top and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth; NO band, NO hat, NO arms, NO legs. THE PLACE: the Moon temple's water-bowl terrace exactly as in the second picture (lapis-blue floor with gold magic circles, white marble balustrades, blue-domed pavilions, the starry night, lunar mountains), close to the wide shallow white marble bowl of glowing water. THE MOMENT: above the water of the bowl, KIMORIN's egg — the SUN EGG (copy it exactly from the third picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — has just cracked open in mid-air, its top broken into glowing shell pieces tipping away, warm light pouring out, drops of light falling into the water; UNCHI PINPON-KUN bounces up out of it, beaming with joy, the hero of the shot, centred, about a quarter of the picture's height. No pedestal, no altar, no other characters.",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ]
-  },
-  {
-   "id": "kimorin-sun-nowing",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/kimorin-sun.jpg"
-   ],
-   "prompt": "Copy EVERYTHING in the first picture exactly — the same character, pose, robe, hood, sunglasses, ears, tail feathers, paws, light, background, framing and scale — and change ONLY one thing: REMOVE the small white bat-like dragon wing behind his shoulder completely; where it was, paint what is behind it (the fan of white-and-black tail feathers with red-orange tips, or the background), seamlessly. He has NO wings of any kind. Nothing else changes. No text, no letters, no watermark."
-  },
-  {
-   "id": "d2-kimorin-after-nowing",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-kimorin-after.jpg"
-   ],
-   "prompt": "Copy EVERYTHING in the first picture exactly — the same character, pose, robe, hood, sunglasses, ears, tail feathers, paws, light, background, framing and scale — and change ONLY one thing: REMOVE the small white bat-like dragon wing behind his shoulder completely; where it was, paint what is behind it (the fan of white-and-black tail feathers with red-orange tips, or the background), seamlessly. He has NO wings of any kind. Nothing else changes. No text, no letters, no watermark."
-  },
-  {
-   "id": "d2-moon-bed-nowing",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-moon-bed.jpg"
-   ],
-   "prompt": "Copy EVERYTHING in the first picture exactly — the same character, pose, robe, hood, sunglasses, ears, tail feathers, paws, light, background, framing and scale — and change ONLY one thing: REMOVE the small white bat-like dragon wing behind his shoulder completely; where it was, paint what is behind it (the fan of white-and-black tail feathers with red-orange tips, or the background), seamlessly. He has NO wings of any kind. Nothing else changes. No text, no letters, no watermark."
-  },
-  {
-   "id": "tk-kimorin-shock",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-hall-kimorin-up.jpg",
-    "apps/web/public/onboarding/kimorin-iu.webp",
-    "apps/web/public/onboarding/s/d2-hall.jpg"
-   ],
-   "prompt": "Inside the EARTH TEMPLE of the secret society, exactly the place of the first and third pictures: a vast dark hall of black stone and gold, huge golden armillary rings hanging in the dark, rows of tall carved pillars with small warm lights, a polished black floor with golden circles. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), jumping back in shock, one leg lifted, both paws thrown up, ears straight up, the goggles still down over his eyes, his tail feathers flared out wide. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
-  },
-  {
-   "id": "tk-kimorin-shock-open",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/cast/playtest/tk-kimorin-shock.jpg"
-   ],
-   "always": false,
-   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
-  },
-  {
-   "id": "tk-kimorin-sky",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-hall-sky-monban.jpg",
-    "apps/web/public/onboarding/kimorin-iu.webp",
-    "apps/web/public/onboarding/s/d2-hall-sky.jpg"
-   ],
-   "prompt": "Inside the EARTH TEMPLE whose ceiling has opened into the starry universe, exactly the place of the first and third pictures: a deep blue starry sky with the Earth inside golden rings high above, carved pillars at the sides, a polished black floor with golden circles reflecting the stars. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), amazed and excited, both paws raised in front of his chest, ears perked up high. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
-  },
-  {
-   "id": "tk-kimorin-sky-open",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/cast/playtest/tk-kimorin-sky.jpg"
-   ],
-   "always": false,
-   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
-  },
-  {
-   "id": "kb-back-straight",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    1152,
-    1536
-   ],
-   "refs": [
-    "apps/web/public/onboarding/kimorin-sun-back.webp",
-    "apps/web/public/onboarding/kb-back.webp"
-   ],
-   "always": false,
-   "prompt": "Copy the POSE and VIEW of the first picture exactly: KIMORIN seen straight from behind, standing upright and level, head facing straight ahead (NOT looking up, not turned to the side), both ears straight up, the big round fan of tail feathers spread symmetrically behind him. But dress him exactly as in the second picture: the white, patched, slightly baggy laboratory coat seen from the back, the small retro silver box device on top of his head between the ears with its thin coiled cable, brass steampunk goggles' strap around the back of the head, white plush fox ears with deep blue insides, white paws, black-and-white tail feathers with red-orange tips. No hood, no robe, no wings. Full body from the top of the ears to the feet, centred, on a plain flat pure green (#00ff00) background for cutting out, soft even light."
-  },
-  {
-   "id": "d2-gate-kimorin-face-goggles-up",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-gate-kimorin-face.jpg",
-    "apps/web/public/onboarding/kimorin-iu.webp"
-   ],
-   "prompt": "Copy the FIRST picture EXACTLY — the same place (the golden archway of the secret society's headquarters gate behind him, the warm cloudy light), the same camera, framing and scale (KIMORIN close up from his chest to the tips of his ears, facing us, holding the silver push-button device in one paw), the same pose, coat, device, ears, tail feathers, light and colours — and change ONLY his goggles: the brass steampunk goggles that were over his eyes are now PUSHED UP onto his forehead, so his eyes show. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead, resting above his eyes against the base of the device — the lenses no longer over his eyes (exactly as in the second picture); a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits now clearly visible, a blue spiral on each cheek, a tiny ω mouth, closed. A calm, slightly serious face, about to confide something. Nothing else changes. Client playtest 2026-11-30 (day 2, the gate): he takes the goggles off right before 「実は、私の母が…」 and keeps them up from then on; this still replaces the interim (s/d2-gate-near + the kimorin-iu cut-out) at that line in lib/onboarding/day2.ts, with its mouth layer from the -open version (like s/d2-gate-kimorin-face and its -mouth.webp)."
-  },
-  {
-   "id": "d2-gate-kimorin-face-goggles-up-open",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "design/cast/playtest/d2-gate-kimorin-face-goggles-up.jpg"
-   ],
-   "always": false,
-   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles pushed up on the forehead, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
-  },
-  {
-   "id": "d2-hall-run-goggles-up",
-   "w": 1152,
-   "h": 2048,
-   "size": [
-    1080,
-    1920
-   ],
-   "refs": [
-    "apps/web/public/onboarding/s/d2-hall-run.jpg",
-    "apps/web/public/onboarding/kimorin-iu.webp"
-   ],
-   "prompt": "Copy the FIRST picture EXACTLY — the same Earth temple hall (black stone and gold, the golden rings and the pillar of light, the black orb OBOLON floating in it, the dark hooded MONBAN on the left), the same camera, framing and scale, KIMORIN in the same crouched, out-of-breath pose on the right after running back, the same coat, device, ears, tail feathers, light and colours — and change ONLY his goggles: the brass steampunk goggles that were over his eyes are now PUSHED UP onto his forehead, so his eyes show. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead, resting above his eyes against the base of the device — the lenses no longer over his eyes (exactly as in the second picture); a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits now clearly visible, a blue spiral on each cheek, a tiny ω mouth, closed. Panting, shoulders heaving. Nothing else changes. Client playtest 2026-11-30: from 「実は、私の母が…」 at the gate on, KIMORIN keeps his goggles up for the rest of day 2 (this replaces s/d2-hall-run before 「どういう仕組みかわからんけど……24時間、スキップできた！」)."
-  }
- ]
+  "note": "依頼主の試遊（2026-11-28, design/refs/2026-11-28-playtest/README.md）の直し：2日目のピンポンボタンを押す瞬間の差し込み絵（手元・頭の機械の〇・月の神殿の全身）、うんちピンポンくんが卵から生まれる絵（依頼主のデザイン design/story/cast/うんちピンポンくん/99-original.jpg）、門の前・地球の神殿・月の神殿の器のテラス（バティのチャットと同じ場所 /talk/moon/temple-bati.webp）の切り返し（KIMORIN の正面、口あき版つき）。描いた絵は design/cast/playtest/<id>.jpg、scripts/playtest/build.py が apps/web/public/onboarding/s/ に書き出す（OBOLON は依頼主の絵をそのまま重ねる。描かない）。実行：Actions の「UI art」を、このブランチで queue=design/playtest-art-queue.json 2日目の台本 M-R350（2026-11-29）：月ではKIMORINのドラゴンの見本が最初に来て、そのあとはずっとローブ（フード・丸いサングラス・ドラゴンの羽一枚）なので、うんちピンポンくんを抱える絵（kimorin-holds-pinpon）はローブ姿で描く。 追記 e3904ed4（2026-11-29）：KIMORINはドラゴンのあと白衣に戻り、{name}の宇宙での姿が決まる時（D03-S004d）に一緒にローブ・フード・丸いサングラスになる。ドラゴンの羽はなし。羽のある今のローブの絵の描き直し：kimorin-sun-nowing（立ち絵の元。これを元に表情の kimorin-x-*・kimorin-xs-*、アイコン avatars/kimorin-glasses も作り直す）、d2-kimorin-after-nowing、d2-moon-bed-nowing。動き d2-kimorin-back-normal（白衣→ローブ、最後に羽）も羽なしで作り直しが要る（このキューでは作れない動画）。 地球の神殿でKIMORINが話す所は、OBOLONの横にいる絵（d2-hall-kimorin-up / -squint、星空の d2-hall-sky-monban）をやめて、KIMORINだけの絵（tk-kimorin・tk-kimorin-shock・tk-kimorin-sky と各 -open）に替える（依頼主 2026-11-29）。 kb-back-straight：2日目に地球の神殿へ向かう時、手前にぼかして出すKIMORINの白衣の後ろ姿を、斜め上を見る kb-back から、まっすぐ正面の後ろ姿に替える（依頼主 2026-11-29）。できたら切り抜いて apps/web/public/onboarding/kb-back-straight.webp にし、lib/onboarding/shots.ts の 'kimorin-walk' の src を替える。 依頼主の試遊（2026-11-30）：門の前ではKIMORINはゴーグルを目にかけていて（今の絵はどれもそう）、「実は、私の母が…」の直前に額に押し上げ、そこから先はずっと額のまま。押し上げた顔の止め絵 d2-gate-kimorin-face-goggles-up（と -open）、地球の神殿に走って戻る d2-hall-run-goggles-up を描く。できるまでは門の絵の上にKIMORINの切り抜き（kimorin-iu、ゴーグルは額）で代用している（lib/onboarding/day2.ts）。「これが、、私の、、相方？」の泣きながらうんちピンポンくんを抱える絵は kimorin-holds-pinpon（すでにこのキュー）。できるまでは二人の立ち絵と、KIMORINの泣き顔（kimorin-x-tears）で代用。",
+  "dir": "../../../design/cast/playtest",
+  "png": true,
+  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
+  "redo": [],
+  "items": [
+    {
+      "id": "pp-hand",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/refs/2026-11-28-playtest/refs/kimorin-button-device.jpg",
+        "apps/web/public/onboarding/s/d2-pinpon.jpg"
+      ],
+      "prompt": "EXTREME CLOSE-UP INSERT SHOT of a hand pressing a button. Copy the device and the hand EXACTLY from the first picture: a chunky brushed-silver metal box with softly rounded corners (like a big metal pebble, about the size of a palm) with one large ROUND push button on top — a clear glass cap in a polished steel ring with a thin warm golden ring of light around it; the box rests on the open palm of a big fluffy WHITE PLUSH GLOVED PAW (rounded stubby plush fingers like a soft toy, one small blue oval pad). THE ACTION: the plush thumb of the same white paw comes down from above and PRESSES the round glass button firmly, the button pushed down into its ring; at the moment of the press the golden ring of light around the button flares brightly and a soft burst of warm light spills over the plush fingers and the steel. The box and the paw fill the middle of the frame, seen from slightly above and in front, very close. A sliver of the white lab-coat sleeve at the edge. Background: very dark, out of focus, deep black with a few soft round warm bokeh lights. No face in the picture."
+    },
+    {
+      "id": "pp-head",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-pinpon-end.jpg",
+        "design/refs/2026-11-28-playtest/refs/kimorin-button-device.jpg"
+      ],
+      "prompt": "EXTREME CLOSE-UP INSERT SHOT of the little device on top of KIMORIN's head. Copy it EXACTLY from the reference pictures: a small retro brushed-silver box with rounded corners like a tiny old television, a dark glass screen in a raised silver frame and a small speaker grille below it, mounted on top of a white plush fox head between two big pointed white fox ears with deep blue insides (the ears frame the box on the left and right edges of the picture); the top edge of brass steampunk goggles is just visible at the bottom of the frame, with a thin coiled cable running down. ON THE SCREEN: one single big bright CIRCLE outline — the Japanese quiz-show 'correct answer' maru mark ○ — drawn as a thick glowing ring of warm white-gold light, centred, filling most of the screen, pure and simple (one ring only, NOT two rings, NOT the infinity sign, no text); it glows and casts a soft golden light on the silver frame and the white fur around it. Seen straight from the front, slightly below, very close: the box fills the middle third of the frame. Background: very dark and out of focus, a few soft warm bokeh lights."
+    },
+    {
+      "id": "pp-moon-kimorin",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-moon-kimorin.jpg",
+        "apps/web/public/onboarding/kimorin-iu.webp",
+        "apps/web/public/onboarding/s/d2-pinpon-end.jpg"
+      ],
+      "prompt": "Inside the MOON TEMPLE exactly as in the first picture: a round hall of white marble columns and arches under a dome open to the starry night, a shallow round pool of glowing blue water in the floor, a thin vertical shaft of white light from the top, cool moonlit blue-white light. Remove the black orb from the shaft of light (no orb, no other character). KIMORIN stands in the middle distance just beyond the pool, FULL BODY, facing the camera, proud and smug, feet planted, chest out; in one paw he holds out the silver push-button box toward us (copy it from the third picture), the other paw on his hip. KIMORIN (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears with a thin coiled cable; brass steampunk goggles over his eyes; a white, slightly worn laboratory coat over a black shirt with a leather tool belt and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face, a small blue three-petal mark on the forehead, a blue spiral on each cheek, a tiny ω mouth. ON THE SCREEN of the box on his head: one big glowing white-gold CIRCLE ○ (the quiz-show 'correct' mark, a single ring, no text), lighting the tips of his ears gold. He is small in the frame: his whole figure takes about the middle 40% of the picture's height, centred a little above the middle. The lower third of the picture is the empty marble floor and the near edge of the pool (it will be partly covered by a dark out-of-focus shape in the foreground), the top is the dome and columns."
+    },
+    {
+      "id": "rv-kimorin",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-reveal-end.jpg",
+        "apps/web/public/onboarding/kimorin-iu.webp",
+        "apps/web/public/onboarding/s/d2-gate-kimorin-face.jpg"
+      ],
+      "prompt": "REVERSE SHOT at the gate of the secret society's headquarters at dusk: the camera stands in the open gateway looking back out along the grand avenue we came from — exactly the place of the first picture: tall dark gothic black-and-gold arcades on both sides, golden lanterns, a polished black stone floor with gold lines, the evening sun low and bright far down the avenue behind, warm hazy golden backlight. KIMORIN has walked up to the gate and stands close to the camera, facing us, looking straight into the lens with a smug, know-it-all little smile, one paw raised to his chest as if introducing himself ('I am the genius inventor'), the silver push-button box hanging from his belt by its cable. KIMORIN (copy him exactly from the second and third pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles over his eyes; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little RIGHT of centre and takes about 55% of the picture's height, his face in the upper third; the camera at his eye level. The LEFT third of the picture in the foreground is left as dark, out-of-focus shadow (something big and dark will stand there, close to the lens) — keep his face and body clear of it. The background is softly out of focus. He is lit warmly from the front by the gate's golden lights, rim-lit by the sunset behind."
+    },
+    {
+      "id": "rv-kimorin-open",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/cast/playtest/rv-kimorin.jpg"
+      ],
+      "always": false,
+      "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+    },
+    {
+      "id": "tk-kimorin",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-hall-kimorin-up.jpg",
+        "apps/web/public/onboarding/kimorin-iu.webp",
+        "apps/web/public/onboarding/s/d2-hall.jpg"
+      ],
+      "prompt": "Inside the EARTH TEMPLE of the secret society, exactly the place of the first and third pictures: a vast dark hall of black stone and gold, huge golden armillary rings hanging in the dark, rows of tall carved pillars with small warm lights, a polished black floor with golden circles. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), amazed and excited, both paws raised in front of his chest, ears perked up high. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
+    },
+    {
+      "id": "tk-kimorin-open",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/cast/playtest/tk-kimorin.jpg"
+      ],
+      "always": false,
+      "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+    },
+    {
+      "id": "kimorin-holds-pinpon",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/story/cast/うんちピンポンくん/99-original.jpg",
+        "apps/web/public/onboarding/kimorin-sun.webp",
+        "apps/web/public/onboarding/s/d2-moon-in.jpg",
+        "design/story/cast/うんちピンポンくん/01-main.png"
+      ],
+      "prompt": "Inside the MOON TEMPLE exactly as in the third picture: white marble columns and arches, the dome open to the deep blue starry night, a shaft of soft white light from above, the shallow round pool of glowing blue water behind, cool silver-blue moonlight with a warm glow on the characters. KIMORIN holds the newborn UNCHI PINPON-KUN up in both paws in front of his chest, gently, like a precious treasure, and gazes down at him, deeply moved: his round black sunglasses have slid down to the tip of his face and small glowing light-blue tears drop from his thin eye slits above them, his ears tilted softly. KIMORIN (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; KIMORIN in his NEW LOOK (M-R350: he changed into it with the visitor's own look, just before this): the ears poke out through the hood of a deep-red velvet HOODED ROBE with white-and-silver embroidered borders and a round blue gem clasp with two blue tassels at the chest; ROUND BLACK SUNGLASSES; NO device on his head, NO goggles, NO lab coat, NO wings of any kind; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, a blue spiral on each cheek, a tiny ω mouth. UNCHI PINPON-KUN — copy him EXACTLY from the first and fourth pictures, the same design: a cute round spiral-shell creature like a soft-serve swirl / conch shell standing upright, five stacked rounded tiers getting smaller toward a little pointed spiral tip on top and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth; NO band, NO hat, NO arms, NO legs. He is about the size of KIMORIN's head, beaming up at KIMORIN. FRAMING: medium shot from KIMORIN's waist to the tips of his ears, both characters in the middle of the frame, the feather tail fanning behind him; camera at his chest height, slightly to the side. The background softly out of focus."
+    },
+    {
+      "id": "bw-kimorin",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/kimorin-iu.webp"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE, the SAME place as the first picture (copy its look exactly: a floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, a wide shallow white marble bowl of glowing water, the black starry night sky, grey lunar mountains beyond, cool moonlight with a soft blue glow from the bowl's water) — but seen from the OPPOSITE direction: the camera stands on the far side of the bowl looking back toward the temple's tall white arched entrance and columns, the edge of the glowing bowl in the lower left foreground. KIMORIN (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears with a thin coiled cable; brass steampunk goggles pushed up on his forehead; a white, slightly worn laboratory coat over a black shirt with a leather tool belt; white plush paws with blue pads; behind him a large round fan of tail feathers: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. He looks pleased with himself, one paw on his chest. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre facing the camera and takes about 55% of the picture's height, his face in the upper third, talking toward someone floating just in front of the camera at his eye level (NOT in the picture). The upper RIGHT of the picture in the foreground is left as dark, softly out-of-focus space (a big dark round shape will float there close to the lens) — keep his face and body clear of it. The background softly out of focus.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "bw-kimorin-open",
+      "refs": [
+        "design/cast/playtest/bw-kimorin.jpg"
+      ],
+      "always": false,
+      "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "bw-kimorin-robe",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/kimorin-sun.webp"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE, the SAME place as the first picture (copy its look exactly: a floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, a wide shallow white marble bowl of glowing water, the black starry night sky, grey lunar mountains beyond, cool moonlight with a soft blue glow from the bowl's water) — but seen from the OPPOSITE direction: the camera stands on the far side of the bowl looking back toward the temple's tall white arched entrance and columns, the edge of the glowing bowl in the lower left foreground. KIMORIN in his NEW LOOK (copy him exactly from the second picture): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides poking out of a deep-red velvet HOODED ROBE with white-and-silver embroidered borders, a round blue gem clasp with two blue tassels at the chest; ROUND BLACK SUNGLASSES; a smooth round pure-white porcelain fox face, a small blue three-petal leaf mark on the forehead, a blue spiral on each cheek, a tiny ω mouth, closed; white paws with blue pads; NO wings of any kind; behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. He stands calm and dignified, paws folded in front of the robe. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre facing the camera and takes about 55% of the picture's height, his face in the upper third, talking toward someone floating just in front of the camera at his eye level (NOT in the picture). The upper RIGHT of the picture in the foreground is left as dark, softly out-of-focus space (a big dark round shape will float there close to the lens) — keep his face and body clear of it. The background softly out of focus.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "bw-kimorin-robe-open",
+      "refs": [
+        "design/cast/playtest/bw-kimorin-robe.jpg"
+      ],
+      "always": false,
+      "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, sunglasses, hood, robe, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "kb-ots-robe",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        1152,
+        1536
+      ],
+      "refs": [
+        "apps/web/public/onboarding/kb-ots.webp",
+        "apps/web/public/onboarding/kimorin-sun.webp"
+      ],
+      "always": false,
+      "prompt": "Copy the view from behind of the first picture exactly (the same pose and angle: his head and shoulders seen from behind and a little to the side, big, the tail feathers spreading below), but dress him in the costume of the second picture: a deep-red velvet HOODED ROBE with white-and-silver embroidered borders, the hood up with his big pointed white fox ears with deep blue insides poking out through it, the earpiece of round black sunglasses just visible at the side, NO wings of any kind, the large round fan of tail feathers (white inside, black outside with red-orange tips) behind. We do NOT see his face. Lit softly from the front with a cool blue rim light. Background: a completely flat, solid, pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no other objects. Nothing on the character is green. Clean sharp outline. No text, no letters, no watermark."
+    },
+    {
+      "id": "egg-bowl-stir",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera direction): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is closer to the wide shallow white marble BOWL OF WATER, which is in the middle of the frame, seen slightly from above, at about the lower middle of the picture. THE MOMENT: the water in the bowl has begun to stir by itself — slow concentric ripples spreading from the centre, the surface glowing from below with a soft swirl of white and gold light, a few tiny motes of light lifting off the water into the air, a faint mist. Nothing is in the bowl yet. No characters, no people, no creatures, no eggs.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "egg-bowl-rise",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/egg-pick-earth.webp",
+        "apps/web/public/onboarding/egg-pick-sun.webp"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera direction): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is closer to the wide shallow white marble BOWL OF WATER, which is in the middle of the frame, seen slightly from above, at about the lower middle of the picture. THE MOMENT: two eggs are RISING UP OUT OF THE WATER of the bowl side by side, half emerged, water streaming off their shells and falling back in sparkling drops, rings of ripples around them, light pouring up from the water. THE TWO EGGS (copy their designs exactly from the second and third pictures): the MOON EGG — an egg whose shell is half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang, glowing with calm WHITE MOONLIGHT; the SUN EGG — an egg whose shell is half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve, glowing with warm GOLD SUNLIGHT. The moon egg on the left, the sun egg on the right, each about the size of a melon. No characters, no people, no creatures.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "egg-bowl-float",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/egg-pick-earth.webp",
+        "apps/web/public/onboarding/egg-pick-sun.webp"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place, the same camera direction): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is closer to the wide shallow white marble BOWL OF WATER, which is in the middle of the frame, seen slightly from above, at about the lower middle of the picture. THE MOMENT: the two eggs FLOAT in the air just above the calm glowing water of the bowl, side by side with a little space between them, slowly turning, each wrapped in its own soft light and casting its colour on the water and the rim (white on the left, gold on the right), a few drops of water still falling from them. THE TWO EGGS (copy their designs exactly from the second and third pictures): the MOON EGG — an egg whose shell is half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang, glowing with calm WHITE MOONLIGHT; the SUN EGG — an egg whose shell is half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve, glowing with warm GOLD SUNLIGHT. The moon egg on the left, the sun egg on the right, each about the size of a melon, large and clear in the middle of the frame. No characters, no people, no creatures.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "egg-bowl-gem-moon",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/egg-pick-earth.webp",
+        "apps/web/public/onboarding/s/d2-egg-earth-gem.jpg"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — floats in the air just above the calm water of the bowl, large and clear in the middle of the frame, and right in front of it, a little lower, hovers a MANA GEM (copy it from the third picture: an egg-shaped clear crystal pebble with swirling golden light inside) glowing brightly; their light shines on the water. Beside it, a little further back and smaller, floats the other egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight, softly lit. No characters, no people, no creatures, no pedestal, no altar.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "egg-bowl-crack-moon",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/egg-pick-earth.webp"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — floating just above the water of the bowl has just CRACKED open: bright warm light bursts out of the glowing crack lines and the top of the shell is breaking into big glowing pieces that tip away, tiny sparkles fly, the light floods the water and the terrace; nothing has come out yet (the inside is only blinding light). No characters, no people, no creatures, no pedestal, no altar.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "egg-bowl-gem-sun",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/egg-pick-sun.webp",
+        "apps/web/public/onboarding/s/d2-egg-earth-gem.jpg"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — floats in the air just above the calm water of the bowl, large and clear in the middle of the frame, and right in front of it, a little lower, hovers a MANA GEM (copy it from the third picture: an egg-shaped clear crystal pebble with swirling golden light inside) glowing brightly; their light shines on the water. Beside it, a little further back and smaller, floats the other egg — the MOON EGG (copy it exactly from the second picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight, softly lit. No characters, no people, no creatures, no pedestal, no altar.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "egg-bowl-crack-sun",
+      "refs": [
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/egg-pick-sun.webp"
+      ],
+      "prompt": "THE MOON TEMPLE'S WATER-BOWL TERRACE exactly as in the first picture (the same place): the floor of deep lapis-blue stone inlaid with fine gold magic circles and star points, white marble balustrades and columns, small white pavilions with blue domes, the black starry night sky, grey lunar mountains. The camera is close to the wide shallow white marble BOWL OF GLOWING WATER, which fills the lower middle of the frame. THE MOMENT: the chosen egg — the SUN EGG (copy it exactly from the second picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — floating just above the water of the bowl has just CRACKED open: bright warm light bursts out of the glowing crack lines and the top of the shell is breaking into big glowing pieces that tip away, tiny sparkles fly, the light floods the water and the terrace; nothing has come out yet (the inside is only blinding light). No characters, no people, no creatures, no pedestal, no altar.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "hatch-pinpon-earth",
+      "refs": [
+        "design/story/cast/うんちピンポンくん/99-original.jpg",
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/egg-pick-earth.webp",
+        "design/story/cast/うんちピンポンくん/01-main.png"
+      ],
+      "prompt": "Copy the newborn character UNCHI PINPON-KUN EXACTLY from the first and fourth pictures — it must be the same design: a cute round spiral-shell creature like a soft-serve swirl / conch shell standing upright, five stacked rounded tiers getting smaller toward a little pointed spiral tip on top and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth; NO band, NO hat, NO arms, NO legs. THE PLACE: the Moon temple's water-bowl terrace exactly as in the second picture (lapis-blue floor with gold magic circles, white marble balustrades, blue-domed pavilions, the starry night, lunar mountains), close to the wide shallow white marble bowl of glowing water. THE MOMENT: above the water of the bowl, KIMORIN's egg — the MOON EGG (copy it exactly from the third picture: a shell half the blue Earth with white clouds and half the grey cratered Moon, divided by a soft S-curve like a yin-yang), glowing with calm white moonlight — has just cracked open in mid-air, its top broken into glowing shell pieces tipping away, warm light pouring out, drops of light falling into the water; UNCHI PINPON-KUN bounces up out of it, beaming with joy, the hero of the shot, centred, about a quarter of the picture's height. No pedestal, no altar, no other characters.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "hatch-pinpon-sun",
+      "refs": [
+        "design/story/cast/うんちピンポンくん/99-original.jpg",
+        "apps/web/public/talk/moon/temple-bati.webp",
+        "apps/web/public/onboarding/egg-pick-sun.webp",
+        "design/story/cast/うんちピンポンくん/01-main.png"
+      ],
+      "prompt": "Copy the newborn character UNCHI PINPON-KUN EXACTLY from the first and fourth pictures — it must be the same design: a cute round spiral-shell creature like a soft-serve swirl / conch shell standing upright, five stacked rounded tiers getting smaller toward a little pointed spiral tip on top and a short spiral point at the bottom; glossy chocolate-brown with broad vertical GOLDEN-YELLOW stripes over every tier, small golden stars sprinkled all over and a golden heart on the lower tier; on the middle tier a happy face: two big shiny round dark-brown eyes with white highlights, rosy pink cheeks, a small open smiling mouth; NO band, NO hat, NO arms, NO legs. THE PLACE: the Moon temple's water-bowl terrace exactly as in the second picture (lapis-blue floor with gold magic circles, white marble balustrades, blue-domed pavilions, the starry night, lunar mountains), close to the wide shallow white marble bowl of glowing water. THE MOMENT: above the water of the bowl, KIMORIN's egg — the SUN EGG (copy it exactly from the third picture: a shell half the fiery orange-gold Sun with swirling flames and half the grey cratered Moon, divided by a soft S-curve), glowing with warm gold sunlight — has just cracked open in mid-air, its top broken into glowing shell pieces tipping away, warm light pouring out, drops of light falling into the water; UNCHI PINPON-KUN bounces up out of it, beaming with joy, the hero of the shot, centred, about a quarter of the picture's height. No pedestal, no altar, no other characters.",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "kimorin-sun-nowing",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/kimorin-sun.jpg"
+      ],
+      "prompt": "Copy EVERYTHING in the first picture exactly — the same character, pose, robe, hood, sunglasses, ears, tail feathers, paws, light, background, framing and scale — and change ONLY one thing: REMOVE the small white bat-like dragon wing behind his shoulder completely; where it was, paint what is behind it (the fan of white-and-black tail feathers with red-orange tips, or the background), seamlessly. He has NO wings of any kind. Nothing else changes. No text, no letters, no watermark."
+    },
+    {
+      "id": "d2-kimorin-after-nowing",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-kimorin-after.jpg"
+      ],
+      "prompt": "Copy EVERYTHING in the first picture exactly — the same character, pose, robe, hood, sunglasses, ears, tail feathers, paws, light, background, framing and scale — and change ONLY one thing: REMOVE the small white bat-like dragon wing behind his shoulder completely; where it was, paint what is behind it (the fan of white-and-black tail feathers with red-orange tips, or the background), seamlessly. He has NO wings of any kind. Nothing else changes. No text, no letters, no watermark."
+    },
+    {
+      "id": "d2-moon-bed-nowing",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-moon-bed.jpg"
+      ],
+      "prompt": "Copy EVERYTHING in the first picture exactly — the same character, pose, robe, hood, sunglasses, ears, tail feathers, paws, light, background, framing and scale — and change ONLY one thing: REMOVE the small white bat-like dragon wing behind his shoulder completely; where it was, paint what is behind it (the fan of white-and-black tail feathers with red-orange tips, or the background), seamlessly. He has NO wings of any kind. Nothing else changes. No text, no letters, no watermark."
+    },
+    {
+      "id": "tk-kimorin-shock",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-hall-kimorin-up.jpg",
+        "apps/web/public/onboarding/kimorin-iu.webp",
+        "apps/web/public/onboarding/s/d2-hall.jpg"
+      ],
+      "prompt": "Inside the EARTH TEMPLE of the secret society, exactly the place of the first and third pictures: a vast dark hall of black stone and gold, huge golden armillary rings hanging in the dark, rows of tall carved pillars with small warm lights, a polished black floor with golden circles. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), jumping back in shock, one leg lifted, both paws thrown up, ears straight up, the goggles still down over his eyes, his tail feathers flared out wide. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
+    },
+    {
+      "id": "tk-kimorin-shock-open",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/cast/playtest/tk-kimorin-shock.jpg"
+      ],
+      "always": false,
+      "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+    },
+    {
+      "id": "tk-kimorin-sky",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-hall-sky-monban.jpg",
+        "apps/web/public/onboarding/kimorin-iu.webp",
+        "apps/web/public/onboarding/s/d2-hall-sky.jpg"
+      ],
+      "prompt": "Inside the EARTH TEMPLE whose ceiling has opened into the starry universe, exactly the place of the first and third pictures: a deep blue starry sky with the Earth inside golden rings high above, carved pillars at the sides, a polished black floor with golden circles reflecting the stars. The camera looks from the middle of the hall toward KIMORIN, who stands facing us, looking up a little at something floating just in front of the camera at the height of his eyes (a talking black orb, NOT in the picture), amazed and excited, both paws raised in front of his chest, ears perked up high. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead; a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits, a blue spiral on each cheek, a tiny ω mouth, closed. FRAMING: medium shot from his knees to the tips of his ears, he stands a little LEFT of centre and takes about 55% of the picture's height, his face in the upper third; camera slightly above his eye level.  The background hall is softly out of focus with round golden bokeh. He is lit warmly in gold from the front and above, a cool rim light behind. SOLO SHOT: KIMORIN is the only character in the picture — no black orb, no robed figure, nobody else, and no dark foreground shape; the frame around him is the softly blurred hall only."
+    },
+    {
+      "id": "tk-kimorin-sky-open",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/cast/playtest/tk-kimorin-sky.jpg"
+      ],
+      "always": false,
+      "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+    },
+    {
+      "id": "kb-back-straight",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        1152,
+        1536
+      ],
+      "refs": [
+        "apps/web/public/onboarding/kimorin-sun-back.webp",
+        "apps/web/public/onboarding/kb-back.webp"
+      ],
+      "always": false,
+      "prompt": "Copy the POSE and VIEW of the first picture exactly: KIMORIN seen straight from behind, standing upright and level, head facing straight ahead (NOT looking up, not turned to the side), both ears straight up, the big round fan of tail feathers spread symmetrically behind him. But dress him exactly as in the second picture: the white, patched, slightly baggy laboratory coat seen from the back, the small retro silver box device on top of his head between the ears with its thin coiled cable, brass steampunk goggles' strap around the back of the head, white plush fox ears with deep blue insides, white paws, black-and-white tail feathers with red-orange tips. No hood, no robe, no wings. Full body from the top of the ears to the feet, centred, on a plain flat pure green (#00ff00) background for cutting out, soft even light."
+    },
+    {
+      "id": "d2-gate-kimorin-face-goggles-up",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-gate-kimorin-face.jpg",
+        "apps/web/public/onboarding/kimorin-iu.webp"
+      ],
+      "prompt": "Copy the FIRST picture EXACTLY — the same place (the golden archway of the secret society's headquarters gate behind him, the warm cloudy light), the same camera, framing and scale (KIMORIN close up from his chest to the tips of his ears, facing us, holding the silver push-button device in one paw), the same pose, coat, device, ears, tail feathers, light and colours — and change ONLY his goggles: the brass steampunk goggles that were over his eyes are now PUSHED UP onto his forehead, so his eyes show. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead, resting above his eyes against the base of the device — the lenses no longer over his eyes (exactly as in the second picture); a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits now clearly visible, a blue spiral on each cheek, a tiny ω mouth, closed. A calm, slightly serious face, about to confide something. Nothing else changes. Client playtest 2026-11-30 (day 2, the gate): he takes the goggles off right before 「実は、私の母が…」 and keeps them up from then on; this still replaces the interim (s/d2-gate-near + the kimorin-iu cut-out) at that line in lib/onboarding/day2.ts, with its mouth layer from the -open version (like s/d2-gate-kimorin-face and its -mouth.webp)."
+    },
+    {
+      "id": "d2-gate-kimorin-face-goggles-up-open",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/cast/playtest/d2-gate-kimorin-face-goggles-up.jpg"
+      ],
+      "always": false,
+      "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, coat, goggles pushed up on the forehead, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: the tiny ω mouth is now OPEN as if he is in the middle of speaking a word — a small open mouth, rounded, dark inside with a little pink tongue, just under where the ω was, the same size as a small coin on his face. Nothing else changes. No text, no letters, no watermark."
+    },
+    {
+      "id": "d2-hall-run-goggles-up",
+      "w": 1152,
+      "h": 2048,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "apps/web/public/onboarding/s/d2-hall-run.jpg",
+        "apps/web/public/onboarding/kimorin-iu.webp"
+      ],
+      "prompt": "Copy the FIRST picture EXACTLY — the same Earth temple hall (black stone and gold, the golden rings and the pillar of light, the black orb OBOLON floating in it, the dark hooded MONBAN on the left), the same camera, framing and scale, KIMORIN in the same crouched, out-of-breath pose on the right after running back, the same coat, device, ears, tail feathers, light and colours — and change ONLY his goggles: the brass steampunk goggles that were over his eyes are now PUSHED UP onto his forehead, so his eyes show. KIMORIN (copy him exactly from the reference pictures): a small chibi white fox-spirit about three heads tall; big pointed white fox ears with deep blue insides; a small retro silver box device on top of his head between the ears (its dark screen shows nothing) with a thin coiled cable; brass steampunk goggles PUSHED UP onto his forehead, resting above his eyes against the base of the device — the lenses no longer over his eyes (exactly as in the second picture); a white, patched and stained, slightly baggy laboratory coat over a black shirt with a leather tool belt with dangling wires and small brass gadgets; white plush paws with blue pads; behind him a large round fan of tail feathers growing from his body: white inside, black outside with red-orange tips; a smooth round pure-white porcelain fox face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, two thin curved glowing light-blue eye slits now clearly visible, a blue spiral on each cheek, a tiny ω mouth, closed. Panting, shoulders heaving. Nothing else changes. Client playtest 2026-11-30: from 「実は、私の母が…」 at the gate on, KIMORIN keeps his goggles up for the rest of day 2 (this replaces s/d2-hall-run before 「どういう仕組みかわからんけど……24時間、スキップできた！」)."
+    }
+  ]
 }

@@ -1,13 +1,32 @@
-# UI art — 2026-11-28T12:17:33.054Z
+# UI art — 2026-11-30T03:55:34.698Z
 
-Seedream 5.0 Pro / 9枚 / 約55円
+Seedream 5.0 Pro / 28枚 / 約232円
 
-- ⏸ tk-kimorin-open: 元の絵ができなかったので次回
+- ✅ bw-kimorin
+- ✅ bw-kimorin-open
+- ✅ bw-kimorin-robe
+- ✅ bw-kimorin-robe-open
+- ✅ d2-gate-kimorin-face-goggles-up
+- ✅ d2-gate-kimorin-face-goggles-up-open
+- ✅ d2-hall-run-goggles-up
+- ✅ d2-kimorin-after-nowing
+- ✅ d2-moon-bed-nowing
+- ✅ egg-bowl-crack-moon
+- ✅ egg-bowl-crack-sun
+- ✅ egg-bowl-float
+- ✅ egg-bowl-gem-moon
+- ✅ egg-bowl-gem-sun
+- ✅ egg-bowl-rise
+- ✅ egg-bowl-stir
 - ✅ hatch-pinpon-earth
 - ✅ hatch-pinpon-sun
-- ✅ pp-hand
-- ✅ pp-head
-- ✅ pp-moon-kimorin
-- ✅ rv-kimorin
-- ✅ rv-kimorin-open
-- ❌ tk-kimorin: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 0.597 credits are currently reserved for requests in progress, and this request needs 0.0995 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfere
+- ✅ kb-back-straight
+- ✅ kb-ots-robe
+- ✅ kimorin-holds-pinpon
+- ✅ kimorin-sun-nowing
+- ✅ tk-kimorin
+- ✅ tk-kimorin-open
+- ✅ tk-kimorin-shock
+- ✅ tk-kimorin-shock-open
+- ✅ tk-kimorin-sky
+- ✅ tk-kimorin-sky-open
