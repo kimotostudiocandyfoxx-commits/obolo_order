@@ -29,3 +29,4 @@
 - R25 2026-11-29T12:21Z ceb5356c — day 2 reworked from the client's playtest (the gate's lines and films, no music under 「待ちなさい」 and 「うんち」, the hum in the client's voice, the dark before the rocket song, the Moon arrival in the client's words, the client's music while making the look, 4 transforms, the egg and the Bati scenes trimmed, the latest chat design, sleep talk, one countdown button), day 3's morning in the Moon hall, bubbles wrapping between phrases, a mic that stays put and answers on a Moon stage
 - R26 2026-11-29T22:54Z e7419ecf — 変身画面のホログラム、8つの星すべて新しいホーム（月→星の飛ばし、絵のない人の顔）
 - R27 2026-11-30T03:01Z e719d765 — 冥王星の地図、星の説明文、水星・天王星の白の直し、1・2日目の試遊の直し、声の無音を詰める、マイク、バティの画像、軽い3日目
+- R28 2026-11-30T06:45Z 5d31f76b — 声の頭高と3日目の声、月へのロケットの歌のつなぎ、土星の初回とマイレコード、サイファーのサングラス、切り抜きの新しい方法、Runwareの絵
