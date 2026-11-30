@@ -32,7 +32,7 @@ rgb = np.asarray(img).astype(np.float32)
 if a.glow_below is None:
     # a sprite without a glow: the shared matte (scripts/lib/keying.py, cut-out review 2026-11-23) — holes that are
     # the white seen through a gap go by themselves, so --holes is not needed
-    rgba, _ = keying.cut(rgb, '#FFFFFF')
+    rgba, _ = keying.cut(rgb, '#FFFFFF', name=os.path.splitext(os.path.basename(a.src))[0])  # M-R370: model-first when its mask is made (art/cut-masks/<name>.png)
     im = Image.fromarray(rgba, 'RGBA')
     bbox = keying.trim_box(rgba[..., 3], 10, pad=6)
     if bbox:

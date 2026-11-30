@@ -39,7 +39,7 @@ def plate(i):
 
 def cutout(i):
     rgb = cv2.cvtColor(cv2.imread(f'{SRC}/{i}.jpg'), cv2.COLOR_BGR2RGB).astype(np.float32)
-    rgba, _ = keying.cut(rgb, keying.rgb_of('green'))
+    rgba, _ = keying.cut(rgb, keying.rgb_of('green'), name=i)  # M-R370: model-first when its mask is made (art/cut-masks/<name>.png)
     rgba, n = degreen(rgba, keying.border_colour(rgb))
     box = keying.trim_box(rgba[..., 3], pad=4)
     if box:

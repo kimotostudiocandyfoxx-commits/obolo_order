@@ -16,7 +16,7 @@ import keying  # noqa: E402
 src, dst = sys.argv[1], sys.argv[2]
 max_h = int(sys.argv[4]) if len(sys.argv) > 4 else 1100
 
-rgba, info = keying.cut(np.asarray(Image.open(src).convert('RGB')), (128, 128, 128))
+rgba, info = keying.cut(np.asarray(Image.open(src).convert('RGB')), (128, 128, 128), name=os.path.splitext(os.path.basename(src))[0])  # M-R370: model-first when its mask is made (art/cut-masks/<name>.png)
 out = Image.fromarray(rgba, 'RGBA')
 box = keying.trim_box(rgba[..., 3], 8, pad=8)
 if box:

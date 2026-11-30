@@ -101,7 +101,7 @@ def figure(src, out, like=None, close=False):
     behind his head sits in the same place for all of them. The close-up is only trimmed.
     """
     rgb = cv2.cvtColor(cv2.imread(src), cv2.COLOR_BGR2RGB).astype(np.float32)
-    rgba, _ = keying.cut(rgb, keying.rgb_of('green'))
+    rgba, _ = keying.cut(rgb, keying.rgb_of('green'), name=os.path.splitext(os.path.basename(src))[0])  # M-R370: model-first when its mask is made (art/cut-masks/<name>.png)
     rgba, _ = degreen(rgba, keying.border_colour(rgb))
     box = keying.trim_box(rgba[..., 3], pad=PAD if close else 0)
     if box:

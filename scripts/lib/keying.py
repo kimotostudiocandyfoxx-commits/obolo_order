@@ -203,8 +203,14 @@ def keyness(a: np.ndarray, hi, lo) -> np.ndarray:
 
 def cut(rgb: np.ndarray, key=None, *, erode: int = 1, feather: float = 0.6, despill_px: float = 3.0,
         fill_holes: bool = True, islands: float = 0.0015, min_island: int = 60, shadows: bool = True,
-        soft: float = 0.10) -> tuple[np.ndarray, dict]:
+        soft: float = 0.10, mask=None, name: str | None = None) -> tuple[np.ndarray, dict]:
     """
+    M-R370 (client 2026-11-30): THE cut is model-first — scripts/lib/modelcut.py. Given the background-removal model's
+    `mask` of this painting (or the `name` of one made into art/cut-masks by .github/workflows/cut-masks.yml) this hands
+    over to it: the model's shape, the key only helping at the edge, the edge decontaminated. Without one, the colour
+    matte below runs (and says so): cutting by colour alone ate bodies close to the background — queue the painting in
+    design/cut-mask-queue.json.
+
     Cut a character off a flat background. rgb: H×W×3 (0..255). key: the background colour asked for (name, hex or
     rgb) — the colour actually used is the border's median (a painting drifts a little), `key` only checks it.
     Returns (RGBA uint8 with straight alpha, info).
@@ -213,6 +219,17 @@ def cut(rgb: np.ndarray, key=None, *, erode: int = 1, feather: float = 0.6, desp
       shadows    pixels of the key's own hue, only darker (a floor shadow the painter left), are background too
       soft       width (OKLab) of the band between background and character
     """
+    if mask is None and name:
+        import modelcut
+        mask = modelcut.model_mask(name, (np.asarray(rgb).shape[1], np.asarray(rgb).shape[0]))
+    if mask is not None:
+        import modelcut
+        # (the background is measured on the border, like the matte below: `key` only names what was asked for)
+        out, minfo = modelcut.cut(np.asarray(rgb, np.float32), mask)
+        return out, {'how': 'model', **minfo}
+    if name is not None:
+        import sys as _sys
+        print(f'keying.cut: no model mask for {name!r} — the colour cut of before (M-R370 asks for the model: design/cut-mask-queue.json)', file=_sys.stderr)
     a = np.asarray(rgb, np.float32)[..., :3]
     h, w = a.shape[:2]
     K = border_colour(a)
@@ -372,9 +389,11 @@ def cut(rgb: np.ndarray, key=None, *, erode: int = 1, feather: float = 0.6, desp
 
 
 def cut_file(path: str, key=None, **kw):
-    """cut() on a picture file → (Pillow RGBA image, info)"""
+    """cut() on a picture file → (Pillow RGBA image, info); the model's mask named after the file is used when it was made
+    (art/cut-masks/<stem>.png, M-R370)"""
     from PIL import Image
     rgb = np.asarray(Image.open(path).convert('RGB'))
+    kw.setdefault('name', os.path.splitext(os.path.basename(path))[0])
     rgba, info = cut(rgb, key, **kw)
     return Image.fromarray(rgba, 'RGBA'), info
 

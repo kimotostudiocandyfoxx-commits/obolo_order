@@ -52,6 +52,8 @@ export const CUT_AREA: Record<string, [number, number]> = {
 /** check c: the rim looked at (px) and the share of it that may be background-coloured */
 export const FRINGE_PX = 2;
 export const FRINGE_MAX = 0.15;
+/** M-R370: for a see-through bubble the model's cut must keep at least this share of what the paint's own cut keeps */
+export const BUBBLE_KEPT = 0.8;
 /** check d: the colour cut and the model's cut must overlap at least this much (intersection over union) */
 export const SHAPE_MIN_IOU = 0.9;
 
@@ -331,11 +333,20 @@ export async function cutLadder(a: {
       return { pass: null, noModel: true };
     }
     const i = await check(cut, p.background);
+    // a see-through bubble (Neptune, `bigHoles`): a shape-based model may drop it with its paper — the paint's own cut
+    // (only a check here, never the cut) must not keep much more than the model's
+    if (a.opt?.bigHoles && !i.failed.includes('shape')) {
+      const paint = await cutPicture(p.data, a.out, p.background, a.opt).catch(() => null);
+      if (paint && cut.report.kept < BUBBLE_KEPT * paint.report.kept) {
+        i.failed.push('shape');
+        i.reason = i.reason || 'the model dropped part of the picture (a see-through bubble?)';
+      }
+    }
     if (!i.failed.length) return { pass: cut, noModel: false };
     note(step, i.failed, i.reason);
     return { pass: null, noModel: false };
   };
-  /** without the model: the colour cut of before (and its free paper-gap retry) */
+  /** without the model: the colour cut of before */
   const byColour = async (step: LadderStep, p: Painting): Promise<CutResult | null> => {
     const cut = await cutPicture(p.data, a.out, p.background, a.opt).catch(() => null);
     if (!cut) {

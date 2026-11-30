@@ -37,7 +37,7 @@ for it in queue['items']:
     shadow = np.isin(lab, list(border)) & shade & ~near
     # the object itself: the shared matte (scripts/lib/keying.py) — un-mixed, despilled edge, specks gone, the
     # background seen through gaps gone too; then the floor shadow taken off and the edge shaved a little more
-    rgba, _ = keying.cut(im.astype(np.float32), ref, erode=2)
+    rgba, _ = keying.cut(im.astype(np.float32), ref, erode=2, name=it['id'])  # M-R370: model-first when its mask is made (art/cut-masks/<name>.png)
     alpha = rgba[..., 3].copy()
     alpha[shadow] = 0
     alpha = cv2.morphologyEx(alpha, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))

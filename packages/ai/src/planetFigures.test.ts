@@ -24,13 +24,12 @@ describe('client 2026-11-25: the planet figures are the lab prompts (scripts/art
       const want = fill(l.prompt);
       const got = planetFigurePrompt(style, 'pure magenta (#FF00FF)', 'magenta');
       expect(PLANET_FIGURE_REFS[style]).toBe(l.style_refs[0] ?? 'none');
-      if (PLANET_FIGURE_BACKGROUND[style] === 'white') expect(got).toBe(want);
-      else {
-        // the same words, on the key colour chosen for the look instead of the lab's green
-        const body = want.split(/Plain solid bright chroma-key green/)[0].replace(' (no green)', ' (no magenta)');
-        expect(got.startsWith(body)).toBe(true);
-        expect(got).toContain('pure magenta (#FF00FF) background');
-      }
+      // M-R370: the lab's words, every one on the key colour chosen for the picture (never the lab's green or white)
+      expect(PLANET_FIGURE_BACKGROUND[style]).toBe('key');
+      const body = want.split(/Plain solid bright chroma-key green|Plain solid pure white background/)[0].replace(' (no green)', ' (no magenta)');
+      expect(got.startsWith(body)).toBe(true);
+      expect(got).toContain('pure magenta (#FF00FF) background');
+      expect(got).not.toContain('white background');
     });
   }
   it('the Saturn chibi is the 2D anime chibi2 (M-R275), not the 3D vinyl figure', () => {
@@ -47,14 +46,15 @@ describe('client 2026-11-25: the planet figures are the lab prompts (scripts/art
     expect(p).toContain('soft hand-drawn kawaii chibi illustration');
     expect(PLANET_FIGURE_PROMPT_VERSION.mars).toBe(2);
   });
-  it('M-R326: a figure normally on white can be asked on the key colour (the cut-out\'s retry); a key-coloured one is the same', () => {
-    const white = planetFigurePrompt('mars');
-    const keyed = planetFigurePrompt('mars', 'pure magenta (#FF00FF)', 'magenta', undefined, true);
-    expect(white).toContain('Plain solid pure white background');
-    expect(keyed).not.toContain('pure white background');
-    expect(keyed).toContain('pure magenta (#FF00FF) background');
-    expect(keyed).toContain('nothing on the character or its vehicle is magenta');
-    expect(keyed.split(' On a perfectly flat')[0]).toBe(white.split(' Plain solid pure white')[0]);
-    expect(planetFigurePrompt('jupiter', 'pure magenta (#FF00FF)', 'magenta', undefined, true)).toBe(planetFigurePrompt('jupiter', 'pure magenta (#FF00FF)', 'magenta'));
+  it('M-R370: every figure — the kororin ball too — is asked on its own flat key colour, named, with nothing of the body that colour', () => {
+    for (const style of Object.keys(LAB_ID) as PlanetFigureStyle[]) {
+      const p = planetFigurePrompt(style, 'pure red (#FF0000)', 'red');
+      expect(p, style).toContain('pure red (#FF0000) background');
+      expect(p, style).toContain('no gradient');
+      expect(p, style).not.toContain('white background');
+      // the retry's `onKey` changes nothing any more
+      expect(planetFigurePrompt(style, 'pure red (#FF0000)', 'red', undefined, true)).toBe(p);
+    }
+    expect(planetFigurePrompt('saturnBall', 'pure red (#FF0000)', 'red')).toContain('nothing on the character or its vehicle is red');
   });
 });

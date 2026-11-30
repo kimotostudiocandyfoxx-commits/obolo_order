@@ -1,4 +1,8 @@
-"""The prototype's cut-outs for a picture painted on a plain light background (design/home/build.py on the story branch:
+"""M-R370 (2026-11-30): these colour cuts are the cuts OF BEFORE — kept to re-create what was shipped and measure what it
+lost (cut_check.py). The cast's figures are cut by scripts/lib/modelcut.py now (the model's shape first, the colour only
+helping): cutting a white kororin out of white paper by colour took its body with the paper.
+
+The prototype's cut-outs for a picture painted on a plain light background (design/home/build.py on the story branch:
 `unwhite` and `cleancut`), as they are there. `cleancut` leaves no white fringe: the border band's alpha comes from how
 white each pixel is, and its colour is un-mixed from white."""
 import numpy as np
@@ -6,8 +10,27 @@ from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
 
-def unwhite(im):
-    return _cut(im, _clear(im))
+def unwhite(im, crop=True):
+    return _cut(im, _clear(im), crop)
+
+
+def legacy_key(im, crop=True):
+    """the roster's green key of before (roster-figures.py key() until M-R370): green out, the green spill pulled down,
+    backdrop-coloured fringes that touch the border too"""
+    a = np.asarray(im.convert('RGB')).astype(np.float32)
+    o0 = a.copy()
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    gn = g - np.maximum(r, b)
+    al = np.clip(1 - (gn - 28) / 55, 0, 1)
+    a[..., 1] = np.minimum(g, np.maximum(r, b) + 12)
+    bd = np.concatenate([o0[0], o0[-1], o0[:, 0], o0[:, -1]])
+    bgc = np.median(bd, axis=0)
+    near = np.abs(o0 - bgc).max(2) < 60
+    lab, _n = nd.label(near)
+    ed = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    al[np.isin(lab, list(ed))] = 0
+    k = Image.fromarray(np.dstack([a.clip(0, 255), al * 255]).astype(np.uint8), 'RGBA')
+    return k.crop(k.getbbox()) if crop else k
 
 
 def _clear(im, gaps=False, keep=()):
@@ -47,11 +70,11 @@ def _alpha(clear):
     return Image.fromarray(((~clear) * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.0))
 
 
-def _cut(im, clear):
+def _cut(im, clear, crop=True):
     o = im.convert('RGBA')
     o.putalpha(_alpha(clear))
     bb = o.getbbox()
-    return o.crop(bb) if bb else o
+    return o.crop(bb) if bb and crop else o
 
 
 # --- 2026-11-29: the paper gaps the prototype's rule leaves ---------------------------------------------------------

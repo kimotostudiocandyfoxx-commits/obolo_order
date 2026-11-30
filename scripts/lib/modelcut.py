@@ -303,7 +303,7 @@ def decontaminate(rgb, alpha, bg):
     fk = ref - bg
     l2 = (fk * fk).sum(-1)
     est = np.clip(((rgb - bg) * fk).sum(-1) / np.maximum(l2, 1e-6), 0, 1)
-    lower = rim & (a < 0.999) & got & (l2 >= 40 * 40) & (est < a)
+    lower = rim & (a < SURE_FG / 255.0) & got & (l2 >= 40 * 40) & (est < a)
     a = np.where(lower, np.where(est < 0.02, 0, est), a).astype(np.float32)
     # un-mix: I = a·F + (1 − a)·K → F
     aa = np.maximum(a, 0.05)[..., None]

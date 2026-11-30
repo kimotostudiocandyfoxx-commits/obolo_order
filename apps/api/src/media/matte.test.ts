@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { cutByModel, cutPicture } from './cutting';
+import { cutByModel, cutLadder, cutPicture } from './cutting';
 import { chooseKey, keyBackground, KEY_WORDS, rankKeys } from './keying';
 import { damage, decontaminate, fringeLeft, keyForWords, KORORIN_BASE, matteCut, pickKey, refineMatte } from './matte';
 
@@ -124,6 +124,22 @@ describe('2. model first: the model decides the shape, the key only helps', () =
     for (let y = 80; y < 120; y++) for (let x = 120; x < 150; x++) eaten[y * S + x] = 0;
     expect(damage(eaten, m, S, S).lost).toBeGreaterThan(0.05);
     expect(damage(m, m, S, S).lost).toBeLessThan(0.001);
+  });
+});
+
+describe("Neptune's see-through bubble: a model that drops it does not pass", () => {
+  it('the model keeping only the figure inside the bubble fails the shape check and the picture is painted again', async () => {
+    const bubble = await svg('<circle cx="100" cy="100" r="85" fill="#eef4fa" stroke="#9fb4c8" stroke-width="3"/><circle cx="100" cy="105" r="35" fill="#e6783c" stroke="#3a2a2a" stroke-width="3"/>', '#ffffff');
+    const yes = { judge: async () => ({ ok: true, reason: '' }) };
+    let asked = 0;
+    const r = await cutLadder({ first: { data: bubble, mime: 'image/png', background: 'plain' }, out: 200, kind: 'neptune', opt: { bigHoles: true }, model: modelOf('<circle cx="100" cy="105" r="37" fill="#fff"/>'), judge: yes, repaint: async () => (asked++, null) });
+    expect(r.ok).toBe(false);
+    expect(r.tries[0].step).toBe('model');
+    expect(r.tries[0].failed).toContain('shape');
+    expect(asked).toBe(1);
+    // the model keeping the bubble passes
+    const ok = await cutLadder({ first: { data: bubble, mime: 'image/png', background: 'plain' }, out: 200, kind: 'neptune', opt: { bigHoles: true }, model: modelOf('<circle cx="100" cy="100" r="87" fill="#fff"/>'), judge: yes });
+    expect(ok.ok && ok.step).toBe('model');
   });
 });
 

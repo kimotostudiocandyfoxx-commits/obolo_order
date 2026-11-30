@@ -484,7 +484,7 @@ export function decontaminate(px: Uint8Array, alpha: Float32Array, W: number, H:
     if (!rim[i]) continue;
     // un-mix: I = a·F + (1 − a)·K → F
     for (let c = 0; c < 3; c++) col[c] = px[i * 4 + c];
-    if (a[i] < 0.999 && got[i]) {
+    if (a[i] < M.SURE_FG / 255 && got[i]) {
       // where the model's soft edge is wider than the paint's own (its alpha over-estimates), the pixel's place on the
       // line from the background to the body's colour nearby is its coverage: it may only LOWER the model's alpha
       let dot = 0;

@@ -21,7 +21,7 @@ max_h = int(sys.argv[4]) if len(sys.argv) > 4 else 1400
 im = Image.open(src).convert('RGB')
 if im.height > max_h:
     im = im.resize((round(im.width * max_h / im.height), max_h), Image.LANCZOS)
-rgba, info = keying.cut(np.asarray(im), key)
+rgba, info = keying.cut(np.asarray(im), key, name=os.path.splitext(os.path.basename(src))[0])  # M-R370: model-first when its mask is made (art/cut-masks/<name>.png)
 out = Image.fromarray(rgba, 'RGBA')
 box = keying.trim_box(rgba[..., 3], 8)
 if box:
