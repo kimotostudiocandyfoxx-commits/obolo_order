@@ -139,7 +139,7 @@ export function StoryNewHome({
   if (until === 'cypher')
     return (
       <div className="absolute inset-0 z-[40] overflow-hidden bg-[#04050d]" data-testid={`story-new-home-${planet}-${place}`} data-planet-home="new" data-popped={popped} data-cypher={cypher ? '1' : '0'}>
-        <PlanetTemplateHome key={`${planet}-${place}`} planet={p} view={view} me={me} hooks={hooks} onEvent={onEvent} />
+        <PlanetTemplateHome key={`${planet}-${place}`} planet={p} view={view} me={me} hooks={hooks} onEvent={onEvent} firstVisit />
         {/* first: touch them (a hand tapping the record floor, then dragging) */}
         {!cypher && popped === 0 && <HandHint x="50%" y="64%" kind="tap" testId="hand-pop" />}
         {!cypher && popped === 1 && <HandHint x="38%" y="70%" kind="drag" testId="hand-drag" />}

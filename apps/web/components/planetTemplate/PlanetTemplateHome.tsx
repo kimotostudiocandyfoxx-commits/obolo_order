@@ -1,24 +1,61 @@
-'use client';
+"use client";
 
-import { isCastWorkId, type CastOshiKey, type HomePlanet, type HomeWork, type PlanetHomeView } from '@obolo/shared';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { tapVoice } from '@/lib/planetTemplate/castAudio';
-import { storedBookSpeed } from '@/lib/planetTemplate/castBook';
-import { templateConfig, type PlanetTemplateConfig } from '@/lib/planetTemplate/config';
-import { clamp, isDrag, replace, seat, type Crowd } from '@/lib/planetTemplate/layout';
-import type { Body } from '@/lib/planetTemplate/motion';
-import { dancerOf, peopleOf, type HomePerson } from '@/lib/planetTemplate/people';
-import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
-import { nameFont, shadesOf } from '@/lib/planetTemplate/saturn';
-import { pinchGoes, PinchTracker, WheelPinch } from '@/lib/planetTemplate/pinch';
-import { armPlanetSound, clubBeat, soundScope } from '@/lib/planetTemplate/sfx';
-import { PlayView, type PlayStage } from './PlayView';
-import { Profile, type ProfileMiddleSlot, type ProfilePerson } from './Profile';
-import { castToast, KEEP_LABEL, residentOf, type CastChoices } from '@/lib/planetTemplate/castChoices';
-import { Shades } from './saturn/Shades';
-import { TopBar } from './TopBar';
-import { defaultOpener, type FigureSlot, type WorkOpener } from './WorkView';
-import s from './PlanetTemplate.module.css';
+import {
+  isCastWorkId,
+  type CastOshiKey,
+  type HomePlanet,
+  type HomeWork,
+  type PlanetHomeView,
+} from "@obolo/shared";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { tapVoice } from "@/lib/planetTemplate/castAudio";
+import { storedBookSpeed } from "@/lib/planetTemplate/castBook";
+import {
+  templateConfig,
+  type PlanetTemplateConfig,
+} from "@/lib/planetTemplate/config";
+import {
+  clamp,
+  isDrag,
+  replace,
+  seat,
+  type Crowd,
+} from "@/lib/planetTemplate/layout";
+import type { Body } from "@/lib/planetTemplate/motion";
+import {
+  dancerOf,
+  peopleOf,
+  type HomePerson,
+} from "@/lib/planetTemplate/people";
+import { SAMPLE_OWN_FIGURE } from "@/lib/planetTemplate/sample";
+import { nameFont, shadesOf } from "@/lib/planetTemplate/saturn";
+import {
+  pinchGoes,
+  PinchTracker,
+  WheelPinch,
+} from "@/lib/planetTemplate/pinch";
+import { armPlanetSound, clubBeat, soundScope } from "@/lib/planetTemplate/sfx";
+import { PlayView, type PlayStage } from "./PlayView";
+import { Profile, type ProfileMiddleSlot, type ProfilePerson } from "./Profile";
+import {
+  castToast,
+  KEEP_LABEL,
+  residentOf,
+  type CastChoices,
+} from "@/lib/planetTemplate/castChoices";
+import { Shades } from "./saturn/Shades";
+import { TopBar } from "./TopBar";
+import { defaultOpener, type FigureSlot, type WorkOpener } from "./WorkView";
+import s from "./PlanetTemplate.module.css";
 
 /** you, on this planet: your name, your riding figure (figureFor), your back (GET /me lookBack, or the stand-in) and you dancing */
 export interface TemplateMe {
@@ -46,7 +83,7 @@ export interface TemplateHooks {
   /** 3-1 how a figure with its own picture is drawn on the home and in ▶ (Jupiter: only the wings flap, 03 §1) */
   figure?: FigureSlot;
   /** 3-2 / 3-3 numbers: where a figure may stay, ▶'s intro delay, how long a work stays (templateConfig) */
-  config?: Partial<Omit<PlanetTemplateConfig, 'planet'>>;
+  config?: Partial<Omit<PlanetTemplateConfig, "planet">>;
   /** the sky (06: pinch in on the home, M-R295): drawn over the home while open */
   sky?: (o: SkyOpen) => ReactNode;
   /** ▶ the planet's own stage in the view from your place, in place of the visitors one at a time (Saturn: the groove) */
@@ -55,7 +92,7 @@ export interface TemplateHooks {
   profileFull?: boolean;
 }
 
-export type HomeEvent = 'open' | 'play' | 'sky' | 'profile';
+export type HomeEvent = "open" | "play" | "sky" | "profile";
 
 /**
  * client 2026-11-28 (lib/planetTemplate/castChoices.ts): the member's ♡ for the residents (oshi from the start) and ☆
@@ -74,8 +111,9 @@ function coverBox(W: number, H: number) {
   return { w: 9 * k, h: 16 * k };
 }
 
-const HINT_KEY = 'obolo-planet-sky-hint';
-const transformOf = (b: Body, k = 1) => `translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0) rotate(${b.rot.toFixed(2)}deg) scale(${(b.size * b.qx * k).toFixed(4)},${(b.size * b.qy * k).toFixed(4)})`;
+const HINT_KEY = "obolo-planet-sky-hint";
+const transformOf = (b: Body, k = 1) =>
+  `translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0) rotate(${b.rot.toFixed(2)}deg) scale(${(b.size * b.qx * k).toFixed(4)},${(b.size * b.qy * k).toFixed(4)})`;
 
 /**
  * 惑星ホームの共通の型 (handoff 01 3章, prototype design/home/template.html): the planet's backdrop with your place at
@@ -92,6 +130,7 @@ export function PlanetTemplateHome({
   onSwitchPlanet,
   onEvent,
   cast,
+  firstVisit = false,
 }: {
   planet: HomePlanet;
   view: PlanetHomeView | null;
@@ -102,30 +141,40 @@ export function PlanetTemplateHome({
   onSwitchPlanet?: (p: HomePlanet) => void;
   /** what the visitor did (the story's steps wait for these; nobody else listens): a work opened, ▶, the sky, a profile (`id`: whose) */
   onEvent?: (e: HomeEvent, id?: string) => void;
+  /** M-R368 (client 2026-11-30): the first visit in the story (D04-S003) — only the kororins and ▶: no sky, no own place */
+  firstVisit?: boolean;
 }) {
-  const cfg = useMemo(() => templateConfig(planet, hooks.config), [planet, hooks.config]);
+  const cfg = useMemo(
+    () => templateConfig(planet, hooks.config),
+    [planet, hooks.config],
+  );
   const motion = cfg.motion;
   const opener = hooks.opener ?? defaultOpener;
   const friends = useMemo(() => peopleOf(view), [view]);
   // Saturn: your own kororin is on the floor too (your newest voice), one of the eight
   const ownPerson = useMemo<HomePerson | null>(
     () =>
-      cfg.ownOnHome && view?.own.length
+      !firstVisit && cfg.ownOnHome && view?.own.length
         ? {
             id: view.owner.id,
             name: me.name || view.owner.name,
-            rel: 'own',
+            rel: "own",
             figure: me.figure,
             chibi: me.chibi ?? null,
-            sprite: '',
+            sprite: "",
             face: null,
             works: view.own,
           }
         : null,
-    [cfg.ownOnHome, view, me.name, me.figure, me.chibi],
+    [firstVisit, cfg.ownOnHome, view, me.name, me.figure, me.chibi],
   );
-  const people = useMemo(() => (ownPerson ? [ownPerson, ...friends] : friends), [ownPerson, friends]);
-  const [crowd, setCrowd] = useState<Crowd<HomePerson>>(() => seat(people, motion.max));
+  const people = useMemo(
+    () => (ownPerson ? [ownPerson, ...friends] : friends),
+    [ownPerson, friends],
+  );
+  const [crowd, setCrowd] = useState<Crowd<HomePerson>>(() =>
+    seat(people, motion.max),
+  );
   useEffect(() => setCrowd(seat(people, motion.max)), [people, motion]);
 
   const root = useRef<HTMLDivElement>(null);
@@ -133,9 +182,10 @@ export function PlanetTemplateHome({
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const fit = () => setSize({ W: el.clientWidth || 390, H: el.clientHeight || 844 });
+    const fit = () =>
+      setSize({ W: el.clientWidth || 390, H: el.clientHeight || 844 });
     fit();
-    if (typeof ResizeObserver === 'undefined') return;
+    if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
@@ -150,22 +200,27 @@ export function PlanetTemplateHome({
   const [playing, setPlaying] = useState<HomePerson[] | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
   const [sky, setSky] = useState(false);
-  const [toastText, setToastText] = useState<{ t: string; n: number } | null>(null);
-  const toast = useCallback((t: string) => setToastText((o) => ({ t, n: (o?.n ?? 0) + 1 })), []);
+  const [toastText, setToastText] = useState<{ t: string; n: number } | null>(
+    null,
+  );
+  const toast = useCallback(
+    (t: string) => setToastText((o) => ({ t, n: (o?.n ?? 0) + 1 })),
+    [],
+  );
   // the story's steps (components/onboarding/StoryNewHome) hear what was done; the homes themselves pass no listener
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
   useEffect(() => {
-    if (opened) onEventRef.current?.('open', opened.work.id);
+    if (opened) onEventRef.current?.("open", opened.work.id);
   }, [opened]);
   useEffect(() => {
-    if (playing) onEventRef.current?.('play');
+    if (playing) onEventRef.current?.("play");
   }, [playing]);
   useEffect(() => {
-    if (sky) onEventRef.current?.('sky');
+    if (sky) onEventRef.current?.("sky");
   }, [sky]);
   useEffect(() => {
-    if (profile) onEventRef.current?.('profile', profile);
+    if (profile) onEventRef.current?.("profile", profile);
   }, [profile]);
   useEffect(() => {
     if (!toastText) return;
@@ -179,10 +234,13 @@ export function PlanetTemplateHome({
   const shadows = useRef(new Map<number, HTMLElement>());
   const pinch = useRef(new PinchTracker());
   const wheel = useRef(new WheelPinch());
-  for (const st of crowd.seats) if (!mo.current.has(st.n)) mo.current.set(st.n, motion.spawn(st.slot, st.n, size.W, size.H));
+  for (const st of crowd.seats)
+    if (!mo.current.has(st.n))
+      mo.current.set(st.n, motion.spawn(st.slot, st.n, size.W, size.H));
   useEffect(() => {
     const live = new Set(crowd.seats.map((x) => x.n));
-    for (const n of [...mo.current.keys()]) if (!live.has(n)) mo.current.delete(n);
+    for (const n of [...mo.current.keys()])
+      if (!live.has(n)) mo.current.delete(n);
   }, [crowd]);
   const sizeRef = useRef(size);
   sizeRef.current = size;
@@ -215,7 +273,14 @@ export function PlanetTemplateHome({
         if (!els.current.get(n)) continue;
         live.push(b);
         if (!b.drag && onBeat != null) motion.beat?.(b, onBeat);
-        if (!b.drag) motion.step(b, dt, W, H, busy.current && motion.kind !== 'floor' ? 0.6 : 1);
+        if (!b.drag)
+          motion.step(
+            b,
+            dt,
+            W,
+            H,
+            busy.current && motion.kind !== "floor" ? 0.6 : 1,
+          );
       }
       // what they do to each other (Saturn: push apart on the floor) and where they are drawn
       motion.settle?.(live, dt, W, H);
@@ -233,7 +298,7 @@ export function PlanetTemplateHome({
         if (b.drag) continue;
         el.style.transform = transformOf(b);
         if (el.dataset.row !== String(b.row)) el.dataset.row = String(b.row);
-        const flip = b.flip ? '1' : '0';
+        const flip = b.flip ? "1" : "0";
         if (el.dataset.flip !== flip) el.dataset.flip = flip;
       }
       raf = requestAnimationFrame(step);
@@ -255,20 +320,24 @@ export function PlanetTemplateHome({
     ly: number;
     lt: number;
   } | null>(null);
-  const openPerson = useCallback((p: HomePerson, seatN: number | null) => {
-    const work = p.works[0];
-    const b = seatN != null ? mo.current.get(seatN) : null;
-    if (work) snd.current.cue(planet, 'tap');
-    // the cast's voice starts inside the tap itself (handoff 08 §3: a moment later a phone would not let it sound)
-    if (work) tapVoice(planet, work, planet === 'pluto' ? storedBookSpeed() : 1);
-    if (work)
-      setOpened({
-        person: p,
-        work,
-        seatN,
-        from: b ? { x: b.x, y: b.y, size: b.size, flip: b.flip } : null,
-      });
-  }, [planet]);
+  const openPerson = useCallback(
+    (p: HomePerson, seatN: number | null) => {
+      const work = p.works[0];
+      const b = seatN != null ? mo.current.get(seatN) : null;
+      if (work) snd.current.cue(planet, "tap");
+      // the cast's voice starts inside the tap itself (handoff 08 §3: a moment later a phone would not let it sound)
+      if (work)
+        tapVoice(planet, work, planet === "pluto" ? storedBookSpeed() : 1);
+      if (work)
+        setOpened({
+          person: p,
+          work,
+          seatN,
+          from: b ? { x: b.x, y: b.y, size: b.size, flip: b.flip } : null,
+        });
+    },
+    [planet],
+  );
   const figureHandlers = (n: number, p: HomePerson) => ({
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
       if (e.button > 0 || pinch.current.count >= 2) return;
@@ -328,7 +397,8 @@ export function PlanetTemplateHome({
           motion.drag(b, W, H);
           e.currentTarget.style.transform = transformOf(b, 1.06);
           if (b.z != null) e.currentTarget.style.zIndex = String(b.z);
-        } else e.currentTarget.style.transform = `translate3d(${b.x}px,${b.y}px,0) rotate(${clamp(dx * 0.08, -10, 10)}deg) scale(${b.size * 1.1})`;
+        } else
+          e.currentTarget.style.transform = `translate3d(${b.x}px,${b.y}px,0) rotate(${clamp(dx * 0.08, -10, 10)}deg) scale(${b.size * 1.1})`;
       }
     },
     onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => {
@@ -338,7 +408,8 @@ export function PlanetTemplateHome({
       press.current = null;
       e.currentTarget.classList.remove(s.dragging);
       // Saturn: a tap while one pops waits its turn (a drag goes on — M-R366)
-      if (!d.moved) return opened && motion.kind === 'floor' ? undefined : openPerson(p, n);
+      if (!d.moved)
+        return opened && motion.kind === "floor" ? undefined : openPerson(p, n);
       const { W, H } = sizeRef.current;
       motion.drop(b, W, H, cfg.allowed);
       b.drag = false;
@@ -360,7 +431,8 @@ export function PlanetTemplateHome({
           () =>
             setCrowd((c) => {
               const next = replace(c, (p) => p.id === gone);
-              if (!next.seats.length && c.seats.length && cfg.play.doneLine) toast(cfg.play.doneLine);
+              if (!next.seats.length && c.seats.length && cfg.play.doneLine)
+                toast(cfg.play.doneLine);
               return next;
             }),
           200,
@@ -371,7 +443,7 @@ export function PlanetTemplateHome({
   }, [cfg.play.doneLine, toast]);
 
   // --- the sky: pinch in (or ctrl + wheel on a computer) goes up; the first visit says how, once (M-R295) ---------
-  const skyOn = !!(cfg.sky && hooks.sky);
+  const skyOn = !firstVisit && !!(cfg.sky && hooks.sky);
   const openSky = useCallback(() => {
     setOpened(null);
     setPlaying(null);
@@ -382,12 +454,15 @@ export function PlanetTemplateHome({
     let seen = false;
     try {
       seen = !!localStorage.getItem(HINT_KEY);
-      localStorage.setItem(HINT_KEY, '1');
+      localStorage.setItem(HINT_KEY, "1");
     } catch {
       // no storage: say it every visit
     }
     if (seen) return;
-    const id = setTimeout(() => toast('✌️ 2本の指でつまむと、空から探せるよ'), 900);
+    const id = setTimeout(
+      () => toast("✌️ 2本の指でつまむと、空から探せるよ"),
+      900,
+    );
     return () => clearTimeout(id);
   }, [skyOn, toast]);
   // 06 §1: the sky's pictures are read when the planet opens (so going up does not wait for them)
@@ -402,8 +477,8 @@ export function PlanetTemplateHome({
 
   // --- 3-5 the profile ---------------------------------------------------------------------------------------
   const own: ProfilePerson = {
-    id: view?.owner.id ?? 'me',
-    name: me.name || view?.owner.name || '',
+    id: view?.owner.id ?? "me",
+    name: me.name || view?.owner.name || "",
     figure: me.figure,
     chibi: me.chibi ?? null,
     works: view?.own ?? [],
@@ -412,7 +487,7 @@ export function PlanetTemplateHome({
   const profilePeople: ProfilePerson[] = [
     own,
     ...friends
-      .filter((p) => p.rel === 'dachi' || p.rel === 'oshi')
+      .filter((p) => p.rel === "dachi" || p.rel === "oshi")
       .map((p) => ({
         id: p.id,
         name: p.name,
@@ -420,29 +495,43 @@ export function PlanetTemplateHome({
         chibi: p.chibi ?? null,
         works: p.works,
       })),
-    ...(cast?.resting ?? []).map((p) => ({ id: p.id, name: p.name, figure: p.figure ?? cfg.standIn?.(p.id) ?? null, chibi: p.chibi ?? null, works: p.works, rest: true })),
+    ...(cast?.resting ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      figure: p.figure ?? cfg.standIn?.(p.id) ?? null,
+      chibi: p.chibi ?? null,
+      works: p.works,
+      rest: true,
+    })),
   ];
   // client 2026-11-28: a resident's ♡ on their profile — off: they leave the home (still on the row); on again: back
   const heart = cast
     ? (p: ProfilePerson) => {
         const key = residentOf(p.id);
         // a ダチ has no ♡ (MIKIE⭐︎DRILL once an Obolo Order)
-        if (!key || (p.works.length > 0 && p.works.every((w) => w.rel === 'dachi'))) return null;
+        if (
+          !key ||
+          (p.works.length > 0 && p.works.every((w) => w.rel === "dachi"))
+        )
+          return null;
         const on = !cast.choices.unoshi.has(key);
         return {
           on,
           toggle: () => {
             cast.setOshi(key, !on);
-            snd.current.cue(planet, on ? 'tap' : 'skyOshi');
+            snd.current.cue(planet, on ? "tap" : "skyOshi");
             toast(on ? castToast.oshiOff(p.name) : castToast.oshiOn(p.name));
           },
         };
       }
     : undefined;
-  const castSaved = cast && opened && isCastWorkId(opened.work.id) ? cast.choices.saved.has(opened.work.id) : null;
+  const castSaved =
+    cast && opened && isCastWorkId(opened.work.id)
+      ? cast.choices.saved.has(opened.work.id)
+      : null;
   const openProfile = useCallback(
     (id: string) => {
-      snd.current.cue(planet, 'profile');
+      snd.current.cue(planet, "profile");
       setPlaying(null);
       setOpened(null);
       setProfile(id);
@@ -454,41 +543,53 @@ export function PlanetTemplateHome({
     setOpened(null);
     setProfile(null);
   }, []);
-  const playOrder = () => [...crowd.seats.map((x) => x.person), ...crowd.queue].filter((p) => p.rel !== 'own');
+  const playOrder = () =>
+    [...crowd.seats.map((x) => x.person), ...crowd.queue].filter(
+      (p) => p.rel !== "own",
+    );
 
   const box = coverBox(size.W, size.H);
   const vars = {
-    '--accent': cfg.accent,
-    '--open-scale': cfg.openLook.scale,
-    '--open-blur': `${cfg.openLook.blur}px`,
-    '--open-bright': cfg.openLook.bright,
+    "--accent": cfg.accent,
+    "--open-scale": cfg.openLook.scale,
+    "--open-blur": `${cfg.openLook.blur}px`,
+    "--open-bright": cfg.openLook.bright,
   } as CSSProperties;
   const picOf = (p: HomePerson) => p.figure ?? cfg.standIn?.(p.id) ?? p.sprite;
   return (
     <div
       ref={root}
-      className={`${s.root} ${opened ? `${cfg.openLook.dim === false ? '' : s.dim} ${s.opened}` : ''} ${sky ? s.skyUp : ''}`}
+      className={`${s.root} ${opened ? `${cfg.openLook.dim === false ? "" : s.dim} ${s.opened}` : ""} ${sky ? s.skyUp : ""}`}
       style={vars}
-      onPointerDownCapture={(e) => pinch.current.down(e.pointerId, e.clientX, e.clientY)}
+      onPointerDownCapture={(e) =>
+        pinch.current.down(e.pointerId, e.clientX, e.clientY)
+      }
       onPointerMoveCapture={(e) => {
         // two fingers closing (0.72×) go up to the sky — or, on a profile, back to the home (M-R344); a drag already going lets go (figureHandlers)
-        const to = pinchGoes(pinch.current.move(e.pointerId, e.clientX, e.clientY), { profile: !!profile, sky, skyOn });
-        if (to === 'sky') openSky();
-        else if (to === 'home') closeProfile();
+        const to = pinchGoes(
+          pinch.current.move(e.pointerId, e.clientX, e.clientY),
+          { profile: !!profile, sky, skyOn },
+        );
+        if (to === "sky") openSky();
+        else if (to === "home") closeProfile();
       }}
       onPointerUpCapture={(e) => pinch.current.up(e.pointerId)}
       onPointerCancelCapture={(e) => pinch.current.up(e.pointerId)}
       onWheel={(e) => {
         // a trackpad pinch on a computer arrives as ctrl + wheel (once per gesture)
-        const to = pinchGoes(wheel.current.of(e, performance.now()), { profile: !!profile, sky, skyOn });
-        if (to === 'sky') openSky();
-        else if (to === 'home') closeProfile();
+        const to = pinchGoes(wheel.current.of(e, performance.now()), {
+          profile: !!profile,
+          sky,
+          skyOn,
+        });
+        if (to === "sky") openSky();
+        else if (to === "home") closeProfile();
       }}
       onDragStart={(e) => e.preventDefault()}
       data-testid="planet-template"
       data-planet={planet}
       data-motion={motion.kind}
-      data-playing={playing ? '1' : undefined}
+      data-playing={playing ? "1" : undefined}
     >
       <div
         className={s.stage}
@@ -498,24 +599,29 @@ export function PlanetTemplateHome({
           backgroundImage: `url(${cfg.art.home})`,
         }}
       >
-        <button
-          type="button"
-          className={s.place}
-          style={{
-            left: `${cfg.place.x * 100}%`,
-            top: `${cfg.place.y * 100}%`,
-          }}
-          onClick={() => openProfile(own.id)}
-          aria-label={`${own.name}の場所`}
-        />
-        {cfg.placeArm && (
+        {!firstVisit && (
+          <button
+            type="button"
+            className={s.place}
+            style={{
+              left: `${cfg.place.x * 100}%`,
+              top: `${cfg.place.y * 100}%`,
+            }}
+            onClick={() => openProfile(own.id)}
+            aria-label={`${own.name}の場所`}
+          />
+        )}
+        {!firstVisit && cfg.placeArm && (
           <button
             type="button"
             className={s.arm}
             style={{
               left: `${cfg.placeArm.x0 * 100}%`,
               top: `${cfg.placeArm.y0 * 100}%`,
-              width: Math.hypot((cfg.placeArm.x1 - cfg.placeArm.x0) * box.w, (cfg.placeArm.y1 - cfg.placeArm.y0) * box.h),
+              width: Math.hypot(
+                (cfg.placeArm.x1 - cfg.placeArm.x0) * box.w,
+                (cfg.placeArm.y1 - cfg.placeArm.y0) * box.h,
+              ),
               transform: `translateY(-50%) rotate(${Math.atan2((cfg.placeArm.y1 - cfg.placeArm.y0) * box.h, (cfg.placeArm.x1 - cfg.placeArm.x0) * box.w)}rad)`,
             }}
             onClick={() => openProfile(own.id)}
@@ -528,7 +634,7 @@ export function PlanetTemplateHome({
       {/* the figures in one layer (Saturn's depth stacking stays under the play view and the profile) */}
       <div className={s.crowd} data-motion={motion.kind}>
         {/* Saturn: each kororin's shadow on the floor (under every kororin) */}
-        {motion.kind === 'floor' &&
+        {motion.kind === "floor" &&
           crowd.seats.map((st) => (
             <i
               key={`sh-${st.n}`}
@@ -538,7 +644,7 @@ export function PlanetTemplateHome({
                 else shadows.current.delete(st.n);
               }}
               style={{
-                visibility: opened?.seatN === st.n ? 'hidden' : undefined,
+                visibility: opened?.seatN === st.n ? "hidden" : undefined,
               }}
             />
           ))}
@@ -554,27 +660,53 @@ export function PlanetTemplateHome({
               }}
               className={s.fig}
               data-row={b?.row ?? motion.slotRow(st.slot)}
-              data-flip={b?.flip ? '1' : '0'}
+              data-flip={b?.flip ? "1" : "0"}
               data-motion={motion.kind}
               role="button"
               tabIndex={0}
               aria-label={st.person.name}
               style={{
                 transform: b ? transformOf(b) : undefined,
-                visibility: opened?.seatN === st.n ? 'hidden' : undefined,
+                visibility: opened?.seatN === st.n ? "hidden" : undefined,
               }}
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && openPerson(st.person, st.n)}
+              onKeyDown={(e) =>
+                (e.key === "Enter" || e.key === " ") &&
+                openPerson(st.person, st.n)
+              }
               {...figureHandlers(st.n, st.person)}
             >
-              {motion.kind === 'sail' && <i className={s.wake} />}
-              {hooks.figure && (st.person.figure || cfg.standIn) ? hooks.figure({ src: picOf(st.person), i: st.n, wings: st.person.figure ? st.person.wings : null }) : <img className={s.body} src={picOf(st.person)} alt="" draggable={false} />}
-              {!st.person.figure && !cfg.standIn && st.person.face && <img className={s.face} src={st.person.face} alt="" draggable={false} />}
-              {motion.kind === 'floor' ? (
+              {motion.kind === "sail" && <i className={s.wake} />}
+              {hooks.figure && (st.person.figure || cfg.standIn) ? (
+                hooks.figure({
+                  src: picOf(st.person),
+                  i: st.n,
+                  wings: st.person.figure ? st.person.wings : null,
+                })
+              ) : (
+                <img
+                  className={s.body}
+                  src={picOf(st.person)}
+                  alt=""
+                  draggable={false}
+                />
+              )}
+              {!st.person.figure && !cfg.standIn && st.person.face && (
+                <img
+                  className={s.face}
+                  src={st.person.face}
+                  alt=""
+                  draggable={false}
+                />
+              )}
+              {motion.kind === "floor" ? (
                 <>
                   <Shades kind={shadesOf(st.n)} className={s.shades} />
                   {/* the name inside the ball under the face (none on your own) */}
-                  {st.person.rel !== 'own' && (
-                    <span className={s.bname} style={{ fontSize: nameFont(st.person.name) }}>
+                  {st.person.rel !== "own" && (
+                    <span
+                      className={s.bname}
+                      style={{ fontSize: nameFont(st.person.name) }}
+                    >
                       {st.person.name}
                     </span>
                   )}
@@ -588,9 +720,19 @@ export function PlanetTemplateHome({
       </div>
 
       <TopBar planet={planet} onSwitch={onSwitchPlanet} />
-      <button type="button" className={`${s.play} ${playing ? s.on : ''}`} onClick={() => setPlaying((v) => (v ? null : playOrder()))} aria-label={playing ? '止める' : 'ぜんぶ見る'} data-testid="play">
+      <button
+        type="button"
+        className={`${s.play} ${playing ? s.on : ""}`}
+        onClick={() => setPlaying((v) => (v ? null : playOrder()))}
+        aria-label={playing ? "止める" : "ぜんぶ見る"}
+        data-testid="play"
+      >
         <svg viewBox="0 0 24 24" aria-hidden>
-          {playing ? <rect x="6" y="6" width="12" height="12" rx="3" /> : <path d="M8.5 5.6c0-1.1 1.2-1.8 2.2-1.2l8.6 5.5c.9.6.9 1.9 0 2.5l-8.6 5.5c-1 .6-2.2-.1-2.2-1.2z" />}
+          {playing ? (
+            <rect x="6" y="6" width="12" height="12" rx="3" />
+          ) : (
+            <path d="M8.5 5.6c0-1.1 1.2-1.8 2.2-1.2l8.6 5.5c.9.6.9 1.9 0 2.5l-8.6 5.5c-1 .6-2.2-.1-2.2-1.2z" />
+          )}
         </svg>
       </button>
 
@@ -625,14 +767,14 @@ export function PlanetTemplateHome({
             const person = people.find((x) => x.id === p.id) ?? {
               id: p.id,
               name: p.name,
-              rel: 'own' as const,
+              rel: "own" as const,
               figure: p.figure,
-              sprite: '',
+              sprite: "",
               face: null,
               works: p.works,
             };
-            snd.current.cue(planet, 'profileWork');
-            tapVoice(planet, w, planet === 'pluto' ? storedBookSpeed() : 1);
+            snd.current.cue(planet, "profileWork");
+            tapVoice(planet, w, planet === "pluto" ? storedBookSpeed() : 1);
             setOpened({ person, work: w, seatN: null, from: null });
           }}
         />
@@ -643,7 +785,7 @@ export function PlanetTemplateHome({
           {opener({
             person: opened.person,
             work: opened.work,
-            where: profile ? 'profile' : 'home',
+            where: profile ? "profile" : "home",
             from: opened.from,
             figure: picOf(opened.person),
             close: closeWork,
@@ -655,12 +797,12 @@ export function PlanetTemplateHome({
       {opened && cast && castSaved !== null && (
         <button
           type="button"
-          className={`${s.castStar} ${castSaved ? s.on : ''}`}
+          className={`${s.castStar} ${castSaved ? s.on : ""}`}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
             cast.setSaved(opened.work.id, !castSaved);
-            if (!castSaved) snd.current.cue(planet, 'skyKeep');
+            if (!castSaved) snd.current.cue(planet, "skyKeep");
             toast(castSaved ? castToast.unsaved : castToast.saved);
           }}
           aria-label={castSaved ? KEEP_LABEL.undo : KEEP_LABEL.keep}
