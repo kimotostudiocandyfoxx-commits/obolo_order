@@ -5,12 +5,12 @@
  * (apps/api/src/look/steps.service.ts: four Runware requests at once, Promise.allSettled; a request refused with
  * concurrentRequestLimitExceeded tried again after 4 s / 8 s like packages/ai images.ts RunwareImageProvider), and each
  * picture is cut by the background-removal model (runware:109@1, the API's CUTOUT_MODEL) as soon as it is back, also at
- * once. Timed: each picture's paint and cut seconds, and the wall clock of the whole pull (painting + cut).
+ * once. Timed: each picture's paint and cut seconds, and the wall clock of the whole pull (painting + cut). (The vision
+ * check and the store of the app's cut ladder are not in it.)
  *
  * Queue (design/look-lab/model-race-queue.json, written by gacha-queue.mjs 5; handed over by run.mjs because it has
  * "race": true): { race, out, models: [{ slug, model, sizes: [[w, h], …] }], pulls: [[{ id, prompt, refs }] × 4] }.
- * A model whose pictures are all there is skipped ("redo": [slug] paints it again). Writes <out>/<slug>/<id>.jpg, the
- * model's mask <out>/<slug>/<id>.mask.png (its alpha, L, the painting's size: the sheets cut model-first with it) and
+ * A model whose pictures are all there is skipped ("redo": [slug] paints it again). Writes <out>/<slug>/<id>.jpg and
  * <out>/race.json (the timings, the costs and the errors per model).
  */
 import { randomUUID } from 'node:crypto';
@@ -93,7 +93,6 @@ async function cut(data) {
   return { png, cost: d.cost ?? 0, s: sec(t0) };
 }
 
-/** the alpha of the model's PNG as the mask file the sheets read (L, one byte a pixel) — done in Python by the sheets */
 const log = [];
 let yenAll = 0;
 for (const m of q.models) {
@@ -128,8 +127,7 @@ for (const m of q.models) {
         writeFileSync(join(dir, `${x.id}.jpg`), p.data);
         let c = null;
         try {
-          c = await cut(p.data);
-          writeFileSync(join(dir, `${x.id}.cut.png`), c.png);
+          c = await cut(p.data); // timed only: the sheets' masks come from cut-masks.yml (a full RGBA PNG each is too heavy for git)
         } catch (e) {
           r.errors.push(`${x.id}: ${String(e).slice(0, 300)}`);
         }
