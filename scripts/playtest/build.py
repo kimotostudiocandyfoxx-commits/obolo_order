@@ -134,7 +134,9 @@ PLATES = ['pp-hand', 'pp-head', 'pp-moon-kimorin', 'hatch-pinpon-earth', 'hatch-
 # client 2026-11-30: the found box missed the mouth on four (the edit changed more than the mouth) — set by eye
 MOUTHS = {'rv-kimorin': None, 'tk-kimorin': None, 'tk-kimorin-shock': None, 'tk-kimorin-sky': None,
           'bw-kimorin': None, 'bw-kimorin-robe': (406, 876, 518, 948), 'd2-gate-kimorin-face-goggles-up': (462, 993, 628, 1077),
-          'd2-hall-run-goggles-up': (489, 1402, 601, 1474), 'd2-kimorin-after-nowing': (480, 832, 592, 904)}
+          'd2-hall-run-goggles-up': (489, 1402, 601, 1474), 'd2-kimorin-after-nowing': (480, 832, 592, 904),
+          # the money talk's faces (client 2026-11-30), boxes set by eye
+          'tk-kimorin-sly': (404, 838, 516, 910), 'tk-kimorin-surprised': (360, 888, 480, 990), 'tk-kimorin-wary': (434, 858, 546, 950)}
 # KIMORIN's back views painted on chroma green → cut-outs in apps/web/public/onboarding (as scripts/rocket/build.py)
 CUTOUTS = ['kb-ots-robe', 'kb-back-straight', 'kb-back-straight-2', 'kb-back-plaza', 'kb-ots-up']
 

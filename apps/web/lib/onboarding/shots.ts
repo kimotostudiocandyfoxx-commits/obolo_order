@@ -309,25 +309,15 @@ export const SHOTS: Record<string, Shot> = {
   'reveal-whip': { from: C(1.0), to: C(1.06, 50, 46), dur: 5, enter: 'whip', fx: [{ k: 'glint', x: 47, y: 37, at: 0.55, size: 7 }], cast: ['KIMORIN'] },
   // the gate exchange as shot / reverse shot (client playtest 2026-11-28, story M-R347): MONBAN over KIMORIN's shoulder —
   // KIMORIN's back big and soft in the foreground, MONBAN before the open gate in focus; a slow push on MONBAN
+  // client 2026-11-30: the cut-out shoulder looked roughly cut — KIMORIN's back (goggles over his eyes, as at the gate
+  // before 「実は…」) is painted into the picture now (s/d2-gate-near-ots, design/playtest-art-queue.json); MONBAN stands in
+  // the gate's opening to the right of him
   'gate-ots-monban': {
-    from: C(1.08, 50, 62),
-    to: C(1.17, 52, 60),
+    from: C(1.08, 54, 62),
+    to: C(1.17, 57, 60),
     dur: 7,
     reframe: 0.9,
-    layers: [
-      { src: 'monban', x: 52, y: 86, h: 34, reflect: true, tone: 'brightness(0.86)', halo: true },
-      {
-        src: 'kb-ots',
-        x: 11,
-        y: 112,
-        h: 62,
-        blur: 4,
-        drift: [-3, 0],
-        tone: 'brightness(0.62) contrast(1.06) sepia(0.4) saturate(1.25)',
-        key: 'linear-gradient(250deg, rgba(255,190,110,.85) 0%, rgba(255,160,95,.3) 45%, rgba(30,30,60,.5) 100%)',
-        rim: 'rgba(255,205,140,.7)',
-      },
-    ],
+    layers: [{ src: 'monban', x: 64, y: 86, h: 34, reflect: true, tone: 'brightness(0.86)', halo: true }],
     cast: ['MONBAN'],
   },
   // …and the reverse: KIMORIN at the gate facing us (painted, his mouth moving with the voice), MONBAN's back big and

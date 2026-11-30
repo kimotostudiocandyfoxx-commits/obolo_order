@@ -89,7 +89,7 @@ export const DAY2: Step[] = [
   { t: 'bgm', track: 'd2-kimorin' },
   { t: 'say', who: 'KIMORIN', text: 'なんですか、この怪しい建物は。' }, // こちらの横まで歩いてきて、本部の建物を、下から上まで、じろじろと見上げる
   // A4 shot / reverse shot (playtest 2026-11-28, story M-R347): MONBAN over KIMORIN's shoulder, then KIMORIN
-  { t: 'still', image: 's/d2-gate-near', shot: 'gate-ots-monban', fade: 0.35 },
+  { t: 'still', image: 's/d2-gate-near-ots', shot: 'gate-ots-monban', fade: 0.35 },
   { t: 'say', who: 'MONBAN', text: '誰だお前…。' },
   // M-R348 (the client's shortened day 2): KIMORIN walks right up to MONBAN — 「…キリンです。」 — and presses Pinpon 2.5:
   // ピンポン♪, the two cut-ins (the paw on the button, the ○ on the box on his head; playtest 2026-11-28), シーン……
@@ -106,7 +106,7 @@ export const DAY2: Step[] = [
   { t: 'wait', s: 1.2 },
   { t: 'still', image: 's/pp-head', shot: 'pp-head', fade: 0.08 },
   { t: 'wait', s: 1.6 },
-  { t: 'still', image: 's/d2-gate-near', shot: 'gate-ots-monban', fade: 0.12 }, // シーン……
+  { t: 'still', image: 's/d2-gate-near-ots', shot: 'gate-ots-monban', fade: 0.12 }, // シーン……
   { t: 'say', who: 'MONBAN', text: '、、、、' },
   { t: 'bgm', track: 'd2-kimorin' },
   // he shows the button, proudly, to us and MONBAN — the device itself on screen for 「これが。」
@@ -116,12 +116,12 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'これは私が発明した、持ち運び式完全肯定型デバイス『ピンポン2.5』です。' },
   { t: 'say', who: 'KIMORIN', text: 'どんな適当なことを言っても、ボタン一つで、必ず大正解してしまうのです！' },
   // MONBAN asks again, KIMORIN finally gives his name (client 2026-11-29, script fc447751)
-  { t: 'still', image: 's/d2-gate-near', shot: 'gate-ots-monban', fade: 0.1 },
+  { t: 'still', image: 's/d2-gate-near-ots', shot: 'gate-ots-monban', fade: 0.1 },
   { t: 'say', who: 'MONBAN', text: '……………。' },
   { t: 'say', who: 'MONBAN', text: '誰だ…お前は…。' },
   { t: 'still', image: 's/rv-kimorin', shot: 'gate-rv-kimorin', fade: 0.1 },
   { t: 'say', who: 'KIMORIN', text: '申し遅れました。わたしは、このように、思いついたことを、なんでも発明してしまう。天才発明家、KIMORINです。' },
-  { t: 'still', image: 's/d2-gate-near', shot: 'gate-ots-monban', fade: 0.1 },
+  { t: 'still', image: 's/d2-gate-near-ots', shot: 'gate-ots-monban', fade: 0.1 },
   { t: 'say', who: 'MONBAN', text: 'この先はObolo Orderしか入れない…帰れ…。' },
   { t: 'still', image: 's/rv-kimorin', shot: 'gate-rv-kimorin', fade: 0.1 },
   { t: 'say', who: 'KIMORIN', text: 'おやおや、帰れは失礼なのでは？　なぜなら、私は！招待客なんですよー？' },
