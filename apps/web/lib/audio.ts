@@ -1,6 +1,6 @@
 'use client';
 
-import { NEO_PITCH, parseTtsUrl } from '@obolo/shared';
+import { NEO_PITCH, parseTtsUrl, pauseText } from '@obolo/shared';
 import { getBlob } from './api/idb';
 import { audioCtx } from './onboarding/audio';
 import { playClip, type Clip } from './voice/webVoice';
@@ -107,7 +107,8 @@ export async function toggleAudio(url: string): Promise<void> {
   if (url.startsWith('tts:')) {
     const tts = parseTtsUrl(url)!;
     const text = tts.text;
-    const u = new SpeechSynthesisUtterance(text);
+    // client 2026-11-30: a written pause (「、、、」「……」) is read as one 、 at most (@obolo/shared voicePause.ts)
+    const u = new SpeechSynthesisUtterance(pauseText(text));
     u.lang = /[\u3040-\u30ff\u4e00-\u9faf]/.test(text) ? 'ja-JP' : 'en-US';
     const voice = speechSynthesis.getVoices().find((v) => v.lang.replace('_', '-').startsWith(u.lang.slice(0, 2)));
     if (voice) u.voice = voice;

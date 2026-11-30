@@ -100,7 +100,8 @@ export interface UploadedVideo {
 export type Paid = { confirm?: MakeConfirm; /** the spell said yes to (its key is confirm.spell) */ spell?: SpellTag[]; /** R13: a song's lyrics with metatags (the yes covers them too) */ lyrics?: SongLyrics };
 
 /** R12: what the Moon atelier's chat sends with a message (BuddyChatBody) */
-export type BuddyChatOpts = { history?: { role: 'user' | 'buddy'; text: string }[]; canMake?: boolean };
+/** `pictures: false`: no picture in this talk at all (day 2's first talk with the newborn {bati}, client 2026-11-30) */
+export type BuddyChatOpts = { history?: { role: 'user' | 'buddy'; text: string }[]; canMake?: boolean; pictures?: boolean };
 
 export interface Api {
   readonly mode: 'live' | 'demo';

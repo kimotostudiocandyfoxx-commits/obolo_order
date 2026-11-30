@@ -265,7 +265,8 @@ export function VoiceText({
         {at >= value.length && mid}
       </p>
       {sel && !locked && (
-        <div className={`flex items-center justify-center gap-2 ${toolClass}`} data-testid="voice-tools">
+        // client 2026-11-30: 〔けす〕 at the right, under the end of the words (where a phone's ⌫ is), not in the middle
+        <div className={`flex w-full items-center justify-end gap-2 pr-1 ${toolClass}`} data-testid="voice-tools">
           <button type="button" className={btn} onClick={edit.del} disabled={!range && sel.a === 0} data-testid={range ? 'voice-del-range' : 'voice-del'}>
             <EraseGlyph />
             {range ? EDIT_WORDS.delRange : EDIT_WORDS.del}

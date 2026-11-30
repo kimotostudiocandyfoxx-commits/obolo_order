@@ -118,6 +118,11 @@ export const BuddyChatBody = z.object({
     .optional(),
   /** R12: the chat can make works (the Moon atelier): the reply may say it is a making request (`make`) */
   canMake: z.boolean().optional(),
+  /**
+   * client 2026-11-30: false — no picture in this talk at all (day 2's first talk with the newborn {bati}). Otherwise
+   * {bati} draws only when the member's own message asks to see one (batiPicture.ts asksForPicture).
+   */
+  pictures: z.boolean().optional(),
 });
 export type BuddyChatBody = z.infer<typeof BuddyChatBody>;
 /** 〔🖼 絵で見る〕 under one of Bati's answers */

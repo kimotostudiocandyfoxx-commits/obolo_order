@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { pauseText } from '@obolo/shared';
 import { makeRenderer } from '@/lib/puni/gl';
 import { createBlob, N, poke, step, type Blob } from '@/lib/puni/physics';
 
@@ -174,7 +175,7 @@ export function PuniImageStage() {
       // a stand-in voice for the test (real posts play their own voice)
       try {
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(pic.line);
+        const u = new SpeechSynthesisUtterance(pauseText(pic.line));
         u.lang = 'ja-JP';
         u.pitch = 1.6;
         u.rate = 1.1;

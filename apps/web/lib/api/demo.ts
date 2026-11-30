@@ -218,13 +218,14 @@ import {
 import { findOrderPass, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
+import { asksForPicture } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
 import { castLook } from '@/lib/talk/demoLooks';
 import { getBlob, putBlob } from './idb';
 import { demoUnfurl } from './demoUnfurl';
 import { tokenStore } from './token';
-import { ApiError, type Api, type Paid } from './types';
+import { ApiError, type Api, type BuddyChatOpts, type Paid } from './types';
 import { afterLookStep, backLookStep, canLookStep, canLookStepBack, EMPTY_LOOK_STEPS, foodNameByRules, lookStepView, type LookPick4Result, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
 import { BIRTH_YEAR_REQUIRED_WORDS, clampVoiceTune, CUTE_VOICE_RATE, cuteVoiceMana, isDefaultVoiceTune, isVoiceVersion, validBirthYear, VOICE_TUNE_DEFAULT, type VoiceVersion } from '@obolo/shared';
 import { incantNorm, premiumRequest, songVoiceKey, songVoiceQuote, type IncantView, type SongVoiceQuoteView, type SongVoiceUseView, type SongVoiceVersion } from '@obolo/shared';
@@ -920,9 +921,9 @@ export class DemoApi implements Api {
     return { usedToday: this.s.quota[`${this.uid()}:${today()}`] ?? 0, freeDaily: BUDDY_FREE_DAILY_MESSAGES };
   }
 
-  async buddyChat(text: string, locale: Locale) {
+  async buddyChat(text: string, locale: Locale, opts?: BuddyChatOpts) {
     // the review page with no account: {bati} answers with the stand-ins (no memory, no quota)
-    if (!this.signedIn()) return guestBuddyChat(text, locale);
+    if (!this.signedIn()) return guestBuddyChat(text, locale, undefined, opts);
     const id = this.uid();
     const qk = `${id}:${today()}`;
     const used = (this.s.quota[qk] ?? 0) + 1;
@@ -931,7 +932,8 @@ export class DemoApi implements Api {
     const b = this.buddyOf(id);
     await sleep(700 + Math.random() * 600);
     // M-R208 offline: "〜の絵を見せて" brings a local picture, a question a made-up source link (no network)
-    const drawn = /絵|描いて|見た目|picture|draw/i.test(text);
+    // client 2026-11-30: a picture only when asked for, and none in a talk without pictures (the first talk)
+    const drawn = opts?.pictures !== false && asksForPicture(text);
     const looked = !drawn && /[?？]|いつ|どこ|なに|何|いくつ|ニュース|天気/.test(text);
     // M-R222: only the member's own 「覚えといて」 keeps something (the same rules as the server); 「〇〇って呼んで」 the 呼び方
     const ask = this.s.users[id]?.bati ? rememberRequest(text) : null;
@@ -3464,9 +3466,9 @@ function demoUnlocked(u: Me) {
  * {bati}'s answer with no account (the review page, story chat 2026-11-22): the offline demo's reply — a drawn picture for
  * 「〜の絵」, a made-up source link for a question — so the chat shows its lookups, pictures and maps without a login or AI.
  */
-export async function guestBuddyChat(text: string, locale: Locale, name = locale === 'en' ? 'Bati' : 'バティ'): Promise<BuddyChatResponse> {
+export async function guestBuddyChat(text: string, locale: Locale, name = locale === 'en' ? 'Bati' : 'バティ', opts?: BuddyChatOpts): Promise<BuddyChatResponse> {
   await sleep(700 + Math.random() * 600);
-  const drawn = /絵|描いて|見た目|picture|draw/i.test(text);
+  const drawn = opts?.pictures !== false && asksForPicture(text);
   const looked = !drawn && /[?？]|いつ|どこ|なに|何|いくつ|ニュース|天気/.test(text);
   const reply = drawn ? (locale === 'en' ? 'I drew it for you!' : '絵を描いてみたよ！') : cannedReply(text, name, [], locale);
   const t0 = Date.now();

@@ -1,6 +1,8 @@
 import { meterFish } from '@obolo/ai';
 import { HttpStatus, Logger } from '@nestjs/common';
+import { isSung, pauseText } from '@obolo/shared';
 import { apiError } from '../common/errors';
+import { tightenPauses } from './audio';
 import { packMsg } from './msgpack';
 
 /**
@@ -51,10 +53,26 @@ export interface TtsOptions {
   /** extra audio prompts (bytes + transcript). Sent as msgpack, like the official SDK. */
   references?: { audio: Buffer; text: string }[];
   temperature?: number;
+  /**
+   * client 2026-11-30 (@obolo/shared voicePause.ts): the long silences of the take are cut (ffmpeg) unless 'keep' — a
+   * caller whose own ffmpeg chain cuts them already (the story's line voices: storyVoiceFilter). A sung text
+   * ([singing]) is never cut, nor are its words changed.
+   */
+  pauses?: 'cut' | 'keep';
 }
 
-/** Read (or, with a leading [singing] tag, sing) a text in a voice model. Returns MP3 bytes. */
+/**
+ * Read (or, with a leading [singing] tag, sing) a text in a voice model. Returns MP3 bytes (128 kbit/s, constant).
+ * Client 2026-11-30: a spoken text is sent with its written pauses (「、、、」「……」) as one 「、」 at most, and the long
+ * silences of what comes back are cut — every voice read through here (the chat's {bati}, KIMORIN, the cute voice …).
+ */
 export async function textToSpeech(key: string, model: string, o: TtsOptions): Promise<Buffer> {
+  const sung = isSung(o.text);
+  const raw = await fishTts(key, model, sung ? o : { ...o, text: pauseText(o.text) });
+  return sung || o.pauses === 'keep' ? raw : tightenPauses(raw, 128);
+}
+
+async function fishTts(key: string, model: string, o: TtsOptions): Promise<Buffer> {
   const payload = {
     text: o.text,
     reference_id: o.referenceId,

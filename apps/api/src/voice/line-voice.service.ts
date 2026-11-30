@@ -1,6 +1,6 @@
 import { meteredGemini } from '@obolo/ai';
 import { Inject, Injectable, Logger, Optional, type OnModuleInit } from '@nestjs/common';
-import { BATI_VOICE_SPEED, batiSpeakSpeed, fillNames, OBOLON_NAME_LINES, readNamesAloud, speakText, spokenChars, spokenName, storyVoiceFilter, storyVoicePrompt, type LineVoiceNowBody, type LineVoiceNowView, type LineVoicesBody, type LineVoicesView, type NameLines, type StoryNames } from '@obolo/shared';
+import { BATI_VOICE_SPEED, batiSpeakSpeed, fillNames, OBOLON_NAME_LINES, readNamesAloud, speakText, spokenChars, spokenName, storyVoiceFilter, storyVoicePrompt, ttsText, type LineVoiceNowBody, type LineVoiceNowView, type LineVoicesBody, type LineVoicesView, type NameLines, type StoryNames } from '@obolo/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -12,6 +12,7 @@ import type { JobPayloads, JobQueue } from '../infra/queue';
 import { KV, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { BatiVoiceService } from './bati-voice.service';
+import { tightenPauses } from './audio';
 import { textToSpeech } from './fish.client';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
@@ -260,7 +261,7 @@ export class LineVoiceService implements OnModuleInit {
     // R14: quicker and punchier — asked of the voice, and the story's tempo × BATI_VOICE_SPEED (ffmpeg atempo: the pitch stays)
     const brief = `${bati.brief ?? ''} Lively, crisp and punchy delivery, no dragging pauses`.trim();
     const p: JobPayloads['voice.line'] = { userId, hash: '', origin, who: BATI, text, spec: { ...spec, brief: spec.brief ? `${spec.brief}. Lively, crisp and punchy delivery` : undefined }, brief, model: BATI_SAYS_MODEL, tempo: nl.tempo * speed };
-    const mp3 = await this.slot(() => this.gemini(p, storyVoiceFilter(p.spec, p.tempo)));
+    const mp3 = await tightenPauses(await this.slot(() => this.gemini(p, storyVoiceFilter(p.spec, p.tempo))), 64);
     const m = await this.media.storeAudio(userId, 'audio/mpeg', mp3, origin);
     return keep(m.url);
   }
@@ -301,7 +302,7 @@ export class LineVoiceService implements OnModuleInit {
       const quick: JobPayloads['voice.line'] = p.spec.model ? p : { ...p, model: BATI_SAYS_MODEL };
       const filter = storyVoiceFilter(quick.spec, quick.tempo);
       const raw = quick.spec.model ? await this.fish(quick, filter) : await this.gemini(quick, filter, 2);
-      const m = await this.media.storeAudio(userId, 'audio/mpeg', await level(raw), origin);
+      const m = await this.media.storeAudio(userId, 'audio/mpeg', await tightenPauses(await level(raw), 64), origin);
       await this.db.write.insert(lineVoices).values({ userId, hash: it.hash, url: m.url }).onConflictDoNothing();
       return done(m.url, `${listed.who}, ${quick.spec.model ? 'fish' : quick.model}`);
     } catch (e) {
@@ -356,7 +357,9 @@ export class LineVoiceService implements OnModuleInit {
     const off = (sec: number) => (chars / sec > 13 ? 9 : Math.abs(Math.log(chars / sec / pace)));
     let best: { mp3: Buffer; off: number } | null = null;
     for (let take = 0; take < 3; take++) {
-      const mp3 = p.spec.model ? await this.fish(p, filter) : await this.gemini(p, filter);
+      // client 2026-11-30: no long silence inside the line (@obolo/shared voicePause.ts; our MP3s are 64 kbit/s) — cut
+      // before it is timed, as the pre-made lines its pace is measured from are
+      const mp3 = await tightenPauses(p.spec.model ? await this.fish(p, filter) : await this.gemini(p, filter), 64);
       const o = off(seconds(mp3));
       if (!best || o < best.off) best = { mp3, off: o };
       if (chars < 6 || best.off < 0.12) break;
@@ -366,7 +369,7 @@ export class LineVoiceService implements OnModuleInit {
 
   private async fish(p: JobPayloads['voice.line'], filter: string): Promise<Buffer> {
     if (!this.cfg.FISH_API_KEY) throw new Error('FISH_API_KEY is not set');
-    const raw = await textToSpeech(this.cfg.FISH_API_KEY, this.cfg.FISH_MODEL, { text: speakText(p.text), referenceId: p.spec.model! });
+    const raw = await textToSpeech(this.cfg.FISH_API_KEY, this.cfg.FISH_MODEL, { text: ttsText(p.text), referenceId: p.spec.model!, pauses: 'keep' });
     return finish(raw, [], filter);
   }
 

@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { cutPauses } from '@obolo/shared';
 
 /**
  * Any browser recording (webm / mp4 / …) → 44.1 kHz mono MP3 with ffmpeg, trimmed to `maxSec`; `semitones`
@@ -61,4 +62,65 @@ export async function loudness(input: Buffer): Promise<{ meanDb: number; maxDb: 
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   }
+}
+
+/**
+ * Client 2026-11-30 (@obolo/shared voicePause.ts): a voice service's MP3 with its long silences cut — the head, every
+ * pause longer than PAUSE_CUT.overSec down to keepSec, the tail. ffmpeg only decodes (mono PCM) and encodes again
+ * (`kbps` constant: callers time an MP3 by its bytes); the cut itself is @obolo/shared cutPauses, the same on every
+ * ffmpeg (silenceremove changed in 6.1: the API's image has 5.1). The speed and the pitch are not touched. Never loses
+ * a voice: when ffmpeg fails or is late, the take comes back as it was.
+ */
+export async function tightenPauses(mp3: Buffer, kbps = 128, timeoutMs = 15_000): Promise<Buffer> {
+  // not a sound at all (a stub in a test, an error page): nothing to cut
+  if (mp3.length < 2000) return mp3;
+  const dir = await mkdtemp(join(tmpdir(), 'obolo-pause-'));
+  const src = join(dir, 'in.mp3');
+  try {
+    await writeFile(src, mp3);
+    const raw = await ffmpegPipe(decodeArgs(src), null, timeoutMs);
+    // a copy: a Buffer may start at an odd offset of its memory, an Int16Array may not
+    const pcm = new Int16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + (raw.length & ~1)));
+    const cut = cutPauses(pcm, PAUSE_RATE);
+    if (cut === pcm) return mp3;
+    const out = await ffmpegPipe(encodeArgs(kbps), Buffer.from(cut.buffer, cut.byteOffset, cut.byteLength), timeoutMs);
+    return out.length > 1000 ? out : mp3;
+  } catch {
+    return mp3;
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
+/** the rate the voices are cut at (mono, 16 bit) */
+export const PAUSE_RATE = 44100;
+/** ffmpeg's arguments: the sound at `src` → mono 16-bit PCM on stdout */
+export const decodeArgs = (src: string): string[] => ['-hide_banner', '-loglevel', 'error', '-i', src, '-vn', '-ac', '1', '-ar', String(PAUSE_RATE), '-f', 's16le', 'pipe:1'];
+/** ffmpeg's arguments: mono 16-bit PCM on stdin → MP3 on stdout (constant bit rate) */
+export const encodeArgs = (kbps: number): string[] => ['-hide_banner', '-loglevel', 'error', '-f', 's16le', '-ar', String(PAUSE_RATE), '-ac', '1', '-i', 'pipe:0', '-b:a', `${kbps}k`, '-map_metadata', '-1', '-f', 'mp3', 'pipe:1'];
+
+function ffmpegPipe(args: string[], input: Buffer | null, timeoutMs: number): Promise<Buffer> {
+  return new Promise<Buffer>((resolve, reject) => {
+    const p = spawn('ffmpeg', args);
+    const chunks: Buffer[] = [];
+    let err = '';
+    const timer = setTimeout(() => {
+      p.kill('SIGKILL');
+      reject(new Error('ffmpeg: too slow'));
+    }, timeoutMs);
+    p.stdout.on('data', (d: Buffer) => chunks.push(d));
+    p.stderr.on('data', (d: Buffer) => (err += d.toString()));
+    p.on('error', (e) => {
+      clearTimeout(timer);
+      reject(e);
+    });
+    p.on('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0 && chunks.length) resolve(Buffer.concat(chunks));
+      else reject(new Error(err.slice(-300) || `ffmpeg ${code}`));
+    });
+    p.stdin.on('error', () => {});
+    if (input) p.stdin.end(input);
+    else p.stdin.end();
+  });
 }
