@@ -2,7 +2,7 @@
   "note": "Claude Code が作る物語の動画（Seedance 2.5・Runware）。items に { id, prompt, first?, last?, refs?, duration?, resolution?, audio? } を足して push すると作る（id ごとに1回。作り直しは redo に id）。保存先 apps/web/public/onboarding/m<id>.mp4（720×1280・1MB以下）。めやす：720p 約35円/秒、480p 約15円/秒。 parallel：同時に作る本数（既定1。残高に余裕があれば4）。",
   "model": "bytedance:seedance@2.5",
   "always": "Vertical 9:16 cinematic shot for a Japanese mobile story game: highly detailed dark fantasy with glowing gold light, the finest anime film quality, smooth camera. No text, no letters, no logos, no watermark.",
-  "redo": [],
+  "redo": ["d2-kimorin-back-normal"],
   "items": [
     {
       "id": "d1-open",
@@ -224,9 +224,9 @@
     {
       "id": "d2-kimorin-back-normal",
       "duration": 5,
-      "first": "apps/web/public/onboarding/s/d2-dragon.jpg",
-      "last": "apps/web/public/onboarding/s/d2-kimorin-after.jpg",
-      "prompt": "The giant many-armed dragon glows, shrinks and folds back in a swirl of light and water drops, becoming again the small fox-masked character in the red robe, now with one little white dragon wing between his tail feathers and his round sunglasses up on his hood. This fox-masked character's eyes never open: only thin glowing blue slits on the white mask, no other eyes anywhere."
+      "first": "apps/web/public/onboarding/s/d2-kimorin-labcoat-before.jpg",
+      "last": "apps/web/public/onboarding/s/d2-kimorin-after-nowing.jpg",
+      "prompt": "The small fox-masked character stands still in the moonlit marble hall while a swirl of warm golden light and glittering water drops spirals up around him: his white laboratory coat, the brass goggles on his forehead, the small silver box on his head and the push button in his paw all melt into the light, and the light settles into a deep red velvet robe with a hood over his head and round black sunglasses over his eyes. His round fan of black-and-white tail feathers with red-orange tips stays the same behind him the whole time. He has NO wings at any moment: no dragon wing, no white wing, no feathered wing on his back or shoulders, nothing growing out of his back. The camera stays still. This fox-masked character's eyes never open: only thin glowing blue slits on the white mask, no other eyes anywhere."
     },
     {
       "id": "d2-step-in",
@@ -580,6 +580,7 @@
     },
     {
       "id": "rec2-photos",
+      "hold": true,
       "duration": 5,
       "audio": false,
       "first": "apps/web/public/onboarding/s/rec2-photos.jpg",
@@ -640,6 +641,7 @@
     },
     {
       "id": "arr-moon-land",
+      "hold": true,
       "duration": 5,
       "audio": false,
       "first": "apps/web/public/onboarding/s/rocket-moon.jpg",
@@ -661,6 +663,7 @@
     },
     {
       "id": "arr-mercury-in",
+      "hold": true,
       "duration": 5,
       "audio": false,
       "first": "apps/web/public/onboarding/s/rocket-mercury.jpg",
