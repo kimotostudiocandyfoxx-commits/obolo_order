@@ -22,6 +22,7 @@ import type { PlayStageProps } from '../PlayView';
 import type { ProfilePerson } from '../Profile';
 import { defaultOpener, type OpenWork, type WorkOpener } from '../WorkView';
 import m from './Saturn.module.css';
+import { Shades } from './Shades';
 
 /** the pictures of the profile's 2D stage (the prototype's sat6-floor / sat6-spk) */
 const STAGE_FLOOR = '/planets/saturn/floor.webp';
@@ -220,6 +221,8 @@ function Groove({ cfg, people, onEnd, openProfile }: PlayStageProps) {
         return (
           <div key={r.k} className={`${m.orb} ${popped ? m.popped : ''}`} style={{ transform: `translate3d(${at.x}px,${at.y}px,0) translate(-50%,-50%) scale(${at.s})`, zIndex: popped ? 50 + r.k : 2 }} data-testid="orb">
             {popped ? <img className={m.orbChibi} src={chibiOf(p)} alt="" draggable={false} /> : <img className={m.orbBall} src={fig} alt="" draggable={false} style={{ transform: `rotate(${spin}deg)` }} />}
+            {/* M-R369 (client 2026-11-30): in the cypher every kororin wears round sunglasses — they drop on with a snap */}
+            {!popped && <Shades kind="round" className={m.orbShades} />}
             {popped && ms - popAt < 700 && <Drops x={60} y={60} r={50} />}
             {popped && ms >= popAt + VOICE_AFTER_POP_MS && (
               <div className={m.bubo} data-testid="orb-words">

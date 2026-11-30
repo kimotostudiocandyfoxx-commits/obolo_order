@@ -103,7 +103,8 @@ export function StoryNewHome({
       chibi: who?.chibiPic ?? '/planets/sample/chibi-user.webp',
     };
   }, [view.owner.name, who, p, place]);
-  const hooks = useMemo(() => planetHooks(p, { load: (w) => songOf(null, w), sky: sampleSky(p), me, past: async (x) => (x.works.length ? x.works : samplePast(x)), game: sampleGame }), [p, me]);
+  // M-R369 (client 2026-11-30): {neo}'s own record holds only what they made and flew — never the sample's pile
+  const hooks = useMemo(() => planetHooks(p, { load: (w) => songOf(null, w), sky: sampleSky(p), me, past: async (x) => (x.works.length || x.mine ? x.works : samplePast(x)), game: sampleGame }), [p, me]);
 
   const [door, setDoor] = useState(false);
   const done = useRef(false);
