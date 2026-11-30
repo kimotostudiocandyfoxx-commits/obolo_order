@@ -145,18 +145,20 @@ const OTS = (obolon?: ShotLayer['anim']): ShotLayer[] => [
 export const FOREGROUNDS: Record<string, ShotLayer[]> = {
   // day 2, through the gate into the Earth temple on day 1's film (client 2026-11-29): KIMORIN (lab coat) walks with us,
   // his back soft in the near corner, lit warm by the temple's gold — seen straight from behind, looking ahead
-  // (kb-back-straight, client 2026-11-29; painted 2026-11-30)
+  // (kb-back-straight, client 2026-11-29; painted 2026-11-30). Client 2026-11-30: it still read roughly cut and turned
+  // a little diagonally — repainted perfectly from behind, walking away toward the temple, the goggles pushed up (after
+  // 「実は…」), on green and cut model-first (kb-back-straight-2, M-R370); a little nearer the middle, the rim softer
   'kimorin-walk': [
     {
-      src: 'kb-back-straight',
-      x: 22,
+      src: 'kb-back-straight-2',
+      x: 28,
       y: 124,
       h: 60,
       blur: 3.5,
-      drift: [-1.5, -1.5],
+      drift: [0, -1.5],
       tone: 'brightness(0.58) contrast(1.05) saturate(0.95)',
       key: 'linear-gradient(200deg, rgba(255,205,130,.6) 0%, rgba(255,175,100,.3) 45%, rgba(20,14,10,.6) 100%)',
-      rim: 'rgba(255,215,150,.6)',
+      rim: 'rgba(255,215,150,.35)',
     },
   ],
   'kimorin-watch': [
