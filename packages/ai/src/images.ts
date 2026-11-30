@@ -498,11 +498,12 @@ export function batiSeedRule(s: BatiSeed | null | undefined): string {
  * The flat background a picture that is cut out is painted on (cut-out review 2026-11-23): a pure key colour chosen
  * far from the character's own colours (apps/api/src/media/keying.ts chooseKey), never the mid-grey of before — grey
  * shading, white masks and silver were eaten by it and its fringe stayed. `key` is the words for the colour, e.g.
- * "pure chroma-key green (#00FF00)".
+ * "pure chroma-key green (#00FF00)". M-R370 (2026-11-30): EVERY picture that is cut out later is painted on one, chosen
+ * per picture (never a fixed colour, never white): the kororin and butterfly designs too.
  */
 export const DEFAULT_KEY_WORDS = 'pure chroma-key green (#00FF00)';
 export const keyedBackground = (key: string = DEFAULT_KEY_WORDS) =>
-  `a perfectly flat, solid ${key} background — one single even colour everywhere around it, also in the gaps — with no floor, no shadow, no light spill and no other objects; nothing on the character is that colour`;
+  `a perfectly flat, solid ${key} background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it`;
 
 export function batiPrompt(food: string, fromBody = false, kind: BatiSeedKind = 'food', key: string = DEFAULT_KEY_WORDS): string {
   // M-R218 / M-R223: a {bati} born from a sound or a word carries it as a small motif (the body is restyled like the food's)
@@ -605,7 +606,7 @@ export function neoFromReferencePrompt(a: { liked?: string; twist?: string }, va
  * character with butterfly wings holding a round sticker book, in the style of the client's
  * パタパタ butterflies (style sheet).
  */
-export function butterflyPrompt(description: string, hasReference: boolean, variant: number): string {
+export function butterflyPrompt(description: string, hasReference: boolean, variant: number, key: string = DEFAULT_KEY_WORDS): string {
   const moods = ['happy and smiling', 'calm and gentle', 'proud and cheerful', 'shy with a soft smile'];
   return (
     'Draw ONE cute chibi character with butterfly wings, in exactly the art style of the FIRST attached image (the style sheet): ' +
@@ -617,7 +618,7 @@ export function butterflyPrompt(description: string, hasReference: boolean, vari
     `Character concept: "${description}". Mood: ${moods[variant % moods.length]}. ` +
     (hasReference ? 'Use the SECOND attached image as the character to turn into this butterfly (keep its colours, face and motifs). ' : '') +
     'Composition: front view, the whole character and both wings fully visible and centered, filling about 85% of a square frame. ' +
-    'Background: plain flat pure white (#FFFFFF), no ground, no shadow, no other objects. No text, no letters, no logo, no watermark. ' +
+    `Background: ${keyedBackground(key)}. No text, no letters, no logo, no watermark. ` +
     ORIGINAL
   );
 }
@@ -627,7 +628,7 @@ export function butterflyPrompt(description: string, hasReference: boolean, vari
  * in the style of the FIRST attached image (the base kororin), its body never changes; the member's words become its
  * colours, patterns, the band around its lower body and a small charm. Sunglasses up on the forehead, eyes visible.
  */
-export function kororinPicPrompt(description: string, hasReference: boolean, variant: number): string {
+export function kororinPicPrompt(description: string, hasReference: boolean, variant: number, key: string = DEFAULT_KEY_WORDS): string {
   const moods = ['happy and smiling', 'cheerful with a tiny wink feel', 'calm and gentle', 'excited'];
   return (
     'Draw ONE kororin character in exactly the style of the FIRST attached image (the base kororin): a small squishy takoyaki ball ' +
@@ -638,12 +639,12 @@ export function kororinPicPrompt(description: string, hasReference: boolean, var
     `and one small charm or accessory it wears or holds. Mood: ${moods[variant % moods.length]}. ` +
     (hasReference ? 'Use the SECOND attached image only for a hint of colours and motifs (never its face or body). ' : '') +
     'Composition: full body, front view, centered, about 75% of a square frame, nothing cut off. ' +
-    'Background: plain flat pure white (#FFFFFF), no ground, no shadow, no other objects. No text, no letters, no logo, no watermark. ' +
+    `Background: ${keyedBackground(key)}. No text, no letters, no logo, no watermark. ` +
     ORIGINAL
   );
 }
 
-export function puniPicPrompt(description: string, hasReference: boolean, variant: number): string {
+export function puniPicPrompt(description: string, hasReference: boolean, variant: number, key: string = DEFAULT_KEY_WORDS): string {
   const moods = ['happy and smiling', 'cheerful with a tiny wink feel', 'sleepy and calm', 'excited'];
   const shades = ['thin gold frames with dark lenses', 'thick black frames with pink-tinted lenses', 'white frames with mirrored blue lenses', 'tortoiseshell frames with amber lenses'];
   return (
@@ -656,7 +657,7 @@ export function puniPicPrompt(description: string, hasReference: boolean, varian
     `It wears small round sunglasses pushed UP on its forehead, above the eyes (the eyes stay visible): ${shades[variant % shades.length]}. ` +
     (hasReference ? 'Use the SECOND attached image only as loose inspiration for colours and motifs, turned into this round mascot. ' : '') +
     'Composition: the round body is centered and fills about 80% of a square frame, front view, nothing cut off. ' +
-    'Background: plain flat pure white (#FFFFFF), no ground, no shadow, no other objects. No text, no letters, no logo, no watermark. ' +
+    `Background: ${keyedBackground(key)}. No text, no letters, no logo, no watermark. ` +
     ORIGINAL
   );
 }

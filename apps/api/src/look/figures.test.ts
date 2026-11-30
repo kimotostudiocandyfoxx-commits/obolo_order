@@ -204,19 +204,20 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     const chibi = painted.filter((p) => p.f === 'saturnChibi');
     expect(chibi).toHaveLength(FIGURE_TRIES);
     expect(e[triesKey('saturnChibi')]).toBe(String(FIGURE_TRIES));
-    // a figure normally on white is asked on the key colour when painted again
-    expect(painted.find((p) => p.f === 'mars')!.prompt).toContain('pure white background');
+    // M-R370: every figure — Mars too, once painted on white — is asked on its key colour from the first painting
+    expect(painted.find((p) => p.f === 'mars')!.prompt).toContain('pure chroma-key green (#00FF00)');
+    expect(painted.find((p) => p.f === 'mars')!.prompt).not.toContain('white background');
     // the others: shown, their painting kept, marked as cut by the checked cut
     expect(e.mars).toMatch(/\.png$/);
     expect(e[srcKey('mars')]).toMatch(/\.jpg$/);
-    expect(e[cutKey('mars')]).toBe('3:colour');
+    expect(e[cutKey('mars')]).toBe('4:colour');
     expect(Object.keys(figuresOf(row.planetFigures, LOOK))).toHaveLength(8);
     // never painted again (its tries are spent)
     await s.make({ userId: 'u1', origin: 'https://api' });
     expect(painted.filter((p) => p.f === 'saturnChibi')).toHaveLength(FIGURE_TRIES);
   });
 
-  it('M-R326: a repaint is asked on the key colour, also for a figure normally painted on white', async () => {
+  it('M-R370: the boat (once painted on white) is painted on its key colour, and so is its repaint', async () => {
     const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null as FigureStore | null };
     const { s, painted } = make(row);
     ladder.run = async (a) => {
@@ -230,10 +231,12 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     }
     const boat = painted.filter((p) => p.f === 'mercury').map((p) => p.prompt);
     expect(boat).toHaveLength(2);
-    expect(boat[0]).toContain('Plain solid pure white background');
-    expect(boat[1]).not.toContain('pure white background');
-    expect(boat[1]).toContain('pure chroma-key green (#00FF00)');
-    expect(row.planetFigures![LOOK][cutKey('mercury')]).toBe('3:repaint');
+    for (const b of boat) {
+      expect(b).not.toContain('white background');
+      expect(b).toContain('pure chroma-key green (#00FF00)');
+      expect(b).toContain('no gradient');
+    }
+    expect(row.planetFigures![LOOK][cutKey('mercury')]).toBe('4:repaint');
     expect(row.planetFigures![LOOK][triesKey('mercury')]).toBe('2');
   });
 
@@ -266,7 +269,7 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     const row = {
       avatarUrl: LOOK,
       chibiPicUrl: null,
-      planetFigures: { [LOOK]: { mars: 'https://x/mars.png', venus: 'https://x/venus.png', pluto: 'https://x/pluto.png', [cutKey('pluto')]: '2:colour' } } as FigureStore,
+      planetFigures: { [LOOK]: { mars: 'https://x/mars.png', venus: 'https://x/venus.png', pluto: 'https://x/pluto.png', [cutKey('pluto')]: '4:model' } } as FigureStore,
     };
     const b = make(row);
     (b.s as unknown as { media: { bytesByUrl: unknown } }).media.bytesByUrl = async (_u: string, url: string) => (url.includes('mars') ? withGap : eaten);
@@ -275,13 +278,13 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     const e = row.planetFigures[LOOK];
     // the gap went: a new picture, the old one removed; marked as re-cut
     expect(e.mars).not.toBe('https://x/mars.png');
-    expect(e[cutKey('mars')]).toBe('r3');
+    expect(e[cutKey('mars')]).toBe('r4');
     expect(b.removed).toEqual(['https://x/mars.png']);
     // the eaten one cannot be restored: the figure of before stays, marked for a new painting
     expect(e.venus).toBe('https://x/venus.png');
-    expect(e[cutKey('venus')]).toMatch(/^x3:.*area/);
+    expect(e[cutKey('venus')]).toMatch(/^x4:.*area/);
     // already cut by the checked cut: not touched; nothing is ever painted
-    expect(e[cutKey('pluto')]).toBe('2:colour');
+    expect(e[cutKey('pluto')]).toBe('4:model');
     expect(b.painted).toHaveLength(0);
     // done once
     expect((await b.s.recut('u1', 'https://api')).checked).toBe(0);
@@ -308,8 +311,10 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
 
     // which kept figures the re-cut backfill takes
     expect([needsRecut('uranus', undefined), needsRecut('uranus', '2:colour'), needsRecut('mercury', 'r2'), needsRecut('mercury', 'x2:area')]).toEqual([true, true, true, true]);
-    expect([needsRecut('uranus', '3:colour'), needsRecut('mercury', 'r3:model'), needsRecut('uranus', 'x3:blob'), needsRecut('pluto', '2:colour'), needsRecut('mars', 'r2')]).toEqual([false, false, false, false, false]);
-    const store = { [LOOK]: { uranus: 'https://x/u.png', [cutKey('uranus')]: '2:colour', [srcKey('uranus')]: 'https://x/u.jpg', mercury: 'https://x/m.png', [cutKey('mercury')]: '3:colour', pluto: 'https://x/p.png', [cutKey('pluto')]: '2:colour' } } as FigureStore;
+    // M-R370: every figure cut before the model-first cut (CUT_VERSION 4) is cut again too, whatever its kind
+    expect([needsRecut('uranus', '3:colour'), needsRecut('saturnBall', '3:colour'), needsRecut('pluto', '2:colour'), needsRecut('mars', 'r3'), needsRecut('jupiter', 'x3:fringe')]).toEqual([true, true, true, true, true]);
+    expect([needsRecut('uranus', '4:model'), needsRecut('mercury', 'r4:model'), needsRecut('uranus', 'x4:blob'), needsRecut('saturnBall', '4:repaint'), needsRecut('mars', 'r4')]).toEqual([false, false, false, false, false]);
+    const store = { [LOOK]: { uranus: 'https://x/u.png', [cutKey('uranus')]: '2:colour', [srcKey('uranus')]: 'https://x/u.jpg', mercury: 'https://x/m.png', [cutKey('mercury')]: '4:model', pluto: 'https://x/p.png', [cutKey('pluto')]: '4:colour' } } as FigureStore;
     expect(figuresToRecut(store).map((t) => [t.figure, t.src])).toEqual([['uranus', 'https://x/u.jpg']]);
 
     // the re-cut runs on the kept painting with the gap check, no painting; passed: marked with the new version
@@ -328,7 +333,7 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
       ladder.run = null;
     }
     expect(opts).toEqual([['uranus', { bigHoles: false, gaps: true }, false]]);
-    expect(kept.planetFigures[LOOK][cutKey('uranus')]).toBe('r3:model');
+    expect(kept.planetFigures[LOOK][cutKey('uranus')]).toBe('r4:model');
     expect(kept.planetFigures[LOOK].uranus).not.toBe('https://x/u.png');
     expect(b.painted).toHaveLength(0);
     expect(figuresToRecut(kept.planetFigures)).toEqual([]);

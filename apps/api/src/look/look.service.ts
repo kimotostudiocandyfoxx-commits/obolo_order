@@ -5,7 +5,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import type { BackgroundRemover } from '@obolo/ai';
-import { cutLadder, cutPicture, ladderRecord, llmCutJudge, type LadderResult } from '../media/cutting';
+import { cutByModel, cutLadder, cutPicture, ladderRecord, llmCutJudge, type LadderResult } from '../media/cutting';
+import { KORORIN_BASE, keyForWords, keysClearOf } from '../media/matte';
 import { chooseKey, cutoutKey, KEY_WORDS, moveToKey, onKey, rankKeys, rekeyPrompt, type KeyName } from '../media/keying';
 import { ageBand, BATI_SEED_QUESTION, BATI_WISH_REFUSE, batiEggState, BATI_RESTYLE_TOUCHES, LOOK_HISTORY_MAX, BATI_MAX, BATI_SCRIPT_LINES, batiSeedKind, type BatiEggKind, type BatiNewHatchBody, type BatiSpeechBody, BATI_FACES, BATI_MAGIC_PER_DAY, BATI_RESTYLE_PER_DAY, type BatiRestyleResult, type BatiFace, JOURNEY_DONE, type MakeKind, type MakeConfirm, type SpellTag, spellKey, spellPrompt, type StickerArtBody, type BatiEggBody, type Me, type NeoLookBody, type NeoLookResult, type PuniPicBody, type PuniPicResult, type RefineLookBody, SELF_TALK_FACES, TALK_FACES, type TalkExpression, type TalkFace, type TalkLook } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
@@ -690,7 +691,11 @@ export class LookService {
     const fee = kind === 'puni' ? await this.fee(userId, 'kororinDesign', unlimited) : { refund: async () => undefined };
     const prompt = kind === 'butterfly' ? butterflyPrompt : kororinPicPrompt;
     const painter = kind === 'butterfly' ? this.images : (this.kororinPainter ?? this.looks);
-    const made = await settleWithRetry(kind === 'butterfly' ? 2 : (this.cfg?.KORORIN_CANDIDATES ?? PUNI_PIC_CANDIDATES), (i) => painter.generate(prompt(body.description, !!reference, i), i, refs));
+    // M-R370: painted on a flat key colour that is nowhere in the design — measured on the inspiration picture when there
+    // is one (among the keys clear of the kororin's own takoyaki colours), else guessed from the member's words
+    const base = kind === 'puni' ? KORORIN_BASE : [];
+    const bgKey: KeyName = reference ? await chooseKey(reference.data, keysClearOf(base)).catch(() => keyForWords(body.description, base)) : keyForWords(body.description, base);
+    const made = await settleWithRetry(kind === 'butterfly' ? 2 : (this.cfg?.KORORIN_CANDIDATES ?? PUNI_PIC_CANDIDATES), (i) => painter.generate(prompt(body.description, !!reference, i, KEY_WORDS[bgKey]), i, refs));
     const candidates = [];
     for (const r of made) {
       if (r.status !== 'fulfilled') {
@@ -699,7 +704,7 @@ export class LookService {
       }
       try {
         // M-R325 / M-R326: cut and checked; a candidate whose cut fails (also by the model) is not offered
-        const cut = await cutLadder({ first: { ...r.value, background: 'plain' }, out: 512, kind: 'figure', opt: { noShadow: kind === 'puni' }, model: this.cutModel, judge: llmCutJudge(this.llm) });
+        const cut = await cutLadder({ first: { ...r.value, background: bgKey }, out: 512, kind: 'figure', model: this.cutModel, judge: llmCutJudge(this.llm) });
         if (!cut.ok) throw new Error(`the cut-out failed its checks (${ladderRecord(cut.tries)})`);
         const m = await this.media.storeImage(userId, 'avatar', 'image/png', cut.png, origin);
         candidates.push({ id: m.id, url: m.url });
@@ -903,7 +908,10 @@ export class LookService {
   async cut(img: GeneratedImage, out: number, key: KeyName, what = 'a picture'): Promise<Buffer | null> {
     const r = await this.ladder(img, out, key, what);
     if (r?.ok) return r.png;
-    if (r) this.log.error(`cut-out failed every retry (${what}; ${ladderRecord(r.tries)}): the colour cut is used`);
+    // M-R370: the model's cut as it is (never a cut by colour alone while the model can be asked)
+    if (r) this.log.error(`cut-out failed every retry (${what}; ${ladderRecord(r.tries)}): the ${this.cutModel ? "model's" : 'colour'} cut is used unchecked`);
+    const byModel = this.cutModel ? await cutByModel(img.data, img.mime, this.cutModel, out, key).catch(() => null) : null;
+    if (byModel) return byModel.png;
     return cutPicture(img.data, out, key)
       .then((c) => c.png)
       .catch(() => null);

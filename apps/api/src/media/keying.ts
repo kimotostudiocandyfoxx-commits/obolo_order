@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { checkCut, frame, keyFringe, rawOf, type CutReport } from './cut';
+import { keyishClearance, pickKey } from './matte';
 
 /**
  * Chroma keying for the live looks and {bati} (cut-out review 2026-11-23) — the server twin of scripts/lib/keying.py
@@ -17,6 +18,9 @@ export const KEYS = {
   green: [0, 255, 0] as Rgb,
   magenta: [255, 0, 255] as Rgb,
   blue: [0, 0, 255] as Rgb,
+  // M-R370: a pure red and a pure cyan too (the key is chosen per picture from all five)
+  red: [255, 0, 0] as Rgb,
+  cyan: [0, 255, 255] as Rgb,
 };
 export type KeyName = keyof typeof KEYS;
 /** what the prompts call them */
@@ -24,13 +28,15 @@ export const KEY_WORDS: Record<KeyName, string> = {
   green: 'pure chroma-key green (#00FF00)',
   magenta: 'pure magenta (#FF00FF)',
   blue: 'pure chroma-key blue (#0000FF)',
+  red: 'pure red (#FF0000)',
+  cyan: 'pure cyan (#00FFFF)',
 };
 /** a character whose nearest colour is closer than this (OKLab) to the key keys badly (the matte is fully opaque from ~0.13): it is painted again on another */
 export const MIN_CLEARANCE = 0.15;
 
 /** the background words of a prompt on `key` (a key's name, or the words for any colour) */
 export const keyBackground = (key: KeyName | string) =>
-  `a perfectly flat, solid ${(KEY_WORDS as Record<string, string>)[key] ?? key} background — one single even colour everywhere around it, also in the gaps — with no floor, no shadow, no light spill and no other objects; nothing on the character is that colour`;
+  `a perfectly flat, solid ${(KEY_WORDS as Record<string, string>)[key] ?? key} background — one single even colour everywhere around it, also in the gaps — with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it`;
 /** an edit that changes only the background to `key` */
 export const rekeyPrompt = (key: KeyName) =>
   `Edit the picture: replace only the background with ${keyBackground(key)}. Keep the character exactly the same, pixel for pixel: the same pose, size, position, outline, colours, light and details. Nothing else changes. No text, no letters.`;
@@ -116,7 +122,7 @@ export function clearanceOf(lab: Float32Array, key: Rgb): number {
  * The key colour farthest from every colour of the picture's subject: a cut-out (its solid pixels) or, without alpha,
  * the middle of the picture (a portrait on a soft background). Best first.
  */
-export async function rankKeys(input: Buffer, names: KeyName[] = ['green', 'magenta', 'blue']): Promise<{ key: KeyName; clearance: number }[]> {
+export async function rankKeys(input: Buffer, names: KeyName[] = Object.keys(KEYS) as KeyName[]): Promise<{ key: KeyName; clearance: number }[]> {
   const { data, info } = await sharp(input).ensureAlpha().resize(256, 256, { fit: 'inside' }).raw().toBuffer({ resolveWithObject: true });
   const px = new Uint8Array(data.buffer, data.byteOffset, data.length);
   let opaque = true;
@@ -128,12 +134,32 @@ export async function rankKeys(input: Buffer, names: KeyName[] = ['green', 'mage
         if (x < info.width * 0.2 || x > info.width * 0.8 || y < info.height * 0.15 || y > info.height * 0.95) px[(y * info.width + x) * 4 + 3] = 0;
   }
   const lab = subjectLab(px, info.width, info.height);
-  return names.map((key) => ({ key, clearance: clearanceOf(lab, KEYS[key]) })).sort((a, b) => b.clearance - a.clearance);
+  // M-R370: a key whose hue the body shares (a green leaf on green) is not far enough, however far in OKLab
+  const rgb = subjectRgb(px, info.width, info.height);
+  return names.map((key) => ({ key, clearance: keyishClearance(lab, rgb, key) })).sort((a, b) => b.clearance - a.clearance);
 }
 
-/** the best key for a subject (see rankKeys) */
+/** sRGB triplets of the solid pixels (alpha > 230), the same pixels as subjectLab */
+function subjectRgb(px: Uint8Array, W: number, H: number): Uint8Array {
+  const solid = (i: number) => px[i * 4 + 3] > 230;
+  const step = Math.max(1, Math.round(Math.sqrt((W * H) / 40_000)));
+  const out: number[] = [];
+  for (let y = 2; y < H - 2; y += step)
+    for (let x = 2; x < W - 2; x += step) {
+      const i = y * W + x;
+      if (!solid(i) || !solid(i - 2) || !solid(i + 2) || !solid(i - 2 * W) || !solid(i + 2 * W)) continue;
+      out.push(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+    }
+  return Uint8Array.from(out);
+}
+
+/**
+ * The key a subject is painted on (M-R370: chosen per picture, never fixed): the first of matte.ts KEY_PREFER far enough
+ * from all its colours (white / pink / orange / yellow bodies → green, green ones → magenta or red), else the farthest.
+ */
 export async function chooseKey(input: Buffer, names?: KeyName[]): Promise<KeyName> {
-  return (await rankKeys(input, names).catch(() => [{ key: 'green' as KeyName, clearance: 1 }]))[0].key;
+  const ranked = await rankKeys(input, names).catch(() => null);
+  return ranked?.length ? pickKey(ranked) : 'green';
 }
 
 /** a cut-out put back on its key colour, as the reference for an edit (JPEG) */

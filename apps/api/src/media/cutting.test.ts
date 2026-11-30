@@ -15,6 +15,13 @@ const INK = '#3a2a2a';
 const BODY = `<circle cx="170" cy="210" r="90" fill="#f4a3c4" stroke="${INK}" stroke-width="6"/>`;
 const ARM = `<circle cx="290" cy="210" r="42" fill="none" stroke="#f4a3c4" stroke-width="22"/><circle cx="290" cy="210" r="53" fill="none" stroke="${INK}" stroke-width="5"/><circle cx="290" cy="210" r="31" fill="none" stroke="${INK}" stroke-width="5"/>`;
 
+/** a soft-edged mask (white = kept) like a real background-removal model's: its alpha fades over a couple of pixels */
+const soft = (shape: string) =>
+  sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><rect width="${S}" height="${S}" fill="#000" fill-opacity="0"/>${shape}</svg>`))
+    .blur(1.2)
+    .png()
+    .toBuffer();
+
 /** alpha of a PNG at a point */
 async function look(png: Buffer) {
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -275,31 +282,37 @@ describe('cutLadder: check, then retry by another method (M-R326)', () => {
     calls: 0,
     async remove(img: { data: Buffer; mime: string }) {
       this.calls++;
-      const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><circle cx="170" cy="210" r="92" fill="#fff"/></svg>`);
+      const mask = await soft(`<circle cx="170" cy="210" r="92" fill="#fff"/>`);
       return { data: await sharp(img.data).ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer(), mime: 'image/png' };
     },
   });
   const yes = { judge: async () => ({ ok: true, reason: '' }) };
 
-  it('stops at the first pass: a good colour cut is kept, nothing painted again', async () => {
+  it('M-R370 model first: the model\'s cut (the key helping) is kept at once, one model call, nothing painted again', async () => {
     const m = model();
     let repaints = 0;
-    const r = await cutLadder({ first: await good(), out: 256, kind: 'figure', model: m, judge: yes, repaint: async () => (repaints++, good()) });
-    expect(r.ok && [r.step, r.how, r.painted]).toEqual(['colour', 'plain', 1]);
+    const first = await good();
+    const r = await cutLadder({ first, out: 256, kind: 'figure', model: m, judge: yes, repaint: async () => (repaints++, good()) });
+    expect(r.ok && [r.step, r.how, r.painted, r.source === first]).toEqual(['model', 'model', 1, true]);
     expect([repaints, m.calls, r.tries]).toEqual([0, 1, []]);
   });
 
-  it('1st retry: the model\'s cut of the same painting', async () => {
-    // the colour cut fails the vision check; the model's cut passes
+  it('without a model (none configured), the colour cut of before; the model\'s call failing, too — and it is recorded', async () => {
+    const r = await cutLadder({ first: await good(), out: 256, kind: 'figure', judge: yes });
+    expect(r.ok && [r.step, r.how, r.tries]).toEqual(['colour', 'plain', []]);
+    const broken = { name: 'down', remove: async () => Promise.reject(new Error('503')) };
+    const r2 = await cutLadder({ first: await good(), out: 256, kind: 'figure', model: broken, judge: yes });
+    expect(r2.ok && [r2.step, r2.how]).toEqual(['colour', 'plain']);
+    expect(r2.tries).toEqual([{ step: 'model', failed: [], reason: 'the model could not cut it' }]);
+  });
+
+  it('a model cut that fails a check is not followed by a colour cut: it is painted again', async () => {
     const m = model();
     let n = 0;
     const judge = { judge: async () => (n++ === 0 ? { ok: false, reason: 'halo' } : { ok: true, reason: '' }) };
-    let repaints = 0;
-    const first = await good();
-    const r = await cutLadder({ first, out: 256, kind: 'figure', model: m, judge, repaint: async () => (repaints++, good()) });
-    expect(r.ok && [r.step, r.how, r.painted, r.source === first]).toEqual(['model', 'model', 1, true]);
-    expect(r.tries).toEqual([{ step: 'colour', failed: ['vision'], reason: 'halo' }]);
-    expect(repaints).toBe(0);
+    const r = await cutLadder({ first: await good(), out: 256, kind: 'figure', model: m, judge, repaint: async () => good() });
+    expect(r.ok && [r.step, r.how, r.painted]).toEqual(['repaint', 'model', 2]);
+    expect(r.tries).toEqual([{ step: 'model', failed: ['vision'], reason: 'halo' }]);
   });
 
   it('2nd retry: painted again (the caller paints it on a key colour); 3rd: once more — in that order', async () => {
@@ -318,11 +331,11 @@ describe('cutLadder: check, then retry by another method (M-R326)', () => {
     const m = { name: 'fake', remove: async (img: { data: Buffer }) => ({ data: await sharp(img.data).ensureAlpha().png().toBuffer(), mime: 'image/png' }) };
     const r = await cutLadder({ first: await bad(), out: 256, kind: 'figure', model: m, judge: yes, repaint: bad });
     expect(r.ok).toBe(false);
-    expect(r.tries.map((t) => t.step)).toEqual(['colour', 'model', 'repaint', 'repaint2']);
+    // (a "model" that keeps everything: the whole painting is left — 'area' every time)
+    expect(r.tries.map((t) => t.step)).toEqual(['model', 'repaint', 'repaint2']);
     expect(r.painted).toBe(3);
-    expect(r.tries[0].failed).toEqual(['area', 'shape']);
-    expect(r.tries[1].failed).toContain('area');
-    expect(ladderRecord(r.tries)).toMatch(/^colour:area\+shape\|model:area[^|]*\|repaint:area\+shape\|repaint2:area\+shape$/);
+    expect(r.tries[0].failed).toContain('area');
+    expect(ladderRecord(r.tries)).toMatch(/^model:area[^|]*\|repaint:area[^|]*\|repaint2:area[^|]*$/);
   });
 
   it('a painter with no tries left ends the ladder', async () => {
@@ -432,15 +445,15 @@ describe('client 2026-11-29: the paper gaps between balloon strings and beside a
     async remove(img: { data: Buffer; mime: string }) {
       this.calls++;
       const fill = wedges ? '<polygon points="68,132 122,136 192,262 188,262" fill="#fff"/><polygon points="278,136 332,132 212,262 208,262" fill="#fff"/>' : '';
-      const mask = Buffer.from(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><circle cx="95" cy="85" r="57" fill="#fff"/><circle cx="305" cy="85" r="57" fill="#fff"/>` +
-          `<path d="M68 132 L188 262 M122 136 L192 262 M278 136 L208 262 M332 132 L212 262" stroke="#fff" stroke-width="6" fill="none"/><circle cx="200" cy="320" r="78" fill="#fff"/>${fill}</svg>`,
+      const mask = await soft(
+        `<circle cx="95" cy="85" r="57" fill="#fff"/><circle cx="305" cy="85" r="57" fill="#fff"/>` +
+          `<path d="M68 132 L188 262 M122 136 L192 262 M278 136 L208 262 M332 132 L212 262" stroke="#fff" stroke-width="6" fill="none"/><circle cx="200" cy="320" r="78" fill="#fff"/>${fill}`,
       );
       return { data: await sharp(img.data).ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer(), mime: 'image/png' };
     },
   });
 
-  it('with the model: the gaps it removes too are removed by the free rung — no painting', async () => {
+  it('with the model (M-R370): its cut removes the wedges at once — no colour cut, no painting', async () => {
     const m = shapeModel(false);
     let asked = 0;
     const r = await cutLadder({
@@ -451,15 +464,16 @@ describe('client 2026-11-29: the paper gaps between balloon strings and beside a
       model: m,
       repaint: async () => (asked++, null),
     });
-    // the colour cut kept the wedges the model removed: the gap check and the shape check both say so
-    expect(r.tries).toEqual([{ step: 'colour', failed: ['blob', 'shape'], reason: '' }]);
-    expect(r.ok && [r.step, r.how, r.painted]).toEqual(['gaps', 'plain', 1]);
-    expect(asked).toBe(0);
+    expect(r.ok && [r.step, r.how, r.painted, r.tries]).toEqual(['model', 'model', 1, []]);
+    expect([asked, m.calls]).toEqual([0, 1]);
+    const { a } = await look((r as { png: Buffer }).png);
+    // the middle of a wedge (in the 256 px frame) is gone
+    expect(a(100, 88)).toBeLessThan(20);
   });
 
   it('a gap the model keeps is part of the figure (a glossy white note, a white rim): not flagged, never removed', async () => {
     const r = await cutLadder({ first: { data: await BALLOONS(), mime: 'image/png', background: 'plain' }, out: 256, kind: 'uranus', opt: { gaps: true }, model: shapeModel(true) });
-    expect(r.ok && [r.step, r.tries]).toEqual(['colour', []]);
+    expect(r.ok && [r.step, r.tries]).toEqual(['model', []]);
     const { data, info } = await sharp(await BALLOONS()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const kept = new Uint8Array(info.width * info.height).fill(255);
     expect(paperGaps(new Uint8Array(data), null, info.width, info.height, [255, 255, 255], undefined, kept)).toHaveLength(0);

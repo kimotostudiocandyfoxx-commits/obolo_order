@@ -22,7 +22,7 @@ export const triesKey = (f: PlanetFigure) => `${f}#tries`;
 export const srcKey = (f: PlanetFigure) => `${f}#src`;
 export const cutKey = (f: PlanetFigure) => `${f}#cut`;
 export const cutFailKey = (f: PlanetFigure) => `${f}#cutfail`;
-export const CUT_VERSION = '3';
+export const CUT_VERSION = '4';
 /**
  * Client report 2026-11-29: the figures with a mast or balloon strings (Mercury, Uranus) are checked for the paper gaps
  * the cut leaves between them (media/cut.ts GAP) — from CUT_VERSION 3 on. Theirs cut before (a mark of version 1–2:
@@ -30,12 +30,22 @@ export const CUT_VERSION = '3';
  */
 export const GAP_CHECKED: readonly PlanetFigure[] = ['mercury', 'uranus'];
 export const GAP_CUT_VERSION = 3;
+/**
+ * Client decision M-R370 (2026-11-30): from CUT_VERSION 4 on every figure is cut MODEL FIRST (media/cutting.ts cutByModel:
+ * the background-removal model's shape, the key colour only helping, the edge decontaminated) and painted on a key
+ * colour chosen per picture. Every figure cut before (a mark of version 1–3, or none) is cut again by the re-cut
+ * backfill (POST /admin/figures-recut) from its kept painting, without painting.
+ */
+export const MODEL_CUT_VERSION = 4;
+/** the kinds that were painted on white before M-R370 (a figure of before kept only as its cut PNG was cut from white) */
+export const WAS_WHITE: readonly PlanetFigure[] = ['saturnBall', 'mercury', 'mars', 'venus', 'uranus', 'pluto', 'neptune'];
 /** the cut-out's options of a figure kind */
 export const cutOptionsOf = (f: PlanetFigure) => ({ bigHoles: f === 'neptune', gaps: GAP_CHECKED.includes(f) });
 /** the CUT_VERSION a cut mark was made with ('3:colour', 'r3', 'x2:area': 3, 3, 2; none: 0) */
 export const cutVersionOf = (mark: string | undefined): number => (mark ? parseInt(/^[rx]?(\d+)/.exec(mark)?.[1] ?? '0', 10) : 0);
-/** a figure to cut again: never checked, or a gap-checked kind cut before its check existed */
-export const needsRecut = (f: PlanetFigure, mark: string | undefined): boolean => !mark || (GAP_CHECKED.includes(f) && cutVersionOf(mark) < GAP_CUT_VERSION);
+/** a figure to cut again: never checked, a gap-checked kind cut before its check existed, or cut before the model-first cut (M-R370) */
+export const needsRecut = (f: PlanetFigure, mark: string | undefined): boolean =>
+  !mark || (GAP_CHECKED.includes(f) && cutVersionOf(mark) < GAP_CUT_VERSION) || cutVersionOf(mark) < MODEL_CUT_VERSION;
 /**
  * M-R328: the version of the prompt a figure was painted with ('f#v'; none: 1) — a figure whose prompt changed
  * (PLANET_FIGURE_PROMPT_VERSION: Mars 2, no light under the saucer) is painted again once by the operators' backfill.

@@ -11,7 +11,7 @@ import { BATI_FACES_CUTFAIL, cutFailsOf, LOOK_BACK_CUTFAIL, LookService } from '
 // before it is stored. The painter, the background-removal model and the vision model are fakes: no provider is called.
 
 const S = 320;
-const HEX: Record<string, string> = { '#00FF00': '#00ff00', '#FF00FF': '#ff00ff', '#0000FF': '#0000ff' };
+const HEX: Record<string, string> = { '#00FF00': '#00ff00', '#FF00FF': '#ff00ff', '#0000FF': '#0000ff', '#FF0000': '#ff0000', '#00FFFF': '#00ffff' };
 const FIGURE = '<circle cx="160" cy="165" r="95" fill="#f2c9a0" stroke="#3a2a2a" stroke-width="7"/><circle cx="130" cy="150" r="9" fill="#3a2a2a"/><circle cx="190" cy="150" r="9" fill="#3a2a2a"/>';
 const svg = (body: string, bg?: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">${bg ? `<rect width="${S}" height="${S}" fill="${bg}"/>` : ''}${body}</svg>`);
 /** the picture worn now: a cut-out (transparent around the figure) */
@@ -88,7 +88,8 @@ const alphaOf = async (png: Buffer) => {
 };
 const free = <T>(fn: () => Promise<T>) => costScope.run({ feature: 'look', userId: 'u' }, fn);
 const NG = () => 'NG: a green halo around the outline';
-const EVERY_STEP = 'colour:vision|model:vision|repaint:vision|repaint2:vision';
+// M-R370: model first — the model's cut, then two repaints (each cut by the model)
+const EVERY_STEP = 'model:vision|repaint:vision|repaint2:vision';
 
 // the real cut and its checks run on every fake painting (sharp): slow when the whole suite runs beside it
 vi.setConfig({ testTimeout: 60_000 });
@@ -119,9 +120,9 @@ describe("{bati}'s expression variants go through the shared cut-out", () => {
     // per face: the first painting, and exactly two re-keyed paintings (repaint, repaint2)
     expect(t.count('paint')).toBe(BATI_FACES.length);
     expect(t.count('rekey')).toBe(BATI_FACES.length * 2);
-    // per face: the model cuts the first painting and each repaint (3), and four cuts are looked at
+    // per face: the model cuts the first painting and each repaint (3), and those three cuts are looked at
     expect(t.count('model')).toBe(BATI_FACES.length * 3);
-    expect(t.count('judge')).toBe(BATI_FACES.length * 4);
+    expect(t.count('judge')).toBe(BATI_FACES.length * 3);
   });
 
   it('a face no try cut cleanly is not stored: the plain picture stands in, it is recorded and logged as an error, and not painted again', async () => {
@@ -159,7 +160,7 @@ describe("{bati}'s expression variants go through the shared cut-out", () => {
     // the retries: the repaints, their model cuts and the looks at the retried cuts
     expect(new Set(features('rekey'))).toEqual(new Set(['cutRetry']));
     expect(features('model').filter((f) => f === 'cutRetry')).toHaveLength(BATI_FACES.length * 2);
-    expect(features('judge').filter((f) => f === 'cutRetry')).toHaveLength(BATI_FACES.length * 3);
+    expect(features('judge').filter((f) => f === 'cutRetry')).toHaveLength(BATI_FACES.length * 2);
     for (const c of t.calls) expect(c.scope?.userId).toBe('u');
     // and no charge is made for any of it
     expect(t.charged).toEqual([]);
@@ -173,12 +174,12 @@ describe("{bati}'s expression variants go through the shared cut-out", () => {
 });
 
 describe('the back view goes through the shared cut-out', () => {
-  it('the 1st retry is used: the colour cut fails a check, the model\'s cut of the same painting passes — nothing is painted again', async () => {
+  it('M-R370: the model\'s cut failing a check is never followed by a colour cut: the background is painted again and cut by the model', async () => {
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     const t = make({ judge: (n) => (n === 0 ? 'NG: halo' : 'OK') });
     const me = await free(() => t.s.backView('u', 'https://x'));
     expect(me.lookBack).toBe(t.stored[0].url);
-    expect([t.count('paint'), t.count('rekey'), t.count('model'), t.count('judge')]).toEqual([1, 0, 1, 2]);
+    expect([t.count('paint'), t.count('rekey'), t.count('model'), t.count('judge')]).toEqual([1, 1, 2, 2]);
     expect(await alphaOf(t.stored[0].data)).toEqual({ corner: 0, middle: 255, hasAlpha: true });
   });
 

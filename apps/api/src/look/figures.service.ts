@@ -13,7 +13,7 @@ import { cutByModel, cutLadder, inspectCut, ladderRecord, llmCutJudge, recutStor
 import { chooseKey, KEY_WORDS, KEYS, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { CUT_VERSION, cutFailKey, cutKey, cutOptionsOf, FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_SIDE, FIGURE_TRIES, figuresOf, figuresToMake, figuresToRecut, figuresToRepaint, srcKey, triesKey, versionKey, wingsToMeasure, encodeWings, WINGS_KEY, type FigureStore } from './figures';
+import { CUT_VERSION, WAS_WHITE, cutFailKey, cutKey, cutOptionsOf, FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_SIDE, FIGURE_TRIES, figuresOf, figuresToMake, figuresToRecut, figuresToRepaint, srcKey, triesKey, versionKey, wingsToMeasure, encodeWings, WINGS_KEY, type FigureStore } from './figures';
 import { measureWings } from './wings';
 
 export { FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_TRIES, figuresOf, figuresToMake, triesKey, type FigureStore };
@@ -288,7 +288,7 @@ export class PlanetFiguresService {
         } else mark = `x${CUT_VERSION}:${ladderRecord(r.tries)}`;
       } else {
         // only the cut PNG: the holes of a white background go; a key-coloured one is only checked (each key tried)
-        const backgrounds: CutBackground[] = PLANET_FIGURE_BACKGROUND[f] === 'white' ? ['plain'] : (Object.keys(KEYS) as KeyName[]);
+        const backgrounds: CutBackground[] = WAS_WHITE.includes(f) || PLANET_FIGURE_BACKGROUND[f] === 'white' ? ['plain'] : (Object.keys(KEYS) as KeyName[]);
         const failed = new Set<string>();
         for (const background of backgrounds) {
           const r = await recutStored(png ?? stored, background, opt);

@@ -2,8 +2,14 @@ import type { BackgroundRemover, LlmProvider } from '@obolo/ai';
 import sharp from 'sharp';
 import { borderColour, checkCut, CUT, distTo, frame, plainMatte, rawOf, regions, type CutReport, type PlainOptions, type Rgb3 } from './cut';
 import { keyMatte, KEYS, type KeyName } from './keying';
+import { matteCut, type MatteInfo } from './matte';
 
 /**
+ * M-R370 (client decision 2026-11-30): MODEL FIRST. The background-removal model (CUTOUT_MODEL, shape-based) cuts every
+ * picture; the flat key colour it was painted on only helps where the model is unsure, and the edge is decontaminated
+ * (media/matte.ts matteCut). Cutting by colour alone ate bodies whose colour was close to the background (Saturn's white
+ * kororins on white): the colour cut (cutPicture) now runs only when no model is configured or the model's call fails.
+ *
  * The one cut-out every production path goes through (client decisions M-R325 / M-R326): the planet figures and the
  * Saturn ball (look/figures.service.ts), the kororin designs and butterflies, the standee, the talk faces, the back
  * view and the {bati} pictures (look/look.service.ts). The web app cuts nothing itself: it only shows these PNGs.
@@ -57,12 +63,16 @@ export interface CutWork {
   W: number;
   H: number;
   bg: Rgb3;
+  /** M-R370: the colours in `px` are decontaminated (the rim checks read them, not the painting's) */
+  cleaned?: boolean;
 }
 export interface CutResult {
   png: Buffer;
   report: CutReport;
   how: 'plain' | 'key' | 'model';
   work: CutWork;
+  /** the model-first cut's own numbers (M-R370) */
+  matte?: MatteInfo;
 }
 export type CutOptions = PlainOptions;
 
@@ -80,20 +90,38 @@ export async function cutPicture(input: Buffer, out: number, background: CutBack
   return { png: await frame(px, W, H, out), report, how: 'key', work: { px, before, W, H, bg: info.key } };
 }
 
-/** a painting cut by the background-removal model, with the same report (its holes are the model's business: not removed here) */
-export async function cutByModel(input: Buffer, mime: string, model: BackgroundRemover, out: number, background: CutBackground, opt: CutOptions = {}): Promise<CutResult> {
+/** the background a painting was painted on: measured on its border; the asked key when the border drifted far from it */
+export function paintedOn(px: Uint8Array, W: number, H: number, background: CutBackground): Rgb3 {
+  const b = borderColour(px, W, H);
+  if (background === 'plain') return b;
+  const K = KEYS[background];
+  return Math.max(Math.abs(b[0] - K[0]), Math.abs(b[1] - K[1]), Math.abs(b[2] - K[2])) > 90 ? [...K] : b;
+}
+
+/** the model's alpha of a painting on its work grid (one byte a pixel) — some models resize, premultiply or blank what they remove */
+export async function modelAlpha(input: Buffer, mime: string, model: BackgroundRemover, W: number, H: number): Promise<Uint8Array> {
   const cut = await model.remove({ data: input, mime });
   const meta = await sharp(cut.data).metadata();
   if (!meta.hasAlpha) throw new Error('the model returned no alpha');
+  const a = await sharp(cut.data).ensureAlpha().extractChannel(3).resize(W, H, { fit: 'fill' }).raw().toBuffer();
+  return new Uint8Array(a.buffer, a.byteOffset, a.length);
+}
+
+/**
+ * M-R370, THE cut: the background-removal model's shape, refined with the key colour where the model is unsure and
+ * decontaminated at the edge (media/matte.ts matteCut), with the same report. `alpha`: the model's alpha already got
+ * (on the work grid), so a check and a cut share one call.
+ */
+export async function cutByModel(input: Buffer, mime: string, model: BackgroundRemover | null, out: number, background: CutBackground, opt: CutOptions = {}, alpha?: Uint8Array): Promise<CutResult> {
   const o = await rawOf(input);
-  // the model's alpha on the painting's own grid and colours (some models resize, premultiply or blank what they remove)
-  const a = await sharp(cut.data).ensureAlpha().extractChannel(3).resize(o.W, o.H, { fit: 'fill' }).raw().toBuffer();
+  const m = alpha ?? (model ? await modelAlpha(input, mime, model, o.W, o.H) : null);
+  if (!m) throw new Error('no model to cut with');
   const px = o.px.slice();
-  for (let i = 0; i < o.W * o.H; i++) px[i * 4 + 3] = a[i];
-  const bg = borderColour(o.px, o.W, o.H);
-  // (not checked for paper gaps: the model's cut is their arbiter — paperGaps `keptBy`)
-  const report = checkCut(o.px, px, o.W, o.H, { bg, kind: background === 'plain' ? 'plain' : 'key', bigHoles: opt.bigHoles });
-  return { png: await frame(px, o.W, o.H, out), report, how: 'model', work: { px, before: o.px, W: o.W, H: o.H, bg } };
+  const bg = paintedOn(o.px, o.W, o.H, background);
+  const info = matteCut(px, o.W, o.H, m, bg);
+  // (paper gaps: what the model keeps is no gap — paperGaps `keptBy`)
+  const report = checkCut(o.px, px, o.W, o.H, { bg, kind: background === 'plain' ? 'plain' : 'key', bigHoles: opt.bigHoles, gaps: opt.gaps, gapsKeptBy: m });
+  return { png: await frame(px, o.W, o.H, out), report, how: 'model', work: { px, before: o.px, W: o.W, H: o.H, bg, cleaned: true }, matte: info };
 }
 
 // --- M-R326: the five checks -------------------------------------------------------------------------------------------
@@ -103,7 +131,8 @@ export function fringeShare(w: CutWork, background: CutBackground): number {
   const { px, before, W, H, bg } = w;
   const N = W * H;
   const near = background === 'plain' ? CUT.BG_DIST * 2 : CUT.KEY_FRINGE;
-  const dist = distTo(before, N, bg);
+  // a decontaminated cut is judged by its own colours (what is shown); a colour cut by the painting's
+  const dist = distTo(w.cleaned ? px : before, N, bg);
   // how far each kept pixel is from the removed part (4-connected steps, up to FRINGE_PX)
   const d = new Uint8Array(N).fill(255);
   let cur: number[] = [];
@@ -244,7 +273,7 @@ export async function inspectCut(c: CutResult, a: { background: CutBackground; k
 
 // --- M-R326: check and retry -------------------------------------------------------------------------------------------
 
-export type LadderStep = 'colour' | 'gaps' | 'model' | 'repaint' | 'repaint2';
+export type LadderStep = 'model' | 'colour' | 'gaps' | 'repaint' | 'repaint2';
 export interface Painting {
   data: Buffer;
   mime: string;
@@ -262,19 +291,17 @@ export type LadderResult =
 export const ladderRecord = (tries: LadderTry[]) => tries.map((t) => `${t.step}:${t.failed.join('+') || 'error'}`).join('|');
 
 /**
- * M-R326: a painting cut, checked, and retried by another method until it passes — never more than three retries:
- *   colour    the colour cut of the first painting
- *   gaps      (`opt.gaps`, a painting on white: Mercury, Uranus — client 2026-11-29) the colour cut left paper gaps
- *             between strings or beside a mast: the same painting cut again with them removed (free, no painting),
- *             through every check. A pure-white part can look like the paper (a glossy white note): only the gaps the
- *             model's cut also removes count and go (media/cut.ts paperGaps `keptBy`); without a model every gap counts
- *             and none is removed here — the ladder goes on to the painting on a key colour
- *   model     the background-removal model's cut of the same painting
- *   repaint   painted again (`repaint`: on a key colour away from the clothes), cut by colour
+ * M-R370 (M-R326's ladder, model first): a painting cut, checked, and retried until it passes — never more than three retries:
+ *   model     THE cut: the background-removal model's shape, the key colour helping where it is unsure, the edge
+ *             decontaminated (cutByModel / media/matte.ts)
+ *   repaint   painted again (`repaint`: on another key colour away from the body), cut the same way
  *   repaint2  painted once more
- * Every step runs the five checks (inspectCut). The first that passes is the result; when none does, `ok` is false
- * and nothing is to be shown: the caller keeps what it had and records `tries`. `repaint` may return null (no tries
- * left): the ladder ends there.
+ * Without a model (none configured, or its call failed) the colour cut of before runs instead (step 'colour') — the only
+ * cut that deletes by colour, and only because nothing else can be asked; a paper gap it leaves (`opt.gaps`, Mercury /
+ * Uranus on white) is never removed by guess: the picture is painted again on a key. ('gaps', M-R326's free rung, is
+ * only in the marks of figures cut before.) Every step runs the checks (inspectCut; 'shape' is skipped: the model IS the shape).
+ * The first that passes is the result; when none does, `ok` is false and nothing is to be shown: the caller keeps what it
+ * had and records `tries`. `repaint` may return null (no tries left): the ladder ends there.
  */
 export async function cutLadder(a: {
   first: Painting;
@@ -293,41 +320,42 @@ export async function cutLadder(a: {
     tries.push(t);
     a.onTry?.(t);
   };
-  /** the colour cut of one painting checked (with the model's cut of it for the shape); the model's cut is handed back for the next step */
-  const colour = async (step: LadderStep, p: Painting): Promise<{ pass: CutResult | null; model: CutResult | null }> => {
-    // with the gap check, the colour cut waits for the model's (what the model keeps is no gap); else both at once
-    const byModel = a.model ? cutByModel(p.data, p.mime, a.model, a.out, p.background, a.opt).catch(() => null) : Promise.resolve(null);
-    const gapsArbiter = a.opt?.gaps && p.background === 'plain' ? alphaOf(await byModel) : undefined;
-    const [cut, model] = await Promise.all([cutPicture(p.data, a.out, p.background, { ...a.opt, gapsKeptBy: gapsArbiter }).catch(() => null), byModel]);
-    if (!cut) {
-      note(step, [], 'nothing could be cut');
-      return { pass: null, model };
-    }
-    const i = await inspectCut(cut, { background: p.background, kind: a.kind, other: a.model ? model : undefined, judge: a.judge, soft: a.opt?.bigHoles });
-    if (!i.failed.length) return { pass: cut, model };
-    note(step, i.failed, i.reason);
-    return { pass: null, model };
-  };
+  const check = (c: CutResult, background: CutBackground) => inspectCut(c, { background, kind: a.kind, judge: a.judge, soft: a.opt?.bigHoles });
   const done = (step: LadderStep, c: CutResult, source: Painting): LadderResult => ({ ok: true, png: c.png, how: c.how, step, source, tries, painted });
-
-  const one = await colour('colour', a.first);
-  if (one.pass) return done('colour', one.pass, a.first);
-  // the free retry: the paper gaps the colour cut left, removed
-  if (a.opt?.gaps && one.model && a.first.background === 'plain' && tries[tries.length - 1]?.failed.includes('blob')) {
-    const cut = await cutPicture(a.first.data, a.out, 'plain', { ...a.opt, removeGaps: true, gapsKeptBy: alphaOf(one.model) }).catch(() => null);
-    if (cut) {
-      const i = await inspectCut(cut, { background: 'plain', kind: a.kind, other: a.model ? one.model : undefined, judge: a.judge, soft: a.opt?.bigHoles });
-      if (!i.failed.length) return done('gaps', cut, a.first);
-      note('gaps', i.failed, i.reason);
+  /** one painting cut and checked: model first; null `pass` with `noModel` when the model could not be asked */
+  const cutOne = async (step: LadderStep, p: Painting): Promise<{ pass: CutResult | null; noModel: boolean }> => {
+    if (!a.model) return { pass: null, noModel: true };
+    const cut = await cutByModel(p.data, p.mime, a.model, a.out, p.background, a.opt).catch(() => null);
+    if (!cut) {
+      note(step, [], 'the model could not cut it');
+      return { pass: null, noModel: true };
     }
+    const i = await check(cut, p.background);
+    if (!i.failed.length) return { pass: cut, noModel: false };
+    note(step, i.failed, i.reason);
+    return { pass: null, noModel: false };
+  };
+  /** without the model: the colour cut of before (and its free paper-gap retry) */
+  const byColour = async (step: LadderStep, p: Painting): Promise<CutResult | null> => {
+    const cut = await cutPicture(p.data, a.out, p.background, a.opt).catch(() => null);
+    if (!cut) {
+      note(step === 'model' ? 'colour' : step, [], 'nothing could be cut');
+      return null;
+    }
+    const i = await check(cut, p.background);
+    if (!i.failed.length) return cut;
+    // (a paper gap left is never removed by guess here: only the model could say it is no part — painted again on a key)
+    note(step === 'model' ? 'colour' : step, i.failed, i.reason);
+    return null;
+  };
+
+  const one = await cutOne('model', a.first);
+  if (one.pass) return done('model', one.pass, a.first);
+  if (one.noModel) {
+    const c = await byColour('model', a.first);
+    if (c) return done('colour', c, a.first);
   }
-  // 1st retry: the model's cut of the same painting
-  if (one.model) {
-    const i = await inspectCut(one.model, { background: a.first.background, kind: a.kind, judge: a.judge, soft: a.opt?.bigHoles });
-    if (!i.failed.length) return done('model', one.model, a.first);
-    note('model', i.failed, i.reason);
-  } else if (a.model) note('model', [], 'the model could not cut it');
-  // 2nd and 3rd retries: painted again
+  // 1st and 2nd retries: painted again (on another key), cut the same way
   for (const n of [1, 2] as const) {
     if (!a.repaint) break;
     const step: LadderStep = n === 1 ? 'repaint' : 'repaint2';
@@ -337,8 +365,12 @@ export async function cutLadder(a: {
       break;
     }
     painted++;
-    const r = await colour(step, p);
+    const r = await cutOne(step, p);
     if (r.pass) return done(step, r.pass, p);
+    if (r.noModel) {
+      const c = await byColour(step, p);
+      if (c) return done(step, c, p);
+    }
   }
   return { ok: false, tries, painted };
 }

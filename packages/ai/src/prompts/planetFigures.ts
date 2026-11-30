@@ -7,9 +7,10 @@ import { keyedBackground } from '../images';
  * ship4-*, p5-<planet>-*). The member's pattern card (M-R279) is the look itself for now: the {pattern} / {accessory} /
  * {top} slots get the lab's own defaults (its runware_planet_avatar.py), so every look is painted with the same words.
  *
- * Backgrounds: the Saturn chibi and the Jupiter butterfly were asked on chroma-key green in the lab; the app paints them
- * on the key colour farthest from the look's own colours (media/keying.ts chooseKey; cut-out review 2026-11-23). The
- * others were asked on pure white (the lab's choice that worked on Qwen) and are cut from the white.
+ * Backgrounds (client decision M-R370, 2026-11-30): EVERY figure is painted on one flat key colour that appears nowhere
+ * in it, chosen per picture from the look's own colours (apps/api media/keying.ts chooseKey: green for white / pink /
+ * orange / yellow bodies, magenta or red for green ones …) and cut by the background-removal model, the key only helping
+ * (media/matte.ts). The lab's white (kept for the cast's paintings of before) let a white kororin be cut with its paper.
  */
 export type PlanetFigureStyle = 'saturnChibi' | 'saturnBall' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'uranus' | 'pluto' | 'neptune';
 
@@ -34,14 +35,14 @@ export const BUTTERFLY_STYLE_CELLS: [number, number, number, number][] = [
 /** painted on the key colour (cut from it) or on white (cut from white) */
 export const PLANET_FIGURE_BACKGROUND: Record<PlanetFigureStyle, 'key' | 'white'> = {
   saturnChibi: 'key',
-  saturnBall: 'white',
+  saturnBall: 'key',
   jupiter: 'key',
-  mercury: 'white',
-  mars: 'white',
-  venus: 'white',
-  uranus: 'white',
-  pluto: 'white',
-  neptune: 'white',
+  mercury: 'key',
+  mars: 'key',
+  venus: 'key',
+  uranus: 'key',
+  pluto: 'key',
+  neptune: 'key',
 };
 
 /**
@@ -61,7 +62,8 @@ export const FIGURE_SLOTS = {
 const STYLE_2_4 =
   'In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): ';
 const CHIBI_OF_FIRST = 'a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), ';
-const WHITE_END = 'Plain solid pure white background, no shadow, no text.';
+/** the figure's background: its own key colour (M-R370; the lab's 'Plain solid pure white background' of before) */
+const keyEnd = (key: string, keyName: string) => `On ${keyedBackground(key)} (nothing on the character or its vehicle is ${keyName}), no shadow, no ground. No text.`;
 
 /**
  * M-R262 / M-R275 (chibi2-user): the 2D anime 2-heads chibi that jumps out of the popped ball — not the glossy 3D vinyl
@@ -81,9 +83,9 @@ export function saturnChibiPrompt(key: string): string {
  * normally painted on white is asked on the key colour instead — the cut-out's retry when the white cut failed its checks.
  */
 export function planetFigurePrompt(style: PlanetFigureStyle, key = 'pure chroma-key green (#00FF00)', keyName = 'green', slots = FIGURE_SLOTS, onKey = false): string {
-  const p = figurePrompt(style, key, keyName, slots);
-  if (!onKey || PLANET_FIGURE_BACKGROUND[style] === 'key') return p;
-  return p.replace('Plain solid pure white background, no shadow, no text.', `On ${keyedBackground(key)} (nothing on the character or its vehicle is ${keyName}), no shadow, no ground. No text.`);
+  // (`onKey` is kept for the callers: since M-R370 every figure is on its key)
+  void onKey;
+  return figurePrompt(style, key, keyName, slots);
 }
 function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, slots: typeof FIGURE_SLOTS): string {
   const { pattern, accessory, top } = slots;
@@ -94,7 +96,7 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
       return (
         'A round ball-shaped mascot (a perfect glossy sphere with no arms and no legs) in exactly the same style as the SECOND reference picture: soft cute anime mascot, glossy highlight top-left, and the same simple face — two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. ' +
         `Its colour and surface pattern are designed from the character in the FIRST reference picture: ${pattern}. Accessory: ${accessory} on the face. On top: ${top}. It must still read as a round ball first. ` +
-        'Front view, centered, filling about 80% of the frame. Plain solid pure white background, no shadow, no text.'
+        `Front view, centered, filling about 80% of the frame. ${keyEnd(key, keyName)}`
       );
     case 'jupiter':
       return (
@@ -109,22 +111,22 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
         `a small cute sailboat seen from the side with a sail shaped like a music note. The boat's hull and sail colours and patterns are designed from the character: ${pattern}. ` +
         'Riding in the boat is a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), happily carrying a big boombox speaker on its shoulder. No water, no sea. ' +
         'Centered, the whole boat and character inside the frame with a margin. ' +
-        WHITE_END
+        keyEnd(key, keyName)
       );
     case 'mars':
-      return STYLE_2_4 + CHIBI_OF_FIRST + "riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. " + WHITE_END;
+      return STYLE_2_4 + CHIBI_OF_FIRST + "riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. " + keyEnd(key, keyName);
     case 'venus':
       return (
         STYLE_2_4 +
         CHIBI_OF_FIRST +
         "working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. " +
-        WHITE_END
+        keyEnd(key, keyName)
       );
     case 'uranus':
-      return STYLE_2_4 + CHIBI_OF_FIRST + "hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. " + WHITE_END;
+      return STYLE_2_4 + CHIBI_OF_FIRST + "hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. " + keyEnd(key, keyName);
     case 'pluto':
-      return STYLE_2_4 + CHIBI_OF_FIRST + "riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. " + WHITE_END;
+      return STYLE_2_4 + CHIBI_OF_FIRST + "riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. " + keyEnd(key, keyName);
     case 'neptune':
-      return STYLE_2_4 + CHIBI_OF_FIRST + "floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. " + WHITE_END;
+      return STYLE_2_4 + CHIBI_OF_FIRST + "floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. " + keyEnd(key, keyName);
   }
 }
