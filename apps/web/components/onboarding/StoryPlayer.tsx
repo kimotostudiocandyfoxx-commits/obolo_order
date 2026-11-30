@@ -11,7 +11,7 @@ import { hasMotion, motionUrl, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows
 import { viewsOf } from '@/lib/story/views';
 import { Bgm } from '@/lib/onboarding/bgm';
 import { MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
-import { DualVideo } from '@/lib/onboarding/dualVideo';
+import { DualVideo, LOOP_XFADE, type LoopMode } from '@/lib/onboarding/dualVideo';
 import { hasKanji, nameCharsOk, nameWithReadingOk, neoForm } from '@obolo/shared';
 import { eggSvg } from '@/lib/look';
 import { EggStep, HatchStep } from './BatiSteps';
@@ -252,11 +252,8 @@ function sceneIdAt(steps: Step[], at: number): string | null {
   return first?.t === 'scene' ? first.id : null;
 }
 
-/** an answer picked is {neo} speaking too (M-R170): their own figure comes up big for a moment, like with 〔🎙〕 (cinema) */
-function neoSays() {
-  window.dispatchEvent(new CustomEvent('obolo:speaking', { detail: true }));
-  setTimeout(() => window.dispatchEvent(new CustomEvent('obolo:speaking', { detail: false })), 1800);
-}
+// (client playtest 2026-11-30: the member's own figure no longer slides up from the bottom when they answer or speak —
+// it looked cheap, and it showed an earlier run's look on day 1. components/NeoSpeaking.tsx and its neoSays() are gone)
 
 /**
  * The motions that show a speaker themselves — MONBAN standing at the gate in the film (client 2026-11-27: his cut-out
@@ -303,6 +300,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const [ready, setReady] = useState(false);
   /** 'black' step: the screen stays black until the next motion has a frame on screen. */
   const [blackout, setBlackout] = useState(false);
+  /** the black is up now (read by the steps, which run outside a render) */
+  const blackRef = useRef(false);
+  blackRef.current = blackout;
   /** Character image standing in front of the motion ('sprite' steps). */
   const [sprite, setSprite] = useState<string | string[] | null>(null);
   /** Still background image ('still' steps), removed once the next motion is on screen. */
@@ -343,7 +343,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
    * until then (R33). From a motion or black (no still before) it fades up as before.
    */
   const fromLesson = useRef(false);
-  const showStill = (img: string, fade?: number) => {
+  const showStill = (img: string, fade?: number, onPlaced?: () => void) => {
     const gen = stillGen.current;
     stillRef.current = img;
     const ready = loadStill(img);
@@ -367,6 +367,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         fromLesson.current = false;
         setTimeout(() => setBlackout(false), 60);
       }
+      onPlaced?.();
     };
     stillLine.current = stillLine.current.then(() => ready).then(go);
   };
@@ -560,7 +561,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   );
 
   /** Show a motion. freeze = jump to its last frame without playing (used when resuming). */
-  const playMedia = useCallback((motion: MotionId, loop: boolean, freeze = false, xfade = 0, rate = 1, until: number | null = null, from = 0) => {
+  const playMedia = useCallback((motion: MotionId, loop: boolean, freeze = false, xfade = 0, rate = 1, until: number | null = null, from = 0, loopMode: LoopMode = 'cut', loopXfade = LOOP_XFADE) => {
     const d = dual.current;
     if (!d) return;
     if (placeholderTimer.current) clearTimeout(placeholderTimer.current);
@@ -577,7 +578,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       return;
     }
     setPlaceholder(null);
-    d.show(motionUrl(motion), loop, freeze, xfade, rate, until, from);
+    d.show(motionUrl(motion), loop, freeze, xfade, rate, until, from, loopMode, loopXfade);
   }, []);
 
   /** Advance from step `from`, running non-interactive steps until something needs the visitor. */
@@ -638,10 +639,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           const shotId = s.shot ?? '';
           setStillShots((m) => (m[s.image] === shotId ? m : { ...m, [s.image]: shotId }));
           if (s.clear) clearLog();
-          showStill(s.image, s.fade);
-          // a still is a full background: lift the start light / black screen (back from a lesson: once it is in place)
+          // a still is a full background: lift the start light / black screen (back from a lesson: once it is in place).
+          // Over black, the black lifts only once the picture is decoded and in place (client playtest 2026-11-30: before
+          // 「なんですか、この怪しい建物は。」 the motion's frame behind the black showed for a moment while the still loaded)
+          const overBlack = blackRef.current && !fromLesson.current;
+          showStill(s.image, s.fade, overBlack ? () => setBlackout(false) : undefined);
           setReady(true);
-          if (!fromLesson.current) setBlackout(false);
+          if (!fromLesson.current && !overBlack) setBlackout(false);
           n++;
         } else if (s.t === 'sprite') {
           setSprite(s.image);
@@ -749,7 +753,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           clearStillOnShow.current = true;
           bgQueue.current = [];
           setTicketArt(null);
-          playMedia(s.motion, true);
+          // a loop's own speed and join (client playtest 2026-11-30: MONBAN's loop slower, joined by a mirrored crossfade)
+          playMedia(s.motion, true, false, 0, s.rate ?? 1, null, 0, s.mode ?? 'cut', s.xfade ?? LOOP_XFADE);
           n++;
         } else if (s.t === 'bgvideo') {
           setWhite(false);
@@ -1037,6 +1042,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const kimorinRobe = v.kimorinRobe ?? v.kimorinStar;
   // where today's look is made (answers after it show the visitor's look)
   const lookStepAt = steps.findIndex((x) => x.t === 'look' || x.t === 'pick4');
+  // client playtest 2026-11-30: until the look is made on day 2 the member has no look at all — day 1, and day 2 before
+  // its look step unless it was made in this very play (answers.look). An account's look from an earlier run (a replay of
+  // days 1–2) must not show (it came up on day 1 after 「宇宙に、行ってみたいと思うか？」)
+  const noOwnLook = !stateRef.current.answers.look && (steps.some((x) => x.t === 'scene' && x.id.startsWith('D01-')) || (lookStepAt >= 0 && i <= lookStepAt));
   // the inventor (day 2 until the Moon), then the round sunglasses over his eyes (story M-R112)
   // until he changes on the Moon the icon is the white lab coat, never the red robe (client 2026-11-22)
   const kimorinAvatar: Avatar | undefined =
@@ -1070,8 +1079,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // once the look is made, an answer is given on the Moon with the member's own look standing in it (client playtest
   // 2026-11-29; it was their look pasted big over the picture behind, client 2026-11-22): laid over the stage, which
   // stays as it is underneath, so the picture before is back exactly as it was once the answer is sent
-  const answerLook = stateRef.current.answers.look ?? v.lookStandee ?? v.look;
-  const answerOn = answerStage({ step: steps[i], look: answerLook, lookMade: !!(stateRef.current.answers.look || v.story?.['d2.look'] || i > lookStepAt) });
+  const answerLook = noOwnLook ? null : (stateRef.current.answers.look ?? v.lookStandee ?? v.look);
+  const answerOn = answerStage({ step: steps[i], look: answerLook, lookMade: !noOwnLook && !!(stateRef.current.answers.look || v.story?.['d2.look'] || i > lookStepAt) });
   // the Moon stays a moment after the answer is sent, fading off the picture before (which never left)
   const [answerMoon, setAnswerMoon] = useState<{ look: string; leaving: boolean } | null>(null);
   const answerMoonOn = started && answerOn && answerLook ? answerLook : null;
@@ -1189,7 +1198,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       const img = s.t === 'still' || s.t === 'arrive' ? s.image : null;
       if (img) void loadStill(img);
       // an answer coming up after the look is made: the Moon it is given on (and the look standing in it)
-      if (isVoiceAnswer(s) && (v.lookStandee ?? v.look ?? stateRef.current.answers.look)) void loadStill(ANSWER_MOON_PLATE);
+      if (isVoiceAnswer(s) && s.t !== 'egg' && !noOwnLook && (v.lookStandee ?? v.look ?? stateRef.current.answers.look)) void loadStill(ANSWER_MOON_PLATE);
       if (s.t === 'still' && s.shot) for (const l of SHOTS[s.shot]?.layers ?? []) new Image().src = spriteUrl(l.src);
       // the ticket's picture too: its overlay waits for it, over the ticket film's last frame (playtest 2026-11-29)
       if (s.t === 'ticket') void preloadTicketArt();
@@ -1303,7 +1312,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     }
     const m = mediaAt(steps, i);
     if (onStill) return; // the still covers the screen: no motion needed behind it
-    if (m) playMedia(m.motion, m.loop, !m.loop);
+    if (m) playMedia(m.motion, m.loop, !m.loop, 0, m.rate ?? 1, null, 0, m.mode ?? 'cut', m.xfade ?? LOOP_XFADE);
     else {
       setBlackout(true);
       setReady(true);
@@ -1421,8 +1430,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const spriteNames = (Array.isArray(sprite) ? sprite : sprite ? [sprite] : []).filter((x): x is string => !!x);
   const charsOnStage = spriteNames.filter((n) => speakerOfSprite(n));
   // your look: none on day 1 and on day 2 until it is made on the Moon (M-R249: first person until then)
-  const lookUrl = answers.look ?? (lookStepAt >= 0 && i <= lookStepAt ? undefined : (v.lookStandee ?? v.look));
-  const lookMade = !!answers.look || (lookStepAt >= 0 ? i > lookStepAt : !!(kimorinRobe || v.story?.['d2.look']));
+  const lookUrl = answers.look ?? (noOwnLook ? undefined : (v.lookStandee ?? v.look));
+  const lookMade = !!answers.look || (!noOwnLook && (lookStepAt >= 0 ? i > lookStepAt : !!(kimorinRobe || v.story?.['d2.look'])));
   // the talk look made for you (its faces) unless a new look was made today; else the standee, else the look itself
   const selfTalkLook = !answers.look && lookMade && v.talkLook ? v.talkLook : storySelfLook(lookUrl, lookMade);
   const threadEntries = log;
@@ -1792,7 +1801,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           labels={step.options.map((o) => o.label)}
           onPick={(k) => {
             addLine({ id: `c${i}`, kind: 'me', text: step.options[k].label });
-            if (ownStage) neoSays();
             choose(step.key, step.options[k].label, step.options[k].goto);
           }}
         />
@@ -1816,7 +1824,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             if (words) remember(`${step.key}Words`, words);
             // the bubble shows what was said, as said (client 2026-11-22); the matched answer only picks the way on
             addLine({ id: `c${i}`, kind: 'me', text: words || step.options[k].label });
-            if (ownStage) neoSays();
             choose(step.key, step.options[k].label, step.options[k].goto);
           }}
         />
@@ -2411,6 +2418,58 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   );
 }
 
+/**
+ * The inviter's letter (day 2, with the mana gem — client playtest 2026-11-30): an aged cream sheet in the invitation
+ * card's world — a fine double gold rule round it, the golden compass seal of the Order at its head, the salutation, the
+ * words in the inviter's hand (mincho), a gold rule and 「差出人」 with the inviter's name at its foot; on the dark.
+ */
+function LetterCard({ to, text, from }: { to?: string; text: string; from?: string }) {
+  const gold = '#a8823f';
+  return (
+    <div
+      className="relative w-full max-w-[340px] -rotate-[0.6deg] animate-[letterIn_0.8s_ease-out] rounded-[3px] px-7 pb-8 pt-12 text-left text-[#3a2914] shadow-[0_24px_70px_rgba(0,0,0,0.75),0_0_50px_rgba(255,200,110,0.18)]"
+      style={{
+        fontFamily: '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif',
+        background: 'radial-gradient(ellipse at 30% 12%, #fbf4e2 0%, #f1e4c6 45%, #e3cfa4 100%)',
+      }}
+    >
+      {/* the double gold rule round the sheet */}
+      <div className="pointer-events-none absolute inset-[9px] rounded-[2px] border" style={{ borderColor: `${gold}b0` }} aria-hidden />
+      <div className="pointer-events-none absolute inset-[13px] rounded-[1px] border" style={{ borderColor: `${gold}55` }} aria-hidden />
+      {/* the compass seal of the Order, half over the top edge */}
+      <svg viewBox="0 0 64 64" className="absolute left-1/2 top-0 h-14 w-14 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_3px_8px_rgba(80,50,10,0.55)]" aria-hidden>
+        <defs>
+          <radialGradient id="letter-seal" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stopColor="#ffe9b0" />
+            <stop offset="55%" stopColor="#d4a24c" />
+            <stop offset="100%" stopColor="#8a5f22" />
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill="url(#letter-seal)" stroke="#7a521c" strokeWidth="1.2" />
+        <circle cx="32" cy="32" r="22" fill="none" stroke="#fff3cf" strokeOpacity="0.55" strokeWidth="0.8" />
+        <path d="M32 9 L35.5 28.5 L55 32 L35.5 35.5 L32 55 L28.5 35.5 L9 32 L28.5 28.5 Z" fill="#fff6dc" fillOpacity="0.9" stroke="#7a521c" strokeWidth="0.7" />
+        <path d="M32 18 L33.6 30.4 L46 32 L33.6 33.6 L32 46 L30.4 33.6 L18 32 L30.4 30.4 Z" fill="#9b6b26" transform="rotate(45 32 32)" fillOpacity="0.75" />
+        <circle cx="32" cy="32" r="2.6" fill="#7a521c" />
+      </svg>
+      {to && <p className="relative mb-4 text-[17px] font-semibold tracking-[0.12em]">{to}</p>}
+      <p className="relative whitespace-pre-wrap text-[16px] leading-[2.05] tracking-[0.04em] [word-break:keep-all]">{text}</p>
+      {from && (
+        <div className="relative mt-6">
+          <div className="mb-3 flex items-center justify-center gap-2" aria-hidden>
+            <span className="h-px flex-1" style={{ background: `linear-gradient(to right, transparent, ${gold})` }} />
+            <span className="h-1.5 w-1.5 rotate-45" style={{ background: gold }} />
+            <span className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${gold})` }} />
+          </div>
+          <p className="flex items-baseline justify-end gap-3">
+            <span className="text-[12px] tracking-[0.3em] text-[#6e5328]">差出人</span>
+            <span className="text-[19px] font-semibold tracking-[0.08em]">{from}</span>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TapLine({ step, vars, onNext }: { step: Step; vars: StoryVars; onNext: () => void }) {
   const text = step.t === 'say' ? sayText(step.who, step.text, vars) : step.t === 'caption' || step.t === 'letter' || step.t === 'notice' ? fill(step.text, vars) : step.t === 'arrive' ? fill(step.caption, vars) : '';
   const chars = [...text];
@@ -2428,13 +2487,8 @@ function TapLine({ step, vars, onNext }: { step: Step; vars: StoryVars; onNext: 
 
   if (step.t === 'letter') {
     return (
-      <button className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 px-8" {...fastTap(tap)}>
-        <div
-          className="w-full max-w-sm -rotate-1 animate-[letterIn_0.8s_ease-out] whitespace-pre-wrap rounded-sm bg-[#f3e8d2] px-7 py-10 text-left text-lg leading-loose [word-break:keep-all] text-[#3b2a17] shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
-          style={{ backgroundImage: 'radial-gradient(circle at 20% 10%, rgba(255,255,255,0.6), transparent 50%)' }}
-        >
-          {text}
-        </div>
+      <button className="absolute inset-0 z-10 flex items-center justify-center bg-black/65 px-6 backdrop-blur-[2px]" {...fastTap(tap)}>
+        <LetterCard to={step.to ? fill(step.to, vars) : undefined} text={text} from={step.from ? fill(step.from, vars) : undefined} />
         <Cue />
       </button>
     );
@@ -2495,7 +2549,9 @@ function NameNote({ value, extra, kanji = false }: { value: string; extra?: stri
   if (kanji) {
     const k = hasKanji(value);
     const bad = !!value.trim() && !nameWithReadingOk(value, k ? 'ア' : undefined);
-    return <p className={`text-[11px] tracking-wide ${bad ? 'text-amber-200' : 'text-white/45'}`}>{bad ? '使えない文字が入っています' : k ? '漢字の名前は、下に読み方（カタカナ）も入れてね' : '本名じゃなくてOK'}</p>;
+    // client playtest 2026-11-30: no 「本名じゃなくてOK」 note any more (the placeholder says 呼び名orニックネーム)
+    if (!bad && !k) return null;
+    return <p className={`text-[11px] tracking-wide ${bad ? 'text-amber-200' : 'text-white/45'}`}>{bad ? '使えない文字が入っています' : '漢字の名前は、下に読み方（カタカナ）も入れてね'}</p>;
   }
   const bad = !!value.trim() && !nameCharsOk(value);
   return <p className={`text-[11px] tracking-wide ${bad ? 'text-amber-200' : 'text-white/45'}`}>{bad ? 'ひらがな・カタカナ・英語で入れてね' : `ひらがな・カタカナ・英語で${extra ? `　${extra}` : ''}`}</p>;

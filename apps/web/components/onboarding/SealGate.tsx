@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react';
 /**
  * E-0 招待状を開く前の確認 (story D01-S000, M-R131): only the first time the invitation is opened. A golden seal
  * pulses in the dark; two marks to touch — 〔音が出せる場所にいる〕〔声を出せる（話しても大丈夫な）場所にいる〕 —
- * then 〔封を開く準備ができた〕 lights up. 〔あとで開く〕 in the corner leaves it waiting. A secret society's
+ * then 〔開封〕 lights up (client playtest 2026-11-30: one button only — 〔あとで開く〕 is gone; 「開封してください」). A secret society's
  * opening rite, not a contract: no small print, no table of checkboxes. Nothing is checked or asked of the
  * browser here (no mic permission); it is the visitor's own word. M-R150: the year they were born is chosen here
  * too (for the protective settings; nobody else sees it) and kept until the account exists (BIRTH_YEAR_KEY).
  * Client 2026-10-29: the golden eclipse as the whole background (fitted to the phone's width), the words typed in one
- * letter at a time, the two marks rising one by one, then the year, then 〔開封準備完了〕 — which opens on the film.
+ * letter at a time, the two marks rising one by one, then the year, then 〔開封〕 — which opens on the film.
  */
 export const SEAL_GATE_KEY = 'obolo.sealGate';
 export const BIRTH_YEAR_KEY = 'obolo.birthYear';
@@ -23,7 +23,7 @@ export function sealGateSeen(): boolean {
 }
 
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
-const LINES = ['この世界は音と共に', 'あなたの声で進みます', '周りに誰もいない環境で', '開封準備してください'];
+const LINES = ['この世界は音と共に', 'あなたの声で進みます', '周りに誰もいない環境で', '開封してください'];
 const TYPE_MS = 85;
 
 /** the words come in one letter at a time, line after line; `onDone` once the last letter is in */
@@ -72,7 +72,6 @@ export function SealGate({ onOpen, knownYear }: { onOpen: () => void; /** the ac
   const [typed, setTyped] = useState(false);
   const [voice, setVoice] = useState(false);
   const [sound, setSound] = useState(false);
-  const [later, setLater] = useState(false);
   const [year, setYear] = useState('');
   // asked once already (the start screen, M-R252): not asked a second time here
   const [asked, setAsked] = useState(false);
@@ -101,10 +100,7 @@ export function SealGate({ onOpen, knownYear }: { onOpen: () => void; /** the ac
       <img src="/onboarding/s/d1-gate-bg.webp" alt="" className="pointer-events-none absolute left-0 top-0 h-auto w-full select-none" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black/85 via-black/55 to-transparent" />
       <div className="relative flex h-full flex-col items-center px-8 pt-[min(76vw,calc(100dvh-470px))] [@media(max-height:700px)]:pt-[min(76vw,calc(100dvh-420px))]">
-        {later ? (
-          <p className="text-center text-[15px] leading-loose tracking-[0.15em] text-amber-100/80">招待状は、届いたまま待っています</p>
-        ) : (
-          <>
+        <>
             <Typed lines={LINES} onDone={() => setTyped(true)} />
             <div className="mt-7 flex min-h-[260px] w-full max-w-xs flex-col gap-4 [@media(max-height:700px)]:mt-4 [@media(max-height:700px)]:gap-2.5">
               {typed && (
@@ -138,20 +134,14 @@ export function SealGate({ onOpen, knownYear }: { onOpen: () => void; /** the ac
                     }
                     onOpen();
                   }}
-                  className="mx-auto mt-3 rounded-full border border-amber-200 bg-amber-200/15 px-8 py-3 text-[16px] tracking-[0.25em] text-amber-50 opacity-0 shadow-[0_0_30px_rgba(255,214,140,0.5)] animate-[fadeUp_0.9s_ease-out_both,hintGlow_2.2s_ease-in-out_0.9s_infinite]"
+                  className="mx-auto mt-3 rounded-full border border-amber-200 bg-amber-200/15 px-12 py-3 text-[17px] tracking-[0.4em] text-amber-50 opacity-0 shadow-[0_0_30px_rgba(255,214,140,0.5)] animate-[fadeUp_0.9s_ease-out_both,hintGlow_2.2s_ease-in-out_0.9s_infinite]"
                 >
-                  開封準備完了
+                  開封
                 </button>
               )}
             </div>
-          </>
-        )}
+        </>
       </div>
-      {!later && (
-        <button onClick={() => setLater(true)} className="pb-safe absolute bottom-6 right-5 text-[12px] tracking-[0.2em] text-white/40 underline">
-          あとで開く
-        </button>
-      )}
     </div>
   );
 }

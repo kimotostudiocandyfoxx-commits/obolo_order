@@ -58,7 +58,9 @@ export function Invitation({ inviter, message, onOpened, settled, leaving, fromM
   );
 }
 
-/** The card's words, set over the blank card exactly where the client's design has them (% of the card). */
+/** The card's words, set over the blank card exactly where the client's design has them (% of the card). Client playtest
+ * 2026-11-30: 「招待者　{inviter}」 centred between the two thin rules (it sat right under the upper one), and
+ * 「本部への来訪を歓迎します」 a size smaller. */
 function CardWords({ inviter, message, settled, leaving }: { inviter: string; message?: string; settled?: boolean; leaving?: boolean }) {
   const at = (top: number, k: number, x = 50) => ({
     top: `${top}%`,
@@ -99,7 +101,7 @@ function CardWords({ inviter, message, settled, leaving }: { inviter: string; me
         <br />
         Obolo Order 本部。
       </p>
-      <div className={`${ink} flex items-baseline gap-[3cqw]`} style={at(61.2, 4, 47)}>
+      <div className={`${ink} flex items-baseline gap-[3cqw]`} style={at(63.4, 4, 47)}>
         <span className="text-[2.9cqw] tracking-[0.2em] text-[#6e5328]">招待者</span>
         <span className="text-[6.4cqw] font-semibold tracking-[0.1em]">{inviter}</span>
       </div>
@@ -108,7 +110,7 @@ function CardWords({ inviter, message, settled, leaving }: { inviter: string; me
           「{message}」
         </p>
       )}
-      <p className={`${ink} text-[5.8cqw] font-semibold leading-[1.45] tracking-[0.14em]`} style={at(76.2, 6, 41.5)}>
+      <p className={`${ink} text-[4.7cqw] font-semibold leading-[1.5] tracking-[0.14em]`} style={at(76.8, 6, 41.5)}>
         本部への来訪を
         <br />
         歓迎します。

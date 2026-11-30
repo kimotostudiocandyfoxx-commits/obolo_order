@@ -26,6 +26,9 @@ export interface AnswerStageInput {
 // Moon while the member answers, and is there again once the answer is sent)
 export function answerStage({ step, look, lookMade }: AnswerStageInput): 'answer-moon' | null {
   if (!isVoiceAnswer(step)) return null;
+  // client playtest 2026-11-30: the favourite food is said with the member's own egg on the screen (day 2 puts the egg
+  // they chose up before the egg step), not their look on the Moon
+  if (step?.t === 'egg') return null;
   if (!look || !lookMade) return null;
   return 'answer-moon';
 }

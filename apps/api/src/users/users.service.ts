@@ -160,6 +160,13 @@ export function toMe(u: typeof users.$inferSelect): Me {
 
 const TESTER_MANA_CAP = 8888;
 
+/**
+ * The first journey's look in the story values (client playtest 2026-11-30): its confirmation ('look.confirmed',
+ * 'look.confirmed.mana'), the rounds of steps of the own look and of {bati} ('steps.self', 'steps.bati') and the day-2
+ * look answer ('d2.look'). A jump back to day 1 or 2 forgets them, so day 2's look-making runs fresh.
+ */
+export const FIRST_LOOK_KEYS = /^(look\.confirmed(\..*)?|steps\.(self|bati)|d2\.look)$/;
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -405,17 +412,31 @@ export class UsersService {
    * also forget the order so its payment can be tried again (the Stripe customer is kept).
    */
   async jumpJourney(userId: string, day: number): Promise<Me> {
+    // back to day 1 or 2 (client playtest 2026-11-30): the look is made afresh on day 2 — a look confirmed in an earlier run
+    // (and the rounds of steps of it and of {bati}) must not lock or skip it (the look-making said 「この姿は、もう決まって
+    // います」 / LOOK_LOCKED instead of running)
+    const fresh = day <= 2 ? await this.forgetFirstLook(userId) : {};
     const [u] = await this.db.write
       .update(users)
       .set({
         journeyDay: day,
         journeyCompletedAt: null,
         ...(day <= JOURNEY_PAYMENT ? { orderedAt: null, stripeSubscriptionId: null } : {}),
+        ...fresh,
         updatedAt: new Date(),
       })
       .where(eq(users.id, userId))
       .returning();
     return toMe(u);
+  }
+
+  /** the story values of the first journey's look (its confirmation and the rounds of steps), dropped for a jump to day 1–2 */
+  private async forgetFirstLook(userId: string): Promise<{ onboardingJson?: Record<string, string> }> {
+    const [cur] = await this.db.write.select({ onboardingJson: users.onboardingJson }).from(users).where(eq(users.id, userId)).limit(1);
+    if (!cur) return {};
+    const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>) };
+    for (const k of Object.keys(j)) if (FIRST_LOOK_KEYS.test(k)) delete j[k];
+    return { onboardingJson: j };
   }
 
   /**

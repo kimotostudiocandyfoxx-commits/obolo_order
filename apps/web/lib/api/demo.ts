@@ -2016,7 +2016,21 @@ export class DemoApi implements Api {
       const n = MEMBERS_DAYS.indexOf(day);
       return this.patchMe((u) => ({ journeyDay: JOURNEY_DONE, journeyCompletedAt: null, orderedAt: u.orderedAt ?? now(), story: { ...(u.story ?? {}), [JOURNEY_EIGHT_KEY]: '1', 'l2.done': String(n), 'l2.at': new Date(Date.now() - JOURNEY_WAIT_MS - 60_000).toISOString() } }));
     }
-    return this.patchMe(() => ({ journeyDay: day, journeyCompletedAt: null, ...(day <= JOURNEY_PAYMENT ? { orderedAt: null } : {}) }));
+    // back to day 1 or 2 (client playtest 2026-11-30, like the API's jumpJourney): day 2's look-making runs fresh — the
+    // look confirmed before and the rounds of steps are forgotten
+    if (day <= 2) {
+      try {
+        for (const who of ['self', 'bati']) localStorage.removeItem(`obolo.steps.${this.uid()}.${who}`);
+      } catch {
+        /* storage unavailable */
+      }
+    }
+    return this.patchMe((u) => ({
+      journeyDay: day,
+      journeyCompletedAt: null,
+      ...(day <= JOURNEY_PAYMENT ? { orderedAt: null } : {}),
+      ...(day <= 2 ? { story: Object.fromEntries(Object.entries(u.story ?? {}).filter(([k]) => !/^(look\.confirmed(\..*)?|d2\.look)$/.test(k))) } : {}),
+    }));
   }
 
   // the tester entrance is the real server's only (its allowlist): the demo has no testers

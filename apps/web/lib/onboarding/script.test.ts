@@ -83,7 +83,9 @@ describe('day 2 music (the client, 2026-11-28)', () => {
   });
   it("KIMORIN's theme from his appearance until just before the Earth temple", () => {
     expect(at(say('待ちなさい。'))).toBe(null); // no music under it (client 2026-11-29)
-    expect(at((s) => s.t === 'still' && s.image === 's/d2-kimorin-mouth-only')).toBe('d2-kimorin');
+    // client playtest 2026-11-30: his mouth-only still is up from 「待ちなさい。」 on (in silence); the theme with 「なんですか…」
+    expect(at((s) => s.t === 'still' && s.image === 's/d2-kimorin-mouth-only')).toBe(null);
+    expect(at(say('なんですか、この怪しい建物は。'))).toBe('d2-kimorin');
     // 「キリンです。」 lands in silence; the theme is back after the シーン…… beat (client 2026-11-29)
     expect(at(say('見てわかりませんか？　どっからどう見ても、、、'))).toBe('d2-kimorin');
     expect(at(say('キリンです。'))).toBe(null);
