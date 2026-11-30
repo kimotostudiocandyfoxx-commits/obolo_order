@@ -30,9 +30,10 @@ import { extname, join, resolve } from 'node:path';
 import { walk, type Scene } from '../lib/story/parse';
 import { idOf } from '../lib/story/sheets';
 import { fallbackWords, nameRest, obolonNameless, voiceKey, voiceable } from '../lib/story/voice';
-// by path: this runs without an install (the workflow), and the file has no imports of its own
-import { speakText, spokenChars, storyVoiceFilter, storyVoicePrompt, type NameLines } from '../../../packages/shared/src/storyVoice';
+// by path: this runs without an install (the workflow); its only import is ./voicePause (by path too)
+import { spokenChars, ttsText, storyVoiceFilter, storyVoicePrompt, type NameLines } from '../../../packages/shared/src/storyVoice';
 import { BATI_FIXED_VOICES, batiStoryVoice } from '../../../packages/shared/src/batiFixedVoice';
+import { PAUSES_FILE, tightenFile } from './voice-pauses-lib';
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = join(ROOT, 'apps/web/public');
@@ -120,6 +121,8 @@ function finish(input: string, inputArgs: string[], s: Spec, out: string) {
   mkdirSync(join(out, '..'), { recursive: true });
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputArgs, '-i', input, '-af', storyVoiceFilter(s, TEMPO), '-ac', '1', '-b:a', '64k', out]);
   level(out);
+  // client 2026-11-30: no long silence inside a line (packages/shared/src/voicePause.ts; voices/pauses.json says so)
+  tightenFile(out);
 }
 /**
  * Every line at the same loudness (−18 LUFS). The one-pass loudnorm in the filter left some voices ~17 dB
@@ -222,7 +225,7 @@ async function fishSpeak(s: Spec, text: string, out: string) {
     const res = await fetch('https://api.fish.audio/v1/tts', {
       method: 'POST',
       headers: { authorization: `Bearer ${FISH}`, 'content-type': 'application/json', model: process.env.FISH_MODEL ?? 's2.1-pro' },
-      body: JSON.stringify({ text: speakText(text), reference_id: s.model, format: 'mp3', mp3_bitrate: 128, latency: 'normal', normalize: true }),
+      body: JSON.stringify({ text: ttsText(text), reference_id: s.model, format: 'mp3', mp3_bitrate: 128, latency: 'normal', normalize: true }),
       signal: AbortSignal.timeout(180_000),
     });
     if (!res.ok) {
@@ -488,6 +491,10 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   const tempoPath = join(STORY, 'voices/tempo.json');
   const tempoOf = json<Record<string, number>>(tempoPath, {});
   for (const j of todo) tempoOf[`/story/voices/lines/${j.key}.mp3`] = TEMPO;
+  // the takes of this run had their pauses cut in finish() (the files of before: voice-pauses.ts)
+  const pausesPath = join(STORY, PAUSES_FILE);
+  const pausesOf = json<Record<string, number>>(pausesPath, {});
+  for (const j of todo) if (manifest[j.key] === `/story/voices/lines/${j.key}.mp3`) pausesOf[manifest[j.key]] = 1;
   let retimed = 0;
   for (const file of ONLY ? [] : new Set(Object.values(manifest))) {
     const had = tempoOf[file] ?? 1;
@@ -531,6 +538,7 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   writeFileSync(manifestPath, JSON.stringify(manifest));
   const live = new Set(Object.values(manifest));
   writeFileSync(tempoPath, JSON.stringify(Object.fromEntries(Object.entries(tempoOf).filter(([f]) => live.has(f)))));
+  writeFileSync(pausesPath, JSON.stringify(Object.fromEntries(Object.entries(pausesOf).filter(([f]) => live.has(f)))));
 
   const nameKeys = writeNameLines(tts);
   log.push(`- 🏷 名前の入るセリフ ${nameKeys}個の一覧（name-lines.json）: 会員ごとに、名前が決まったら裏で声を作る`);

@@ -1,3 +1,5 @@
+import { pauseText } from './voicePause';
+
 /**
  * Story voices with the member's names in them (client decision 2026-10-16): lines like 「{neo}、待ってた。」
  * are voiced for each member in the background once the names are known, in the same character voice
@@ -116,8 +118,14 @@ export function speakText(text: string): string {
   return STORY_READINGS.reduce((t, [re, kana]) => t.replace(re, kana), text.replace(/\n/g, ' '));
 }
 
+/**
+ * What is SENT to a voice service (client 2026-11-30): speakText, and a written pause (「、、、」「……」) at most one 「、」
+ * (voicePause.ts). Not part of any line's key or hash (speakText is): a line made before is not made again for it.
+ */
+export const ttsText = (text: string): string => pauseText(speakText(text));
+
 /** What the Gemini voice is told before the line. */
 export function storyVoicePrompt(brief: string, act: string | undefined, text: string): string {
   const how = act ? ` This time it is said ${act} (stage direction, in Japanese: 「${act}」).` : '';
-  return `You are voicing a character in a Japanese anime adventure for children. ${brief}.${how} Speak only the Japanese line below, in character, naturally — do not read these instructions.\n\n${speakText(text)}`;
+  return `You are voicing a character in a Japanese anime adventure for children. ${brief}.${how} Speak only the Japanese line below, in character, naturally — do not read these instructions.\n\n${ttsText(text)}`;
 }

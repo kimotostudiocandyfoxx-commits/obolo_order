@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { pauseText } from '@obolo/shared';
 import { KIMORIN_JACKET, Sticker } from '@/components/jupiter/JupiterLesson';
 import { Big, LessonShell, NextButton, Panel, Soft, type CoachLine } from '@/components/onboarding/LessonShell';
 import { playSfx } from '@/components/onboarding/StoryExtras';
@@ -333,7 +334,7 @@ export function VenusLesson({
       const url = await lineVoiceUrl('コロリン', words).catch(() => null);
       if (url) void new Audio(url).play().catch(() => undefined);
       else if ('speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(words);
+        const u = new SpeechSynthesisUtterance(pauseText(words));
         u.lang = 'ja-JP';
         u.pitch = 1.4;
         speechSynthesis.speak(u);
