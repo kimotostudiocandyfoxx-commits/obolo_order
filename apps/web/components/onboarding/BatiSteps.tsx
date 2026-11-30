@@ -47,7 +47,8 @@ export function EggStep({ onEgg, submit = 'これにする' }: { onEgg: (food: s
 
 /** The egg wobbles and cracks while the Bati is generated, then the newborn appears. */
 /**
- * The egg hatches on the last picture of its cracking film (the same film-like egg, QA 5 N28 / QA 6 R9): no second
+ * The egg hatches over the Moon temple's water bowl (s/egg-bowl-hatch-<egg>: the shell burst open, an empty ball of
+ * light, 2026-11-30 — once the last picture of the altar film, QA 5 N28 / QA 6 R9): no second
  * wobble, only the light breathing until {bati} is made, a white flash, and {bati} comes out.
  */
 export function HatchStep({ food, egg, onHatch, onDone, fallback }: { food: string; egg?: BatiEggKind; onHatch: () => Promise<string | { url: string; mana?: number }>; onDone: (url: string) => void; /** the neutral stand-in when nothing was drawn in time (client 2026-11-27: a food character, never an old animal body) */ fallback?: string }) {
@@ -83,7 +84,7 @@ export function HatchStep({ food, egg, onHatch, onDone, fallback }: { food: stri
       {egg && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`/onboarding/s/d2-egg-${eggFile(egg)}-cracked.jpg`}
+          src={`/onboarding/s/egg-bowl-hatch-${egg}.jpg`}
           alt=""
           className={`absolute inset-0 h-full w-full object-cover ${stage === 'wobble' ? 'animate-pulse' : 'opacity-50 blur-sm'}`}
           style={{ filter: stage === 'wobble' ? 'drop-shadow(0 0 40px rgba(255,230,180,0.6)) brightness(1.08)' : undefined }}
@@ -91,7 +92,8 @@ export function HatchStep({ food, egg, onHatch, onDone, fallback }: { food: stri
       )}
       {stage !== 'born' ? (
         egg ? (
-          <span className="pointer-events-none absolute left-1/2 top-[42%] h-[30svh] w-[30svh] -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-amber-100/25 blur-2xl" />
+          // the breathing light on the painting's own ball of light (s/egg-bowl-hatch-<egg>: higher over the moon egg's bowl)
+          <span className="pointer-events-none absolute left-1/2 h-[30svh] w-[30svh] -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-amber-100/25 blur-2xl" style={{ top: egg === 'sun' ? '55%' : '44%' }} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={eggSvg(food)} alt="" className="h-[42svh] w-auto animate-[shake_0.5s_ease-in-out_infinite] drop-shadow-[0_0_40px_rgba(255,230,180,0.6)]" />

@@ -224,9 +224,9 @@
     {
       "id": "d2-kimorin-back-normal",
       "duration": 5,
-      "first": "apps/web/public/onboarding/s/d2-dragon.jpg",
-      "last": "apps/web/public/onboarding/s/d2-kimorin-after.jpg",
-      "prompt": "The giant many-armed dragon glows, shrinks and folds back in a swirl of light and water drops, becoming again the small fox-masked character in the red robe, now with one little white dragon wing between his tail feathers and his round sunglasses up on his hood. This fox-masked character's eyes never open: only thin glowing blue slits on the white mask, no other eyes anywhere."
+      "first": "apps/web/public/onboarding/s/d2-kimorin-labcoat-before.jpg",
+      "last": "apps/web/public/onboarding/s/d2-kimorin-after-nowing.jpg",
+      "prompt": "The small fox-masked character stands still in the moonlit marble hall while a swirl of warm golden light and glittering water drops spirals up around him: his white laboratory coat, the brass goggles on his forehead, the small silver box on his head and the push button in his paw all melt into the light, and the light settles into a deep red velvet robe with a hood over his head and round black sunglasses over his eyes. His round fan of black-and-white tail feathers with red-orange tips stays the same behind him the whole time. He has NO wings at any moment: no dragon wing, no white wing, no feathered wing on his back or shoulders, nothing growing out of his back. The camera stays still. This fox-masked character's eyes never open: only thin glowing blue slits on the white mask, no other eyes anywhere."
     },
     {
       "id": "d2-step-in",
@@ -580,6 +580,7 @@
     },
     {
       "id": "rec2-photos",
+      "hold": true,
       "duration": 5,
       "audio": false,
       "first": "apps/web/public/onboarding/s/rec2-photos.jpg",
@@ -640,6 +641,7 @@
     },
     {
       "id": "arr-moon-land",
+      "hold": true,
       "duration": 5,
       "audio": false,
       "first": "apps/web/public/onboarding/s/rocket-moon.jpg",
@@ -661,6 +663,7 @@
     },
     {
       "id": "arr-mercury-in",
+      "hold": true,
       "duration": 5,
       "audio": false,
       "first": "apps/web/public/onboarding/s/rocket-mercury.jpg",

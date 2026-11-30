@@ -31,7 +31,8 @@ const mime = (p) => (/\.png$/i.test(p) ? 'image/png' : /\.webp$/i.test(p) ? 'ima
 const dataUri = (p) => `data:${mime(p)};base64,${readFileSync(p).toString('base64')}`;
 const redo = new Set(queue.redo ?? []);
 const log = [];
-const todo = (queue.items ?? []).filter((x) => redo.has(x.id) || !existsSync(join(OUT, `${file(x.id)}.mp4`)));
+// hold: true — an item not made until it is asked for in redo (old ones nothing plays, 2026-11-30: not paid for by the way)
+const todo = (queue.items ?? []).filter((x) => redo.has(x.id) || (!x.hold && !existsSync(join(OUT, `${file(x.id)}.mp4`))));
 
 async function call(tasks) {
   const res = await fetch(API, {

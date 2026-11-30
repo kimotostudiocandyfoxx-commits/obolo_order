@@ -1,3 +1,4 @@
+import ASSET_VERSIONS from './assetVersions.json';
 /**
  * Onboarding motion videos (vertical 1080×1920, made by the client).
  * Encode new ones with scripts/encode-onboarding.sh <video> <motion-number>, then add the number here.
@@ -165,16 +166,22 @@ const REPLACED: Record<string, number> = {
   'kimorin-xs-blush-tail': 2,
   'kimorin-xs-blush-mouth': 2,
 };
-const ver = (name: string) => (REPLACED[name] ? `?v=${REPLACED[name]}` : '');
+/** client 2026-11-30: each picture's content hash (scripts/asset-versions.mjs, run before every build), so a repainted
+ *  picture under the same name is never mixed with a cached one (its mouth patch landed beside the old face) */
+const hashOf = (file: string): string | undefined => (ASSET_VERSIONS as Record<string, string>)[file];
+const ver = (name: string, ext = 'webp') => {
+  const h = hashOf(`${name}.${ext}`);
+  return h ? `?v=${h}` : REPLACED[name] ? `?v=${REPLACED[name]}` : '';
+};
 /** Character images shown over the motions (transparent WebP). */
-export const spriteUrl = (name: string) => `${MEDIA_BASE}/${name}.webp${ver(name)}`;
+export const spriteUrl = (name: string) => `${MEDIA_BASE}/${name}.webp${ver(name, 'webp')}`;
 /** a picture's path under /onboarding as written in a manifest (lib/story/views.json), with its version when replaced */
 export const versioned = (url: string) => {
-  const name = url.match(/^\/onboarding\/(.+)\.(?:webp|jpg)$/)?.[1];
-  return name && REPLACED[name] ? `${url}?v=${REPLACED[name]}` : url;
+  const m = url.match(/^\/onboarding\/(.+)\.(webp|jpg)$/);
+  return m ? `${url}${ver(m[1], m[2])}` : url;
 };
 /** Still background images (JPEG). */
-export const stillUrl = (name: string) => `${MEDIA_BASE}/${name}.jpg${ver(name)}`;
+export const stillUrl = (name: string) => `${MEDIA_BASE}/${name}.jpg${ver(name, 'jpg')}`;
 /**
  * Stills with an open-mouth patch (`<still>-mouth.webp`, same size): the one drawn in it speaks with a moving
  * mouth (client 2026-10-29: KIMORIN's mouth opens and closes whenever he talks).
@@ -203,7 +210,7 @@ export const STILL_MOUTH: Record<string, string> = Object.fromEntries(
     's/bw-kimorin-robe',
   ].map((s) => [s, 'KIMORIN']),
 );
-export const stillMouthUrl = (name: string) => `${MEDIA_BASE}/${name}-mouth.webp`;
+export const stillMouthUrl = (name: string) => `${MEDIA_BASE}/${name}-mouth.webp${ver(`${name}-mouth`, 'webp')}`;
 
 /**
  * Tracks that are not in the public folder but come from the media bucket (kept out of the public repository like the
