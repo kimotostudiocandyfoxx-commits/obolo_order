@@ -3149,22 +3149,85 @@
   {
    "name": "fig-venus-user",
    "src": "p5-venus-user",
-   "mask": false
+   "how": "white",
+   "mask": true,
+   "lost": 0.0,
+   "biggest": 0.0,
+   "parts": 0,
+   "holes": 0.0345,
+   "new_lost": 0.0,
+   "new_fringe": 0.0053,
+   "restored": 5,
+   "cleared": 0,
+   "shipped_lost": 0.0,
+   "shipped_biggest": 0.0,
+   "damaged": false
   },
   {
    "name": "fig-uranus-user",
    "src": "p5-uranus-user",
-   "mask": false
+   "how": "white",
+   "mask": true,
+   "lost": 0.0,
+   "biggest": 0.0,
+   "parts": 0,
+   "holes": 0.0104,
+   "new_lost": 0.0,
+   "new_fringe": 0.0033,
+   "restored": 0,
+   "cleared": 0,
+   "shipped_lost": 0.0,
+   "shipped_biggest": 0.0,
+   "damaged": false
   },
   {
    "name": "fig-pluto-user",
    "src": "p5-pluto-user",
-   "mask": false
+   "how": "white",
+   "mask": true,
+   "lost": 0.0,
+   "biggest": 0.0,
+   "parts": 0,
+   "holes": 0,
+   "new_lost": 0.0,
+   "new_fringe": 0.0036,
+   "restored": 0,
+   "cleared": 0,
+   "shipped_lost": 0.0,
+   "shipped_biggest": 0.0,
+   "damaged": false
   },
   {
    "name": "fig-neptune-user",
    "src": "p5-neptune-user",
-   "mask": false
+   "how": "white",
+   "mask": true,
+   "lost": 0.0,
+   "biggest": 0.0,
+   "parts": 0,
+   "holes": 0,
+   "new_lost": 0.0,
+   "new_fringe": 0.0199,
+   "restored": 0,
+   "cleared": 0,
+   "shipped_lost": 0.0,
+   "shipped_biggest": 0.0,
+   "damaged": false
   }
- ]
+ ],
+ "recut": [
+  "fig-saturn-kimorin",
+  "fig-saturn-user",
+  "fig-neptune-kani",
+  "fig-neptune-ika",
+  "fig-venus-sister",
+  "fig-mars-croco",
+  "chibi-kaiser",
+  "fig-mars-mikie",
+  "fig-mercury-user"
+ ],
+ "not_recut": {
+  "chibi-brother chibi-mikie chibi-user chibi-sister chibi-kimorin chibi-monban": "the shipped chibi is an older painting than chibi-<key>.jpg (the roster leaves those six alone): the shipped-vs-model numbers are misregistered, the pictures are fine",
+  "fig-neptune-sapon fig-neptune-monban": "the model drops the see-through bubble with the paper: model-first refused by the bubble guard, the figures of before stay (they were not damaged)"
+ }
 }
