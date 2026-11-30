@@ -179,33 +179,79 @@ def sheet01(sample):
     s.save(f'01-current-vs-reference-{sample}.jpg')
 
 
-def sheet02(sample, pid):
+TONE = {'cool': 'かっこいい＋ひとひねり', 'gag': 'ネタ'}
+
+
+def wrap(text, f, width):
+    """Japanese text into lines that fit `width` (characters, no spaces needed)"""
+    lines, cur = [], ''
+    for ch in text:
+        if f.getlength(cur + ch) > width:
+            lines.append(cur)
+            cur = ch
+        else:
+            cur += ch
+    return lines + ([cur] if cur else [])
+
+
+def legend(sheet, pl):
+    """the planet's four archetypes: name, cool / gag, the funny line"""
+    n = 4
+    gap = (sheet.w - n * CW) // (n + 1)
+    f1, f2, f3 = font(24), font(17), font(19)
+    h = 150
+    im = Image.new('RGB', (sheet.w, h), BG)
+    d = ImageDraw.Draw(im)
+    for i, a in enumerate(pl['archetypes']):
+        x = gap + i * (CW + gap)
+        d.text((x, 4), a['ja'], font=f1 if f1.getlength(a['ja']) <= CW else font(20), fill=GOLD)
+        d.text((x, 38), TONE[a['tone']], font=f2, fill=(150, 200, 235) if a['tone'] == 'cool' else (240, 170, 120))
+        for k, line in enumerate(wrap(a['desc'], f3, CW)[:4]):
+            d.text((x, 64 + k * 23), line, font=f3, fill=INK)
+    sheet.add(im)
+
+
+def planet_sheet(pid):
+    """design/refs/…/planets/<planet>.jpg: the planet's four looks from both photos (Seedream, then klein)"""
     s = Sheet(W)
     pl = PLANETS[pid]
+    name = pl['ja']
+    s.text(f'{name}のガチャ', px=40, col=GOLD, sub=f'「{pl["desc"]}」 好きな星に{name}を選ぶと、この4つの姿が生まれる（写真からは髪・顔の雰囲気だけ）。')
+    th = 150
+    im = Image.new('RGB', (s.w, th + 12), BG)
+    d = ImageDraw.Draw(im)
+    for i, smp in enumerate(('boy', 'girl')):
+        x = 16 + i * (th + 260)
+        im.paste(photo_thumb(smp, th), (x, 0))
+        d.text((x + th + 12, th // 2), SAMPLE_JA[smp].replace('サンプル写真', '写真'), font=font(21), fill=DIM, anchor='lm')
+    s.add(im)
+    legend(s, pl)
     ids = [a['id'] for a in pl['archetypes']]
-    header_photo(s, sample, f'{pl["ja"]}のガチャ — {SAMPLE_JA[sample]}',
-                 f'好きな星に{pl["ja"]}を選んだ人の4枚。「{pl["desc"]}」 写真からは髪の色・髪型・雰囲気だけ。切り抜いて水盤に立たせた見え方。')
     labels = [a['ja'] for a in pl['archetypes']]
-    s.text(f'{pl["ja"]}のガチャ　高画質モデル Seedream 5.0 Pro', px=26)
-    s.row([f'c-{sample}-{a}-sd' for a in ids], labels, CW, CH)
-    s.text(f'{pl["ja"]}のガチャ　今と同じモデル FLUX.2 klein（安い）', px=26)
-    s.row([f'c-{sample}-{a}' for a in ids], labels, CW, CH)
-    s.save(f'02-gacha-{sample}-{pid}.jpg')
+    s.text('写真①から（高画質モデル Seedream 5.0 Pro）', px=24, pad=10)
+    s.row([f'c-boy-{a}-sd' for a in ids], labels, CW, CH)
+    s.text('写真②から（高画質モデル Seedream 5.0 Pro）', px=24, pad=10)
+    s.row([f'c-girl-{a}-sd' for a in ids], labels, CW, CH)
+    s.text('写真①から（今と同じモデル FLUX.2 klein・安い）', px=24, pad=10)
+    s.row([f'c-boy-{a}' for a in ids], labels, CW, 330)
+    s.text('写真②から（今と同じモデル FLUX.2 klein・安い）', px=24, pad=10)
+    s.row([f'c-girl-{a}' for a in ids], labels, CW, 330)
+    os.makedirs(os.path.join(DST, 'planets'), exist_ok=True)
+    s.save(os.path.join('planets', f'{pid}.jpg'))
 
 
 def overview():
     s = Sheet(W)
     s.text('自分の姿の作り方 — 3つのやり方の比べ（2026-11-30）', px=34, col=GOLD,
-           sub='どれも同じ写真から。切り抜いて月の神殿（水盤）に立たせた見え方。詳しくは 01・02 の各シート。')
+           sub='どれも同じ写真から。切り抜いて月の神殿（水盤）に立たせた見え方。くわしくは 01（今のやり方と見本つき）・planets/（星ごとのガチャ）。')
     cw, ch = 282, 380
-    b = SETUP.get('overviewB', 'sd')
     for sample in ('boy', 'girl'):
         header_photo(s, sample, SAMPLE_JA[sample], None)
-        s.text('「今のやり方」', px=24, pad=10)
+        s.text('「今のやり方」（今の命令文・FLUX.2 klein）', px=24, pad=10)
         s.row([f'a-{sample}-{h}h' for h in HEADS], TOUCH, cw, ch, inset=False)
-        s.text('「見本つき」' + ('（Seedream）' if b == 'sd' else '（FLUX.2 klein）'), px=24, pad=10)
-        s.row([f'b-{sample}-{h}h' + ('-sd' if b == 'sd' else '') for h in HEADS], TOUCH, cw, ch, inset=False)
-        for pid in SETUP['planets'][sample]:
+        s.text('「見本つき」（タッチごとの見本の絵・Seedream）', px=24, pad=10)
+        s.row([f'b-{sample}-{h}h-sd' for h in HEADS], TOUCH, cw, ch, inset=False)
+        for pid in (('earth', 'neptune') if sample == 'boy' else ('pluto', 'uranus')):
             pl = PLANETS[pid]
             s.text(f'「{pl["ja"]}のガチャ」（Seedream）', px=24, pad=10)
             s.row([f'c-{sample}-{a["id"]}-sd' for a in pl['archetypes']], [a['ja'] for a in pl['archetypes']], cw, ch, inset=False)
@@ -277,14 +323,15 @@ def selector(pid='neptune', sample='boy'):
     pl = PLANETS[pid]
     # the four silhouettes (hint), on a soft arc
     sh = 560
-    sils = [silhouette(f'c-{sample}-{a["id"]}-sd', sh) for a in pl['archetypes']]
+    glow = (255, 214, 140) if pid == 'earth' else (120, 210, 255)
+    sils = [silhouette(f'c-{sample}-{a["id"]}-sd', sh, glow) for a in pl['archetypes']]
     xs = [Wp * (i + 0.5) / 4 for i in range(4)]
     base = 940
     for i, sil in enumerate(sils):
         k = sil.resize((min(sil.width, int(Wp / 4 * 1.25)), int(sil.height * min(sil.width, int(Wp / 4 * 1.25)) / sil.width)), Image.LANCZOS) if sil.width > Wp / 4 * 1.25 else sil
         y = base - k.height + (30 if i in (0, 3) else 0)
         out.alpha_composite(k, (int(xs[i] - k.width / 2), int(y)))
-        d.text((int(xs[i]), base + 50 + (30 if i in (0, 3) else 0)), '？', font=font(40), fill=(150, 200, 235), anchor='mm')
+        d.text((int(xs[i]), base + 50 + (30 if i in (0, 3) else 0)), '？', font=font(40), fill=glow, anchor='mm')
     # the carousel of the nine planets, this one in the middle
     i0 = PLANET_ORDER.index(pid)
     cy = 1300
@@ -316,13 +363,14 @@ def selector(pid='neptune', sample='boy'):
 
 if __name__ == '__main__':
     what = sys.argv[1:] or ['all']
-    for sample in ('boy', 'girl'):
-        if 'all' in what or '01' in what:
+    if 'all' in what or '01' in what:
+        for sample in ('boy', 'girl'):
             sheet01(sample)
-        if 'all' in what or '02' in what:
-            for pid in SETUP['planets'][sample]:
-                sheet02(sample, pid)
+    if 'all' in what or 'planets' in what:
+        for pid in PLANET_ORDER:
+            planet_sheet(pid)
     if 'all' in what or '00' in what:
         overview()
     if 'all' in what or '03' in what:
         selector('neptune', 'boy')
+        selector('earth', 'boy')
