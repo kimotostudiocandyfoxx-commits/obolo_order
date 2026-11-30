@@ -3,10 +3,7 @@
   "dir": "../../../design/cast/playtest",
   "png": true,
   "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
-  "redo": [
-    "d2-hall-noorb-kb",
-    "gh-ots-base-kb"
-  ],
+  "redo": [],
   "items": [
     {
       "id": "pp-hand",

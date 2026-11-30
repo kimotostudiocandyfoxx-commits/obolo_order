@@ -1,7 +1,6 @@
-# UI art — 2026-11-30T07:37:09.239Z
+# UI art — 2026-11-30T07:42:27.809Z
 
-Seedream 5.0 Pro / 3枚 / 約31円
+Seedream 5.0 Pro / 2枚 / 約15円
 
 - ✅ d2-hall-noorb-kb
 - ✅ gh-ots-base-kb
-- ✅ kb-back-plaza
