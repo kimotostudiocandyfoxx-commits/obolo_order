@@ -769,6 +769,670 @@
   {
    "name": "kb-back-plaza",
    "src": "design/cast/playtest/kb-back-plaza.jpg"
+  },
+  {
+   "name": "gacha-a-boy-3h",
+   "src": "design/look-lab/gacha/a-boy-3h.jpg"
+  },
+  {
+   "name": "gacha-a-boy-4h",
+   "src": "design/look-lab/gacha/a-boy-4h.jpg"
+  },
+  {
+   "name": "gacha-a-boy-5h",
+   "src": "design/look-lab/gacha/a-boy-5h.jpg"
+  },
+  {
+   "name": "gacha-a-boy-6h",
+   "src": "design/look-lab/gacha/a-boy-6h.jpg"
+  },
+  {
+   "name": "gacha-a-girl-3h",
+   "src": "design/look-lab/gacha/a-girl-3h.jpg"
+  },
+  {
+   "name": "gacha-a-girl-4h",
+   "src": "design/look-lab/gacha/a-girl-4h.jpg"
+  },
+  {
+   "name": "gacha-a-girl-5h",
+   "src": "design/look-lab/gacha/a-girl-5h.jpg"
+  },
+  {
+   "name": "gacha-a-girl-6h",
+   "src": "design/look-lab/gacha/a-girl-6h.jpg"
+  },
+  {
+   "name": "gacha-b-boy-3h-sd",
+   "src": "design/look-lab/gacha/b-boy-3h-sd.jpg"
+  },
+  {
+   "name": "gacha-b-boy-3h",
+   "src": "design/look-lab/gacha/b-boy-3h.jpg"
+  },
+  {
+   "name": "gacha-b-boy-4h-sd",
+   "src": "design/look-lab/gacha/b-boy-4h-sd.jpg"
+  },
+  {
+   "name": "gacha-b-boy-4h",
+   "src": "design/look-lab/gacha/b-boy-4h.jpg"
+  },
+  {
+   "name": "gacha-b-boy-5h-sd",
+   "src": "design/look-lab/gacha/b-boy-5h-sd.jpg"
+  },
+  {
+   "name": "gacha-b-boy-5h",
+   "src": "design/look-lab/gacha/b-boy-5h.jpg"
+  },
+  {
+   "name": "gacha-b-boy-6h-sd",
+   "src": "design/look-lab/gacha/b-boy-6h-sd.jpg"
+  },
+  {
+   "name": "gacha-b-boy-6h",
+   "src": "design/look-lab/gacha/b-boy-6h.jpg"
+  },
+  {
+   "name": "gacha-b-girl-3h-sd",
+   "src": "design/look-lab/gacha/b-girl-3h-sd.jpg"
+  },
+  {
+   "name": "gacha-b-girl-3h",
+   "src": "design/look-lab/gacha/b-girl-3h.jpg"
+  },
+  {
+   "name": "gacha-b-girl-4h-sd",
+   "src": "design/look-lab/gacha/b-girl-4h-sd.jpg"
+  },
+  {
+   "name": "gacha-b-girl-4h",
+   "src": "design/look-lab/gacha/b-girl-4h.jpg"
+  },
+  {
+   "name": "gacha-b-girl-5h-sd",
+   "src": "design/look-lab/gacha/b-girl-5h-sd.jpg"
+  },
+  {
+   "name": "gacha-b-girl-5h",
+   "src": "design/look-lab/gacha/b-girl-5h.jpg"
+  },
+  {
+   "name": "gacha-b-girl-6h-sd",
+   "src": "design/look-lab/gacha/b-girl-6h-sd.jpg"
+  },
+  {
+   "name": "gacha-b-girl-6h",
+   "src": "design/look-lab/gacha/b-girl-6h.jpg"
+  },
+  {
+   "name": "gacha-c-boy-earth-futon-sd",
+   "src": "design/look-lab/gacha/c-boy-earth-futon-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-earth-futon",
+   "src": "design/look-lab/gacha/c-boy-earth-futon.jpg"
+  },
+  {
+   "name": "gacha-c-boy-earth-gamer-sd",
+   "src": "design/look-lab/gacha/c-boy-earth-gamer-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-earth-gamer",
+   "src": "design/look-lab/gacha/c-boy-earth-gamer.jpg"
+  },
+  {
+   "name": "gacha-c-boy-earth-gatekeeper-sd",
+   "src": "design/look-lab/gacha/c-boy-earth-gatekeeper-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-earth-gatekeeper",
+   "src": "design/look-lab/gacha/c-boy-earth-gatekeeper.jpg"
+  },
+  {
+   "name": "gacha-c-boy-earth-neet-sd",
+   "src": "design/look-lab/gacha/c-boy-earth-neet-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-earth-neet",
+   "src": "design/look-lab/gacha/c-boy-earth-neet.jpg"
+  },
+  {
+   "name": "gacha-c-boy-jupiter-butterflies-sd",
+   "src": "design/look-lab/gacha/c-boy-jupiter-butterflies-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-jupiter-butterflies",
+   "src": "design/look-lab/gacha/c-boy-jupiter-butterflies.jpg"
+  },
+  {
+   "name": "gacha-c-boy-jupiter-goldfish-sd",
+   "src": "design/look-lab/gacha/c-boy-jupiter-goldfish-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-jupiter-goldfish",
+   "src": "design/look-lab/gacha/c-boy-jupiter-goldfish.jpg"
+  },
+  {
+   "name": "gacha-c-boy-jupiter-storm-sd",
+   "src": "design/look-lab/gacha/c-boy-jupiter-storm-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-jupiter-storm",
+   "src": "design/look-lab/gacha/c-boy-jupiter-storm.jpg"
+  },
+  {
+   "name": "gacha-c-boy-jupiter-yatai-sd",
+   "src": "design/look-lab/gacha/c-boy-jupiter-yatai-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-jupiter-yatai",
+   "src": "design/look-lab/gacha/c-boy-jupiter-yatai.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mars-credits-sd",
+   "src": "design/look-lab/gacha/c-boy-mars-credits-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mars-credits",
+   "src": "design/look-lab/gacha/c-boy-mars-credits.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mars-desert-sd",
+   "src": "design/look-lab/gacha/c-boy-mars-desert-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mars-desert",
+   "src": "design/look-lab/gacha/c-boy-mars-desert.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mars-kaiju-sd",
+   "src": "design/look-lab/gacha/c-boy-mars-kaiju-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mars-kaiju",
+   "src": "design/look-lab/gacha/c-boy-mars-kaiju.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mars-villain-sd",
+   "src": "design/look-lab/gacha/c-boy-mars-villain-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mars-villain",
+   "src": "design/look-lab/gacha/c-boy-mars-villain.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mercury-courier-sd",
+   "src": "design/look-lab/gacha/c-boy-mercury-courier-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mercury-courier",
+   "src": "design/look-lab/gacha/c-boy-mercury-courier.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mercury-floatbard-sd",
+   "src": "design/look-lab/gacha/c-boy-mercury-floatbard-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mercury-floatbard",
+   "src": "design/look-lab/gacha/c-boy-mercury-floatbard.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mercury-seasick-sd",
+   "src": "design/look-lab/gacha/c-boy-mercury-seasick-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mercury-seasick",
+   "src": "design/look-lab/gacha/c-boy-mercury-seasick.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mercury-sunburn-sd",
+   "src": "design/look-lab/gacha/c-boy-mercury-sunburn-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-mercury-sunburn",
+   "src": "design/look-lab/gacha/c-boy-mercury-sunburn.jpg"
+  },
+  {
+   "name": "gacha-c-boy-neptune-angler-sd",
+   "src": "design/look-lab/gacha/c-boy-neptune-angler-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-neptune-angler",
+   "src": "design/look-lab/gacha/c-boy-neptune-angler.jpg"
+  },
+  {
+   "name": "gacha-c-boy-neptune-mermaid-sd",
+   "src": "design/look-lab/gacha/c-boy-neptune-mermaid-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-neptune-mermaid",
+   "src": "design/look-lab/gacha/c-boy-neptune-mermaid.jpg"
+  },
+  {
+   "name": "gacha-c-boy-neptune-pirate-sd",
+   "src": "design/look-lab/gacha/c-boy-neptune-pirate-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-neptune-pirate",
+   "src": "design/look-lab/gacha/c-boy-neptune-pirate.jpg"
+  },
+  {
+   "name": "gacha-c-boy-neptune-swimring-sd",
+   "src": "design/look-lab/gacha/c-boy-neptune-swimring-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-neptune-swimring",
+   "src": "design/look-lab/gacha/c-boy-neptune-swimring.jpg"
+  },
+  {
+   "name": "gacha-c-boy-pluto-bookmarks-sd",
+   "src": "design/look-lab/gacha/c-boy-pluto-bookmarks-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-pluto-bookmarks",
+   "src": "design/look-lab/gacha/c-boy-pluto-bookmarks.jpg"
+  },
+  {
+   "name": "gacha-c-boy-pluto-cold-sd",
+   "src": "design/look-lab/gacha/c-boy-pluto-cold-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-pluto-cold",
+   "src": "design/look-lab/gacha/c-boy-pluto-cold.jpg"
+  },
+  {
+   "name": "gacha-c-boy-pluto-hero-sd",
+   "src": "design/look-lab/gacha/c-boy-pluto-hero-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-pluto-hero",
+   "src": "design/look-lab/gacha/c-boy-pluto-hero.jpg"
+  },
+  {
+   "name": "gacha-c-boy-pluto-overdue-sd",
+   "src": "design/look-lab/gacha/c-boy-pluto-overdue-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-pluto-overdue",
+   "src": "design/look-lab/gacha/c-boy-pluto-overdue.jpg"
+  },
+  {
+   "name": "gacha-c-boy-saturn-fastrap-sd",
+   "src": "design/look-lab/gacha/c-boy-saturn-fastrap-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-saturn-fastrap",
+   "src": "design/look-lab/gacha/c-boy-saturn-fastrap.jpg"
+  },
+  {
+   "name": "gacha-c-boy-saturn-firsttrain-sd",
+   "src": "design/look-lab/gacha/c-boy-saturn-firsttrain-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-saturn-firsttrain",
+   "src": "design/look-lab/gacha/c-boy-saturn-firsttrain.jpg"
+  },
+  {
+   "name": "gacha-c-boy-saturn-mirrorball-sd",
+   "src": "design/look-lab/gacha/c-boy-saturn-mirrorball-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-saturn-mirrorball",
+   "src": "design/look-lab/gacha/c-boy-saturn-mirrorball.jpg"
+  },
+  {
+   "name": "gacha-c-boy-saturn-ringdj-sd",
+   "src": "design/look-lab/gacha/c-boy-saturn-ringdj-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-saturn-ringdj",
+   "src": "design/look-lab/gacha/c-boy-saturn-ringdj.jpg"
+  },
+  {
+   "name": "gacha-c-boy-uranus-balloon-sd",
+   "src": "design/look-lab/gacha/c-boy-uranus-balloon-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-uranus-balloon",
+   "src": "design/look-lab/gacha/c-boy-uranus-balloon.jpg"
+  },
+  {
+   "name": "gacha-c-boy-uranus-candymage-sd",
+   "src": "design/look-lab/gacha/c-boy-uranus-candymage-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-uranus-candymage",
+   "src": "design/look-lab/gacha/c-boy-uranus-candymage.jpg"
+  },
+  {
+   "name": "gacha-c-boy-uranus-cottoncandy-sd",
+   "src": "design/look-lab/gacha/c-boy-uranus-cottoncandy-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-uranus-cottoncandy",
+   "src": "design/look-lab/gacha/c-boy-uranus-cottoncandy.jpg"
+  },
+  {
+   "name": "gacha-c-boy-uranus-genius",
+   "src": "design/look-lab/gacha/c-boy-uranus-genius.jpg"
+  },
+  {
+   "name": "gacha-c-boy-venus-antenna-sd",
+   "src": "design/look-lab/gacha/c-boy-venus-antenna-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-venus-antenna",
+   "src": "design/look-lab/gacha/c-boy-venus-antenna.jpg"
+  },
+  {
+   "name": "gacha-c-boy-venus-crydj-sd",
+   "src": "design/look-lab/gacha/c-boy-venus-crydj-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-venus-crydj",
+   "src": "design/look-lab/gacha/c-boy-venus-crydj.jpg"
+  },
+  {
+   "name": "gacha-c-boy-venus-cupid-sd",
+   "src": "design/look-lab/gacha/c-boy-venus-cupid-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-venus-cupid",
+   "src": "design/look-lab/gacha/c-boy-venus-cupid.jpg"
+  },
+  {
+   "name": "gacha-c-boy-venus-poem-sd",
+   "src": "design/look-lab/gacha/c-boy-venus-poem-sd.jpg"
+  },
+  {
+   "name": "gacha-c-boy-venus-poem",
+   "src": "design/look-lab/gacha/c-boy-venus-poem.jpg"
+  },
+  {
+   "name": "gacha-c-girl-earth-futon-sd",
+   "src": "design/look-lab/gacha/c-girl-earth-futon-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-earth-futon",
+   "src": "design/look-lab/gacha/c-girl-earth-futon.jpg"
+  },
+  {
+   "name": "gacha-c-girl-earth-gamer-sd",
+   "src": "design/look-lab/gacha/c-girl-earth-gamer-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-earth-gamer",
+   "src": "design/look-lab/gacha/c-girl-earth-gamer.jpg"
+  },
+  {
+   "name": "gacha-c-girl-earth-gatekeeper-sd",
+   "src": "design/look-lab/gacha/c-girl-earth-gatekeeper-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-earth-gatekeeper",
+   "src": "design/look-lab/gacha/c-girl-earth-gatekeeper.jpg"
+  },
+  {
+   "name": "gacha-c-girl-earth-neet-sd",
+   "src": "design/look-lab/gacha/c-girl-earth-neet-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-earth-neet",
+   "src": "design/look-lab/gacha/c-girl-earth-neet.jpg"
+  },
+  {
+   "name": "gacha-c-girl-jupiter-butterflies-sd",
+   "src": "design/look-lab/gacha/c-girl-jupiter-butterflies-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-jupiter-butterflies",
+   "src": "design/look-lab/gacha/c-girl-jupiter-butterflies.jpg"
+  },
+  {
+   "name": "gacha-c-girl-jupiter-goldfish-sd",
+   "src": "design/look-lab/gacha/c-girl-jupiter-goldfish-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-jupiter-goldfish",
+   "src": "design/look-lab/gacha/c-girl-jupiter-goldfish.jpg"
+  },
+  {
+   "name": "gacha-c-girl-jupiter-storm-sd",
+   "src": "design/look-lab/gacha/c-girl-jupiter-storm-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-jupiter-storm",
+   "src": "design/look-lab/gacha/c-girl-jupiter-storm.jpg"
+  },
+  {
+   "name": "gacha-c-girl-jupiter-yatai-sd",
+   "src": "design/look-lab/gacha/c-girl-jupiter-yatai-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-jupiter-yatai",
+   "src": "design/look-lab/gacha/c-girl-jupiter-yatai.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mars-credits-sd",
+   "src": "design/look-lab/gacha/c-girl-mars-credits-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mars-credits",
+   "src": "design/look-lab/gacha/c-girl-mars-credits.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mars-desert-sd",
+   "src": "design/look-lab/gacha/c-girl-mars-desert-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mars-desert",
+   "src": "design/look-lab/gacha/c-girl-mars-desert.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mars-kaiju-sd",
+   "src": "design/look-lab/gacha/c-girl-mars-kaiju-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mars-kaiju",
+   "src": "design/look-lab/gacha/c-girl-mars-kaiju.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mars-villain-sd",
+   "src": "design/look-lab/gacha/c-girl-mars-villain-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mars-villain",
+   "src": "design/look-lab/gacha/c-girl-mars-villain.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mercury-courier-sd",
+   "src": "design/look-lab/gacha/c-girl-mercury-courier-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mercury-courier",
+   "src": "design/look-lab/gacha/c-girl-mercury-courier.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mercury-floatbard-sd",
+   "src": "design/look-lab/gacha/c-girl-mercury-floatbard-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mercury-floatbard",
+   "src": "design/look-lab/gacha/c-girl-mercury-floatbard.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mercury-seasick-sd",
+   "src": "design/look-lab/gacha/c-girl-mercury-seasick-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mercury-seasick",
+   "src": "design/look-lab/gacha/c-girl-mercury-seasick.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mercury-sunburn-sd",
+   "src": "design/look-lab/gacha/c-girl-mercury-sunburn-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-mercury-sunburn",
+   "src": "design/look-lab/gacha/c-girl-mercury-sunburn.jpg"
+  },
+  {
+   "name": "gacha-c-girl-neptune-angler-sd",
+   "src": "design/look-lab/gacha/c-girl-neptune-angler-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-neptune-angler",
+   "src": "design/look-lab/gacha/c-girl-neptune-angler.jpg"
+  },
+  {
+   "name": "gacha-c-girl-neptune-mermaid-sd",
+   "src": "design/look-lab/gacha/c-girl-neptune-mermaid-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-neptune-mermaid",
+   "src": "design/look-lab/gacha/c-girl-neptune-mermaid.jpg"
+  },
+  {
+   "name": "gacha-c-girl-neptune-pirate-sd",
+   "src": "design/look-lab/gacha/c-girl-neptune-pirate-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-neptune-pirate",
+   "src": "design/look-lab/gacha/c-girl-neptune-pirate.jpg"
+  },
+  {
+   "name": "gacha-c-girl-neptune-swimring-sd",
+   "src": "design/look-lab/gacha/c-girl-neptune-swimring-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-neptune-swimring",
+   "src": "design/look-lab/gacha/c-girl-neptune-swimring.jpg"
+  },
+  {
+   "name": "gacha-c-girl-pluto-bookmarks-sd",
+   "src": "design/look-lab/gacha/c-girl-pluto-bookmarks-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-pluto-bookmarks",
+   "src": "design/look-lab/gacha/c-girl-pluto-bookmarks.jpg"
+  },
+  {
+   "name": "gacha-c-girl-pluto-cold-sd",
+   "src": "design/look-lab/gacha/c-girl-pluto-cold-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-pluto-cold",
+   "src": "design/look-lab/gacha/c-girl-pluto-cold.jpg"
+  },
+  {
+   "name": "gacha-c-girl-pluto-hero-sd",
+   "src": "design/look-lab/gacha/c-girl-pluto-hero-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-pluto-hero",
+   "src": "design/look-lab/gacha/c-girl-pluto-hero.jpg"
+  },
+  {
+   "name": "gacha-c-girl-pluto-overdue-sd",
+   "src": "design/look-lab/gacha/c-girl-pluto-overdue-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-pluto-overdue",
+   "src": "design/look-lab/gacha/c-girl-pluto-overdue.jpg"
+  },
+  {
+   "name": "gacha-c-girl-saturn-fastrap-sd",
+   "src": "design/look-lab/gacha/c-girl-saturn-fastrap-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-saturn-fastrap",
+   "src": "design/look-lab/gacha/c-girl-saturn-fastrap.jpg"
+  },
+  {
+   "name": "gacha-c-girl-saturn-firsttrain-sd",
+   "src": "design/look-lab/gacha/c-girl-saturn-firsttrain-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-saturn-firsttrain",
+   "src": "design/look-lab/gacha/c-girl-saturn-firsttrain.jpg"
+  },
+  {
+   "name": "gacha-c-girl-saturn-mirrorball-sd",
+   "src": "design/look-lab/gacha/c-girl-saturn-mirrorball-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-saturn-mirrorball",
+   "src": "design/look-lab/gacha/c-girl-saturn-mirrorball.jpg"
+  },
+  {
+   "name": "gacha-c-girl-saturn-ringdj-sd",
+   "src": "design/look-lab/gacha/c-girl-saturn-ringdj-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-saturn-ringdj",
+   "src": "design/look-lab/gacha/c-girl-saturn-ringdj.jpg"
+  },
+  {
+   "name": "gacha-c-girl-uranus-balloon-sd",
+   "src": "design/look-lab/gacha/c-girl-uranus-balloon-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-uranus-balloon",
+   "src": "design/look-lab/gacha/c-girl-uranus-balloon.jpg"
+  },
+  {
+   "name": "gacha-c-girl-uranus-candymage-sd",
+   "src": "design/look-lab/gacha/c-girl-uranus-candymage-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-uranus-candymage",
+   "src": "design/look-lab/gacha/c-girl-uranus-candymage.jpg"
+  },
+  {
+   "name": "gacha-c-girl-uranus-cottoncandy-sd",
+   "src": "design/look-lab/gacha/c-girl-uranus-cottoncandy-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-uranus-cottoncandy",
+   "src": "design/look-lab/gacha/c-girl-uranus-cottoncandy.jpg"
+  },
+  {
+   "name": "gacha-c-girl-uranus-genius",
+   "src": "design/look-lab/gacha/c-girl-uranus-genius.jpg"
+  },
+  {
+   "name": "gacha-c-girl-venus-antenna-sd",
+   "src": "design/look-lab/gacha/c-girl-venus-antenna-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-venus-antenna",
+   "src": "design/look-lab/gacha/c-girl-venus-antenna.jpg"
+  },
+  {
+   "name": "gacha-c-girl-venus-crydj-sd",
+   "src": "design/look-lab/gacha/c-girl-venus-crydj-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-venus-crydj",
+   "src": "design/look-lab/gacha/c-girl-venus-crydj.jpg"
+  },
+  {
+   "name": "gacha-c-girl-venus-cupid-sd",
+   "src": "design/look-lab/gacha/c-girl-venus-cupid-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-venus-cupid",
+   "src": "design/look-lab/gacha/c-girl-venus-cupid.jpg"
+  },
+  {
+   "name": "gacha-c-girl-venus-poem-sd",
+   "src": "design/look-lab/gacha/c-girl-venus-poem-sd.jpg"
+  },
+  {
+   "name": "gacha-c-girl-venus-poem",
+   "src": "design/look-lab/gacha/c-girl-venus-poem.jpg"
   }
  ]
 }

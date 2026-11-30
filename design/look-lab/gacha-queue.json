@@ -1,7 +1,10 @@
 {
   "note": "Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)",
   "out": "design/look-lab/gacha",
-  "redo": [],
+  "redo": [
+    "c-boy-uranus-genius-sd",
+    "c-girl-uranus-genius-sd"
+  ],
   "items": [
     {
       "id": "photo-boy-1",

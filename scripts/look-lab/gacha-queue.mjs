@@ -131,11 +131,10 @@ if (stage === 1) {
 }
 // painted again once, looked at by eye (2026-11-30): Seedream cropped these at the waist / thighs / knees on a square
 // canvas; saturn-firsttrain (girl) painted a dawn scene instead of the flat key
-const REDO = [
-  ...['mercury-sunburn', 'venus-crydj', 'venus-cupid', 'venus-poem', 'mars-villain', 'mars-credits', 'jupiter-yatai', 'jupiter-butterflies', 'uranus-painter', 'pluto-bookmarks', 'earth-gatekeeper', 'earth-gamer'].flatMap((a) => [`c-boy-${a}-sd`, `c-girl-${a}-sd`]),
-  ...['uranus-candymage'].map((a) => `c-boy-${a}-sd`),
-  ...['uranus-cottoncandy', 'saturn-firsttrain', 'mercury-seasick'].map((a) => `c-girl-${a}-sd`),
-];
+// (first redo, 26 pictures: mercury-sunburn, venus-crydj / cupid / poem, mars-villain / credits, jupiter-yatai /
+// butterflies, pluto-bookmarks, earth-gatekeeper / gamer for both photos; uranus-candymage (boy); uranus-cottoncandy,
+// saturn-firsttrain, mercury-seasick (girl). uranus-genius was missed under a wrong id: painted again second.)
+const REDO = ['c-boy-uranus-genius-sd', 'c-girl-uranus-genius-sd'];
 const path = 'design/look-lab/gacha-queue.json';
 let keep = [];
 try {
