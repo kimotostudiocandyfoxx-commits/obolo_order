@@ -21,8 +21,11 @@ export const LOOK_STEP_MODEL = 'runware:400@4';
  * character", 2D anime (scripts/art-lab/runware_bati_food.py). Every later step is LOOK_STEP_MODEL.
  */
 export const BATI_BIRTH_MODEL = 'bytedance:seedream@5.0-flash';
-/** the four first pictures of one's own look (日本のアニメのタッチ、頭身ちがい): heads tall */
-export const LOOK_PICK4_HEADS = [2, 3, 5, 7] as const;
+/**
+ * the four first pictures of one's own look (client 2026-11-30): 3頭身 / バトル漫画風4頭身 / 神作画系ジャパニーズアニメ映画風5頭身 /
+ * セミリアル（ミステリアス風）6頭身 — heads tall
+ */
+export const LOOK_PICK4_HEADS = [3, 4, 5, 6] as const;
 
 export const LOOK_STEP_WHOS = ['bati', 'self'] as const;
 export type LookStepWho = (typeof LOOK_STEP_WHOS)[number];

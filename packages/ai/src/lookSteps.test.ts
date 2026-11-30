@@ -48,9 +48,9 @@ describe('the pictures’ words', () => {
     // no picture: no part either
     expect(lookStepPrompt('bati', '翼を生やして', false, undefined, 'この服の色')).not.toContain('second picture');
   });
-  it('the four first pictures differ in heads (2 / 3 / 5 / 7)', () => {
+  it('the four first pictures differ in heads (3 / 4 / 5 / 6, client 2026-11-30)', () => {
     const heads = [0, 1, 2, 3].map((i) => /exactly (\d) heads tall/.exec(lookPick4Prompt(i, { photo: true }))?.[1]);
-    expect(heads).toEqual(['2', '3', '5', '7']);
+    expect(heads).toEqual(['3', '4', '5', '6']);
     expect(lookPick4Prompt(0, { photo: false, wish: '銀色の髪の旅人' })).toContain('銀色の髪の旅人');
   });
 });

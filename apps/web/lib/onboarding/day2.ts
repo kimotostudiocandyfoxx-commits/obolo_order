@@ -419,7 +419,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'よし、、、{name}も、宇宙での姿に、なろう。' },
 
   // M-R334 / M-R350: the visitor's own look, cast by OBOLON (the first magic, before {bati} is born) — photo → four
-  // pictures (anime touches, 2 / 3 / 5 / 7 heads; {mana_pick4}) → one is the base → 〔この姿にする〕 from then on at any
+  // pictures (anime touches, 3 / 4 / 5 / 6 heads; {mana_pick4}) → one is the base → 〔この姿にする〕 from then on at any
   // time, up to 4 transformations (M-R364; {mana_step} each) → confirmed ({mana_fix}: the expressions, the back view, the
   // figures on every planet). One pass; no name is asked (the day-1 name is kept).
   { t: 'scene', id: 'D03-S004' }, // 宇宙での姿

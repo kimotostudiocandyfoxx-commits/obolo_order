@@ -264,7 +264,7 @@ export type Step =
   /**
    * D03-S004 (M-R334): the four first pictures of one's own look — 〔自分の姿を器の水に映す〕
    * (no photo may be used: the wished look by voice) → `spell` ({bati}'s 「いくよ、{name}！」) → four cards in four
-   * Japanese-anime touches, 2 / 3 / 5 / 7 heads, 「マナジェム −{mana_pick4}」 → one is tapped and becomes the base
+   * Japanese-anime touches, 3 / 4 / 5 / 6 heads, 「マナジェム −{mana_pick4}」 → one is tapped and becomes the base
    * (components/look/LookSteps LookPick4). Saves look, f_d03_photo, f_d03_card.
    */
   | { t: 'pick4'; spell?: ScriptLine }

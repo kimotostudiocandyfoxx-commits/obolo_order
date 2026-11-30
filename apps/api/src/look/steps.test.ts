@@ -302,7 +302,7 @@ describe('{name} の変身 (D03-S004)', () => {
     expect(four.candidates).toHaveLength(4);
     expect(four.mana).toBe(MAKE_COST.lookPick4);
     expect(t.charged).toEqual(['lookPick4']);
-    expect(t.prompts.map((p) => /exactly (\d) heads/.exec(p.prompt)?.[1])).toEqual(['2', '3', '5', '7']);
+    expect(t.prompts.map((p) => /exactly (\d) heads/.exec(p.prompt)?.[1])).toEqual(['3', '4', '5', '6']);
     // the four and every transform step are cut out too (the same checked cut-out as {bati}'s)
     expect(t.prompts.every((p) => p.prompt.includes('chroma-key'))).toBe(true);
     expect(t.cuts).toHaveLength(4);

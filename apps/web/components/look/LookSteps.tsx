@@ -21,7 +21,7 @@ import { MoonButton } from './MoonButton';
  *    takes one step's mana (never shown here). LOOK_STEP_MAX (4, M-R364) steps a round: after the first change a small
  *    「あと3回」 at the screen's edge (lookStepsLeftLabel); the decide key and 〔↶ ひとつ前の姿にもどす〕 small under the
  *    bowl; after the 4th only deciding is left and `limit` is said in the bubble.
- *  - LookPick4Panel: the four first pictures of one's own look (photo → four anime touches, 2 / 3 / 5 / 7 heads).
+ *  - LookPick4Panel: the four first pictures of one's own look (photo → four anime touches, 3 / 4 / 5 / 6 heads).
  * Neither knows about day 2: the labels, the lines and what happens when it is decided come from the caller, so an
  * Obolo Order member's later change (POST /me/look/steps/open first) uses the same panels.
  */
