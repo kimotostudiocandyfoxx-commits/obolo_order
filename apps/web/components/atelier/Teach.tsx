@@ -29,7 +29,7 @@ export function Teach({ lesson, neo, bati, onClose }: { lesson: Lesson; neo: str
         </div>
         <div className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-white/90">
           {LINES[lesson].map((l) => (
-            <p key={l}>{l.replaceAll('{neo}', neo || '…').replaceAll('{bati}', bati)}</p>
+            <p key={l}>{l.replaceAll('{neo}', neo || '…').replaceAll('{name}', neo || '…').replaceAll('{bati}', bati)}</p>
           ))}
         </div>
         <button onClick={onClose} className="mt-3 w-full rounded-full bg-amber-200 py-2.5 text-[14px] font-black text-slate-950">

@@ -2,6 +2,7 @@
 
 import type { OboloCardAsk, OboloCardPeek } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cardTokenFromFile } from '@/lib/oboloCard/readImage';
@@ -69,7 +70,8 @@ export function CardScanButton({ glint = false }: { glint?: boolean }) {
         <CardGlyph />
         {asks.length > 0 && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-sky-300 shadow-[0_0_6px_rgba(125,211,252,.9)]" />}
       </button>
-      {sheet && <CardScanSheet asks={asks} onAsks={setAsks} onClose={() => setSheet(false)} />}
+      {/* over everything (the banner sits in the talk's header, under its mic dock) */}
+      {sheet && createPortal(<CardScanSheet asks={asks} onAsks={setAsks} onClose={() => setSheet(false)} />, document.body)}
     </>
   );
 }
