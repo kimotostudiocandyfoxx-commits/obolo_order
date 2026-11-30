@@ -1,11 +1,20 @@
-# Look lab — 2026-11-30T11:05:36.903Z
+# Look lab — 2026-11-30T11:13:36.393Z
 
-7枚 / 約51円
+16枚 / 約116円
 
-- ✅ d-boy-mars-camel-pink (7.22円)
-- ✅ d-boy-mars-horror-yellow (7.22円)
-- ✅ d-boy-venus-petals-green (7.22円)
-- ✅ h45-boy-earth-bedhair-sky (7.22円)
-- ✅ h45-boy-saturn-maou-black (7.22円)
-- ✅ h5-boy-earth-bedhair-sky (7.22円)
-- ✅ h5-boy-saturn-maou-black (7.22円)
+- ✅ g-boy-earth-futon-blue (7.22円)
+- ✅ g-boy-earth-gamer-red (7.22円)
+- ✅ g-boy-earth-neet-yellow (7.22円)
+- ✅ g-boy-earth-priest-white (7.22円)
+- ✅ g-boy-neptune-angler-orange (7.22円)
+- ✅ g-boy-neptune-dice-green (7.22円)
+- ✅ g-boy-neptune-mermaid-pink (7.22円)
+- ✅ g-boy-neptune-pirate-purple (7.22円)
+- ✅ g-girl-earth-druid-green (7.22円)
+- ✅ g-girl-earth-futon-pink (7.22円)
+- ✅ g-girl-earth-gamer-purple (7.22円)
+- ✅ g-girl-earth-neet-sky (7.22円)
+- ✅ g-girl-mars-director-red (7.22円)
+- ✅ g-girl-mars-horror-orange (7.22円)
+- ✅ g-girl-mars-kaiju-blue (7.22円)
+- ✅ g-girl-mars-villain-black (7.22円)
