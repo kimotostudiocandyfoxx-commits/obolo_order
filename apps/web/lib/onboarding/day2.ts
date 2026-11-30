@@ -463,9 +463,9 @@ export const DAY2: Step[] = [
   { t: 'wait', s: 2.4 },
   // M-R350 addendum: the splash catches KIMORIN too — the lab coat and goggles turn into the deep-red robe and hood with
   // round sunglasses (white face, fox ears and fan tail stay; NO dragon wing); the ピンポン2.5 on his head and the push
-  // button melt into light. From here on he is in the robe for the rest of the day. (The still below is the wingless
-  // repaint, 2026-11-30; the film d2-kimorin-back-normal still ends on the old dragon wing — a film, not paintable in
-  // the art queue.)
+  // button melt into light. From here on he is in the robe for the rest of the day. (The film d2-kimorin-back-normal
+  // was remade 2026-11-30 from the lab coat, s/d2-kimorin-labcoat-before, to the wingless robe, s/d2-kimorin-after-nowing
+  // — design/story-video-queue.json; no wing at any frame — and the still below is its last frame.)
   { t: 'sprite', image: null },
   { t: 'se', sound: 'magic' },
   { t: 'video', motion: 'd2-kimorin-back-normal' },
