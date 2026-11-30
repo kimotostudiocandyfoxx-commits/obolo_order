@@ -1,10 +1,7 @@
-# UI art — 2026-11-30T04:11:26.127Z
+# UI art — 2026-11-30T07:02:43.771Z
 
-Seedream 5.0 Pro / 6枚 / 約45円
+Seedream 5.0 Pro / 3枚 / 約24円
 
-- ✅ d2-hall-run-goggles-up-open
-- ✅ d2-kimorin-after-nowing-open
-- ✅ rv-kimorin
-- ✅ rv-kimorin-open
-- ✅ tk-kimorin-shock
-- ✅ tk-kimorin-shock-open
+- ✅ d2-kimorin-labcoat-before
+- ✅ egg-bowl-hatch-moon
+- ✅ egg-bowl-hatch-sun
