@@ -47,7 +47,8 @@
       ],
       "maxRefs": 10,
       "pulls": [
-        0
+        0,
+        1
       ],
       "ja": "Seedream 5.0 Flash"
     },
@@ -56,20 +57,12 @@
       "model": "google:nano-banana@2-lite",
       "sizes": [
         [
-          864,
-          1184
-        ],
-        [
           896,
+          1200
+        ],
+        [
+          928,
           1152
-        ],
-        [
-          768,
-          1024
-        ],
-        [
-          1536,
-          2048
         ]
       ],
       "maxRefs": 10,
@@ -97,7 +90,8 @@
       ],
       "maxRefs": 3,
       "pulls": [
-        0
+        0,
+        1
       ],
       "ja": "Qwen-Image 2.1 Turbo"
     },

@@ -73,12 +73,12 @@ const SETUP = {
 // the candidates (Runware AIR ids that take a reference picture; sizes 3:4, the first the model takes is used)
 const SD = [[1248, 1664], [1152, 1536], [960, 1280]];
 const FL = [[960, 1280], [768, 1024], [1248, 1664]];
-const GG = [[864, 1184], [896, 1152], [768, 1024], [1536, 2048]];
+const GG = [[896, 1200], [928, 1152]]; // Nano Banana's own sizes (its 400 lists them: 896x1200 is its 3:4)
 const RACE_MODELS = [
   { slug: 'seedream-5-pro', model: SEEDREAM, sizes: SD, maxRefs: 10, pulls: [0, 1], ja: 'Seedream 5.0 Pro' },
-  { slug: 'seedream-5-flash', model: 'bytedance:seedream@5.0-flash', sizes: SD, maxRefs: 10, pulls: [0], ja: 'Seedream 5.0 Flash' },
+  { slug: 'seedream-5-flash', model: 'bytedance:seedream@5.0-flash', sizes: SD, maxRefs: 10, pulls: [0, 1], ja: 'Seedream 5.0 Flash' },
   { slug: 'nano-banana-2-lite', model: 'google:nano-banana@2-lite', sizes: GG, maxRefs: 10, pulls: [0], ja: 'Nano Banana 2 Lite' },
-  { slug: 'qwen-image-2-1-turbo', model: 'alibaba:qwen-image@2.1-turbo', sizes: FL, maxRefs: 3, pulls: [0], ja: 'Qwen-Image 2.1 Turbo' },
+  { slug: 'qwen-image-2-1-turbo', model: 'alibaba:qwen-image@2.1-turbo', sizes: FL, maxRefs: 3, pulls: [0, 1], ja: 'Qwen-Image 2.1 Turbo' },
   { slug: 'flux2-klein-9b', model: 'runware:400@2', sizes: FL, maxRefs: 4, pulls: [0], ja: 'FLUX.2 klein 9B' },
   { slug: 'flux2-klein-4b', model: LIVE, sizes: FL, maxRefs: 4, pulls: [0], ja: 'FLUX.2 klein 4B（今の本番）' },
 ];
