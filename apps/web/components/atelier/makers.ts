@@ -1,5 +1,5 @@
 import type { WorkScope } from '@obolo/shared';
-import { STORAGE_LINES, artTitleFallback, goodsTitle, type GoodsKind, type SpellTag, type GameTemplateId, type GameTier, CRAFT_LINES, KIND_HOME_PLANET, spellFrom, KORORIN_VOICE_STYLE, neoVoiceUrl, withTarget, lyricsLines, lyricsSections, type JobView, type MakeConfirm, type Me, type RefineTarget, type VideoParams, type WorkVersion, VIDEO_LINES, videoParams } from '@obolo/shared';
+import { asksForPicture, STORAGE_LINES, artTitleFallback, goodsTitle, type GoodsKind, type SpellTag, type GameTemplateId, type GameTier, CRAFT_LINES, KIND_HOME_PLANET, spellFrom, KORORIN_VOICE_STYLE, neoVoiceUrl, withTarget, lyricsLines, lyricsSections, type JobView, type MakeConfirm, type Me, type RefineTarget, type VideoParams, type WorkVersion, VIDEO_LINES, videoParams } from '@obolo/shared';
 import { demoStickerArt } from '@/lib/look';
 import { ApiError, getApi } from '@/lib/api';
 import type { AtelierKind } from '@/lib/atelier/unlock';
@@ -104,7 +104,8 @@ export async function make(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: W
     case 'lookup': {
       const r = await withTimeout(api.buddyChat(prompt, 'ja'), 25_000);
       const text = r.reply.text;
-      const noPic = !!r.kind && r.kind !== 'normal';
+      // client 2026-11-30: a picture beside the answer only when one was asked for (asksForPicture)
+      const noPic = (!!r.kind && r.kind !== 'normal') || !asksForPicture(prompt);
       const pic = noPic ? null : await withTimeout(api.buddyPicture(prompt, text), 10_000).then((x) => x.picture).catch(() => null);
       return done({ ...base, text, image: pic?.url, source: pic ? { title: pic.title, source: pic.source, pageUrl: pic.pageUrl } : undefined });
     }

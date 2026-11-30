@@ -1,4 +1,4 @@
-import { spellSaid, type BluenaPlanet, type ItemMarkId, type MarkNames } from '@obolo/shared';
+import { asksForPicture, spellSaid, type BluenaPlanet, type ItemMarkId, type MarkNames } from '@obolo/shared';
 import type { AtelierKind } from '@/lib/atelier/unlock';
 
 /**
@@ -215,13 +215,12 @@ export function greetingOf({ neo, returning, turn }: { neo?: string | null; retu
 }
 
 /**
- * client 2026-11-24: does a question want a picture beside its answer (things one can see: an animal, a place, a
- * thing …)? A worry, a feeling or a health question gets words only. Kept simple: the server's sort also keeps
- * worries and dangers without one.
+ * client 2026-11-24 → 2026-11-30: does a message want a picture beside its answer? Only when the member asks for one or
+ * wants to see something (「見せて」「写真ある？」「どんな見た目？」…) — a question about facts gets words only, as does a
+ * worry, a feeling or a health question. The same rule as the server's (@obolo/shared asksForPicture).
  */
 export function wantsPicture(text: string): boolean {
-  if (/痛|かゆ|熱|せき|咳|病気|びょうき|つらい|眠れ|ねむれ|悩|なや|いじめ|こわい|怖|死|けが|怪我/.test(text)) return false;
-  return /どんな|見た目|姿|すがた|どこ|写真|絵|見せ|って何|ってなに|とは|何\?|なに\?|って？|なに？|何？/.test(text);
+  return asksForPicture(text);
 }
 
 /**

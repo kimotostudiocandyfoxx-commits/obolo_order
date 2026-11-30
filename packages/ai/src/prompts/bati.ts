@@ -117,6 +117,12 @@ export function personaToneLines(p: BuddyPersona, locale: 'ja' | 'en'): string {
 export interface BatiAbilities {
   search?: boolean;
   draw?: boolean;
+  /**
+   * why `draw` is off (client 2026-11-30): 'today' the day's pictures are used (the default); 'talk' this talk shows no
+   * pictures (day 2's first talk: words only); 'unasked' the member's message does not ask to see one — drawing is not
+   * mentioned at all, so {bati} never adds a picture by itself
+   */
+  drawOff?: 'today' | 'talk' | 'unasked';
   /** R12: this chat makes works (the Moon atelier): a making request is tagged [make <kind>] and the screen makes it */
   make?: boolean;
 }
@@ -184,7 +190,8 @@ export function batiOneCallRules(locale: 'ja' | 'en', can: BatiAbilities = {}): 
       extra.push(
         '- [draw]：「〜の絵を見せて」「〜を描いて」「〜ってどんな見た目？」など、絵を見たい時。1行目に [draw] と、描くものを英語で短く（12語まで、子ども向けで安全な内容）同じ行に書く（例：[draw] a giant panda eating bamboo in a forest）。2行目から、絵をわたす一言を1文で（例：パンダの絵を描いてみたよ！）。',
       );
-    else extra.push('- 今日は、もう絵を描けない。絵を頼まれたら [normal] で「今日は、もう絵を描けないんだ。また明日ね」とやさしく答える。');
+    else if (can.drawOff === 'talk') extra.push('- この話では、絵や写真は出さない（[draw] は使わない）。見た目を聞かれたら [normal] で、言葉でわかりやすく伝える。');
+    else if (can.drawOff !== 'unasked') extra.push('- 今日は、もう絵を描けない。絵を頼まれたら [normal] で「今日は、もう絵を描けないんだ。また明日ね」とやさしく答える。');
     if (can.make) extra.push(BATI_MAKE_RULE.ja);
     extra.push('- [worry] や [danger] の言葉は、[search] にも [draw] にもしない。実在の人の顔・こわい絵・大人向けの絵は描かない（[normal] で、やさしく断る）。');
   } else {
@@ -198,7 +205,8 @@ export function batiOneCallRules(locale: 'ja' | 'en', can: BatiAbilities = {}): 
       extra.push(
         '- [draw]: the user wants to see a picture ("show me a picture of…", "draw…", "what does … look like?"). On the first line write [draw] and, on the same line, what to draw in short English (12 words at most, child-safe), e.g. "[draw] a giant panda eating bamboo in a forest". From the second line, one sentence handing over the picture.',
       );
-    else extra.push('- No more pictures today: if asked to draw, answer [normal] and kindly say you cannot draw any more today.');
+    else if (can.drawOff === 'talk') extra.push('- No pictures in this talk (never [draw]): if asked how something looks, answer [normal] and describe it in words.');
+    else if (can.drawOff !== 'unasked') extra.push('- No more pictures today: if asked to draw, answer [normal] and kindly say you cannot draw any more today.');
     if (can.make) extra.push(BATI_MAKE_RULE.en);
     extra.push('- Never [search] or [draw] a worry or a danger. Do not draw real people, scary or grown-up pictures (answer [normal] and kindly decline).');
   }

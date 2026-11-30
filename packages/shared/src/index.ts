@@ -15,6 +15,7 @@ export * from './jobs';
 export * from './atelier';
 export * from './storyVoice';
 export * from './voicePause';
+export * from './batiPicture';
 export * from './nameReading';
 export * from './obolonNameLines';
 export * from './lap2';

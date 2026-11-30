@@ -90,7 +90,7 @@ export class HttpApi implements Api {
     return this.req<Awaited<ReturnType<Api['buddyQuota']>>>('GET', '/buddy/quota');
   }
   buddyChat(text: string, locale: 'ja' | 'en', opts?: BuddyChatOpts) {
-    return this.req<Awaited<ReturnType<Api['buddyChat']>>>('POST', '/buddy/chat', { text, locale, ...(opts?.history ? { history: opts.history } : {}), ...(opts?.canMake ? { canMake: true } : {}) });
+    return this.req<Awaited<ReturnType<Api['buddyChat']>>>('POST', '/buddy/chat', { text, locale, ...(opts?.history ? { history: opts.history } : {}), ...(opts?.canMake ? { canMake: true } : {}), ...(opts?.pictures === false ? { pictures: false } : {}) });
   }
   /** POST /buddy/chat/stream (Server-Sent Events): `text` pieces, then `done` (the saved reply) or `error` */
   async buddyChatStream(text: string, locale: 'ja' | 'en', onText: (piece: string) => void) {

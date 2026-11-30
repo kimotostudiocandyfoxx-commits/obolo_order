@@ -3,6 +3,7 @@ import { batiChatPicturePrompt, buddyAnswer, talkBeatsMarked, ChatTurn, DEFAULT_
 import { buddyQuotaDecision, idempotencyKey } from '@obolo/ledger';
 import {
   BUDDY_CONTEXT_MESSAGES,
+  asksForPicture,
   contextWindow,
   type BuddyMakeKind,
   BUDDY_OVERAGE_MANA,
@@ -61,7 +62,19 @@ const toView = (m: typeof buddyMessages.$inferSelect): BuddyMessageView => ({
 const DRAW_TIMEOUT_MS = 60_000;
 
 /** R12: what the chat is sent with — the talk's own recent turns, and whether it can make works (the Moon atelier) */
-export type ChatOpts = { history?: { role: 'user' | 'buddy'; text: string }[]; canMake?: boolean };
+/** `pictures`: false — no picture in this talk (day 2's first talk); else {bati} draws only when asked (asksForPicture) */
+export type ChatOpts = { history?: { role: 'user' | 'buddy'; text: string }[]; canMake?: boolean; pictures?: boolean };
+
+/**
+ * client 2026-11-30: may {bati} draw for this message — only when the member's own message asks to see a picture, never
+ * in a talk without pictures (day 2's first talk), and while the day's pictures last. `drawOff` says why not (the
+ * prompt words it: @obolo/ai BatiAbilities).
+ */
+export function drawAbility(dayLeft: boolean, opts: Pick<ChatOpts, 'pictures'>, text: string): { draw: boolean; drawOff?: 'today' | 'talk' | 'unasked' } {
+  if (opts.pictures === false) return { draw: false, drawOff: 'talk' };
+  if (!asksForPicture(text)) return { draw: false, drawOff: 'unasked' };
+  return dayLeft ? { draw: true } : { draw: false, drawOff: 'today' };
+}
 
 /**
  * R12: the turns {bati} answers with — the recent ones (the last 20 turns, bounded by size: contextWindow), oldest
@@ -320,7 +333,10 @@ export class BuddyService implements OnModuleInit {
     // M-R243: with its entrances, shapes and marks
     const mine = talkBeatsMarked(this.llm, text, { self: true, timeoutMs: 3000 }).catch(() => ({ faces: ruleBeats(text, true), marked: undefined as string | undefined }));
     // M-R208: whether Bati may look it up / draw today (a used cap turns it off, the talk goes on)
-    const can = { ...(await this.caps.abilities(userId).catch(() => ({ search: false, draw: false }))), make: !!opts.canMake };
+    const caps = await this.caps.abilities(userId).catch(() => ({ search: false, draw: false }));
+    // client 2026-11-30: a picture only when the member's own message asks to see one, and never in a talk without
+    // pictures (day 2's first talk) — {bati} is not offered drawing otherwise, so it cannot add one by itself
+    const can = { ...caps, ...drawAbility(caps.draw, opts, text), make: !!opts.canMake };
     try {
       ({ text: replyText, kind: replyKind, sources, draw, face, motion, faces, make } = await buddyAnswer(
         this.llm,

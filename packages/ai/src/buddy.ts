@@ -124,7 +124,7 @@ async function answerOf(
   onText?: (piece: string) => void,
   can: BatiAbilities = {},
 ): Promise<BuddyAnswer> {
-  const abilities = { search: !!can.search && !!llm.search, draw: !!can.draw, make: !!can.make };
+  const abilities = { search: !!can.search && !!llm.search, draw: !!can.draw, make: !!can.make, ...(can.draw || !can.drawOff ? {} : { drawOff: can.drawOff }) };
   if (llm.oneCall) return buddyAnswerOneCall(llm, ctx, history, onText, abilities);
   const last = history[history.length - 1]?.text ?? '';
   const [sorted, plain] = await Promise.all([
@@ -262,7 +262,14 @@ async function oneCallAnswer(
   }
   if (want === 'draw') {
     const text = tidyAnswer(body) || drawLine(ctx.locale);
-    return can.draw && draw ? { text, kind, draw } : { text: tidyAnswer(body) || noMoreDrawing(ctx.locale), kind };
+    if (can.draw && draw) return { text, kind, draw };
+    // client 2026-11-30: not offered here (a talk without pictures, or not asked for): the answer in words, never
+    // 「今日は、もう絵を描けない」 — that is only for the day's pictures used up
+    if (can.drawOff === 'talk' || can.drawOff === 'unasked') {
+      const plain = tidyAnswer(body) || tidyAnswer(await llm.chat({ system: buildBuddySystemPrompt(ctx), history, maxOutputTokens: 300 }).catch(() => ''));
+      return { text: plain || (ctx.locale === 'en' ? "Hmm, let me tell you in words another time!" : 'うーん、うまく言えなかった。もう一回、聞いてみて！'), kind };
+    }
+    return { text: tidyAnswer(body) || noMoreDrawing(ctx.locale), kind };
   }
   return { text: tidyAnswer(body, kind) || (kind === 'normal' ? tidyAnswer(raw) : fallbackAnswer(kind, ctx.locale)), kind };
 }

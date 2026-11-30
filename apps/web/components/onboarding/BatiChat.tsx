@@ -52,8 +52,9 @@ const sentences = (t: string) => (t.match(/[^。！？!?\n]+[。！？!?]*/g) ??
 /**
  * D03-S008 「はじめての、おしゃべり」 as M-R179 has it: no how-to, no examples, no buttons — a chat where {neo} and
  * {bati} talk freely for about five rounds. {bati}'s answer comes in words at once and in {bati}'s own voice as each
- * sentence is made (words alone if the voice does not come); a picture, when there is one, comes inside the answer
- * with its source. One small line at the bottom says the answers can be wrong. Nothing is kept, no numbers.
+ * sentence is made (words alone if the voice does not come). Client 2026-11-30: no picture at all in this first talk
+ * (none looked for, none drawn, no map) — words and the pages they were looked up on only. One small line at the
+ * bottom says the answers can be wrong. Nothing is kept, no numbers.
  */
 function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: { bati: string; neo: string; image?: string; faces?: Partial<Record<string, string>>; me?: string; muted?: boolean; onDone: () => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([]); // its first words were said as a story line just before (no second time)
@@ -104,40 +105,28 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: {
     setCasting(true);
     const started = Date.now();
     let reply = '';
-    let noPic = false;
-    let drawn: string | undefined;
     let sources: BuddySource[] | undefined;
     let look: { face?: TalkFace; motion?: TalkMotion; faces?: TalkBeat[] } = {};
     try {
       // at most 20 s: a set answer counts as a round, so the talk always reaches its end (story chat 2026-10-29)
-      const r = await Promise.race([getApi().buddyChat(t, 'ja'), new Promise<never>((_, no) => setTimeout(() => no(new Error('slow')), 20_000))]);
+      // client 2026-11-30: the first talk with the newborn {bati} shows no picture at all (the server draws none either)
+      const r = await Promise.race([getApi().buddyChat(t, 'ja', { pictures: false }), new Promise<never>((_, no) => setTimeout(() => no(new Error('slow')), 20_000))]);
       reply = r.reply.text;
-      noPic = !!r.kind && r.kind !== 'normal';
-      drawn = r.reply.image?.url;
       sources = r.reply.sources;
       look = { face: r.reply.face, motion: r.reply.motion, faces: r.reply.faces };
     } catch {
       reply = 'むむ…いまは、うまく調べられなかった！　ほかのこと、聞いてみて！';
-      noPic = true;
     }
     // the magic takes a moment, even when the answer is quick
     await new Promise((r) => setTimeout(r, Math.max(0, 1200 - (Date.now() - started))));
     setCasting(false);
     setFace('surprise');
     const id = Date.now();
-    // a picture it drew takes the library picture's place
-    setMsgs((m) => [...m, { id, who: 'bati', text: reply, q: t, noPic, picLoading: !noPic && !drawn, drawn, sources, ...look }]);
+    setMsgs((m) => [...m, { id, who: 'bati', text: reply, q: t, sources, ...look }]);
     setTimeout(() => setFace('smile'), 1400);
     const n = rounds + 1;
     setRounds(n);
     const voice = sayAloud(reply);
-    // a picture, when there is one, comes into the answer by itself (no button: M-R179)
-    if (!noPic && !drawn)
-      void getApi()
-        .buddyPicture(t, reply)
-        .then((r) => r.picture)
-        .catch(() => null)
-        .then((picture) => setMsgs((all) => all.map((x) => (x.id === id ? { ...x, picLoading: false, picture } : x))));
     // about three rounds: {bati} hops once the last answer has been said
     if (n >= FIRST_ROUNDS) {
       await Promise.race([voice, new Promise((r) => setTimeout(r, 12_000))]);
@@ -160,14 +149,8 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: {
     face: m.faces ? undefined : m.face,
     motion: m.motion,
     faces: m.faces,
-    card: m.drawn ? drawnCard(m.drawn, m.text) : m.picture ? pictureCard(m.picture) : undefined,
-    extra:
-      m.who === 'bati' ? (
-        <>
-          <SourceChips sources={m.sources} tone="bubble" />
-          {m.q && !m.noPic && placeOf(m.q) && <PlaceMap place={placeOf(m.q)!} tone="bubble" />}
-        </>
-      ) : undefined,
+    // client 2026-11-30: words only in the first talk — no picture, no map (the page links stay)
+    extra: m.who === 'bati' ? <SourceChips sources={m.sources} tone="bubble" /> : undefined,
   }));
   return (
     <div className="absolute inset-0 z-[12] flex flex-col overflow-hidden bg-[radial-gradient(130%_70%_at_50%_0%,#1d2a52_0%,#0b1027_55%,#05060f_100%)] text-amber-50" style={{ fontFamily: SERIF }}>
