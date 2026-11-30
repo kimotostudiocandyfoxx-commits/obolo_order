@@ -178,8 +178,9 @@ export const FOREGROUNDS: Record<string, ShotLayer[]> = {
 function bowlKimorin(pose: 'talk' | 'think' | 'shock' | 'joy' | 'smug'): Record<string, Shot> {
   return {
     [`bowl-kimorin-${pose}`]: {
+      // client 2026-11-30: the Moon talk holds still (no slow zoom)
       from: C(1.62, 50, 63.5),
-      to: C(1.7, 50, 63),
+      to: C(1.62, 50, 63.5),
       dur: 7,
       reframe: 0.05,
       layers: [
@@ -385,7 +386,7 @@ export const SHOTS: Record<string, Shot> = {
   // plate (bowl-kimorin-*), not a pan
   'bowl-obolon': {
     from: C(1.1, 42, 50),
-    to: C(1.2, 42, 49),
+    to: C(1.1, 42, 50), // client 2026-11-30: no slow zoom on the Moon talk
     dur: 7,
     reframe: 0.05,
     layers: [
@@ -397,7 +398,6 @@ export const SHOTS: Record<string, Shot> = {
         h: 60,
         flip: true,
         blur: 4.5,
-        drift: [3, 0],
         tone: 'brightness(0.6) contrast(1.05) saturate(0.9)',
         key: 'linear-gradient(120deg, rgba(150,180,255,.7) 0%, rgba(120,150,230,.3) 45%, rgba(8,12,40,.6) 100%)',
         rim: 'rgba(190,215,255,.6)',
@@ -418,17 +418,17 @@ export const SHOTS: Record<string, Shot> = {
   // over the dark shape left for him in the painting
   'bw-kimorin': {
     from: C(1.02, 44, 46),
-    to: C(1.08, 42, 43),
+    to: C(1.02, 44, 46), // client 2026-11-30: no slow zoom on the Moon talk
     dur: 7,
-    layers: [{ src: 'obolon-back', x: 94, y: 62, h: 50, blur: 8, drift: [2, 0], tone: 'brightness(0.8)' }],
+    layers: [{ src: 'obolon-back', x: 94, y: 62, h: 50, blur: 8, tone: 'brightness(0.8)' }],
     cast: ['KIMORIN'],
   },
   // …in the robe after the look (s/bw-kimorin-robe): he stands further back, so no orb in the frame
-  'bw-kimorin-robe': { from: C(1.12, 30, 50), to: C(1.18, 29, 48), dur: 7, cast: ['KIMORIN'] },
+  'bw-kimorin-robe': { from: C(1.12, 30, 50), to: C(1.12, 30, 50), dur: 7, cast: ['KIMORIN'] },
   // OBOLON over KIMORIN's robed shoulder (kb-ots-robe: hood, sunglasses' earpiece, no wing) — as bowl-obolon
   'bowl-obolon-robe': {
     from: C(1.1, 42, 50),
-    to: C(1.2, 42, 49),
+    to: C(1.1, 42, 50),
     dur: 7,
     reframe: 0.05,
     layers: [
@@ -440,7 +440,6 @@ export const SHOTS: Record<string, Shot> = {
         h: 60,
         flip: true,
         blur: 4.5,
-        drift: [3, 0],
         tone: 'brightness(0.6) contrast(1.05) saturate(0.9)',
         key: 'linear-gradient(120deg, rgba(150,180,255,.7) 0%, rgba(120,150,230,.3) 45%, rgba(8,12,40,.6) 100%)',
         rim: 'rgba(190,215,255,.6)',
