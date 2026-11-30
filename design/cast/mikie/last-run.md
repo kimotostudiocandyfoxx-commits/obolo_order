@@ -1,9 +1,6 @@
-# UI art — 2026-11-30T04:04:00.687Z
+# UI art — 2026-11-30T04:16:14.096Z
 
-Seedream 5.0 Pro / 5枚 / 約40円
+Seedream 5.0 Pro / 2枚 / 約16円
 
-- ✅ d6-mars-pink
-- ✅ d6-mikie-reveal
 - ✅ d6-mikie-rocket
-- ✅ d6-mikie-wink
 - ✅ mikie-drill-thumb
