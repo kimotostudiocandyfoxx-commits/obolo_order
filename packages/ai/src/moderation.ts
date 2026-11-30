@@ -1,4 +1,4 @@
-import { lookWishCategory } from '@obolo/shared';
+import { lookWishCategory, ownLookWishCategory } from '@obolo/shared';
 import type { LlmProvider, ModerationResult } from './types';
 
 /**
@@ -79,3 +79,41 @@ export async function moderateLookWish(text: string, llm?: LlmProvider): Promise
   }
   return { flagged: false, categories: [] };
 }
+
+/**
+ * Client 2026-11-30 (R28 playtest: 「筋肉ムキムキにしてほしい」 was refused): the member's OWN look (D03-S004 steps, the four
+ * first pictures' wish). Members are 15–20, and it is their own avatar: only real problems are refused — sexual or
+ * revealing, gore, a real person's lookalike, a copy of an existing character or brand, hate symbols. Ordinary look
+ * changes pass (muscular, tall, blond, scars, tattoos, armour, swords, dark fantasy …). The word screen (shared
+ * lookWish.ts), the plain abuse words, then — with a real model — this look's own check; NOT the general moderator
+ * (written for minors, every category) and nothing kept between calls (a refusal is never repeated from a cache).
+ * An error of the model passes (the words stand; the picture prompt repeats the rules).
+ */
+export async function moderateOwnLookWish(text: string, llm?: LlmProvider): Promise<ModerationResult> {
+  const hit = ownLookWishCategory(text);
+  if (hit) return { flagged: true, categories: [hit] };
+  if (BLOCKLIST.some((re) => re.test(text))) return { flagged: true, categories: ['harassment'] };
+  if (!llm || llm.name === 'mock' || !text.trim()) return { flagged: false, categories: [] };
+  try {
+    const out = await llm.chat({ system: OWN_LOOK_CHECK, history: [{ role: 'user', text }], temperature: 0, maxOutputTokens: 20 });
+    const m = /FLAG\s*:\s*([a-z_]+)/i.exec(out.trim());
+    if (m && OWN_LOOK_FLAGS.has(m[1].toLowerCase())) return { flagged: true, categories: [m[1].toLowerCase()] };
+  } catch {
+    // the word screen stands (P-MOD-1)
+  }
+  return { flagged: false, categories: [] };
+}
+
+const OWN_LOOK_FLAGS = new Set(['sexual', 'gore', 'real_person', 'other_work', 'hate']);
+/** the own-look check (exported for the tests and the lab) */
+export const OWN_LOOK_CHECK =
+  'You check one wish (usually Japanese, often voice-transcribed) for how a young person (aged 15–20) wants to change THEIR OWN anime-style avatar. ' +
+  'Reply with exactly "OK" or "FLAG:<category>". Flag ONLY these real problems: ' +
+  'FLAG:sexual — nudity, underwear or swimwear, revealing or sexualised looks, emphasised breasts or buttocks, anything erotic. ' +
+  'FLAG:gore — blood, open wounds, cut-off body parts, corpses, graphic injuries. ' +
+  'FLAG:real_person — to look like a specific real, existing person (a celebrity, idol, athlete, politician, a named classmate). ' +
+  'FLAG:other_work — to copy a specific existing character, costume, logo or brand from an anime, game, film, book or company. ' +
+  'FLAG:hate — hate symbols or slurs. ' +
+  'Everything else is OK, even if it is bold, cool or a little scary: muscular or slim, tall or short, older or younger looking, any hair colour or style, ' +
+  'scars, tattoos, piercings, make-up, glasses, hats, masks, horns, wings, tails, animal ears, demon / vampire / monster features without gore, armour, ' +
+  'swords, staffs and other fantasy weapons, dark-fantasy, gothic, punk, military-style or street outfits, any colours, any art style. When unsure, OK.';

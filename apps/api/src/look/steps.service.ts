@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { lookPick4Prompt, lookStepPrompt, moderateLookWish, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
+import { lookEditOf, lookPick4Prompt, lookStepPrompt, moderateLookWish, moderateOwnLookWish, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
 import {
   afterLookStep,
   backLookStep,
@@ -7,6 +7,7 @@ import {
   canLookStepBack,
   EMPTY_LOOK_STEPS,
   LOOK_PICK4_HEADS,
+  lookRefusalLine,
   lookStepView,
   type LookPick4Body,
   type LookPick4Result,
@@ -22,13 +23,14 @@ import { apiError } from '../common/errors';
 import { Database } from '../db/db';
 import { users } from '../db/schema';
 import { LLM, LOOK_IMAGES, LOOK_STEP_IMAGES } from '../infra/tokens';
-import { chooseKey, KEY_WORDS, onKey, type KeyName } from '../media/keying';
+import { chooseKey, KEY_WORDS, KEYS, onKey, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
 import { activeMember } from '../users/tester';
 import { toMe } from '../users/users.service';
 import { canUseMedia } from '../voice/media-consent';
 import { LedgerService } from '../wallet/ledger.service';
 import { livePrices } from '../wallet/price-book';
+import { LOOK_STEP_MIN_CHANGE, pictureChange } from './change';
 import { batiLookLocked, batiRoundLockedOf, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
 import { LookService } from './look.service';
 
@@ -36,7 +38,10 @@ type Row = typeof users.$inferSelect;
 
 /** the screen's words when a picture could not be made or cut cleanly (nothing taken, nothing counted) */
 export const LOOK_AGAIN = 'うまく描けなかった……もういちど';
+/** client 2026-11-30: the step changed nothing visible, twice (nothing taken, nothing counted) */
+export const LOOK_NO_CHANGE = '、、、うまく変わらなかった。変えたい所を、もう少しくわしく言ってみろ。「髪を金色にして」のように。';
 class CutFailed extends Error {}
+class NoChange extends Error {}
 
 /** where a round is kept on the account (onboardingJson): the steps used, decided or not, the picture it has now */
 export const stepsKey = (who: LookStepWho) => `steps.${who}`;
@@ -150,9 +155,17 @@ export class LookStepsService {
     if (body.image && !canUseMedia(u)) throw apiError(HttpStatus.FORBIDDEN, 'PHOTO_NOT_ALLOWED', 'A picture cannot be used for this account');
     // which part of the reference picture to use (「この髪型」): only with a picture; checked like the wish
     const part = body.image ? (body.part ?? '').trim() : '';
-    for (const said of [wish, part].filter(Boolean)) {
-      const m = await moderateLookWish(said, this.llm);
-      if (m.flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'MODERATION', 'その姿には、できません');
+    // client 2026-11-30: one's own look is checked as one's own (15–20, bold looks allowed: moderateOwnLookWish), {bati}'s
+    // as {bati}'s; meanwhile the wish is turned into one English instruction for the painter (lookEditOf: '' → the words
+    // as said). A refusal says why, kindly, and how else to say it (shared lookRefusalLine).
+    const [checks, edit] = await Promise.all([
+      Promise.all([wish, part].filter(Boolean).map((said) => (who === 'self' ? moderateOwnLookWish(said, this.llm) : moderateLookWish(said, this.llm)))),
+      lookEditOf(this.llm, who, wish, part || undefined),
+    ]);
+    const refused = checks.find((m) => m.flagged);
+    if (refused) {
+      this.log.log(`look step (${who}) refused (${refused.categories.join(',')}): ${[wish, part].filter(Boolean).join(' / ').slice(0, 80)}`);
+      throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'MODERATION', lookRefusalLine(refused.categories[0], who));
     }
     const src = await this.media.bytesByUrl(userId, from);
     if (!src) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Picture not found');
@@ -168,7 +181,17 @@ export class LookStepsService {
       // retry ladder of the planet figures)
       const key = await chooseKey(src);
       const on = await onKey(src, key);
-      const img = await this.painter.generate(lookStepPrompt(who, wish, ref.length > 0, KEY_WORDS[key], part || undefined), s.used, [on, ...ref]);
+      const paint = (stronger: boolean) => this.painter.generate(lookStepPrompt(who, wish, ref.length > 0, KEY_WORDS[key], part || undefined, { edit, stronger }), s.used + (stronger ? 100 : 0), [on, ...ref]);
+      // client 2026-11-30 (R28: 「金髪にしてほしい」 came back the same): a picture that is (almost) the one it was painted
+      // from is painted once more with a stronger instruction; the same again: nothing taken, the screen asks to say it
+      // another way (LOOK_NO_CHANGE). A failed measure counts as changed.
+      const changed = async (img: GeneratedImage) => (await pictureChange(on.data, img.data, KEYS[key]).catch(() => 1)) >= LOOK_STEP_MIN_CHANGE;
+      let img = await paint(false);
+      if (!(await changed(img))) {
+        this.log.log(`look step (${who}) of ${userId}: no visible change, painted again stronger (${edit || wish})`);
+        img = await paint(true);
+        if (!(await changed(img))) throw new NoChange();
+      }
       const cut = await this.look.cutOrNothing(img, 768, key, `look step (${who}) of ${userId}`);
       // client 2026-11-27: no try cut it cleanly — a badly cut picture is never shown: the step's mana goes back, the step
       // does not count, and the screen asks to try again (logged at error level by cutOrNothing, with every step's checks)
@@ -177,6 +200,7 @@ export class LookStepsService {
     } catch (e) {
       await fee.refund();
       if (e instanceof CutFailed) throw apiError(HttpStatus.BAD_GATEWAY, 'LOOK_CUT_FAILED', LOOK_AGAIN);
+      if (e instanceof NoChange) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'LOOK_NO_CHANGE', LOOK_NO_CHANGE);
       this.log.warn(`look step failed (${who}): ${String(e)}`);
       throw apiError(HttpStatus.BAD_GATEWAY, 'LOOK_STEP_FAILED', LOOK_AGAIN);
     }
@@ -201,8 +225,9 @@ export class LookStepsService {
     const wish = (body.wish ?? '').trim();
     if (!body.photo && !wish) throw apiError(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'A photo or a wish is needed');
     if (wish) {
-      const m = await moderateLookWish(wish, this.llm);
-      if (m.flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'MODERATION', 'その姿には、できません');
+      // one's own look (client 2026-11-30): the own-look check, with OBOLON's reason when refused
+      const m = await moderateOwnLookWish(wish, this.llm);
+      if (m.flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'MODERATION', lookRefusalLine(m.categories[0], 'self'));
     }
     // the photo is only handed to the painter, never stored (M-R148)
     const refs: GeneratedImage[] = body.photo ? [{ data: Buffer.from(body.photo.data, 'base64'), mime: body.photo.mime }] : [];
