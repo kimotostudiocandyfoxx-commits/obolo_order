@@ -765,6 +765,10 @@
   {
    "name": "kb-ots-up",
    "src": "design/cast/playtest/kb-ots-up.jpg"
+  },
+  {
+   "name": "kb-back-plaza",
+   "src": "design/cast/playtest/kb-back-plaza.jpg"
   }
  ]
 }
