@@ -105,12 +105,13 @@ describe('day 2 music (the client, 2026-11-28)', () => {
     expect(at((s) => s.t === 'still' && s.shot === 'plaza-wide')).toBe('launch');
   });
   it('M-R364: the look-making music (from the media bucket) from before the photo through the transforms; it fades at the decision, then the Moon again', () => {
-    expect(bgmUrl('d2-profile')).toBe('https://media.obolo.life/story/bgm/profile-bgm.mp3');
+    expect(bgmUrl('d2-profile')).toBe('/onboarding/bgm-d2-profile.m4a');
     expect(BGM_LEVELS['d2-profile']).toBeGreaterThan(0);
     expect(BGM_LOOPS['d2-profile']).toBeUndefined(); // loops from its start
     expect(bgmUrl('moon')).toMatch(/\/bgm-moon\.m4a$/);
     const look = DAY2.findIndex((s) => s.t === 'scene' && s.id === 'D03-S004');
-    expect(DAY2[look + 1]).toEqual({ t: 'bgm', track: 'd2-profile' });
+    // client 2026-11-30: the music before fades, about 1 s of quiet, then the look-making music (v2, public file)
+    expect(DAY2.slice(look + 1, look + 4)).toEqual([{ t: 'bgm', track: null, fade: 1.2 }, { t: 'wait', s: 2.2 }, { t: 'bgm', track: 'd2-profile' }]);
     expect(at(say('まず、、、{name}の姿を、器の水に映せ。'))).toBe('d2-profile');
     expect(at((s) => s.t === 'pick4')).toBe('d2-profile');
     expect(at((s) => s.t === 'evolve' && s.who === 'self')).toBe('d2-profile');

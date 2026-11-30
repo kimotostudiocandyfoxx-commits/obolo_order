@@ -216,11 +216,11 @@ export const stillMouthUrl = (name: string) => `${MEDIA_BASE}/${name}-mouth.webp
  * Tracks that are not in the public folder but come from the media bucket (kept out of the public repository like the
  * rocket song; docs/media.md). Everything else is public/onboarding/bgm-<track>.m4a. Such a track loops from its start
  * when it ends (no BGM_LOOPS points).
+ *  - (2026-11-30: 'd2-profile', the client's look-making music, moved to public/onboarding/bgm-d2-profile.m4a — v2)
  *  - 'd2-profile' (M-R364, client 2026-11-29): the client's music while the member makes their space look on day 2 —
  *    photo → the four pictures → the transforms → decided (D03-S004 → D03-S004d); about 287 s.
  */
 export const BGM_REMOTE: Record<string, string> = {
-  'd2-profile': 'https://media.obolo.life/story/bgm/profile-bgm.mp3',
 };
 /** Background music tracks (by the client, DJ SHACHO). Converted to AAC 128 kbps. */
 export const bgmUrl = (track: string) => BGM_REMOTE[track] ?? `${MEDIA_BASE}/bgm-${track}.m4a`;
