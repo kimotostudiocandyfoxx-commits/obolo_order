@@ -2,18 +2,20 @@
 /**
  * Look / Bati lab (client 2026-10-25): the same prompts painted by several engines, side by side, to pick
  * the engine and the prompt before the app changes. design/look-lab-queue.json → design/look-lab/<id>.jpg.
- * Item: { id, engine: 'seedream' | 'gemini' | 'gemini-pro', prompt, refs?: [paths], w?, h? }. Painted once
- * ("redo": [ids] repaints). An item whose ref is painted in the same run waits for it (passes).
+ * Item: { id, engine: 'seedream' | 'runware' | 'gemini' | 'gemini-pro', model?: Runware AIR id (engine 'runware', e.g.
+ * 'runware:400@4' FLUX.2 klein 4B), prompt, refs?: [paths], w?, h? }. Painted once ("redo": [ids] repaints). An item
+ * whose ref is painted in the same run waits for it (passes). Another queue: `node run.mjs design/look-lab/x-queue.json`
+ * (its "out" is the folder; the look gacha 2026-11-30 uses design/look-lab/gacha-queue.json → design/look-lab/gacha/).
  * Run by .github/workflows/look-lab.yml.
  */
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
-const QUEUE = 'design/look-lab-queue.json';
-const OUT = 'design/look-lab';
-mkdirSync(OUT, { recursive: true });
+const QUEUE = process.argv[2] ?? 'design/look-lab-queue.json';
 const queue = JSON.parse(readFileSync(QUEUE, 'utf8'));
+const OUT = queue.out ?? 'design/look-lab';
+mkdirSync(OUT, { recursive: true });
 const redo = new Set(queue.redo ?? []);
 const todo = queue.items.filter((x) => redo.has(x.id) || !existsSync(join(OUT, `${x.id}.jpg`)));
 const mime = (p) => (/\.png$/i.test(p) ? 'image/png' : /\.webp$/i.test(p) ? 'image/webp' : 'image/jpeg');
@@ -27,10 +29,10 @@ async function seedream(x) {
       {
         taskType: 'imageInference',
         taskUUID: randomUUID(),
-        model: 'bytedance:seedream@5.0-pro',
+        model: x.model ?? 'bytedance:seedream@5.0-pro',
         positivePrompt: x.prompt.slice(0, 3000),
-        width: x.w ?? 1536,
-        height: x.h ?? 1536,
+        width: x.w ?? (x.model ? 1024 : 1536),
+        height: x.h ?? (x.model ? 1024 : 1536),
         numberResults: 1,
         outputType: 'URL',
         outputFormat: 'JPG',
@@ -42,7 +44,20 @@ async function seedream(x) {
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok || j.errors?.length) throw new Error(`${res.status} ${JSON.stringify(j.errors ?? j).slice(0, 300)}`);
-  return { data: Buffer.from(await (await fetch(j.data[0].imageURL)).arrayBuffer()), yen: (j.data[0].cost ?? 0) * 150 };
+  let d = j.data?.[0];
+  // a picture still being made comes back without its URL: ask for it by its task
+  for (let k = 0; d && !d.imageURL && k < 60; k++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const p = await fetch('https://api.runware.ai/v1', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.RUNWARE_API_KEY}` },
+      body: JSON.stringify([{ taskType: 'getResponse', taskUUID: d.taskUUID }]),
+    }).then((r) => r.json()).catch(() => ({}));
+    if (p.errors?.length) throw new Error(JSON.stringify(p.errors).slice(0, 300));
+    d = (p.data ?? []).find((y) => y.taskUUID === d.taskUUID) ?? d;
+  }
+  if (!d?.imageURL) throw new Error(`no image: ${JSON.stringify(j).slice(0, 300)}`);
+  return { data: Buffer.from(await (await fetch(d.imageURL)).arrayBuffer()), yen: (d.cost ?? 0) * 150 };
 }
 
 async function gemini(x) {
@@ -75,10 +90,11 @@ while (left.length) {
       while (next < batch.length) {
         const x = batch[next++];
         try {
-          const r = await (x.engine === 'seedream' ? seedream(x) : gemini(x));
+          const r = await (x.engine === 'seedream' || x.engine === 'runware' ? seedream(x) : gemini(x));
+          mkdirSync(dirname(join(OUT, `${x.id}.jpg`)), { recursive: true });
           writeFileSync(join(OUT, `${x.id}.jpg`), r.data);
           yen += r.yen;
-          log.push(`- ✅ ${x.id}`);
+          log.push(`- ✅ ${x.id} (${r.yen.toFixed(2)}円)`);
         } catch (e) {
           log.push(`- ❌ ${x.id}: ${String(e).slice(0, 300)}`);
         }
