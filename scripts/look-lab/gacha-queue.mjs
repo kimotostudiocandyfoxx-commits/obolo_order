@@ -11,7 +11,7 @@
  *  B 見本つき:   photo + one curated style reference per touch (same four touches), on the live model and on Seedream
  *  C ガチャ:     the member's favourite planet → 4 of that planet's archetypes (design/look-lab/archetypes.json)
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const stage = Number(process.argv[2] ?? 2);
 const OUT = 'design/look-lab/gacha';
@@ -26,11 +26,11 @@ const SETUP = {
     girl: { photo: 'photo-girl-1', key: 'green' },
   },
   refs: ['ref-3h-a', 'ref-4h-a', 'ref-5h-a', 'ref-6h-a'],
-  // C (client update 2026-11-30): the member picks a planet; the gacha draws 4 of THAT planet's archetypes. One pull per
-  // planet shown, four planets per sample (eight of the nine across the two samples)
+  // C (client updates 2026-11-30): the member picks a planet; the gacha makes THAT planet's 4 archetypes. All 9 × 4 = 36
+  // from each sample photo
   planets: {
-    boy: ['saturn', 'mars', 'neptune', 'earth'],
-    girl: ['pluto', 'uranus', 'venus', 'jupiter'],
+    boy: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune'],
+    girl: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune'],
   },
 };
 
@@ -132,7 +132,9 @@ if (stage === 1) {
 const path = 'design/look-lab/gacha-queue.json';
 let keep = [];
 try {
-  keep = JSON.parse(readFileSync(path, 'utf8')).items.filter((x) => !items.some((y) => y.id === x.id));
+  keep = JSON.parse(readFileSync(path, 'utf8')).items.filter((x) => !items.some((y) => y.id === x.id))
+    // stage 1 leftovers: only what was painted, and the references still wanted (painted again if missing)
+    .filter((x) => existsSync(`${OUT}/${x.id}.jpg`) || SETUP.refs.includes(x.id));
 } catch {}
 writeFileSync(path, JSON.stringify({ note: 'Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)', out: OUT, redo: [], items: [...keep, ...items] }, null, 2) + '\n');
 mkdirSync(OUT, { recursive: true });

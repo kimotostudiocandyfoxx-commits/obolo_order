@@ -1,0 +1,42 @@
+{
+  "samples": {
+    "boy": {
+      "photo": "photo-boy-1",
+      "key": "green"
+    },
+    "girl": {
+      "photo": "photo-girl-1",
+      "key": "green"
+    }
+  },
+  "refs": [
+    "ref-3h-a",
+    "ref-4h-a",
+    "ref-5h-a",
+    "ref-6h-a"
+  ],
+  "planets": {
+    "boy": [
+      "mercury",
+      "venus",
+      "earth",
+      "mars",
+      "jupiter",
+      "saturn",
+      "uranus",
+      "pluto",
+      "neptune"
+    ],
+    "girl": [
+      "mercury",
+      "venus",
+      "earth",
+      "mars",
+      "jupiter",
+      "saturn",
+      "uranus",
+      "pluto",
+      "neptune"
+    ]
+  }
+}
