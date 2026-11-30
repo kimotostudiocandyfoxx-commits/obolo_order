@@ -38,5 +38,49 @@
       "pluto",
       "neptune"
     ]
-  }
+  },
+  "colours": {
+    "mercury-flame": "orange",
+    "mercury-surf": "sky",
+    "mercury-kakigori": "pink",
+    "mercury-sunscreen": "yellow",
+    "venus-letter": "white",
+    "venus-cloudsinger": "purple",
+    "venus-postcard": "blue",
+    "venus-petals": "green",
+    "earth-priest": "black",
+    "earth-druid": "red",
+    "earth-merchant": "orange",
+    "earth-bedhair": "sky",
+    "mars-director": "red",
+    "mars-projector": "blue",
+    "mars-horror": "yellow",
+    "mars-camel": "pink",
+    "jupiter-thunder": "yellow",
+    "jupiter-spirit": "green",
+    "jupiter-bonodori": "purple",
+    "jupiter-bugnet": "orange",
+    "saturn-record": "white",
+    "saturn-hoops": "pink",
+    "saturn-maou": "black",
+    "saturn-penlight": "sky",
+    "uranus-rainbow": "blue",
+    "uranus-alchemist": "green",
+    "uranus-balloonwiz": "red",
+    "uranus-paint": "white",
+    "pluto-shh": "purple",
+    "pluto-iceknight": "sky",
+    "pluto-popup": "orange",
+    "pluto-scarf": "red",
+    "neptune-dice": "black",
+    "neptune-jelly": "pink",
+    "neptune-villager": "yellow",
+    "neptune-mimic": "blue"
+  },
+  "futon": [
+    "red",
+    "green",
+    "yellow",
+    "purple"
+  ]
 }

@@ -10,6 +10,10 @@
  *  A 今のやり方: lookPick4Prompt × 4 (3 / 4 / 5 / 6 heads) on the photo, the live model (LOOK_MODEL runware:400@4)
  *  B 見本つき:   photo + one curated style reference per touch (same four touches), on the live model and on Seedream
  *  C ガチャ:     the member's favourite planet → 4 of that planet's archetypes (design/look-lab/archetypes.json)
+ *
+ *   node scripts/look-lab/gacha-queue.mjs 4   stage 4 (client 2026-11-30, round 2): 8 archetypes a planet + the favourite
+ *                                             colour. D: the 36 added archetypes from the boyish photo, each in a different
+ *                                             palette colour (SETUP.colours), and お布団の守り神 in 4 colours (SETUP.futon)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -32,6 +36,20 @@ const SETUP = {
     boy: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune'],
     girl: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune'],
   },
+  // D (stage 4): the colour each added archetype is painted in — every planet's four in four different colours, all ten
+  // palette colours used 3–4 times, so the colour slot is visibly working
+  colours: {
+    'mercury-flame': 'orange', 'mercury-surf': 'sky', 'mercury-kakigori': 'pink', 'mercury-sunscreen': 'yellow',
+    'venus-letter': 'white', 'venus-cloudsinger': 'purple', 'venus-postcard': 'blue', 'venus-petals': 'green',
+    'earth-priest': 'black', 'earth-druid': 'red', 'earth-merchant': 'orange', 'earth-bedhair': 'sky',
+    'mars-director': 'red', 'mars-projector': 'blue', 'mars-horror': 'yellow', 'mars-camel': 'pink',
+    'jupiter-thunder': 'yellow', 'jupiter-spirit': 'green', 'jupiter-bonodori': 'purple', 'jupiter-bugnet': 'orange',
+    'saturn-record': 'white', 'saturn-hoops': 'pink', 'saturn-maou': 'black', 'saturn-penlight': 'sky',
+    'uranus-rainbow': 'blue', 'uranus-alchemist': 'green', 'uranus-balloonwiz': 'red', 'uranus-paint': 'white',
+    'pluto-shh': 'purple', 'pluto-iceknight': 'sky', 'pluto-popup': 'orange', 'pluto-scarf': 'red',
+    'neptune-dice': 'black', 'neptune-jelly': 'pink', 'neptune-villager': 'yellow', 'neptune-mimic': 'blue',
+  },
+  futon: ['red', 'green', 'yellow', 'purple'],
 };
 
 // --- the server's key words (apps/api/src/media/keying.ts KEY_WORDS) and background words (packages/ai images.ts) ---
@@ -104,12 +122,27 @@ const bPrompt = (i, key) =>
 const cPrompt = (a, key) => `${A.fromPhoto} The character: ${a.costume} ${A.artDirection} Background: ${keyedBackground(key)}. ${A.rules}`;
 /** the key of an archetype: its own, chosen against its costume */
 const archKey = (a) => KEY_WORDS[a.key];
+// --- D: archetype gacha with the favourite colour (artDirection's colour slot) ---
+const PALETTE = Object.fromEntries(A.palette.map((c) => [c.id, c]));
+/** the picture's key from the chosen colour (M-R370): the colour's first key the archetype doesn't avoid; おまかせ: its own */
+const colourKey = (a, cid) => (cid === 'omakase' ? a.key : PALETTE[cid].keys.find((k) => !(a.avoidKeys ?? []).includes(k)));
+const dPrompt = (a, cid) => {
+  const c = PALETTE[cid];
+  const art = A.artDirection.replace('{colour}', c.words ? `${c.words} (${c.hex})` : a.own).replace('{accents}', a.accents || 'none');
+  return `${A.fromPhoto} The character: ${a.costume} ${art} Background: ${keyedBackground(KEY_WORDS[colourKey(a, cid)])}. ${A.rules}`;
+};
+const ARCH = Object.fromEntries(A.planets.flatMap((p) => p.archetypes.map((a) => [a.id, a])));
 
 const items = [];
 const photoPath = (s) => `${OUT}/${SETUP.samples[s].photo}.jpg`;
 if (stage === 1) {
   for (const s of ['boy', 'girl']) for (const v of ['1', '2']) items.push({ id: `photo-${s}-${v}`, engine: 'runware', model: SEEDREAM, prompt: PHOTO[s], w: 1536, h: 1536 });
   for (let i = 0; i < 4; i++) for (const v of ['a', 'b']) items.push({ id: `ref-${HEADS[i]}h-${v}`, engine: 'runware', model: SEEDREAM, prompt: refPrompt(i), w: 1536, h: 1536 });
+} else if (stage === 4) {
+  const photo = photoPath('boy');
+  const d = (aid, cid) => ({ id: `d-boy-${aid}-${cid}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid), refs: [photo], w: 1248, h: 1664 });
+  for (const [aid, cid] of Object.entries(SETUP.colours)) items.push(d(aid, cid));
+  for (const cid of SETUP.futon) items.push(d('earth-futon', cid));
 } else {
   for (const s of ['boy', 'girl']) {
     const key = KEY_WORDS[SETUP.samples[s].key];
