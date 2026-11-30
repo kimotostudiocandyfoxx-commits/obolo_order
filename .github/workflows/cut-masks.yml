@@ -1,0 +1,54 @@
+name: Cut masks
+
+# M-R370 (client 2026-11-30): the background-removal model's mask (RemBG 1.4, runware:109@1 — the API's CUTOUT_MODEL)
+# of every picture listed in design/cut-mask-queue.json, made once and kept in art/cut-masks/<name>.png
+# (scripts/cutout/model_masks.py). The scripts' cut-out (scripts/lib/modelcut.py) is model-first: it reads these.
+# About $0.0006 a picture; a picture whose mask is already kept is never sent again.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**', main]
+    paths: ['design/cut-mask-queue.json']
+
+concurrency:
+  group: cut-masks-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  masks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Masks
+        run: |
+          python3 -m pip install --quiet pillow
+          # pictures on other branches ("<branch>:<path>" in the queue)
+          for b in $(python3 -c "import json;print(' '.join(sorted({i['src'].split(':')[0] for i in json.load(open('design/cut-mask-queue.json'))['items'] if ':' in i['src']})))"); do
+            git fetch --no-tags --depth=1 origin "$b:refs/remotes/origin/$b"
+          done
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          python3 scripts/cutout/model_masks.py design/cut-mask-queue.json
+      - name: Save the masks to the branch
+        if: always()
+        run: |
+          git config user.name "cut-masks"
+          git config user.email "cut-masks@users.noreply.github.com"
+          git add -f art/cut-masks
+          git diff --cached --quiet && exit 0
+          git commit -m "Cut masks: the background-removal model's masks [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

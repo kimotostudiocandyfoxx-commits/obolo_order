@@ -1,0 +1,762 @@
+{
+ "_": "M-R370: the cast figures' paintings (scripts/planet-home/roster-figures.py) sent once through the background-removal model; masks in art/cut-masks (.github/workflows/cut-masks.yml)",
+ "model": "runware:109@1",
+ "items": [
+  {
+   "name": "chibi-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-sapon.jpg"
+  },
+  {
+   "name": "kor4-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-sapon.jpg"
+  },
+  {
+   "name": "chibi4-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-sapon.jpg"
+  },
+  {
+   "name": "ship4-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-sapon.jpg"
+  },
+  {
+   "name": "p5-mars-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-sapon.jpg"
+  },
+  {
+   "name": "p5-venus-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-sapon.jpg"
+  },
+  {
+   "name": "p5-uranus-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-sapon.jpg"
+  },
+  {
+   "name": "p5-pluto-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-sapon.jpg"
+  },
+  {
+   "name": "p5-neptune-sapon",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-sapon.jpg"
+  },
+  {
+   "name": "chibi-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-gari.jpg"
+  },
+  {
+   "name": "kor4-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-gari.jpg"
+  },
+  {
+   "name": "chibi4-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-gari.jpg"
+  },
+  {
+   "name": "ship4-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-gari.jpg"
+  },
+  {
+   "name": "p5-mars-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-gari.jpg"
+  },
+  {
+   "name": "p5-venus-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-gari.jpg"
+  },
+  {
+   "name": "p5-uranus-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-gari.jpg"
+  },
+  {
+   "name": "p5-pluto-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-gari.jpg"
+  },
+  {
+   "name": "p5-neptune-gari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-gari.jpg"
+  },
+  {
+   "name": "chibi-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-ebi.jpg"
+  },
+  {
+   "name": "kor4-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-ebi.jpg"
+  },
+  {
+   "name": "chibi4-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-ebi.jpg"
+  },
+  {
+   "name": "ship4-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-ebi.jpg"
+  },
+  {
+   "name": "p5-mars-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-ebi.jpg"
+  },
+  {
+   "name": "p5-venus-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-ebi.jpg"
+  },
+  {
+   "name": "p5-uranus-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-ebi.jpg"
+  },
+  {
+   "name": "p5-pluto-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-ebi.jpg"
+  },
+  {
+   "name": "p5-neptune-ebi",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-ebi.jpg"
+  },
+  {
+   "name": "chibi-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-uni.jpg"
+  },
+  {
+   "name": "kor4-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-uni.jpg"
+  },
+  {
+   "name": "chibi4-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-uni.jpg"
+  },
+  {
+   "name": "ship4-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-uni.jpg"
+  },
+  {
+   "name": "p5-mars-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-uni.jpg"
+  },
+  {
+   "name": "p5-venus-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-uni.jpg"
+  },
+  {
+   "name": "p5-uranus-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-uni.jpg"
+  },
+  {
+   "name": "p5-pluto-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-uni.jpg"
+  },
+  {
+   "name": "p5-neptune-uni",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-uni.jpg"
+  },
+  {
+   "name": "chibi-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-ika.jpg"
+  },
+  {
+   "name": "kor4-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-ika.jpg"
+  },
+  {
+   "name": "chibi4-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-ika.jpg"
+  },
+  {
+   "name": "ship4-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-ika.jpg"
+  },
+  {
+   "name": "p5-mars-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-ika.jpg"
+  },
+  {
+   "name": "p5-venus-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-ika.jpg"
+  },
+  {
+   "name": "p5-uranus-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-ika.jpg"
+  },
+  {
+   "name": "p5-pluto-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-ika.jpg"
+  },
+  {
+   "name": "p5-neptune-ika",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-ika.jpg"
+  },
+  {
+   "name": "chibi-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-shari.jpg"
+  },
+  {
+   "name": "kor4-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-shari.jpg"
+  },
+  {
+   "name": "chibi4-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-shari.jpg"
+  },
+  {
+   "name": "ship4-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-shari.jpg"
+  },
+  {
+   "name": "p5-mars-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-shari.jpg"
+  },
+  {
+   "name": "p5-venus-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-shari.jpg"
+  },
+  {
+   "name": "p5-uranus-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-shari.jpg"
+  },
+  {
+   "name": "p5-pluto-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-shari.jpg"
+  },
+  {
+   "name": "p5-neptune-shari",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-shari.jpg"
+  },
+  {
+   "name": "chibi-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-kani.jpg"
+  },
+  {
+   "name": "kor4-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-kani.jpg"
+  },
+  {
+   "name": "chibi4-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-kani.jpg"
+  },
+  {
+   "name": "ship4-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-kani.jpg"
+  },
+  {
+   "name": "p5-mars-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-kani.jpg"
+  },
+  {
+   "name": "p5-venus-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-kani.jpg"
+  },
+  {
+   "name": "p5-uranus-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-kani.jpg"
+  },
+  {
+   "name": "p5-pluto-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-kani.jpg"
+  },
+  {
+   "name": "p5-neptune-kani",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-kani.jpg"
+  },
+  {
+   "name": "chibi-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-kaiser.jpg"
+  },
+  {
+   "name": "kor4-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-kaiser.jpg"
+  },
+  {
+   "name": "chibi4-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-kaiser.jpg"
+  },
+  {
+   "name": "ship4-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-kaiser.jpg"
+  },
+  {
+   "name": "p5-mars-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-kaiser.jpg"
+  },
+  {
+   "name": "p5-venus-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-kaiser.jpg"
+  },
+  {
+   "name": "p5-uranus-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-kaiser.jpg"
+  },
+  {
+   "name": "p5-pluto-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-kaiser.jpg"
+  },
+  {
+   "name": "p5-neptune-kaiser",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-kaiser.jpg"
+  },
+  {
+   "name": "chibi-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-freezy.jpg"
+  },
+  {
+   "name": "kor4-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-freezy.jpg"
+  },
+  {
+   "name": "chibi4-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-freezy.jpg"
+  },
+  {
+   "name": "ship4-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-freezy.jpg"
+  },
+  {
+   "name": "p5-mars-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-freezy.jpg"
+  },
+  {
+   "name": "p5-venus-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-freezy.jpg"
+  },
+  {
+   "name": "p5-uranus-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-freezy.jpg"
+  },
+  {
+   "name": "p5-pluto-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-freezy.jpg"
+  },
+  {
+   "name": "p5-neptune-freezy",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-freezy.jpg"
+  },
+  {
+   "name": "chibi-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-hipokin.jpg"
+  },
+  {
+   "name": "kor4-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-hipokin.jpg"
+  },
+  {
+   "name": "chibi4-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-hipokin.jpg"
+  },
+  {
+   "name": "ship4-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-hipokin.jpg"
+  },
+  {
+   "name": "p5-mars-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-hipokin.jpg"
+  },
+  {
+   "name": "p5-venus-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-hipokin.jpg"
+  },
+  {
+   "name": "p5-uranus-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-hipokin.jpg"
+  },
+  {
+   "name": "p5-pluto-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-hipokin.jpg"
+  },
+  {
+   "name": "p5-neptune-hipokin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-hipokin.jpg"
+  },
+  {
+   "name": "chibi-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-bossg.jpg"
+  },
+  {
+   "name": "kor4-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-bossg.jpg"
+  },
+  {
+   "name": "chibi4-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-bossg.jpg"
+  },
+  {
+   "name": "ship4-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-bossg.jpg"
+  },
+  {
+   "name": "p5-mars-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-bossg.jpg"
+  },
+  {
+   "name": "p5-venus-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-bossg.jpg"
+  },
+  {
+   "name": "p5-uranus-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-bossg.jpg"
+  },
+  {
+   "name": "p5-pluto-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-bossg.jpg"
+  },
+  {
+   "name": "p5-neptune-bossg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-bossg.jpg"
+  },
+  {
+   "name": "chibi-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-longg.jpg"
+  },
+  {
+   "name": "kor4-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-longg.jpg"
+  },
+  {
+   "name": "chibi4-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-longg.jpg"
+  },
+  {
+   "name": "ship4-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-longg.jpg"
+  },
+  {
+   "name": "p5-mars-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-longg.jpg"
+  },
+  {
+   "name": "p5-venus-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-longg.jpg"
+  },
+  {
+   "name": "p5-uranus-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-longg.jpg"
+  },
+  {
+   "name": "p5-pluto-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-longg.jpg"
+  },
+  {
+   "name": "p5-neptune-longg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-longg.jpg"
+  },
+  {
+   "name": "chibi-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-hatg.jpg"
+  },
+  {
+   "name": "kor4-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-hatg.jpg"
+  },
+  {
+   "name": "chibi4-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-hatg.jpg"
+  },
+  {
+   "name": "ship4-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-hatg.jpg"
+  },
+  {
+   "name": "p5-mars-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-hatg.jpg"
+  },
+  {
+   "name": "p5-venus-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-hatg.jpg"
+  },
+  {
+   "name": "p5-uranus-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-hatg.jpg"
+  },
+  {
+   "name": "p5-pluto-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-hatg.jpg"
+  },
+  {
+   "name": "p5-neptune-hatg",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-hatg.jpg"
+  },
+  {
+   "name": "chibi-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-croco.jpg"
+  },
+  {
+   "name": "kor4-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-croco.jpg"
+  },
+  {
+   "name": "chibi4-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-croco.jpg"
+  },
+  {
+   "name": "ship4-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-croco.jpg"
+  },
+  {
+   "name": "p5-mars-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-croco.jpg"
+  },
+  {
+   "name": "p5-venus-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-croco.jpg"
+  },
+  {
+   "name": "p5-uranus-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-croco.jpg"
+  },
+  {
+   "name": "p5-pluto-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-croco.jpg"
+  },
+  {
+   "name": "p5-neptune-croco",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-croco.jpg"
+  },
+  {
+   "name": "chibi-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-onimonk.jpg"
+  },
+  {
+   "name": "kor4-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-onimonk.jpg"
+  },
+  {
+   "name": "chibi4-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-onimonk.jpg"
+  },
+  {
+   "name": "ship4-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-onimonk.jpg"
+  },
+  {
+   "name": "p5-mars-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-onimonk.jpg"
+  },
+  {
+   "name": "p5-venus-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-onimonk.jpg"
+  },
+  {
+   "name": "p5-uranus-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-onimonk.jpg"
+  },
+  {
+   "name": "p5-pluto-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-onimonk.jpg"
+  },
+  {
+   "name": "p5-neptune-onimonk",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-onimonk.jpg"
+  },
+  {
+   "name": "chibi-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-kimorin.jpg"
+  },
+  {
+   "name": "kor4-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-kimorin.jpg"
+  },
+  {
+   "name": "chibi4-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-kimorin.jpg"
+  },
+  {
+   "name": "ship4-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-kimorin.jpg"
+  },
+  {
+   "name": "p5-mars-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-kimorin.jpg"
+  },
+  {
+   "name": "p5-venus-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-kimorin.jpg"
+  },
+  {
+   "name": "p5-uranus-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-kimorin.jpg"
+  },
+  {
+   "name": "p5-pluto-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-kimorin.jpg"
+  },
+  {
+   "name": "p5-neptune-kimorin",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-kimorin.jpg"
+  },
+  {
+   "name": "chibi-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-monban.jpg"
+  },
+  {
+   "name": "kor4-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-monban.jpg"
+  },
+  {
+   "name": "chibi4-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-monban.jpg"
+  },
+  {
+   "name": "ship4-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-monban.jpg"
+  },
+  {
+   "name": "p5-mars-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-monban.jpg"
+  },
+  {
+   "name": "p5-venus-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-monban.jpg"
+  },
+  {
+   "name": "p5-uranus-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-monban.jpg"
+  },
+  {
+   "name": "p5-pluto-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-monban.jpg"
+  },
+  {
+   "name": "p5-neptune-monban",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-monban.jpg"
+  },
+  {
+   "name": "chibi-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-mikie.jpg"
+  },
+  {
+   "name": "kor4-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-mikie.jpg"
+  },
+  {
+   "name": "chibi4-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-mikie.jpg"
+  },
+  {
+   "name": "ship4-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-mikie.jpg"
+  },
+  {
+   "name": "p5-mars-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-mikie.jpg"
+  },
+  {
+   "name": "p5-venus-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-mikie.jpg"
+  },
+  {
+   "name": "p5-uranus-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-mikie.jpg"
+  },
+  {
+   "name": "p5-pluto-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-mikie.jpg"
+  },
+  {
+   "name": "p5-neptune-mikie",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-mikie.jpg"
+  },
+  {
+   "name": "chibi-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-brother.jpg"
+  },
+  {
+   "name": "kor4-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-brother.jpg"
+  },
+  {
+   "name": "chibi4-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-brother.jpg"
+  },
+  {
+   "name": "ship4-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-brother.jpg"
+  },
+  {
+   "name": "p5-mars-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-brother.jpg"
+  },
+  {
+   "name": "p5-venus-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-brother.jpg"
+  },
+  {
+   "name": "p5-uranus-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-brother.jpg"
+  },
+  {
+   "name": "p5-pluto-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-brother.jpg"
+  },
+  {
+   "name": "p5-neptune-brother",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-brother.jpg"
+  },
+  {
+   "name": "chibi-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-sister.jpg"
+  },
+  {
+   "name": "kor4-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-sister.jpg"
+  },
+  {
+   "name": "chibi4-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-sister.jpg"
+  },
+  {
+   "name": "ship4-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-sister.jpg"
+  },
+  {
+   "name": "p5-mars-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-sister.jpg"
+  },
+  {
+   "name": "p5-venus-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-sister.jpg"
+  },
+  {
+   "name": "p5-uranus-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-sister.jpg"
+  },
+  {
+   "name": "p5-pluto-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-sister.jpg"
+  },
+  {
+   "name": "p5-neptune-sister",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-sister.jpg"
+  },
+  {
+   "name": "chibi-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi-user.jpg"
+  },
+  {
+   "name": "kor4-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/kor4-user.jpg"
+  },
+  {
+   "name": "chibi4-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/chibi4-user.jpg"
+  },
+  {
+   "name": "ship4-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/ship4-user.jpg"
+  },
+  {
+   "name": "p5-mars-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-mars-user.jpg"
+  },
+  {
+   "name": "p5-venus-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-venus-user.jpg"
+  },
+  {
+   "name": "p5-uranus-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-uranus-user.jpg"
+  },
+  {
+   "name": "p5-pluto-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-pluto-user.jpg"
+  },
+  {
+   "name": "p5-neptune-user",
+   "src": "claude/hopeful-pascal-udqkh2:design/mv-art/out/p5-neptune-user.jpg"
+  }
+ ]
+}
