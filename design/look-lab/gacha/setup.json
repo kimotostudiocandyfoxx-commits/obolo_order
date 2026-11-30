@@ -82,5 +82,21 @@
     "green",
     "yellow",
     "purple"
-  ]
+  ],
+  "semi": [
+    "mercury-kakigori",
+    "venus-letter",
+    "earth-bedhair",
+    "jupiter-thunder",
+    "saturn-maou",
+    "uranus-alchemist",
+    "pluto-scarf",
+    "neptune-mimic"
+  ],
+  "race": {
+    "earth-futon": "red",
+    "neptune-mermaid": "sky",
+    "saturn-mirrorball": "white",
+    "pluto-overdue": "purple"
+  }
 }

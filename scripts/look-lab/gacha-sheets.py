@@ -55,20 +55,37 @@ def backdrop(w, h):
 
 
 _cut_cache: dict[str, tuple[Image.Image, dict]] = {}
+MODELS = os.path.join(ROOT, 'design', 'look-lab', 'models')
+
+
+def src_of(pid):
+    """a picture id: 'c-boy-…' in design/look-lab/gacha, or 'm:<model slug>:<id>' in design/look-lab/models (the race)"""
+    if pid.startswith('m:'):
+        _, slug, i = pid.split(':')
+        return os.path.join(MODELS, slug, i + '.jpg')
+    return os.path.join(SRC, pid + '.jpg')
+
+
+def mask_name(pid):
+    """its mask in art/cut-masks (made by cut-masks.yml from design/cut-mask-queue.json, scripts/look-lab/gacha-masks.mjs)"""
+    if pid.startswith('m:'):
+        _, slug, i = pid.split(':')
+        return f'gacha-m-{slug}-{i}'
+    return 'gacha-' + pid
 
 
 def cutout(pid):
     if pid in _cut_cache:
         return _cut_cache[pid]
-    p = os.path.join(SRC, pid + '.jpg')
-    cp = os.path.join(CUTS, pid + '.png')
+    p = src_of(pid)
+    cp = os.path.join(CUTS, pid.replace(':', '__') + '.png')
     if os.path.exists(cp):
         im, info = Image.open(cp).convert('RGBA'), {}
     else:
         rgb = np.asarray(Image.open(p).convert('RGB'))
         # M-R370: model first, like the app (the background-removal model's mask art/cut-masks/gacha-<id>.png, made by
         # .github/workflows/cut-masks.yml from design/cut-mask-queue.json); the colour cut only without one
-        rgba, info = keying.cut(rgb, name='gacha-' + pid)
+        rgba, info = keying.cut(rgb, name=mask_name(pid))
         box = keying.trim_box(rgba[..., 3], pad=4)
         im = Image.fromarray(rgba, 'RGBA').crop(box) if box else Image.fromarray(rgba, 'RGBA')
         im.save(cp, optimize=True)
@@ -79,7 +96,7 @@ def cutout(pid):
 def cell(pid, w, h, inset=True):
     """one picture as the member would see it: the cut-out standing on the bowl, the raw painting inset"""
     out = backdrop(w, h).convert('RGBA')
-    if not os.path.exists(os.path.join(SRC, pid + '.jpg')):
+    if not os.path.exists(src_of(pid)):
         d = ImageDraw.Draw(out)
         d.rectangle((0, 0, w, h), fill=(30, 20, 30, 255))
         d.text((w // 2, h // 2), 'できなかった', font=font(22), fill=(240, 120, 120), anchor='mm')
@@ -92,7 +109,7 @@ def cell(pid, w, h, inset=True):
     y = int(h * 0.965) - fig2.height
     out.alpha_composite(fig2, (x, max(0, y)))
     if inset:
-        raw = Image.open(os.path.join(SRC, pid + '.jpg')).convert('RGB')
+        raw = Image.open(src_of(pid)).convert('RGB')
         iw = int(w * 0.30)
         raw = raw.resize((iw, int(raw.height * iw / raw.width)), Image.LANCZOS)
         d = ImageDraw.Draw(out)
@@ -199,21 +216,60 @@ def sheet01(sample):
 TONE = {'cool': 'かっこいい＋ひとひねり', 'gag': 'ネタ'}
 
 
-def legend(sheet, pl):
-    """the planet's four archetypes: name, cool / gag, the funny line"""
+def legend(sheet, pl, archs=None, colours=None):
+    """the planet's archetypes (four a row): name, cool / gag, the funny line — and the picture's colour (and its key)"""
+    archs = archs if archs is not None else pl['archetypes'][:4]
     n = 4
     gap = (sheet.w - n * CW) // (n + 1)
     f1, f2, f3 = font(24), font(17), font(19)
-    h = 150
+    h = 150 + (30 if colours else 0)
     im = Image.new('RGB', (sheet.w, h), BG)
     d = ImageDraw.Draw(im)
-    for i, a in enumerate(pl['archetypes']):
+    for i, a in enumerate(archs):
         x = gap + i * (CW + gap)
-        d.text((x, 4), a['ja'], font=f1 if f1.getlength(a['ja']) <= CW else font(20), fill=GOLD)
+        name = a['ja']
+        f = f1
+        while f.size > 15 and f.getlength(name) > CW:
+            f = font(f.size - 2)
+        d.text((x, 4), name, font=f, fill=GOLD)
         d.text((x, 38), TONE[a['tone']], font=f2, fill=(150, 200, 235) if a['tone'] == 'cool' else (240, 170, 120))
         for k, line in enumerate(wrap(a['desc'], f3, CW)[:4]):
             d.text((x, 64 + k * 23), line, font=f3, fill=INK)
+        if colours:
+            colour_chip(d, x, 152, colours[i], a)
     sheet.add(im)
+
+
+PALETTE = {c['id']: c for c in json.load(open(os.path.join(ROOT, 'design', 'look-lab', 'archetypes.json')))['palette']}
+KEY_JA = {'green': '緑', 'magenta': 'マゼンタ', 'blue': '青', 'red': '赤', 'cyan': 'シアン'}
+KEY_RGB = {'green': (0, 255, 0), 'magenta': (255, 0, 255), 'blue': (0, 0, 255), 'red': (255, 0, 0), 'cyan': (0, 255, 255)}
+
+
+def key_of(a, cid):
+    """the picture's key (gacha-queue.mjs colourKey): the colour's first key the archetype doesn't avoid; おまかせ: its own"""
+    if cid == 'omakase':
+        return a['key']
+    return next(k for k in PALETTE[cid]['keys'] if k not in a.get('avoidKeys', []))
+
+
+def chip(d, x, y, cid, r=20):
+    c = PALETTE[cid]
+    if c['hex']:
+        d.ellipse((x, y, x + r, y + r), fill=tuple(int(c['hex'][i:i + 2], 16) for i in (1, 3, 5)), outline=(200, 200, 210))
+    else:
+        for k, col in enumerate([(240, 90, 90), (240, 200, 80), (90, 200, 120), (90, 150, 240)]):
+            d.pieslice((x, y, x + r, y + r), k * 90, k * 90 + 90, fill=col)
+
+
+def colour_chip(d, x, y, cid, a):
+    c = PALETTE[cid]
+    chip(d, x, y, cid)
+    txt = c['ja'] if c['hex'] else 'おまかせ（その姿の色）'
+    d.text((x + 28, y + 10), txt, font=font(18), fill=INK, anchor='lm')
+    k = key_of(a, cid)
+    kx = x + 34 + font(18).getlength(txt) + 10
+    d.rectangle((kx, y + 4, kx + 12, y + 16), fill=KEY_RGB[k])
+    d.text((kx + 18, y + 10), f'キー{KEY_JA[k]}', font=font(15), fill=DIM, anchor='lm')
 
 
 def planet_sheet(pid):
@@ -231,8 +287,8 @@ def planet_sheet(pid):
         d.text((x + th + 12, th // 2), SAMPLE_JA[smp].replace('サンプル写真', '写真'), font=font(21), fill=DIM, anchor='lm')
     s.add(im)
     legend(s, pl)
-    ids = [a['id'] for a in pl['archetypes']]
-    labels = [a['ja'] for a in pl['archetypes']]
+    ids = [a['id'] for a in pl['archetypes'][:4]]
+    labels = [a['ja'] for a in pl['archetypes'][:4]]
     s.text('写真①から（高画質モデル Seedream 5.0 Pro）', px=24, pad=10)
     s.row([f'c-boy-{a}-sd' for a in ids], labels, CW, CH)
     s.text('写真②から（高画質モデル Seedream 5.0 Pro）', px=24, pad=10)
@@ -259,8 +315,116 @@ def overview():
         for pid in (('earth', 'neptune') if sample == 'boy' else ('pluto', 'uranus')):
             pl = PLANETS[pid]
             s.text(f'「{pl["ja"]}のガチャ」（Seedream）', px=24, pad=10)
-            s.row([f'c-{sample}-{a["id"]}-sd' for a in pl['archetypes']], [a['ja'] for a in pl['archetypes']], cw, ch, inset=False)
+            s.row([f'c-{sample}-{a["id"]}-sd' for a in pl['archetypes'][:4]], [a['ja'] for a in pl['archetypes'][:4]], cw, ch, inset=False)
     s.save('00-overview.jpg')
+
+
+def planet8_sheet(pid):
+    """design/refs/…/planets8/<planet>.jpg: the planet's eight archetypes from the boyish photo (Seedream 5.0 Pro) —
+    the first four as they were painted (their own colours), the four added in a palette colour each"""
+    s = Sheet(W)
+    pl = PLANETS[pid]
+    name = pl['ja']
+    old, new = pl['archetypes'][:4], pl['archetypes'][4:]
+    cols = [SETUP['colours'][a['id']] for a in new]
+    s.text(f'{name}のガチャ — 8つの姿', px=40, col=GOLD,
+           sub=f'「{pl["desc"]}」 {name}を選ぶと、この8つから4つがランダムに生まれる。写真①から・Seedream 5.0 Pro。'
+               '下の段の4つは、好きな色をパレットから1色ずつ変えて描いたもの（色の指定が効いているかの確認）。')
+    th = 150
+    im = Image.new('RGB', (s.w, th + 12), BG)
+    d = ImageDraw.Draw(im)
+    im.paste(photo_thumb('boy', th), (16, 0))
+    d.text((16 + th + 12, th // 2), '写真①（男の子っぽい・合成のサンプル）', font=font(21), fill=DIM, anchor='lm')
+    s.add(im)
+    s.text('いままでの4つ（それぞれの色＝おまかせ）', px=24, pad=10)
+    legend(s, pl, old, ['omakase'] * 4)
+    s.row([f'c-boy-{a["id"]}-sd' for a in old], [a['ja'] for a in old], CW, CH)
+    s.text('新しい4つ（好きな色をひとつずつ）', px=24, pad=10)
+    legend(s, pl, new, cols)
+    s.row([f'd-boy-{a["id"]}-{c}' for a, c in zip(new, cols)], [PALETTE[c]['ja'] for c in cols], CW, CH)
+    os.makedirs(os.path.join(DST, 'planets8'), exist_ok=True)
+    s.save(os.path.join('planets8', f'{pid}.jpg'))
+
+
+def futon_colours():
+    """colours-futon.jpg: お布団の守り神 in its own colours and in four palette colours"""
+    s = Sheet(W)
+    a = next(x for x in PLANETS['earth']['archetypes'] if x['id'] == 'earth-futon')
+    s.text('好きな色 — お布団の守り神 × 4色', px=36, col=GOLD,
+           sub='同じ姿・同じ写真①で、好きな色だけを変えた。服と小物がその色になり、金の縁取りや星（その姿の差し色）は残る。'
+               '背景のキー色は色ごとに選び直す（服と同じ系統の色は使わない：M-R370）。左端は前回の絵（おまかせ）。')
+    ids = ['c-boy-earth-futon-sd'] + [f'd-boy-earth-futon-{c}' for c in SETUP['futon']]
+    cols = ['omakase'] + SETUP['futon']
+    s.row(ids, [('おまかせ' if c == 'omakase' else PALETTE[c]['ja']) + f'（キー{KEY_JA[key_of(a, c)]}）' for c in cols], 220, 330)
+    im = Image.new('RGB', (s.w, 60), BG)
+    d = ImageDraw.Draw(im)
+    x = 16
+    d.text((x, 30), 'パレット：', font=font(20), fill=DIM, anchor='lm')
+    x += 100
+    for cid, c in PALETTE.items():
+        chip(d, x, 18, cid, 24)
+        d.text((x + 30, 30), c['ja'], font=font(18), fill=INK, anchor='lm')
+        x += 30 + int(font(18).getlength(c['ja'])) + 16
+    s.add(im)
+    s.save('colours-futon.jpg')
+
+
+RACE = os.path.join(ROOT, 'design', 'look-lab', 'model-race-queue.json')
+
+
+def race_info():
+    q = json.load(open(RACE))
+    rp = os.path.join(MODELS, 'race.json')
+    r = json.load(open(rp)) if os.path.exists(rp) else {}
+    return q, r
+
+
+def race_numbers(rr):
+    """seconds a picture (paint), wall clock of a pull with the cut, yen a pull of four (paint + cut)"""
+    pics = [g for p in rr.get('pulls', []) for g in p['pictures']]
+    if not pics:
+        return None
+    paint = sum(g['paintS'] for g in pics) / len(pics)
+    walls = [p['wall'] for p in rr['pulls'] if len(p['pictures']) == 4] or [p['wall'] for p in rr['pulls']]
+    yen = sum(g['yen'] + g['cutYen'] for g in pics) / len(pics) * 4
+    cuts = [g['cutS'] for g in pics if g['cutS']]
+    return {'paint': paint, 'wall': sum(walls) / len(walls), 'walls': walls, 'yen': yen, 'n': len(pics),
+            'cut': sum(cuts) / max(1, len(cuts))}
+
+
+def model_sheets():
+    """design/refs/…/models/<slug>.jpg (each candidate's eight) and 05-models-overview.jpg (all of them side by side)"""
+    q, r = race_info()
+    os.makedirs(os.path.join(DST, 'models'), exist_ok=True)
+    arch = {a['id']: a for p in PLANETS.values() for a in p['archetypes']}
+
+    def label(x):
+        _, rest = x['id'].split('-', 1)
+        aid, cid = rest.rsplit('-', 1)
+        return f"{arch[aid]['ja']}・{PALETTE[cid]['ja']}"
+    ov = Sheet(W)
+    ov.text('安くて良い「まんなか」のモデル探し — 同じ8枚（4つの姿 × 写真2枚）', px=32, col=GOLD,
+            sub='好きな色つき・3:4・全身の命令文はすべて同じ。1行＝1モデル（左4枚が写真①、右4枚が写真②）。切り抜きは背景除去モデルが先（M-R370）。'
+                '「1枚」は本番の pick4 と同じく4枚同時に頼んだときの1枚の時間、「4枚＋切り抜き」は切り抜き（並列）まで含めた待ち時間、円は4枚1回ぶん。')
+    for m in q['models']:
+        rr = r.get(m['slug'], {})
+        nb = race_numbers(rr)
+        ids = [f"m:{m['slug']}:{x['id']}" for x in q['pulls'][0] + q['pulls'][1]]
+        have = [i for i in ids if os.path.exists(src_of(i))]
+        info = (f"1枚 {nb['paint']:.1f}秒 ・ 4枚＋切り抜き {nb['wall']:.0f}秒 ・ 1回(4枚) 約{nb['yen']:.1f}円" if nb else 'できなかった')
+        if not have:
+            info += '  ' + ((rr.get('errors') or ['（まだ）'])[0][:90])
+        s = Sheet(W)
+        s.text(f"{m['ja']}  ({m['model']})", px=34, col=GOLD, sub=info + (f"  ・ 大きさ {rr['size'][0]}×{rr['size'][1]}" if rr.get('size') else ''))
+        for k, pull in enumerate(q['pulls']):
+            s.text(f"写真{'①②'[k]}から", px=24, pad=10)
+            s.row([f"m:{m['slug']}:{x['id']}" for x in pull], [label(x) for x in pull], CW, CH)
+        if rr.get('errors'):
+            s.text('エラー', px=20, pad=8, sub=' / '.join(e[:160] for e in rr['errors'][:4]))
+        s.save(os.path.join('models', f"{m['slug']}.jpg"))
+        ov.text(f"{m['ja']} — {info}", px=22, pad=8)
+        ov.row(ids, ['' for _ in ids], 138, 210, inset=False)
+    ov.save('05-models-overview.jpg')
 
 
 PLANET_ORDER = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune']
@@ -311,7 +475,14 @@ def silhouette(pid, h, glow=(120, 210, 255)):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
 
 
-def selector(pid='neptune', sample='boy'):
+def selector8(pid='neptune'):
+    """03 (round 2): the selector with the planet's eight archetypes as small silhouettes in two rows"""
+    pl = PLANETS[pid]
+    ids = [f'c-boy-{a["id"]}-sd' for a in pl['archetypes'][:4]] + [f'd-boy-{a["id"]}-{SETUP["colours"][a["id"]]}' for a in pl['archetypes'][4:]]
+    selector(pid, 'boy', ids=ids, name=f'03-selector-{pid}-8.jpg')
+
+
+def selector(pid='neptune', sample='boy', ids=None, name=None):
     """03: the planet selector mockup — a planet highlighted, its 4 archetypes above it as silhouettes"""
     Wp, Hp = 1080, 1920
     bg = Image.open(os.path.join(ICONS, f'hv-{pid}.webp')).convert('RGB') if os.path.exists(os.path.join(ICONS, f'hv-{pid}.webp')) else _bowl
@@ -324,20 +495,33 @@ def selector(pid='neptune', sample='boy'):
     out = Image.alpha_composite(bg, shade)
     d = ImageDraw.Draw(out)
     d.text((Wp // 2, 120), '好きな星を、ひとつえらんで', font=font(54), fill=INK, anchor='mm')
-    d.text((Wp // 2, 196), 'えらんだ星の4つの姿から、きみの姿が生まれる', font=font(32), fill=DIM, anchor='mm')
+    d.text((Wp // 2, 196), f'えらんだ星の{len(ids) if ids else 4}つの姿から、きみの姿が生まれる', font=font(32), fill=DIM, anchor='mm')
     pl = PLANETS[pid]
-    # the four silhouettes (hint), on a soft arc
-    sh = 420
     glow = (255, 214, 140) if pid == 'earth' else (120, 210, 255)
-    sils = [silhouette(f'c-{sample}-{a["id"]}-sd', sh, glow) for a in pl['archetypes']]
-    xs = [Wp * (i + 0.5) / 4 for i in range(4)]
-    base = 940
-    for i, sil in enumerate(sils):
-        cap = int(Wp / 4 * 0.98)
-        k = sil.resize((cap, int(sil.height * cap / sil.width)), Image.LANCZOS) if sil.width > cap else sil
-        y = base - k.height + (30 if i in (0, 3) else 0)
-        out.alpha_composite(k, (int(xs[i] - k.width / 2), int(y)))
-        d.text((int(xs[i]), base + 50 + (30 if i in (0, 3) else 0)), '？', font=font(40), fill=glow, anchor='mm')
+    if ids:
+        # eight small silhouettes in two rows of four (the back row a little smaller and dimmer)
+        for row, (base, sh, dim) in enumerate(((620, 290, 0.7), (990, 330, 1.0))):
+            xs = [Wp * (i + 0.5) / 4 for i in range(4)]
+            for i, pid2 in enumerate(ids[row * 4:(row + 1) * 4]):
+                sil = silhouette(pid2, sh, glow)
+                cap = int(Wp / 4 * 0.94)
+                k = sil.resize((cap, int(sil.height * cap / sil.width)), Image.LANCZOS) if sil.width > cap else sil
+                if dim < 1:
+                    k.putalpha(k.getchannel('A').point(lambda v, dim=dim: int(v * dim)))
+                out.alpha_composite(k, (int(xs[i] - k.width / 2), int(base - k.height)))
+        d.text((Wp // 2, 1050), '？ × 8', font=font(34), fill=glow, anchor='mm')
+    else:
+        # the four silhouettes (hint), on a soft arc
+        sh = 420
+        sils = [silhouette(f'c-{sample}-{a["id"]}-sd', sh, glow) for a in pl['archetypes'][:4]]
+        xs = [Wp * (i + 0.5) / 4 for i in range(4)]
+        base = 940
+        for i, sil in enumerate(sils):
+            cap = int(Wp / 4 * 0.98)
+            k = sil.resize((cap, int(sil.height * cap / sil.width)), Image.LANCZOS) if sil.width > cap else sil
+            y = base - k.height + (30 if i in (0, 3) else 0)
+            out.alpha_composite(k, (int(xs[i] - k.width / 2), int(y)))
+            d.text((int(xs[i]), base + 50 + (30 if i in (0, 3) else 0)), '？', font=font(40), fill=glow, anchor='mm')
     # the carousel of the nine planets, this one in the middle
     i0 = PLANET_ORDER.index(pid)
     cy = 1300
@@ -363,8 +547,9 @@ def selector(pid='neptune', sample='boy'):
         d.ellipse((x - 7, 1680 - 7, x + 7, 1680 + 7), fill=GOLD if k == i0 else (90, 90, 110))
     d.rounded_rectangle((Wp // 2 - 300, 1740, Wp // 2 + 300, 1840), radius=50, outline=GOLD, width=4, fill=(30, 26, 20))
     d.text((Wp // 2, 1790), f'〔{pl["ja"]}のガチャをひく〕', font=font(42), fill=GOLD, anchor='mm')
-    out.convert('RGB').save(os.path.join(DST, f'03-selector-{pid}.jpg'), quality=86, optimize=True, progressive=True)
-    print(f'03-selector-{pid}.jpg')
+    name = name or f'03-selector-{pid}.jpg'
+    out.convert('RGB').save(os.path.join(DST, name), quality=86, optimize=True, progressive=True)
+    print(name)
 
 
 if __name__ == '__main__':
@@ -380,3 +565,13 @@ if __name__ == '__main__':
     if 'all' in what or '03' in what:
         selector('neptune', 'boy')
         selector('earth', 'boy')
+    # round 2 (2026-11-30): 8 archetypes a planet, the favourite colour, the model race (not in 'all')
+    if 'planets8' in what:
+        for pid in PLANET_ORDER:
+            planet8_sheet(pid)
+    if 'futon' in what:
+        futon_colours()
+    if '03-8' in what:
+        selector8('neptune')
+    if 'models' in what:
+        model_sheets()

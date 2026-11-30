@@ -9,7 +9,8 @@
  * check and the store of the app's cut ladder are not in it.)
  *
  * Queue (design/look-lab/model-race-queue.json, written by gacha-queue.mjs 5; handed over by run.mjs because it has
- * "race": true): { race, out, models: [{ slug, model, sizes: [[w, h], …] }], pulls: [[{ id, prompt, refs }] × 4] }.
+ * "race": true): { race, out, models: [{ slug, model, sizes: [[w, h], …], pulls?: [index …] }], pulls: [[{ id, prompt, refs }] × 4] }.
+ * A model paints only its `pulls` (all when absent); a pull already painted is not painted again (its timing is kept).
  * A model whose pictures are all there is skipped ("redo": [slug] paints it again). Writes <out>/<slug>/<id>.jpg and
  * <out>/race.json (the timings, the costs and the errors per model).
  */
@@ -98,12 +99,15 @@ let yenAll = 0;
 for (const m of q.models) {
   const dir = join(OUT, m.slug);
   mkdirSync(dir, { recursive: true });
-  const all = q.pulls.flat();
-  if (!redo.has(m.slug) && all.every((x) => existsSync(join(dir, `${x.id}.jpg`)))) continue;
+  const mine = (m.pulls ?? q.pulls.map((_, i) => i)).filter((i) => q.pulls[i]);
+  const todo = mine.filter((i) => redo.has(m.slug) || !q.pulls[i].every((x) => existsSync(join(dir, `${x.id}.jpg`))));
+  if (!todo.length) continue;
   // the size: the first of `sizes` the model takes (a refused size is answered at once and tried with the next)
-  const r = { model: m.model, pulls: [], errors: [], size: null, yen: 0, cutYen: 0 };
-  let sizes = [...m.sizes];
-  for (const [pi, pull] of q.pulls.entries()) {
+  const before = race[m.slug] && !redo.has(m.slug) ? race[m.slug] : null;
+  const r = before ?? { model: m.model, pulls: [], errors: [], size: null, yen: 0, cutYen: 0 };
+  let sizes = r.size ? [r.size] : [...m.sizes];
+  for (const pi of todo) {
+    const pull = q.pulls[pi];
     const t0 = performance.now();
     const pics = await Promise.allSettled(
       pull.map(async (x) => {
@@ -137,7 +141,7 @@ for (const m of q.models) {
     const wall = sec(t0);
     const got = pics.filter((x) => x.status === 'fulfilled').map((x) => x.value);
     for (const x of pics) if (x.status === 'rejected') r.errors.push(`pull ${pi + 1}: ${String(x.reason).slice(0, 400)}`);
-    r.pulls.push({ wall, pictures: got });
+    r.pulls.push({ pull: pi, wall, pictures: got });
     for (const g of got) {
       r.yen += g.yen;
       r.cutYen += g.cutYen;

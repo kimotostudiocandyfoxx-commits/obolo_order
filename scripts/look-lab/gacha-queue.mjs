@@ -15,8 +15,9 @@
  *                                             colour. D: the 36 added archetypes from the boyish photo, each in a different
  *                                             palette colour (SETUP.colours), and お布団の守り神 in 4 colours (SETUP.futon)
  *   node scripts/look-lab/gacha-queue.mjs 5   the model race (client 2026-11-30): design/look-lab/model-race-queue.json —
- *                                             the same two pulls (SETUP.race: 4 archetypes, boy photo then girl photo) on
- *                                             every candidate (RACE_MODELS), timed by scripts/look-lab/model-race.mjs
+ *                                             the same pulls (SETUP.race: 4 archetypes, boy photo then girl photo) in
+ *                                             the semi-real touch: Seedream 5.0 Pro both, the cheaper candidates one first
+ *                                             (pre-screen), timed by scripts/look-lab/model-race.mjs (RACE_MODELS)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -53,6 +54,8 @@ const SETUP = {
     'neptune-dice': 'black', 'neptune-jelly': 'pink', 'neptune-villager': 'yellow', 'neptune-mimic': 'blue',
   },
   futon: ['red', 'green', 'yellow', 'purple'],
+  // the semi-real touch on eight of the added archetypes (one colour each: pink, white, sky, yellow, black, green, red, blue)
+  semi: ['mercury-kakigori', 'venus-letter', 'earth-bedhair', 'jupiter-thunder', 'saturn-maou', 'uranus-alchemist', 'pluto-scarf', 'neptune-mimic'],
   // the model race: two cool, two gag, each in one palette colour
   race: { 'earth-futon': 'red', 'neptune-mermaid': 'sky', 'saturn-mirrorball': 'white', 'pluto-overdue': 'purple' },
 };
@@ -61,18 +64,12 @@ const SD = [[1248, 1664], [1152, 1536], [960, 1280]];
 const FL = [[960, 1280], [768, 1024], [1248, 1664]];
 const GG = [[864, 1184], [896, 1152], [768, 1024], [1536, 2048]];
 const RACE_MODELS = [
-  { slug: 'seedream-5-pro', model: SEEDREAM, sizes: SD, maxRefs: 10, ja: 'Seedream 5.0 Pro（今の試作）' },
-  { slug: 'seedream-5-flash', model: 'bytedance:seedream@5.0-flash', sizes: SD, maxRefs: 10, ja: 'Seedream 5.0 Flash' },
-  { slug: 'seedream-4-5', model: 'bytedance:seedream@4.5', sizes: SD, maxRefs: 10, ja: 'Seedream 4.5' },
-  { slug: 'seedream-4-0', model: 'bytedance:5@0', sizes: SD, maxRefs: 10, ja: 'Seedream 4.0' },
-  { slug: 'nano-banana-2-lite', model: 'google:nano-banana@2-lite', sizes: GG, maxRefs: 10, ja: 'Nano Banana 2 Lite' },
-  { slug: 'qwen-image-2-1-turbo', model: 'alibaba:qwen-image@2.1-turbo', sizes: FL, maxRefs: 3, ja: 'Qwen-Image 2.1 Turbo' },
-  { slug: 'kontext-pro', model: 'bfl:3@1', sizes: [[880, 1184], [896, 1152], [832, 1248]], maxRefs: 1, ja: 'FLUX.1 Kontext [pro]' },
-  { slug: 'kontext-dev', model: 'runware:106@1', sizes: [[880, 1184], [896, 1152], [768, 1024]], maxRefs: 1, ja: 'FLUX.1 Kontext [dev]' },
-  { slug: 'p-image-edit', model: 'prunaai:2@1', sizes: FL, maxRefs: 4, ja: 'P-Image Edit' },
-  { slug: 'flux3-klein', model: 'bfl:flux@3-image-klein', sizes: FL, maxRefs: 4, ja: 'FLUX 3 Image Klein' },
-  { slug: 'flux2-klein-9b', model: 'runware:400@2', sizes: FL, maxRefs: 4, ja: 'FLUX.2 klein 9B' },
-  { slug: 'flux2-klein-4b', model: LIVE, sizes: FL, maxRefs: 4, ja: 'FLUX.2 klein 4B（今の本番）' },
+  { slug: 'seedream-5-pro', model: SEEDREAM, sizes: SD, maxRefs: 10, pulls: [0, 1], ja: 'Seedream 5.0 Pro' },
+  { slug: 'seedream-5-flash', model: 'bytedance:seedream@5.0-flash', sizes: SD, maxRefs: 10, pulls: [0], ja: 'Seedream 5.0 Flash' },
+  { slug: 'nano-banana-2-lite', model: 'google:nano-banana@2-lite', sizes: GG, maxRefs: 10, pulls: [0], ja: 'Nano Banana 2 Lite' },
+  { slug: 'qwen-image-2-1-turbo', model: 'alibaba:qwen-image@2.1-turbo', sizes: FL, maxRefs: 3, pulls: [0], ja: 'Qwen-Image 2.1 Turbo' },
+  { slug: 'flux2-klein-9b', model: 'runware:400@2', sizes: FL, maxRefs: 4, pulls: [0], ja: 'FLUX.2 klein 9B' },
+  { slug: 'flux2-klein-4b', model: LIVE, sizes: FL, maxRefs: 4, pulls: [0], ja: 'FLUX.2 klein 4B（今の本番）' },
 ];
 
 // --- the server's key words (apps/api/src/media/keying.ts KEY_WORDS) and background words (packages/ai images.ts) ---
@@ -149,9 +146,9 @@ const archKey = (a) => KEY_WORDS[a.key];
 const PALETTE = Object.fromEntries(A.palette.map((c) => [c.id, c]));
 /** the picture's key from the chosen colour (M-R370): the colour's first key the archetype doesn't avoid; おまかせ: its own */
 const colourKey = (a, cid) => (cid === 'omakase' ? a.key : PALETTE[cid].keys.find((k) => !(a.avoidKeys ?? []).includes(k)));
-const dPrompt = (a, cid) => {
+const dPrompt = (a, cid, touch = A.artDirection) => {
   const c = PALETTE[cid];
-  const art = A.artDirection.replace('{colour}', c.words ? `${c.words} (${c.hex})` : a.own).replace('{accents}', a.accents || 'none');
+  const art = touch.replace('{colour}', c.words ? `${c.words} (${c.hex})` : a.own).replace('{accents}', a.accents || 'none');
   return `${A.fromPhoto} The character: ${a.costume} ${art} Background: ${keyedBackground(KEY_WORDS[colourKey(a, cid)])}. ${A.rules}`;
 };
 const ARCH = Object.fromEntries(A.planets.flatMap((p) => p.archetypes.map((a) => [a.id, a])));
@@ -169,9 +166,12 @@ if (stage === 1) {
   process.exit(0);
 } else if (stage === 4) {
   const photo = photoPath('boy');
-  const d = (aid, cid) => ({ id: `d-boy-${aid}-${cid}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid), refs: [photo], w: 1248, h: 1664 });
+  // (painted in the anime-film touch, before the client chose the semi-real one)
+  const d = (aid, cid) => ({ id: `d-boy-${aid}-${cid}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid, A.artDirectionAnimeFilm), refs: [photo], w: 1248, h: 1664 });
   for (const [aid, cid] of Object.entries(SETUP.colours)) items.push(d(aid, cid));
   for (const cid of SETUP.futon) items.push(d('earth-futon', cid));
+  // the unified semi-real touch (client decision 2026-11-30): eight of the added archetypes again, same colours
+  for (const aid of SETUP.semi) items.push({ id: `s-boy-${aid}-${SETUP.colours[aid]}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], SETUP.colours[aid]), refs: [photo], w: 1248, h: 1664 });
 } else {
   for (const s of ['boy', 'girl']) {
     const key = KEY_WORDS[SETUP.samples[s].key];
