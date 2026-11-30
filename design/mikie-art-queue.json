@@ -1,9 +1,12 @@
 {
- "note": "6日目の台本 M-R351（依頼主 2026-11-29、追記 cb558016）：MIKIE⭐︎DRILL が月のロケットの前に現れ（D07-S001）、火星で新曲の MV をみんなで観る（D07-S002）。今は手持ちの絵で代用している：月のロケット広場は s/moon-surface、MIKIE は立ち絵 mikie（apps/web/public/onboarding/mikie.webp）、OBOLON は s/moon-temple。描いた絵は design/cast/mikie/<id>.jpg に置き、apps/web/public/onboarding/s/<id>.jpg（720×1280）に書き出してから、lib/onboarding/newHomeScenes.ts D6_MIKIE_MOON / D6_MIKIE_MARS の「← <id> (queued)」の所の still をこの id に差し替える。MIKIE の見た目は design/home/chibi-ref/mikie.jpg（物語の枝）と立ち絵：黒いボブ、丸い黒のサングラス、ピンクのブラウス、花柄のスカート、陽気なシニア女性。義体（フック・ガトリング・ドリル）は MV の中だけで、物語の場面ではふつうの腕と足。実行：Actions の「UI art」を、このブランチで queue=design/mikie-art-queue.json（まだ回していない）。MV そのもの（『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』）の絵コンテは物語の枝の docs/story-rewrite/wip/drafts/MIKIE_drill_MV_storyboard.md、できた動画の URL は apps/web/lib/onboarding/lap2/mars.ts MIKIE_DRILL_MV.video に入れる。 mikie-drill-thumb：MV のサムネ（依頼主 2026-11-29：絵コンテは後で、今はサムネに曲が流れる形）。できたら apps/web/public/onboarding/mikie-drill-thumb.webp に書き出し、lib/onboarding/lap2/mars.ts MIKIE_DRILL_MV.poster をそれに替える。",
+ "note": "6日目の台本 M-R351（依頼主 2026-11-29、追記 cb558016）：MIKIE⭐︎DRILL が月のロケットの前に現れ（D07-S001）、火星で新曲の MV をみんなで観る（D07-S002）。今は手持ちの絵で代用している：月のロケット広場は s/moon-surface、MIKIE は立ち絵 mikie（apps/web/public/onboarding/mikie.webp）、OBOLON は s/moon-temple。描いた絵は design/cast/mikie/<id>.jpg に置き、apps/web/public/onboarding/s/<id>.jpg（720×1280）に書き出してから、lib/onboarding/newHomeScenes.ts D6_MIKIE_MOON / D6_MIKIE_MARS の「← <id> (queued)」の所の still をこの id に差し替える。MIKIE の見た目は design/home/chibi-ref/mikie.jpg（物語の枝）と立ち絵：黒いボブ、丸い黒のサングラス、ピンクのブラウス、花柄のスカート、陽気なシニア女性。義体（フック・ガトリング・ドリル）は MV の中だけで、物語の場面ではふつうの腕と足。実行：Actions の「UI art」を、このブランチで queue=design/mikie-art-queue.json（まだ回していない）。MV そのもの（『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』）の絵コンテは物語の枝の docs/story-rewrite/wip/drafts/MIKIE_drill_MV_storyboard.md、できた動画の URL は apps/web/lib/onboarding/lap2/mars.ts MIKIE_DRILL_MV.video に入れる。 mikie-drill-thumb：MV のサムネ（依頼主 2026-11-29：絵コンテは後で、今はサムネに曲が流れる形）。できたら apps/web/public/onboarding/mikie-drill-thumb.webp に書き出し、lib/onboarding/lap2/mars.ts MIKIE_DRILL_MV.poster をそれに替える。 2026-11-30：5枚を描いた（約40円）。d6-mikie-rocket は KIMORIN の背中に羽が残っていた（見本が羽ありの kimorin-sun.webp）ので、見本を羽なしの design/cast/playtest/kimorin-sun-nowing.jpg に替えて描き直し。mikie-drill-thumb は左上に白い四角が出た（「タイトルの場所を空けて」のせい）ので、背景で埋めるように直して描き直し。",
  "dir": "../../../design/cast/mikie",
  "png": true,
  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
- "redo": [],
+ "redo": [
+  "d6-mikie-rocket",
+  "mikie-drill-thumb"
+ ],
  "items": [
   {
    "id": "d6-mikie-rocket",
@@ -15,10 +18,10 @@
    ],
    "refs": [
     "apps/web/public/onboarding/s/moon-surface.jpg",
-    "apps/web/public/onboarding/kimorin-sun.webp",
+    "design/cast/playtest/kimorin-sun-nowing.jpg",
     "apps/web/public/onboarding/unchi-pinpon.webp"
    ],
-   "prompt": "The same place as the first picture: the white sand of the Moon at night, the tall golden retro rocket standing on the left with its boarding stairs down to the sand, the small white domed temple on the right, the blue Earth high in the black starry sky. Seen from behind and a little low: a white fox-like gentleman in a deep red robe with a hood and round black sunglasses (copy him exactly from the second picture) has just put one foot on the lowest step of the rocket's stairs, his fan of white-and-black tail feathers spread behind him. Further up the stairs a small round brown plush creature (the third picture) is already hopping up toward the open hatch. Quiet, a moment before something happens. No other people."
+   "prompt": "The same place as the first picture: the white sand of the Moon at night, the tall golden retro rocket standing on the left with its boarding stairs down to the sand, the small white domed temple on the right, the blue Earth high in the black starry sky. Seen from behind and a little low: a white fox-like gentleman in a deep red robe with a hood and round black sunglasses (copy him exactly from the second picture) has just put one foot on the lowest step of the rocket's stairs, his fan of white-and-black tail feathers spread behind him. Further up the stairs a small round brown plush creature (the third picture) is already hopping up toward the open hatch. Quiet, a moment before something happens. No other people. KIMORIN wears the red hooded robe with NO wings of any kind: no dragon wing, nothing on his back but the fan of tail feathers."
   },
   {
    "id": "d6-mikie-reveal",
@@ -76,7 +79,7 @@
     "apps/web/public/onboarding/s/mikie-cand-1.jpg",
     "apps/web/public/onboarding/kimorin-1.webp"
    ],
-   "prompt": "The cover picture of a pop music video. A cheerful senior Japanese woman copied exactly from the first picture (glossy black bob with straight bangs, round black sunglasses, bright pink blouse, floral skirt) strikes a big idol pose in the centre: her right arm is a shiny chrome hook, her left arm a cute toy-like gatling whose magazine is a row of colourful seasoning bottles (salt, pepper, soy sauce, mayonnaise), her right leg a sparkly pink drill — playful and cute, never scary or violent. Beside her, the fox-eared character from the third picture in a white lab coat and goggles dances a sharp, cool move. Pink and gold stage lights, confetti, glitter, a bold pop-art backdrop with radiating stripes; space for a title at the top left empty. Energetic, funny, eye-catching."
+   "prompt": "The cover picture of a pop music video. A cheerful senior Japanese woman copied exactly from the first picture (glossy black bob with straight bangs, round black sunglasses, bright pink blouse, floral skirt) strikes a big idol pose in the centre: her right arm is a shiny chrome hook, her left arm a cute toy-like gatling whose magazine is a row of colourful seasoning bottles (salt, pepper, soy sauce, mayonnaise), her right leg a sparkly pink drill — playful and cute, never scary or violent. Beside her, the fox-eared character from the third picture in a white lab coat and goggles dances a sharp, cool move. Pink and gold stage lights, confetti, glitter, a bold pop-art backdrop with radiating stripes; the top left corner kept free of figures for a title, but filled with the same pink-and-gold stage backdrop and light rays like the rest (no blank box, no white panel, no empty frame, no text). Energetic, funny, eye-catching."
   }
  ]
 }
