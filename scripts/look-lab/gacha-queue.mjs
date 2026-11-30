@@ -14,6 +14,9 @@
  *   node scripts/look-lab/gacha-queue.mjs 4   stage 4 (client 2026-11-30, round 2): 8 archetypes a planet + the favourite
  *                                             colour. D: the 36 added archetypes from the boyish photo, each in a different
  *                                             palette colour (SETUP.colours), and お布団の守り神 in 4 colours (SETUP.futon)
+ *   node scripts/look-lab/gacha-queue.mjs 5   the model race (client 2026-11-30): design/look-lab/model-race-queue.json —
+ *                                             the same two pulls (SETUP.race: 4 archetypes, boy photo then girl photo) on
+ *                                             every candidate (RACE_MODELS), timed by scripts/look-lab/model-race.mjs
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -50,7 +53,27 @@ const SETUP = {
     'neptune-dice': 'black', 'neptune-jelly': 'pink', 'neptune-villager': 'yellow', 'neptune-mimic': 'blue',
   },
   futon: ['red', 'green', 'yellow', 'purple'],
+  // the model race: two cool, two gag, each in one palette colour
+  race: { 'earth-futon': 'red', 'neptune-mermaid': 'sky', 'saturn-mirrorball': 'white', 'pluto-overdue': 'purple' },
 };
+// the candidates (Runware AIR ids that take a reference picture; sizes 3:4, the first the model takes is used)
+const SD = [[1248, 1664], [1152, 1536], [960, 1280]];
+const FL = [[960, 1280], [768, 1024], [1248, 1664]];
+const GG = [[864, 1184], [896, 1152], [768, 1024], [1536, 2048]];
+const RACE_MODELS = [
+  { slug: 'seedream-5-pro', model: SEEDREAM, sizes: SD, maxRefs: 10, ja: 'Seedream 5.0 Pro（今の試作）' },
+  { slug: 'seedream-5-flash', model: 'bytedance:seedream@5.0-flash', sizes: SD, maxRefs: 10, ja: 'Seedream 5.0 Flash' },
+  { slug: 'seedream-4-5', model: 'bytedance:seedream@4.5', sizes: SD, maxRefs: 10, ja: 'Seedream 4.5' },
+  { slug: 'seedream-4-0', model: 'bytedance:5@0', sizes: SD, maxRefs: 10, ja: 'Seedream 4.0' },
+  { slug: 'nano-banana-2-lite', model: 'google:nano-banana@2-lite', sizes: GG, maxRefs: 10, ja: 'Nano Banana 2 Lite' },
+  { slug: 'qwen-image-2-1-turbo', model: 'alibaba:qwen-image@2.1-turbo', sizes: FL, maxRefs: 3, ja: 'Qwen-Image 2.1 Turbo' },
+  { slug: 'kontext-pro', model: 'bfl:3@1', sizes: [[880, 1184], [896, 1152], [832, 1248]], maxRefs: 1, ja: 'FLUX.1 Kontext [pro]' },
+  { slug: 'kontext-dev', model: 'runware:106@1', sizes: [[880, 1184], [896, 1152], [768, 1024]], maxRefs: 1, ja: 'FLUX.1 Kontext [dev]' },
+  { slug: 'p-image-edit', model: 'prunaai:2@1', sizes: FL, maxRefs: 4, ja: 'P-Image Edit' },
+  { slug: 'flux3-klein', model: 'bfl:flux@3-image-klein', sizes: FL, maxRefs: 4, ja: 'FLUX 3 Image Klein' },
+  { slug: 'flux2-klein-9b', model: 'runware:400@2', sizes: FL, maxRefs: 4, ja: 'FLUX.2 klein 9B' },
+  { slug: 'flux2-klein-4b', model: LIVE, sizes: FL, maxRefs: 4, ja: 'FLUX.2 klein 4B（今の本番）' },
+];
 
 // --- the server's key words (apps/api/src/media/keying.ts KEY_WORDS) and background words (packages/ai images.ts) ---
 const KEY_WORDS = {
@@ -138,6 +161,12 @@ const photoPath = (s) => `${OUT}/${SETUP.samples[s].photo}.jpg`;
 if (stage === 1) {
   for (const s of ['boy', 'girl']) for (const v of ['1', '2']) items.push({ id: `photo-${s}-${v}`, engine: 'runware', model: SEEDREAM, prompt: PHOTO[s], w: 1536, h: 1536 });
   for (let i = 0; i < 4; i++) for (const v of ['a', 'b']) items.push({ id: `ref-${HEADS[i]}h-${v}`, engine: 'runware', model: SEEDREAM, prompt: refPrompt(i), w: 1536, h: 1536 });
+} else if (stage === 5) {
+  const pulls = ['boy', 'girl'].map((smp) => Object.entries(SETUP.race).map(([aid, cid]) => ({ id: `${smp}-${aid}-${cid}`, prompt: dPrompt(ARCH[aid], cid), refs: [photoPath(smp)] })));
+  const rq = 'design/look-lab/model-race-queue.json';
+  writeFileSync(rq, JSON.stringify({ note: 'Look gacha model race 2026-11-30 (scripts/look-lab/gacha-queue.mjs 5 → model-race.mjs)', race: true, out: 'design/look-lab/models', redo: [], models: RACE_MODELS, pulls }, null, 2) + '\n');
+  console.log(`${RACE_MODELS.length} models × ${pulls.flat().length} pictures → ${rq}`);
+  process.exit(0);
 } else if (stage === 4) {
   const photo = photoPath('boy');
   const d = (aid, cid) => ({ id: `d-boy-${aid}-${cid}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid), refs: [photo], w: 1248, h: 1664 });

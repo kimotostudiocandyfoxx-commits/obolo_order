@@ -14,6 +14,11 @@ import { dirname, join } from 'node:path';
 
 const QUEUE = process.argv[2] ?? 'design/look-lab-queue.json';
 const queue = JSON.parse(readFileSync(QUEUE, 'utf8'));
+// the model race (2026-11-30, design/look-lab/model-race-queue.json): timed pulls, by its own script
+if (queue.race) {
+  await import('./model-race.mjs');
+  process.exit(0);
+}
 const OUT = queue.out ?? 'design/look-lab';
 mkdirSync(OUT, { recursive: true });
 const redo = new Set(queue.redo ?? []);
