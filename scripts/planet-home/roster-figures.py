@@ -91,9 +91,8 @@ GAP_CHECKED = ('mercury', 'uranus')
 # pure-white parts that read like paper and stay (points inside them, as fractions of the painting; seen by eye)
 KEEP = {
     'ship4-user': [(0.279, 0.391)],  # the white note's head
-    # the note's right stem fades into the paper with no outline at its lower end: cut there it ends in a jagged edge,
-    # so it stays as the stem (only a new painting would give it an end)
-    'ship4-hatg': [(0.489, 0.402)],
+    # (ship4-hatg left KEEP 2026-11-30: repainted with a coloured, outlined note — design/mercury-fig-art-queue.json →
+    # design/cast/mercury-fig/ship4-hatg.jpg, cut with `roster-figures.py design/cast/mercury-fig --all --only mercury`)
 }
 ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
 failed = []

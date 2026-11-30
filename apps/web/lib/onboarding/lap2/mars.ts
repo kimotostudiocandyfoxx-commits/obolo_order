@@ -27,7 +27,7 @@ export const MIKIE_DRILL = {
  */
 export const MIKIE_DRILL_MV: { video: string | null; poster: string; src: string; title: string; lines: { who: string; text: string }[] } = {
   video: null,
-  poster: '/onboarding/mikie.webp',
+  poster: '/onboarding/mikie-drill-thumb.webp', // the MV's thumbnail (design/mikie-art-queue.json, 2026-11-30)
   src: MIKIE_DRILL.src,
   title: MIKIE_DRILL.title,
   lines: MIKIE_DRILL.lines,

@@ -43,13 +43,13 @@ YEN_EACH = 7  # Seedream 5.0 Pro on Runware, about $0.045 a picture (scripts/sto
 # is the head (for the head box); desc: the look in words, so the painter keeps it from behind.
 CAST = {
     'kimorin-sun': dict(name='KIMORIN', front='onboarding/kimorin-sun.webp', key='magenta', head=0.40,
-                        refs=['design/story/refs/talk-kimorin.jpg'],
+                        refs=[],  # (talk-kimorin.jpg dropped 2026-11-30: it shows the old dragon wing)
                         notes={'back': 'From behind, the huge fan of many white, black and red-tipped feather tails spreads out wide on BOTH '
                                        'sides behind the robe, as wide as in the reference, symmetric; the hood and the two fox ears seen from '
-                                       'the back; the small white bat wing sticks out on the left side of the picture.'},
+                                       'the back; NO wings of any kind (client e3904ed4, 2026-11-29: the robe has no dragon wing).'},
                         desc='a small white fox-like mascot with big white-and-blue fox ears, wearing a dark red velvet hooded robe with '
                              'white lattice trim, a blue jewel brooch with blue tassels, round black sunglasses, white paws, white feet '
-                             'with blue paw pads, a huge fan of white, black and red-tipped feather tails behind, and one small white bat wing'),
+                             'with blue paw pads, a huge fan of white, black and red-tipped feather tails behind, and NO wings of any kind (no bat or dragon wing)'),
     'takoyaki-brother': dict(name='たこ焼きブラザー', front='onboarding/takoyaki-brother.webp', key='magenta', head=0.17,
                              desc='a huge muscular dark blue-grey creature whose head is a spiky takoyaki ball with a wide toothy grin and '
                                   'two long whiskers, wrapped in rusty chains, a ragged chain-mail skirt, chain shackles on wrists and ankles'),

@@ -180,15 +180,16 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     // the reason lines and his lab boast are gone
     expect(JSON.stringify(steps)).not.toMatch(/そのままの姿では、外で話せない|新しい姿に、なってもらう|研究所の方が、広い|この月の神殿なら/);
     // one place, the Bati chat's bowl (client 2026-11-29): every still from the arrival to the line before the look is
-    // s/moon-bowl, and each of KIMORIN's lines is on his solo framing (never beside OBOLON)
+    // s/moon-bowl or its painted reverse (s/bw-kimorin, 2026-11-30), and each of KIMORIN's lines is on his solo framing
+    // (never beside OBOLON)
     const end = steps.findIndex((s) => s.t === 'say' && s.text === 'よし、、、{name}も、宇宙での姿に、なろう。');
     const part = steps.slice(k - 1, end);
-    expect(part.filter((s) => s.t === 'still').every((s) => s.t === 'still' && s.image === 's/moon-bowl')).toBe(true);
+    expect(part.filter((s) => s.t === 'still').every((s) => s.t === 'still' && (s.image === 's/moon-bowl' || s.image === 's/bw-kimorin'))).toBe(true);
     let shot = '';
     for (const s of part) {
       if (s.t === 'still') shot = s.shot ?? '';
       if (s.t === 'black') shot = 'black';
-      if (s.t === 'say' && s.who === 'KIMORIN') expect([s.text, shot.startsWith('bowl-kimorin-') || shot === 'black']).toEqual([s.text, true]);
+      if (s.t === 'say' && s.who === 'KIMORIN') expect([s.text, shot === 'bw-kimorin' || shot === 'black']).toEqual([s.text, true]);
     }
     // 〔画面が暗転。背景は黒、声だけ〕
     const back = steps.findIndex((s) => s.t === 'say' && s.text === 'やっぱり、戻してください。');
@@ -266,7 +267,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const robe = steps.findIndex((s) => s.t === 'sprite' && [s.image].flat().includes('kimorin-sun'));
     expect(robe).toBeGreaterThan(evolve('self'));
     const back = say('やっぱり、戻してください。');
-    expect(steps.slice(back, say('よし、、、{name}も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/moon-bowl' && s.shot === 'bowl-kimorin-talk')).toBe(true);
+    expect(steps.slice(back, say('よし、、、{name}も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/bw-kimorin' && s.shot === 'bw-kimorin')).toBe(true);
     // うんちピンポンくん is not born yet at the dragon: OBOLON casts, nobody says ピンポーン before the egg
     expect(steps.slice(0, say('……うんち。')).some((s) => s.t === 'say' && s.who === 'うんちピンポンくん')).toBe(false);
     // M-R348: the food question right after the mana gem (no 「愛、と言っても…」); 「何と話しかければ」 is gone — but KIMORIN's

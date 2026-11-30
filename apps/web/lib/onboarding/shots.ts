@@ -144,10 +144,11 @@ const OTS = (obolon?: ShotLayer['anim']): ShotLayer[] => [
  */
 export const FOREGROUNDS: Record<string, ShotLayer[]> = {
   // day 2, through the gate into the Earth temple on day 1's film (client 2026-11-29): KIMORIN (lab coat) walks with us,
-  // his back soft in the near corner, lit warm by the temple's gold
+  // his back soft in the near corner, lit warm by the temple's gold — seen straight from behind, looking ahead
+  // (kb-back-straight, client 2026-11-29; painted 2026-11-30)
   'kimorin-walk': [
     {
-      src: 'kb-back',
+      src: 'kb-back-straight',
       x: 22,
       y: 124,
       h: 60,
@@ -240,8 +241,8 @@ export const ANSWER_MOON: Shot = {
  * talk's stand-in back) big and soft in the right foreground, KIMORIN's back in the robe (kimorin-sun-back-nowing: the
  * dragon wing taken off) big and soft on the left, うんちピンポンくん and {bati} small between them. KIMORIN's own lines cut to him
  * alone in the same hall, facing us (OBOLON out of the frame, where the camera is): `d3m-kimorin-<pose>`, his robe
- * cut-out with the sunglasses (kimorin-xs-<pose>-nowing:
- * the dragon wing taken off, as on day 2's change, M-R350). Clean cuts (reframe 0.05), the moonlight cool from the upper left.
+ * cut-out with the sunglasses (kimorin-xs-<pose>, repainted without the wing 2026-11-30;
+ * no wing, as on day 2's change, M-R350). Clean cuts (reframe 0.05), the moonlight cool from the upper left.
  */
 const D3M_MOON_KEY = 'linear-gradient(135deg, rgba(170,195,255,.7) 0%, rgba(120,150,230,.25) 50%, rgba(8,12,40,.55) 100%)';
 const D3M_THREE: Shot = {
@@ -288,7 +289,7 @@ function d3mKimorin(pose: (typeof D3M_POSES)[number]): Record<string, Shot> {
       to: C(1.62, 50, 65.5),
       dur: 7,
       reframe: 0.05,
-      layers: [{ src: `kimorin-xs-${pose}-nowing`, x: 50, y: 84, h: 27, tone: 'brightness(0.92) saturate(0.95)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.7)', reflect: true }],
+      layers: [{ src: `kimorin-xs-${pose}`, x: 50, y: 84, h: 27, tone: 'brightness(0.92) saturate(0.95)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.7)', reflect: true }],
       fx: [{ k: 'dust', n: 14 }],
       cast: ['KIMORIN'],
     },
@@ -343,16 +344,12 @@ export const SHOTS: Record<string, Shot> = {
   'gate-through': { from: C(1.0, 50, 55), to: C(1.38, 50, 52), dur: 2.4, bloomOut: 1.6 },
 
   // B — the Earth temple
-  // KIMORIN alone in the Earth temple for his lines (client 2026-11-29: not beside OBOLON): the hall's left side, far in
-  // so the orb stays out of the frame, his cut-out standing in it, warm key from the pillar — until the painted
-  // tk-kimorin (design/playtest-art-queue.json) replaces it
-  'tk-hall-solo': {
-    from: C(2.3, 21.7, 62),
-    to: C(2.4, 21.2, 62.5),
-    dur: 7,
-    layers: [{ src: 'kimorin-iu-joy', x: 21.5, y: 82.5, h: 27, key: 'linear-gradient(110deg, rgba(255,200,120,0.55), transparent 60%)', rim: 'rgba(255,214,150,0.8)', reflect: true }],
-    cast: ['KIMORIN'],
-  },
+  // KIMORIN alone in the Earth temple for his lines (client 2026-11-29: not beside OBOLON): the painted solo pictures
+  // (s/tk-kimorin, s/tk-kimorin-sky under the opened ceiling; design/playtest-art-queue.json, 2026-11-30), his mouth
+  // moving with the voice, a slow push in
+  'tk-solo': { from: C(1.04, 50, 46), to: C(1.1, 50, 42), dur: 7, cast: ['KIMORIN'] },
+  // 「うわ！なんやこの喋る黒い玉は！」: his jump back (s/tk-kimorin-shock), hit hard and pulled back from
+  'tk-shock': { from: C(1.12, 50, 42), to: C(1.02, 50, 46), dur: 0.8, enter: 'settle', cast: ['KIMORIN'] },
   'temple-dark': { from: C(1.0, 50, 55), to: C(1.05, 50, 55), dur: 4, fx: [{ k: 'beam', x: 50, y: 84, w: 8, at: 0.9 }] },
   // the Earth temple exchange as shot / reverse shot (playtest 2026-11-28, story M-R347 addendum): OBOLON over KIMORIN's
   // shoulder — OBOLON (the client's picture, laid over the painted orb in its place) floating in the hall, KIMORIN's back
@@ -416,6 +413,41 @@ export const SHOTS: Record<string, Shot> = {
   ...bowlKimorin('shock'),
   ...bowlKimorin('joy'),
   ...bowlKimorin('smug'),
+  // the painted reverse shot (s/bw-kimorin, design/playtest-art-queue.json 2026-11-30): KIMORIN at the bowl seen from its
+  // far side, the temple's arches behind him; OBOLON — where the camera is — his back big and soft in the upper right,
+  // over the dark shape left for him in the painting
+  'bw-kimorin': {
+    from: C(1.02, 44, 46),
+    to: C(1.08, 42, 43),
+    dur: 7,
+    layers: [{ src: 'obolon-back', x: 94, y: 62, h: 50, blur: 8, drift: [2, 0], tone: 'brightness(0.8)' }],
+    cast: ['KIMORIN'],
+  },
+  // …in the robe after the look (s/bw-kimorin-robe): he stands further back, so no orb in the frame
+  'bw-kimorin-robe': { from: C(1.12, 30, 50), to: C(1.18, 29, 48), dur: 7, cast: ['KIMORIN'] },
+  // OBOLON over KIMORIN's robed shoulder (kb-ots-robe: hood, sunglasses' earpiece, no wing) — as bowl-obolon
+  'bowl-obolon-robe': {
+    from: C(1.1, 42, 50),
+    to: C(1.2, 42, 49),
+    dur: 7,
+    reframe: 0.05,
+    layers: [
+      { src: 'obolon', x: 43, y: 56, h: 10, float: true },
+      {
+        src: 'kb-ots-robe',
+        x: 86,
+        y: 118,
+        h: 60,
+        flip: true,
+        blur: 4.5,
+        drift: [3, 0],
+        tone: 'brightness(0.6) contrast(1.05) saturate(0.9)',
+        key: 'linear-gradient(120deg, rgba(150,180,255,.7) 0%, rgba(120,150,230,.3) 45%, rgba(8,12,40,.6) 100%)',
+        rim: 'rgba(190,215,255,.6)',
+      },
+    ],
+    cast: ['OBOLON'],
+  },
   'pp-moon': {
     from: C(1.0, 50, 50),
     to: C(1.08, 50, 44),
@@ -426,6 +458,12 @@ export const SHOTS: Record<string, Shot> = {
   },
   // うんちピンポンくん hatches (playtest 2026-11-28): the cracked egg's burst, then him popping out
   'egg-crack': { from: C(1.0, 50, 52), to: C(1.06, 50, 50), dur: 1.4, enter: 'flash' },
+  // the eggs come out of the water bowl (s/egg-bowl-stir → -rise → -float): a slow drift in on the bowl
+  'egg-bowl': { from: C(1.0, 50, 55), to: C(1.06, 50, 52), dur: 5, fx: [{ k: 'dust', n: 14 }] },
+  // 「こ、、、これが、、私の、、相方？」: KIMORIN crying, holding うんちピンポンくん (s/kimorin-holds-pinpon), a slow push on the two
+  // the bed in the Moon temple (s/d2-moon-bed-nowing): KIMORIN asleep with うんちピンポンくん — his sleep talk stays on it
+  'moon-bed': { from: C(1.0, 50, 50), to: C(1.06, 46, 48), dur: 8, cast: ['KIMORIN', 'うんちピンポンくん'] },
+  'holds-pinpon': { from: C(1.0, 45, 45), to: C(1.08, 40, 42), dur: 6, cast: ['KIMORIN', 'うんちピンポンくん'] },
   'hatch-pinpon': { from: C(1.1, 50, 46), to: C(1.0, 50, 44), dur: 3.4, enter: 'flash', fx: [{ k: 'glow', x: 50, y: 36, r: 20, color: 'rgba(255,214,140,.6)' }, { k: 'dust', n: 22 }], cast: ['うんちピンポンくん'] },
   'temple-sky': { from: C(1.24, 50, 72), to: C(1.0, 50, 45), dur: 6.5, fx: [{ k: 'stars', n: 40, top: 0, bottom: 45 }] },
   'leave-gate': {

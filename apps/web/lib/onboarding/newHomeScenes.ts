@@ -322,23 +322,24 @@ export const MIKIE_OSHI_NOTE = 'MIKIE⭐︎DRILLも、{neo}の推しになった
 /**
  * D07-S001 after OBOLON 「、、、火星へ、遊びに行け。」: at the rocket, 「待ちなさい。」 from behind — MIKIE⭐︎DRILL. She names
  * him KIMORIN⭐︎; the caption sets the flag (from here his name plate, dachi thread and name tags carry the star). OBOLON
- * only narrows his eyes. Both versions of day 6 play it (the scene is the day's own). Pictures: the Moon's rocket plaza
- * (s/moon-surface) and her standing picture until her own stills are drawn (design/mikie-art-queue.json).
+ * only narrows his eyes. Both versions of day 6 play it (the scene is the day's own). Pictures: her own stills
+ * (design/mikie-art-queue.json, painted 2026-11-30): the rocket, her reveal on the white sand, the wink.
  */
 export const D6_MIKIE_MOON: Step[] = [
   // ロケットの前。{bati}とうんちピンポンくんが、先にタラップを駆け上がる。KIMORINが、タラップに足をかける
   { t: 'sprite', image: null },
-  { t: 'still', image: 's/moon-surface', fade: 0.8 }, // ← d6-mikie-rocket (queued)
+  { t: 'still', image: 's/d6-mikie-rocket', fade: 0.8 },
   { t: 'se', sound: 'footsteps' },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
   { t: 'say', who: '？？？', text: '待ちなさい。', voice: 'MIKIE⭐︎DRILL' }, // 後ろから
   // ふり返る。白い砂の上に、ひとりの女性。黒いボブ、丸いサングラス、ピンクのブラウス。腰に手を当てて仁王立ち。背中で青い地球が後光のように
   { t: 'se', sound: 'glint' },
-  { t: 'sprite', image: ['mikie', 'kimorin-sun'] }, // ← d6-mikie-reveal (queued)
+  { t: 'still', image: 's/d6-mikie-reveal', fade: 0.3 },
   { t: 'say', who: 'KIMORIN', text: 'あれは、、、私の母、ミキエじゃありませんか。' },
   { t: 'say', who: 'MIKIE⭐︎DRILL', text: '私はミキエじゃない。MIKIE⭐︎DRILLよ。' },
-  { t: 'se', sound: 'sparkle' }, // サングラスを指でくいっと下げて、ウインク。きらーん ← d6-mikie-wink (queued)
+  { t: 'still', image: 's/d6-mikie-wink', fade: 0.1 }, // サングラスを指でくいっと下げて、ウインク
+  { t: 'se', sound: 'sparkle' }, // きらーん
   { t: 'say', who: 'KIMORIN', text: 'いや、どう見ても、母です。なぜ、月に、、、どういう仕組みで、、、' },
+  { t: 'still', image: 's/d6-mikie-reveal', fade: 0.2 },
   { t: 'say', who: 'MIKIE⭐︎DRILL', text: '仕組みなんて、どうでもいいの。大事なのは、ノリよ。' },
   { t: 'say', who: 'MIKIE⭐︎DRILL', text: '私も、そのロケットに乗るわ。' },
   { t: 'se', sound: 'footsteps' }, // 返事を待たずに、MIKIEが、タラップをずんずん上がっていく
@@ -361,7 +362,9 @@ export const D6_MIKIE_MOON: Step[] = [
 export const D6_MIKIE_MARS: Step[] = [
   { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
   { t: 'say', who: 'ヒポキン', text: '……そうだ。今日は、MIKIE⭐︎DRILLの新曲が、公開されたんだ！' },
-  // ヒポキンが、メガホンを放り投げて、目を輝かせる。塔の壁の大画面が、いっせいにピンクに光る ← d6-mars-pink (queued)
+  // ヒポキンが、メガホンを放り投げて、目を輝かせる。塔の壁の大画面が、いっせいにピンクに光る (s/d6-mars-pink, 2026-11-30)
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/d6-mars-pink', fade: 0.4 },
   { t: 'se', sound: 'sparkle' },
   { t: 'sprite', image: ['hipokin', 'mikie'] },
   { t: 'say', who: 'MIKIE⭐︎DRILL', text: 'あら、もう出たの。' },

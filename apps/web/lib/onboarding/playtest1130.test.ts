@@ -33,7 +33,13 @@ describe('client playtest 2026-11-30 — days 1–2', () => {
 
   it('KIMORIN pushes his goggles up right before 「実は、私の母が…」 and keeps them up', () => {
     const k = sayAt(DAY2, '実は、私の母が、この怪しい組織に、入れ込んでしまっておりましてね。');
-    expect(DAY2.slice(k - 3, k)).toContainEqual({ t: 'sprite', image: 'kimorin-iu' });
+    // the painted close-up with the goggles up (2026-11-30), from just before the line to the end of the scene
+    expect(DAY2.slice(k - 3, k)).toContainEqual(expect.objectContaining({ t: 'still', image: 's/d2-gate-kimorin-face-goggles-up' }));
+    const end = DAY2.findIndex((s, i) => i > k && s.t === 'action');
+    expect(DAY2.slice(k, end).some((s) => s.t === 'still' || s.t === 'sprite')).toBe(false);
+    // the run back to the temple keeps them up
+    expect(DAY2.some((s) => s.t === 'still' && s.image === 's/d2-hall-run-goggles-up')).toBe(true);
+    expect(DAY2.some((s) => s.t === 'still' && s.image === 's/d2-hall-run')).toBe(false);
   });
 
   it('the inviter’s letter always comes with the gem (their note, else the default letter), signed', () => {
@@ -56,7 +62,9 @@ describe('client playtest 2026-11-30 — days 1–2', () => {
     expect(DAY2[ai + 1]).toMatchObject({ t: 'say', who: 'OBOLON', text: '好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。' });
     expect(sayAt(DAY2, 'やっと、会えましたね。')).toBe(-1);
     expect(DAY2.some((s) => s.t === 'still' && s.shot === 'pinpon-big')).toBe(false);
-    expect(DAY2[sayAt(DAY2, 'こ、、、これが、、私の、、相方？')]).toMatchObject({ expr: 'tears' });
+    // KIMORIN crying, holding うんちピンポンくん: the painted still (2026-11-30)
+    const holds = sayAt(DAY2, 'こ、、、これが、、私の、、相方？');
+    expect(DAY2.slice(holds - 2, holds)).toContainEqual(expect.objectContaining({ t: 'still', image: 's/kimorin-holds-pinpon' }));
   });
 
   it('the pinpon after 「……うんち。」 rings once', () => {

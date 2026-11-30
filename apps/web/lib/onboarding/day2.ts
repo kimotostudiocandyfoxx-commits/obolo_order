@@ -141,11 +141,10 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'こいつらは、大してすごくもないことを、めちゃくちゃすごそうに言い、そのあとに、超高額の入会費を請求してくる詐欺グループに違いありません。' },
   // client playtest 2026-11-30: KIMORIN has his goggles over his eyes at the gate (every picture of him until here shows
   // them so) and takes them off — pushes them up onto his forehead — right before 「実は、私の母が…」; off from here on.
-  // Until the painted close-up with the goggles up (d2-gate-kimorin-face-goggles-up, design/playtest-art-queue.json) is
-  // made: the gate behind him and his cut-out with the goggles pushed up (kimorin-iu), close up as he speaks
-  { t: 'still', image: 's/d2-gate-near', fade: 0.3 },
+  // The same close-up painted with the goggles up (d2-gate-kimorin-face-goggles-up, design/playtest-art-queue.json,
+  // 2026-11-30), his mouth moving with the voice; it stays for his lines to the end of the scene
   { t: 'se', sound: 'pop' },
-  { t: 'sprite', image: 'kimorin-iu' },
+  { t: 'still', image: 's/d2-gate-kimorin-face-goggles-up', shot: 'kimorin-turn', fade: 0.15 },
   // M-R201/M-R207: his mother gave him the invitation; he came to expose them (her name and face are never shown)
   { t: 'say', who: 'KIMORIN', text: '実は、私の母が、この怪しい組織に、入れ込んでしまっておりましてね。' },
   { t: 'say', who: 'KIMORIN', text: 'ついに、私にまで、この招待状を渡してきたのです。『あなたも来なさい』と。' },
@@ -176,16 +175,17 @@ export const DAY2: Step[] = [
   // B4 KIMORINがのけぞる (replaces d2-kimorin-startle): the camera jolts, his shock close-up — no boing behind it (client 2026-11-29)
   { t: 'sprite', image: null },
   { t: 'cam', move: 'shake' },
+  { t: 'still', image: 's/tk-kimorin-shock', shot: 'tk-shock', fade: 0.06 },
   { t: 'say', who: 'KIMORIN', text: 'うわ！なんやこの喋る黒い玉は！　宙に浮いとる！　どういう仕組み！？' },
   // KIMORIN ↔ OBOLON as shot / reverse shot (playtest 2026-11-28, story M-R347 addendum): OBOLON's lines over KIMORIN's
   // shoulder, KIMORIN's facing us (goggles pushed up), a clean cut on each change of speaker
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.15 },
   { t: 'say', who: 'OBOLON', text: 'ここは、宇宙秘密結社だ。' },
-  { t: 'still', image: 's/d2-hall', shot: 'tk-hall-solo', fade: 0.12 }, // KIMORIN alone (client 2026-11-29), not beside OBOLON
+  { t: 'still', image: 's/tk-kimorin', shot: 'tk-solo', fade: 0.12 }, // KIMORIN alone (client 2026-11-29), not beside OBOLON
   { t: 'say', who: 'KIMORIN', text: '宇宙秘密結社?…すごそう...' },
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'お前は宇宙に行ってみたいと思うか？' },
-  { t: 'still', image: 's/d2-hall', shot: 'tk-hall-solo', fade: 0.12 },
+  { t: 'still', image: 's/tk-kimorin', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？宇宙、、、行ってみたい' },
   { t: 'still', image: 's/d2-hall', shot: 'tr-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: '実はな、お前は、、、もう宇宙にいる。' },
@@ -204,6 +204,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'MONBAN', text: 'お前はObolo Orderに招待された...だから知る権利がある。' },
   { t: 'say', who: 'MONBAN', text: 'どうだ、宇宙へ行ってみるか？' },
   // ピンとくる → 咳払い: the 'it clicked' cut-in before the cough (client 2026-10-29)
+  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'はい！ぜひ！', duck: 0.2 }, // the music well down under it (playtest 2026-11-28), back after
   // KIMORIN catches on (勘付く): the client's Crimson Pulse (2026-11-28) from here until he goes home — it replaces the
   // comedy theme and its stop before 「…………。」
@@ -213,11 +214,17 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'なるほどなるほど。わかりました。そういう手口ですか。' },
   { t: 'say', who: 'KIMORIN', text: '宇宙に行ってみたいかですって？ふふ、、' },
   { t: 'say', who: 'KIMORIN', text: 'もちろんそれには、、お金が、かかりますよねー？' },
+  { t: 'still', image: 's/d2-hall-sky-monban', fade: 0.12 },
   { t: 'say', who: 'MONBAN', text: 'かからない。' },
+  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？　本当に？' },
+  { t: 'still', image: 's/d2-hall-sky-monban', fade: 0.12 },
   { t: 'say', who: 'MONBAN', text: '本当だ' },
+  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '後から請求書を送ってきたりしない？' },
+  { t: 'still', image: 's/d2-hall-sky-monban', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'しない。' },
+  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
   { t: 'say', who: 'KIMORIN', text: '、、、そうですか！それではめちゃくちゃ宇宙に行かせていただきます！' },
   { t: 'say', who: 'KIMORIN', text: '宇宙行きの切符、私の家に、送っといてください。' },
@@ -236,7 +243,7 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/d2-gate-inside', shot: 'back-gate' },
   { t: 'se', sound: 'zoom-back' },
   { t: 'wait', s: 1.0 },
-  { t: 'still', image: 's/d2-hall-run', fade: 0.08 }, // 肩で息をしている
+  { t: 'still', image: 's/d2-hall-run-goggles-up', fade: 0.08 }, // 肩で息をしている（ゴーグルは額のまま）
   { t: 'cam', move: 'shake' },
   { t: 'se', sound: 'thud' },
   { t: 'say', who: 'KIMORIN', text: 'どういう仕組みかわからんけど……24時間、スキップできた！' }, // M-R207 で戻した
@@ -345,18 +352,19 @@ export const DAY2: Step[] = [
   { t: 'video', motion: 'd2-moon-enter' }, // 神殿の中へ。床の器の水、光の柱の中のOBOLON
   // M-R348 / client 2026-11-29: the whole talk on arrival, through the dragon and the line before the look, is at ONE
   // place — the Moon temple's water bowl, the Bati chat's terrace (s/moon-bowl) — as shot / reverse shot: OBOLON over
-  // KIMORIN's shoulder, and KIMORIN alone before the bowl for his own lines (never beside OBOLON); clean cuts
+  // KIMORIN's shoulder, and KIMORIN alone before the bowl for his own lines (never beside OBOLON): the painted reverse
+  // shot from the far side of the bowl (s/bw-kimorin, design/playtest-art-queue.json, 2026-11-30); clean cuts
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.5 },
   { t: 'say', who: 'OBOLON', text: '、、、きたか。魔法の星、月へ、ようこそ。' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-think', fade: 0.12 },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '魔法の星？' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'そうだ。月では、、、魔法が使えるんだ。' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-smug', fade: 0.12 },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？　流石にそれは、ジョークですよね？' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'ジョークじゃない。{name}たちも、魔法を使えるようになる。' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-shock', fade: 0.12 },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？　そうなの？　魔法って、例えば、どんな魔法ですか？' },
   // KIMORIN's dragon as the quick example before the visitor's own look (M-R350 correction: OBOLON casts; うんちピンポンくん
   // is not born yet)
@@ -367,17 +375,17 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'では、KIMORIN、この魔法の水の前に来てほしい。' },
   // KIMORINが、白衣の裾をひるがえして、水の器の前に立つ
   { t: 'say', who: 'OBOLON', text: 'どんな姿になりたい？　言ってくれたら、、、魔法で、その姿にする。' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-talk', fade: 0.12 },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'どんな姿にも、なれるのですか？' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'なれる。でも、、、少しずつ変えて行ったほうがいい。一気にあれこれ変えようとすると、変になるから。' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-think', fade: 0.12 },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'そうですか。。' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-talk', fade: 0.12 },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'わかりました。' },
   // no music under his wish (client 2026-10-29): it comes with the dragon
   { t: 'bgm', track: null, fade: 0.6 },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-joy', fade: 0.12 },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.12 },
   // client playtest 2026-11-30: said in one breath (no 「、、、」 pause)
   { t: 'say', who: 'KIMORIN', text: 'それでは、腕が80本の、パーティーが大好きなドラゴンにしてください。' },
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
@@ -396,7 +404,7 @@ export const DAY2: Step[] = [
   // 光が引く。KIMORINは、もとの白衣とゴーグルの姿に戻っている — alone at the bowl again (M-R350 addendum: he changes into
   // the robe only with the visitor's own look, D03-S004d)
   { t: 'se', sound: 'magic' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-kimorin-talk', fade: 0.6 },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.6 },
   { t: 'bgm', track: 'moon' },
   { t: 'wait', s: 1.2 },
   // 黒い球が、くるりと、こちらへ向く
@@ -455,12 +463,13 @@ export const DAY2: Step[] = [
   { t: 'wait', s: 2.4 },
   // M-R350 addendum: the splash catches KIMORIN too — the lab coat and goggles turn into the deep-red robe and hood with
   // round sunglasses (white face, fox ears and fan tail stay; NO dragon wing); the ピンポン2.5 on his head and the push
-  // button melt into light. From here on he is in the robe for the rest of the day. (The film and the still below still
-  // show the old dragon wing: repainted in the art queue, design/playtest-art-queue.json.)
+  // button melt into light. From here on he is in the robe for the rest of the day. (The still below is the wingless
+  // repaint, 2026-11-30; the film d2-kimorin-back-normal still ends on the old dragon wing — a film, not paintable in
+  // the art queue.)
   { t: 'sprite', image: null },
   { t: 'se', sound: 'magic' },
   { t: 'video', motion: 'd2-kimorin-back-normal' },
-  { t: 'still', image: 's/d2-kimorin-after' },
+  { t: 'still', image: 's/d2-kimorin-after-nowing' },
   { t: 'wait', s: 1.2 },
   { t: 'still', image: 's/moon-bowl', fade: 0.4 },
   { t: 'sprite', image: ['@me', 'kimorin-sun'] },
@@ -470,12 +479,16 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: ['obolon', '@me'] },
   { t: 'say', who: 'OBOLON', text: '、、、いい姿だ。' },
   { t: 'say', who: 'OBOLON', text: 'この姿で、、、宇宙へ行く。' },
-  { t: 'sprite', image: ['kimorin-sun', '@me'] },
+  // KIMORIN in the robe at the bowl (s/bw-kimorin-robe, 2026-11-30), OBOLON over his robed shoulder (bowl-obolon-robe)
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/bw-kimorin-robe', shot: 'bw-kimorin-robe', fade: 0.3 },
   { t: 'say', who: 'KIMORIN', text: 'あなたの姿、とてもいいですね。、、、私も、この姿、とっても気に入っております。' },
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon-robe', fade: 0.12 },
   // (client 2026-11-29: 「今のは、、、最初だけの、特別だ。」 and what followed it are cut — straight on to the Bati)
   { t: 'say', who: 'OBOLON', text: 'それでは、、、魔法の相方、バティを、誕生させよう。' },
+  { t: 'still', image: 's/bw-kimorin-robe', shot: 'bw-kimorin-robe', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'バティ？' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon-robe', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'ああ、さっき魔法を使えるようになると言ったが、正確には、一人では魔法は使えない。バティと共に、魔法を唱えるんだ。' }, // client 2026-11-29
 
   // M-R209 / M-R334: {bati} is born — the egg, the mana gem, KIMORIN's food (うんちピンポンくん), then {name}'s food and {bati}
@@ -483,8 +496,14 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: null },
   // M-R215 / M-R334: the moon egg (♀) and the sun egg (♂) — never told before the birth. PROVISIONAL (docs/placeholders.md P-BATI-EGGS):
   // the moon egg's pictures and films are the old earth-and-moon egg's ('earth' in the file names) until the new ones come
-  { t: 'video', motion: 'd2-altar' }, // 光の柱が神殿の奥へ。小さな祭壇に、たまごが二つ（白く静かに光る月のたまご／金色に燃える太陽のたまご）
-  { t: 'still', image: 's/d2-altar' },
+  // the bowl's water stirs, two eggs rise out of it and float above it (白く静かに光る月のたまご／金色に燃える太陽のたまご)
+  // — painted at the bowl (design/playtest-art-queue.json egg-bowl-*, 2026-11-30) in place of the old altar film
+  { t: 'still', image: 's/egg-bowl-stir', shot: 'egg-bowl', fade: 0.6 },
+  { t: 'se', sound: 'magic' },
+  { t: 'wait', s: 1.6 },
+  { t: 'still', image: 's/egg-bowl-rise', shot: 'egg-bowl', fade: 0.5 },
+  { t: 'wait', s: 1.8 },
+  { t: 'still', image: 's/egg-bowl-float', shot: 'egg-bowl', fade: 0.6 },
   { t: 'say', who: 'OBOLON', text: '月と、太陽。、、、陰と陽の力で、このたまごは、生まれた。' },
   { t: 'say', who: 'OBOLON', text: 'どちらか好きな方を選べ' },
   // (client 2026-11-29: no note under 「たまごをタップして選ぼう」 any more)
@@ -493,12 +512,12 @@ export const DAY2: Step[] = [
   // KIMORIN names the one left (client 2026-10-29)
   { t: 'label', id: 'egg-moon' },
   { t: 'set', key: 'f_egg', value: 'moon' },
-  { t: 'still', image: 's/d2-egg-earth' },
+  { t: 'still', image: 's/egg-bowl-float' },
   { t: 'say', who: 'KIMORIN', text: 'そうですか。私は太陽の卵がいいので、ちょうどいいですね。' },
   { t: 'goto', id: 'egg-chosen' },
   { t: 'label', id: 'egg-sun' },
   { t: 'set', key: 'f_egg', value: 'sun' },
-  { t: 'still', image: 's/d2-egg-sun' },
+  { t: 'still', image: 's/egg-bowl-float' },
   { t: 'say', who: 'KIMORIN', text: 'そうですか。私は月の卵がいいので、ちょうどいいですね。' },
   { t: 'label', id: 'egg-chosen' },
   { t: 'say', who: 'OBOLON', text: 'たまごの前に、、、マナジェムを、置け。' },
@@ -506,10 +525,10 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'chime' }, // たまごの前にマナジェムを置く。隣で、KIMORIN⭐︎も自分のマナジェムを置く
   { t: 'branch', key: 'f_egg', cases: { sun: 'gem-sun' }, otherwise: 'gem-earth' },
   { t: 'label', id: 'gem-sun' },
-  { t: 'still', image: 's/d2-egg-sun-gem' },
+  { t: 'still', image: 's/egg-bowl-gem-sun' },
   { t: 'goto', id: 'egg-gem' },
   { t: 'label', id: 'gem-earth' },
-  { t: 'still', image: 's/d2-egg-earth-gem' },
+  { t: 'still', image: 's/egg-bowl-gem-moon' },
   { t: 'label', id: 'egg-gem' },
   { t: 'say', who: 'OBOLON', text: 'この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 黒い球が、KIMORINのほうへ向く
@@ -531,10 +550,10 @@ export const DAY2: Step[] = [
   { t: 'wait', s: 1.6, keepChat: true },
   { t: 'branch', key: 'f_egg', cases: { sun: 'pinpon-earth' }, otherwise: 'pinpon-sun' },
   { t: 'label', id: 'pinpon-earth' },
-  { t: 'still', image: 's/d2-egg-earth-gem' }, // KIMORIN⭐︎のたまご（残った月のたまご）
+  { t: 'still', image: 's/egg-bowl-gem-moon' }, // KIMORIN⭐︎のたまご（残った月のたまご）
   { t: 'goto', id: 'pinpon' },
   { t: 'label', id: 'pinpon-sun' },
-  { t: 'still', image: 's/d2-egg-sun-gem' },
+  { t: 'still', image: 's/egg-bowl-gem-sun' },
   { t: 'label', id: 'pinpon' },
   { t: 'wait', s: 4.4, keepChat: true }, // シーン…… ピンポン（7.1秒、押した時から）が鳴り終わってから、曲が戻る
   { t: 'bgm', track: 'tender' },
@@ -544,14 +563,14 @@ export const DAY2: Step[] = [
   // the egg cracks into light, and うんちピンポンくん pops out — in the client's own design (playtest 2026-11-28: the films
   // showed another one; design/story/cast/うんちピンポンくん/99-original.jpg)
   { t: 'label', id: 'unpon-earth' },
-  { t: 'still', image: 's/d2-egg-earth-cracked', shot: 'egg-crack', fade: 0.2 },
+  { t: 'still', image: 's/egg-bowl-crack-moon', shot: 'egg-crack', fade: 0.2 },
   { t: 'wait', s: 1.1 },
   { t: 'se', sound: 'sparkle' },
   { t: 'still', image: 's/hatch-pinpon-earth', shot: 'hatch-pinpon', fade: 0.1 },
   { t: 'wait', s: 3.2 },
   { t: 'goto', id: 'unpon' },
   { t: 'label', id: 'unpon-sun' },
-  { t: 'still', image: 's/d2-egg-sun-cracked', shot: 'egg-crack', fade: 0.2 },
+  { t: 'still', image: 's/egg-bowl-crack-sun', shot: 'egg-crack', fade: 0.2 },
   { t: 'wait', s: 1.1 },
   { t: 'se', sound: 'sparkle' },
   { t: 'still', image: 's/hatch-pinpon-sun', shot: 'hatch-pinpon', fade: 0.1 },
@@ -561,9 +580,10 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'OBOLON', text: 'これが、、、お前の、相方だ。' },
   // サングラスが鼻先までずり落ち、目の切れ目から青い光がぽろぽろ — client playtest 2026-11-30: KIMORIN crying, holding
-  // うんちピンポンくん (the painted still kimorin-holds-pinpon is in design/playtest-art-queue.json); until it is made, the
-  // two side by side with KIMORIN's tears face
-  { t: 'say', who: 'KIMORIN', text: 'こ、、、これが、、私の、、相方？', expr: 'tears' },
+  // うんちピンポンくん — the painted still (kimorin-holds-pinpon, design/playtest-art-queue.json, 2026-11-30)
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/kimorin-holds-pinpon', shot: 'holds-pinpon', fade: 0.3 },
+  { t: 'say', who: 'KIMORIN', text: 'こ、、、これが、、私の、、相方？' },
   // (client playtest 2026-11-30: 「やっと、会えましたね。」 and うんちピンポンくん big on the screen for it are cut)
   { t: 'say', who: 'OBOLON', text: '名前を、つけろ' },
   { t: 'say', who: 'KIMORIN', text: 'うんちピンポンくん！' }, // M-R347: the name as it is (「…いや、うんぽん」 and the cry after it cut)
@@ -575,10 +595,10 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: null },
   { t: 'branch', key: 'f_egg', cases: { sun: 'food-egg-sun' }, otherwise: 'food-egg-moon' },
   { t: 'label', id: 'food-egg-sun' },
-  { t: 'still', image: 's/d2-egg-sun-gem', fade: 0.4 },
+  { t: 'still', image: 's/egg-bowl-gem-sun', fade: 0.4 },
   { t: 'goto', id: 'food-egg' },
   { t: 'label', id: 'food-egg-moon' },
-  { t: 'still', image: 's/d2-egg-earth-gem', fade: 0.4 },
+  { t: 'still', image: 's/egg-bowl-gem-moon', fade: 0.4 },
   { t: 'label', id: 'food-egg' },
   { t: 'egg', submit: 'これにする' }, // the food by voice (the words as said); saves the food and the egg on the account
   { t: 'say', who: 'OBOLON', text: '{food}、か。愛が伝わってくる。わかった。' },
@@ -686,7 +706,7 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 4 },
   { t: 'black', fade: 0.8 }, // 暗くフェード（0.8秒で暗く：QA 12 R39）
-  { t: 'still', image: 's/d2-moon-bed' }, // 月の神殿のベッドに、KIMORINとうんちピンポンくん。KIMORINは、もう、すやすや
+  { t: 'still', image: 's/d2-moon-bed-nowing', shot: 'moon-bed' }, // 月の神殿のベッドに、KIMORINとうんちピンポンくん。KIMORINは、もう、すやすや
   { t: 'wait', s: 2 },
   // M-R362 (client 2026-11-29): the sleep talk is back (in their sleep; awake he still says 「うんちピンポンくん」); {bati} at
   // the pillow (「まだ、ぜんぜん眠くない」「明日まで、いっぱい、おしゃべりしよ！」) is cut
