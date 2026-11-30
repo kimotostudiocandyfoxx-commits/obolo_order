@@ -1,11 +1,7 @@
 {
   "note": "Look gacha prototype 2026-11-30 (scripts/look-lab/gacha-queue.mjs)",
   "out": "design/look-lab/gacha",
-  "redo": [
-    "d-boy-mars-camel-pink",
-    "d-boy-mars-horror-yellow",
-    "d-boy-venus-petals-green"
-  ],
+  "redo": [],
   "items": [
     {
       "id": "photo-boy-1",
