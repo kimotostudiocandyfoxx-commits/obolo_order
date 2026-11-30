@@ -1,7 +1,44 @@
-# UI art — 2026-11-28T08:56:15.209Z
+# UI art — 2026-11-30T04:05:54.413Z
 
-Seedream 5.0 Pro / 3枚 / 約46円
+Seedream 5.0 Pro / 40枚 / 約581円
 
-- ✅ mv2/s05-lens
-- ✅ mv2/s06-sus
-- ✅ mv2/s07-invite
+- ✅ mvs/01-shari-mouth
+- ✅ mvs/02-shari-full
+- ✅ mvs/03-lasers
+- ✅ mvs/04-sapon-mouth
+- ✅ mvs/05-roll-sapon
+- ✅ mvs/06-roll-gari
+- ✅ mvs/07-roll-shari
+- ✅ mvs/08-roll-uni
+- ✅ mvs/09-roll-ebi
+- ✅ mvs/10-roll-kani
+- ✅ mvs/11-roll-ika
+- ✅ mvs/12-all-fisheye
+- ✅ mvs/13-bonbon-a
+- ✅ mvs/14-bonbon-b
+- ✅ mvs/15-sapon-tuna
+- ✅ mvs/16-tuna-close
+- ✅ mvs/18-enter-1
+- ✅ mvs/19-enter-2
+- ✅ mvs/20-enter-3
+- ✅ mvs/21-shari-drive
+- ✅ mvs/22-liftoff
+- ✅ mvs/23-watch-fly
+- ✅ mvs/24-obolon-up
+- ✅ mvs/25-moon-below
+- ✅ mvs/27-shari-groove
+- ✅ mvs/28-interior-empty
+- ✅ mvs/29-floor-dance
+- ✅ mvs/30-dance-close
+- ✅ mvs/31-user-kimorin
+- ✅ mvs/32-point-saturn
+- ✅ mvs/33-saturn-near
+- ✅ mvs/34-land-1
+- ✅ mvs/35-land-2
+- ✅ mvs/36-land-3
+- ✅ mvs/37-exit-1
+- ✅ mvs/38-exit-2
+- ✅ mvs/39-exit-3
+- ✅ mvs/40-burst-out
+- ❌ mvs/17-run-rocket: Error: 500 {"data":[{"taskUUID":"b118f260-cd2e-4de4-b919-55ea688739de","taskType":"imageInference","status":"processing"}]}
+- ❌ mvs/26-moon-window: Error: 500 {"data":[{"taskUUID":"1ec35d8b-ca76-4998-b8b4-a6346b6f8792","taskType":"imageInference","status":"processing"}]}
