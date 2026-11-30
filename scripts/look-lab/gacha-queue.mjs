@@ -55,7 +55,17 @@ const SETUP = {
   },
   futon: ['red', 'green', 'yellow', 'purple'],
   // the semi-real touch on eight of the added archetypes (one colour each: pink, white, sky, yellow, black, green, red, blue)
-  heads: ['earth-bedhair', 'saturn-maou'],
+  // the semi-real 6-head gacha (client 2026-11-30): two pulls a photo
+  gacha6: {
+    boy: [
+      { 'earth-futon': 'blue', 'earth-gamer': 'red', 'earth-neet': 'yellow', 'earth-priest': 'white' },
+      { 'neptune-mermaid': 'pink', 'neptune-angler': 'orange', 'neptune-pirate': 'purple', 'neptune-dice': 'green' },
+    ],
+    girl: [
+      { 'earth-futon': 'pink', 'earth-gamer': 'purple', 'earth-neet': 'sky', 'earth-druid': 'green' },
+      { 'mars-kaiju': 'blue', 'mars-villain': 'black', 'mars-horror': 'orange', 'mars-director': 'red' },
+    ],
+  },
   semi: ['mercury-kakigori', 'venus-letter', 'earth-bedhair', 'jupiter-thunder', 'saturn-maou', 'uranus-alchemist', 'pluto-scarf', 'neptune-mimic'],
   // the model race: two cool, two gag, each in one palette colour
   race: { 'earth-futon': 'red', 'neptune-mermaid': 'sky', 'saturn-mirrorball': 'white', 'pluto-overdue': 'purple' },
@@ -161,7 +171,7 @@ if (stage === 1) {
   for (let i = 0; i < 4; i++) for (const v of ['a', 'b']) items.push({ id: `ref-${HEADS[i]}h-${v}`, engine: 'runware', model: SEEDREAM, prompt: refPrompt(i), w: 1536, h: 1536 });
 } else if (stage === 5) {
   // (painted at 6 heads, the touch's first wording, so every model and pull stays comparable)
-  const six = A.artDirection.replace(/Body proportions about 5 heads tall \([^)]*\)/, 'Body proportions about 6 heads tall');
+  const six = A.artDirection.replace(/Body proportions about 6 heads tall, only lightly deformed \([^)]*\), (.*?) — the likeness comes first\./, 'Body proportions about 6 heads tall, $1.');
   const pulls = ['boy', 'girl'].map((smp) => Object.entries(SETUP.race).map(([aid, cid]) => ({ id: `${smp}-${aid}-${cid}`, prompt: dPrompt(ARCH[aid], cid, six), refs: [photoPath(smp)] })));
   const rq = 'design/look-lab/model-race-queue.json';
   writeFileSync(rq, JSON.stringify({ note: 'Look gacha model race 2026-11-30 (scripts/look-lab/gacha-queue.mjs 5 → model-race.mjs)', race: true, out: 'design/look-lab/models', redo: [], models: RACE_MODELS, pulls }, null, 2) + '\n');
@@ -174,15 +184,15 @@ if (stage === 1) {
   for (const [aid, cid] of Object.entries(SETUP.colours)) items.push(d(aid, cid));
   for (const cid of SETUP.futon) items.push(d('earth-futon', cid));
   // the unified semi-real touch (client decision 2026-11-30): eight of the added archetypes again, same colours
-  // (the eight were painted at 6 heads, the touch's first wording; the client then asked for about 5)
-  const six = A.artDirection.replace(/Body proportions about 5 heads tall \([^)]*\)/, 'Body proportions about 6 heads tall');
+  // (the eight were painted with the touch's first wording: about 6 heads, before "only lightly deformed")
+  const six = A.artDirection.replace(/Body proportions about 6 heads tall, only lightly deformed \([^)]*\), (.*?) — the likeness comes first\./, 'Body proportions about 6 heads tall, $1.');
   for (const aid of SETUP.semi) items.push({ id: `s-boy-${aid}-${SETUP.colours[aid]}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], SETUP.colours[aid], six), refs: [photo], w: 1248, h: 1664 });
-  // 4.5 or 5 heads (client 2026-11-30): two of them at both, side by side
-  for (const aid of SETUP.heads)
-    for (const [h, words] of [['45', 'exactly 4.5 heads tall'], ['5', 'exactly 5 heads tall']]) {
-      const art = A.artDirection.replace(/about 5 heads tall \([^)]*\)/, words);
-      items.push({ id: `h${h}-boy-${aid}-${SETUP.colours[aid]}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], SETUP.colours[aid], art), refs: [photo], w: 1248, h: 1664 });
-    }
+  // a real gacha in the semi-real touch at about 6 heads (client 2026-11-30): two pulls of four from each photo, each
+  // pull one planet's archetypes (two cool, two gag), every look in a different palette colour
+  for (const [smp, pulls] of Object.entries(SETUP.gacha6))
+    for (const pull of pulls)
+      for (const [aid, cid] of Object.entries(pull))
+        items.push({ id: `g-${smp}-${aid}-${cid}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid), refs: [photoPath(smp)], w: 1248, h: 1664 });
 } else {
   for (const s of ['boy', 'girl']) {
     const key = KEY_WORDS[SETUP.samples[s].key];

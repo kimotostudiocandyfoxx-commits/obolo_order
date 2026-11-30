@@ -329,7 +329,7 @@ def planet8_sheet(pid):
     cols = [SETUP['colours'][a['id']] for a in new]
     s.text(f'{name}のガチャ — 8つの姿', px=40, col=GOLD,
            sub=f'「{pl["desc"]}」 {name}を選ぶと、この8つから4つがランダムに生まれる。写真①から・Seedream 5.0 Pro。'
-               '下の段の4つは、好きな色をパレットから1色ずつ変えて描いたもの（色の指定が効いているかの確認）。')
+               '下の段の4つは、好きな色をパレットから1色ずつ変えて描いたもの（色の指定が効いているかの確認）。どれも前のアニメ映画タッチ（決まった半リアルのタッチは touch-semireal・heads のシート）。')
     th = 150
     im = Image.new('RGB', (s.w, th + 12), BG)
     d = ImageDraw.Draw(im)
@@ -427,6 +427,59 @@ def model_sheets():
     ov.save('05-models-overview.jpg')
 
 
+def touch_sheets(cheap=None):
+    """the touch (client 2026-11-30): touch-semireal-vs-anime.jpg (the four test looks × both photos: the anime-film
+    touch, the semi-real touch on Seedream 5.0 Pro and on the cheaper candidate), touch-semireal-8.jpg (eight added
+    archetypes in both touches) and heads-45-vs-5.jpg (6 / 5 / 4.5 heads)"""
+    q, r = race_info()
+    arch = {a['id']: a for p in PLANETS.values() for a in p['archetypes']}
+    models = {m['slug']: m for m in q['models']}
+    if cheap is None:
+        # the cheaper candidate that got both pulls (the finalist)
+        cheap = next((m['slug'] for m in q['models'] if m['slug'] != 'seedream-5-pro' and len(m.get('pulls') or [0, 1]) > 1), None)
+    s = Sheet(W)
+    s.text('タッチの比べ — アニメ映画 vs 半リアル（ややアニメ寄り）', px=34, col=GOLD,
+           sub='同じ4つの姿・同じ写真。上：前のアニメ映画タッチ（Seedream 5.0 Pro）／中：半リアル（Seedream 5.0 Pro）'
+               + (f'／下：半リアル（{models[cheap]["ja"]}・安いほう）' if cheap else '') + '。半リアルの絵はどれも6頭身で描いたもの（その後 5頭身に決定）。')
+    for k, smp in enumerate(('boy', 'girl')):
+        pull = q['pulls'][k]
+        aids = [x['id'].split('-', 1)[1].rsplit('-', 1)[0] for x in pull]
+        th = 120
+        im = Image.new('RGB', (s.w, th + 10), BG)
+        im.paste(photo_thumb(smp, th), (16, 0))
+        ImageDraw.Draw(im).text((16 + th + 12, th // 2), SAMPLE_JA[smp], font=font(22), fill=DIM, anchor='lm')
+        s.add(im)
+        s.text('アニメ映画のタッチ（Seedream 5.0 Pro・色の指定なし）', px=22, pad=8)
+        s.row([f'c-{smp}-{a}-sd' for a in aids], [arch[a]['ja'] for a in aids], CW, 360)
+        s.text('半リアル・6頭身（Seedream 5.0 Pro・好きな色つき）', px=22, pad=8)
+        s.row([f"m:seedream-5-pro:{x['id']}" for x in pull], [arch[a]['ja'] for a in aids], CW, 360)
+        if cheap:
+            s.text(f'半リアル・6頭身（{models[cheap]["ja"]}）', px=22, pad=8)
+            s.row([f"m:{cheap}:{x['id']}" for x in pull], [arch[a]['ja'] for a in aids], CW, 360)
+    s.save('touch-semireal-vs-anime.jpg')
+
+    s = Sheet(W)
+    s.text('決まったタッチ — 半リアル（ややアニメ寄り）で8つ', px=34, col=GOLD,
+           sub='新しい姿8つを、上は前のアニメ映画タッチ、下は半リアルで（どちらも写真①・Seedream 5.0 Pro・同じ好きな色）。'
+               '半リアルは6頭身で描いたもの（その後 5頭身に決定）。')
+    semi = SETUP['semi']
+    for half in (semi[:4], semi[4:]):
+        s.text('アニメ映画のタッチ', px=22, pad=8)
+        s.row([f"d-boy-{a}-{SETUP['colours'][a]}" for a in half], [arch[a]['ja'] for a in half], CW, 360)
+        s.text('半リアル（6頭身）', px=22, pad=8)
+        s.row([f"s-boy-{a}-{SETUP['colours'][a]}" for a in half], [arch[a]['ja'] for a in half], CW, 360)
+    s.save('touch-semireal-8.jpg')
+
+    s = Sheet(W)
+    s.text('頭身の比べ — 6 / 5 / 4.5頭身（半リアル）', px=34, col=GOLD,
+           sub='顔がその人に近いぶん、6頭身は大人っぽすぎる、という声から。同じ姿・同じ色・写真①・Seedream 5.0 Pro。どちらがよいか選んでください。')
+    for a in SETUP['heads']:
+        c = SETUP['colours'][a]
+        s.text(arch[a]['ja'], px=24, pad=8)
+        s.row([f's-boy-{a}-{c}', f'h5-boy-{a}-{c}', f'h45-boy-{a}-{c}'], ['6頭身（前の指定）', '5頭身', '4.5頭身'], 340, 470)
+    s.save('heads-45-vs-5.jpg')
+
+
 PLANET_ORDER = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune']
 ICONS = os.path.join(ROOT, 'apps', 'web', 'public', 'planets')
 
@@ -500,16 +553,16 @@ def selector(pid='neptune', sample='boy', ids=None, name=None):
     glow = (255, 214, 140) if pid == 'earth' else (120, 210, 255)
     if ids:
         # eight small silhouettes in two rows of four (the back row a little smaller and dimmer)
-        for row, (base, sh, dim) in enumerate(((620, 290, 0.7), (990, 330, 1.0))):
+        for row, (base, sh, dim) in enumerate(((600, 250, 0.72), (940, 280, 1.0))):
             xs = [Wp * (i + 0.5) / 4 for i in range(4)]
             for i, pid2 in enumerate(ids[row * 4:(row + 1) * 4]):
                 sil = silhouette(pid2, sh, glow)
-                cap = int(Wp / 4 * 0.94)
+                cap = int(Wp / 4 * 0.78)
                 k = sil.resize((cap, int(sil.height * cap / sil.width)), Image.LANCZOS) if sil.width > cap else sil
                 if dim < 1:
                     k.putalpha(k.getchannel('A').point(lambda v, dim=dim: int(v * dim)))
                 out.alpha_composite(k, (int(xs[i] - k.width / 2), int(base - k.height)))
-        d.text((Wp // 2, 1050), '？ × 8', font=font(34), fill=glow, anchor='mm')
+        d.text((Wp // 2, 1010), '？ × 8', font=font(34), fill=glow, anchor='mm')
     else:
         # the four silhouettes (hint), on a soft arc
         sh = 420
@@ -575,3 +628,5 @@ if __name__ == '__main__':
         selector8('neptune')
     if 'models' in what:
         model_sheets()
+    if 'touch' in what:
+        touch_sheets(os.environ.get('CHEAP') or None)

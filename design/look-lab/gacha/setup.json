@@ -83,10 +83,36 @@
     "yellow",
     "purple"
   ],
-  "heads": [
-    "earth-bedhair",
-    "saturn-maou"
-  ],
+  "gacha6": {
+    "boy": [
+      {
+        "earth-futon": "blue",
+        "earth-gamer": "red",
+        "earth-neet": "yellow",
+        "earth-priest": "white"
+      },
+      {
+        "neptune-mermaid": "pink",
+        "neptune-angler": "orange",
+        "neptune-pirate": "purple",
+        "neptune-dice": "green"
+      }
+    ],
+    "girl": [
+      {
+        "earth-futon": "pink",
+        "earth-gamer": "purple",
+        "earth-neet": "sky",
+        "earth-druid": "green"
+      },
+      {
+        "mars-kaiju": "blue",
+        "mars-villain": "black",
+        "mars-horror": "orange",
+        "mars-director": "red"
+      }
+    ]
+  },
   "semi": [
     "mercury-kakigori",
     "venus-letter",
