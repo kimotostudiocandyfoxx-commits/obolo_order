@@ -237,7 +237,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       say('やっぱり、戻してください。'),
       say('よし、、、{name}も、宇宙での姿に、なろう。'),
       t.indexOf('pick4'),
-      say('気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。'),
+      say('これが今の{name}の姿だな。ここからどう変身する？'),
       evolve('self'),
       at((s) => s.t === 'video' && s.motion === 'd2-kimorin-back-normal'),
       at((s) => s.t === 'caption' && s.text === '宇宙での姿になった'),

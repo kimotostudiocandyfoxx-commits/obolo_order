@@ -443,8 +443,8 @@ export const DAY2: Step[] = [
   { t: 'branch', key: 'look', cases: { '': 'look-done' }, otherwise: 'look-change' },
   { t: 'label', id: 'look-change' },
   { t: 'sprite', image: ['obolon', '@me'] },
-  { t: 'say', who: 'OBOLON', text: '気に入らない所があれば、、、今の姿から、どう変えるか、を伝えろ。' },
-  { t: 'say', who: 'OBOLON', text: '決まりは、ひとつだけ。それさえ守れば、、、どんな姿にも、なれる。' },
+  // client 2026-11-30: the look as it is now, then how to change it (「決まりは、ひとつだけ…」 cut)
+  { t: 'say', who: 'OBOLON', text: 'これが今の{name}の姿だな。ここからどう変身する？' },
   { t: 'say', who: 'OBOLON', text: '4回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' }, // M-R338 / M-R364 (8 → 4)
   { t: 'sprite', image: null },
   {
