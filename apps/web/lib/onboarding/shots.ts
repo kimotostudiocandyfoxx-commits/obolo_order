@@ -115,9 +115,11 @@ const MONBAN_FAR: ShotLayer = { src: 'monban', x: 58, y: 75.5, h: 11, reflect: t
 // repainted on green with the goggles up, cut model-first (kb-back-plaza, M-R370); the rim softer
 const KIMORIN_BACK: ShotLayer = {
   src: 'kb-back-plaza',
-  x: 27,
-  y: 106,
-  h: 40,
+  // a little further left and smaller than kb-back was: the new picture is wider at the head, and OBOLON and MONBAN stand
+  // small before the steps just right of it
+  x: 18,
+  y: 108,
+  h: 38,
   drift: [-4, -2],
   tone: 'brightness(1.0) contrast(1.08) sepia(0.32) saturate(1.3)',
   key: 'linear-gradient(255deg, rgba(255,190,110,.85) 0%, rgba(255,170,100,.35) 40%, rgba(40,50,110,.35) 100%)',
