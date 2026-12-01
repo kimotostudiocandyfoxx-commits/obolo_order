@@ -142,15 +142,17 @@ export const FOREGROUNDS: Record<string, ShotLayer[]> = {
   // (kb-back-straight, client 2026-11-29; painted 2026-11-30). Client 2026-11-30: it still read roughly cut and turned
   // a little diagonally — repainted perfectly from behind, walking away toward the temple, the goggles pushed up (after
   // 「実は…」), on green and cut model-first (kb-back-straight-2, M-R370); a little nearer the middle, the rim softer
+  // Client 2026-12-01 (playing production): the walk and OBOLON's first line use the same back view as the over-the-
+  // shoulder plate that follows (s/d2-hall-noorb-kb): goggles up, low left, big and nearly sharp (kb-ots-up)
   'kimorin-walk': [
     {
-      src: 'kb-back-straight-2',
-      x: 28,
-      y: 124,
-      h: 60,
-      blur: 3.5,
-      drift: [0, -1.5],
-      tone: 'brightness(0.58) contrast(1.05) saturate(0.95)',
+      src: 'kb-ots-up',
+      x: 17,
+      y: 103,
+      h: 50,
+      blur: 1,
+      drift: [0, -1],
+      tone: 'brightness(0.8) contrast(1.05) saturate(0.95)',
       key: 'linear-gradient(200deg, rgba(255,205,130,.6) 0%, rgba(255,175,100,.3) 45%, rgba(20,14,10,.6) 100%)',
       rim: 'rgba(255,215,150,.35)',
     },
