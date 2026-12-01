@@ -682,22 +682,19 @@ export const DAY2: Step[] = [
   { t: 'face', who: '@bati', expr: 'sparkle' },
   // client 2026-12-01: about the food {neo} chose — one question, one answer, then on (voiced at once: live)
   { t: 'say', who: 'バティ', text: '{food}で、聞きたいこと、ある？', live: true },
-  // {neo} asks freely; {bati} looks it up and answers (photos, maps, pictures) — 1〜2 rounds (saves f_d03_bati_talk)
+  // {neo} asks once; {bati} looks it up and answers — one round (client 2026-12-01; saves f_d03_bati_talk)
   { t: 'batitalk', first: true },
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
-  // (client 2026-11-29: KIMORIN asking うんちピンポンくん 「宇宙一の発明家は、誰ですか？」 is cut)
-  // M-R222: {bati} keeps only what the member asks it to (「覚えといて」), five at most; shown on its card
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: 'ねえ、{neo}。覚えておいてほしいことがあったら、『覚えといて』って言ってね！' },
+  // M-R380 (client 2026-12-01): {bati}'s 「『覚えといて』って言ってね」 is cut
 
   // M-R207: Bluena and the Moon atelier moved to the morning of day 3 (D04-S002); the 24 hours until then are {bati}'s
   { t: 'scene', id: 'D03-S009' }, // 月で眠る／{bati}と話す24時間
   { t: 'bgm', track: 'night' },
   { t: 'still', image: 's/d2-moon-in' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '今日は、、、月で、好きに過ごせ。{bati}と、いくらでも、話していい。' },
-  { t: 'say', who: 'OBOLON', text: '明日、、、惑星に、遊びに行く。' }, // M-R362 (was 星へ)
+  // M-R380 (client 2026-12-01): no 「{bati}と、いくらでも、話していい」; tomorrow is another planet
+  { t: 'say', who: 'OBOLON', text: '明日は、、、別の惑星に、行く。' },
   { t: 'say', who: 'OBOLON', text: '夜になったら、、、月で、眠れ。' },
   { t: 'say', who: 'KIMORIN', text: 'え！？全然まだこのままいけますよ。' },
   { t: 'say', who: 'OBOLON', text: '急がない。焦らない。目の前を味わう。今を感じる。大事なことだ。' },

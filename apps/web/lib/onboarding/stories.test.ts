@@ -305,14 +305,16 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const research = steps.findIndex((s) => s.t === 'say' && s.text === '『サーチ魔法』は、、、調べる魔法だ。');
     expect(research).toBeGreaterThan(k);
     expect(research).toBeLessThan(t.indexOf('batitalk'));
-    const wait = steps.findIndex((s) => s.t === 'say' && s.text === '今日は、、、月で、好きに過ごせ。{bati}と、いくらでも、話していい。');
+    const wait = steps.findIndex((s) => s.t === 'say' && s.text === '明日は、、、別の惑星に、行く。');
     expect(wait).toBeGreaterThan(t.indexOf('batitalk'));
     // M-R362: the countdown after day 2 — one button only (〔もちろん、明日まで待てない〕), no note, no 〔{bati}と話す〕
     expect(STORIES[2].waitNote).toBeUndefined();
     expect(STORIES[2].waitBati).toBe(false);
     expect(STORIES[2].skipLabel).toBe('もちろん、明日まで待てない');
     expect(JSON.stringify(steps)).not.toMatch(/まだ、ぜんぜん眠くない|いっぱい、おしゃべりしよ/);
-    expect(steps.some((s) => s.t === 'say' && s.text === '明日、、、惑星に、遊びに行く。')).toBe(true);
+    expect(steps.some((s) => s.t === 'say' && s.text === '明日は、、、別の惑星に、行く。')).toBe(true);
+    // M-R380: no free talk invitation, no 「覚えといて」
+    expect(JSON.stringify(steps)).not.toMatch(/いくらでも、話していい|覚えといて/);
   });
   it("day 1's countdown waits for the ticket; the other days keep the default words (client 2026-11-28)", () => {
     expect(STORIES[1].untilText).toBe('宇宙行きの切符が届くまで');
