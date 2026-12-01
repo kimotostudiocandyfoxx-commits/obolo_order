@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // the story's pictures are cached by the browser (QA 12 R33: a slow line showed stills late). A day, not a year:
   // a still is sometimes redrawn under the same name
+  // 2026-12-01: the app lives at www.obolo.life; the old Vercel address sends people there, path and query kept
+  // (only that one host: Vercel's preview addresses stay as they are). Not permanent yet, so it can be undone.
+  async redirects() {
+    return [
+      { source: '/:path*', has: [{ type: 'host', value: 'oboloorder-web.vercel.app' }], destination: 'https://www.obolo.life/:path*', permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: '/onboarding/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },

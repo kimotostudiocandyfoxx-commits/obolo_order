@@ -10,6 +10,8 @@ const URLS = [
   'https://obolo-order-web-preview-1234567890.example-cloud-run.app/dachi/AbCdEfGhIjKlMnOpQrStUvWx',
   // client 2026-12-01: the card's link as it is shared now (LINE opens it in the phone's browser)
   'https://oboloorder-web.vercel.app/dachi/AbCdEfGhIjKlMnOpQrStUvWx?openExternalBrowser=1',
+  // 2026-12-01: the app moved to its own domain
+  'https://www.obolo.life/dachi/AbCdEfGhIjKlMnOpQrStUvWx?openExternalBrowser=1',
 ];
 
 describe('オボロカード: the decorated round code still reads as a standard QR code', () => {

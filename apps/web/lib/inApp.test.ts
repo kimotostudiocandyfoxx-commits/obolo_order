@@ -10,7 +10,7 @@ const UA = {
   twitter: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/10.70',
   androidChrome: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
 };
-const at = (path: string) => `https://oboloorder-web.vercel.app${path}`;
+const at = (path: string) => `https://www.obolo.life${path}`;
 const plan = (ua: string, path: string, o: { lineTried?: boolean; dismissed?: boolean } = {}) => inAppPlan({ href: at(path), ua, lineTried: !!o.lineTried, dismissed: !!o.dismissed });
 
 describe('out of the in-app browsers (client 2026-12-01)', () => {

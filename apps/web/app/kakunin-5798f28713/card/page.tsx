@@ -25,7 +25,7 @@ export default function CardPreview() {
   const [scan, setScan] = useState(false);
   const [read, setRead] = useState<string | null>(null);
   // the page's own origin once on the phone (the server's first picture uses the app's address)
-  const [origin, setOrigin] = useState('https://oboloorder-web.vercel.app');
+  const [origin, setOrigin] = useState('https://www.obolo.life');
   useEffect(() => setOrigin(window.location.origin), []);
   const url = externalLink(`${origin}/dachi/${token}`);
   const btn = 'rounded-full border border-[#d9b45a]/40 bg-[#d9b45a]/10 px-4 py-2 text-[13px] font-bold text-[#f6ecd0]';

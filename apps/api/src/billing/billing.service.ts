@@ -311,7 +311,7 @@ export class BillingService {
     const stripe = this.stripe;
     const u = await this.load(userId);
     if (!u.stripeCustomerId) throw apiError(HttpStatus.CONFLICT, 'NO_SUBSCRIPTION', 'No Stripe customer for this member');
-    const origin = (this.cfg.WEB_ORIGIN ?? 'https://oboloorder-web.vercel.app').replace(/\/$/, '');
+    const origin = (this.cfg.WEB_ORIGIN ?? 'https://www.obolo.life').replace(/\/$/, '');
     const session = await this.stripeErrors(() =>
       stripe.billingPortal.sessions.create({ customer: u.stripeCustomerId!, return_url: `${origin}/settings`, locale: 'ja' }),
     );

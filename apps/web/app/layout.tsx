@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Obolo Order', statusBarStyle: 'black-translucent' },
   // client 2026-11-27: the golden eclipse (the client's own picture) as the app icon and as the picture a shared link shows
   icons: { icon: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { url: '/icon-512.png', sizes: '512x512', type: 'image/png' }], apple: '/apple-touch-icon.png' },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://oboloorder-web.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.obolo.life'),
   openGraph: {
     type: 'website',
     siteName: 'Obolo Order',

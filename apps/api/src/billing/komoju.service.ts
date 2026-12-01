@@ -73,7 +73,7 @@ export class KomojuService {
     const id = randomUUID();
     // the row first (ref filled in below), so the webhook can always find it by external_order_num
     await this.pay.open({ id, userId: u.id, provider: 'komoju', ref: `pending:${id}`, ...item });
-    const origin = (this.cfg.WEB_ORIGIN ?? 'https://oboloorder-web.vercel.app').replace(/\/$/, '');
+    const origin = (this.cfg.WEB_ORIGIN ?? 'https://www.obolo.life').replace(/\/$/, '');
     const session = await this.api<{ id: string; session_url: string }>('POST', '/sessions', {
       mode: 'payment',
       amount: item.amountJpy,

@@ -96,7 +96,7 @@ export class LineVoiceService implements OnModuleInit {
   /** name-lines.json from the web app (kept 10 minutes; the last good copy if it cannot be fetched) */
   private async lines(): Promise<NameLines | null> {
     if (this.list.data && Date.now() - this.list.at < 600_000) return this.list.data;
-    const url = this.cfg.NAME_LINES_URL ?? `${(this.cfg.WEB_ORIGIN ?? 'https://oboloorder-web.vercel.app').replace(/\/$/, '')}/story/voices/name-lines.json`;
+    const url = this.cfg.NAME_LINES_URL ?? `${(this.cfg.WEB_ORIGIN ?? 'https://www.obolo.life').replace(/\/$/, '')}/story/voices/name-lines.json`;
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
       if (res.ok) this.list = { at: Date.now(), data: (await res.json()) as NameLines };

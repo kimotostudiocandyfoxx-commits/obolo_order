@@ -33,8 +33,8 @@ jobs:
           aws s3api head-object --endpoint-url "$ENDPOINT" --bucket "$BUCKET" --key "$KEY" >/dev/null && echo "head: ok"
           sleep 3
           echo "--- public read with CORS"
-          curl -sS -D - -o /tmp/got.txt -H "Origin: https://oboloorder-web.vercel.app" "$PUBLIC/$KEY" | grep -iE "^(HTTP|access-control|content-type|cf-cache)" || true
+          curl -sS -D - -o /tmp/got.txt -H "Origin: https://www.obolo.life" "$PUBLIC/$KEY" | grep -iE "^(HTTP|access-control|content-type|cf-cache)" || true
           cmp /tmp/check.txt /tmp/got.txt && echo "public read: ok" || echo "public read: DIFFERENT"
           echo "--- CORS preflight for PUT"
-          curl -sS -o /dev/null -D - -X OPTIONS -H "Origin: https://oboloorder-web.vercel.app" -H "Access-Control-Request-Method: PUT" "$ENDPOINT/$BUCKET/$KEY" | grep -iE "^(HTTP|access-control)" || true
+          curl -sS -o /dev/null -D - -X OPTIONS -H "Origin: https://www.obolo.life" -H "Access-Control-Request-Method: PUT" "$ENDPOINT/$BUCKET/$KEY" | grep -iE "^(HTTP|access-control)" || true
           aws s3api delete-object --endpoint-url "$ENDPOINT" --bucket "$BUCKET" --key "$KEY" >/dev/null && echo "delete: ok"

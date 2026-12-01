@@ -30,5 +30,5 @@ jobs:
           for id in $(gh api "repos/$R/deployments?per_page=4" --jq '.[].id'); do gh api "repos/$R/deployments/$id/statuses" --jq '.[0] | "  \(.state) \(.environment_url) \(.description)"' || true; done
           echo "== site"
           for p in / /kakunin-5798f28713 /kakunin-5798f28713/bati-chat /invite/5qfNCg8JHs7Jymzs; do
-            echo "$p $(curl -s -o /dev/null -w '%{http_code}' https://oboloorder-web.vercel.app$p)"
+            echo "$p $(curl -s -o /dev/null -w '%{http_code}' https://www.obolo.life$p)"
           done
