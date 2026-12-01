@@ -1,8 +1,6 @@
-# UI art — 2026-12-01T07:48:01.560Z
+# UI art — 2026-12-01T11:24:20.956Z
 
-Seedream 5.0 Pro / 4枚 / 約30円
+Seedream 5.0 Pro / 2枚 / 約16円
 
-- ✅ tk-kimorin-sky2
-- ✅ tk-kimorin-sky2-open
-- ✅ tk-kimorin-surprised2
-- ✅ tk-kimorin-surprised2-open
+- ✅ pp-hand-robe
+- ✅ pp-head-robe
