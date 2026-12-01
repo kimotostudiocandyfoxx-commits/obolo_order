@@ -1138,6 +1138,19 @@ export const BATI_VARIANTS: Record<string, BatiVariantSet> = {
     galcool: "うわぁ！　{self}の、きょうだいだ！",
     galkansai: "うわぁ！　{self}の、きょうだいやん！",
   },
+  // client 2026-12-01: 『サーチ魔法』 — {bati} asks what to look up (day 2, D03-S008)
+  "気になること、調べてほしいこと、ある？": {
+    teinei: "気になること、調べてほしいこと、ありマスか？",
+    kansai: "気になること、調べてほしいこと、ある？",
+    cool: "気になること、調べてほしいこと、あるか？",
+    mellow: "気になること、調べてほしいこと、ある〜？",
+    amae: "気になること、調べてほしいこと、ある？",
+    gal: "気になること、調べてほしいこと、ある系？",
+    galfuwa: "気になること、調べてほしいこと、ある〜？",
+    galane: "気になること、調べてほしいこと、ある？",
+    galcool: "気になること、調べてほしいこと、ある？",
+    galkansai: "気になること、調べてほしいこと、あるん？",
+  },
   // client 2026-12-01: {bati} says its new name and greets {neo}, in its own voice (day 2, after the naming)
   "ボクの名前は、{bati}！　{neo}、これからよろしくね！": {
     teinei: "{self}の名前は、{bati}デス！　{neo}さん、これからよろしくね！",

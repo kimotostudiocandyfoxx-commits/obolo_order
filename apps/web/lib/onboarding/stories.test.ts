@@ -302,7 +302,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(steps.slice(k, t.indexOf('batitalk')).some((s) => s.t === 'notice')).toBe(false);
     expect(JSON.stringify(steps)).not.toContain('しばらくこのまま');
     expect(steps.some((s) => s.t === 'set' && s.key === 'f_d03_bati_look' && s.value === 'true')).toBe(true);
-    const research = steps.findIndex((s) => s.t === 'say' && s.text === '{bati}は、、、マナの力で、調べるのが、得意だ。');
+    const research = steps.findIndex((s) => s.t === 'say' && s.text === '『サーチ魔法』は、、、調べる魔法だ。');
     expect(research).toBeGreaterThan(k);
     expect(research).toBeLessThan(t.indexOf('batitalk'));
     const wait = steps.findIndex((s) => s.t === 'say' && s.text === '今日は、、、月で、好きに過ごせ。{bati}と、いくらでも、話していい。');

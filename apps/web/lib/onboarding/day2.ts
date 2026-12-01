@@ -668,12 +668,19 @@ export const DAY2: Step[] = [
   { t: 'set', key: 'f_d03_bati_look', value: 'true' },
   // (M-R363: the notice 「{neo}と{bati}の姿は、しばらくこのまま。…」 is cut)
   { t: 'sprite', image: ['obolon', '@bati'] },
-  { t: 'say', who: 'OBOLON', text: '、、、{name}。もう一つ、教えておく。' },
-  { t: 'say', who: 'OBOLON', text: '{bati}は、、、マナの力で、調べるのが、得意だ。' },
-  { t: 'say', who: 'OBOLON', text: 'たいていのことは、、、分かる。聞きたいこと、知りたいことは、いつでも、{bati}に、聞いてみろ。' },
+  // client 2026-12-01: {bati} grows with the journey and learns more magic; now only 『サーチ魔法』 (looking things up)
+  { t: 'say', who: 'OBOLON', text: '{bati}は、旅をするごとに、成長し、、、使える魔法が、増えていく。' },
+  { t: 'say', who: 'OBOLON', text: '今は、『サーチ魔法』だけが、使える。' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'サーチ魔法？' },
+  { t: 'sprite', image: ['obolon', '@bati'] },
+  { t: 'say', who: 'OBOLON', text: '『サーチ魔法』は、、、調べる魔法だ。' },
+  { t: 'say', who: 'OBOLON', text: '調べて分かることは、、、大体、分かる。' },
+  { t: 'say', who: 'OBOLON', text: '試しに、どんなことでもいい。{bati}に、聞いてみろ。' },
+  // → {bati}'s chat
   { t: 'sprite', image: '@bati' },
   { t: 'face', who: '@bati', expr: 'sparkle' },
-  { t: 'say', who: 'バティ', text: 'なんでも聞いて！　ボク、調べてみる！' },
+  { t: 'say', who: 'バティ', text: '気になること、調べてほしいこと、ある？' },
   // {neo} asks freely; {bati} looks it up and answers (photos, maps, pictures) — 1〜2 rounds (saves f_d03_bati_talk)
   { t: 'batitalk', first: true },
   { t: 'se', sound: 'boing' },
