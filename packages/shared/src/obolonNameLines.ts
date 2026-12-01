@@ -30,8 +30,12 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   // day 2 (D03-S003 … D03-S008)
   yes('ジョークじゃない。{name}たちも、魔法を使えるようになる。', 'ジョークじゃない。魔法を使えるようになる。'),
   yes('よし、、、{name}も、宇宙での姿に、なろう。', 'よし、、、宇宙での姿に、なろう。'),
-  yes('まず、、、{name}の姿を、器の水に映せ。', 'まず、、、姿を、器の水に映せ。'),
-  yes('これが今の{name}の姿だな。ここからどう変身する？', 'これが今の姿だな。ここからどう変身する？'),
+  // client 2026-12-01: the own look is the planet gacha (D03-S004); the nameless words still need their voices made
+  yes('、、、水に、顔が映らないようだ。言葉で、{name}の姿を教えてくれ。', '、、、水に、顔が映らないようだ。言葉で、姿を教えてくれ。'),
+  yes('、、、{name}の好きな色は？', '、、、好きな色は？'),
+  yes('、、、{name}の好きな星は？', '、、、好きな星は？'),
+  yes('、、、器の水よ。{name}の姿を、呼び出せ。', '、、、器の水よ。姿を、呼び出せ。'),
+  no('、、、どれが、{name}だ？'), // 「、、、どれが、だ？」 does not stand
   yes('この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。', 'この卵にマナと、愛が、加われば、、、旅の相方、バティが、生まれる。'),
   no('次は、、、{name}だ。好きな食べ物は？'), // the turn moves from KIMORIN to the member: the name is the point
   yes('{name}も、、、名前を、つけてやれ。', '名前を、つけてやれ。'),
