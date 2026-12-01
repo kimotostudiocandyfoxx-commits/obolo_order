@@ -1138,6 +1138,19 @@ export const BATI_VARIANTS: Record<string, BatiVariantSet> = {
     galcool: "うわぁ！　{self}の、きょうだいだ！",
     galkansai: "うわぁ！　{self}の、きょうだいやん！",
   },
+  // client 2026-12-01: {bati} says its new name and greets {neo}, in its own voice (day 2, after the naming)
+  "ボクの名前は、{bati}！　{neo}、これからよろしくね！": {
+    teinei: "{self}の名前は、{bati}デス！　{neo}さん、これからよろしくね！",
+    kansai: "{self}の名前は、{bati}！　{neo}、これからよろしくな！",
+    cool: "{self}の名前は、{bati}。{neo}、これからよろしくね！",
+    mellow: "{self}の名前は、{bati}！　{neo}、これからよろしくね〜！",
+    amae: "{self}の名前は、{bati}！　{neo}、これからよろしくね！",
+    gal: "{self}の名前は、{bati}！　{neo}っち、これからよろしくね！",
+    galfuwa: "{self}の名前は、{bati}！　{neo}ちゃん、これからよろしくね〜！",
+    galane: "{self}の名前は、{bati}！　{neo}、これからよろしくね！",
+    galcool: "{self}の名前は、{bati}。{neo}、これからよろしくね！",
+    galkansai: "{self}の名前は、{bati}！　{neo}、これからよろしくな！",
+  },
   "……{neo}！　よろしくね！": {
     teinei: "……{neo}さん！　よろしくお願いしマス！",
     kansai: "……{neo}！　よろしくね！",

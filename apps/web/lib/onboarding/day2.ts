@@ -545,9 +545,10 @@ export const DAY2: Step[] = [
   // second one is gone; the egg is held until the one ring is over)
   { t: 'sprite', image: null },
   { t: 'se', sound: 'pinpon' },
-  { t: 'still', image: 's/pp-hand', shot: 'pp-hand', fade: 0.08 },
+  // client 2026-12-01: in the red robe now — no device on his head: the ○ shows on the device held in his paws
+  { t: 'still', image: 's/pp-hand-robe', shot: 'pp-hand', fade: 0.08 },
   { t: 'wait', s: 1.2, keepChat: true },
-  { t: 'still', image: 's/pp-head', shot: 'pp-head', fade: 0.08 },
+  { t: 'still', image: 's/pp-head-robe', shot: 'pp-head', fade: 0.08 },
   { t: 'wait', s: 1.6, keepChat: true },
   { t: 'branch', key: 'f_egg', cases: { sun: 'pinpon-earth' }, otherwise: 'pinpon-sun' },
   { t: 'label', id: 'pinpon-earth' },
@@ -632,6 +633,9 @@ export const DAY2: Step[] = [
   { t: 'batiname', placeholder: 'バティの名前', submit: 'この名前にする' },
   { t: 'notice', text: '名前は、あとでいつでも変えられます' },
   { t: 'sprite', image: '@bati' },
+  // client 2026-12-01: {bati} says its new name and greets {name} in its own voice and manner (made at once: live)
+  { t: 'face', who: '@bati', expr: 'smile' },
+  { t: 'say', who: 'バティ', text: 'ボクの名前は、{bati}！　{neo}、これからよろしくね！', live: true },
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: '{bati}が相方になった' },
   // M-R217: the {bati} card, in the chat (it is kept on Bluena's first shelf too)
@@ -644,28 +648,11 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: ['obolon', '@bati'] },
   { t: 'say', who: 'OBOLON', text: '{name}、{bati}。、、、こっちへ来い。' }, // {name}と{bati}が、器の前へ。器の水に、二人の姿が映る
   { t: 'say', who: 'OBOLON', text: '魔法を唱える時は、、、この器の前に、来るんだ。' },
-  { t: 'say', who: 'OBOLON', text: '今度は、、、{bati}と一緒に、{bati}の姿を、変えるんだ。' },
 
   // M-R334: {bati}'s evolution — one rule: say how to change it from the look it has now; up to 4 steps (M-R364), each
   // {mana_step} from the gem; 〔{bati}の姿はこれだ〕／〔進化させる〕 after every step
   { t: 'scene', id: 'D03-S005b' }, // {bati}の進化
-  { t: 'sprite', image: ['obolon', '@bati'] }, // {bati}が、器のふちに、ぴょんと跳びのる
-  { t: 'say', who: 'OBOLON', text: '今度は、、、{bati}の姿を、変えてやろう。今の姿から、どう変えるか、を伝えろ。' },
-  { t: 'sprite', image: null },
-  {
-    t: 'evolve',
-    who: 'bati',
-    counter: '進化',
-    ok: '{bati}の姿はこれだ',
-    more: '進化させる',
-    example: '翼を生やして',
-    spell: { t: 'say', who: 'バティ', text: 'いくよ！' },
-    limit: { t: 'say', who: 'OBOLON', text: '、、、今日の魔法は、ここまでだ。' },
-  },
-  { t: 'sprite', image: '@bati' },
-  { t: 'face', who: '@bati', expr: 'smile' },
-  { t: 'se', sound: 'sparkle' },
-  { t: 'say', who: 'バティ', text: 'これが、ぼくの姿だね！' }, // 器のふちで、くるりと回る。♀／♂ のマークが、そばで小さく光る
+  // client 2026-12-01: {bati}'s look was chosen out of the four (HatchStep) — no step round to change it again here
   { t: 'sprite', image: ['obolon', '@bati'] },
   { t: 'say', who: 'OBOLON', text: '、、、いい相方だ。' },
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },

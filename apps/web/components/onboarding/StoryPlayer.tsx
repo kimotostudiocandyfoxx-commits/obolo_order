@@ -1273,7 +1273,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   }, [i, steps]);
   useEffect(() => {
     // M-R216: a {bati} line in another manner than the script's has no voice of its own (the pre-made one says other words)
-    if (sayNow && !(sayNow.who === 'バティ' && batiLineVaried(sayNow.text, v.batiSpeech))) void voice.current?.say(sayNow.voice ?? sayNow.who, sayNow.text);
+    // client 2026-12-01: a `live` {bati} line is made at once in its own voice, with the words on screen
+    if (sayNow && sayNow.who === 'バティ' && sayNow.live) {
+      const said = sayText(sayNow.who, sayNow.text, v);
+      void voice.current?.sayLive(() => getApi().batiSays(said).then((r) => r.url));
+    } else if (sayNow && !(sayNow.who === 'バティ' && batiLineVaried(sayNow.text, v.batiSpeech))) void voice.current?.say(sayNow.voice ?? sayNow.who, sayNow.text);
     else voice.current?.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, started]);

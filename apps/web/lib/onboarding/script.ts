@@ -189,6 +189,8 @@ export type Step =
       text: string;
       /** whose voice speaks it, when the name on screen hides them (「？？？」) */
       voice?: Speaker;
+      /** {bati}'s line voiced at once in its own voice, as said on screen (its name, {name}, its manner): batiSays */
+      live?: boolean;
       /** once shown and spoken, the line goes on by itself when the background motion (and its chain) has ended — day 1's
        * 「oboloとは、、、」 into the dark (client 2026-11-29); a tap still goes on at once */
       afterVideo?: boolean;

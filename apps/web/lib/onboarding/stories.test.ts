@@ -229,7 +229,6 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(scenes.slice(scenes.indexOf('D03-S003'))).toEqual(['D03-S003', 'D03-S004', 'D03-S004d', 'D03-S005', 'D03-S005b', 'D03-S008', 'D03-S009']);
     const at = (f: (s: Step) => boolean) => steps.findIndex(f);
     const say = (text: string) => at((s) => s.t === 'say' && s.text === text);
-    const evolve = (who: 'bati' | 'self') => at((s) => s.t === 'evolve' && s.who === who);
     const order = [
       at((s) => s.t === 'caption' && s.text === 'マナジェムを手に入れた'),
       say('あなた、{name}、という名前なのですね。'),
@@ -250,12 +249,10 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       t.indexOf('egg'),
       t.indexOf('hatch'),
       t.indexOf('batiname'),
+      // client 2026-12-01: {bati} says its name in its own voice; no step round after the four (its look is chosen there)
+      say('ボクの名前は、{bati}！　{neo}、これからよろしくね！'),
       t.indexOf('baticard'),
       say('魔法を唱える時は、、、この器の前に、来るんだ。'),
-      say('今度は、、、{bati}と一緒に、{bati}の姿を、変えるんだ。'),
-      say('今度は、、、{bati}の姿を、変えてやろう。今の姿から、どう変えるか、を伝えろ。'),
-      evolve('bati'),
-      say('これが、ぼくの姿だね！'),
       say('……うんちピンポンくんも、負けていませんよ。'),
       t.indexOf('batitalk'),
     ];
@@ -265,7 +262,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(JSON.stringify(steps)).not.toMatch(/秘密結社用の、名前|KIMORIN⭐︎。|あなたも、よく似合っていますね|たった2工程で/);
     // M-R350 addendum: back from the dragon in the lab coat; the robe (kimorin-sun) only from the visitor's own look on
     const robe = steps.findIndex((s) => s.t === 'sprite' && [s.image].flat().includes('kimorin-sun'));
-    expect(robe).toBeGreaterThan(evolve('self'));
+    expect(robe).toBeGreaterThan(-1);
     const back = say('やっぱり、戻してください。');
     expect(steps.slice(back, say('、、、{name}も、ペルソナ魔法を、唱えよう。')).some((s) => s.t === 'still' && s.image === 's/bw-kimorin' && s.shot === 'bw-kimorin')).toBe(true);
     // うんちピンポンくん is not born yet at the dragon: OBOLON casts, nobody says ピンポーン before the egg
@@ -280,11 +277,11 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     // Bluena is given on the morning of day 3 (M-R207/M-R212)
     expect(steps.some((s) => s.t === 'say' && s.text.includes('作るのは、月。しまうのは、Bluena。'))).toBe(false);
   });
-  it('the {bati} round (M-R334): the choices, OBOLON’s last line, {bati}’s spell; one’s own look is the planet gacha (client 2026-12-01), no transform round', () => {
-    const rounds = steps.filter((s): s is Extract<Step, { t: 'evolve' }> => s.t === 'evolve');
-    expect(rounds.map((r) => [r.who, r.counter, r.ok, r.more])).toEqual([['bati', '進化', '{bati}の姿はこれだ', '進化させる']]);
-    for (const r of rounds) expect(r.limit).toEqual({ t: 'say', who: 'OBOLON', text: '、、、今日の魔法は、ここまでだ。' });
-    expect(rounds[0].spell).toEqual({ t: 'say', who: 'バティ', text: 'いくよ！' });
+  it('no {bati} round after the four (client 2026-12-01); one’s own look is the planet gacha, OBOLON casts it', () => {
+    expect(steps.some((s) => s.t === 'evolve')).toBe(false);
+    expect(JSON.stringify(steps)).not.toMatch(/\{bati\}の姿を、変え|これが、ぼくの姿だね/);
+    const live = steps.find((s): s is Extract<Step, { t: 'say' }> => s.t === 'say' && s.who === 'バティ' && !!s.live);
+    expect(live?.text).toBe('ボクの名前は、{bati}！　{neo}、これからよろしくね！');
     const gacha = steps.find((s): s is Extract<Step, { t: 'gacha' }> => s.t === 'gacha');
     // M-R350: OBOLON casts the first look ({bati} is not born yet)
     expect(gacha?.spell.who).toBe('OBOLON');
@@ -292,8 +289,6 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const k = steps.findIndex((s) => s.t === 'gacha');
     expect(steps[k + 1]).not.toMatchObject({ t: 'notice' });
     expect(JSON.stringify(steps)).not.toMatch(/プロフィールになった|何かを答える時|マナジェム −/);
-    // OBOLON says the four (M-R338; M-R364: 8 → 4) before each round
-    expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '今度は、、、{bati}の姿を、変えてやろう。今の姿から、どう変えるか、を伝えろ。' });
     expect(steps.slice(steps.findIndex((s) => s.t === 'scene' && s.id === 'D03-S009')).some((s) => s.t === 'notice')).toBe(false);
   });
   it("M-R338: no restyle in the chat any more — the looks stay until Obolo Order; then OBOLON's lookups and the free questions", () => {

@@ -243,6 +243,21 @@ export class LineVoice {
     const t = ++this.token;
     const urls = await this.urlsOf(who, text, act);
     if (!urls.length || t !== this.token) return;
+    return this.playUrls(urls, t);
+  }
+
+  /** a line made at once (client 2026-12-01: {bati} saying its new name in its own voice): its file played as a line */
+  async sayLive(make: () => Promise<string | null>) {
+    this.stop();
+    const t = ++this.token;
+    this.onLoading(true);
+    const url = await make().catch(() => null);
+    if (t !== this.token) return;
+    if (!url) return this.onLoading(false);
+    return this.playUrls([url], t);
+  }
+
+  private async playUrls(urls: string[], t: number) {
     this.onLoading(true);
     if (this.ctx && this.gain) {
       const bufs = await Promise.all(urls.map((u) => this.buffer(u)));
