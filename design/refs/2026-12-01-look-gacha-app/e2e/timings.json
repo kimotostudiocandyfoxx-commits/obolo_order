@@ -1,0 +1,53 @@
+{
+ "at": "2026-12-01T04:27:20.123Z",
+ "model": "bytedance:seedream@5.0-flash",
+ "size": [
+  1248,
+  1664
+ ],
+ "planet": "earth",
+ "colour": "sky",
+ "wallS": 37.2,
+ "pictures": [
+  {
+   "archetype": "earth-bedhair",
+   "key": "magenta",
+   "promptChars": 2257,
+   "paintedS": 16.4,
+   "cutS": 13.8,
+   "cut": "model",
+   "skin": "2.7 % in 478 ms",
+   "doneS": 30.6
+  },
+  {
+   "archetype": "earth-gatekeeper",
+   "key": "magenta",
+   "promptChars": 2311,
+   "paintedS": 17.3,
+   "cutS": 9,
+   "cut": "model",
+   "skin": "3.6 % in 2951 ms",
+   "doneS": 29.2
+  },
+  {
+   "archetype": "earth-druid",
+   "key": "magenta",
+   "promptChars": 2244,
+   "paintedS": 20.8,
+   "cutS": 16,
+   "cut": "model",
+   "skin": "2.2 % in 353 ms",
+   "doneS": 37.2
+  },
+  {
+   "archetype": "earth-neet",
+   "key": "magenta",
+   "promptChars": 2252,
+   "paintedS": 17.4,
+   "cutS": 19,
+   "cut": "model",
+   "skin": "2.5 % in 394 ms",
+   "doneS": 36.8
+  }
+ ]
+}
