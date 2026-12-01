@@ -91,7 +91,9 @@ const CHAR: Record<string, CharSpec> = {
     halo: { file: 'monban-halo', x: 0.5, y: 0.057, size: 0.38 },
     close: { file: 'monban-close', height: 74, face: 0.29, fade: 0.8, halo: { x: 0.503, y: 0.138, size: 0.96 } },
   },
-  'kimorin-sun': { bottom: 10, height: 58, face: 0.22, tint: '#8a3a2e', faces: KIMORIN_FACES },
+  // M-R382 (client 2026-12-01): in the cinema close-up he came out far too big and cut off at the left — pushed in less
+  // (about 1.5×, not 2.5×), so his head and shoulders sit whole in the middle of the screen, in every scene that uses him
+  'kimorin-sun': { bottom: 10, height: 58, face: 0.22, tint: '#8a3a2e', faces: KIMORIN_FACES, bustMax: 1.1 },
   // KIMORIN before the dragon (no wing) and at the gate (sunglasses on, no eye glow)
   'kimorin-n': { bottom: 10, height: 58, face: 0.22, tint: '#8a3a2e', faces: facesOf('kimorin-n', POSES) },
   'kimorin-g': { bottom: 10, height: 58, face: 0.22, tint: '#8a3a2e', faces: facesOf('kimorin-g', POSES) },

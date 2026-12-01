@@ -705,11 +705,13 @@ export const DAY2: Step[] = [
   { t: 'bgm', track: null, fade: 4 },
   { t: 'black', fade: 0.8 }, // 暗くフェード（0.8秒で暗く：QA 12 R39）
   { t: 'still', image: 's/d2-moon-bed-nowing', shot: 'moon-bed' }, // 月の神殿のベッドに、KIMORINとうんちピンポンくん。KIMORINは、もう、すやすや
-  { t: 'wait', s: 2 },
-  // M-R362 (client 2026-11-29): the sleep talk is back (in their sleep; awake he still says 「うんちピンポンくん」); {bati} at
-  // the pillow (「まだ、ぜんぜん眠くない」「明日まで、いっぱい、おしゃべりしよ！」) is cut
-  { t: 'say', who: 'KIMORIN', text: '……うんちピンポンくん、、、いや、、、うんぽん、、、' }, // 寝言
-  { t: 'say', who: 'うんちピンポンくん', text: '……うんぽーん、、、' }, // 寝言
+  { t: 'wait', s: 1 },
+  // M-R382 (client 2026-12-01): KIMORIN says good night, then falls asleep; the sleep talk in three lines
+  { t: 'say', who: 'KIMORIN', text: 'それでは、おやすみなさいです。' },
+  { t: 'wait', s: 1.4 }, // すやすや寝息を立てはじめる
+  { t: 'say', who: 'KIMORIN', text: '……うんちピンポンくん、、、' }, // 寝言
+  { t: 'say', who: 'KIMORIN', text: '……いや、、、うんぽん、、、' }, // 寝言
+  { t: 'say', who: 'うんちピンポンくん', text: '……うんポーン、、、' }, // 寝言
   // M-R334: the profile look is confirmed and its mana taken at the bowl of water (D03-S004); a look of the preset forms is
   // confirmed without mana when the day is finished (POST /me/journey/complete → LookService.confirmFirstLook)
   { t: 'black', fade: 0.8 }, // 暗くフェード
