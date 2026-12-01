@@ -1,7 +1,7 @@
 {
  "model": "runware:109@1",
- "calls": 471,
- "usd": 0.284,
+ "calls": 475,
+ "usd": 0.2864,
  "note": "the first run (2026-11-30) stopped before writing its costs: its calls are counted at $0.0006 each (the price Runware reported for runware:109@1)",
  "items": {
   "chibi-bossg": 0.0006,
@@ -471,6 +471,10 @@
   "gacha-s-boy-pluto-scarf-red": 0.0006,
   "gacha-s-boy-saturn-maou-black": 0.0006,
   "gacha-s-boy-uranus-alchemist-green": 0.0006,
-  "gacha-s-boy-venus-letter-white": 0.0006
+  "gacha-s-boy-venus-letter-white": 0.0006,
+  "gacha-g-man-earth-futon-green-age": 0.0006,
+  "gacha-g-man-earth-gamer-black-age": 0.0006,
+  "gacha-g-man-earth-neet-pink-age": 0.0006,
+  "gacha-g-man-earth-priest-white-age": 0.0006
  }
 }
