@@ -242,6 +242,8 @@ const D3M_THREE: Shot = {
   reframe: 0.05,
   layers: [
     { src: 'obolon', x: 50, y: 63.5, h: 8.5, float: true },
+    // M-R386: {inviter} stands beside OBOLON in the morning (no lines)
+    { src: '@inviter', x: 66, y: 74, h: 17, tone: 'brightness(0.92)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.5)', reflect: true },
     { src: 'unchi-pinpon', x: 51, y: 88.5, h: 7.5, blur: 0.8, tone: 'brightness(0.85) saturate(0.95)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.6)', reflect: true },
     { src: '@bati', x: 60.5, y: 89, h: 7, blur: 0.8, tone: 'brightness(0.9)', key: D3M_MOON_KEY, rim: 'rgba(190,215,255,.6)', reflect: true },
     {

@@ -687,6 +687,30 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
   // M-R380 (client 2026-12-01): {bati}'s 「『覚えといて』って言ってね」 is cut
+  // M-R386 (client 2026-12-01): the inviter joins on day 2 (invite-only: everyone has one) — across the great hall comes
+  // {inviter} in their own persona, a name tag over the head; 「やぁ！」 as text only; then KIMORIN asks to be a dachi too
+  { t: 'still', image: 's/d2-moon-in', fade: 0.6 },
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'footsteps' },
+  { t: 'sprite', image: '@inviter' },
+  { t: 'wait', s: 1.4 },
+  { t: 'say', who: '{inviter}', text: 'やぁ！' }, // 文字だけ。声は出さない
+  { t: 'se', sound: 'chime' },
+  { t: 'caption', text: '{inviter}がダチになった' },
+  { t: 'set', key: 'f_dachi_inviter', value: 'true' },
+  { t: 'set', key: 'f_d04_dachi_inviter', value: 'true' },
+  { t: 'set', key: 'f_d04_inviter_dachi', value: 'true' },
+  { t: 'sprite', image: null },
+  // ピロン。チャットが開く（{inviter}との会話ができるようになった）— the inviter's dachi talk, the オボロカード's unlock point
+  { t: 'se', sound: 'blip' },
+  { t: 'dachivoice', unlock: true },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '私も、うんぽん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。' },
+  { t: 'se', sound: 'chime' },
+  { t: 'caption', text: 'KIMORINがダチになった' },
+  { t: 'set', key: 'f_dachi_kimorin', value: 'true' },
+  { t: 'set', key: 'f_kimorin_dachi', value: 'true' },
+  { t: 'sprite', image: null },
 
   // M-R207: Bluena and the Moon atelier moved to the morning of day 3 (D04-S002); the 24 hours until then are {bati}'s
   { t: 'scene', id: 'D03-S009' }, // 月で眠る／{bati}と話す24時間

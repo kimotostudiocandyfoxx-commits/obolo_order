@@ -301,7 +301,14 @@
   "ヒポキン": "Alnilam--4st-hq",
   "フリージー": "Schedar--3st-hq",
   "大根カイザー": "Gacrux--6st-growl-hq",
-  "バティ": "Leda-+3st-hq"
+  "バティ": "Leda-+3st-hq",
+  "サーぽん": "スシモン（Fish Audio）",
+  "ガリみ♡": "スシモン（Fish Audio）",
+  "えびすけ": "スシモン（Fish Audio）",
+  "ウニまる": "スシモン（Fish Audio）",
+  "いかチョロ": "スシモン（Fish Audio）",
+  "しゃりお": "スシモン（Fish Audio）",
+  "かにぶぅ": "スシモン（Fish Audio）"
  },
  "model": "gemini-2.5-pro-preview-tts"
 }

@@ -504,34 +504,10 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'sprite', image: null },
   { t: 'countdown', text: D3_COUNTDOWN },
   { t: 'still', image: 's/moon-surface', fade: 0.8 }, // 月の神殿の外の、月の広場。白い砂の上に、ロケットの発射台。空に、青い地球
-  // nobody invited (an operator's invitation, M-R343): no one walks up
-  { t: 'branch', key: 'f_inviter', cases: { none: 'd3-plaza-end' }, otherwise: 'd3-inviter' },
-  { t: 'label', id: 'd3-inviter' },
-  { t: 'se', sound: 'footsteps' },
-  // 広場の向こうから、{inviter}が自分で選んだ宇宙での姿で歩いてくる。頭の上に、名札『{inviter}』
-  { t: 'sprite', image: '@inviter' },
-  { t: 'wait', s: 1.4 },
-  { t: 'say', who: '{inviter}', text: 'やぁ！' }, // 文字だけ。声は出さない
-  { t: 'se', sound: 'chime' },
-  { t: 'caption', text: '{inviter}がダチになった' },
-  { t: 'set', key: 'f_dachi_inviter', value: 'true' },
-  { t: 'set', key: 'f_d04_dachi_inviter', value: 'true' },
-  { t: 'set', key: 'f_d04_inviter_dachi', value: 'true' },
-  { t: 'sprite', image: null },
-  // ピロン。チャットが開く（{inviter}との会話ができるようになった）— the inviter's dachi talk (POST /dachi/inviter), the
-  // オボロカード's unlock point (DACHI_CHAT_OPEN)
-  { t: 'se', sound: 'blip' },
-  { t: 'dachivoice', unlock: true },
-  { t: 'label', id: 'd3-plaza-end' },
-  // 094b8a43: KIMORIN asks to be a dachi too (he is everyone's dachi in the great hall: components/atelier/MoonTabs)
-  { t: 'still', image: 's/moon-surface' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '私も、うんぽん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。' },
-  { t: 'se', sound: 'chime' },
-  { t: 'caption', text: 'KIMORINがダチになった' },
-  { t: 'set', key: 'f_dachi_kimorin', value: 'true' },
-  { t: 'set', key: 'f_kimorin_dachi', value: 'true' },
-  { t: 'sprite', image: 'obolon' },
+  // M-R386 (client 2026-12-01): the inviter and KIMORIN became dachi on day 2 — they are on the plaza for the card talk
+  { t: 'sprite', image: ['@inviter', 'kimorin-sun'] },
+  { t: 'wait', s: 0.8 },
+  { t: 'sprite', image: ['@inviter', 'obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: 'もし、、、{name}の周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。' },
   { t: 'say', who: 'OBOLON', text: 'その時は、、、このOboloカードを、見せるんだ。' },
   // {name}のOboloカードが、ふわりと出る（小さくて、シンプルな、魔法のカード）。タップすると、すっとしまわれる

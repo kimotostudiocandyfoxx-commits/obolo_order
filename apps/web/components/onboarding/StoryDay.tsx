@@ -30,7 +30,8 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
   // M-R352 (D04-S007): the inviter walks across the Moon plaza in their own space look
   const [inviterLook, setInviterLook] = useState<string | undefined>(undefined);
   useEffect(() => {
-    if (day !== 3 || !me?.invitedByName) return;
+    // M-R386: the inviter joins on day 2 and stands in the morning of day 3
+    if ((day !== 2 && day !== 3) || !me?.invitedByName) return;
     let live = true;
     void getApi()
       .inviter()

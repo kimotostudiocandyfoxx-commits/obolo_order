@@ -41,8 +41,9 @@ describe('M-R352: days 3–10 end on the Moon after the send', () => {
     for (let day = 3; day <= 10; day++)
       for (const s of [...STORIES[day].steps, ...STORIES_NEW_HOMES[day].steps]) if (s.t === 'set' || s.t === 'choice' || s.t === 'branch') expect(old).not.toContain(s.key);
   });
-  it('day 3: the dachi talk opens on the Moon plaza — the オボロカード unlock point', () => {
+  it('M-R386: the dachi talk opens on day 2, when the inviter walks up in the great hall — the オボロカード unlock point', () => {
     expect(DACHI_CHAT_OPEN).toBe('f_d04_dachi_chat_open');
-    for (const set of [STORIES, STORIES_NEW_HOMES]) expect(set[3].steps.some((s) => s.t === 'dachivoice' && !!s.unlock)).toBe(true);
+    for (const set of [STORIES, STORIES_NEW_HOMES]) expect(set[2].steps.some((s) => s.t === 'dachivoice' && !!s.unlock)).toBe(true);
+    expect(STORIES_NEW_HOMES[3].steps.some((s) => s.t === 'dachivoice' && !!s.unlock)).toBe(false);
   });
 });
