@@ -1,44 +1,17 @@
-# UI art — 2026-12-01T11:49:03.086Z
+# UI art — 2026-12-01T11:52:54.320Z
 
-Seedream 5.0 Pro / 40枚 / 約259円
+Seedream 5.0 Pro / 13枚 / 約38円
 
-- ✅ mvs11/c-ebi-dance
-- ✅ mvs11/c-ebi-kime
-- ✅ mvs11/c-ebi-runfront
-- ✅ mvs11/c-gari-kime
-- ✅ mvs11/c-gari-pompom
-- ✅ mvs11/c-gari-runback
-- ✅ mvs11/c-gari-wave
-- ✅ mvs11/c-ika-enter
-- ✅ mvs11/c-ika-kime
-- ✅ mvs11/c-ika-pompom
-- ✅ mvs11/c-ika-runfront
-- ✅ mvs11/c-kani-kime
-- ✅ mvs11/c-kani-runfront
-- ✅ mvs11/c-sapon-climb
-- ✅ mvs11/c-sapon-kime
-- ✅ mvs11/c-sapon-mic
-- ✅ mvs11/c-sapon-runback
-- ✅ mvs11/c-sapon-tuna
-- ✅ mvs11/c-shari-groove
-- ✅ mvs11/c-shari-kime
-- ✅ mvs11/c-shari-launch
-- ✅ mvs11/c-shari-runback
-- ✅ mvs11/c-shari-runfront
-- ✅ mvs11/c-shari-think
-- ✅ mvs11/c-uni-climb
-- ✅ mvs11/c-uni-kime
-- ✅ mvs11/c-uni-pompom
-- ✅ mvs11/c-uni-runfront
-- ✅ mvs11/p-cockpit
-- ✅ mvs11/p-cockpit-saturn
-- ✅ mvs11/p-hatch-view
-- ✅ mvs11/p-lineup
-- ✅ mvs11/p-moon-party
-- ✅ mvs11/p-moon-spot
-- ✅ mvs11/p-saturn-ground
-- ✅ mvs11/p-stage
-- ✅ mvs11/p-stairs
-- ✅ mvs11/p-stall
-- ✅ mvs11/p-window
-- ✅ mvs11/p-window-saturn
+- ✅ mvs11/c-brother
+- ✅ mvs11/c-ebi-point
+- ✅ mvs11/c-gari-peek
+- ✅ mvs11/c-kani-dance
+- ✅ mvs11/c-kani-jump
+- ✅ mvs11/c-kimorin-dance
+- ✅ mvs11/c-kimorin-stunned
+- ✅ mvs11/c-obolon
+- ✅ mvs11/c-sapon-dance
+- ✅ mvs11/c-sapon-peek
+- ✅ mvs11/c-shari-peek
+- ✅ mvs11/c-sister
+- ✅ mvs11/c-uni-spin
