@@ -1,44 +1,9 @@
-# UI art — 2026-12-01T01:55:06.801Z
+# UI art — 2026-12-01T02:00:53.943Z
 
-Seedream 5.0 Pro / 40枚 / 約608円
+Seedream 5.0 Pro / 5枚 / 約75円
 
-- ✅ mvs6/01-shari-mouth
-- ✅ mvs6/02-far-kimorin-back
-- ✅ mvs6/03-lasers
-- ✅ mvs6/04-sapon-mic
-- ✅ mvs6/13-gari-pompom
-- ✅ mvs6/14-uni-pompom
-- ✅ mvs6/15-kani-pompom
-- ✅ mvs6/16-ika-pompom
-- ✅ mvs6/17-sapon-tuna
-- ✅ mvs6/18-tuna-close
-- ✅ mvs6/19-shari-run
-- ✅ mvs6/20-ebi-dash
-- ✅ mvs6/21-sapon-hatch
-- ✅ mvs6/22-uni-hatch
-- ✅ mvs6/23-ika-hatch
-- ✅ mvs6/24-shari-launch
-- ✅ mvs6/25-liftoff
-- ✅ mvs6/26-soar
-- ✅ mvs6/27-watch-fly
-- ✅ mvs6/28-obolon-up
-- ✅ mvs6/29-moon-below
-- ✅ mvs6/30-gari-window
-- ✅ mvs6/31-shari-groove
-- ✅ mvs6/32-lounge-empty
-- ✅ mvs6/33-ebi-dance
-- ✅ mvs6/34-uni-spin
-- ✅ mvs6/35-sapon-dance
-- ✅ mvs6/36-kani-dance
-- ✅ mvs6/37-kimorin-dance
-- ✅ mvs6/38-user-dance
-- ✅ mvs6/39-ebi-point
-- ✅ mvs6/40-saturn-near
-- ✅ mvs6/41-shari-think
-- ✅ mvs6/42-land-1
-- ✅ mvs6/43-land-2
-- ✅ mvs6/44-land-3
-- ✅ mvs6/45-sapon-peek
-- ✅ mvs6/46-gari-peek
-- ✅ mvs6/47-shari-peek
-- ✅ mvs6/48-shari-jump
+- ✅ mvs5/roll-7-ika
+- ✅ mvs6/49-kani-jump
+- ✅ mvs6/50-saturn-aerial
+- ✅ mvs6/51-brother
+- ✅ mvs6/52-sister
