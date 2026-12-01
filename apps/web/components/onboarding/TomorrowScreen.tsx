@@ -42,7 +42,7 @@ export function TomorrowScreen({
   /** M-R384: music from the press of the skip until the next day begins (lib/onboarding/skipMusic.ts) */
   music?: string;
   /** M-R383: the picture behind (and the one the skip turns it into) — lib/onboarding/stories.ts waitArt */
-  art?: { still: string; skip?: string };
+  art?: { still: string; skip?: string; zoom?: number; origin?: string };
   /**
    * A wait that cannot be skipped (into day 4 / day 8, client 2026-11-28; lib/onboarding/waitWords.ts): its words under
    * the countdown, and 〔{bati}と話す〕 + 〔ダチのホームへ〕 instead of the skip button. `bati` = the name.
@@ -182,7 +182,7 @@ export function TomorrowScreen({
       {art && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/onboarding/${art.still}.jpg`} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+          <img src={`/onboarding/${art.still}.jpg`} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ transform: `scale(${art.zoom ?? 1})`, transformOrigin: art.origin ?? '50% 50%' }} />
           {art.skip && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -190,7 +190,7 @@ export function TomorrowScreen({
               alt=""
               aria-hidden
               className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${awake ? 'wait-awake' : ''}`}
-              style={{ opacity: awake ? 1 : 0, transition: 'opacity 0.18s ease-out' }}
+              style={{ opacity: awake ? 1 : 0, transition: 'opacity 0.18s ease-out', transform: `scale(${art.zoom ?? 1})`, transformOrigin: art.origin ?? '50% 50%' }}
             />
           )}
           {/* the clock reads over it: the picture darkened toward the middle */}
