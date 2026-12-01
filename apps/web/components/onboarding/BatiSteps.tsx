@@ -56,10 +56,10 @@ const isForms = (r: HatchResult): r is HatchForms => typeof r === 'object' && !!
 
 /** where the four orbs float and the forms stand (percent of the screen: two by two above the bowl) */
 const SPOTS: { left: number; top: number }[] = [
-  { left: 27, top: 26 },
-  { left: 73, top: 26 },
-  { left: 27, top: 56 },
-  { left: 73, top: 56 },
+  { left: 27, top: 25 },
+  { left: 73, top: 25 },
+  { left: 27, top: 53 },
+  { left: 73, top: 53 },
 ];
 /** the shortest ritual (the orbs must be seen rising before they burst), and the time between two bursts */
 const RISE_MS = 5200;
@@ -149,7 +149,7 @@ export function BatiGacha({ egg, forms, onPick, onDone, light }: { egg?: BatiEgg
               data-testid="bati-form"
               onClick={() => void pick(f)}
               disabled={!all || !!chosen}
-              className="absolute flex w-[44vw] max-w-[200px] -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-all duration-700"
+              className="absolute flex w-[44vw] max-w-[200px] flex-col items-center transition-all duration-700"
               style={{ left: me ? '50%' : `${s.left}%`, top: me ? '46%' : `${s.top}%`, opacity: away ? 0 : 1, transform: `translate(-50%, -50%) scale(${me ? 1.35 : 1})` }}
             >
               <span className="form-pop flex h-[22svh] w-full items-end justify-center">

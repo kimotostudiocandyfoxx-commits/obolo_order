@@ -1,0 +1,48 @@
+{
+  "note": "The food gacha as the app paints it: おにぎり (hash) — the app's forms and prompts (scripts/look-lab/bati-app-queue.mjs), painted and cut by scripts/look-lab/bati-flash.mjs",
+  "batiFlash": true,
+  "out": "design/look-lab/bati-app",
+  "redo": [],
+  "model": "bytedance:seedream@5.0-flash",
+  "sizes": [
+    [
+      1024,
+      1024
+    ],
+    [
+      1280,
+      1280
+    ],
+    [
+      1536,
+      1536
+    ]
+  ],
+  "pulls": [
+    {
+      "id": "onigiri",
+      "items": [
+        {
+          "id": "onigiri-1-fairy",
+          "name": "おにぎりの妖精",
+          "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"おにぎり\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a tiny fairy with translucent warm wings and a puffy dress, holding a big shiny spoon like a magic wand. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+        },
+        {
+          "id": "onigiri-2-ryu",
+          "name": "ずるずるおにぎり龍",
+          "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"おにぎり\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a cute long Eastern-style dragon with little whiskers and small soft antlers, coiled playfully. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+        },
+        {
+          "id": "onigiri-3-chick",
+          "name": "おにぎりひよこ",
+          "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"おにぎり\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round fluffy baby chick with tiny wings, half out of its shell. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+        },
+        {
+          "id": "onigiri-4-bear",
+          "name": "おにぎりぐま",
+          "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"おにぎり\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round little bear cub with small round ears, standing proudly. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+        }
+      ]
+    }
+  ]
+}
