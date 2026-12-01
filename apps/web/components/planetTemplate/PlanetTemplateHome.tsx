@@ -25,7 +25,10 @@ import {
 } from "@/lib/planetTemplate/config";
 import {
   clamp,
+  hasFresh,
   isDrag,
+  nextWork,
+  refill,
   replace,
   seat,
   type Crowd,
@@ -91,6 +94,10 @@ export interface TemplateHooks {
   playStage?: PlayStage;
   /** the profile's middle takes the whole screen under the top row and the name (Saturn's 2D stage) */
   profileFull?: boolean;
+  /** a figure was tapped: its work's own sound starts here, inside the tap (Saturn: the kororin's voice, client 2026-12-01) */
+  tapStart?: (w: HomeWork) => void;
+  /** a work that may be tapped soon (on the home, next in the queue): its sound is fetched ahead (Saturn) */
+  warm?: (w: HomeWork) => void;
 }
 
 export type HomeEvent = "open" | "play" | "sky" | "profile";
@@ -132,6 +139,7 @@ export function PlanetTemplateHome({
   onEvent,
   cast,
   firstVisit = false,
+  lead,
 }: {
   planet: HomePlanet;
   view: PlanetHomeView | null;
@@ -144,6 +152,8 @@ export function PlanetTemplateHome({
   onEvent?: (e: HomeEvent, id?: string) => void;
   /** M-R368 (client 2026-11-30): the first visit in the story (D04-S003) — only the kororins and ▶: no sky, no own place */
   firstVisit?: boolean;
+  /** M-R386 (client 2026-12-01): the person who comes first (the inviter on the first Saturn visit) — their name small under their figure, and first in ▶'s groove */
+  lead?: string | null;
 }) {
   const cfg = useMemo(
     () => templateConfig(planet, hooks.config),
@@ -327,11 +337,24 @@ export function PlanetTemplateHome({
     ly: number;
     lt: number;
   } | null>(null);
+  // Saturn (client 2026-12-01): what has been heard on the floor and in ▶'s groove (work id → when); a kororin says its
+  // next line not heard yet, and a popped one is replaced by one with something new (refill) — it never runs out
+  const heard = useRef(new Map<string, number>());
+  const floor = motion.kind === "floor";
+  const workOf = useCallback(
+    (p: HomePerson) =>
+      floor ? (nextWork(p.works, heard.current) ?? p.works[0]) : p.works[0],
+    [floor],
+  );
+  const tapStart = hooks.tapStart;
   const openPerson = useCallback(
     (p: HomePerson, seatN: number | null) => {
-      const work = p.works[0];
+      const work = workOf(p);
       const b = seatN != null ? mo.current.get(seatN) : null;
       if (work) snd.current.cue(planet, "tap");
+      // Saturn: the voice starts with the pop's sound, inside the tap (fetched ahead: no wait)
+      if (work && tapStart) tapStart(work);
+      if (work && floor) heard.current.set(work.id, Date.now());
       // the cast's voice starts inside the tap itself (handoff 08 §3: a moment later a phone would not let it sound)
       if (work)
         tapVoice(planet, work, planet === "pluto" ? storedBookSpeed() : 1);
@@ -343,8 +366,20 @@ export function PlanetTemplateHome({
           from: b ? { x: b.x, y: b.y, size: b.size, flip: b.flip } : null,
         });
     },
-    [planet],
+    [planet, workOf, tapStart, floor],
   );
+  // Saturn: the voices of the kororins on the floor and the next few waiting are fetched ahead
+  const warm = hooks.warm;
+  useEffect(() => {
+    if (!warm) return;
+    for (const p of [
+      ...crowd.seats.map((x) => x.person),
+      ...crowd.queue.slice(0, 4),
+    ]) {
+      const w = workOf(p);
+      if (w) warm(w);
+    }
+  }, [crowd, warm, workOf]);
   const figureHandlers = (n: number, p: HomePerson) => ({
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
       if (e.button > 0 || pinch.current.count >= 2) return;
@@ -369,6 +404,9 @@ export function PlanetTemplateHome({
       } catch {
         // a synthetic event has no capture
       }
+      // the touch: its voice is surely ready by the time the finger lifts
+      const w = warm && workOf(p);
+      if (w) warm(w);
     },
     onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
       const d = press.current;
@@ -437,7 +475,14 @@ export function PlanetTemplateHome({
         setTimeout(
           () =>
             setCrowd((c) => {
-              const next = replace(c, (p) => p.id === gone);
+              // Saturn: a new kororin always comes in (something not heard yet first, then round again)
+              const next = floor
+                ? refill(
+                    c,
+                    (p) => p.id === gone,
+                    (p) => hasFresh(p.works, heard.current),
+                  )
+                : replace(c, (p) => p.id === gone);
               if (!next.seats.length && c.seats.length && cfg.play.doneLine)
                 toast(cfg.play.doneLine);
               return next;
@@ -447,7 +492,7 @@ export function PlanetTemplateHome({
       }
       return null;
     });
-  }, [cfg.play.doneLine, toast]);
+  }, [cfg.play.doneLine, toast, floor]);
 
   // --- the sky: pinch in (or ctrl + wheel on a computer) goes up; the first visit says how, once (M-R295) ---------
   const skyOn = !firstVisit && !!(cfg.sky && hooks.sky);
@@ -705,6 +750,11 @@ export function PlanetTemplateHome({
                   draggable={false}
                 />
               )}
+              {lead && st.person.id === lead && (
+                <span className={s.lead} data-testid="lead-name">
+                  {st.person.name}
+                </span>
+              )}
               {motion.kind === "floor" ? (
                 <>
                   <Shades kind={shadesOf(st.n)} className={s.shades} />
@@ -752,6 +802,8 @@ export function PlanetTemplateHome({
           opener={opener}
           figure={hooks.figure}
           stage={hooks.playStage}
+          heard={heard.current}
+          lead={lead ?? undefined}
           onEnd={(finished) => {
             setPlaying(null);
             if (finished && cfg.play.doneLine) toast(cfg.play.doneLine);

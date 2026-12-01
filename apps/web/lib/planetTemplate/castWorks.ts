@@ -1,5 +1,6 @@
 import { JOURNEY_LAST_DAY, PLANET_HOMES, type HomePlanet, type HomeRel, type HomeWork, type PlanetHomeView, type PlanetSongView } from '@obolo/shared';
 import data from './castWorks.json';
+import saturnMore from './castSaturnMore.json';
 import { dachiOf, KIMORIN, MIKIE, oshiOn, ROSTER_FIRST_DAY, ROSTER_LAST_DAY, type RosterPerson } from './roster';
 import { MIKIE_DRILL_MV } from '../onboarding/lap2/mars';
 import { kimorinName, KIMORIN_STAR_DAY } from '../story/kimorinStar';
@@ -140,6 +141,32 @@ export function castWork(planet: HomePlanet, c: CastWorks, rel: HomeRel, flownAt
   }
 }
 
+/**
+ * Client 2026-12-01: the Sushimon's further Saturn lines — about five more each, so a popped kororin is always followed by
+ * one not heard yet (castSaturnMore.json; their voices made by the Story voices workflow in each Sushimon's own Fish
+ * voice, design/story-voices-saturn-sushimon.json, and kept as public/planets/cast/<key>/saturn-<n>.mp3, n = 2…).
+ * The first line stays the story team's own (castWorks.json `saturn`, saturn.mp3).
+ */
+export const CAST_SATURN_MORE: Readonly<Record<string, readonly string[]>> = saturnMore;
+/**
+ * The Sushimon whose further lines have their voice files. A key not listed: its lines are shown as words only (a
+ * placeholder until the voices are made — url null, the bubble stays as long as a voiced line would).
+ */
+export const CAST_SATURN_MORE_VOICED: ReadonlySet<string> = new Set<string>(['sapon', 'gari', 'ebi', 'uni', 'ika', 'shari', 'kani']);
+/** the id of a cast member's n-th Saturn line (n ≥ 2; the first is castWorkId(key, 'saturn')) */
+export const castSaturnId = (key: string, n: number) => `${castWorkId(key, 'saturn')}-${n}`;
+
+/** all of a cast member's Saturn lines, newest first: the first (their own) and then the further ones, a second apart */
+export function castSaturnWorks(c: CastWorks, rel: HomeRel, flownAt: string): HomeWork[] {
+  const first = castWork('saturn', c, rel, flownAt);
+  const t = Date.parse(flownAt) || 0;
+  const voiced = CAST_SATURN_MORE_VOICED.has(c.key);
+  const more = (CAST_SATURN_MORE[c.key] ?? []).map(
+    (text, i): HomeWork => ({ ...first, id: castSaturnId(c.key, i + 2), text, url: voiced ? castAsset(c.key, `saturn-${i + 2}.mp3`) : null, flownAt: new Date(t - (i + 1) * 1000).toISOString() }),
+  );
+  return [first, ...more];
+}
+
 /** Mars: the looping film under the song (the Sushimon only) */
 export const castMv = (c: CastWorks): string | null => (c.hasMv ? castAsset(c.key, 'mv.mp4') : null);
 
@@ -196,9 +223,14 @@ export function castOn(o: CastDay): { person: RosterPerson; rel: HomeRel; cast: 
   });
 }
 
-/** the cast's works on `planet` that day, newest first from `before` (one minute apart, in the order they come around) */
+/** the cast's works on `planet` that day, newest first from `before` (one minute apart, in the order they come around; Saturn: all their lines) */
 export function castAround(planet: HomePlanet, o: CastDay, before = Date.now()): HomeWork[] {
-  return castOn(o).map((x, i) => withKimorinName(castWork(planet, x.cast, x.rel, new Date(before - (i + 1) * 60_000).toISOString()), o.day));
+  return castOn(o).flatMap((x, i) => {
+    const at = new Date(before - (i + 1) * 60_000).toISOString();
+    // Saturn: every line of theirs (client 2026-12-01 — the Sushimon have several), the rest one work each
+    const ws = planet === 'saturn' ? castSaturnWorks(x.cast, x.rel, at) : [castWork(planet, x.cast, x.rel, at)];
+    return ws.map((w) => withKimorinName(w, o.day));
+  });
 }
 
 /**

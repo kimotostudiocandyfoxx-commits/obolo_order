@@ -1025,3 +1025,18 @@
 .dim .crowd .fig {
   pointer-events: none;
 }
+
+/* M-R386 (client 2026-12-01): the one who comes first (the inviter on the first Saturn visit) — their name small under the figure */
+.lead {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, 2px);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(20, 10, 34, 0.62);
+  color: #fff;
+  font: 800 9px/1.3 var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}

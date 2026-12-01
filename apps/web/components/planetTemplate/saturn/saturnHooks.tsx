@@ -5,18 +5,23 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import {
   bubbleX,
   grooveAt,
-  grooveEndMs,
-  grooveRides,
+  grooveOrder,
+  grooveRide,
+  leadRider,
+  nextRider,
   pileStart,
   pileStep,
   POP,
-  RECORD_LABEL,
   rideAngle,
+  rideEndMs,
   ridePopMs,
   VOICE_AFTER_POP_MS,
+  wordsMs,
   type PileBall,
+  type Ride,
 } from '@/lib/planetTemplate/saturn';
-import { soundScope, trackMedia } from '@/lib/planetTemplate/sfx';
+import { onVoiceEnd, startVoice, stopVoice, voiceOf, warmVoice } from '@/lib/planetTemplate/kororinVoice';
+import { soundScope } from '@/lib/planetTemplate/sfx';
 import type { TemplateHooks } from '../PlanetTemplateHome';
 import type { PlayStageProps } from '../PlayView';
 import type { ProfilePerson } from '../Profile';
@@ -35,19 +40,8 @@ export interface SaturnDeps {
   room: string;
 }
 
-/** a voice plays once (a voice in the text-to-speech queue, "tts:", has no sound of its own) */
-function playVoice(w: HomeWork | undefined): HTMLAudioElement | null {
-  const url = w?.url;
-  if (!url || url.startsWith('tts:')) return null;
-  try {
-    // tracked: ▶'s club music dips under it (M-R275)
-    const a = trackMedia(new Audio(url));
-    a.play().catch(() => undefined);
-    return a;
-  } catch {
-    return null;
-  }
-}
+/** a voice plays once, now (a voice in the text-to-speech queue, "tts:", has no sound of its own): buffered ahead by warmVoice */
+const playVoice = (w: HomeWork | undefined): HTMLAudioElement | null => startVoice(w);
 const wordsOf = (w: HomeWork | undefined) => (w?.text || w?.title || '').trim();
 const chibiOf = (p: { chibi?: string | null; figure: string | null }) => p.chibi ?? p.figure ?? '';
 
@@ -65,30 +59,41 @@ function Drops({ x, y, r }: { x: number; y: number; r: number }) {
 }
 
 /**
- * 04 §1 a kororin tapped on the home: it pops where it is, the chibi jumps out and says its words in the maker's voice
- * (the words above, 「by 名前」 small below — that opens their profile); then it waves and goes home into the record,
- * and the next in the queue falls in. The home stays as it is (no zoom, no dim).
+ * 04 §1 a kororin tapped on the home: it pops where it is (the pop's sound and the voice already started inside the tap,
+ * client 2026-12-01), the chibi is out at once and stands still while it says its words in the maker's voice (the words
+ * above, 「by 名前」 small below — that opens their profile). The words stay until the voice has ended; then the chibi
+ * fades where it is and the next in the queue falls in. The home stays as it is (no zoom, no dim).
  */
 function KororinPop({ o }: { o: OpenWork }) {
-  const [phase, setPhase] = useState<'pop' | 'talk' | 'quiet' | 'away'>('pop');
+  const [phase, setPhase] = useState<'pop' | 'talk' | 'away'>('pop');
   const close = useRef(o.close);
   close.current = o.close;
+  const words = wordsOf(o.work);
   useEffect(() => {
-    let voice: HTMLAudioElement | null = null;
-    const ts = [
-      setTimeout(() => setPhase('talk'), POP.bubbleMs),
-      setTimeout(() => (voice = playVoice(o.work)), POP.voiceMs),
-      setTimeout(() => setPhase('quiet'), POP.quietMs),
-      setTimeout(() => setPhase('away'), POP.awayMs),
-      setTimeout(() => close.current(), POP.doneMs),
-    ];
+    const t0 = performance.now();
+    const ts: ReturnType<typeof setTimeout>[] = [setTimeout(() => setPhase('talk'), POP.bubbleMs)];
+    let over = false;
+    // the voice is over (or there is none): the words stay at least minTalkMs from the tap, then the chibi fades
+    const end = () => {
+      if (over) return;
+      over = true;
+      const wait = Math.max(0, POP.minTalkMs - (performance.now() - t0), POP.bubbleMs - (performance.now() - t0));
+      ts.push(setTimeout(() => setPhase('away'), wait + POP.awayAfterMs));
+      ts.push(setTimeout(() => close.current(), wait + POP.doneAfterMs));
+    };
+    // the tap started it (kororinVoice.startVoice); opened some other way: started here
+    const voice = voiceOf(o.work) ?? playVoice(o.work);
+    const off = voice ? onVoiceEnd(voice, end) : null;
+    if (!voice) ts.push(setTimeout(end, wordsMs(words) - POP.minTalkMs));
     return () => {
       ts.forEach(clearTimeout);
-      voice?.pause();
+      off?.();
+      stopVoice(o.work);
     };
+    // the work popped (its words come with it)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [o.work]);
   const at = o.from ?? { x: 195, y: 520, size: 1 };
-  const words = wordsOf(o.work);
   // the words above the one speaking (the prototype: its middle kept within 24%–76% of the screen); a wide bubble is
   // then pushed in just enough to stay whole on the screen
   const bub = useRef<HTMLDivElement>(null);
@@ -107,11 +112,8 @@ function KororinPop({ o }: { o: OpenWork }) {
         </div>
       )}
       <Drops x={at.x} y={at.y} r={29 * at.size} />
-      <div
-        className={`${m.chibi} ${phase === 'quiet' ? m.wave : ''} ${phase === 'away' ? m.away : ''}`}
-        style={phase === 'away' ? { left: `${RECORD_LABEL.x * 100}%`, top: `${RECORD_LABEL.y * 100}%` } : { left: `clamp(64px, ${at.x}px, calc(100% - 64px))`, top: at.y }}
-        data-testid="pop-chibi"
-      >
+      {/* client 2026-12-01: the chibi that jumps out stays still (no bounce, no wave, no flying off) */}
+      <div className={`${m.chibi} ${phase === 'away' ? m.away : ''}`} style={{ left: `clamp(64px, ${at.x}px, calc(100% - 64px))`, top: at.y }} data-testid="pop-chibi">
         <img src={chibiOf(o.person)} alt="" draggable={false} />
       </div>
       {phase === 'talk' && (
@@ -157,72 +159,95 @@ function useBox<T extends HTMLElement>() {
  * 04 §2 ▶ the groove: on the close-up of the record the kororins ride its groove from the back (top, small) round the
  * left arc to the front (bottom, big), three or four at once; each pops on the left arc, the chibi talks (the words over
  * it, its voice) and keeps riding off. The first three start partway along, so the first talks at about 2.3 s; then
- * one every 2.6 s. All ridden off → it ends (「全部聞いたね」).
+ * one every 2.6 s.
+ * Client 2026-12-01: the cypher keeps flowing — each new ride takes the next line not heard yet (on the floor or here;
+ * everyone's first line, then everyone's second …), never one already heard while an unheard one is left; when all are
+ * heard it goes round again. Nobody with a line at all → it ends.
  */
-function Groove({ cfg, people, onEnd, openProfile }: PlayStageProps) {
+type GrooveRide = Ride & { p: number; w: HomeWork };
+function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps) {
   const { ref, W, H } = useBox<HTMLDivElement>();
   const [ms, setMs] = useState(0);
-  const rides = useRef(grooveRides(people.length));
-  const voiced = useRef(new Set<number>());
-  const voices = useRef<HTMLAudioElement[]>([]);
-  const ended = useRef(false);
+  const rides = useRef<GrooveRide[]>([]);
   const end = useRef(onEnd);
   end.current = onEnd;
+  // what was heard: the home's own record (shared with the floor), else this groove's
+  const own = useRef(new Map<string, number>());
+  const heardRef = useRef(heard ?? own.current);
+  heardRef.current = heard ?? own.current;
   useEffect(() => {
-    rides.current = grooveRides(people.length);
-    voiced.current = new Set();
-    ended.current = false;
+    const order = grooveOrder(people);
+    rides.current = [];
+    if (!order.length) {
+      const id = setTimeout(() => end.current(true), grooveRide(0).startMs);
+      return () => clearTimeout(id);
+    }
     const t0 = performance.now();
     let raf = 0;
+    let k = 0;
     // each kororin pops with the soap-bubble sound (popOrb's popSound)
     const snd = soundScope();
     const popped = new Set<number>();
+    const voiced = new Set<number>();
+    const voices: HTMLAudioElement[] = [];
     const tick = (now: number) => {
       const t = now - t0;
-      setMs(t);
+      // the rides that are due come in, each with the next line not heard yet (its voice fetched ahead)
+      for (let r = grooveRide(k); t >= r.startMs; r = grooveRide(k)) {
+        const riding = new Set(rides.current.filter((x) => !voiced.has(x.k)).map((x) => x.w.id));
+        // M-R386: the inviter rides first (their next line), whatever was heard on the floor
+        const li = k === 0 && lead ? leadRider(order, people, lead, heardRef.current) : -1;
+        const i = li >= 0 ? li : nextRider(order, heardRef.current, riding);
+        k++;
+        if (i == null) continue;
+        rides.current.push({ ...r, p: order[i].p, w: order[i].w });
+        warmVoice(order[i].w);
+      }
+      // the ones ridden off leave the record
+      rides.current = rides.current.filter((r) => t < rideEndMs(r));
       for (const r of rides.current)
         if (!popped.has(r.k) && t >= ridePopMs(r)) {
           popped.add(r.k);
           snd.cue('saturn', 'groovePop');
         }
       for (const r of rides.current)
-        if (!voiced.current.has(r.k) && t >= ridePopMs(r) + VOICE_AFTER_POP_MS) {
-          voiced.current.add(r.k);
-          const a = playVoice(people[r.k]?.works[0]);
-          if (a) voices.current.push(a);
+        if (!voiced.has(r.k) && t >= ridePopMs(r) + VOICE_AFTER_POP_MS) {
+          voiced.add(r.k);
+          heardRef.current.set(r.w.id, Date.now());
+          // the cypher's voices overlap a little: none stops another
+          const a = startVoice(r.w, { alone: false });
+          if (a) voices.push(a);
         }
-      if (t > grooveEndMs(people.length) && !ended.current) {
-        ended.current = true;
-        end.current(true);
-        return;
-      }
+      setMs(t);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    const vs = voices.current;
     return () => {
       cancelAnimationFrame(raf);
       snd.stop();
-      vs.forEach((a) => a.pause());
+      voices.forEach((a) => a.pause());
     };
+    // the people of this play (the lead comes with them)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [people]);
   return (
     <div ref={ref} className={m.groove} data-testid="groove">
       {rides.current.map((r) => {
         const a = rideAngle(r, ms);
-        const p = people[r.k];
+        const p = people[r.p];
         if (a == null || !p) return null;
         const at = grooveAt(a, W, H);
         const popAt = ridePopMs(r);
         const popped = ms >= popAt;
         const fig = p.figure ?? cfg.standIn?.(p.id) ?? p.sprite;
         const spin = -((ms - r.startMs) / 1000) * 140;
-        const words = wordsOf(p.works[0]);
+        const words = wordsOf(r.w);
         return (
-          <div key={r.k} className={`${m.orb} ${popped ? m.popped : ''}`} style={{ transform: `translate3d(${at.x}px,${at.y}px,0) translate(-50%,-50%) scale(${at.s})`, zIndex: popped ? 50 + r.k : 2 }} data-testid="orb">
+          <div key={r.k} className={`${m.orb} ${popped ? m.popped : ''}`} style={{ transform: `translate3d(${at.x}px,${at.y}px,0) translate(-50%,-50%) scale(${at.s})`, zIndex: popped ? 50 + (r.k % 40) : 2 }} data-testid="orb">
             {popped ? <img className={m.orbChibi} src={chibiOf(p)} alt="" draggable={false} /> : <img className={m.orbBall} src={fig} alt="" draggable={false} style={{ transform: `rotate(${spin}deg)` }} />}
             {/* M-R369 (client 2026-11-30): in the cypher every kororin wears round sunglasses — they drop on with a snap */}
             {!popped && <Shades kind="round" className={m.orbShades} />}
+            {!popped && lead === p.id && <span className={m.orbLead}>{p.name}</span>}
             {popped && ms - popAt < 700 && <Drops x={60} y={60} r={50} />}
             {popped && ms >= popAt + VOICE_AFTER_POP_MS && (
               <div className={m.bubo} data-testid="orb-words">
@@ -266,6 +291,8 @@ function Pile({ person, deps }: { person: ProfilePerson; deps: SaturnDeps }) {
     // the person shown (not each new copy of them the home hands down)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [person.id, deps]);
+  // their voices fetched ahead, so a tap sounds at once
+  useEffect(() => works.slice(0, 12).forEach(warmVoice), [works]);
   // ball j (oldest first, falls first) ↔ works newest first
   const n = works.length;
   const workOf = (j: number) => works[n - 1 - j];
@@ -295,20 +322,29 @@ function Pile({ person, deps }: { person: ProfilePerson; deps: SaturnDeps }) {
   const [popped, setPopped] = useState<{ j: number; n: number } | null>(null);
   useEffect(() => {
     if (!popped) return;
-    // pastPop: the pop's sound, then the voice
-    soundScope().cue('saturn', 'profileWork');
-    let voice: HTMLAudioElement | null = null;
-    const v = setTimeout(() => (voice = playVoice(workOf(popped.j))), VOICE_AFTER_POP_MS);
-    const done = setTimeout(() => setPopped(null), 2700);
+    // pastPop: the pop's sound and the voice started with the tap (pop()); the words stay until the voice has ended
+    const w = workOf(popped.j);
+    const t0 = performance.now();
+    const ts: ReturnType<typeof setTimeout>[] = [];
+    const end = () => ts.push(setTimeout(() => setPopped(null), Math.max(0, POP.minTalkMs - (performance.now() - t0)) + POP.awayAfterMs));
+    const voice = voiceOf(w) ?? playVoice(w);
+    const off = voice ? onVoiceEnd(voice, end) : null;
+    if (!voice) ts.push(setTimeout(end, wordsMs(wordsOf(w))));
     return () => {
-      clearTimeout(v);
-      clearTimeout(done);
-      voice?.pause();
+      ts.forEach(clearTimeout);
+      off?.();
+      stopVoice(w);
     };
     // the popped one only
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [popped]);
 
+  // a tap: the pop's sound and the voice start here, inside the gesture (client 2026-12-01: no wait)
+  const pop = (j: number) => {
+    soundScope().cue('saturn', 'profileWork');
+    startVoice(workOf(j));
+    setPopped((p) => ({ j, n: (p?.n ?? 0) + 1 }));
+  };
   const down = useRef<{ j: number; id: number; x: number; y: number; lx: number; ly: number; lt: number; m: number } | null>(null);
   const handlers = (j: number) => ({
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
@@ -347,7 +383,7 @@ function Pile({ person, deps }: { person: ProfilePerson; deps: SaturnDeps }) {
       down.current = null;
       if (!d || !b) return;
       b.drag = false;
-      if (d.m < 6 && !popped) setPopped((p) => ({ j, n: (p?.n ?? 0) + 1 }));
+      if (d.m < 6 && !popped) pop(j);
     },
     onPointerCancel: () => {
       const b = balls.current.find((x) => x.j === j);
@@ -378,7 +414,7 @@ function Pile({ person, deps }: { person: ProfilePerson; deps: SaturnDeps }) {
             role="button"
             tabIndex={0}
             aria-label={wordsOf(workOf(b.j)) || 'コロリン'}
-            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !popped && setPopped({ j: b.j, n: 0 })}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !popped && pop(b.j)}
             data-testid={b.isNew ? 'pile-new' : 'pile-ball'}
             {...handlers(b.j)}
           >
@@ -406,6 +442,9 @@ function Pile({ person, deps }: { person: ProfilePerson; deps: SaturnDeps }) {
 export function saturnHooks(deps: SaturnDeps): TemplateHooks {
   return {
     opener: saturnOpener,
+    // client 2026-12-01: the voice starts inside the tap (with the pop's sound), fetched ahead while the kororin waits
+    tapStart: (w) => void startVoice(w),
+    warm: warmVoice,
     playStage: (o) => <Groove {...o} />,
     profileMiddle: ({ person }) => <Pile key={person.id} person={person} deps={deps} />,
     profileFull: true,

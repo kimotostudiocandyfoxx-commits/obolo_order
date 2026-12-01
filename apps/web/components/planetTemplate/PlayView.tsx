@@ -28,6 +28,10 @@ function Fireflies({ n = 18 }: { n?: number }) {
 export interface PlayStageProps {
   cfg: PlanetTemplateConfig;
   people: HomePerson[];
+  /** Saturn (client 2026-12-01): what was heard on the floor and in the groove (work id → when) — the stage adds to it */
+  heard?: Map<string, number>;
+  /** M-R386: the person who rides first (the inviter on the first Saturn visit), their name small under the ball */
+  lead?: string;
   onEnd: (finished: boolean) => void;
   openProfile: (id: string) => void;
 }
@@ -53,6 +57,8 @@ export function PlayView({
   opener = defaultOpener,
   figure,
   stage,
+  heard,
+  lead,
   onEnd,
   openProfile,
 }: {
@@ -66,6 +72,8 @@ export function PlayView({
   figure?: FigureSlot;
   /** the planet's own stage in place of the visitors (Saturn's groove) */
   stage?: PlayStage;
+  heard?: Map<string, number>;
+  lead?: string;
   onEnd: (finished: boolean) => void;
   openProfile: (id: string) => void;
 }) {
@@ -179,7 +187,7 @@ export function PlayView({
             ))}
           </div>
         ))}
-        {stage?.({ cfg, people, onEnd: (f) => end.current(f), openProfile })}
+        {stage?.({ cfg, people, heard, lead, onEnd: (f) => end.current(f), openProfile })}
         {back && (
           <div className={s.back} data-testid="play-back">
             <img src={back} alt="" draggable={false} />

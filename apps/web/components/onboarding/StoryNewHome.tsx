@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlanetTemplateHome, type HomeEvent, type TemplateMe } from '@/components/planetTemplate/PlanetTemplateHome';
 import { planetHooks } from '@/components/planetTemplate/planetHooks';
 import type { Work as AtelierWork } from '@/components/atelier/work';
-import { dachiWorksOn } from '@/lib/planetTemplate/inviterWork';
+import { dachiWorksOn, inviterWorkOn } from '@/lib/planetTemplate/inviterWork';
 import { getApi } from '@/lib/api';
 import { ownFigure } from '@/lib/planetTemplate/people';
 import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
@@ -14,7 +14,6 @@ import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { storyHome, type StoryCastInput, type StoryPlace, type StoryPlanet } from '@/lib/planetTemplate/storyCast';
 import { viewsOf } from '@/lib/story/views';
 import { grooveRides, ridePopMs, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
-import { HandHint } from '@/components/story/HandHint';
 
 const KIND: Record<StoryPlanet, AtelierWork['kind']> = { saturn: 'voice', jupiter: 'art', mercury: 'song', mars: 'video', venus: 'radio', pluto: 'novel', neptune: 'game', uranus: 'goods' };
 
@@ -68,6 +67,15 @@ export function StoryNewHome({
   const [inviterWork, setInviterWork] = useState<HomeWork | null>(null);
   const [dachiWorks, setDachiWorks] = useState<HomeWork[]>([]);
   useEffect(() => {
+    // M-R386 (client 2026-12-01): the first Saturn visit (D04-S003, the cypher) — the inviter (a ダチ since day 2) comes
+    // first with their newest kororin when they have flown one; none: the home as usual
+    if (until === 'cypher' && planet === 'saturn') {
+      let live = true;
+      void inviterWorkOn(getApi(), 'saturn', inviter).then((w) => live && setInviterWork(w));
+      return () => {
+        live = false;
+      };
+    }
     if (place !== 'neo') return;
     let live = true;
     void dachiWorksOn(getApi(), planet as HomePlanet, inviter).then((r) => {
@@ -78,7 +86,7 @@ export function StoryNewHome({
     return () => {
       live = false;
     };
-  }, [planet, place, inviter]);
+  }, [planet, place, inviter, until]);
   const view = useMemo(() => storyHome(planet, place, { neo, inviter, inviterWork, dachiWorks, sent, own }), [planet, place, neo, inviter, inviterWork, dachiWorks, sent, own?.text, own?.title, own?.image]); // eslint-disable-line react-hooks/exhaustive-deps
   const [who, setWho] = useState<Me | null>(null);
   useEffect(() => {
@@ -113,8 +121,9 @@ export function StoryNewHome({
     done.current = true;
     onDone();
   };
-  // M-R366 (D04-S003, until 'cypher'): no words — a hand on the floor until the first pop; after about `pops` pops a hand
-  // at ▶; ▶ starts the cypher and once about `pops` kororins have sung in it the story goes on by itself
+  // M-R366 (D04-S003, until 'cypher'): client 2026-12-01 — no hand any more, words only: 「コロリンをタップしてみよう」
+  // until the first pop; after about `pops` pops the words point at ▶; ▶ starts the cypher and once about `pops`
+  // kororins have sung in it the story goes on by itself
   const [popped, setPopped] = useState(0);
   const [cypher, setCypher] = useState(false);
   const cypherAt = useMemo(() => {
@@ -140,12 +149,13 @@ export function StoryNewHome({
   if (until === 'cypher')
     return (
       <div className="absolute inset-0 z-[40] overflow-hidden bg-[#04050d]" data-testid={`story-new-home-${planet}-${place}`} data-planet-home="new" data-popped={popped} data-cypher={cypher ? '1' : '0'}>
-        <PlanetTemplateHome key={`${planet}-${place}`} planet={p} view={view} me={me} hooks={hooks} onEvent={onEvent} firstVisit />
-        {/* first: touch them (a hand tapping the record floor, then dragging) */}
-        {!cypher && popped === 0 && <HandHint x="50%" y="64%" kind="tap" testId="hand-pop" />}
-        {!cypher && popped === 1 && <HandHint x="38%" y="70%" kind="drag" testId="hand-drag" />}
-        {/* then ▶ (top right) */}
-        {!cypher && popped >= pops && <HandHint x="87%" y="calc(7.5% + env(safe-area-inset-top, 0px) + 22px)" kind="tap" testId="hand-play" />}
+        <PlanetTemplateHome key={`${planet}-${place}`} planet={p} view={view} me={me} hooks={hooks} onEvent={onEvent} firstVisit lead={inviterWork?.author.id} />
+        {/* client 2026-12-01: words only (the animated hand is gone) — first the kororins, then ▶ (top right) */}
+        {!cypher && (popped === 0 || popped >= pops) && (
+          <div className="pb-safe pointer-events-none absolute bottom-6 left-1/2 z-[210] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-sm font-black text-white shadow" data-testid={popped === 0 ? 'hint-pop' : 'hint-play'}>
+            {popped === 0 ? 'コロリンをタップしてみよう' : '右上の ▶ をタップしてみよう'}
+          </div>
+        )}
       </div>
     );
   const ready = until === 'next' || door;

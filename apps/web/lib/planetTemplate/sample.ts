@@ -1,5 +1,5 @@
 import { PLANET_HOMES, type HomePlanet, type HomeRel, type HomeWork, type PlanetHomeView } from '@obolo/shared';
-import { castByKey, castWork } from './castWorks';
+import { castByKey, castSaturnWorks, castWork } from './castWorks';
 import { FIVE, isFivePlanet, sampleArtIndex, sampleGoodsKind, sampleOpening } from './five';
 import { SAMPLE_ARTS } from './jupiter';
 import { SAMPLE_SONGS, sampleSongUrl } from './mercury';
@@ -97,7 +97,8 @@ export function templateSample(planet: HomePlanet, now = Date.now(), cast: Sampl
     // M-R344: each of the cast with their one real work of this planet (nobody without works)
     around: CAST.flatMap(([, p, r], i) => {
       const c = castByKey(p);
-      return c ? [castWork(planet, c, r, at(1 + i * 3))] : [];
+      // Saturn: all their lines (client 2026-12-01: the Sushimon have several, so the floor never runs out)
+      return c ? (planet === 'saturn' ? castSaturnWorks(c, r, at(1 + i * 3)) : [castWork(planet, c, r, at(1 + i * 3))]) : [];
     }),
     far: [],
   };

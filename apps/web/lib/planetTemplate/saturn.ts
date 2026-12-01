@@ -1,5 +1,5 @@
 import type { HomeWork } from '@obolo/shared';
-import { clamp, HOME_MAX } from './layout';
+import { clamp, HOME_MAX, nextWork, type Heard } from './layout';
 import { makeBody, type Body, type FigureMotion, type FloorState } from './motion';
 
 /** the pop's bubble (the prototype's .bub): at most 62% of the screen wide, its middle kept within 24%–76% of the screen */
@@ -307,8 +307,14 @@ export const nameFont = (name: string, R = RADIUS_BASE) => Math.max(6.5, Math.mi
 
 // --- §1 tap: the kororin pops ---------------------------------------------------------------------------------------
 
-/** a popped kororin: the chibi, the words with the voice, then the chibi goes home to the record (ms from the tap) */
-export const POP = { burstMs: 160, bubbleMs: 260, voiceMs: 300, quietMs: 2300, awayMs: 2900, doneMs: 3600 } as const;
+/**
+ * a popped kororin (client 2026-12-01): the pop's sound and the voice start inside the tap; the chibi is out at once and
+ * stands still; its words are up a moment later and stay until the voice has ENDED (never cut by a timer — at least
+ * `minTalkMs`); then the chibi fades where it is (`awayAfterMs`) and the pop is over (`doneAfterMs`). ms.
+ */
+export const POP = { burstMs: 160, bubbleMs: 120, minTalkMs: 2300, awayAfterMs: 250, doneAfterMs: 650 } as const;
+/** a line with no voice of its own yet (words only): as long as it would take to read it aloud */
+export const wordsMs = (text: string) => Math.max(POP.minTalkMs, [...text.replace(/[\s、。！？…「」]/g, '')].length * 170 + 600);
 /** the play's drop point: you land on the record here (fractions of the screen; the prototype's NEEDLE) */
 export const NEEDLE = { x: 0.6, y: 0.52 } as const;
 /** the tonearm on the home picture (fractions of the 9:16 picture; the prototype's armdoor at 390×844): tap → your profile */
@@ -350,9 +356,11 @@ export interface Ride {
   from: number;
 }
 export function grooveRides(n: number): Ride[] {
-  return Array.from({ length: n }, (_, k) =>
-    k < GROOVE_HEAD.length ? { k, startMs: GROOVE_START_MS, from: GROOVE.pop + GROOVE_HEAD[k] } : { k, startMs: GROOVE_START_MS + (k - GROOVE_HEAD.length + 1) * GROOVE_EVERY_MS, from: GROOVE.a0 },
-  );
+  return Array.from({ length: n }, (_, k) => grooveRide(k));
+}
+/** ride k (of as many as come: the cypher keeps flowing, client 2026-12-01) */
+export function grooveRide(k: number): Ride {
+  return k < GROOVE_HEAD.length ? { k, startMs: GROOVE_START_MS, from: GROOVE.pop + GROOVE_HEAD[k] } : { k, startMs: GROOVE_START_MS + (k - GROOVE_HEAD.length + 1) * GROOVE_EVERY_MS, from: GROOVE.a0 };
 }
 /** where a ride is at `ms` after ▶ (degrees; null: not on the record yet, or gone) */
 export function rideAngle(r: Ride, ms: number): number | null {
@@ -366,6 +374,49 @@ export const rideEndMs = (r: Ride) => r.startMs + ((r.from - GROOVE.a1) / GROOVE
 export const firstVoiceMs = () => ridePopMs(grooveRides(1)[0]) + VOICE_AFTER_POP_MS;
 /** ▶ → the last kororin has ridden off (then 「全部聞いたね」) */
 export const grooveEndMs = (n: number) => (n ? Math.max(...grooveRides(n).map(rideEndMs)) : GROOVE_START_MS);
+
+/** one kororin of the cypher: whose (an index into the people) and which of their lines */
+export interface Rider<W> {
+  p: number;
+  w: W;
+}
+/** the cypher's kororins in the order they come: everyone's first line (in the people's order), then everyone's second … */
+export function grooveOrder<W extends { id: string }>(people: readonly { works: readonly W[] }[]): Rider<W>[] {
+  const out: Rider<W>[] = [];
+  const most = Math.max(0, ...people.map((x) => x.works.length));
+  for (let r = 0; r < most; r++) people.forEach((x, p) => x.works[r] && out.push({ p, w: x.works[r] }));
+  return out;
+}
+/**
+ * Client 2026-12-01: the cypher keeps flowing — the next to ride is the first not heard yet (on the floor or in the
+ * groove) and not riding now; only when everything has been heard does it go round again (the one heard longest ago
+ * that is not riding). null: nobody to send now (the unheard / all of them are on the record already).
+ */
+export function nextRider<W extends { id: string }>(order: readonly Rider<W>[], heard: Heard, riding: ReadonlySet<string>): number | null {
+  const fresh = order.findIndex((x) => !heard.has(x.w.id) && !riding.has(x.w.id));
+  if (fresh >= 0) return fresh;
+  // the unheard ones left are all on the record now: nothing heard rides before they have spoken
+  if (order.some((x) => !heard.has(x.w.id))) return null;
+  let best: number | null = null;
+  let t = Infinity;
+  order.forEach((x, i) => {
+    if (riding.has(x.w.id)) return;
+    const h = heard.get(x.w.id) ?? -Infinity;
+    if (h < t) {
+      t = h;
+      best = i;
+    }
+  });
+  return best;
+}
+
+/** M-R386: the lead (the inviter on the first Saturn visit) rides first — the order's index of their next line (-1: not here) */
+export function leadRider<W extends { id: string }>(order: readonly Rider<W>[], people: readonly { id: string; works: readonly W[] }[], lead: string, heard: Heard): number {
+  const p = people.findIndex((x) => x.id === lead);
+  if (p < 0) return -1;
+  const w = nextWork(people[p].works, heard);
+  return w ? order.findIndex((x) => x.p === p && x.w.id === w.id) : -1;
+}
 
 export const ALL_HEARD = '🎉 今日のコロリン、全部聞いたね！';
 

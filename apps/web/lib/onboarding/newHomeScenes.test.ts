@@ -97,11 +97,12 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       expect(new Set(host.around.map((w) => w.id)).size).toBe(host.around.length);
       const alone = storyHome(planet, 'neo', { neo: 'ミナト', inviter: '…', sent: false });
       expect(alone.owner.name).toBe('ミナト');
-      const came = alone.around.map((w) => w.author.name);
+      // the people in the order they come (Saturn: a Sushimon has several lines, client 2026-12-01)
+      const came = [...new Set(alone.around.map((w) => w.author.name))];
       // M-R343: nobody invited → nobody in the inviter's spot (no MIKIE⭐︎DRILL stand-in before Order)
       expect(came[0]).toBe(KIM(planet));
       expect(alone.around.filter((w) => w.rel === 'dachi').map((w) => w.author.name)).not.toContain('MIKIE⭐︎DRILL');
-      expect(storyHome(planet, 'neo', { neo: 'ミナト', inviter: 'MIKIE⭐︎DRILL' }).around.map((w) => w.author.name)).toEqual(came);
+      expect([...new Set(storyHome(planet, 'neo', { neo: 'ミナト', inviter: 'MIKIE⭐︎DRILL' }).around.map((w) => w.author.name))]).toEqual(came);
       // the oshi of the day this planet is visited on (the handoff's table), each once, each on this planet's figure
       expect(came.slice(1)).toEqual(oshiOn(DAY[planet]).map((p) => p.name));
       expect(came.slice(1)).toHaveLength(COUNT[planet]);

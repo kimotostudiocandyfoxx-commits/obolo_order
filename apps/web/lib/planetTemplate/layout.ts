@@ -129,6 +129,52 @@ export function replace<P>(c: Crowd<P>, gone: (p: P) => boolean): Crowd<P> {
   return { seats, queue, next: c.next + 1 };
 }
 
+/**
+ * Client 2026-12-01 (Saturn): what has been heard — a work's id → when (a counter or a time: larger is later). Shared by
+ * the floor and ▶'s groove, so neither plays again what the other already played while something new is left.
+ */
+export type Heard = ReadonlyMap<string, number>;
+
+/** a person's next work: the first not heard yet; all heard: the one heard longest ago (round again) */
+export function nextWork<W extends { id: string }>(works: readonly W[], heard: Heard): W | undefined {
+  const fresh = works.find((w) => !heard.has(w.id));
+  if (fresh) return fresh;
+  let best: W | undefined;
+  let t = Infinity;
+  for (const w of works) {
+    const h = heard.get(w.id) ?? -Infinity;
+    if (h < t) {
+      t = h;
+      best = w;
+    }
+  }
+  return best;
+}
+/** has this person a work not heard yet */
+export const hasFresh = (works: readonly { id: string }[], heard: Heard): boolean => works.some((w) => !heard.has(w.id));
+
+/**
+ * Saturn (client 2026-12-01): a kororin popped and a new one always comes in — the home never runs out. Into its slot
+ * comes the first one waiting who has something not heard yet; nobody waiting has: the one who just popped comes back
+ * when they still have an unheard line; everything heard: the first waiting (round again), else the one who popped.
+ * The one who popped waits at the end of the queue (unless they came straight back).
+ */
+export function refill<P>(c: Crowd<P>, gone: (p: P) => boolean, fresh: (p: P) => boolean): Crowd<P> {
+  const at = c.seats.findIndex((s) => gone(s.person));
+  if (at < 0) return c;
+  const seats = [...c.seats];
+  const [left] = seats.splice(at, 1);
+  const queue = [...c.queue];
+  const qi = queue.findIndex(fresh);
+  let comer: P;
+  if (qi >= 0) comer = queue.splice(qi, 1)[0];
+  else if (fresh(left.person) || !queue.length) comer = left.person;
+  else comer = queue.shift()!;
+  if (comer !== left.person) queue.push(left.person);
+  seats.splice(at, 0, { person: comer, slot: left.slot, n: c.next });
+  return { seats, queue, next: c.next + 1 };
+}
+
 // --- 3-4 the planet switch --------------------------------------------------------------------------------------
 
 /** the planets in the switch's order */

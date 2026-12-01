@@ -82,12 +82,16 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
   /** one work each of the day's oshi, in the roster's order (their own) */
   const oshi = (skip: string[] = []) => castAround(planet as HomePlanet, { day, ordered: false }, now - 2 * 3600_000).filter((w) => w.rel === 'oshi' && !skip.includes(w.author.name));
   if (place !== 'neo') {
-    // the resident's place: KIMORIN⭐︎ (pushed), and the story's cast met so far (never the hosts themselves)
+    // the resident's place: KIMORIN⭐︎ (pushed), and the story's cast met so far (never the hosts themselves).
+    // M-R386 (client 2026-12-01): on the first Saturn visit the inviter's own kororin comes first when they have flown one
+    // (the page passes it only there); none: as before
+    const lead: HomeWork[] = o.inviterWork ? [{ ...o.inviterWork, rel: 'dachi', flownAt: new Date(now - 60_000).toISOString() }] : [];
     return {
       ...sample,
       owner: { id: `story-host-${planet}`, name: STORY_HOSTS[planet] },
       own: [],
       around: [
+        ...lead,
         kimorin('oshi'),
         // D04-S005: MONBAN's kororin, the siblings' ダチ (the script's own words)
         ...(planet === 'saturn' ? [scripted(planet, 'monban', `st-${planet}-monban`, 'dachi', { text: SATURN_WORDS.MONBAN }, now)] : []),
