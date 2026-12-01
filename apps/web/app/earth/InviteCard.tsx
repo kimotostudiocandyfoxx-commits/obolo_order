@@ -41,6 +41,20 @@ export function InviteCard() {
   useEffect(() => () => destroy.current?.(), []);
 
   const allowed = !!me && (me.canInvite ?? canInvite(me));
+  // client 2026-12-01: with 88 mana or more, the gift is paid from mana first (the yen button is the other way)
+  const [mana, setMana] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const load = () =>
+      getApi()
+        .wallet()
+        .then((w) => setMana(w.manaBalance))
+        .catch(() => setMana(null));
+    void load();
+    window.addEventListener(WALLET_CHANGED, load);
+    return () => window.removeEventListener(WALLET_CHANGED, load);
+  }, [open]);
+  const manaEnough = mana !== null && mana >= INVITE_GIFT_MANA;
 
   useEffect(() => {
     if (!allowed) return;
@@ -223,13 +237,31 @@ export function InviteCard() {
             </div>
           )}
           {!paying && (
-            <div className="grid w-full grid-cols-2 gap-2">
-              <button type="button" className="btn btn-primary !px-3 text-sm" disabled={busy || !email} onClick={() => void send('stripe')}>
-                {INVITE_GIFT_JPY}円で贈る
-              </button>
-              <button type="button" className="btn btn-ghost !px-3 text-sm" disabled={busy || !email} onClick={() => void send('mana')}>
-                {INVITE_GIFT_MANA}マナで贈る
-              </button>
+            <div className="w-full">
+              <div className="grid w-full grid-cols-2 gap-2">
+                {/* enough mana: the mana way comes first and is the main button */}
+                <button
+                  type="button"
+                  className={`btn ${manaEnough ? 'btn-primary' : 'btn-ghost'} !px-3 text-sm ${manaEnough ? 'order-1' : 'order-2'}`}
+                  disabled={busy || !email || (mana !== null && !manaEnough)}
+                  onClick={() => void send('mana')}
+                >
+                  {INVITE_GIFT_MANA}マナで贈る
+                </button>
+                <button
+                  type="button"
+                  className={`btn ${manaEnough ? 'btn-ghost' : 'btn-primary'} !px-3 text-sm ${manaEnough ? 'order-2' : 'order-1'}`}
+                  disabled={busy || !email}
+                  onClick={() => void send('stripe')}
+                >
+                  {INVITE_GIFT_JPY}円で贈る
+                </button>
+              </div>
+              {mana !== null && (
+                <p className="mt-1 text-center text-[11px] text-white/50" data-testid="invite-mana-note">
+                  {manaEnough ? `いまのマナ ${mana}（${INVITE_GIFT_MANA}マナがマナジェムに変わって、手紙と一緒に届きます）` : `いまのマナ ${mana}　あと${INVITE_GIFT_MANA - mana}マナで、マナからも贈れます`}
+                </p>
+              )}
             </div>
           )}
           {!paying && (
