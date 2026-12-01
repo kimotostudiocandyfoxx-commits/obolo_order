@@ -25691,6 +25691,81 @@
         "design/mv-art/out/mvs5/roll-3-shari.jpg"
       ],
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), with rich cinematic lighting described below, crisp detail, over-the-top expression. The character: Shari-o, an upright block of white sushi rice with a black nori belt. Pose: LEAPING toward the camera with both arms up, screaming with joy, foreshortened. LIGHTING: warm golden backlight from behind (a glowing doorway), pink sunset fill light on the front. STRICT: the light only shows ON the character's surface (highlights and rim on its body). Do NOT draw any light beam, cone, halo, glow, aura, sparkles or haze outside the character's outline - every pixel around the character stays the same flat pure green #00FF00."
+    },
+    {
+      "id": "mvs13/ika-gag-muscle",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvs5/roll-7-ika.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no scenery, no other objects. This is a GAG version of Ika-choro (the white squid of the reference): it must look hilariously OUT OF PLACE next to cute round mascots - clearly not matching the cute style. Same cute small white squid head and the same cute sparkly-eyed face, but ALL its tentacles are replaced by hugely muscular bodybuilder arms with bulging veins and six-pack-like ridges, flexing a double-biceps pose, oiled and shiny, a proud smug smile. Drawn in a detailed gritty bodybuilding-poster style."
+    },
+    {
+      "id": "mvs13/ika-gag-rage",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvs5/roll-7-ika.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no scenery, no other objects. This is a GAG version of Ika-choro (the white squid of the reference): it must look hilariously OUT OF PLACE next to cute round mascots - clearly not matching the cute style. A white squid whose cute face has turned into a TERRIFYING furious monster face: glowing red eyes, bulging veins, a gaping mouth of jagged shark teeth, steam blasting from its head, tentacles writhing like an angry kaiju. Drawn as a dark horror-anime monster, dramatic shading."
+    },
+    {
+      "id": "mvs13/ika-gag-gekiga",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvs5/roll-7-ika.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no scenery, no other objects. This is a GAG version of Ika-choro (the white squid of the reference): it must look hilariously OUT OF PLACE next to cute round mascots - clearly not matching the cute style. Ika-choro drawn in a completely different style: an intense 1970s Japanese gekiga manga style with heavy ink hatching, a chiselled square jaw, thick eyebrows, piercing serious eyes, a cigarette-free stoic face, sweat drops, ultra-serious hard-boiled expression - but still a squid with tentacles. Monochrome ink with a little colour."
+    },
+    {
+      "id": "mvs13/ika-gag-kaiju",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvs5/roll-7-ika.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no scenery, no other objects. This is a GAG version of Ika-choro (the white squid of the reference): it must look hilariously OUT OF PLACE next to cute round mascots - clearly not matching the cute style. Ika-choro as a GIGANTIC kaiju squid monster rising up, rocky scaly white skin, huge glowing yellow eyes, a cavernous mouth, dozens of enormous tentacles, towering and menacing, like a movie monster poster. Low angle."
+    },
+    {
+      "id": "mvs13/ika-gag-dandy",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvs5/roll-7-ika.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no scenery, no other objects. This is a GAG version of Ika-choro (the white squid of the reference): it must look hilariously OUT OF PLACE next to cute round mascots - clearly not matching the cute style. Ika-choro as an absurdly handsome 8-head-tall dandy: a tall elegant squid-headed gentleman in a sharp white suit with a rose, long slender tentacle-legs posing like a fashion model, smouldering bishonen eyes with sparkles, overly glamorous."
     }
   ],
   "redo": []
