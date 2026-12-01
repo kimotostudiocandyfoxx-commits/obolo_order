@@ -1,6 +1,6 @@
 'use client';
 
-import { canInvite, INVITE_GIFT_JPY, INVITE_GIFT_MANA, STARTER_GEM_MANA, type InviteGiftPay, type MyInviteView } from '@obolo/shared';
+import { canInvite, externalLink, INVITE_GIFT_JPY, INVITE_GIFT_MANA, STARTER_GEM_MANA, type InviteGiftPay, type MyInviteView } from '@obolo/shared';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { HoldMic } from '@/components/dachi/HoldMic';
 import { WALLET_CHANGED } from '@/components/ManaGemSheet';
@@ -164,7 +164,8 @@ export function InviteCard() {
     }
   };
 
-  const link = (code: string) => `${window.location.origin}/invite/${code}`;
+  // LINE opens it in the phone's browser (client 2026-12-01, shared externalBrowser)
+  const link = (code: string) => externalLink(`${window.location.origin}/invite/${code}`);
   const copy = async (code: string) => {
     try {
       await navigator.clipboard.writeText(link(code));

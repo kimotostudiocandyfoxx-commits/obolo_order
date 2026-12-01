@@ -156,7 +156,7 @@ export function BatiGacha({ egg, forms, onPick, onDone, light }: { egg?: BatiEgg
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={f.url} alt={f.name} className="max-h-full max-w-full object-contain" style={{ filter: 'drop-shadow(0 0 18px rgba(255,220,150,0.55))' }} />
               </span>
-              <span className="mt-1 max-w-full truncate rounded-full bg-black/45 px-2.5 py-0.5 text-[13px] tracking-wider text-amber-50 [text-shadow:0_0_8px_rgba(255,214,140,0.7)]">{f.name}</span>
+              <span className="mt-1 line-clamp-2 max-w-full rounded-2xl bg-black/45 px-2.5 py-0.5 text-center text-[13px] leading-snug tracking-wider text-amber-50 [text-shadow:0_0_8px_rgba(255,214,140,0.7)]">{f.name}</span>
             </button>
           );
         })}

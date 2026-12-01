@@ -1,5 +1,6 @@
 'use client';
 
+import { externalLink } from '@obolo/shared';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { DEMO_INVITE_CODE } from '@/lib/api/demo';
@@ -38,7 +39,7 @@ export default function AdminInvitesPage() {
       });
       const json = (await res.json()) as { code?: string; error?: { code: string; message: string } };
       if (!res.ok || !json.code) throw new Error(json.error?.code === 'NOT_FOUND' ? '管理トークンが違います' : (json.error?.message ?? 'error'));
-      setLinks((l) => [{ email, url: `${window.location.origin}/invite/${json.code}` }, ...l]);
+      setLinks((l) => [{ email, url: externalLink(`${window.location.origin}/invite/${json.code}`) }, ...l]);
       setEmail('');
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));

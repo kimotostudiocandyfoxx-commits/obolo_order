@@ -77,3 +77,4 @@ export * from './storyFirst';
 export * from './workScope';
 export * from './inviteGift';
 export * from './batiForms';
+export * from './externalBrowser';

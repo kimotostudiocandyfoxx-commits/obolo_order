@@ -1,6 +1,6 @@
 'use client';
 
-import { oboloCardPath, type OboloCardAsk, type OboloCardView } from '@obolo/shared';
+import { externalLink, oboloCardPath, type OboloCardAsk, type OboloCardView } from '@obolo/shared';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, getApi } from '@/lib/api';
@@ -9,7 +9,8 @@ import { OBOLO_CARD_EVENT, oboloCardUnlocked, type OboloCardIntro } from '@/lib/
 import { cardPng, OboloCardFace } from './OboloCardFace';
 import { OboloScan } from './OboloScan';
 
-export const oboloCardUrl = (token: string) => `${window.location.origin}${oboloCardPath(token)}`;
+/** the card's link (shared, and in its round code): LINE opens it in the phone's browser (client 2026-12-01, shared externalBrowser) */
+export const oboloCardUrl = (token: string) => externalLink(`${window.location.origin}${oboloCardPath(token)}`);
 const MINCHO = '"Shippori Mincho", "Hiragino Mincho ProN", serif';
 const btn = 'rounded-full border border-[#d9b45a]/40 bg-[#d9b45a]/10 px-4 py-2 text-[13px] font-bold text-[#f6ecd0]';
 
