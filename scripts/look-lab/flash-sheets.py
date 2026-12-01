@@ -381,6 +381,13 @@ if __name__ == '__main__':
                          heads=['命令文A', '命令文A＋ローカル補正', '命令文B', '命令文B＋ローカル補正'],
                          out_name=f'ab-{smp}.jpg', title=f'命令文A と 命令文B（それぞれローカル補正つき）— {gs.SAMPLE_JA[smp]}')
         sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] == 'ac':
+        # client 2026-12-01: prompt A + local filter vs prompt C (airbrush) + local filter
+        for smp in ('boy', 'girl', 'man'):
+            sample_sheet(smp, 'airbrush', cols=[('soft', ''), ('soft', '+local'), ('airbrush', ''), ('airbrush', '+local')],
+                         heads=['命令文A', '命令文A＋ローカル補正', '命令文C', '命令文C＋ローカル補正'],
+                         out_name=f'ac-{smp}.jpg', title=f'命令文A と 命令文C（それぞれローカル補正つき）— {gs.SAMPLE_JA[smp]}')
+        sys.exit(0)
     best = sys.argv[1] if len(sys.argv) > 1 else 'illust'
     for smp in SAMPLES:  # the local filter first, so its time is known for the headers
         for it in pull_items(best, smp):
