@@ -130,7 +130,9 @@ PLATES = ['pp-hand', 'pp-head', 'pp-moon-kimorin', 'hatch-pinpon-earth', 'hatch-
           # over it), the rocket plaza (goggles up)
           'd2-gate-near-ots', 'd2-hall-noorb-kb', 'gh-ots-base-kb',
           # the egg's pinpon cut-ins in the red robe, the device held in his paws (client 2026-12-01)
-          'pp-hand-robe', 'pp-head-robe']
+          'pp-hand-robe', 'pp-head-robe',
+          # the day-2 countdown's skip: the two in the Moon bed wide awake, eyes glowing (M-R383)
+          'd2-moon-bed-awake']
 # KIMORIN facing us, painted twice (the second an edit with the mouth open): the box around his mouth in the painting
 # (x0, y0, x1, y1 at 1080×1920) where the open mouth is cut out as the still's mouth patch (media.ts STILL_MOUTH)
 # client 2026-11-30: the found box missed the mouth on four (the edit changed more than the mouth) — set by eye
