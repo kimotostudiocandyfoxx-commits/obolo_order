@@ -9,6 +9,8 @@ export const BATI_IMAGES = Symbol('BATI_IMAGES');
 export const KORORIN_IMAGES = Symbol('KORORIN_IMAGES');
 /** client 2026-11-27: one evolve / transform step (shared LOOK_STEP_MODEL) and a {bati}'s birth picture (BATI_BIRTH_MODEL) */
 export const LOOK_STEP_IMAGES = Symbol('LOOK_STEP_IMAGES');
+/** client 2026-12-01: the own-look planet gacha's painter (shared LOOK_GACHA_MODEL at LOOK_GACHA_SIZE, 3:4) */
+export const LOOK_GACHA_IMAGES = Symbol('LOOK_GACHA_IMAGES');
 export const BATI_BIRTH_IMAGES = Symbol('BATI_BIRTH_IMAGES');
 /** client 2026-11-25: the member's planet figures — the Saturn chibi (SATURN_CHIBI_MODEL), the Saturn ball (SATURN_BALL_MODEL), the seven planets' chibis (PLANET_CHIBI_MODEL) */
 export const SATURN_CHIBI_IMAGES = Symbol('SATURN_CHIBI_IMAGES');

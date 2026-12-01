@@ -333,8 +333,85 @@ def cut(rgb, model_alpha, bg=None):
     bgc = np.asarray(keying.border_colour(rgb, 4) if bg is None else bg, np.float32)
     a, info = refine(rgb, model_alpha, bgc)
     col, a = decontaminate(rgb, a, bgc)
-    info['fringe'] = fringe_left(col, a, bgc)
-    return np.dstack([col, a * 255]).round().clip(0, 255).astype(np.uint8), info
+    out = np.dstack([col, a * 255]).round().clip(0, 255).astype(np.uint8)
+    out, info['overunmix'] = fix_overunmix(rgb, out, bgc)
+    info['fringe'] = fringe_left(out[..., :3].astype(np.float32), out[..., 3].astype(np.float32) / 255.0, bgc)
+    return out, info
+
+
+# --- 4. the pale fabric the key un-mix pushed to the key's opposite ------------------------------------------------
+
+def key_of_border(bg):
+    """the key a picture was painted on: the nearest pure key to its border colour, or None (matte.ts keyOfBorder)"""
+    bg = np.asarray(bg, np.float32)
+    key = min(KEYS, key=lambda k: float(np.sum((np.array(KEYS[k], np.float32) - bg) ** 2)))
+    return key if float(np.sum((np.array(KEYS[key], np.float32) - bg) ** 2)) <= 160 ** 2 else None
+
+
+def _gauss(x, s):
+    # matte.ts gaussian: radius ceil(3σ), the edges repeated
+    return nd.gaussian_filter(np.asarray(x, np.float32), s, mode='nearest', truncate=3.0)
+
+
+def fix_overunmix(rgb, rgba, bg):
+    """client 2026-12-01 (the gacha sheets' fix, scripts/look-lab/gacha-sheets.py; the twin of matte.ts fixOverUnmix):
+    the model's mask leaves light fabric (a white robe, a pale bunny ear) partly transparent deep inside the figure, and
+    un-mixing the key out of those pixels swings them to the key's opposite (green on a magenta key). On the cut `rgba`
+    (uint8) with the painting `rgb`: a) inside the figure (> 3 px from the outline) a pixel whose painted colour has none
+    of the key is the figure: its own colour, solid; b) in the outline band (<= 4 px) the cut's colour may not swing
+    further from the key than the body's own colour nearby; c) the outermost pixels un-mixed off-hue take the colour
+    3–6 px inside them at their own lightness. Returns (rgba uint8, how many pixels a) made solid)."""
+    key = key_of_border(bg)
+    if key is None:
+        return rgba, 0
+    hi, lo = _channels(np.asarray(KEYS[key], np.float32))
+    kn = lambda x: x[..., hi].min(-1) - x[..., lo].max(-1)  # noqa: E731
+    raw = np.asarray(rgb, np.float32)[..., :3]
+    out = rgba.astype(np.float32)
+    a = out[..., 3]
+    dist = nd.distance_transform_edt(a > 8)
+    rk = kn(raw)
+    # a) solid again where the painting itself has no key
+    deep = (dist > 3) & (a > 8) & (a < 255) & (rk < 12)
+    out[deep, :3] = raw[deep]
+    out[deep, 3] = 255
+    # b) the body's own key-ness nearby (solid pixels well inside), the floor for the band
+    sure = (out[..., 3] >= 254) & (dist > 4)
+    wsum = _gauss(sure.astype(np.float32), 6)
+    ksum = _gauss(np.where(sure, rk, 0), 6)
+    ref = np.where(wsum > 1e-3, ksum / np.maximum(wsum, 1e-3), 0)
+    floor = np.minimum(ref, 0) - 8
+    k = kn(out[..., :3])
+    under = (out[..., 3] > 8) & (dist <= 4) & (k < floor)
+    deficit = np.where(under, floor - k, 0)
+    for c in lo:
+        out[..., c] -= deficit
+    out = np.clip(out, 0, 255)
+    # c) the outermost pixels un-mixed off-hue take the colour just inside them, at their own lightness
+    alpha = out[..., 3]
+    dist = nd.distance_transform_edt(alpha > 8)
+    ring = ((dist > 3) & (dist <= 6) & (alpha >= 254)).astype(np.float32)
+    col = out[..., :3]
+    inner = np.zeros_like(col)
+    got = np.zeros(alpha.shape, bool)
+    for s_ in (2.0, 5.0):
+        ws = _gauss(ring, s_)
+        cs = np.stack([_gauss(col[..., c] * ring, s_) for c in range(3)], -1)
+        ok = (ws > 1e-3) & ~got
+        inner[ok] = cs[ok] / ws[ok][:, None]
+        got |= ok
+    edge = (alpha > 8) & (dist <= 2.5) & got
+    if edge.any():
+        L, R = keying.oklab(col[edge]), keying.oklab(inner[edge])
+        cp, cr = np.hypot(L[:, 1], L[:, 2]), np.hypot(R[:, 1], R[:, 2])
+        dh = np.abs((np.arctan2(L[:, 2], L[:, 1]) - np.arctan2(R[:, 2], R[:, 1]) + np.pi) % (2 * np.pi) - np.pi)
+        off = (cp > 0.04) & ((dh > 0.6) | (cr < 0.03)) & (cp > cr * 0.6)
+        nw = R.copy()
+        nw[:, 0] = L[:, 0]
+        nw[:, 1:] *= np.clip(L[:, 0] / np.maximum(R[:, 0], 1e-3), 0, 1)[:, None]
+        col[edge] = np.where(off[:, None], keying.srgb(nw), col[edge])
+        out[..., :3] = col
+    return np.clip(out, 0, 255).round().astype(np.uint8), int(deep.sum())
 
 
 # --- checks ---------------------------------------------------------------------------------------------------------

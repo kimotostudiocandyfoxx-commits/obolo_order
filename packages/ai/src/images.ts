@@ -77,8 +77,13 @@ export function runwareRefMode(model: string): { mode: 'refs' | 'ip' | 'none'; m
 const IP_ADAPTER = 'runware:55@1';
 const SDXL_NEGATIVE = 'lowres, bad anatomy, bad hands, text, watermark, signature, worst quality, low quality, photo, realistic, 3d, nsfw, nude';
 
+/** a picture's size: one side (square) or [width, height] (client 2026-12-01: the look gacha paints 3:4, 1248×1664) */
+export type PictureSize = number | readonly [number, number];
+const dims = (size: PictureSize): [number, number] => (typeof size === 'number' ? [size, size] : [size[0], size[1]]);
+
 /** the Runware task of one picture on `model` (R17: any AIR id; includeCost always) */
-export function runwareImageTask(model: string, taskUUID: string, prompt: string, side: number, refs: GeneratedImage[]): Record<string, unknown> {
+export function runwareImageTask(model: string, taskUUID: string, prompt: string, size: PictureSize, refs: GeneratedImage[]): Record<string, unknown> {
+  const [width, height] = dims(size);
   const uri = (r: GeneratedImage) => `data:${r.mime};base64,${r.data.toString('base64')}`;
   const how = runwareRefMode(model);
   const sdxl = how.mode === 'ip';
@@ -87,8 +92,8 @@ export function runwareImageTask(model: string, taskUUID: string, prompt: string
     taskUUID,
     model,
     positivePrompt: prompt.slice(0, sdxl ? 1900 : 3000),
-    width: side,
-    height: side,
+    width,
+    height,
     numberResults: 1,
     outputType: 'URL',
     outputFormat: 'JPG',
@@ -112,7 +117,7 @@ export class RunwareImageProvider implements ImageProvider {
   private readonly waiting: (() => void)[] = [];
   constructor(
     private readonly apiKey: string,
-    private readonly side = 1024,
+    private readonly side: PictureSize = 1024,
     private readonly maxAtOnce = 12,
     /** one picture's whole wait (2026-10-29: a look waited minutes and the screen sat on 「水盤が描いている」) */
     private readonly timeoutMs = 115_000,
@@ -199,10 +204,25 @@ export class RunwareBackgroundRemover implements BackgroundRemover {
     private readonly apiKey: string,
     readonly model: string = RUNWARE_CUTOUT_MODEL,
     private readonly timeoutMs = 60_000,
+    /** client 2026-12-01: a 5xx is asked again this many times */
+    private readonly retries = 2,
+    private readonly retryMs = 1500,
   ) {
     this.name = `runware:${model}`;
   }
   async remove(img: GeneratedImage): Promise<GeneratedImage> {
+    // client 2026-12-01: Runware's background removal answers 500 now and then (the gacha's four cut at once): asked again
+    // (twice at most, a short wait between); a refusal that is not the server's (4xx, a bad picture) is not retried
+    for (let k = 0; ; k++) {
+      try {
+        return await this.once(img);
+      } catch (e) {
+        if (k >= this.retries || !(e instanceof RunwareServerError)) throw e;
+        await new Promise((r) => setTimeout(r, this.retryMs * (k + 1)));
+      }
+    }
+  }
+  private async once(img: GeneratedImage): Promise<GeneratedImage> {
     const res = await fetch('https://api.runware.ai/v1', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${this.apiKey}` },
@@ -211,13 +231,18 @@ export class RunwareBackgroundRemover implements BackgroundRemover {
     });
     const j = (await res.json().catch(() => ({}))) as { data?: { imageURL?: string; cost?: number }[]; errors?: unknown[] };
     const url = j.data?.[0]?.imageURL;
-    if (!res.ok || j.errors?.length || !url) throw new Error(`${this.name} ${res.status} ${JSON.stringify(j.errors ?? j).slice(0, 200)}`);
+    if (!res.ok || j.errors?.length || !url) {
+      const msg = `${this.name} ${res.status} ${JSON.stringify(j.errors ?? j).slice(0, 200)}`;
+      throw res.status >= 500 || /internal|server error|timeout/i.test(msg) ? new RunwareServerError(msg) : new Error(msg);
+    }
     meterRunware(this.model, [j.data![0]]);
     const out = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-    if (!out.ok) throw new Error(`${this.name} image ${out.status}`);
+    if (!out.ok) throw out.status >= 500 ? new RunwareServerError(`${this.name} image ${out.status}`) : new Error(`${this.name} image ${out.status}`);
     return { data: Buffer.from(await out.arrayBuffer()), mime: 'image/png' };
   }
 }
+/** a Runware answer that is the server's fault (5xx): worth asking again */
+export class RunwareServerError extends Error {}
 /** the cut-out's model from its config: a Runware AIR id on the Runware key; none without the key or with an empty model */
 export function createBackgroundRemover(model: string | undefined, keys: { runwareKey?: string }): BackgroundRemover | null {
   const m = (model ?? '').trim();
@@ -240,9 +265,9 @@ export function createLookImageProvider(cfg: { runwareKey?: string; geminiApiKey
  * R17: the painter of one picture use from its config — a Gemini image model (gemini-…) on the Gemini key, anything else
  * a Runware AIR id on the Runware key. A Runware model without the Runware key falls back to Gemini (then the mock).
  */
-export function createPictureProvider(model: string, keys: { runwareKey?: string; geminiApiKey?: string }): ImageProvider {
+export function createPictureProvider(model: string, keys: { runwareKey?: string; geminiApiKey?: string }, size: PictureSize = 1024): ImageProvider {
   const m = model.trim();
-  if (!/^gemini/i.test(m) && keys.runwareKey) return new RunwareImageProvider(keys.runwareKey, 1024, 12, 115_000, m);
+  if (!/^gemini/i.test(m) && keys.runwareKey) return new RunwareImageProvider(keys.runwareKey, size, 12, 115_000, m);
   return createImageProvider({ geminiApiKey: keys.geminiApiKey, imageModel: /^gemini/i.test(m) ? m : undefined });
 }
 

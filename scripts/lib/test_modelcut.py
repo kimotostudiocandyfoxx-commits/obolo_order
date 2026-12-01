@@ -150,5 +150,47 @@ class Damage(unittest.TestCase):
         self.assertLess(modelcut.damage(model, model)['lost'], 0.001)
 
 
+class OverUnmix(unittest.TestCase):
+    """client 2026-12-01: pale fabric the model left see-through (fix_overunmix) — the same picture as matte.test.ts"""
+
+    def robe(self):
+        rgb = np.zeros((200, 200, 3), np.float32)
+        rgb[:] = (255, 0, 255)
+        rgb[30:170, 50:150] = (245, 245, 240)
+        rgb[60:140, 50:70] = (60, 170, 70)
+        m = np.zeros((200, 200), np.float32)
+        m[30:170, 50:150] = 255
+        m[80:120, 90:120] = 110
+        return rgb, m
+
+    def test_patch_is_the_robe_again(self):
+        rgb, m = self.robe()
+        out, info = modelcut.cut(rgb, m, (255, 0, 255))
+        self.assertGreater(info['overunmix'], 500)
+        c = out[100, 105].astype(int)
+        self.assertEqual(c[3], 255)
+        self.assertLess(abs(c[0] - 245) + abs(c[1] - 245) + abs(c[2] - 240), 6)
+        sl = out[100, 60].astype(int)
+        self.assertEqual(sl[3], 255)
+        self.assertGreater(sl[1] - max(sl[0], sl[2]), 80)
+        self.assertEqual(out[10, 10, 3], 0)
+
+    def test_without_the_fix(self):
+        rgb, m = self.robe()
+        a, _ = modelcut.refine(rgb, m, np.array((255, 0, 255), np.float32))
+        col, a = modelcut.decontaminate(rgb, a, np.array((255, 0, 255), np.float32))
+        self.assertLess(a[100, 105], 0.6)
+        self.assertGreater(col[100, 105, 1], min(col[100, 105, 0], col[100, 105, 2]))
+
+    def test_only_on_a_flat_key(self):
+        rgb, m = self.robe()
+        rgba = np.dstack([rgb, m]).astype(np.uint8)
+        self.assertIsNone(modelcut.key_of_border((250, 250, 250)))
+        self.assertEqual(modelcut.key_of_border((250, 10, 245)), 'magenta')
+        out, n = modelcut.fix_overunmix(rgb, rgba, (250, 250, 250))
+        self.assertEqual(n, 0)
+        self.assertTrue((out == rgba).all())
+
+
 if __name__ == '__main__':
     unittest.main()

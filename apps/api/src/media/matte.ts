@@ -1,4 +1,4 @@
-import { clearanceOf, KEYS, oklab, type KeyName, type Rgb } from './keying';
+import { clearanceOf, fromOklab, KEYS, oklab, type KeyName, type Rgb } from './keying';
 
 /**
  * The one cut-out (client decision M-R370, 2026-11-30) — the production twin of scripts/lib/modelcut.py (same steps,
@@ -276,6 +276,8 @@ export interface MatteInfo {
   holes: number;
   /** share of the rim still of the background's colour after the cut (0 = clean) */
   fringe: number;
+  /** pixels of pale fabric the model left see-through that were made solid again (fixOverUnmix a) */
+  overunmix?: number;
 }
 
 /**
@@ -540,10 +542,161 @@ export function fringeLeft(px: Uint8Array, alpha: ArrayLike<number>, W: number, 
  * (refineMatte), the edge decontaminated. `bg`: the background painted on (measured on the border by the caller).
  */
 export function matteCut(px: Uint8Array, W: number, H: number, m: Uint8Array, bg: Rgb): MatteInfo {
+  const raw = px.slice();
   const r = refineMatte(px, W, H, m, bg);
   const a = decontaminate(px, r.alpha, W, H, bg);
   for (let i = 0; i < W * H; i++) px[i * 4 + 3] = Math.round(Math.min(1, Math.max(0, a[i])) * 255);
-  return { ...r.info, fringe: fringeLeft(px, a, W, H, bg) };
+  const fixed = fixOverUnmix(raw, px, W, H, bg);
+  const af = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) af[i] = px[i * 4 + 3] / 255;
+  return { ...r.info, fringe: fringeLeft(px, af, W, H, bg), overunmix: fixed };
+}
+
+// --- 4. the pale fabric the key un-mix pushed to the key's opposite ---------------------------------------------------
+
+/** the key a picture was painted on: the nearest pure key to its border colour, or null for no flat key (modelcut.py picture_key) */
+export function keyOfBorder(bg: Rgb): KeyName | null {
+  let best: KeyName | null = null;
+  let bd = Infinity;
+  for (const k of Object.keys(KEYS) as KeyName[]) {
+    const K = KEYS[k];
+    const d = (K[0] - bg[0]) ** 2 + (K[1] - bg[1]) ** 2 + (K[2] - bg[2]) ** 2;
+    if (d < bd) (bd = d), (best = k);
+  }
+  return bd <= 160 ** 2 ? best : null;
+}
+
+/** the exact Euclidean distance of every pixel in `mask` to the nearest pixel NOT in it (0 outside; the picture's edge is not "outside"; scipy distance_transform_edt) */
+export function edt(mask: Uint8Array, W: number, H: number): Float32Array {
+  const INF = 1e20;
+  const f = new Float64Array(Math.max(W, H));
+  const d1 = new Float64Array(Math.max(W, H));
+  const v = new Int32Array(Math.max(W, H));
+  const z = new Float64Array(Math.max(W, H) + 1);
+  const g = new Float64Array(W * H);
+  for (let i = 0; i < W * H; i++) g[i] = mask[i] ? INF : 0;
+  // Felzenszwalb & Huttenlocher: the squared distance along each column, then each row
+  const pass = (n: number, get: (k: number) => number, set: (k: number, x: number) => void) => {
+    for (let q = 0; q < n; q++) f[q] = get(q);
+    let k = 0;
+    v[0] = 0;
+    z[0] = -INF;
+    z[1] = INF;
+    for (let q = 1; q < n; q++) {
+      let sx = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      while (sx <= z[k]) {
+        k--;
+        sx = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      }
+      k++;
+      v[k] = q;
+      z[k] = sx;
+      z[k + 1] = INF;
+    }
+    k = 0;
+    for (let q = 0; q < n; q++) {
+      while (z[k + 1] < q) k++;
+      d1[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
+    }
+    for (let q = 0; q < n; q++) set(q, d1[q]);
+  };
+  for (let x = 0; x < W; x++) pass(H, (y) => g[y * W + x], (y, val) => (g[y * W + x] = val));
+  for (let y = 0; y < H; y++) pass(W, (x) => g[y * W + x], (x, val) => (g[y * W + x] = val));
+  const out = new Float32Array(W * H);
+  // no pixel outside the mask at all: every pixel infinitely far (scipy gives the distance to the picture's corner-free inf too)
+  for (let i = 0; i < W * H; i++) out[i] = g[i] >= INF / 2 ? Infinity : Math.sqrt(g[i]);
+  return out;
+}
+
+/**
+ * Client 2026-12-01 (the gacha sheets' fix_overunmix, scripts/look-lab/gacha-sheets.py; the twin of modelcut.py
+ * fix_overunmix): the model's mask leaves light fabric (a white robe, a pale bunny ear) partly transparent deep inside
+ * the figure, and un-mixing the key out of those pixels swings them to the key's opposite (green on a magenta key) — a
+ * green, see-through patch. On the cut (`px`, RGBA, changed in place) with the painting (`raw`, RGBA):
+ *  a) inside the figure (> 3 px from the outline) a pixel whose painted colour has none of the key in it is the figure:
+ *     its own painted colour, solid;
+ *  b) in the outline band (≤ 4 px) the cut's colour may not swing further from the key than the body's own colour
+ *     nearby (so a green costume on magenta stays green);
+ *  c) the outermost pixels un-mixed off-hue (a dark-red ink line on magenta, olive hair strands on green) take the
+ *     colour just inside them (3–6 px in) at their own lightness.
+ * Returns how many pixels a) made solid again. Nothing happens on a picture without a flat key.
+ */
+export function fixOverUnmix(raw: Uint8Array, px: Uint8Array, W: number, H: number, bg: Rgb): number {
+  const key = keyOfBorder(bg);
+  if (!key) return 0;
+  const ch = keyChannels(KEYS[key])!;
+  const N = W * H;
+  const kn = (v: ArrayLike<number>, o: number) => keyness(v, o, ch);
+  const out = new Float32Array(N * 4);
+  for (let i = 0; i < N * 4; i++) out[i] = px[i];
+  const fg = new Uint8Array(N);
+  for (let i = 0; i < N; i++) fg[i] = out[i * 4 + 3] > 8 ? 1 : 0;
+  let dist = edt(fg, W, H);
+  const rk = new Float32Array(N);
+  for (let i = 0; i < N; i++) rk[i] = kn(raw, i * 4);
+  // a) solid again where the painting itself has no key
+  let deep = 0;
+  for (let i = 0; i < N; i++) {
+    const a = out[i * 4 + 3];
+    if (dist[i] > 3 && a > 8 && a < 255 && rk[i] < 12) {
+      for (let c = 0; c < 3; c++) out[i * 4 + c] = raw[i * 4 + c];
+      out[i * 4 + 3] = 255;
+      deep++;
+    }
+  }
+  // b) the body's own key-ness nearby (solid pixels well inside), the floor for the band
+  const sure = new Float32Array(N);
+  const sk = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    sure[i] = out[i * 4 + 3] >= 254 && dist[i] > 4 ? 1 : 0;
+    sk[i] = sure[i] ? rk[i] : 0;
+  }
+  const wsum = gaussian(sure, W, H, 6);
+  const ksum = gaussian(sk, W, H, 6);
+  for (let i = 0; i < N; i++) {
+    if (!(out[i * 4 + 3] > 8 && dist[i] <= 4)) continue;
+    const ref = wsum[i] > 1e-3 ? ksum[i] / Math.max(wsum[i], 1e-3) : 0;
+    const floor = Math.min(ref, 0) - 8;
+    const k = kn(out, i * 4);
+    if (k < floor) for (const c of ch.lo) out[i * 4 + c] -= floor - k;
+  }
+  for (let i = 0; i < N * 4; i++) out[i] = Math.min(255, Math.max(0, out[i]));
+  // c) the outermost pixels un-mixed off-hue take the colour just inside them, at their own lightness
+  for (let i = 0; i < N; i++) fg[i] = out[i * 4 + 3] > 8 ? 1 : 0;
+  dist = edt(fg, W, H);
+  const ring = new Float32Array(N);
+  for (let i = 0; i < N; i++) ring[i] = dist[i] > 3 && dist[i] <= 6 && out[i * 4 + 3] >= 254 ? 1 : 0;
+  const inner = new Float32Array(N * 3);
+  const got = new Uint8Array(N);
+  for (const s of [2, 5]) {
+    const ws = gaussian(ring, W, H, s);
+    const cs = [0, 1, 2].map((c) => {
+      const v = new Float32Array(N);
+      for (let i = 0; i < N; i++) v[i] = out[i * 4 + c] * ring[i];
+      return gaussian(v, W, H, s);
+    });
+    for (let i = 0; i < N; i++)
+      if (ws[i] > 1e-3 && !got[i]) {
+        for (let c = 0; c < 3; c++) inner[i * 3 + c] = cs[c][i] / ws[i];
+        got[i] = 1;
+      }
+  }
+  const L = [0, 0, 0];
+  const R = [0, 0, 0];
+  for (let i = 0; i < N; i++) {
+    if (!(out[i * 4 + 3] > 8 && dist[i] <= 2.5 && got[i])) continue;
+    oklab(out[i * 4], out[i * 4 + 1], out[i * 4 + 2], L);
+    oklab(inner[i * 3], inner[i * 3 + 1], inner[i * 3 + 2], R);
+    const cp = Math.hypot(L[1], L[2]);
+    const cr = Math.hypot(R[1], R[2]);
+    const dh = Math.abs((((Math.atan2(L[2], L[1]) - Math.atan2(R[2], R[1]) + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
+    if (!(cp > 0.04 && (dh > 0.6 || cr < 0.03) && cp > cr * 0.6)) continue;
+    const sc = Math.min(1, Math.max(0, L[0] / Math.max(R[0], 1e-3)));
+    const rgb = fromOklab(L[0], R[1] * sc, R[2] * sc);
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = rgb[c];
+  }
+  for (let i = 0; i < N * 4; i++) px[i] = Math.round(Math.min(255, Math.max(0, out[i])));
+  return deep;
 }
 
 /** how much of the model's sure figure a cut lost (the check of the cut-outs of before; modelcut.py damage) */

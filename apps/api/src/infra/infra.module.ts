@@ -2,16 +2,16 @@ import { Global, Inject, Logger, Module, OnApplicationShutdown } from '@nestjs/c
 import { createBackgroundRemover, createBuddyLlm, createPictureProvider, createLlm, createTaskLlm, LlmProvider } from '@obolo/ai';
 import { AppConfig, artModelOf, CONFIG, gameFullOf, loadConfig, makeSetupOf } from '../config';
 import { Database } from '../db/db';
-import { BATI_BIRTH_MODEL, LOOK_STEP_MODEL } from '@obolo/shared';
+import { BATI_BIRTH_MODEL, LOOK_GACHA_MODEL, LOOK_GACHA_SIZE, LOOK_STEP_MODEL } from '@obolo/shared';
 import { createEmailSender } from './email';
 import { createKv, KvStore } from './kv';
 import { BullQueue, CloudTasksQueue, InlineQueue, JobQueue } from './queue';
-import { BATI_BIRTH_IMAGES, LOOK_STEP_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, EMAIL, GAME_CHEAP_LLM, GAME_LLM, GAME_TRIAL_LLM, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, LYRICS_LLM, NOVEL_LLM, PLANET_CHIBI_IMAGES, QUEUE, SATURN_BALL_IMAGES, SATURN_CHIBI_IMAGES, SPELL_LLM } from './tokens';
+import { BATI_BIRTH_IMAGES, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, EMAIL, GAME_CHEAP_LLM, GAME_LLM, GAME_TRIAL_LLM, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, LYRICS_LLM, NOVEL_LLM, PLANET_CHIBI_IMAGES, QUEUE, SATURN_BALL_IMAGES, SATURN_CHIBI_IMAGES, SPELL_LLM } from './tokens';
 
 /** R17: one picture use's painter, logged with its model */
-function picture(use: string, model: string, c: AppConfig) {
-  const p = createPictureProvider(model, { runwareKey: c.LOOK_RUNWARE_KEY, geminiApiKey: c.GEMINI_API_KEY });
-  new Logger('Images').log(`${use}: ${p.name} (${model})`);
+function picture(use: string, model: string, c: AppConfig, size: number | readonly [number, number] = 1024) {
+  const p = createPictureProvider(model, { runwareKey: c.LOOK_RUNWARE_KEY, geminiApiKey: c.GEMINI_API_KEY }, size);
+  new Logger('Images').log(`${use}: ${p.name} (${model}${typeof size === 'number' ? '' : `, ${size[0]}×${size[1]}`})`);
   return p;
 }
 
@@ -54,6 +54,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
     // client 2026-11-27: fixed models, one constant each (packages/shared lookSteps.ts)
     { provide: LOOK_STEP_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('look step', LOOK_STEP_MODEL, c) },
     { provide: BATI_BIRTH_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('bati birth', BATI_BIRTH_MODEL, c) },
+    { provide: LOOK_GACHA_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('look gacha', LOOK_GACHA_MODEL, c, LOOK_GACHA_SIZE) },
     { provide: KORORIN_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('kororin', makeSetupOf(c).kororinModel, c) },
     { provide: SATURN_CHIBI_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('saturn chibi', makeSetupOf(c).saturnChibiModel, c) },
     { provide: SATURN_BALL_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('saturn ball', makeSetupOf(c).saturnBallModel, c) },
@@ -139,7 +140,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
     { provide: GAME_CHEAP_LLM, inject: [CONFIG], useFactory: (c: AppConfig) => gameChain('game (cheap)', makeSetupOf(c).gameCheapModel, c) },
     { provide: GAME_TRIAL_LLM, inject: [CONFIG], useFactory: (c: AppConfig) => gameChain('game (trial)', makeSetupOf(c).gameTrialModel, c) },
   ],
-  exports: [CONFIG, Database, KV, QUEUE, EMAIL, LLM, BUDDY_LLM, NOVEL_LLM, GAME_LLM, GAME_CHEAP_LLM, GAME_TRIAL_LLM, LYRICS_LLM, SPELL_LLM, IMAGES, LOOK_IMAGES, BATI_IMAGES, LOOK_STEP_IMAGES, BATI_BIRTH_IMAGES, KORORIN_IMAGES, SATURN_CHIBI_IMAGES, SATURN_BALL_IMAGES, PLANET_CHIBI_IMAGES, CUTOUT_MODEL],
+  exports: [CONFIG, Database, KV, QUEUE, EMAIL, LLM, BUDDY_LLM, NOVEL_LLM, GAME_LLM, GAME_CHEAP_LLM, GAME_TRIAL_LLM, LYRICS_LLM, SPELL_LLM, IMAGES, LOOK_IMAGES, BATI_IMAGES, LOOK_STEP_IMAGES, LOOK_GACHA_IMAGES, BATI_BIRTH_IMAGES, KORORIN_IMAGES, SATURN_CHIBI_IMAGES, SATURN_BALL_IMAGES, PLANET_CHIBI_IMAGES, CUTOUT_MODEL],
 })
 export class InfraModule implements OnApplicationShutdown {
   constructor(

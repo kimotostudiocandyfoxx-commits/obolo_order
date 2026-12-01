@@ -12,7 +12,8 @@
  * free features (added up per member and taken a whole mana at a time).
  */
 
-import { BATI_BIRTH_MODEL, LOOK_PICK4_HEADS, LOOK_STEP_MODEL } from './lookSteps';
+import { BATI_BIRTH_MODEL, LOOK_STEP_MODEL } from './lookSteps';
+import { LOOK_GACHA_MODEL, LOOK_GACHA_PULL } from './lookGacha';
 
 /** Stripe's fee and the operator's margin. All rates are fractions (0.036 = 3.6%). */
 export interface PriceRule {
@@ -329,12 +330,16 @@ export const CUTE_VOICE_QUOTE_CHARS = 40;
  * pictures, the back view and the figures on every home planet: profileLookParts) — taken when the first look is
  * confirmed at the end of day 2 (LookService.confirmFirstLook) and for every change after it; 'look' is {bati}'s dress-up.
  * Client 2026-11-27 (story M-R334; shared lookSteps.ts): lookStep = one evolve / transform step ({mana_step}: one edit of
- * the current picture on LOOK_STEP_MODEL), lookPick4 = the four first pictures of one's own look ({mana_pick4}),
- * batiBirth = the one picture a {bati} is born with (BATI_BIRTH_MODEL). profileLook is the script's {mana_fix}.
+ * the current picture on LOOK_STEP_MODEL), batiBirth = the one picture a {bati} is born with (BATI_BIRTH_MODEL).
+ * Client 2026-12-01 (shared lookGacha.ts): lookGacha = one RE-ROLL of the own-look planet gacha (〔もう一度呼び出す〕: four
+ * looks on LOOK_GACHA_MODEL from the photo, each cut out and checked); the first pull of a round is free — run as the
+ * absorbed feature 'lookGachaFirst' (ABSORBED_FEATURES), the profile look's price ({mana_fix}) unchanged. lookPick4 (the
+ * four touches) is retired; old ledger rows keep their ref type (usageLineOf).
+ * profileLook is the script's {mana_fix}.
  * Client 2026-11-27 (cuteVoice.ts): cuteVoice = a ダチ message read by the default cute voice for a member who is not
  * recorded — charged per message on its own words (cuteVoiceMana); the list's number is the p90 message.
  */
-export const MAKE_KINDS = ['look', 'kororinDesign', 'jacketArt', 'song', 'songPremium', 'songVoice', 'mv', 'story', 'game', 'gameTweak', 'mvPictures', 'mvRedraw', 'gameTrial', 'gamePro', 'gameTweakPro', 'profileLook', 'lookStep', 'lookPick4', 'batiBirth', 'cuteVoice'] as const;
+export const MAKE_KINDS = ['look', 'kororinDesign', 'jacketArt', 'song', 'songPremium', 'songVoice', 'mv', 'story', 'game', 'gameTweak', 'mvPictures', 'mvRedraw', 'gameTrial', 'gamePro', 'gameTweakPro', 'profileLook', 'lookStep', 'lookGacha', 'batiBirth', 'cuteVoice'] as const;
 export type MakeKind = (typeof MAKE_KINDS)[number];
 export const isMakeKind = (k: string): k is MakeKind => (MAKE_KINDS as readonly string[]).includes(k);
 /** the game makings (each keeps its version on the game; each is refunded the same way) */
@@ -467,11 +472,13 @@ export function makeCostEstimates(s: MakeSetup = DEFAULT_MAKE_SETUP): Record<Mak
     // what was said, and the checked cut-out every picture goes through (the background-removal model + one look by the
     // vision model: CUT_CHECK_USD) → 0.6 mana (client 2026-11-27: the checks are in the price, nothing absorbed)
     lookStep: { usd: pictureUsd(LOOK_STEP_MODEL, true) + WORDS_USD + CUT_CHECK_USD, note: `進化・変身の1回 ${LOOK_STEP_MODEL} ×1 枚（今の姿を参照）＋言葉の確認＋切り抜きの確かめ＋保存12か月`, storedBytes: PICTURE_STORED_BYTES },
-    // the four first pictures of one's own look (four touches, 3 / 4 / 5 / 6 heads), each from the photo, each cut out
-    lookPick4: {
-      usd: LOOK_PICK4_HEADS.length * (pictureUsd(s.lookModel, true) + CUT_CHECK_USD) + WORDS_USD,
-      note: `自分の姿の4枚 ${s.lookModel} ×${LOOK_PICK4_HEADS.length} 枚（写真を参照）＋言葉の確認＋切り抜きの確かめ ×${LOOK_PICK4_HEADS.length}＋保存12か月`,
-      storedBytes: LOOK_PICK4_HEADS.length * PICTURE_STORED_BYTES,
+    // client 2026-12-01: one re-roll of the own-look planet gacha — four looks on Seedream 5.0 Flash at 1248×1664 from
+    // the photo (Runware measured ¥2.89 a picture, design/look-lab/flash/timings.json), the word check, and each look cut
+    // out and checked (CUT_CHECK_USD ×4): ≈ ¥12 a pull
+    lookGacha: {
+      usd: lookGachaPullUsd() + WORDS_USD,
+      note: `自分の姿のガチャ（もう一度呼び出す）${LOOK_GACHA_MODEL} ×${LOOK_GACHA_PULL} 枚（写真を参照・3:4）＋言葉の確認＋切り抜きの確かめ ×${LOOK_GACHA_PULL}＋保存12か月`,
+      storedBytes: LOOK_GACHA_PULL * PICTURE_STORED_BYTES,
     },
     // the one picture a {bati} is born with (the food itself as a character). Client 2026-11-27: 3.6 mana as approved —
     // its cut-out check (CUT_CHECK_USD) is not in it (with it: 3.7)
@@ -549,6 +556,9 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     { label: '切り抜きの確かめ（暗い・明るい背景で見る）', model: CUTOUT_VISION_MODEL, count: LOOK_CUT_PICTURES, usd: CUTOUT_VISION_USD },
   ];
 }
+/** one pull of the own-look gacha: its four looks, each cut out and checked (USD; the word check not in it) */
+export const lookGachaPullUsd = (): number => LOOK_GACHA_PULL * (pictureUsd(LOOK_GACHA_MODEL, true) + CUT_CHECK_USD);
+
 /** the pictures of a profile look, without the checks' lines (what is painted) */
 export const profileLookPictures = (s: MakeSetup = DEFAULT_MAKE_SETUP): number =>
   profileLookParts(s)
@@ -612,7 +622,8 @@ export function usageLineOf(refType: string | null | undefined): UsageLine {
   switch (refType) {
     case 'look':
     case 'lookStep':
-    case 'lookPick4':
+    case 'lookPick4': // retired 2026-12-01 (old rows)
+    case 'lookGacha':
     case 'batiBirth':
     case 'profileLook':
     case 'kororinDesign':
@@ -683,7 +694,7 @@ export const MAKE_COST: Readonly<ManaPrices> = Object.freeze(manaPrices());
  * (about one mana every 30 short messages) — and capped a day (VOICE_MIX_DAILY_CAP). The 「きれい」 version's hearing of
  * the take (voiceVersion.ts) is filed here too; its read voice is the paid making 'cuteVoice'.
  */
-export const USAGE_FEATURES = ['chat', 'search', 'draw', 'voice', 'spell', 'lyrics', 'compass', 'songEdit', 'videoEdit', 'novel', 'unfurl', 'listen', 'memory', 'look', 'story', 'dachi', 'figures', 'titleVoice', 'cutRetry', 'voiceMix', 'voiceRemake', 'storyFirst', 'other'] as const;
+export const USAGE_FEATURES = ['chat', 'search', 'draw', 'voice', 'spell', 'lyrics', 'compass', 'songEdit', 'videoEdit', 'novel', 'unfurl', 'listen', 'memory', 'look', 'story', 'dachi', 'figures', 'titleVoice', 'cutRetry', 'voiceMix', 'voiceRemake', 'storyFirst', 'lookGachaFirst', 'other'] as const;
 export type UsageFeature = (typeof USAGE_FEATURES)[number];
 /**
  * the free costs the operator absorbs (recorded, never taken from the member). 'voiceRemake' (M-R342): a member's
@@ -692,9 +703,11 @@ export type UsageFeature = (typeof USAGE_FEATURES)[number];
  * (LookService.ladder); the member pays a picture once, never its retries. 'storyFirst' (client 2026-11-28,
  * storyFirst.ts): the first book (day 8) and the first game (day 9) the first journey makes real — the short story's
  * writing, the catch game's values and their words checks (about ¥0.23 + ¥0.22 a member, once each: MAKE_COST.story /
- * gameTrial's estimates); the member never pays them
+ * gameTrial's estimates); the member never pays them. 'lookGachaFirst' (client 2026-12-01, lookGacha.ts): the own-look
+ * gacha's first pull of a round (four Flash looks, cut out and checked: MAKE_COST.lookGacha's estimate, ≈ ¥12) — free
+ * for the member; its re-rolls are the paid making 'lookGacha'
  */
-export const ABSORBED_FEATURES: readonly string[] = ['dachi', 'figures', 'titleVoice', 'cutRetry', 'voiceRemake', 'storyFirst'];
+export const ABSORBED_FEATURES: readonly string[] = ['dachi', 'figures', 'titleVoice', 'cutRetry', 'voiceRemake', 'storyFirst', 'lookGachaFirst'];
 
 export interface AccrualStep {
   /** mana to take now (a ledger row of this many, reason 'usage') */

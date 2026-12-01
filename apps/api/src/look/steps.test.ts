@@ -160,10 +160,9 @@ describe('{bati} の進化 (D03-S005b)', () => {
     expect(t.balance()).toBe(88);
     expect(stepsOf(t.user as never, 'bati')).toMatchObject({ used: 0, url: null });
     expect(t.stored).toEqual([]);
-    // the four first pictures the same: none cut cleanly → nothing shown, the mana back
-    const four = await t.s.pick4('u', { wish: '銀色の髪の旅人' }, 'https://x');
-    expect(four).toEqual({ candidates: [], mana: 0 });
-    expect(t.refunded).toEqual(['lookStep', 'lookPick4']);
+    // a gacha pull the same: none cut cleanly → nothing shown, nothing counted (the first pull is free anyway)
+    const four = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'earth', colour: 'red' }, 'https://x');
+    expect(four).toEqual({ candidates: [], mana: 0, pulls: 0 });
     expect(t.balance()).toBe(88);
   });
 
@@ -296,36 +295,58 @@ describe('{bati} の進化: who may', () => {
   });
 });
 
-describe('{name} の変身 (D03-S004)', () => {
-  it('four first pictures (one charge), one chosen as the base, steps from it, then confirmed with the profile look’s mana', async () => {
+describe('{name} の姿 — the planet gacha (D03-S004, client 2026-12-01)', () => {
+  it('four DIFFERENT archetypes of the chosen planet, in the chosen colour, painted and cut at once; the first pull free, a re-roll paid; the one tapped is confirmed with the profile look’s mana', async () => {
     const t = make();
-    const four = await t.s.pick4('u', { wish: '銀色の髪の旅人' }, 'https://x');
-    expect(four.candidates).toHaveLength(4);
-    expect(four.mana).toBe(MAKE_COST.lookPick4);
-    expect(t.charged).toEqual(['lookPick4']);
-    expect(t.prompts.map((p) => /exactly (\d) heads/.exec(p.prompt)?.[1])).toEqual(['3', '4', '5', '6']);
-    // the four and every transform step are cut out too (the same checked cut-out as {bati}'s)
-    expect(t.prompts.every((p) => p.prompt.includes('chroma-key'))).toBe(true);
+    const one = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'neptune', colour: 'green' }, 'https://x');
+    expect(one.candidates).toHaveLength(4);
+    expect(new Set(one.candidates.map((c) => c.archetype)).size).toBe(4);
+    expect(one.candidates.every((c) => c.archetype.startsWith('neptune-'))).toBe(true);
+    expect(one).toMatchObject({ mana: 0, pulls: 1 });
+    expect(t.charged).toEqual([]);
+    // the rules first, the colour slot, the words instead of a photo, a key that is not the costume's green
+    expect(t.prompts.every((p) => p.prompt.startsWith('Rules first:') && p.prompt.includes('fresh leaf green (#3FA65B)') && p.prompt.includes('銀色の髪の旅人') && !p.prompt.includes('chroma-key green'))).toBe(true);
+    expect(t.prompts.every((p) => p.refs === 0)).toBe(true);
     expect(t.cuts).toHaveLength(4);
+    expect(t.cuts.every((k) => k !== 'green')).toBe(true);
     expect(t.stored.every((m) => m.kind === 'avatar')).toBe(true);
-    const base = await t.s.base('u', four.candidates[2].id);
-    expect(base.steps).toMatchObject({ used: 0, left: 4, url: four.candidates[2].url });
-    const a = await t.s.step('u', { who: 'self', wish: '髪を銀色に' }, 'https://x');
-    expect(a.steps).toMatchObject({ used: 1, left: 3 });
-    expect(t.cuts).toHaveLength(5);
-    expect(t.charged).toEqual(['lookPick4', 'lookStep']);
+    // 〔もう一度呼び出す〕: paid
+    const two = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'neptune', colour: 'omakase' }, 'https://x');
+    expect(two).toMatchObject({ mana: MAKE_COST.lookGacha, pulls: 2 });
+    expect(t.charged).toEqual(['lookGacha']);
+    // tap one → it is the round's picture → decided: worn and confirmed (the first look: confirmFirstLook)
+    await t.s.base('u', two.candidates[1].id);
     const f = await t.s.fix('u', 'self', 'https://x');
-    expect(t.worn).toEqual([`self:${a.steps.url}`]);
+    expect(t.worn).toEqual([`self:${two.candidates[1].url}`]);
     expect(t.confirmed).toEqual([true]);
     expect(f.mana).toBe(MAKE_COST.profileLook);
     expect(f.steps.fixed).toBe(true);
-    expect(t.balance()).toBe(Math.round((88 - MAKE_COST.lookPick4 - MAKE_COST.lookStep - MAKE_COST.profileLook) * 10) / 10);
+    expect(t.balance()).toBe(Math.round((88 - MAKE_COST.lookGacha - MAKE_COST.profileLook) * 10) / 10);
   });
 
-  it('a photo is refused for an account whose photo may not be used (the wish in words instead)', async () => {
+  it('a photo is the reference of all four; refused for an account whose photo may not be used (the words instead)', async () => {
+    const photo = { mime: 'image/jpeg' as const, data: Buffer.from('jpeg'.repeat(60)).toString('base64') };
     const t = make();
-    await expect(t.s.pick4('u', { photo: { mime: 'image/jpeg', data: 'x'.repeat(200) } }, 'https://x')).rejects.toMatchObject({ response: { error: { code: 'PHOTO_NOT_ALLOWED' } } });
-    expect(t.charged).toEqual([]);
+    await expect(t.s.gacha('u', { photo, planet: 'earth', colour: 'red' }, 'https://x')).rejects.toMatchObject({ response: { error: { code: 'PHOTO_NOT_ALLOWED' } } });
+    expect(t.prompts).toHaveLength(0);
+    const ok = make({ media: true });
+    await ok.s.gacha('u', { photo, planet: 'earth', colour: 'red' }, 'https://x');
+    expect(ok.prompts.map((p) => p.refs)).toEqual([1, 1, 1, 1]);
+    expect(ok.prompts.every((p) => p.prompt.includes('attached photo'))).toBe(true);
+  });
+
+  it('a re-roll without the mana is refused before anything is painted; a pull that brought nothing gives it back', async () => {
+    const t = make({ balance: 1 });
+    await t.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x');
+    const painted = t.prompts.length;
+    await expect(t.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x')).rejects.toThrow('NO_MANA');
+    expect(t.prompts).toHaveLength(painted);
+    const bad = make({ badCut: true });
+    (bad.user.onboardingJson as Record<string, string>)['gacha.self'] = '1';
+    const r = await bad.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x');
+    expect(r).toMatchObject({ candidates: [], mana: 0, pulls: 1 });
+    expect(bad.charged).toEqual(['lookGacha']);
+    expect(bad.refunded).toEqual(['lookGacha']);
   });
 
   it('after it is confirmed a resident’s look stays as it is; an Obolo Order member opens a new round', async () => {

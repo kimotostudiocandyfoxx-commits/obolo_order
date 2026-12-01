@@ -71,67 +71,10 @@ def picture_key(rgb):
 
 
 def fix_overunmix(rgb, rgba):
-    """(2026-12-01) the model's mask leaves light fabric (a white robe, a pale bunny ear) partly transparent deep inside
-    the figure, and un-mixing the key out of those pixels swings them to the key's opposite (green on a magenta key) —
-    a green, see-through patch on the bowl. a) inside the figure (> 3 px from the outline) a pixel whose painted colour
-    has none of the key in it is the figure: its own colour, solid. b) in the outline band the cut's colour may not
-    swing further from the key than the body's own colour nearby (so a green costume on magenta stays green)."""
-    import cv2
-    key = picture_key(rgb)
-    if key is None:
-        return rgba
-    hi, lo = KEY_CH[key]
-    raw = rgb.astype(np.float32)
-    out = rgba.astype(np.float32)
-    kn = lambda x: x[..., hi].min(-1) - x[..., lo].max(-1)  # noqa: E731
-    a = out[..., 3]
-    dist = cv2.distanceTransform((a > 8).astype(np.uint8), cv2.DIST_L2, 5)
-    rk = kn(raw)
-    # a) solid again where the painting itself has no key
-    deep = (dist > 3) & (a > 8) & (a < 255) & (rk < 12)
-    out[deep, :3] = raw[deep]
-    out[deep, 3] = 255
-    # b) the body's own key-ness nearby (solid pixels well inside), the floor for the band
-    sure = (out[..., 3] >= 254) & (dist > 4)
-    wsum = cv2.GaussianBlur(sure.astype(np.float32), (0, 0), 6)
-    ksum = cv2.GaussianBlur(np.where(sure, rk, 0).astype(np.float32), (0, 0), 6)
-    ref = np.where(wsum > 1e-3, ksum / np.maximum(wsum, 1e-3), 0)
-    floor = np.minimum(ref, 0) - 8
-    k = kn(out[..., :3])
-    under = (out[..., 3] > 8) & (dist <= 4) & (k < floor)
-    deficit = np.where(under, floor - k, 0)
-    for c in lo:
-        out[..., c] -= deficit
-    # c) the outermost pixels un-mixed off-hue (a dark-red or teal ink line on magenta, olive hair strands on green):
-    # a pixel whose hue swings away from the body's colour just inside it (3–6 px in) takes that colour at its own
-    # lightness, so an ink line stays dark but loses the key's leftover hue
-    out = np.clip(out, 0, 255)
-    alpha = out[..., 3]
-    dist = cv2.distanceTransform((alpha > 8).astype(np.uint8), cv2.DIST_L2, 5)
-    ring = (dist > 3) & (dist <= 6) & (alpha >= 254)
-    col = out[..., :3]
-    inner = np.zeros_like(col)
-    got = np.zeros(alpha.shape, bool)
-    for s in (2.0, 5.0):
-        ws = cv2.GaussianBlur(ring.astype(np.float32), (0, 0), s)
-        cs = np.stack([cv2.GaussianBlur((col[..., c] * ring).astype(np.float32), (0, 0), s) for c in range(3)], -1)
-        ok = (ws > 1e-3) & ~got
-        inner[ok] = cs[ok] / ws[ok][:, None]
-        got |= ok
-    edge = (alpha > 8) & (dist <= 2.5) & got
-    if edge.any():
-        L, R = keying.oklab(col[edge]), keying.oklab(inner[edge])
-        cp, cr = np.hypot(L[:, 1], L[:, 2]), np.hypot(R[:, 1], R[:, 2])
-        dh = np.abs((np.arctan2(L[:, 2], L[:, 1]) - np.arctan2(R[:, 2], R[:, 1]) + np.pi) % (2 * np.pi) - np.pi)
-        off = (cp > 0.04) & ((dh > 0.6) | (cr < 0.03)) & (cp > cr * 0.6)
-        # the inner colour at the pixel's lightness (OKLab L kept, a/b from the inside, scaled by the lightness ratio)
-        Nw = R.copy()
-        Nw[:, 0] = L[:, 0]
-        Nw[:, 1:] *= np.clip(L[:, 0] / np.maximum(R[:, 0], 1e-3), 0, 1)[:, None]
-        fixed = np.where(off[:, None], keying.srgb(Nw), col[edge])
-        col[edge] = fixed
-        out[..., :3] = col
-    return np.clip(out, 0, 255).astype(np.uint8)
+    """(2026-12-01) moved into the shared cut: scripts/lib/modelcut.py fix_overunmix runs inside modelcut.cut (keying.cut
+    with a model mask), the twin of the app's apps/api/src/media/matte.ts fixOverUnmix. Kept as a pass-through for the
+    sheets that still call it after keying.cut (flash-sheets.py, bati-flash-sheet.py), so it is never applied twice."""
+    return rgba
 
 
 def despill_edge(rgb, rgba):
@@ -208,7 +151,7 @@ def cutout(pid):
         # M-R370: model first, like the app (the background-removal model's mask art/cut-masks/gacha-<id>.png, made by
         # .github/workflows/cut-masks.yml from design/cut-mask-queue.json); the colour cut only without one
         rgba, info = keying.cut(rgb, name=mask_name(pid))
-        rgba = fix_overunmix(rgb, rgba)
+        # (fix_overunmix runs inside modelcut.cut now, like the app's matte.ts — 2026-12-01)
         rgba = despill_edge(rgb, rgba)
         box = keying.trim_box(rgba[..., 3], pad=4)
         im = Image.fromarray(rgba, 'RGBA').crop(box) if box else Image.fromarray(rgba, 'RGBA')
