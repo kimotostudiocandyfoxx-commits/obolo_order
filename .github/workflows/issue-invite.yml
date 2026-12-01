@@ -56,4 +56,4 @@ jobs:
           gcloud logging read "resource.type=cloud_run_job AND resource.labels.job_name=obolo-issue-invite AND labels.\"run.googleapis.com/execution_name\"=\"$EXEC\"" \
             --order=asc --limit=50 --format='value(textPayload)' | tee log.txt
           CODE=$(grep -oE 'INVITE_CODE [A-Za-z0-9_-]+' log.txt | awk '{print $2}')
-          if [ -n "$CODE" ]; then echo "INVITE_URL https://oboloorder-web.vercel.app/invite/$CODE"; else echo "no invitation made"; exit 1; fi
+          if [ -n "$CODE" ]; then echo "INVITE_URL https://oboloorder-web.vercel.app/invite/$CODE?openExternalBrowser=1"; else echo "no invitation made"; exit 1; fi

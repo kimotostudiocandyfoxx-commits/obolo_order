@@ -12,6 +12,7 @@ import { JobToasts } from '@/components/JobToasts';
 import { TesterBar } from '@/components/TesterBar';
 import { AudioUnlock } from '@/components/AudioUnlock';
 import { MicCheck } from '@/components/mic/MicCheck';
+import { InAppGuide } from '@/components/InAppGuide';
 import { OboloCardHost } from '@/components/dachi/OboloCardPanel';
 import { SessionLostHost } from '@/components/SessionLostHost';
 import { NewPlanetClock } from '@/components/onboarding/NewPlanetClock';
@@ -70,6 +71,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <AudioUnlock />
             {/* 〔マイクをためす〕: opened from the settings and from every mic notice */}
             <MicCheck />
+            {/* out of LINE / Instagram / TikTok … into the phone's browser (client 2026-12-01) */}
+            <InAppGuide />
             {/* the tester entrance: only for accounts on the server's allowlist (Me.tester) */}
             <TesterBar />
           </AuthProvider>

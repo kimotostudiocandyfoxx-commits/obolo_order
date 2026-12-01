@@ -1,4 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { externalLink } from '@obolo/shared';
 import { idempotencyKey, LedgerError } from '@obolo/ledger';
 import {
   canInvite,
@@ -240,7 +241,8 @@ export class InvitesService {
 
   private async sendMail(row: InviteRow, locale: Locale) {
     if (!this.cfg.WEB_ORIGIN) return;
-    const url = `${this.cfg.WEB_ORIGIN.replace(/\/$/, '')}/invite/${row.code}`;
+    // LINE opens it in the phone's browser, not its own (client 2026-12-01, shared externalBrowser)
+    const url = externalLink(`${this.cfg.WEB_ORIGIN.replace(/\/$/, '')}/invite/${row.code}`);
     const subject = locale === 'ja' ? '招待信号を受信しました — OBOLO ORDER' : 'An invitation signal has arrived — OBOLO ORDER';
     const text =
       locale === 'ja'

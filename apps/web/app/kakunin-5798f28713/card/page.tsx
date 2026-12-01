@@ -1,5 +1,6 @@
 'use client';
 
+import { externalLink } from '@obolo/shared';
 import type { OboloCardAsk } from '@obolo/shared';
 import { useEffect, useState } from 'react';
 import { cardPng, OboloCardFace } from '@/components/dachi/OboloCardFace';
@@ -26,7 +27,7 @@ export default function CardPreview() {
   // the page's own origin once on the phone (the server's first picture uses the app's address)
   const [origin, setOrigin] = useState('https://oboloorder-web.vercel.app');
   useEffect(() => setOrigin(window.location.origin), []);
-  const url = `${origin}/dachi/${token}`;
+  const url = externalLink(`${origin}/dachi/${token}`);
   const btn = 'rounded-full border border-[#d9b45a]/40 bg-[#d9b45a]/10 px-4 py-2 text-[13px] font-bold text-[#f6ecd0]';
   const save = async () => {
     const b = await cardPng(url, OWNER);

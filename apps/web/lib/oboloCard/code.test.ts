@@ -8,6 +8,8 @@ const URLS = [
   'http://localhost:3000/dachi/demo1234567890abcdef1234',
   // a longer host: a larger code, with an alignment pattern in the very middle (under the emblem)
   'https://obolo-order-web-preview-1234567890.example-cloud-run.app/dachi/AbCdEfGhIjKlMnOpQrStUvWx',
+  // client 2026-12-01: the card's link as it is shared now (LINE opens it in the phone's browser)
+  'https://oboloorder-web.vercel.app/dachi/AbCdEfGhIjKlMnOpQrStUvWx?openExternalBrowser=1',
 ];
 
 describe('オボロカード: the decorated round code still reads as a standard QR code', () => {
@@ -19,7 +21,7 @@ describe('オボロカード: the decorated round code still reads as a standard
         const img = rasterize(code, scale);
         const got = jsQR(img.data, img.width, img.height);
         expect(got?.data, `${scale} px a module`).toBe(url);
-        expect(oboloCardTokenOf(got?.data)).toBe(url.split('/dachi/')[1]);
+        expect(oboloCardTokenOf(got?.data)).toBe(url.split('/dachi/')[1].split('?')[0]);
       }
     });
 
