@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { getApi } from '@/lib/api';
 import { type BatiCard, type Me } from '@obolo/shared';
 import { pastLookRows, showPastLooks } from '@/lib/bati/pastLooks';
-import { BatiCardView, exportCard } from './BatiCard';
+import { BatiCardView } from './BatiCard';
 import { SmallEgg } from './SmallEgg';
 import { BatiMemories } from './BatiMemories';
 
@@ -47,7 +47,7 @@ export function BatiShelf() {
       {open && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/70" onClick={() => setOpen(null)}>
           <div className="flex flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>
-            <BatiCardView card={open} onExport={() => void exportCard(open)} />
+            <BatiCardView card={open} />
             {/* the one in the chat: 「覚えてること」 (M-R222) */}
             {me && open.bornAt === me.bati?.card?.bornAt && <BatiMemories me={me} onMe={setMe} />}
           </div>

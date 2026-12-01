@@ -952,11 +952,16 @@ body {
 
 /* {bati}'s card on day 2 (ref 08): the Moon temple behind, the card a pane of light, its words floating */
 .bati-card-mystic { animation: mysticFloat 7s ease-in-out infinite; }
+/* client 2026-12-01: the card's picture in a slowly turning ring of light, breathing */
+@keyframes batiRing { to { transform: rotate(360deg); } }
+.bati-card-ring { background: conic-gradient(from 0deg, transparent 0deg, rgba(255,226,160,0.55) 40deg, transparent 90deg, transparent 180deg, rgba(180,205,255,0.45) 220deg, transparent 270deg); -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%, #000 66%, transparent 68%); mask: radial-gradient(circle, transparent 62%, #000 64%, #000 66%, transparent 68%); animation: batiRing 14s linear infinite; }
+@keyframes batiPic { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.bati-card-pic { animation: batiPic 5s ease-in-out infinite; }
 .bati-card-mystic dt, .bati-card-mystic .bati-card-title { text-shadow: 0 0 12px rgba(255, 214, 140, 0.7); }
 .bati-card-mystic dd, .bati-card-mystic p { text-shadow: 0 0 10px rgba(190, 215, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.85); }
 
 @media (prefers-reduced-motion: reduce) {
-  .mystic-motes, .egg-mark, .look-water, .look-rise, .look-cast, .look-arrive, .bati-card-mystic,
+  .mystic-motes, .egg-mark, .look-water, .look-rise, .look-cast, .look-arrive, .bati-card-mystic, .bati-card-ring, .bati-card-pic,
   .voice-magic > button.rounded-full::before, .voice-magic > button.rounded-full::after,
   .voice-magic [data-testid='voice-mic']::before, .voice-magic [data-testid='voice-mic']::after,
   .voice-magic div.mb-3 > p[data-testid='voice-text'], .voice-magic [data-testid='voice-choice-line'] { animation: none; }

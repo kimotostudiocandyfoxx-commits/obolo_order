@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { BATI_ROLE_LABELS, BATI_ROLES, BATI_PERSONALITIES, batiDefaultCall, formatMana, MAKE_COST, normalizeBatiPersonality, type Me } from '@obolo/shared';
 import { ApiError, getApi } from '@/lib/api';
-import { BatiCardView, exportCard } from './BatiCard';
+import { BatiCardView } from './BatiCard';
 import { SmallEgg } from './SmallEgg';
 import { BatiMemories } from './BatiMemories';
 
@@ -116,7 +116,7 @@ export function BatiSettings({ me, onMe }: { me: Me; onMe: (m: Me) => void }) {
       )}
       {b.card && (
         <div className="flex flex-col items-center gap-3">
-          <BatiCardView card={b.card} egg={!!me.batiEgg} eggGrowth={me.batiEgg?.growth ?? 0} onExport={() => void exportCard(b.card!)} />
+          <BatiCardView card={b.card} egg={!!me.batiEgg} eggGrowth={me.batiEgg?.growth ?? 0} />
           {/* client 2026-11-27: the painter failed at the birth (a stand-in, nothing was taken) — the real picture, for the normal price */}
           {/* client 2026-12-01 (the food gacha): the four forms painted for it — the tapped one becomes {bati} (paid already when it was a repaint) */}
           {!!b.forms?.length && (
