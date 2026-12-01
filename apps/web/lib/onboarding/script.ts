@@ -262,12 +262,15 @@ export type Step =
    */
   | { t: 'look'; ask?: ScriptLine; spell?: ScriptLine }
   /**
-   * D03-S004 (M-R334): the four first pictures of one's own look — 〔自分の姿を器の水に映す〕
-   * (no photo may be used: the wished look by voice) → `spell` ({bati}'s 「いくよ、{name}！」) → four cards in four
-   * Japanese-anime touches, 3 / 4 / 5 / 6 heads, 「マナジェム −{mana_pick4}」 → one is tapped and becomes the base
-   * (components/look/LookSteps LookPick4). Saves look, f_d03_photo, f_d03_card.
+   * D03-S004 (client 2026-11-30 / 12-01; shared lookGacha.ts): one's own space look as a planet gacha
+   * (components/look/LookGacha) — the selfie on the bowl's water (`camera`, an in-app front camera only; no photo may be
+   * used, or the camera is refused: the look in words, `noCamera` / `words`) → the favourite colour (glowing orbs,
+   * `colour`) → the favourite planet (a carousel with its 8 silhouettes, `planet`) → `spell` while the water paints the
+   * four → four looks of four archetypes, 〔もう一度呼び出す〕 (a re-roll, paid) → the one tapped is the look, confirmed
+   * at once ({mana_fix}; the film of the bowl, the look full screen). Saves look, f_d03_photo, f_d03_card,
+   * f_d03_colour, f_d03_planet, f_d03_pulls.
    */
-  | { t: 'pick4'; spell?: ScriptLine }
+  | { t: 'gacha'; camera: ScriptLine; noCamera: ScriptLine; words: ScriptLine; colour: ScriptLine; planet: ScriptLine; spell: ScriptLine; pick: ScriptLine }
   /**
    * D03-S005b / D03-S004 (M-R334; shared lookSteps.ts): a look changed step by step — say how to change it from the look
    * it has now (client 2026-11-29: the look a hologram over the water bowl, one OBOLON bubble, the fixed mic, ⌨ beside it,

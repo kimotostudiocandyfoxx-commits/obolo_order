@@ -1,4 +1,4 @@
-import { foodNameByRules, LOOK_PICK4_HEADS, type LookStepWho } from '@obolo/shared';
+import { foodNameByRules, type LookStepWho } from '@obolo/shared';
 import { DEFAULT_KEY_WORDS, keyedBackground } from '../images';
 import type { LlmProvider } from '../types';
 
@@ -121,38 +121,6 @@ export async function lookEditOf(llm: LlmProvider | undefined, who: LookStepWho,
   } catch {
     return '';
   }
-}
-
-/**
- * the four touches of the four first pictures (client 2026-11-30), one per head-to-body ratio (LOOK_PICK4_HEADS):
- * 3頭身 (no white sticker border round the body), バトル漫画風4頭身, 神作画系ジャパニーズアニメ映画風5頭身,
- * セミリアル（ミステリアス風）6頭身
- */
-const PICK4_TOUCHES = [
-  'a cute 2D anime character with a big head and a small body, clean outlines and bright cel colours — drawn straight on the background: NO white outline, NO white border, NO sticker edge or halo around the body',
-  'a Japanese battle-manga style character: bold dynamic ink line art, strong contrast, sharp cel shading with crisp shadows, confident heroic stance, energetic shonen-manga look in full colour',
-  'a Japanese anime feature-film character in the most beautifully animated, high-budget "kami-sakuga" style: delicate expressive line art, rich painterly cel shading, luminous eyes and hair highlights, cinematic film lighting',
-  'a semi-realistic, mysterious character: realistic anatomy and proportions, refined painterly rendering between anime and realism, subtle moody lighting, an enigmatic calm expression and an air of mystery',
-] as const;
-
-/**
- * D03-S004 (M-R334): the four first pictures of one's own look — the person of the photo (not split into boyish /
- * girlish: as they are) drawn in four Japanese-anime touches, each a different head-to-body ratio (3 / 4 / 5 / 6 heads; client 2026-11-30).
- * No photo may be used (M-R250): the look wished for in words, drawn the same four ways.
- * Painted on a flat key colour: each is cut out by the checked cut-out (apps/api media/cutting.ts) before it is shown.
- */
-export function lookPick4Prompt(variant: number, o: { photo: boolean; wish?: string; /** the flat key colour it is painted on (cut out afterwards) */ key?: string }): string {
-  const i = ((variant % 4) + 4) % 4;
-  const heads = LOOK_PICK4_HEADS[i];
-  const who = o.photo
-    ? 'Draw, do not photograph: turn the person in the attached photo into a drawn anime character — keep a clear likeness of their face shape, hairstyle, hair colour and the clothes they wear, as they are (do not make them more boyish or more girlish). Never a retouched photo. '
-    : `Draw an original anime character from this wish: "${(o.wish ?? '').trim() || 'a friendly traveller of the stars'}". `;
-  return (
-    who +
-    `Style: ${PICK4_TOUCHES[i]}. Body proportions: exactly ${heads} heads tall. ` +
-    `One single character, full body from head to toe, standing, facing the viewer, centred, on ${o.key ? keyedBackground(o.key) : 'a plain soft light background with no objects'}. ` +
-    'No outline or border around the figure. No text, no letters, no logo, no watermark. It must not resemble or copy any character from an existing anime, game, film or brand; nothing sexual or revealing; nothing violent.'
-  );
 }
 
 /**

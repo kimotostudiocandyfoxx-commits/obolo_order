@@ -6,7 +6,8 @@ import type { BatiEggKind } from './batiPersona';
  * One rule: say how to change it FROM THE LOOK IT HAS NOW (by voice / words, or with a reference picture). Each step
  * paints one picture from the picture before (LOOK_STEP_MODEL), costs one step's mana (MakeKind 'lookStep') and counts
  * down from LOOK_STEP_MAX; after every step the two choices stay (decide / change again) until the last step, where only
- * deciding is left. Day 2 on the Moon uses it (D03-S005b, D03-S004), and an Obolo Order member's later change of their
+ * deciding is left. Day 2 on the Moon uses it for {bati} (D03-S005b; one's own look there is the planet gacha since 2026-12-01, lookGacha.ts — its
+ * pick ends the round at once), and an Obolo Order member's later change of their
  * profile uses the same round (LookStepsService.open starts a new one).
  * Everything here is pure: the counter, the choices, what a step may do — the server (apps/api look/steps.service.ts)
  * and the screen (apps/web components/look/LookSteps.tsx) both follow it.
@@ -21,12 +22,6 @@ export const LOOK_STEP_MODEL = 'runware:400@4';
  * character", 2D anime (scripts/art-lab/runware_bati_food.py). Every later step is LOOK_STEP_MODEL.
  */
 export const BATI_BIRTH_MODEL = 'bytedance:seedream@5.0-flash';
-/**
- * the four first pictures of one's own look (client 2026-11-30): 3頭身 / バトル漫画風4頭身 / 神作画系ジャパニーズアニメ映画風5頭身 /
- * セミリアル（ミステリアス風）6頭身 — heads tall
- */
-export const LOOK_PICK4_HEADS = [3, 4, 5, 6] as const;
-
 export const LOOK_STEP_WHOS = ['bati', 'self'] as const;
 export type LookStepWho = (typeof LOOK_STEP_WHOS)[number];
 
@@ -78,7 +73,7 @@ export function lookStepChoices(s: Pick<LookStepState, 'used' | 'fixed'>, max: n
   return { decide: used > 0, again: used > 0 && used < max, last: used >= max };
 }
 
-/** the mana a round took so far: its steps only (the four first pictures and the confirmation are their own makings) */
+/** the mana a round took so far: its steps only (the gacha's re-rolls and the confirmation are their own makings) */
 export const lookStepsMana = (used: number, stepMana: number): number => Math.round(clampUsed(used, LOOK_STEP_MAX) * stepMana * 10) / 10;
 
 /** 月のたまご＝♀、太陽のたまご＝♂ (shown only as a small mark beside {bati} once it is born; never drawn into its picture) */
@@ -126,16 +121,7 @@ export const LookStepBody = z.object({
 });
 export type LookStepBody = z.infer<typeof LookStepBody>;
 
-/** the four first pictures of one's own look: from the photo, or (no photo may be used) from the wished look in words */
-export const LookPick4Body = z.object({
-  photo: Picture.optional(),
-  wish: z.string().trim().max(120).optional(),
-  /** the photo's way in (`f_d03_photo`) */
-  via: z.enum(['folder', 'camera']).optional(),
-});
-export type LookPick4Body = z.infer<typeof LookPick4Body>;
-
-/** one of the four becomes the base of the round */
+/** one of the four looks of a pull (shared lookGacha.ts) becomes the round's picture */
 export const LookBaseBody = z.object({ mediaId: z.string().uuid() });
 export type LookBaseBody = z.infer<typeof LookBaseBody>;
 
@@ -159,15 +145,11 @@ export interface LookStepResult {
   /** the mana this call took from the gem (0: nothing) */
   mana: number;
 }
-export interface LookPick4Result {
-  candidates: { id: string; url: string }[];
-  mana: number;
-}
 /** both rounds and what each thing costs now (the live prices) */
 export interface LookStepsInfo {
   bati: LookStepView;
   self: LookStepView;
-  prices: { step: number; pick4: number; fix: number; birth: number };
+  prices: { step: number; gacha: number; fix: number; birth: number };
 }
 
 /**

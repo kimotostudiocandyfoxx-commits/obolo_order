@@ -21,7 +21,8 @@ import { MoonButton } from './MoonButton';
  *    takes one step's mana (never shown here). LOOK_STEP_MAX (4, M-R364) steps a round: after the first change a small
  *    「あと3回」 at the screen's edge (lookStepsLeftLabel); the decide key and 〔↶ ひとつ前の姿にもどす〕 small under the
  *    bowl; after the 4th only deciding is left and `limit` is said in the bubble.
- *  - LookPick4Panel: the four first pictures of one's own look (photo → four anime touches, 3 / 4 / 5 / 6 heads).
+ *  (Client 2026-12-01: the four-touch LookPick4Panel is retired — one's own look on day 2 is the planet gacha,
+ *  components/look/LookGacha.tsx, which uses TemplePlate and FixFilm from here.)
  * Neither knows about day 2: the labels, the lines and what happens when it is decided come from the caller, so an
  * Obolo Order member's later change (POST /me/look/steps/open first) uses the same panels.
  */
@@ -505,7 +506,7 @@ export function Hologram({ picture, x, bottom, height, beam, width, casting, chi
  * visitor, light spirals up inside it, it clears, and the still surface shows the decided look. 〔スキップ〕 at the
  * corner; for those who ask for less motion it is a short still.
  */
-function FixFilm({ picture, onDone }: { picture: string; onDone: () => void }) {
+export function FixFilm({ picture, onDone }: { picture: string; onDone: () => void }) {
   const done = useRef(false);
   const end = () => {
     if (done.current) return;
@@ -537,178 +538,6 @@ function FixFilm({ picture, onDone }: { picture: string; onDone: () => void }) {
         スキップ
       </button>
     </div>
-  );
-}
-
-/** what one's own look screen answered (D03-S004): `f_d03_photo`, `f_d03_card` */
-export interface Pick4Flags {
-  photo?: 'folder' | 'camera';
-  card?: number;
-}
-
-export function LookPick4Panel({
-  noPhoto = false,
-  spell,
-  onSaid,
-  onChooseForm,
-  onDone,
-}: {
-  /** M-R250: no photo may be used — the wished look is said by voice */
-  noPhoto?: boolean;
-  spell?: StepLine;
-  onSaid?: (text: string) => void;
-  /** nothing could be drawn: one of the eight prepared forms instead */
-  onChooseForm: (id: string) => Promise<void>;
-  /** the base chosen (null: a prepared form) */
-  onDone: (url: string | null, flags?: Pick4Flags) => void;
-}) {
-  const [phase, setPhase] = useState<'ask' | 'making' | 'pick' | 'failed' | 'forms'>('ask');
-  const [wish, setWish] = useState('');
-  const [cands, setCands] = useState<{ id: string; url: string }[]>([]);
-  const [via, setVia] = useState<'folder' | 'camera' | undefined>();
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const last = useRef<Parameters<ReturnType<typeof getApi>['lookPick4']>[0] | null>(null);
-  const folder = useRef<HTMLInputElement>(null);
-
-  const draw = async (body: Parameters<ReturnType<typeof getApi>['lookPick4']>[0]) => {
-    last.current = body;
-    setErr(null);
-    setPhase('making');
-    const started = Date.now();
-    try {
-      const r = await Promise.race([getApi().lookPick4(body), new Promise<never>((_, no) => setTimeout(() => no(new Error('timeout')), 180_000))]);
-      await new Promise((go) => setTimeout(go, Math.max(0, 3600 - (Date.now() - started))));
-      if (!r.candidates.length) return setPhase('failed');
-      setCands(r.candidates);
-      setPhase('pick');
-    } catch (e) {
-      setErr(words(e, ''));
-      setPhase('failed');
-    }
-  };
-
-  const choose = async (c: { id: string; url: string }, k: number) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await getApi().lookStepBase(c.id);
-      onDone(c.url, { photo: via, card: k + 1 });
-    } catch {
-      setErr('うまく決められなかった……もう一度');
-      setBusy(false);
-    }
-  };
-
-  if (phase === 'forms')
-    return (
-      <NeoChooser
-        onChoose={async (id) => {
-          await onChooseForm(id);
-          onDone(null);
-        }}
-      />
-    );
-
-  if (phase === 'making')
-    return (
-      <Veil>
-        <div className="mx-auto mt-[22svh] flex max-w-sm flex-col gap-4 px-6" style={{ fontFamily: SERIF }}>
-          {wish.trim() && <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-amber-200/90 px-3 py-2 text-[15px] text-amber-950">{wish.trim()}</p>}
-          {spell && <Said line={spell} />}
-          <div className="relative mx-auto mt-4 h-40 w-72" aria-hidden>
-            <span className="look-water absolute inset-x-0 bottom-0 h-20 rounded-[50%]" />
-            <span className="look-rise absolute inset-x-10 bottom-4 top-0 rounded-[45%]" />
-          </div>
-        </div>
-      </Veil>
-    );
-
-  if (phase === 'failed')
-    return (
-      <Sheet>
-        <p className="text-center text-amber-100">{err || AGAIN}</p>
-        <div className="mt-4 flex flex-col gap-2">
-          <Gold onClick={() => (last.current ? void draw(last.current) : setPhase('ask'))}>もう一度</Gold>
-          <Plain onClick={() => setPhase('forms')}>用意された8つの姿から選ぶ</Plain>
-        </div>
-      </Sheet>
-    );
-
-  if (phase === 'pick')
-    return (
-      <Sheet>
-        {/* M-R363 (client 2026-11-29): no 「マナジェム −◯」 over the four (the story's day 2 only uses them; the mana is still taken) */}
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          {cands.map((c, k) => (
-            <button key={c.id} disabled={busy} onClick={() => void choose(c, k)} aria-label={`${k + 1}枚目`} className="overflow-hidden rounded-2xl border border-amber-200/30 bg-white/5 transition active:scale-[0.97] disabled:opacity-60">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.url} alt="" className="aspect-[3/4] w-full object-contain" />
-            </button>
-          ))}
-        </div>
-        {err && <p className="mt-2 text-center text-xs text-rose-300">{err}</p>}
-      </Sheet>
-    );
-
-  // ask: the photo's two ways in, or (no photo) the wished look by voice
-  return (
-    <Sheet>
-      {noPhoto ? (
-        <>
-          <VoiceField
-            steady
-            value={wish}
-            onChange={setWish}
-            placeholder="例「銀色の髪の、星の旅人」"
-            maxLength={60}
-          />
-          <div className="mt-3">
-            <Gold
-              disabled={!wish.trim()}
-              onClick={() => {
-                onSaid?.(wish.trim());
-                void draw({ wish: wish.trim() });
-              }}
-            >
-              これにする
-            </Gold>
-          </div>
-        </>
-      ) : (
-        <>
-          {/* one picker (client 2026-11-29): the phone's own menu already offers the library, the camera and files */}
-          {[folder].map((r, k) => (
-            <input
-              key={k}
-              ref={r}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (!f) return;
-                try {
-                  const p = await fileToReference(f);
-                  const way = 'folder' as const;
-                  setVia(way);
-                  // the photo is only handed to the painter (never kept here or there)
-                  void draw({ photo: { mime: p.mime, data: p.data }, via: way });
-                } catch {
-                  setErr('その写真は、読みこめなかった……');
-                }
-              }}
-            />
-          ))}
-          <p className="text-[11px] leading-relaxed text-white/55">自分だけが写っている写真にしてね。ほかの人の顔は使えません。写真は、姿を作るためだけに使い、作ったあとは残しません</p>
-          {err && <p className="mt-2 text-xs text-amber-200/80">{err}</p>}
-          <div className="mt-3 flex flex-col gap-2">
-            <MoonButton onClick={() => folder.current?.click()}>自分の姿を器の水に映す</MoonButton>
-          </div>
-        </>
-      )}
-    </Sheet>
   );
 }
 

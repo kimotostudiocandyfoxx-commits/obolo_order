@@ -25,7 +25,7 @@ describe('answering on the Moon (client playtest 2026-11-29)', () => {
   it('day 2: the favourite food is said over the egg the member chose (client playtest 2026-11-30), never on the Moon', () => {
     const steps: Step[] = DAY2;
     const egg = steps.findIndex((s) => s.t === 'egg');
-    const look = steps.findIndex((s) => s.t === 'look' || s.t === 'pick4');
+    const look = steps.findIndex((s) => s.t === 'look' || s.t === 'gacha');
     expect(egg).toBeGreaterThan(look);
     const on = (k: number) => answerStage({ step: steps[k], look: LOOK, lookMade: k > look });
     expect([egg - 1, egg, egg + 1].map(on)).toEqual([null, null, null]);

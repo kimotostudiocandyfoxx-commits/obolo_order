@@ -805,8 +805,8 @@ export class HttpApi implements Api {
   lookStep(body: Parameters<Api['lookStep']>[0]) {
     return this.req<Awaited<ReturnType<Api['lookStep']>>>('POST', '/me/look/steps', body);
   }
-  lookPick4(body: Parameters<Api['lookPick4']>[0]) {
-    return this.req<Awaited<ReturnType<Api['lookPick4']>>>('POST', '/me/look/steps/pick4', body);
+  lookGacha(body: Parameters<Api['lookGacha']>[0]) {
+    return this.req<Awaited<ReturnType<Api['lookGacha']>>>('POST', '/me/look/steps/gacha', body);
   }
   lookStepBase(mediaId: string) {
     return this.req<Awaited<ReturnType<Api['lookStepBase']>>>('POST', '/me/look/steps/base', { mediaId });
