@@ -23126,6 +23126,111 @@
         1080,
         1920
       ]
+    },
+    {
+      "id": "mvs5/roll-1-sapon",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/mvs4/style-a-film-sapon-pose.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, like the style reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients, a highly detailed starry sky. Dramatic, powerful cinematic composition. Setting: ON the Moon - grey cratered lunar ground, a black starry sky with a faint milky way, the big blue Earth hanging in the sky (there is NO moon in the sky, we are standing on the Moon). A bright SPOTLIGHT beam from above hits the character. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its character reference picture, drawn in this anime film style. (The first reference is the character; the second reference is only the STYLE example - do not copy its character.) The character: Sa-pon, a rectangular block of fresh salmon sashimi (orange with white fat stripes) with tiny arms and stubby legs. Music video character introduction, KIME-GAO and KIME-POSE, over-the-top and powerful: EXTREME LOW ANGLE from the moon dust, heavy foreshortening: it leans forward over the camera and points straight down into the lens, a fearless smug wink, dust swirling up around its feet."
+    },
+    {
+      "id": "mvs5/roll-2-gari",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/mvs4/style-a-film-sapon-pose.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, like the style reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients, a highly detailed starry sky. Dramatic, powerful cinematic composition. Setting: ON the Moon - grey cratered lunar ground, a black starry sky with a faint milky way, the big blue Earth hanging in the sky (there is NO moon in the sky, we are standing on the Moon). A bright SPOTLIGHT beam from above hits the character. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its character reference picture, drawn in this anime film style. (The first reference is the character; the second reference is only the STYLE example - do not copy its character.) The character: Gari-mi, a fluffy round mop of curly pale peach-pink pickled ginger slices with a cute face. Music video character introduction, KIME-GAO and KIME-POSE, over-the-top and powerful: LOW ANGLE with a strong tilt: it leaps into the air in an idol pose, peace sign over one eye, curly fluff flying out like a burst of petals, sparkling wink, glitter raining down."
+    },
+    {
+      "id": "mvs5/roll-3-shari",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/mvs4/style-a-film-sapon-pose.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, like the style reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients, a highly detailed starry sky. Dramatic, powerful cinematic composition. Setting: ON the Moon - grey cratered lunar ground, a black starry sky with a faint milky way, the big blue Earth hanging in the sky (there is NO moon in the sky, we are standing on the Moon). A bright SPOTLIGHT beam from above hits the character. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its character reference picture, drawn in this anime film style. (The first reference is the character; the second reference is only the STYLE example - do not copy its character.) The character: Shari-o, an upright block of white sushi rice with a black nori belt tied in a bow, little arms and legs. Music video character introduction, KIME-GAO and KIME-POSE, over-the-top and powerful: WORM'S-EYE VIEW straight up from between its feet: arms crossed, the nori bow whipping in the wind, a tough confident grin looking down, the blue Earth glowing behind its head like a halo."
+    },
+    {
+      "id": "mvs5/roll-4-uni",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/mvs4/style-a-film-sapon-pose.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, like the style reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients, a highly detailed starry sky. Dramatic, powerful cinematic composition. Setting: ON the Moon - grey cratered lunar ground, a black starry sky with a faint milky way, the big blue Earth hanging in the sky (there is NO moon in the sky, we are standing on the Moon). A bright SPOTLIGHT beam from above hits the character. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its character reference picture, drawn in this anime film style. (The first reference is the character; the second reference is only the STYLE example - do not copy its character.) The character: Uni-maru, a round spiky sea urchin (golden spines, dark brown body, orange uni on top) with a cute face. Music video character introduction, KIME-GAO and KIME-POSE, over-the-top and powerful: LOW ANGLE: it bursts up out of an explosion of moon dust into the air right above the camera, spines catching the light like golden rays, a determined heroic face."
+    },
+    {
+      "id": "mvs5/roll-5-ebi",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/mvs4/style-a-film-sapon-pose.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, like the style reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients, a highly detailed starry sky. Dramatic, powerful cinematic composition. Setting: ON the Moon - grey cratered lunar ground, a black starry sky with a faint milky way, the big blue Earth hanging in the sky (there is NO moon in the sky, we are standing on the Moon). A bright SPOTLIGHT beam from above hits the character. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its character reference picture, drawn in this anime film style. (The first reference is the character; the second reference is only the STYLE example - do not copy its character.) The character: Ebisuke, a chubby orange shrimp with long antennae and a fan tail. Music video character introduction, KIME-GAO and KIME-POSE, over-the-top and powerful: LOW SIDE ANGLE close to the ground: a flying martial-arts kick toward the camera, fan tail flared, antennae streaming in long arcs of light, fierce cool eyes, a ring of dust around the kick."
+    },
+    {
+      "id": "mvs5/roll-6-kani",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/mvs4/style-a-film-sapon-pose.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, like the style reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients, a highly detailed starry sky. Dramatic, powerful cinematic composition. Setting: ON the Moon - grey cratered lunar ground, a black starry sky with a faint milky way, the big blue Earth hanging in the sky (there is NO moon in the sky, we are standing on the Moon). A bright SPOTLIGHT beam from above hits the character. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its character reference picture, drawn in this anime film style. (The first reference is the character; the second reference is only the STYLE example - do not copy its character.) The character: Kanibu, a round orange crab with big claws. Music video character introduction, KIME-GAO and KIME-POSE, over-the-top and powerful: LOW ANGLE FISHEYE from the ground right in front of it: both giant claws raised high in a V for victory filling the top of the frame, a huge proud grin, tears of joy sparkling."
+    },
+    {
+      "id": "mvs5/roll-7-ika",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvs4/style-a-film-sapon-pose.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, like the style reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients, a highly detailed starry sky. Dramatic, powerful cinematic composition. Setting: ON the Moon - grey cratered lunar ground, a black starry sky with a faint milky way, the big blue Earth hanging in the sky (there is NO moon in the sky, we are standing on the Moon). A bright SPOTLIGHT beam from above hits the character. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. EXACTLY ONE character - no other characters, no other sushi, no crowd, no food items. The character keeps EXACTLY the shape, colours and face of its character reference picture, drawn in this anime film style. (The first reference is the character; the second reference is only the STYLE example - do not copy its character.) The character: Ika-choro, a white squid with a pointed head and wavy tentacles. Music video character introduction, KIME-GAO and KIME-POSE, over-the-top and powerful: LOW ANGLE from behind and below: it spins around to look back over its shoulder at the camera with a cool cheeky smile, tentacles swirling in a graceful spiral of light ribbons."
     }
   ],
   "redo": []
