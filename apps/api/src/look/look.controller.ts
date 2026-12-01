@@ -67,6 +67,14 @@ export class LookController {
     return this.steps.gacha(userId, parseBody(LookGachaBody, body), origin(req), this.admin(token));
   }
 
+  /** client 2026-12-01: one of the chosen planet's 8 looks as made (after a pull that could not be made): { archetype } */
+  @Post('look/steps/gacha/preset')
+  @HttpCode(200)
+  async gachaPreset(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
+    const archetype = typeof (body as { archetype?: unknown })?.archetype === 'string' ? (body as { archetype: string }).archetype.slice(0, 64) : '';
+    return this.steps.preset(userId, archetype, origin(req));
+  }
+
   /**
    * The same pull written as it comes (Server-Sent Events; client 2026-12-01: the screen shows each look as it is ready):
    * `event: look` with one LookGachaCandidate as soon as it is painted, cut and stored, then `event: done` with the

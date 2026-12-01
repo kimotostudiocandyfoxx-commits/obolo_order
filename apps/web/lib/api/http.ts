@@ -808,6 +808,9 @@ export class HttpApi implements Api {
   lookStep(body: Parameters<Api['lookStep']>[0]) {
     return this.req<Awaited<ReturnType<Api['lookStep']>>>('POST', '/me/look/steps', body);
   }
+  lookGachaPreset(archetype: string) {
+    return this.req<Awaited<ReturnType<Api['lookGachaPreset']>>>('POST', '/me/look/steps/gacha/preset', { archetype });
+  }
   /** POST /me/look/steps/gacha/stream (Server-Sent Events): a `look` as each is ready, then `done` or `error` */
   async lookGacha(body: Parameters<Api['lookGacha']>[0], onLook?: Parameters<Api['lookGacha']>[1]) {
     const headers: Record<string, string> = { 'content-type': 'application/json', accept: 'text/event-stream' };

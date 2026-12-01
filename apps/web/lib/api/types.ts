@@ -349,6 +349,8 @@ export interface Api {
    * client 2026-12-01: one pull of the own-look planet gacha — the planet's 8 looks in the chosen colour, from the selfie
    * or the words, painted at once; `onLook` hears each as soon as it is ready (the stream); free (no re-roll)
    */
+  /** one of the planet's 8 looks as made, stored as one's own picture (then lookStepBase / lookStepFix) */
+  lookGachaPreset(archetype: string): Promise<import('@obolo/shared').LookGachaCandidate>;
   lookGacha(body: import('@obolo/shared').LookGachaBody, onLook?: (c: import('@obolo/shared').LookGachaCandidate) => void): Promise<import('@obolo/shared').LookGachaResult>;
   lookStepBase(mediaId: string): Promise<import('@obolo/shared').LookStepResult>;
   /** 〔↶ ひとつ前の姿にもどす〕: the picture before the last step again (the count and the mana stay) */

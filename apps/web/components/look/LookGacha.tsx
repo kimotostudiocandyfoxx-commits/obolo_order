@@ -58,6 +58,8 @@ export interface GachaFlags {
   pulls?: number;
 }
 
+/** a choice out of the planet's own 8 looks as made (presets): its id until it is stored */
+const PRESET = 'preset:';
 type Phase = 'camera' | 'words' | 'colour' | 'planet' | 'ritual' | 'failed' | 'forms' | 'film' | 'reveal';
 
 const errLine = (e: unknown, fallback: string): string => {
@@ -166,6 +168,19 @@ export function LookGacha({
     }
   };
 
+  // client 2026-12-01: after a pull that could not be made, the chosen planet's own 8 looks as made (not the old preset
+  // forms, too far from the look being made) — in the same 8-way choice; the one taken is stored as one's own picture
+  const presets = () => {
+    pullId.current++;
+    const g = GACHA_PLANETS.find((q) => q.id === planet) ?? GACHA_PLANETS[0];
+    setErr(null);
+    setPicked(null);
+    setCands(g.archetypes.map((a) => ({ id: `${PRESET}${a.id}`, url: `/look/gacha/demo/${a.id}.webp`, archetype: a.id })));
+    setAllDone(true);
+    setWaited(true);
+    setRun((n) => n + 1);
+    setPhase('ritual');
+  };
   // 〔この姿にする〕 → it is the look: the round's picture, decided at once (asked while the film of the bowl plays)
   const choose = (c: LookGachaCandidate) => {
     if (picked) return;
@@ -173,7 +188,8 @@ export function LookGacha({
     setPicked(c);
     setErr(null);
     const asked = (async () => {
-      await getApi().lookStepBase(c.id);
+      const id = c.id.startsWith(PRESET) ? (await getApi().lookGachaPreset(c.archetype)).id : c.id;
+      await getApi().lookStepBase(id);
       return getApi().lookStepFix('self');
     })();
     asked.catch(() => undefined);
@@ -262,7 +278,7 @@ export function LookGacha({
               <Bubble line={{ name: 'OBOLON', text: err || AGAIN }} />
               <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 px-6 pb-10" style={{ fontFamily: SERIF }}>
                 {!spent && <Gold onClick={() => void pull()}>もう一度</Gold>}
-                <Plain onClick={() => setPhase('forms')}>用意された8つの姿から選ぶ</Plain>
+                <Plain onClick={presets}>{(GACHA_PLANETS.find((q) => q.id === planet) ?? GACHA_PLANETS[0]).ja}の8つの姿から選ぶ</Plain>
               </div>
             </>
           )}
@@ -468,6 +484,11 @@ const orbFill = (c: GachaColour): string =>
     ? `radial-gradient(circle at 34% 28%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 14%, ${c.hex} 42%, color-mix(in srgb, ${c.hex} 60%, #000) 100%)`
     : 'radial-gradient(circle at 34% 28%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.2) 16%, transparent 40%), conic-gradient(from 20deg, #ff5a6e, #ffb347, #ffe66d, #7be495, #5ad1ff, #7a7cff, #d77bff, #ff5a6e)';
 const orbGlow = (c: GachaColour): string => (c.hex ? (c.id === 'black' ? 'rgba(140,130,200,0.55)' : c.hex) : 'rgba(255,255,255,0.85)');
+/** the painted magic glass orb of each colour (design/orb-art-queue.json): painted on black, laid on with `screen` */
+const orbArt = (c: GachaColour) => `/look/gacha/orbs/${c.id}.jpg`;
+/** sparkles round an orb: angle (deg), distance (share of the orb), delay (s) */
+const MOTES: [number, number, number][] = [[-40, 0.62, 0], [70, 0.58, 0.9], [200, 0.66, 1.7]];
+const SPARKS = Array.from({ length: 14 }, (_, k) => ({ a: k * (360 / 14) + (k % 2 ? 9 : -6), d: 70 + ((k * 37) % 50) }));
 
 function ColourOrbs({ bowl, line, onPick }: { bowl: Bowl; line: StepLine; onPick: (c: GachaColour) => void }) {
   const [chosen, setChosen] = useState<string | null>(null);
@@ -475,6 +496,8 @@ function ColourOrbs({ bowl, line, onPick }: { bowl: Bowl; line: StepLine; onPick
   const top = 186;
   const room = Math.max(120, bowl.y - bowl.w * 0.08 - top - 30);
   const size = Math.max(46, Math.min(62, bowl.W * 0.14));
+  // the painted orbs (once loaded; until then, or if missing, the drawn ones)
+  const [art, setArt] = useState<Record<string, boolean>>({});
   const tap = (c: GachaColour) => {
     if (chosen) return;
     setChosen(c.id);
@@ -509,7 +532,45 @@ function ColourOrbs({ bowl, line, onPick }: { bowl: Bowl; line: StepLine; onPick
               transition: me && sunk ? 'left 1.1s cubic-bezier(.5,0,.6,1), top 1.1s cubic-bezier(.5,0,.6,1), transform 1.1s ease-in, opacity 0.5s 0.9s' : 'transform 0.5s ease-out, opacity 0.6s',
             }}
           >
-            <span className="orb-float block rounded-full" style={{ width: size, height: size, background: orbFill(c), boxShadow: `0 0 ${me ? 46 : 22}px ${me ? 14 : 6}px ${orbGlow(c)}`, animationDuration: `${dur}s`, animationDelay: `${-k * 0.7}s`, filter: me ? 'brightness(1.35)' : undefined }} />
+            <span className="orb-float relative block" style={{ width: size, height: size, animationDuration: `${dur}s`, animationDelay: `${-k * 0.7}s` }}>
+              {/* the drawn orb stays underneath until the painted one has come */}
+              {!art[c.id] && <span className="absolute inset-0 rounded-full" style={{ background: orbFill(c), boxShadow: `0 0 ${me ? 46 : 22}px ${me ? 14 : 6}px ${orbGlow(c)}` }} />}
+              {/* the painted glass orb: its black ground falls away (screen), its own halo stays; a slow breath of light */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={orbArt(c)}
+                alt=""
+                draggable={false}
+                onLoad={() => setArt((a) => ({ ...a, [c.id]: true }))}
+                onError={() => setArt((a) => ({ ...a, [c.id]: false }))}
+                className="orb-breath pointer-events-none absolute left-1/2 top-1/2 max-w-none"
+                style={{ width: size * 1.75, height: size * 1.75, transform: 'translate(-50%, -50%)', mixBlendMode: 'screen', opacity: art[c.id] ? 1 : 0, transition: 'opacity 0.6s', animationDelay: `${-k * 0.45}s`, filter: me ? 'brightness(1.45)' : undefined }}
+              />
+              {/* sparkles twinkling round it */}
+              {!chosen &&
+                MOTES.map(([ang, r, del], m) => (
+                  <span
+                    key={m}
+                    aria-hidden
+                    className="orb-mote pointer-events-none absolute block rounded-full"
+                    style={{ left: `${50 + Math.cos((ang * Math.PI) / 180) * r * 100}%`, top: `${50 + Math.sin((ang * Math.PI) / 180) * r * 100}%`, width: 4, height: 4, background: '#fff', boxShadow: `0 0 6px 2px ${orbGlow(c)}`, animationDelay: `${del + k * 0.3}s` }}
+                  />
+                ))}
+              {/* the pick: a flash ring and sparks flying out in its colour */}
+              {me && !sunk && (
+                <>
+                  <span aria-hidden className="orb-ring pointer-events-none absolute left-1/2 top-1/2 block rounded-full" style={{ width: size * 1.2, height: size * 1.2, border: '2px solid rgba(255,255,255,0.9)', boxShadow: `0 0 18px 6px ${orbGlow(c)}, inset 0 0 12px 3px ${orbGlow(c)}` }} />
+                  {SPARKS.map((sp, m) => (
+                    <span
+                      key={m}
+                      aria-hidden
+                      className="orb-spark pointer-events-none absolute left-1/2 top-1/2 block rounded-full"
+                      style={{ width: 5, height: 5, background: '#fffbe8', boxShadow: `0 0 8px 3px ${orbGlow(c)}`, ['--a' as string]: `${sp.a}deg`, ['--d' as string]: `${sp.d}px`, animationDelay: `${(m % 3) * 0.04}s` } as CSSProperties}
+                    />
+                  ))}
+                </>
+              )}
+            </span>
             <span className="mt-1 whitespace-nowrap text-[12px] tracking-wider text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]" style={{ fontFamily: SERIF, opacity: chosen ? 0 : 1, transition: 'opacity 0.3s' }}>
               {c.ja}
             </span>

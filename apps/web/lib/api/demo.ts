@@ -229,7 +229,7 @@ import { getBlob, putBlob } from './idb';
 import { demoUnfurl } from './demoUnfurl';
 import { tokenStore } from './token';
 import { ApiError, type Api, type BuddyChatOpts, type Paid } from './types';
-import { afterLookStep, backLookStep, canLookStep, canLookStepBack, EMPTY_LOOK_STEPS, gachaArchetypesOf, LOOK_GACHA_MAX_PULLS, foodNameByRules, lookStepView, type LookGachaResult, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
+import { afterLookStep, backLookStep, canLookStep, canLookStepBack, EMPTY_LOOK_STEPS, gachaArchetypesOf, LOOK_GACHA_MAX_PULLS, foodNameByRules, lookStepView, type LookGachaCandidate, type LookGachaResult, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
 import { BIRTH_YEAR_REQUIRED_WORDS, clampVoiceTune, CUTE_VOICE_RATE, cuteVoiceMana, isDefaultVoiceTune, isVoiceVersion, validBirthYear, VOICE_TUNE_DEFAULT, type VoiceVersion } from '@obolo/shared';
 import { incantNorm, premiumRequest, songVoiceKey, songVoiceQuote, type IncantView, type SongVoiceQuoteView, type SongVoiceUseView, type SongVoiceVersion } from '@obolo/shared';
 
@@ -2933,6 +2933,11 @@ export class DemoApi implements Api {
    * scripts/look-lab/gacha-app-assets.py), the same for every colour. Free; LOOK_GACHA_MAX_PULLS pulls.
    * `?gachaSlow=1` holds the last look back past the screen's wait (LOOK_GACHA_WAIT_MS) to see the early choice.
    */
+  async lookGachaPreset(archetype: string): Promise<LookGachaCandidate> {
+    const c = { id: uid(), url: `/look/gacha/demo/${archetype}.webp`, archetype };
+    this.lookCache = [...this.lookCache, c];
+    return c;
+  }
   async lookGacha(body: Parameters<Api['lookGacha']>[0], onLook?: Parameters<Api['lookGacha']>[1]): Promise<LookGachaResult> {
     demoUnlocked(this.s.users[this.uid()]);
     const wish = (body.wish ?? '').trim();

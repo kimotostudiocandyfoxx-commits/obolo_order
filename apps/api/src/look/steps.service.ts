@@ -6,7 +6,7 @@ import {
   canLookStep,
   canLookStepBack,
   EMPTY_LOOK_STEPS,
-  gachaArchetypesOf,
+  gachaArchetype, gachaArchetypesOf,
   gachaPullsOf,
   LOOK_GACHA_KEY,
   LOOK_GACHA_MAX_PULLS,
@@ -31,7 +31,7 @@ import { LLM, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES } from '../infra/tokens';
 import { SkinFilter } from '../media/skin';
 import { chooseKey, KEY_WORDS, onKey, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
-import { activeMember } from '../users/tester';
+import { activeMember, isTester } from '../users/tester';
 import { toMe } from '../users/users.service';
 import { canUseMedia } from '../voice/media-consent';
 import { costScope } from '../wallet/cost-scope';
@@ -104,7 +104,7 @@ export class LookStepsService {
     private readonly look: LookService,
     /** client 2026-12-01: the own-look gacha's painter (Seedream 5.0 Flash, 3:4); the step painter without it (tests) */
     @Optional() @Inject(LOOK_GACHA_IMAGES) private readonly gachaPainter?: ImageProvider,
-    @Optional() @Inject(CONFIG) cfg?: AppConfig,
+    @Optional() @Inject(CONFIG) private readonly cfg?: AppConfig,
   ) {
     // client 2026-12-01: the local skin filter on the gacha's looks (none in the tests: no config)
     this.skin = cfg && cfg.LOOK_SKIN_FILTER !== 'off' ? new SkinFilter(cfg.LOOK_SKIN_MODEL_URL || undefined) : null;
@@ -130,7 +130,8 @@ export class LookStepsService {
 
   /** one's own round is closed for a resident once the look is confirmed (until they join the Order) */
   private selfOpen(u: Row, s: LookStepState, unlimited: boolean) {
-    if (unlimited) return;
+    // a tester (TESTER_EMAILS) makes the own look again whenever (client 2026-12-01: 「もうすでに決まった」 blocked the test)
+    if (unlimited || isTester(u)) return;
     if (lookLockedOf(u)) throw lookLocked(u);
     // confirmed and decided (a member who did not open a new round): 〔open〕 first
     if (lookConfirmedOf(u) && s.fixed) throw apiError(HttpStatus.CONFLICT, 'LOOK_STEPS_DONE', 'この姿は、もう決まっています');
@@ -295,6 +296,22 @@ export class LookStepsService {
     const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>), [stepsKey('self')]: JSON.stringify({ ...EMPTY_LOOK_STEPS, back: [] }), [LOOK_GACHA_KEY]: String(pulls + 1) };
     await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return { candidates, pulls: pulls + 1 };
+  }
+
+  /**
+   * client 2026-12-01: 〔{planet}の8つの姿から選ぶ〕 after a pull that could not be made (or no pulls left) — one of the
+   * chosen planet's own 8 archetypes as the made look shows it (the web's /look/gacha/demo/<id>.webp), stored as the
+   * member's avatar picture so `base` / `fix` take it like a pulled one (the old preset forms were too far from it)
+   */
+  async preset(userId: string, archetype: string, origin: string): Promise<LookGachaCandidate> {
+    const u = await this.user(userId);
+    this.selfOpen(u, { ...EMPTY_LOOK_STEPS }, false);
+    if (!gachaArchetype(archetype)) throw apiError(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'Unknown archetype');
+    const web = (this.cfg?.WEB_ORIGIN ?? 'https://www.obolo.life').replace(/\/$/, '');
+    const r = await fetch(`${web}/look/gacha/demo/${archetype}.webp`);
+    if (!r.ok) throw apiError(HttpStatus.BAD_GATEWAY, 'PRESET_MISSING', 'The picture could not be read');
+    const m = await this.media.storeImage(userId, 'avatar', 'image/webp', Buffer.from(await r.arrayBuffer()), origin);
+    return { id: m.id, url: m.url, archetype };
   }
 
   /** the look chosen out of a pull becomes the picture of one's own round (then `fix` decides it) */
