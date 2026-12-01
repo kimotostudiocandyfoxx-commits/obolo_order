@@ -23916,5 +23916,10 @@
       ]
     }
   ],
-  "redo": []
+  "redo": [
+    "mvs6/45-sapon-peek",
+    "mvs6/46-gari-peek",
+    "mvs6/47-shari-peek",
+    "mvs6/48-shari-jump"
+  ]
 }
