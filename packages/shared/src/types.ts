@@ -5,6 +5,7 @@ import type { BatiCustomStyle, BatiEggKind, BatiPersonality } from './batiPerson
 import type { BatiMemory, BatiRole } from './batiMemory';
 import type { TalkBeat, TalkFace, TalkLook, TalkMotion } from './talk';
 import type { FigureWings, PlanetFigures } from './planetFigures';
+import type { BatiFormView } from './batiForms';
 
 /** API response shapes. Kept framework-free so web, api and future native shells share them. */
 
@@ -147,6 +148,11 @@ export interface BatiView {
   imageUrl: string | null;
   /** the picture is the egg's plain body for now (the painter failed); it is painted again in the background */
   stand?: boolean;
+  /**
+   * client 2026-12-01 (the food gacha): the four forms born from the seed, painted and cut out, while none is picked yet
+   * (`imageUrl` is null until POST /me/bati/pick; then they are gone)
+   */
+  forms?: BatiFormView[];
   /**
    * the expressions drawn from the hatched picture (M-R139): smile / sparkle / surprise / think / sad / yawn →
    * URL; made once after the hatching (POST /me/bati/faces), missing ones fall back to `imageUrl`

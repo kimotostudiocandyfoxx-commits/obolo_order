@@ -1,14 +1,14 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { decideBatiPersona, decideBatiWish, moderateLookWish, rewriteBatiLines, withAgeBand, withTouch, batiPrompt, batiCharacterPrompt, foodNameOf, keyedBackground, batiRestylePrompt, batiSeedRule, butterflyPrompt, stickerArtPrompt, type GeneratedImage, type ImageProvider, type LlmProvider, moderateText, neoFromPhotoPrompt, neoFromReferencePrompt, neoAnimalPrompt, neoLookPrompt, neoMorePrompt, neoOmakasePrompt, neoWordsPrompt, kororinPicPrompt, refineLookPrompt } from '@obolo/ai';
-import { readdir, readFile } from 'node:fs/promises';
+import { decideBatiPersona, decideBatiWish, moderateLookWish, rewriteBatiLines, withAgeBand, withTouch, batiPrompt, batiFormPrompt, decideBatiForms, foodNameOf, keyedBackground, batiRestylePrompt, batiSeedRule, butterflyPrompt, stickerArtPrompt, type GeneratedImage, type ImageProvider, type LlmProvider, moderateText, neoFromPhotoPrompt, neoFromReferencePrompt, neoAnimalPrompt, neoLookPrompt, neoMorePrompt, neoOmakasePrompt, neoWordsPrompt, kororinPicPrompt, refineLookPrompt } from '@obolo/ai';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import type { BackgroundRemover } from '@obolo/ai';
 import { cutByModel, cutLadder, cutPicture, ladderRecord, llmCutJudge, type LadderResult } from '../media/cutting';
 import { KORORIN_BASE, keyForWords, keysClearOf } from '../media/matte';
-import { chooseKey, cutoutKey, KEY_WORDS, moveToKey, onKey, rankKeys, rekeyPrompt, type KeyName } from '../media/keying';
-import { ageBand, BATI_SEED_QUESTION, BATI_WISH_REFUSE, batiEggState, BATI_RESTYLE_TOUCHES, LOOK_HISTORY_MAX, BATI_MAX, BATI_SCRIPT_LINES, batiSeedKind, type BatiEggKind, type BatiNewHatchBody, type BatiSpeechBody, BATI_FACES, BATI_MAGIC_PER_DAY, BATI_RESTYLE_PER_DAY, type BatiRestyleResult, type BatiFace, JOURNEY_DONE, type MakeKind, type MakeConfirm, type SpellTag, spellKey, spellPrompt, type StickerArtBody, type BatiEggBody, type Me, type NeoLookBody, type NeoLookResult, type PuniPicBody, type PuniPicResult, type RefineLookBody, SELF_TALK_FACES, TALK_FACES, type TalkExpression, type TalkFace, type TalkLook } from '@obolo/shared';
+import { chooseKey, cutoutKey, KEY_WORDS, onKey, rankKeys, rekeyPrompt, type KeyName } from '../media/keying';
+import { ageBand, BATI_BIRTH_FORMS, type BatiFormView, BATI_SEED_QUESTION, BATI_WISH_REFUSE, batiEggState, BATI_RESTYLE_TOUCHES, LOOK_HISTORY_MAX, BATI_MAX, BATI_SCRIPT_LINES, batiSeedKind, type BatiEggKind, type BatiNewHatchBody, type BatiSpeechBody, BATI_FACES, BATI_MAGIC_PER_DAY, BATI_RESTYLE_PER_DAY, type BatiRestyleResult, type BatiFace, JOURNEY_DONE, type MakeKind, type MakeConfirm, type SpellTag, spellKey, spellPrompt, type StickerArtBody, type BatiEggBody, type Me, type NeoLookBody, type NeoLookResult, type PuniPicBody, type PuniPicResult, type RefineLookBody, SELF_TALK_FACES, TALK_FACES, type TalkExpression, type TalkFace, type TalkLook } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -63,15 +63,9 @@ const kororinStyle = () => (kororinSheet ??= readFile(resolve(__dirname, '../../
 let butterflySheet: Promise<GeneratedImage> | null = null;
 let kororinSheet: Promise<GeneratedImage> | null = null;
 /** The client's パタパタ butterflies (cut from the Jupiter mock), the style to follow. */
-/** The Bati's prepared body types (client decision 2026-10-25): eight per egg, on flat grey (assets/bati/<egg>-<n>.jpg); put on the key colour before an edit. */
-/** client 2026-11-27: the style sheet of a newborn {bati} (design/refs/2026-11-27-story/09: food characters, no watermark) */
-let batiSheet: Promise<{ data: Buffer; mime: string }> | undefined;
-const batiStyle = () => (batiSheet ??= readFile(resolve(__dirname, '../../assets/bati-style-food.jpg')).then((data) => ({ data, mime: 'image/jpeg' })));
 /** client 2026-11-27: the neutral stand-in of a newborn {bati} (a food character of the style test, cut out; assets/bati-stand-food.png) */
 let batiStand: Promise<Buffer> | undefined;
 const batiStandIn = () => (batiStand ??= readFile(resolve(__dirname, '../../assets/bati-stand-food.png')));
-const BATI_DIR = resolve(__dirname, '../../assets/bati');
-const BATI_GREY: [number, number, number] = [128, 128, 128];
 /*
  * Cut-out review (2026-11-23): every picture that is cut out is painted on a flat key colour chosen far from the
  * character's own colours (media/keying.ts chooseKey: green, magenta or blue), not on the mid-grey of before — and re-keyed
@@ -1024,83 +1018,113 @@ export class LookService {
   }
 
   /**
-   * Day 4: the egg hatches. The picture was started when the food was said (egg); this waits for it (it lands in the
-   * database, so any server sees it). Nothing coming within 100 s (the painting server slept, or it failed): painted
-   * here. The client plays the hatching meanwhile.
+   * Day 2: the egg hatches. Client 2026-12-01 (the food gacha): the four forms were started when the food was said (egg);
+   * this waits for them (they land in the database, so any server sees them) and hands them back as Me.bati.forms — the
+   * member taps one (pickForm). Nothing coming (the painting server slept, or it failed): painted here. The client plays
+   * the ritual meanwhile (the egg cracks over the water bowl, four orbs rise and burst into the forms).
    */
   async hatch(userId: string, origin: string): Promise<Me> {
     const u = await this.user(userId);
     if (!u.batiFood) throw apiError(HttpStatus.CONFLICT, 'NO_EGG', 'No egg yet');
-    if (u.batiImageUrl) return toMe(u);
+    if (u.batiImageUrl || activeBati(u)?.forms?.length) return toMe(u);
     // waits while the job is still marked as painting (it clears the mark when it ends), at most 240 s: a hatching
     // that gave up at 100 s painted a second Bati while the first was still in line (generation test 2)
     const started = Number((await this.kv.get(`bati:painting:${userId}`)) ?? 0);
     while (started && Date.now() - started < 240_000) {
-      await new Promise((r) => setTimeout(r, 2000));
+      await new Promise((r) => setTimeout(r, 1000));
       const now = await this.user(userId);
-      if (now.batiImageUrl) return toMe(now);
+      if (now.batiImageUrl || activeBati(now)?.forms?.length) return toMe(now);
       if (!(await this.kv.get(`bati:painting:${userId}`))) break;
     }
     return toMe(await this.paintBati(userId, origin));
   }
 
   /**
-   * The Bati picture: painted once more when the painter fails, and when that fails too the egg's body itself (cut
-   * out), so a visitor never gets an emoji Bati at the high point of the day (generation test 1, D').
+   * The birth's four forms (client 2026-12-01). When not one of them could be painted and cut out, a neutral food
+   * character in the new style stands in (never one of the old animal bodies), nothing is charged, and the member may
+   * have the forms painted later (retryBirth) — so a visitor never gets an emoji Bati at the high point of the day.
    */
   private async paintBati(userId: string, origin: string) {
     const u = await this.user(userId);
-    if (!u.batiFood || u.batiImageUrl) return u;
+    if (!u.batiFood || u.batiImageUrl || activeBati(u)?.forms?.length) return u;
+    const forms = await this.paintForms(userId, u, origin).catch((e: unknown) => {
+      this.log.warn(`bati forms failed: ${String(e)}`);
+      return [] as BatiFormView[];
+    });
     let url: string | null = null;
-    for (let k = 0; k < 2 && !url; k++) {
-      try {
-        url = await this.paintBorn(userId, u, origin, k);
-      } catch (e) {
-        this.log.warn(`bati generation failed (${k + 1}): ${String(e)}`);
-      }
-    }
-    // client 2026-11-27: the painter failed twice — a neutral food character in the new style stands in (never one of the
-    // old animal bodies), nothing is charged, and the member may have the real picture painted later (retryBirth)
-    let stand = false;
-    if (!url) {
+    if (!forms.length) {
       const png = await batiStandIn().catch(() => null);
       if (png) url = (await this.media.storeImage(userId, 'bati', 'image/png', png, origin)).url;
-      stand = !!url;
     }
     await this.kv.del(`bati:painting:${userId}`);
-    if (!url) return u;
-    // the food changed meanwhile (a new egg): this picture is not theirs any more
+    // the food changed meanwhile (a new egg): these pictures are not theirs any more
     const cur = await this.user(userId);
-    if (cur.batiFood !== u.batiFood || cur.batiImageUrl) return cur;
-    const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>) };
-    if (stand) j['bati.stand'] = '1';
-    else delete j['bati.stand'];
-    // the picture it is born with is kept on its record (the reference for every later painting, M-R215)
-    const list = (cur.batisJson ?? []).map((r) => (r.id === cur.batiId && !stand ? { ...r, imageUrl: url, bornImageUrl: r.bornImageUrl ?? url } : r));
-    const [nu] = await this.db.write.update(users).set({ batiImageUrl: url, onboardingJson: j, batisJson: list, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
-    if (!stand) await this.chargeBirth(userId, nu);
+    if (cur.batiFood !== u.batiFood || cur.batiImageUrl || activeBati(cur)?.id !== activeBati(u)?.id) return cur;
+    if (forms.length) return this.saveRecord(userId, activeBati(cur)?.id ?? '', { forms });
+    if (!url) return cur;
+    const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>), 'bati.stand': '1' };
+    const [nu] = await this.db.write.update(users).set({ batiImageUrl: url, onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return nu;
   }
 
   /**
-   * client 2026-11-27 (story M-R334): the picture a {bati} is born with — the seed itself as a character, 2D anime
-   * (batiCharacterPrompt; BATI_BIRTH_MODEL with the style sheet as reference), on a flat key colour and cut out so it
-   * stands on the stage without a frame. Blue: the colour food has least of.
+   * Client 2026-12-01: the food gacha's four forms — the shapes picked and named from the seed (decideBatiForms: a preset
+   * for a common food, else the language model, else the food's hash), then all four painted AT ONCE on BATI_BIRTH_MODEL
+   * (Seedream 5.0 Flash), each on its own flat key colour absent from its body (M-R370), and each cut out by the shared
+   * checked cut (model first) as soon as it is back. A form that fails is painted once more; one that fails again is left
+   * out (fewer than four is still a birth). Measured ≈26–30 s and ≈¥12 for the four (design/look-lab/bati-flash).
    */
-  private async paintBorn(userId: string, u: typeof users.$inferSelect, origin: string, variant: number): Promise<string> {
-    const key: KeyName = 'blue';
-    const style = await batiStyle().catch(() => null);
-    const img = await this.birth.generate(batiCharacterPrompt(u.batiFood ?? '', paintKind(activeBati(u)?.seedKind), KEY_WORDS[key], !!style), variant, style ? [style] : []);
-    // the shared checked cut-out; a picture no try cut cleanly is never shown (the caller paints again, then the stand-in)
-    const cut = await this.cutOrNothing(img, 768, key, `bati birth of ${userId}`);
-    if (!cut.png) throw new Error(`cut-out failed (${cut.record})`);
-    return (await this.media.storeImage(userId, 'bati', 'image/png', cut.png, origin)).url;
+  private async paintForms(userId: string, u: typeof users.$inferSelect, origin: string): Promise<BatiFormView[]> {
+    const seed = u.batiFood ?? '';
+    const kind = paintKind(activeBati(u)?.seedKind);
+    const t0 = Date.now();
+    const { forms: plans, by } = await decideBatiForms(this.llm, seed, kind);
+    const made = await Promise.all(
+      plans.map(async (p, i): Promise<BatiFormView | null> => {
+        for (let k = 0; k < 2; k++) {
+          try {
+            const img = await this.birth.generate(batiFormPrompt(seed, p, KEY_WORDS[p.key], kind), i + BATI_BIRTH_FORMS * k, []);
+            const cut = await this.cutOrNothing(img, 768, p.key, `bati form ${p.id} of ${userId}`);
+            if (!cut.png) throw new Error(`cut-out failed (${cut.record})`);
+            const m = await this.media.storeImage(userId, 'bati', 'image/png', cut.png, origin);
+            return { id: p.id, shape: p.shape, name: p.name, ...(p.line ? { line: p.line } : {}), url: m.url };
+          } catch (e) {
+            this.log.warn(`bati form ${p.id} failed (${k + 1}): ${String(e)}`);
+          }
+        }
+        return null;
+      }),
+    );
+    const forms = made.filter((f): f is BatiFormView => !!f);
+    this.log.log(`bati forms of ${userId}: ${forms.length}/${plans.length} (${by}) in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    return forms;
   }
 
   /**
-   * client 2026-11-27: the birth picture's mana from the gem — taken once the real picture is there (never for the
-   * stand-in), one charge per {bati} (the same key never takes twice); a balance short of it never stops the story (the
-   * rest waits with the tenths). Only the first {bati} (day 2): the grown eggs' births are not charged.
+   * Client 2026-12-01: the form tapped out of the four becomes {bati} — its picture is the one it is born with (the
+   * reference of every later painting, M-R215) and the others are let go. The birth's mana is taken now (once per
+   * {bati}, only the first: chargeBirth), unless the stand-in's repaint was paid already. Its expressions follow
+   * (POST /me/bati/faces, as after the hatching before).
+   */
+  async pickForm(userId: string, formId: string): Promise<Me> {
+    const u = await this.user(userId);
+    const r = activeBati(u);
+    if (!r?.forms?.length) throw apiError(HttpStatus.CONFLICT, 'NO_FORMS', 'Nothing to pick');
+    const f = r.forms.find((x) => x.id === formId);
+    if (!f) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'No such form');
+    const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
+    delete j['bati.stand'];
+    delete j['bati.faces'];
+    const list = (u.batisJson ?? []).map((x) => (x.id === r.id ? { ...x, imageUrl: f.url, bornImageUrl: f.url, forms: undefined, formsPaid: undefined, form: { shape: f.shape, name: f.name } } : x));
+    const [nu] = await this.db.write.update(users).set({ batiImageUrl: f.url, onboardingJson: j, batisJson: list, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    if (!r.formsPaid) await this.chargeBirth(userId, nu);
+    return toMe(nu);
+  }
+
+  /**
+   * client 2026-11-27: the birth's mana from the gem — taken once the real pictures are there and one is picked (never
+   * for the stand-in), one charge per {bati} (the same key never takes twice); a balance short of it never stops the
+   * story (the rest waits with the tenths). Only the first {bati} (day 2): the grown eggs' births are not charged.
    */
   private async chargeBirth(userId: string, u: typeof users.$inferSelect) {
     const r = activeBati(u);
@@ -1113,75 +1137,38 @@ export class LookService {
   }
 
   /**
-   * client 2026-11-27: the stand-in {bati} (the painter failed twice at the birth, nothing was charged) gets its real
-   * birth picture when the member asks — the normal price, taken first (402 NO_MANA stops it) and given back when the
-   * painter fails again. Its expressions are made again from the new picture.
+   * client 2026-11-27: the stand-in {bati} (nothing could be painted at the birth, nothing was charged) gets its real
+   * birth when the member asks — the normal price, taken first (402 NO_MANA stops it) and given back when the painter
+   * fails again. Client 2026-12-01: the four forms are painted again and the member picks one (pickForm, not charged twice).
    */
   async retryBirth(userId: string, origin: string): Promise<Me> {
     const u = await this.user(userId);
     const j0 = (u.onboardingJson ?? {}) as Record<string, string>;
     if (!u.batiFood || !j0['bati.stand']) throw apiError(HttpStatus.CONFLICT, 'NO_STAND_IN', 'This Bati has its own picture');
+    if (activeBati(u)?.forms?.length) return toMe(u);
     const first = paintKind(activeBati(u)?.seedKind) === 'food';
     const fee = first ? await this.ledger.charge(this.db, userId, 'batiBirth') : { refund: async () => undefined };
-    let url: string | null = null;
-    for (let k = 0; k < 2 && !url; k++) {
-      try {
-        url = await this.paintBorn(userId, u, origin, 7 + k);
-      } catch (e) {
-        this.log.warn(`bati birth retry failed (${k + 1}): ${String(e)}`);
-      }
-    }
-    if (!url) {
+    const forms = await this.paintForms(userId, u, origin).catch(() => [] as BatiFormView[]);
+    if (!forms.length) {
       await fee.refund();
       throw apiError(HttpStatus.BAD_GATEWAY, 'BIRTH_RETRY_FAILED', 'うまく描けなかった……もういちど');
     }
-    const cur = await this.user(userId);
-    const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>) };
-    delete j['bati.stand'];
-    delete j['bati.faces'];
-    const list = (cur.batisJson ?? []).map((r) => (r.id === cur.batiId ? { ...r, imageUrl: url, bornImageUrl: url } : r));
-    const [nu] = await this.db.write.update(users).set({ batiImageUrl: url, onboardingJson: j, batisJson: list, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
-    await this.queue.enqueue('bati.faces', { userId, origin }, { dedupeKey: `bati-faces-${userId}-${url}` }).catch(() => undefined);
-    return toMe(nu);
+    return toMe(await this.saveRecord(userId, activeBati(u)?.id ?? '', { forms, formsPaid: first }));
   }
 
-  /** the stand-in body replaced by the real picture (a few tries, a minute apart); the faces are made again from it */
+  /** the stand-in body replaced by the real forms (a few tries, a minute apart; free); the member picks one */
   private async repaintBati(userId: string, origin: string) {
     for (let k = 0; k < 3; k++) {
       await new Promise((r) => setTimeout(r, 60_000));
       const u = await this.user(userId);
-      if (!u.batiFood || !(u.onboardingJson as Record<string, string> | null)?.['bati.stand']) return;
-      const body = await this.batiBody(activeBati(u)?.egg ?? (await this.kv.get(`bati:egg:${userId}`)) ?? 'sun');
-      try {
-        const url = await this.paintBorn(userId, u, origin, 7 + k);
-        const cur = await this.user(userId);
-        if (cur.batiFood !== u.batiFood) return;
-        const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>) };
-        delete j['bati.stand'];
-        delete j['bati.faces'];
-        const list = (cur.batisJson ?? []).map((r) => (r.id === cur.batiId ? { ...r, imageUrl: url, bornImageUrl: r.bornImageUrl ?? url } : r));
-        await this.db.write.update(users).set({ batiImageUrl: url, onboardingJson: j, batisJson: list, updatedAt: new Date() }).where(eq(users.id, userId));
-        return;
-      } catch (e) {
-        this.log.warn(`bati repaint failed (${k + 1}): ${String(e)}`);
-      }
+      if (!u.batiFood || !(u.onboardingJson as Record<string, string> | null)?.['bati.stand'] || activeBati(u)?.forms?.length) return;
+      const forms = await this.paintForms(userId, u, origin).catch(() => [] as BatiFormView[]);
+      if (!forms.length) continue;
+      const cur = await this.user(userId);
+      if (cur.batiFood !== u.batiFood) return;
+      await this.saveRecord(userId, activeBati(cur)?.id ?? '', { forms, formsPaid: true });
+      return;
     }
-  }
-
-  /**
-   * One of the egg's eight body types, at random (none on disk → null, the free drawing): cut off its grey and put on the
-   * key colour farthest from its colours (`grey`: the painting as it is on disk, the stand-in when painting fails).
-   */
-  private async batiBody(egg: string): Promise<(GeneratedImage & { key: KeyName; grey: Buffer }) | null> {
-    const files = (await readdir(BATI_DIR).catch(() => [] as string[])).filter((f) => f.startsWith(`${egg === 'sun' ? 'sun' : 'moon'}-`));
-    if (!files.length) return null;
-    const f = files[Math.floor(Math.random() * files.length)];
-    const grey = await readFile(resolve(BATI_DIR, f));
-    const cut = await moveToKey(grey, BATI_GREY, 'green').catch(() => null);
-    if (!cut) return { data: grey, mime: 'image/jpeg', key: 'green', grey };
-    const key = await chooseKey(cut.png);
-    const on = key === 'green' ? cut : await onKey(cut.png, key);
-    return { data: on.data, mime: on.mime, key, grey };
   }
 
   /**

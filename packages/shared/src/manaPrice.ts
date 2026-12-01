@@ -13,6 +13,9 @@
  */
 
 import { BATI_BIRTH_MODEL, LOOK_PICK4_HEADS, LOOK_STEP_MODEL } from './lookSteps';
+import { BATI_BIRTH_FORMS } from './batiForms';
+/** client 2026-12-01: the one call that picks and names the four forms of a {bati}'s birth (packages/ai decideBatiForms) */
+export const BATI_FORMS_PICK_TOKENS = { in: 1_200, out: 500 } as const;
 
 /** Stripe's fee and the operator's margin. All rates are fractions (0.036 = 3.6%). */
 export interface PriceRule {
@@ -330,7 +333,7 @@ export const CUTE_VOICE_QUOTE_CHARS = 40;
  * confirmed at the end of day 2 (LookService.confirmFirstLook) and for every change after it; 'look' is {bati}'s dress-up.
  * Client 2026-11-27 (story M-R334; shared lookSteps.ts): lookStep = one evolve / transform step ({mana_step}: one edit of
  * the current picture on LOOK_STEP_MODEL), lookPick4 = the four first pictures of one's own look ({mana_pick4}),
- * batiBirth = the one picture a {bati} is born with (BATI_BIRTH_MODEL). profileLook is the script's {mana_fix}.
+ * batiBirth = a {bati}'s birth: four forms of its food to pick from (client 2026-12-01; BATI_BIRTH_MODEL). profileLook is the script's {mana_fix}.
  * Client 2026-11-27 (cuteVoice.ts): cuteVoice = a ダチ message read by the default cute voice for a member who is not
  * recorded — charged per message on its own words (cuteVoiceMana); the list's number is the p90 message.
  */
@@ -473,15 +476,20 @@ export function makeCostEstimates(s: MakeSetup = DEFAULT_MAKE_SETUP): Record<Mak
       note: `自分の姿の4枚 ${s.lookModel} ×${LOOK_PICK4_HEADS.length} 枚（写真を参照）＋言葉の確認＋切り抜きの確かめ ×${LOOK_PICK4_HEADS.length}＋保存12か月`,
       storedBytes: LOOK_PICK4_HEADS.length * PICTURE_STORED_BYTES,
     },
-    // the one picture a {bati} is born with (the food itself as a character). Client 2026-11-27: 3.6 mana as approved —
-    // its cut-out check (CUT_CHECK_USD) is not in it (with it: 3.7)
     cuteVoice: {
       usd: fishCostUsd('あ'.repeat(CUTE_VOICE_QUOTE_CHARS)) + CUTE_VOICE_MOOD_USD,
       cpuSeconds: CUTE_VOICE_CPU_SECONDS,
       note: `ダチの声のメッセージ（録音しない人：既定のかわいい声 Fish が読む）${CUTE_VOICE_QUOTE_CHARS}文字のばあい。1通ごとに文字数で決まる（cuteVoiceMana）＋おとを選ぶ文章モデル＋まぜる CPU＋保存12か月`,
       storedBytes: CUTE_VOICE_QUOTE_CHARS * 3 * CUTE_VOICE_STORED_BYTES_PER_BYTE,
     },
-    batiBirth: { usd: pictureUsd(BATI_BIRTH_MODEL, false), note: `バティの誕生の絵 ${BATI_BIRTH_MODEL} ×1 枚＋保存12か月`, storedBytes: PICTURE_STORED_BYTES },
+    // client 2026-12-01 (the food gacha): a {bati} is born as four forms of its food, painted at once on BATI_BIRTH_MODEL
+    // (Seedream 5.0 Flash), each cut out and checked, the four shapes picked and named by the language model — the same
+    // charge as before (taken once, when the forms are there; never for the stand-in), now for the four
+    batiBirth: {
+      usd: BATI_BIRTH_FORMS * (pictureUsd(BATI_BIRTH_MODEL, false) + CUT_CHECK_USD) + textUsd('gemini-flash-lite-latest', BATI_FORMS_PICK_TOKENS),
+      note: `バティの誕生（4つの姿から選ぶ） ${BATI_BIRTH_MODEL} ×${BATI_BIRTH_FORMS} 枚＋切り抜きの確かめ ×${BATI_BIRTH_FORMS}＋形と名前を選ぶ文章モデル＋保存12か月`,
+      storedBytes: BATI_BIRTH_FORMS * PICTURE_STORED_BYTES,
+    },
     mvRedraw: { usd: 4 * RUNWARE_PRICES['runware:400@4'] + 0.002, cpuSeconds: 180, note: 'FLUX.2 klein 4B ×最大4 場面＋描画 CPU＋保存12か月（新しい MP4・場面）', storedBytes: VIDEO_STORED_BYTES + 4 * 0.125 * MIB },
   };
 }

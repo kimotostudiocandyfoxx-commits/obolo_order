@@ -297,6 +297,9 @@ export type ChooseLookBody = z.infer<typeof ChooseLookBody>;
 // M-R215: the moon (girl-leaning) or the sun (boy-leaning) egg; 'earth' is the old 地球と月 egg (read as moon)
 export const BatiEggBody = z.object({ food: z.string().trim().min(1).max(40), egg: z.enum(['moon', 'sun', 'earth']).optional() });
 export type BatiEggBody = z.infer<typeof BatiEggBody>;
+/** client 2026-12-01: the form tapped at the food gacha (one of Me.bati.forms) */
+export const BatiPickBody = z.object({ form: z.string().trim().min(1).max(40) });
+export type BatiPickBody = z.infer<typeof BatiPickBody>;
 
 /** M-R215: one of the member's {bati} (swap into the chat / sleep on the Moon / wake) */
 export const BatiIdBody = z.object({ id: z.string().trim().min(1).max(64) });

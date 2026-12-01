@@ -62,7 +62,7 @@ describe("the first {bati}: the personality from the favourite food (M-R217)", (
     void user;
   });
 
-  it('M-R334: the sentence as said → only the food’s name is kept; the birth picture is charged once, when the real picture is there', async () => {
+  it('M-R334: the sentence as said → only the food’s name is kept; client 2026-12-01: four forms hatch, one is picked, the birth is charged once then', async () => {
     const { s, user, whole, prompts } = make();
     // the checked cut-out passes (its own tests: expressions-cut.test.ts)
     (s as unknown as { cutOrNothing: unknown }).cutOrNothing = async (img: { data: Buffer }) => ({ png: img.data, record: '' });
@@ -72,35 +72,68 @@ describe("the first {bati}: the personality from the favourite food (M-R217)", (
     expect(user.batiFood).toBe('カレー');
     // nothing is taken at the egg
     expect(whole).toEqual([]);
-    const born = await s.hatch('u', 'https://x');
-    expect(born.bati?.imageUrl).toBe('https://x/m.png');
-    expect(born.bati?.stand).toBe(false);
-    expect(prompts[0]).toContain('IS "カレー" itself');
-    expect(whole).toEqual([{ kind: 'batiBirth', key: `make:batiBirth:${me.bati?.id}` }]);
-    // a second call paints nothing and takes nothing
+    const hatched = await s.hatch('u', 'https://x');
+    // カレー has hand-made forms: their prompts are used as they are, four at once, the rules first
+    expect(hatched.bati?.imageUrl).toBeNull();
+    expect(hatched.bati?.forms?.map((f) => f.name)).toEqual(['カレードラゴン', 'カレーマントのごはんぐま', 'スプーンを持ったカレー妖精', '湯気のおばけ']);
+    expect(prompts).toHaveLength(4);
+    expect(prompts[0].startsWith('Rules: ONE single cute original mascot creature')).toBe(true);
+    expect(prompts[0]).toContain('the food "カレー" itself');
+    expect(prompts[0]).toContain('baby dragon');
+    expect(prompts[0]).toContain('#0000FF');
+    // the steam ghost is on magenta (its own key, M-R370)
+    expect(prompts[3]).toContain('#FF00FF');
+    // still nothing taken; a second hatch paints nothing
+    expect(whole).toEqual([]);
     await s.hatch('u', 'https://x');
+    expect(prompts).toHaveLength(4);
+    await expect(s.pickForm('u', 'nope')).rejects.toMatchObject({ response: { error: { code: 'NOT_FOUND' } } });
+    const born = await s.pickForm('u', 'curry-2');
+    expect(born.bati?.imageUrl).toBe('https://x/m.png');
+    expect(born.bati?.forms).toBeUndefined();
+    expect(born.bati?.stand).toBe(false);
+    expect(whole).toEqual([{ kind: 'batiBirth', key: `make:batiBirth:${me.bati?.id}` }]);
+    // picked once: nothing more to pick, nothing more taken
+    await expect(s.pickForm('u', 'curry-1')).rejects.toMatchObject({ response: { error: { code: 'NO_FORMS' } } });
     expect(whole).toHaveLength(1);
   });
 
-  it('client 2026-11-27: the painter fails twice → the neutral food stand-in, nothing charged; the member has it painted later for the normal price', async () => {
+  it('client 2026-12-01: a food without a preset gets four different shapes (no model: by its hash), named from the food', async () => {
+    const { s, prompts } = make();
+    (s as unknown as { cutOrNothing: unknown }).cutOrNothing = async (img: { data: Buffer }) => ({ png: img.data, record: '' });
+    await s.egg('u', { food: 'おにぎり', egg: 'sun' });
+    const hatched = await s.hatch('u', 'https://x');
+    const forms = hatched.bati?.forms ?? [];
+    expect(forms).toHaveLength(4);
+    expect(new Set(forms.map((f) => f.shape)).size).toBe(4);
+    for (const f of forms) expect(f.name).toContain('おにぎり');
+    expect(prompts.every((p) => p.includes('the food "おにぎり" itself'))).toBe(true);
+  });
+
+  it('client 2026-11-27: nothing can be painted → the neutral food stand-in, nothing charged; the member has the forms painted later for the normal price', async () => {
     const { s, whole, prompts, charged } = make();
     let bad = true;
     (s as unknown as { cutOrNothing: unknown }).cutOrNothing = async (img: { data: Buffer }) => (bad ? { png: null, record: 'colour:vision' } : { png: img.data, record: '' });
     await s.egg('u', { food: 'カレー', egg: 'sun' });
     const born = await s.hatch('u', 'https://x');
-    // two tries, then the stand-in (a stored picture, marked) — never an old animal body edited
-    expect(prompts).toHaveLength(2);
+    // each of the four tried twice, then the stand-in (a stored picture, marked) — never an old animal body edited
+    expect(prompts).toHaveLength(8);
     expect(born.bati?.stand).toBe(true);
     expect(born.bati?.imageUrl).toBeTruthy();
+    expect(born.bati?.forms).toBeUndefined();
     expect(whole).toEqual([]);
     expect(charged).toEqual([]);
-    // later: still failing → the price is given back; then it works → charged once, the stand-in is gone
+    // later: still failing → the price is given back; then it works → charged once, the four to pick from
     await expect(s.retryBirth('u', 'https://x')).rejects.toMatchObject({ response: { error: { code: 'BIRTH_RETRY_FAILED' } } });
     expect(charged).toEqual(['batiBirth', 'refund:batiBirth']);
     bad = false;
     const again = await s.retryBirth('u', 'https://x');
-    expect(again.bati?.stand).toBe(false);
+    expect(again.bati?.forms).toHaveLength(4);
     expect(charged).toEqual(['batiBirth', 'refund:batiBirth', 'batiBirth']);
+    const picked = await s.pickForm('u', 'curry-1');
+    expect(picked.bati?.stand).toBe(false);
+    // paid already: the pick takes nothing more
+    expect(whole).toEqual([]);
     await expect(s.retryBirth('u', 'https://x')).rejects.toMatchObject({ response: { error: { code: 'NO_STAND_IN' } } });
   });
 
