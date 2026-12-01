@@ -70,16 +70,18 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(d[c]).toEqual({ t: 'countdown', text: D3_COUNTDOWN });
     expect(D3_COUNTDOWN).toBe(NEW_PLANET_TEXT);
     expect(d.slice(0, c).reverse().find((s) => s.t === 'say')).toMatchObject({ who: 'OBOLON', text: '、、、明日は、、、別の惑星に、行くぞ。' });
-    const order = ['やぁ！', '私も、うんぽん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。', 'その時は、、、このOboloカードを、見せるんだ。', 'ここのボタンで、、、読み込める。'].map((t) => at(d, (s) => s.t === 'say' && s.text === t));
+    // M-R386: the inviter and KIMORIN became dachi on day 2; on the plaza they are there for the card talk
+    expect(d.some((s) => s.t === 'say' && (s.text === 'やぁ！' || s.text.startsWith('私も、うんぽん以外の')))).toBe(false);
+    const order = ['もし、、、{name}の周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。', 'その時は、、、このOboloカードを、見せるんだ。', 'ここのボタンで、、、読み込める。'].map((t) => at(d, (s) => s.t === 'say' && s.text === t));
     expect(order.every((k, j) => k > c && (j === 0 || k > order[j - 1]))).toBe(true);
     expect(d.find((s) => s.t === 'obolocard')).toEqual({ t: 'obolocard', small: true });
-    expect(d[order[3] - 1]).toEqual({ t: 'fx', fx: 'card-button' });
-    expect(sets(d)).toEqual(expect.arrayContaining(['f_d04_inviter_dachi=true', 'f_kimorin_dachi=true', 'f_dachi_kimorin=true', 'f_obolo_card_seen=true']));
+    expect(d[order[2] - 1]).toEqual({ t: 'fx', fx: 'card-button' });
+    expect(sets(d)).toEqual(expect.arrayContaining(['f_obolo_card_seen=true']));
+    expect(d.some((s) => s.t === 'sprite' && Array.isArray(s.image) && s.image.includes('@inviter') && s.image.includes('kimorin-sun'))).toBe(true);
     expect(d.some((s) => s.t === 'caption' && s.text === 'その夜')).toBe(false);
     expect(d[d.length - 1]).toEqual({ t: 'end' });
-    // nobody invited: no one walks up
-    const br = d.find((s) => s.t === 'branch' && s.key === 'f_inviter');
-    expect(br).toMatchObject({ cases: { none: 'd3-plaza-end' } });
+    // invite-only (M-R386): no branch for nobody having invited
+    expect(d.some((s) => s.t === 'branch' && s.key === 'f_inviter')).toBe(false);
   });
   it('day 3 → 4 cannot be skipped; the wait counts from the countdown’s first second', () => {
     expect(journeyWaitSkippable(1)).toBe(true);
