@@ -2046,6 +2046,9 @@ export class DemoApi implements Api {
   async testerMana(): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
+  async testerLookAgain(): Promise<Me> {
+    throw new ApiError(403, 'NOT_TESTER', 'Testers only');
+  }
   async testerJump(_day: number | MembersDay): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }

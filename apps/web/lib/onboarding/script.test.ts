@@ -111,7 +111,7 @@ describe('day 2 music (the client, 2026-11-28)', () => {
     expect(bgmUrl('moon')).toMatch(/\/bgm-moon\.m4a$/);
     const look = DAY2.findIndex((s) => s.t === 'scene' && s.id === 'D03-S004');
     // client 2026-11-30: the music before fades, about 1 s of quiet, then the look-making music (v2, public file)
-    expect(DAY2.slice(look + 1, look + 4)).toEqual([{ t: 'bgm', track: null, fade: 1.2 }, { t: 'wait', s: 2.2 }, { t: 'bgm', track: 'd2-profile' }]);
+    expect(DAY2.slice(look + 1, look + 4)).toEqual([{ t: 'bgm', track: null, fade: 3 }, { t: 'wait', s: 5 }, { t: 'bgm', track: 'd2-profile' }]);
     expect(at((s) => s.t === 'gacha')).toBe('d2-profile');
     const fix = DAY2.findIndex((s) => s.t === 'scene' && s.id === 'D03-S004d');
     expect(DAY2[fix + 1]).toEqual({ t: 'bgm', track: null, fade: 1.5 });

@@ -205,7 +205,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'MONBAN', text: 'お前はObolo Orderに招待された...だから知る権利がある。' },
   { t: 'say', who: 'MONBAN', text: 'どうだ、宇宙へ行ってみるか？' },
   // ピンとくる → 咳払い: the 'it clicked' cut-in before the cough (client 2026-10-29)
-  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
+  { t: 'still', image: 's/tk-kimorin-sky2', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'はい！ぜひ！', duck: 0.2 }, // the music well down under it (playtest 2026-11-28), back after
   // KIMORIN catches on (勘付く): the client's Crimson Pulse (2026-11-28) from here until he goes home — it replaces the
   // comedy theme and its stop before 「…………。」
@@ -213,8 +213,8 @@ export const DAY2: Step[] = [
   { t: 'spark', image: 's/d2-kimorin-pin-a', sound: 'pin' }, // 差し込み絵：ピンとくるKIMORIN
   // his face matches his words through the money talk (client 2026-11-30; design/playtest-art-queue.json): sly, paw on
   // his chin, as if he has seen through a scam (tk-kimorin-sly) for the cough and 「…お金が、かかりますよねー？」; genuinely
-  // surprised for 「え？　本当に？」 (tk-kimorin-surprised); wary for 「後から請求書を…」 and the silence after; cheerful again
-  // (tk-kimorin-sky) for 「、、、そうですか！…」
+  // client 2026-12-01: both repainted facing the camera, natural (…2): surprised for 「え？　本当に？」 (tk-kimorin-surprised2); wary for 「後から請求書を…」 and the silence after; cheerful again
+  // (tk-kimorin-sky2) for 「、、、そうですか！…」
   { t: 'still', image: 's/tk-kimorin-sly', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '、、、は！、、ゴホンゴホン！' }, // 咳払い
   { t: 'say', who: 'KIMORIN', text: 'なるほどなるほど。わかりました。そういう手口ですか。' },
@@ -222,7 +222,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'もちろんそれには、、お金が、かかりますよねー？' },
   { t: 'still', image: 's/d2-hall-sky-monban', fade: 0.12 },
   { t: 'say', who: 'MONBAN', text: 'かからない。' },
-  { t: 'still', image: 's/tk-kimorin-surprised', shot: 'tk-solo', fade: 0.12 },
+  { t: 'still', image: 's/tk-kimorin-surprised2', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'え？　本当に？' },
   { t: 'still', image: 's/d2-hall-sky-monban', fade: 0.12 },
   { t: 'say', who: 'MONBAN', text: '本当だ' },
@@ -232,7 +232,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'しない。' },
   { t: 'still', image: 's/tk-kimorin-wary', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
-  { t: 'still', image: 's/tk-kimorin-sky', shot: 'tk-solo', fade: 0.12 },
+  { t: 'still', image: 's/tk-kimorin-sky2', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '、、、そうですか！それではめちゃくちゃ宇宙に行かせていただきます！' },
   { t: 'say', who: 'KIMORIN', text: '宇宙行きの切符、私の家に、送っといてください。' },
   { t: 'sprite', image: null },
@@ -436,8 +436,9 @@ export const DAY2: Step[] = [
   // M-R364 (client 2026-11-29): the client's look-making music (media bucket, BGM_REMOTE) from here — before the photo —
   // through the gacha until the look is decided; it loops from its start if it runs out
   // client 2026-11-30: the music before fades out, about 1 s of quiet, then the (re-edited, v2) look-making music
-  { t: 'bgm', track: null, fade: 1.2 },
-  { t: 'wait', s: 2.2 },
+  // client 2026-12-01: still heard over each other — the music before fades out slowly (3 s), then 2 s of quiet
+  { t: 'bgm', track: null, fade: 3 },
+  { t: 'wait', s: 5 },
   { t: 'bgm', track: 'd2-profile' },
   { t: 'sprite', image: null },
   {

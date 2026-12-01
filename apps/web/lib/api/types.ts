@@ -296,6 +296,8 @@ export interface Api {
   /** The tester entrance (Me.tester only; 403 otherwise): open everything — every Moon atelier kind, {bati}, Bluena, the ダチ. */
   testerUnlockAll(): Promise<Me>;
   testerMana(): Promise<Me>;
+  /** 〔ペルソナを作り直す〕: the first look's confirmation and the gacha's pulls forgotten (testers only) */
+  testerLookAgain(): Promise<Me>;
   /** The tester entrance: a journey day 1–8 or a members' day from its start, no wait. */
   testerJump(day: number | MembersDay): Promise<Me>;
   /** The tester entrance: the next day now (the wait skipped). */

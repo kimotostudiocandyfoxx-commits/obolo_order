@@ -204,6 +204,8 @@ export const STILL_MOUTH: Record<string, string> = Object.fromEntries(
     's/tk-kimorin-shock',
     's/tk-kimorin-sky',
     's/tk-kimorin-sly',
+    's/tk-kimorin-sky2',
+    's/tk-kimorin-surprised2',
     's/tk-kimorin-surprised',
     's/tk-kimorin-wary',
     's/d2-gate-kimorin-face-goggles-up',

@@ -30,6 +30,13 @@ export class TesterController {
     return this.tester.mana(userId);
   }
 
+  /** 〔ペルソナを作り直す〕 */
+  @Post('look-again')
+  @HttpCode(200)
+  lookAgain(@UserId() userId: string) {
+    return this.tester.lookAgain(userId);
+  }
+
   /** 〔N日目〕 / 〔会員N〕: { day: 1..8 | 'm1' | 'm2' | 'm3' } */
   @Post('jump')
   @HttpCode(200)

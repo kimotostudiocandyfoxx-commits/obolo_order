@@ -97,6 +97,13 @@ export class TesterService {
   }
 
   /** 〔N日目〕 / 〔会員N〕: that day from its start, no wait. From day 3 {bati} is there (born on day 2). */
+  /** 〔ペルソナを作り直す〕: the own look can be made again on day 2 (its confirmation and the gacha's pulls forgotten) */
+  async lookAgain(userId: string): Promise<Me> {
+    await this.guard(userId);
+    this.note(userId, 'look-again');
+    return this.users.forgetFirstLookNow(userId);
+  }
+
   async jump(userId: string, day: TesterJumpBody['day'], origin: string): Promise<Me> {
     await this.guard(userId);
     this.note(userId, 'jump', `day=${day}`);

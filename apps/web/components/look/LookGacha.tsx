@@ -1,7 +1,7 @@
 'use client';
 
 import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate } from '@obolo/shared';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { VoiceField } from '@/components/onboarding/StoryExtras';
 import { getApi } from '@/lib/api';
@@ -369,13 +369,16 @@ function CameraBowl({ bowl, line, onShot, onLost }: { bowl: Bowl; line: StepLine
     <>
       <Bubble line={line} />
       {/* the water mirror: the bowl's gold rim, the live picture on the water (mirrored like a mirror), a ripple */}
-      <div className="absolute z-10 overflow-hidden rounded-full" style={round} data-testid="gacha-camera">
+      {/* iPhone Safari does not clip a playing <video> by the parent's rounded overflow (client 2026-12-01: the camera showed
+          square past the gold ring): the circle is a clip-path on the box and on the picture itself, and a mask makes
+          WebKit clip its video layer */}
+      <div className="absolute z-10 overflow-hidden rounded-full" style={{ ...round, clipPath: 'circle(50% at 50% 50%)', WebkitMaskImage: '-webkit-radial-gradient(white, black)', isolation: 'isolate' }} data-testid="gacha-camera">
         <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle,#1d3a66_0%,#0b1630_70%)]" />
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-        <video ref={video} playsInline muted autoPlay className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${state === 'live' ? 'opacity-95' : 'opacity-0'}`} style={{ transform: 'scaleX(-1)', filter: 'saturate(0.9) contrast(1.02)' }} />
+        <video ref={video} playsInline muted autoPlay className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${state === 'live' ? 'opacity-95' : 'opacity-0'}`} style={{ transform: 'scaleX(-1)', filter: 'saturate(0.9) contrast(1.02)', clipPath: 'circle(50% at 50% 50%)', borderRadius: '50%' }} />
         {shot && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={shot.url} alt="撮った写真" className="absolute inset-0 h-full w-full object-cover" style={{ transform: 'scaleX(-1)' }} />
+          <img src={shot.url} alt="撮った写真" className="absolute inset-0 h-full w-full rounded-full object-cover" style={{ transform: 'scaleX(-1)', clipPath: 'circle(50% at 50% 50%)' }} />
         )}
         <span aria-hidden className="water-ripple absolute inset-0" />
         <span aria-hidden className="absolute inset-0 rounded-full bg-[radial-gradient(circle,transparent_55%,rgba(10,30,70,0.55)_100%)]" />
@@ -550,7 +553,36 @@ function PlanetCarousel({ line, planet, onPlanet, onPull }: { line: StepLine; pl
   const at = Math.max(0, GACHA_PLANETS.findIndex((p) => p.id === planet));
   const p = GACHA_PLANETS[at];
   const go = (k: number) => onPlanet(GACHA_PLANETS[((k % n) + n) % n].id);
-  const touch = useRef<number | null>(null);
+  // client 2026-12-01 (「横にスクロールした時の触り心地をもっといい感じに」): the planets follow the finger, and on release
+  // glide to the nearest one — a flick carries on by its speed (up to 3 planets); a tap on a side planet brings it in
+  const box = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; id: number; samples: { x: number; t: number }[]; moved: boolean } | null>(null);
+  const [dx, setDx] = useState<number | null>(null);
+  const suppressClick = useRef(false);
+  const lastRel = useRef(new Map<string, number>());
+  const step = () => (box.current?.clientWidth ?? 360) * 0.21;
+  const pos = at - (dx ?? 0) / step();
+  const end = (e: ReactPointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    const moved = e.clientX - d.x;
+    if (!d.moved) {
+      setDx(null);
+      return;
+    }
+    suppressClick.current = true;
+    setTimeout(() => (suppressClick.current = false), 50);
+    const s = d.samples.filter((q) => performance.now() - q.t < 120);
+    const v = s.length > 1 ? (s[s.length - 1].x - s[0].x) / Math.max(16, s[s.length - 1].t - s[0].t) : 0; // px per ms
+    const flick = Math.max(-3, Math.min(3, (-v * 240) / step()));
+    const target = Math.round(at - moved / step() + flick);
+    setDx(null);
+    if (target !== at) {
+      go(target);
+      navigator.vibrate?.(8);
+    }
+  };
   return (
     <>
       <span aria-hidden className="pointer-events-none absolute inset-0 z-0 bg-black/45" />
@@ -566,34 +598,67 @@ function PlanetCarousel({ line, planet, onPlanet, onPull }: { line: StepLine; pl
           ))}
         </div>
         <p className="mt-1 text-[14px] tracking-[0.2em] text-sky-200/85" data-testid="gacha-eight">この8つの姿で、呼び出される</p>
-        {/* the carousel: the highlighted planet big in the middle, two each side; a swipe or a tap moves it */}
+        {/* the carousel: the highlighted planet big in the middle, two each side; it follows the finger */}
         <div
+          ref={box}
           className="relative mt-1 h-[118px] w-full max-w-sm touch-pan-y select-none"
           data-testid="gacha-carousel"
-          onPointerDown={(e) => (touch.current = e.clientX)}
-          onPointerUp={(e) => {
-            if (touch.current == null) return;
-            const dx = e.clientX - touch.current;
-            touch.current = null;
-            if (Math.abs(dx) > 36) go(at + (dx < 0 ? 1 : -1));
+          onPointerDown={(e) => {
+            drag.current = { x: e.clientX, id: e.pointerId, samples: [{ x: e.clientX, t: performance.now() }], moved: false };
           }}
+          onPointerMove={(e) => {
+            const d = drag.current;
+            if (!d || d.id !== e.pointerId) return;
+            const m = e.clientX - d.x;
+            if (!d.moved && Math.abs(m) > 6) {
+              d.moved = true;
+              (e.currentTarget as HTMLDivElement).setPointerCapture?.(e.pointerId);
+            }
+            d.samples.push({ x: e.clientX, t: performance.now() });
+            if (d.samples.length > 8) d.samples.shift();
+            if (d.moved) setDx(m);
+          }}
+          onPointerUp={end}
+          onPointerCancel={end}
         >
-          {[-2, -1, 0, 1, 2].map((o) => {
-            const q = GACHA_PLANETS[(((at + o) % n) + n) % n];
-            const size = o === 0 ? 104 : Math.abs(o) === 1 ? 64 : 48;
+          {GACHA_PLANETS.map((q, k) => {
+            let rel = k - pos;
+            rel = ((((rel + n / 2) % n) + n) % n) - n / 2;
+            const a = Math.abs(rel);
+            const prev = lastRel.current.get(q.id);
+            lastRel.current.set(q.id, rel);
+            // a planet going round the back (from one end to the other) jumps without a slide
+            const wrapped = prev !== undefined && Math.abs(prev - rel) > n / 2;
+            const size = a <= 1 ? 104 - 40 * a : Math.max(40, 64 - 16 * (a - 1));
+            const centre = ((Math.round(pos) % n) + n) % n === k;
             return (
               <button
-                key={`${q.id}${o}`}
+                key={q.id}
                 type="button"
                 aria-label={q.ja}
-                onClick={() => (o ? go(at + o) : undefined)}
-                className="absolute top-1/2 flex flex-col items-center transition-all duration-500"
-                style={{ left: `${50 + o * 21}%`, transform: 'translate(-50%, -50%)', opacity: o === 0 ? 1 : Math.abs(o) === 1 ? 0.8 : 0.5 }}
+                tabIndex={a > 2.5 ? -1 : 0}
+                onClick={() => {
+                  if (suppressClick.current) return;
+                  if (k !== at) go(k);
+                }}
+                className="absolute left-1/2 top-1/2 flex flex-col items-center"
+                style={{
+                  transform: `translate(calc(-50% + ${rel * step()}px), -50%)`,
+                  opacity: a > 2.6 ? 0 : a <= 1 ? 1 - 0.2 * a : Math.max(0, 0.8 - 0.3 * (a - 1)),
+                  zIndex: 10 - Math.round(a * 2),
+                  transition: dx !== null || wrapped ? 'none' : 'transform 0.5s cubic-bezier(.22,.9,.24,1), opacity 0.4s ease-out',
+                  pointerEvents: a > 2.5 ? 'none' : undefined,
+                }}
               >
-                <span className={`grid place-items-center rounded-full ${o === 0 ? 'ring-2 ring-amber-200/80 shadow-[0_0_24px_rgba(255,214,140,0.45)]' : ''}`} style={{ width: size + 10, height: size + 10 }}>
-                  <Sphere id={q.id} size={size} />
+                <span
+                  className={`grid place-items-center rounded-full ${centre && dx === null ? 'ring-2 ring-amber-200/80 shadow-[0_0_24px_rgba(255,214,140,0.45)]' : ''}`}
+                  style={{ width: 114, height: 114, transform: `scale(${(size + 10) / 114})`, transition: dx !== null || wrapped ? 'none' : 'transform 0.5s cubic-bezier(.22,.9,.24,1)' }}
+                >
+                  <Sphere id={q.id} size={104} />
                 </span>
-                {o !== 0 && <span className="mt-0.5 text-[11px] text-white/70">{q.ja}</span>}
+                <span className="text-[11px] text-white/70" style={{ opacity: Math.min(1, a * 1.5), transform: `translateY(${-(114 - size - 10) / 2 - 2}px)`, transition: dx !== null || wrapped ? 'none' : 'transform 0.5s cubic-bezier(.22,.9,.24,1), opacity 0.4s' }}>
+                  {q.ja}
+                </span>
               </button>
             );
           })}

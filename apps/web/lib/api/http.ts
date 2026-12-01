@@ -503,6 +503,9 @@ export class HttpApi implements Api {
   testerUnlockAll() {
     return this.req<Me>('POST', '/me/tester/unlock-all');
   }
+  testerLookAgain() {
+    return this.req<Me>('POST', '/me/tester/look-again');
+  }
   testerMana() {
     return this.req<Me>('POST', '/me/tester/mana');
   }

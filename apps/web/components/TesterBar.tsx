@@ -115,6 +115,10 @@ export function TesterBar() {
           <button disabled={busy} onClick={() => run('88マナ入れた', () => api.testerMana(), 'stay', 'none')} className={`${btn} mt-2 w-full bg-white/10 font-bold`}>
             マナ +88
           </button>
+          <button disabled={busy} onClick={() => run('ペルソナを作り直せるようにした', () => api.testerLookAgain(), 'stay', 'none')} className={`${btn} mt-2 w-full bg-white/10 font-bold`}>
+            ペルソナを作り直す
+          </button>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">2日目の器の水で、ペルソナをもう一度作れるようにします（決めた印と、呼び出した回数を消します。日にちはそのまま）</p>
 
           <p className="mt-3 text-[11px] text-white/60">その日の最初へ（待ちなし）</p>
           <div className="mt-1 flex flex-wrap gap-1.5">
