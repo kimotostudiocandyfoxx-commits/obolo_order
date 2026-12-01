@@ -627,8 +627,8 @@ function PlanetCarousel({ line, planet, onPlanet, onPull }: { line: StepLine; pl
  */
 const COLS = [13, 37.7, 62.3, 87];
 const SPOTS: { left: number; top: number }[] = [
-  ...COLS.map((left, k) => ({ left, top: k === 0 || k === 3 ? 37 : 34.5 })),
-  ...COLS.map((left, k) => ({ left, top: k === 0 || k === 3 ? 63 : 65.5 })),
+  ...COLS.map((left, k) => ({ left, top: k === 0 || k === 3 ? 36 : 33.5 })),
+  ...COLS.map((left, k) => ({ left, top: k === 0 || k === 3 ? 65 : 67.5 })),
 ];
 
 function Ritual({
@@ -751,7 +751,7 @@ function Ritual({
             </span>
             {isOut && a && !picked && (
               <span className="mt-0.5 flex w-full animate-[fadeIn_0.5s_ease-out] flex-col items-center" style={{ fontFamily: SERIF }}>
-                <span className="max-w-full truncate rounded-full bg-black/55 px-2 py-0.5 text-[12px] tracking-wide text-amber-50 [text-shadow:0_0_8px_rgba(255,214,140,0.7)]">{a.ja}</span>
+                <span className="line-clamp-2 max-w-full rounded-lg bg-black/55 px-1.5 py-0.5 text-center text-[11px] leading-tight text-amber-50 [text-shadow:0_0_8px_rgba(255,214,140,0.7)]">{a.ja}</span>
                 <span className="mt-0.5 line-clamp-2 px-0.5 text-center text-[9.5px] leading-snug text-white/75 [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{a.desc}</span>
               </span>
             )}
