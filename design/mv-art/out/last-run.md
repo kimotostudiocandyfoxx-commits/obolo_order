@@ -1,16 +1,11 @@
-# UI art — 2026-11-30T11:05:45.574Z
+# UI art — 2026-12-01T01:31:26.726Z
 
-Seedream 5.0 Pro / 12枚 / 約173円
+Seedream 5.0 Pro / 7枚 / 約104円
 
-- ✅ mvs4/02-far-kimorin-back
-- ✅ mvs4/02-far-kimorin-front
-- ✅ mvs4/style-a-film-sapon-pose
-- ✅ mvs4/style-a-film-shari-mouth
-- ✅ mvs4/style-b-pop-sapon-pose
-- ✅ mvs4/style-b-pop-shari-mouth
-- ✅ mvs4/style-c-toon3d-sapon-pose
-- ✅ mvs4/style-c-toon3d-shari-mouth
-- ✅ mvs4/style-d-retro90-sapon-pose
-- ✅ mvs4/style-d-retro90-shari-mouth
-- ✅ mvs4/style-e-graphic-sapon-pose
-- ✅ mvs4/style-e-graphic-shari-mouth
+- ✅ mvs5/roll-1-sapon
+- ✅ mvs5/roll-2-gari
+- ✅ mvs5/roll-3-shari
+- ✅ mvs5/roll-4-uni
+- ✅ mvs5/roll-5-ebi
+- ✅ mvs5/roll-6-kani
+- ✅ mvs5/roll-7-ika
