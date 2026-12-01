@@ -12,7 +12,7 @@ import { ShowArt } from '@/components/venus/radio/ShowArt';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Glyph, GLYPH_NAMES, type GlyphId } from './glyphs';
-import { castOfWork, castWork } from '@/lib/planetTemplate/castWorks';
+import { castWorkById, castOfWork, castWork } from '@/lib/planetTemplate/castWorks';
 
 type FolderId = 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'uranus' | 'neptune' | 'pluto';
 
@@ -545,7 +545,8 @@ function CastKept({ planet, empty = 'まだ、しまった作品はない。星�
   const [view, reload] = useLoad<CastChoicesView | null>(() => getApi().castChoices().catch(() => null));
   const rows = (view?.saved ?? []).flatMap((s) => {
     const m = castOfWork({ id: s.id });
-    return m && m.planet === planet ? [{ id: s.id, w: castWork(m.planet, m.cast, 'oshi', s.savedAt), name: m.cast.name }] : [];
+    const w = m && m.planet === planet ? castWorkById(s.id, 'oshi', s.savedAt) : null;
+    return m && w ? [{ id: s.id, w, name: m.cast.name }] : [];
   });
   if (view === null && empty) return <Empty text="読みこみ中…" />;
   if (!rows.length) return empty ? <Empty text={empty} /> : null;

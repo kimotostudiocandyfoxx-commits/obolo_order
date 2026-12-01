@@ -48,10 +48,13 @@ export type CastOshiKey = (typeof CAST_OSHI_KEYS)[number];
 export const isCastOshiKey = (k: unknown): k is CastOshiKey => typeof k === 'string' && (CAST_OSHI_KEYS as readonly string[]).includes(k);
 /** every cast member with works (the oshi and the two ダチ): whose work may be ☆-saved */
 export const CAST_WORK_KEYS: readonly string[] = [...CAST_OSHI_KEYS, 'kimorin'];
-/** a cast work's id on a home: cast-<key>-<planet> (lib/planetTemplate/castWorks.ts castWorkId) */
+/**
+ * a cast work's id on a home: cast-<key>-<planet> (lib/planetTemplate/castWorks.ts castWorkId); client 2026-12-01: a
+ * Sushimon's further Saturn lines are cast-<key>-saturn-<n> (n 2–9, castSaturnId) — ☆-saved like the first
+ */
 export const isCastWorkId = (id: unknown): id is string => {
-  const m = typeof id === 'string' ? /^cast-([a-z]+)-([a-z]+)$/.exec(id) : null;
-  return !!m && CAST_WORK_KEYS.includes(m[1]) && (HOME_PLANETS as readonly string[]).includes(m[2]);
+  const m = typeof id === 'string' ? /^cast-([a-z]+)-([a-z]+)(?:-([2-9]))?$/.exec(id) : null;
+  return !!m && CAST_WORK_KEYS.includes(m[1]) && (HOME_PLANETS as readonly string[]).includes(m[2]) && (!m[3] || m[2] === 'saturn');
 };
 
 export interface CastChoicesView {

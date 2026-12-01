@@ -62,7 +62,8 @@ export const castByName = (name: string): CastWorks | undefined => BY_NAME.get(n
 /** a file of a cast member's works (public/planets/cast/<key>/) */
 export const castAsset = (key: string, file: string) => `/planets/cast/${key}/${file}`;
 
-const ID = /^cast-([a-z]+)-([a-z]+)$/;
+// client 2026-12-01: a Sushimon's further Saturn lines end in -<n> (castSaturnId)
+const ID = /^cast-([a-z]+)-([a-z]+)(?:-[2-9])?$/;
 export const castAuthorId = (key: string) => `cast-${key}`;
 export const castWorkId = (key: string, planet: HomePlanet) => `cast-${key}-${planet}`;
 /** is this person one of the cast (never asked of the API) */
@@ -165,6 +166,14 @@ export function castSaturnWorks(c: CastWorks, rel: HomeRel, flownAt: string): Ho
     (text, i): HomeWork => ({ ...first, id: castSaturnId(c.key, i + 2), text, url: voiced ? castAsset(c.key, `saturn-${i + 2}.mp3`) : null, flownAt: new Date(t - (i + 1) * 1000).toISOString() }),
   );
   return [first, ...more];
+}
+
+/** the cast work an id names, as a home shows it (a further Saturn line by its number too); null when none */
+export function castWorkById(id: string, rel: HomeRel, flownAt: string): HomeWork | null {
+  const m = castOfWork({ id });
+  if (!m) return null;
+  if (m.planet === 'saturn') return castSaturnWorks(m.cast, rel, flownAt).find((w) => w.id === id) ?? null;
+  return castWork(m.planet, m.cast, rel, flownAt);
 }
 
 /** Mars: the looping film under the song (the Sushimon only) */
