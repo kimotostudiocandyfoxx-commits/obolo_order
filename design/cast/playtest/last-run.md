@@ -1,5 +1,6 @@
-# UI art — 2026-12-01T12:02:02.312Z
+# UI art — 2026-12-01T12:14:49.256Z
 
-Seedream 5.0 Pro / 1枚 / 約7円
+Seedream 5.0 Pro / 2枚 / 約14円
 
-- ✅ d2-moon-bed-awake
+- ✅ d2-moon-bed-awake2
+- ✅ d2-moon-bed-sleep
