@@ -55,6 +55,53 @@ def backdrop(w, h):
 
 
 _cut_cache: dict[str, tuple[Image.Image, dict]] = {}
+KEYS_RGB = {'green': (0, 255, 0), 'magenta': (255, 0, 255), 'blue': (0, 0, 255), 'red': (255, 0, 0), 'cyan': (0, 255, 255)}
+BAND = 28  # px inside the outline where a painted key-coloured glow can sit
+
+
+def despill_edge(rgb, rgba):
+    """the key's own colour painted as a glow just inside the outline (a "rim light" in the key colour, client
+    2026-11-30: the green halo around the ニート cut-outs) — the model keeps it as part of the figure. Within BAND px of
+    the outline, a pixel whose key channel stands above the others loses that excess and fades by how much of it was
+    key; deeper inside nothing changes (the costume never shares the key's hue: M-R370 chooses the key away from it)."""
+    import cv2
+    border = np.concatenate([rgb[:6].reshape(-1, 3), rgb[-6:].reshape(-1, 3), rgb[:, :6].reshape(-1, 3), rgb[:, -6:].reshape(-1, 3)])
+    med = np.median(border, axis=0)
+    key = min(KEYS_RGB, key=lambda k: float(np.sum((np.array(KEYS_RGB[k]) - med) ** 2)))
+    if float(np.sum((np.array(KEYS_RGB[key]) - med) ** 2)) > 160 ** 2:
+        return rgba
+    out = rgba.astype(np.float32)
+    r, g, b, a = out[..., 0], out[..., 1], out[..., 2], out[..., 3]
+    if key == 'green':
+        spill = g - np.maximum(r, b)
+    elif key == 'blue':
+        spill = b - np.maximum(r, g)
+    elif key == 'red':
+        spill = r - np.maximum(g, b)
+    elif key == 'magenta':
+        spill = np.minimum(r, b) - g
+    else:
+        spill = np.minimum(g, b) - r
+    spill = np.clip(spill, 0, 255)
+    dist = cv2.distanceTransform((a > 8).astype(np.uint8), cv2.DIST_L2, 5)
+    w = np.clip(1 - dist / BAND, 0, 1)  # 1 at the outline, 0 from BAND px in
+    k = spill * w
+    if key == 'green':
+        g -= k
+    elif key == 'blue':
+        b -= k
+    elif key == 'red':
+        r -= k
+    elif key == 'magenta':
+        r -= k
+        b -= k
+    else:
+        g -= k
+        b -= k
+    a *= 1 - np.clip((spill - 6) / 40, 0, 1) * w
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 MODELS = os.path.join(ROOT, 'design', 'look-lab', 'models')
 
 
@@ -86,6 +133,7 @@ def cutout(pid):
         # M-R370: model first, like the app (the background-removal model's mask art/cut-masks/gacha-<id>.png, made by
         # .github/workflows/cut-masks.yml from design/cut-mask-queue.json); the colour cut only without one
         rgba, info = keying.cut(rgb, name=mask_name(pid))
+        rgba = despill_edge(rgb, rgba)
         box = keying.trim_box(rgba[..., 3], pad=4)
         im = Image.fromarray(rgba, 'RGBA').crop(box) if box else Image.fromarray(rgba, 'RGBA')
         im.save(cp, optimize=True)
@@ -471,13 +519,37 @@ def touch_sheets(cheap=None):
     s.save('touch-semireal-8.jpg')
 
     s = Sheet(W)
-    s.text('頭身の比べ — 6 / 5 / 4.5頭身（半リアル）', px=34, col=GOLD,
-           sub='顔がその人に近いぶん、6頭身は大人っぽすぎる、という声から。同じ姿・同じ色・写真①・Seedream 5.0 Pro。どちらがよいか選んでください。')
+    s.text('頭身の比べ — 6 / 5 / 4.5頭身（半リアル）※参考：取り下げ', px=34, col=GOLD,
+           sub='一度「5頭身に」となって描いた比べ（同じ姿・同じ色・写真①・Seedream 5.0 Pro）。その後、頭身を下げると似なくなるので'
+               '6頭身・軽いデフォルメに決定。記録として残す。')
     for a in SETUP['heads']:
         c = SETUP['colours'][a]
         s.text(arch[a]['ja'], px=24, pad=8)
         s.row([f's-boy-{a}-{c}', f'h5-boy-{a}-{c}', f'h45-boy-{a}-{c}'], ['6頭身（前の指定）', '5頭身', '4.5頭身'], 340, 470)
     s.save('heads-45-vs-5.jpg')
+
+
+def semireal6_gacha():
+    """semireal6-gacha.jpg (client 2026-11-30): a real gacha in the chosen touch — semi-real, about 6 heads, only lightly
+    deformed, the favourite colour on — two pulls of four from each photo (Seedream 5.0 Pro)"""
+    s = Sheet(W)
+    s.text('半リアル・6頭身のガチャ — 写真から本当に引いてみた', px=34, col=GOLD,
+           sub='決まったタッチ（半リアル・ややアニメ寄り・6頭身・軽いデフォルメ）で、好きな星のガチャを2回ずつ。1回＝その星の8つから4つ'
+               '（かっこいい2＋ネタ2）、色は1枚ずつ別の好きな色。Seedream 5.0 Pro。切り抜いて月の水盤に立たせた見え方（左上は描かれたまま）。')
+    arch = {a['id']: (p, a) for p in PLANETS.values() for a in p['archetypes']}
+    for smp, pulls in SETUP['gacha6'].items():
+        th = 140
+        im = Image.new('RGB', (s.w, th + 10), BG)
+        im.paste(photo_thumb(smp, th), (16, 0))
+        ImageDraw.Draw(im).text((16 + th + 14, th // 2), SAMPLE_JA[smp], font=font(24), fill=INK, anchor='lm')
+        s.add(im)
+        for n, pull in enumerate(pulls):
+            aids = list(pull)
+            pl = arch[aids[0]][0]
+            s.text(f'{pl["ja"]}のガチャ（{"1回目" if n == 0 else "2回目"}）', px=26, pad=10, col=GOLD)
+            legend(s, pl, [arch[a][1] for a in aids], [pull[a] for a in aids])
+            s.row([f'g-{smp}-{a}-{pull[a]}' for a in aids], [arch[a][1]['ja'] for a in aids], CW, CH)
+    s.save('semireal6-gacha.jpg')
 
 
 PLANET_ORDER = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune']
@@ -628,5 +700,7 @@ if __name__ == '__main__':
         selector8('neptune')
     if 'models' in what:
         model_sheets()
+    if 'gacha6' in what:
+        semireal6_gacha()
     if 'touch' in what:
         touch_sheets(os.environ.get('CHEAP') or None)
