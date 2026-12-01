@@ -23,6 +23,15 @@ describe('CORS origins', () => {
   });
 });
 
+describe('CORS origins as deploy-api.yml sends them', () => {
+  it("';' between entries keeps the domain beside the Vercel pattern (a ',' was cut off by the deploy action)", () => {
+    const o = parseOrigins('/^https://obolo[a-z0-9-]*[.]vercel[.]app$/;https://obolo.life;https://www.obolo.life');
+    expect(o).toHaveLength(3);
+    expect((o[0] as RegExp).test('https://oboloorder-web.vercel.app')).toBe(true);
+    expect(o.slice(1)).toEqual(['https://obolo.life', 'https://www.obolo.life']);
+  });
+});
+
 describe('quota day (JST)', () => {
   it('rolls over at midnight Tokyo time', () => {
     expect(quotaDay(new Date('2026-10-09T14:59:59Z'))).toBe('2026-10-09');

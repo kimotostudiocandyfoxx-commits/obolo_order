@@ -11,9 +11,10 @@ import { Database } from './db/db';
 import { runMigrations } from './db/migrate';
 import { costScope, featureOfPath } from './wallet/cost-scope';
 
+// ';' or ',' between entries: the Cloud Run deploy action cuts its env_vars at commas, so deploy-api.yml uses ';'
 export function parseOrigins(spec: string): (string | RegExp)[] {
   return spec
-    .split(',')
+    .split(/[;,]/)
     .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => (s.startsWith('/') && s.endsWith('/') ? new RegExp(s.slice(1, -1)) : s));

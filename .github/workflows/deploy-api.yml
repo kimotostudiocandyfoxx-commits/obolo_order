@@ -24,7 +24,8 @@ env:
   RUNTIME_SA: ${{ vars.GCP_RUNTIME_SA || format('obolo-api-runtime@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
   CLOUDSQL_INSTANCE: ${{ vars.CLOUDSQL_INSTANCE || format('{0}:asia-northeast1:obolo-pg', vars.GCP_PROJECT_ID) }}
   # client 2026-12-01: the app moves to obolo.life (and www) — allowed beside the Vercel addresses
-  CORS_ORIGINS: ${{ vars.CORS_ORIGINS || '/^https://obolo[a-z0-9-]*[.]vercel[.]app$/,https://obolo.life,https://www.obolo.life' }}
+  # entries split by ';' (never ',': the deploy action cuts env_vars at commas, R30 lost the domain that way)
+  CORS_ORIGINS: ${{ vars.CORS_ORIGINS || '/^https://obolo[a-z0-9-]*[.]vercel[.]app$/;https://obolo.life;https://www.obolo.life' }}
 
 jobs:
   deploy:
