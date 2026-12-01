@@ -62,7 +62,7 @@ import { exprFor, reactFor } from '@/lib/story/expression';
 import { DialogueWindow, IconButton, MixerPanel, Telop } from '@/components/story/parts';
 import { filmWatched, markFilmWatched } from '@/lib/story/films';
 import { fastTap, swallowClick } from '@/lib/story/fastTap';
-import { LineVoice, loadMix, saveMix, setSceneBatiVoiceEgg, VOICE_DIP, type Mix } from '@/lib/story/lineVoice';
+import { hasNames, LineVoice, loadMix, saveMix, setSceneBatiVoiceEgg, VOICE_DIP, type Mix } from '@/lib/story/lineVoice';
 import { useNameVoices } from '@/lib/story/useNameVoices';
 import { nameLineAfter, nameVoiceNow } from '@/lib/story/nameVoiceNow';
 import { FilmReel } from './FilmReel';
@@ -1271,14 +1271,27 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       }
     }
   }, [i, steps]);
-  useEffect(() => {
-    // M-R216: a {bati} line in another manner than the script's has no voice of its own (the pre-made one says other words)
-    // client 2026-12-01: a `live` {bati} line is made at once in its own voice, with the words on screen
-    if (sayNow && sayNow.who === 'バティ' && sayNow.live) {
-      const said = sayText(sayNow.who, sayNow.text, v);
+  /**
+   * One line's voice, the story's one way (LineVoice): the pre-made voice when the line has one; a `live` {bati} line made
+   * at once in its own voice and manner (client 2026-12-01: POST /voice/bati-says). M-R216: a {bati} line in another
+   * manner than the script's has no pre-made voice (that one says other words) — silent in the thread, or with
+   * `variedLive` (the water bowl's lines, client 2026-12-01 「最新版の声の読み込む感じに揃えて」) made at once too, as is a
+   * {bati} line with names whose own voice is not there yet.
+   */
+  const speakLine = (l: { who: Speaker; text: string; voice?: string; live?: boolean }, variedLive = false) => {
+    const bati = l.who === 'バティ';
+    const varied = bati && batiLineVaried(l.text, v.batiSpeech);
+    if (bati && (l.live || (variedLive && (varied || (hasNames(l.text) && !voice.current?.hasOwn(l.who, l.text)))))) {
+      const said = sayText(l.who, l.text, v);
       void voice.current?.sayLive(() => getApi().batiSays(said).then((r) => r.url));
-    } else if (sayNow && !(sayNow.who === 'バティ' && batiLineVaried(sayNow.text, v.batiSpeech))) void voice.current?.say(sayNow.voice ?? sayNow.who, sayNow.text);
+    } else if (!varied) void voice.current?.say(l.voice ?? l.who, l.text);
     else voice.current?.stop();
+  };
+  useEffect(() => {
+    if (sayNow) speakLine(sayNow);
+    // the water bowl goes on from the line before it ({bati}「…話してみて！」, shown again in its balloon): its voice is
+    // not cut by the step changing
+    else if (!(started && steps[i]?.t === 'bowl')) voice.current?.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, started]);
 
@@ -2171,16 +2184,18 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             key={i}
             bati={v.batiFaces?.smile ?? v.batiImage}
             test={atelierTest}
-            intro={prev?.t === 'say' ? { name: speakerName(prev.who, v), text: sayText(prev.who, prev.text, v), face: face(prev.who) } : undefined}
+            talking={talking}
+            voiceLoading={voiceLoading}
+            // M-R386: several dachi chosen (story value f_dachi_count) → OBOLON's 「ダチのもとへ」, else 「{inviter}のもとへ」
+            manyDachi={Number(answers.f_dachi_count ?? v.story?.f_dachi_count ?? 0) > 1}
+            intro={prev?.t === 'say' ? { name: speakerName(prev.who, v), text: sayText(prev.who, prev.text, v), face: face(prev.who), bati: prev.who === 'バティ' } : undefined}
             lineOf={(w) => {
               const l = line(w);
-              return { name: speakerName(l.who, v), text: sayText(l.who, l.text, v), face: face(l.who) };
+              return { name: speakerName(l.who, v), text: sayText(l.who, l.text, v), face: face(l.who), bati: l.who === 'バティ' };
             }}
+            // its lines are said the story's one way (speakLine: pre-made, or {bati}'s made at once)
             say={(w) => {
-              if (w === 'sing') return;
-              const l = line(w);
-              voice.current?.stop();
-              void voice.current?.say(l.who, l.text);
+              if (w !== 'sing') speakLine(line(w), true);
             }}
             onWords={(t) => remember('kororinWords', t.slice(0, 100))}
             onFlown={(scope) => {

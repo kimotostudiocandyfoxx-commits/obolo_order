@@ -62,6 +62,12 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(b.made.text).toBe('できた！　土星に、飛ばしてみよう！');
     expect(b.flown.planet.text).toBe('、、、無事に、土星へ、飛んだな。');
     expect(b.flown.mine.text).toBe('、、、無事に、マイレコードへ、飛んだな。');
+    // M-R386: 〔ダチに飛ばす〕 — to the inviter, or to several dachi
+    expect(b.flown.dachi.text).toBe('、、、無事に、{inviter}のもとへ、飛んだな。');
+    expect(b.flown.dachis.text).toBe('、、、無事に、ダチのもとへ、飛んだな。');
+    // the line just before it is {bati}'s, with {name}: made at once in its own voice (live), as the bowl's own lines
+    const k = d.indexOf(b);
+    expect(d[k - 1]).toMatchObject({ t: 'say', who: 'バティ', text: '{name}、なんでもいいから、話してみて！', live: true });
     expect(b.retry.who).toBe('バティ');
     expect(d.some((s) => s.t === 'atelier' || s.t === 'kororin' || s.t === 'recordcolour')).toBe(false);
   });

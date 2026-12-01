@@ -478,7 +478,8 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
   { t: 'say', who: 'バティ', text: 'さっそく、コロリンを作ろう！' },
-  { t: 'say', who: 'バティ', text: '{name}、なんでもいいから、話してみて！' },
+  // client 2026-12-01: said with {name} in {bati}'s own voice and manner, made at once (live), as the bowl's lines
+  { t: 'say', who: 'バティ', text: '{name}、なんでもいいから、話してみて！', live: true },
   {
     t: 'bowl',
     retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
@@ -487,6 +488,10 @@ export const DAY3_LIGHT: Step[] = [
     flown: {
       planet: { t: 'say', who: 'OBOLON', text: '、、、無事に、土星へ、飛んだな。' },
       mine: { t: 'say', who: 'OBOLON', text: '、、、無事に、マイレコードへ、飛んだな。' },
+      // M-R386 (client 2026-12-01): the member always has a dachi now (the inviter, met on day 2): 〔ダチに飛ばす〕 too —
+      // to the one dachi (the inviter), or, when several dachi were chosen (story value f_dachi_count > 1), to them all
+      dachi: { t: 'say', who: 'OBOLON', text: '、、、無事に、{inviter}のもとへ、飛んだな。' },
+      dachis: { t: 'say', who: 'OBOLON', text: '、、、無事に、ダチのもとへ、飛んだな。' },
     },
   },
   { t: 'sprite', image: null },

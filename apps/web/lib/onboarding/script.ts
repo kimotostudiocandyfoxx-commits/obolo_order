@@ -348,7 +348,7 @@ export type Step =
    * as often as wanted; 〔次へ〕 goes on. Saves f_d04_colorin, f_send_scope_d04 (planet / mine), f_send_scope_planet /
    * f_send_scope_mine, kororinWords.
    */
-  | { t: 'bowl'; retry: ScriptLine; sing: ScriptLine; made: ScriptLine; flown: { planet: ScriptLine; mine: ScriptLine } }
+  | { t: 'bowl'; retry: ScriptLine; sing: ScriptLine; made: ScriptLine; flown: { planet: ScriptLine; mine: ScriptLine; /** M-R386: to the one dachi / to several */ dachi: ScriptLine; dachis: ScriptLine } }
   /**
    * D04-S007 (M-R366): the countdown to the next planet — text only, fading up in the middle 「新しい惑星まで　24:00:00」
    * (unlike days 1–2's), then gliding to the top right, small, where it counts the 24 hours for the rest of the day (the
