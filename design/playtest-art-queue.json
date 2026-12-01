@@ -832,6 +832,34 @@
     "design/cast/playtest/d2-moon-bed-nowing.jpg"
    ],
    "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same moonlit bedroom of the Moon temple, the arched windows with the Earth outside, the white bed and silk sheets, KIMORIN (the white fox spirit in the red hooded robe with round black sunglasses) and UNCHI PINPON-KUN (the swirled golden soft-serve shaped little creature) lying in the bed in exactly the same poses, the same framing, light and colours. Change ONLY their eyes: both have their eyes WIDE OPEN now, suddenly awake, and their eyes GLOW eerily — KIMORIN's two eye slits shine a bright mysterious ice-blue light that glows right through and around his round black sunglasses; UNCHI PINPON-KUN's eyes shine a bright uncanny golden light; each glowing pair casts a soft halo of its light on their faces and the pillow around them. A mischievous, mysterious, slightly spooky mood, as if they are up to something. Nothing else changes. No text, no letters, no watermark."
+  },
+  {
+   "id": "d2-moon-bed-sleep",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/playtest/d2-moon-bed-nowing.jpg"
+   ],
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same moonlit bedroom, windows, Earth, bed, sheets, KIMORIN and UNCHI PINPON-KUN in exactly the same poses, framing, light and colours. Change ONLY UNCHI PINPON-KUN's eyes: he is fast ASLEEP now — his eyes gently CLOSED as two small peaceful curved lines, a calm sleeping face with the same rosy cheeks; KIMORIN stays asleep as he is. Nothing else changes. No text, no letters, no watermark."
+  },
+  {
+   "id": "d2-moon-bed-awake2",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/playtest/d2-moon-bed-sleep.jpg"
+   ],
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same moonlit bedroom of the Moon temple, the arched windows with the Earth outside, the white bed and silk sheets, KIMORIN (the white fox spirit in the red hooded robe with round black sunglasses) and UNCHI PINPON-KUN (the swirled golden soft-serve shaped little creature) lying in the bed in exactly the same poses, the same framing, light and colours. Change ONLY their eyes: both have their eyes WIDE OPEN now, suddenly awake, and their eyes GLOW eerily — KIMORIN's two eye slits shine a bright mysterious ice-blue light that glows right through and around his round black sunglasses; UNCHI PINPON-KUN's eyes shine a bright uncanny golden light; each glowing pair casts a soft halo of its light on their faces and the pillow around them. A mischievous, mysterious, slightly spooky mood, as if they are up to something. Nothing else changes. No text, no letters, no watermark."
   }
  ]
 }
