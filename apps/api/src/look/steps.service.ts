@@ -26,7 +26,9 @@ import { eq } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
 import { users } from '../db/schema';
+import { AppConfig, CONFIG } from '../config';
 import { LLM, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES } from '../infra/tokens';
+import { SkinFilter } from '../media/skin';
 import { chooseKey, KEY_WORDS, onKey, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
 import { activeMember } from '../users/tester';
@@ -99,7 +101,12 @@ export class LookStepsService {
     private readonly look: LookService,
     /** client 2026-12-01: the own-look gacha's painter (Seedream 5.0 Flash, 3:4); the step painter without it (tests) */
     @Optional() @Inject(LOOK_GACHA_IMAGES) private readonly gachaPainter?: ImageProvider,
-  ) {}
+    @Optional() @Inject(CONFIG) cfg?: AppConfig,
+  ) {
+    // client 2026-12-01: the local skin filter on the gacha's looks (none in the tests: no config)
+    this.skin = cfg && cfg.LOOK_SKIN_FILTER !== 'off' ? new SkinFilter(cfg.LOOK_SKIN_MODEL_URL || undefined) : null;
+  }
+  private readonly skin: SkinFilter | null;
 
   private async user(userId: string): Promise<Row> {
     const [u] = await this.db.write.select().from(users).where(eq(users.id, userId));
@@ -268,7 +275,14 @@ export class LookStepsService {
         const cut = await this.look.cutOrNothing(img, 768, key as KeyName, `look gacha ${archetype} of ${userId}`);
         this.log.log(`look gacha ${archetype} (${body.colour}, ${key}): painted ${((painted - t0) / 1000).toFixed(1)} s, cut ${((Date.now() - painted) / 1000).toFixed(1)} s${cut.png ? '' : ' — left out'}`);
         if (!cut.png) return null;
-        const m = await this.media.storeImage(userId, 'avatar', 'image/png', cut.png, origin);
+        // 命令文A + the local filter (client 2026-12-01): only the skin is smoothed; no face found, the look as cut
+        let png = cut.png;
+        if (this.skin) {
+          const s = await this.skin.apply(png);
+          png = s.png;
+          this.log.log(`look gacha ${archetype}: skin filter ${s.face ? `${(s.skin * 100).toFixed(1)} %` : 'no face'} in ${s.ms} ms`);
+        }
+        const m = await this.media.storeImage(userId, 'avatar', 'image/png', png, origin);
         return { id: m.id, url: m.url, archetype };
       };
       // the four painted AND cut at once

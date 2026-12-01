@@ -95,6 +95,13 @@ const Env = z.object({
   SATURN_BALL_MODEL: z.string().default('alibaba:qwen-image@2.1-turbo'),
   /** M-R325: the background-removal model the cut-out falls back on when the colour cut failed its check twice (a Runware AIR id; empty: none) */
   CUTOUT_MODEL: z.string().default('runware:109@1'),
+  /**
+   * client 2026-12-01 (「命令文A + ローカル補正」): the free local skin filter on the own-look gacha's looks (media/skin.ts:
+   * YuNet face → skin mask → guided smoothing; ~0.6–0.9 s a look on the API's CPU). 'off' turns it off
+   */
+  LOOK_SKIN_FILTER: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['on', 'off']).default('on')),
+  /** where its face detector (YuNet 2023mar ONNX, 230 KB) is fetched from once per instance; a local path works too */
+  LOOK_SKIN_MODEL_URL: z.string().optional(),
   PLANET_CHIBI_MODEL: z.string().default('alibaba:qwen-image@2.1-turbo'),
   /** the look rounds of the first journey (free): four to pick from (M-R173, four touches) */
   LOOK_CANDIDATES: z.coerce.number().int().min(1).max(4).default(4),

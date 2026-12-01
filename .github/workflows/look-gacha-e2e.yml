@@ -1,0 +1,71 @@
+name: Look gacha e2e
+
+# Client 2026-12-01: the own-look planet gacha end to end with the real providers — one pull as the API makes it (four
+# Seedream 5.0 Flash looks at 1248×1664 from a synthetic sample photo, painted at once, cut at once by the shared cut
+# ladder, the local skin filter), timed. apps/api/scripts/gacha-e2e.ts; results in design/refs/2026-12-01-look-gacha-app/e2e
+# on this branch. About ¥12 of Runware a run (and a few tenths of a yen of Gemini for the cut judge).
+on:
+  workflow_dispatch:
+    inputs:
+      planet:
+        description: 'planet (mercury … neptune)'
+        required: false
+        default: 'earth'
+      colour:
+        description: 'colour (red … black, omakase)'
+        required: false
+        default: 'sky'
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/look-gacha-e2e.yml']
+
+concurrency:
+  group: look-gacha-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build the packages
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @obolo/shared build
+          pnpm --filter @obolo/ai build
+          pnpm --filter @obolo/media build || true
+      - name: One pull
+        working-directory: apps/api
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          export GEMINI_API_KEY="$(gcloud secrets versions access latest --secret=obolo-gemini-api-key)"
+          npx --yes tsx@4.19.2 scripts/gacha-e2e.ts ../../design/refs/2026-12-01-look-gacha-app/e2e ../../design/look-lab/gacha/photo-boy-1.jpg "${{ inputs.planet || 'earth' }}" "${{ inputs.colour || 'sky' }}"
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "look-lab"
+          git config user.email "look-lab@users.noreply.github.com"
+          git add -f design/refs/2026-12-01-look-gacha-app/e2e
+          git diff --cached --quiet && exit 0
+          git commit -m "Look gacha e2e: one real pull, timed [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
