@@ -24487,6 +24487,198 @@
         "design/mv-art/out/mvs5/roll-2-gari.jpg"
       ],
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. A tiny round pale-blue fluffy creature with big sparkling eyes and tiny hands, cheerful, drawn in the anime film style of the STYLE reference."
+    },
+    {
+      "id": "mvs10/flash-cut-user-smile",
+      "always": false,
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, drawn in the anime film style of the STYLE reference (the last reference), soft rim light, standing facing the camera with a big happy smile, relaxed natural standing pose (like a character standee)."
+    },
+    {
+      "id": "mvs10/klein-cut-user-smile",
+      "always": false,
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1344,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, drawn in the anime film style of the STYLE reference (the last reference), soft rim light, standing facing the camera with a big happy smile, relaxed natural standing pose (like a character standee)."
+    },
+    {
+      "id": "mvs10/flash-cut-user-run",
+      "always": false,
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, drawn in the anime film style of the STYLE reference (the last reference), soft rim light, running toward the camera with a surprised laugh, one arm stretched forward as if being pulled."
+    },
+    {
+      "id": "mvs10/klein-cut-user-run",
+      "always": false,
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1344,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, drawn in the anime film style of the STYLE reference (the last reference), soft rim light, running toward the camera with a surprised laugh, one arm stretched forward as if being pulled."
+    },
+    {
+      "id": "mvs10/flash-cut-user-wave",
+      "always": false,
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, drawn in the anime film style of the STYLE reference (the last reference), soft rim light, seen from the side and slightly behind, waving goodbye with one hand raised, a gentle emotional smile."
+    },
+    {
+      "id": "mvs10/klein-cut-user-wave",
+      "always": false,
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1344,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, drawn in the anime film style of the STYLE reference (the last reference), soft rim light, seen from the side and slightly behind, waving goodbye with one hand raised, a gentle emotional smile."
+    },
+    {
+      "id": "mvs10/flash-cut-user-dance",
+      "always": false,
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, drawn in the anime film style of the STYLE reference (the last reference), soft rim light, dancing a silly fun move, one arm pointing up, knees bent, laughing."
+    },
+    {
+      "id": "mvs10/klein-cut-user-dance",
+      "always": false,
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1344,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, drawn in the anime film style of the STYLE reference (the last reference), soft rim light, dancing a silly fun move, one arm pointing up, knees bent, laughing."
+    },
+    {
+      "id": "mvs10/flash-cut-user-jump",
+      "always": false,
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT SHEET for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects, no other objects. The character keeps EXACTLY the look of its reference, drawn in the anime film style of the STYLE reference (the last reference), with soft rim light. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, LEAPING toward the camera with both arms up, shouting with joy, jacket flying."
+    },
+    {
+      "id": "mvs10/klein-cut-user-jump",
+      "always": false,
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1344,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT SHEET for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects, no other objects. The character keeps EXACTLY the look of its reference, drawn in the anime film style of the STYLE reference (the last reference), with soft rim light. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, LEAPING toward the camera with both arms up, shouting with joy, jacket flying."
+    },
+    {
+      "id": "mvs10/flash-cut-user-surprised",
+      "always": false,
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT SHEET for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects, no other objects. The character keeps EXACTLY the look of its reference, drawn in the anime film style of the STYLE reference (the last reference), with soft rim light. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, facing the camera, frozen in over-the-top SHOCK: glasses slipping down his nose, mouth wide open, hands raised, sweat drops."
+    },
+    {
+      "id": "mvs10/klein-cut-user-surprised",
+      "always": false,
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1344,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/user.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT SHEET for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects, no other objects. The character keeps EXACTLY the look of its reference, drawn in the anime film style of the STYLE reference (the last reference), with soft rim light. the young man of the user reference (black hair, round glasses, black jacket, white shirt) as an anime character, facing the camera, frozen in over-the-top SHOCK: glasses slipping down his nose, mouth wide open, hands raised, sweat drops."
     }
   ],
   "redo": []
