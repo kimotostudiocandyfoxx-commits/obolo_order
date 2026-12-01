@@ -1,9 +1,8 @@
-# UI art — 2026-12-01T02:00:53.943Z
+# UI art — 2026-12-01T02:05:39.113Z
 
-Seedream 5.0 Pro / 5枚 / 約75円
+Seedream 5.0 Pro / 4枚 / 約62円
 
-- ✅ mvs5/roll-7-ika
-- ✅ mvs6/49-kani-jump
-- ✅ mvs6/50-saturn-aerial
-- ✅ mvs6/51-brother
-- ✅ mvs6/52-sister
+- ✅ mvs6/19-shari-run
+- ✅ mvs6/20-ebi-dash
+- ✅ mvs6/21-sapon-hatch
+- ✅ mvs6/22-uni-hatch
