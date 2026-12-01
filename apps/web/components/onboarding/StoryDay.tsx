@@ -201,13 +201,23 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
             return '';
           }
           setMe(u);
-          // Bati's expressions are drawn meanwhile (a minute or so; the plain picture stands in until then)
+          // client 2026-12-01 (the food gacha): the four forms of the food — the tapped one becomes {bati}, and the first
+          // {bati}'s birth takes its mana from the gem then (never the stand-in's); its expressions are drawn meanwhile
+          // (a minute or so; the plain picture stands in until then)
+          if (u.bati?.forms?.length && !u.bati.imageUrl)
+            return {
+              forms: u.bati.forms,
+              pick: async (id: string) => {
+                const m = await getApi().batiPick(id);
+                setMe(m);
+                if (m.bati?.imageUrl && !m.bati.faces) void getApi().batiFaces().then(setMe).catch(() => undefined);
+                const mana = day === 2 ? await getApi().manaPrices().then((p) => p.batiBirth).catch(() => MAKE_COST.batiBirth) : 0;
+                return { url: m.bati?.imageUrl ?? '', mana };
+              },
+            };
           if (u.bati?.imageUrl && !u.bati.faces) void getApi().batiFaces().then(setMe).catch(() => undefined);
-          // if generation failed, a drawn Bati keeps the story going. Client 2026-11-27: the first {bati}'s birth picture
-          // takes its mana from the gem (shown small) — not the stand-in's
-          const charged = day === 2 && !!u.bati?.imageUrl && !u.bati.stand;
-          const mana = charged ? await getApi().manaPrices().then((p) => p.batiBirth).catch(() => MAKE_COST.batiBirth) : 0;
-          return { url: u.bati?.imageUrl ?? '', mana };
+          // if nothing could be painted, the drawn stand-in keeps the story going (no mana taken)
+          return { url: u.bati?.imageUrl ?? '', mana: 0 };
         } catch {
           return '';
         }

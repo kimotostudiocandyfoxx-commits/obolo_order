@@ -1021,3 +1021,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hand-tap, .hand-drag, .hand-ring, .clock-breath, .magic-btn, .magic-ring, .card-glint { animation: none; }
 }
+/* client 2026-12-01: the food gacha of a {bati}'s birth (BatiSteps HatchStep) — four orbs rise out of the bowl's light,
+   breathe while the forms are painted, and burst one by one into them */
+@keyframes orbBreath { 0%, 100% { transform: translate(-50%, -50%) scale(0.92); filter: brightness(1); } 50% { transform: translate(-50%, -50%) scale(1.08); filter: brightness(1.35); } }
+@keyframes orbBurst { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 40% { transform: translate(-50%, -50%) scale(1.9); opacity: 0.95; filter: brightness(2.2); } 100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
+@keyframes formPop { 0% { transform: scale(0.3); opacity: 0; filter: brightness(2.4) blur(6px); } 60% { transform: scale(1.06); opacity: 1; filter: brightness(1.2) blur(0); } 100% { transform: scale(1); opacity: 1; filter: none; } }
+.orb-breath { animation: orbBreath 2.2s ease-in-out infinite; }
+.orb-burst { animation: orbBurst 0.7s ease-out forwards; }
+.form-pop { animation: formPop 0.8s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .orb-breath { animation: none; }
+}

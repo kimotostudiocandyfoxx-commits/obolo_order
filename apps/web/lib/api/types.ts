@@ -498,8 +498,10 @@ export interface Api {
   /** M-R222: forget one of 「覚えてること」 (or all without `memory`) */
   batiForget(memory?: string, id?: string): Promise<Me>;
   batiRole(role: BatiRole, id?: string): Promise<Me>;
-  /** The egg hatches: the Bati image is generated (can take a while). */
+  /** The egg hatches: client 2026-12-01 — the four forms are painted (≈30 s) and come back as Me.bati.forms (a stand-in: Me.bati.imageUrl). */
   batiHatch(): Promise<Me>;
+  /** client 2026-12-01: the form tapped out of the four becomes {bati} (the birth's mana is taken now) */
+  batiPick(form: string): Promise<Me>;
   /** client 2026-11-27: the stand-in {bati} gets its real birth picture (the normal price; given back when it fails again) */
   batiBirthRetry(): Promise<Me>;
   batiName(name: string): Promise<Me>;

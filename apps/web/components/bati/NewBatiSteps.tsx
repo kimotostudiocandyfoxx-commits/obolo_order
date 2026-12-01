@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { BATI_ROLE_LABELS, BATI_ROLES, BATI_SEED_QUESTION, BATI_WISH_REFUSE, wishRefusal, type BatiEggKind, type BatiRole } from '@obolo/shared';
+import { BATI_ROLE_LABELS, BATI_ROLES, BATI_SEED_QUESTION, BATI_WISH_REFUSE, wishRefusal, type BatiEggKind, type BatiFormView, type BatiRole } from '@obolo/shared';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { batiLine } from '@/lib/onboarding/batiLine';
 import { fill, type StoryVars } from '@/lib/onboarding/script';
 import { SmallEgg } from './SmallEgg';
+import { BatiGacha } from '@/components/onboarding/BatiSteps';
 
 /**
  * the 'newbati' step: the seed said as written (a sound / a word / a wish), then the new {bati} hatched from the chosen
@@ -30,6 +31,7 @@ export function NewBatiStep({
   const [seed, setSeed] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [gacha, setGacha] = useState<{ forms: BatiFormView[] | null } | null>(null);
   const go = async () => {
     setErr(null);
     // M-R230: a wish that can not be — the same first screen as the server's
@@ -37,8 +39,12 @@ export function NewBatiStep({
     setBusy(true);
     try {
       setMe(await getApi().batiNew(egg, seed.trim()));
+      // client 2026-12-01 (the food gacha): the ritual starts at once; the four forms of the seed burst out when painted
+      setGacha({ forms: null });
       const born = await getApi().batiHatch().catch(() => null);
       if (born) setMe(born);
+      if (born?.bati?.forms?.length && !born.bati.imageUrl) return setGacha({ forms: born.bati.forms });
+      setGacha(null);
       onBorn(born?.bati?.imageUrl ?? '');
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
@@ -53,9 +59,26 @@ export function NewBatiStep({
               ? 'たまごは、まだ育っている'
               : 'うまく受け取れなかった……もう一度',
       );
+      setGacha(null);
       setBusy(false);
     }
   };
+  if (gacha)
+    return (
+      <div className="absolute inset-0 z-[46]">
+        <BatiGacha
+          egg={egg}
+          forms={gacha.forms}
+          onPick={async (id) => {
+            const m = await getApi().batiPick(id);
+            setMe(m);
+            if (m.bati?.imageUrl && !m.bati.faces) void getApi().batiFaces().then(setMe).catch(() => undefined);
+            return m.bati?.imageUrl ?? '';
+          }}
+          onDone={(url) => onBorn(url)}
+        />
+      </div>
+    );
   return (
     <div className="pb-safe absolute inset-x-0 bottom-0 z-[46] bg-gradient-to-t from-black via-black/85 to-transparent px-6 pt-20">
       <div className="mx-auto mb-10 flex max-w-sm flex-col gap-3">

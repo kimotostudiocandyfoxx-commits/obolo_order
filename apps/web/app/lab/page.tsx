@@ -147,9 +147,13 @@ export default function LabPage() {
                     const keepName = me.bati?.name;
                     await api.batiEgg(food.trim());
                     let u = await api.batiHatch();
+                    // client 2026-12-01 (the food gacha): all four forms shown, the first one kept
+                    const forms = u.bati?.forms ?? [];
+                    if (forms.length) u = await api.batiPick(forms[0].id);
                     if (keepName) u = await api.batiName(keepName);
                     setMe(u);
-                    if (u.bati?.imageUrl) setBati((b) => [u.bati!.imageUrl!, ...b]);
+                    if (forms.length) setBati((b) => [...forms.map((f) => f.url), ...b]);
+                    else if (u.bati?.imageUrl) setBati((b) => [u.bati!.imageUrl!, ...b]);
                     else setErr('うまく生まれなかった（生成に失敗）');
                   } catch (e) {
                     setErr(e instanceof Error ? e.message : String(e));

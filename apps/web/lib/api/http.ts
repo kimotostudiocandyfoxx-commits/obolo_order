@@ -847,6 +847,9 @@ export class HttpApi implements Api {
   batiHatch() {
     return this.req<Awaited<ReturnType<Api['batiHatch']>>>('POST', '/me/bati/hatch');
   }
+  batiPick(form: string) {
+    return this.req<Awaited<ReturnType<Api['batiPick']>>>('POST', '/me/bati/pick', { form });
+  }
   lookStandee() {
     return this.req<Awaited<ReturnType<Api['lookStandee']>>>('POST', '/me/look/standee');
   }

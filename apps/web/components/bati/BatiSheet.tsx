@@ -118,7 +118,37 @@ export function BatiSettings({ me, onMe }: { me: Me; onMe: (m: Me) => void }) {
         <div className="flex flex-col items-center gap-3">
           <BatiCardView card={b.card} egg={!!me.batiEgg} eggGrowth={me.batiEgg?.growth ?? 0} onExport={() => void exportCard(b.card!)} />
           {/* client 2026-11-27: the painter failed at the birth (a stand-in, nothing was taken) — the real picture, for the normal price */}
-          {b.stand && (
+          {/* client 2026-12-01 (the food gacha): the four forms painted for it — the tapped one becomes {bati} (paid already when it was a repaint) */}
+          {!!b.forms?.length && (
+            <div className="grid w-full grid-cols-2 gap-2" data-testid="bati-forms-pick">
+              {b.forms.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  disabled={busy}
+                  className="flex flex-col items-center rounded-xl bg-white/5 p-2 disabled:opacity-40"
+                  onClick={async () => {
+                    setBusy(true);
+                    setErr(null);
+                    try {
+                      const m = await getApi().batiPick(f.id);
+                      onMe(m);
+                      if (m.bati?.imageUrl && !m.bati.faces) void getApi().batiFaces().then(onMe).catch(() => undefined);
+                    } catch {
+                      setErr('うまく受け取れなかった……もう一度');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.url} alt={f.name} className="h-28 w-auto object-contain" />
+                  <span className="mt-1 text-xs text-amber-50">{f.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {b.stand && !b.forms?.length && (
             <button
               type="button"
               disabled={busy}
