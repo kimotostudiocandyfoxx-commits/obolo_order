@@ -1,0 +1,118 @@
+{
+ "note": "依頼主 2026-12-01：2日目のペルソナづくりの色選びの玉（LookGacha ColourOrbs）。CSS の丸が安っぽく見えたので、絵で描いた魔法のガラス玉に（黒地に描き、画面では screen で重ねる）。apps/web/public/look/gacha/orbs/<色>.jpg。実行：Actions の「UI art」を queue=design/orb-art-queue.json で。",
+ "dir": "look/gacha/orbs",
+ "png": true,
+ "redo": [],
+ "items": [
+  {
+   "id": "red",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of deep crimson and ruby red, with flecks of rose gold slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "orange",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of glowing amber and tangerine orange, like a captured sunset slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "yellow",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of warm golden yellow, like liquid sunlight slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "green",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of emerald and fresh leaf green, like an aurora in a forest slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "sky",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of pale cerulean sky blue, like a clear morning sky with wisps of cloud slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "blue",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of deep sapphire and royal blue, like the deep sea at night slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "purple",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of rich amethyst violet, like a twilight nebula slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "pink",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of soft rose quartz and candy pink, like cherry blossom light slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "white",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of pearl white and moonlight silver with a faint opal shimmer slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "black",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of obsidian black night with faint violet starlight and a tiny galaxy deep inside, its glass rim catching a thin silver-violet light slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  },
+  {
+   "id": "omakase",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    384,
+    384
+   ],
+   "prompt": "A single perfectly round magic crystal orb floating in the exact centre of the frame, filling about 70% of the square, on a PURE BLACK background (no floor, no stand, no hand, no table, nothing else). The orb is flawless clear polished glass; inside it a swirling luminous nebula of all the colours of a rainbow swirling together like an iridescent opal galaxy — red, orange, gold, green, cyan, blue, violet and pink light flowing around each other slowly turns, with tiny sparkling stars and a brighter glowing core; delicate wisps of light curl inside; a crisp curved specular highlight at the upper left and a thin bright rim of light around its edge; a soft halo of the same coloured light around the orb fading into the black. Mystical, elegant, high-end fantasy game item art, photoreal-painterly 3DCG, cinematic lighting, sharp focus, very high detail. No text, no letters, no watermark, no frame, no border."
+  }
+ ]
+}
