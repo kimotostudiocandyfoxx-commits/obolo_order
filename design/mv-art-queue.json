@@ -23919,6 +23919,78 @@
         1080,
         1920
       ]
+    },
+    {
+      "id": "mvs7/01-kimorin-front",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/kimorin.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) Setting: ON the Moon, grey cratered ground stretching to the horizon, the gigantic blue Earth rising huge on the horizon, its glow back-lighting everything, long shadows stretching toward the camera, glowing particles (no moon in the sky). Far away in the middle distance, EXACTLY SEVEN (7, not 8) small dark SILHOUETTES stand in ONE row against the glowing Earth, in heroic poses, from left to right: 1 a rectangular block with tiny arms, 2 a fluffy round mop, 3 an upright block with a belt, 4 a spiky ball, 5 a shrimp with antennae, 6 a crab with raised claws, 7 a squid with tentacles. Count them: exactly seven silhouettes, nothing else in the distance. FOREGROUND RIGHT, big and close to the camera: KIMORIN (white fox-like character in the red-brown hooded robe and round sunglasses, white tail feathers, exactly like the character reference) FACING THE CAMERA with a stunned speechless face and a sweat drop, as if someone just shouted 'wait!', while the seven silhouettes stand far behind him. Rim-lit by the Earth glow. Low camera."
+    },
+    {
+      "id": "mvs7/02-kimorin-back",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/home/chibi-ref/kimorin.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) Setting: ON the Moon, grey cratered ground stretching to the horizon, the gigantic blue Earth rising huge on the horizon, its glow back-lighting everything, long shadows stretching toward the camera, glowing particles (no moon in the sky). Far away in the middle distance, EXACTLY SEVEN (7, not 8) small dark SILHOUETTES stand in ONE row against the glowing Earth, in heroic poses, from left to right: 1 a rectangular block with tiny arms, 2 a fluffy round mop, 3 an upright block with a belt, 4 a spiky ball, 5 a shrimp with antennae, 6 a crab with raised claws, 7 a squid with tentacles. Count them: exactly seven silhouettes, nothing else in the distance. FOREGROUND RIGHT, huge, close to the camera and cut off by the frame: KIMORIN (white fox-like character in the red-brown hooded robe and round sunglasses, white tail feathers, exactly like the character reference) seen from BEHIND (only his back and hood, no face) looking at the seven silhouettes, robe and white tail feathers blowing, rim-lit. Over-the-shoulder, low camera."
+    },
+    {
+      "id": "mvs7/all-seven-a",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) EXACTLY SEVEN characters, the seven of the character references and NO ONE ELSE (no extra sushi, no crowd, no food): Sa-pon (salmon block with tiny arms and legs), Gari-mi (pink curly ginger fluff), Shari-o (white rice block with black nori belt), Uni-maru (golden spiky sea urchin), Ebisuke (orange shrimp), Kanibu (orange crab), Ika-choro (white squid with NO legs, only tentacles). Each keeps EXACTLY the shape, colours and face of its own reference, drawn in the anime film style of the STYLE reference (the last reference). Setting: ON the Moon at night, grey cratered ground, black starry sky, the blue Earth at the top centre, two big spotlight beams crossing from the top corners (no moon in the sky). FORMATION (a team poster): FRONT ROW, big and close: Sa-pon on the left pointing at the camera with a wink, Shari-o in the CENTRE with arms crossed and a confident grin, Gari-mi on the right with a peace sign and a wink. BACK ROW, higher up behind them: Uni-maru on the left glowing gold, Kanibu in the top centre with both claws raised, Ebisuke on the right mid-kick, Ika-choro at the top right with swirling tentacles. Everyone in a KIME-POSE, glowing auras, sparks and dust, LOW ANGLE."
+    },
+    {
+      "id": "mvs7/all-seven-b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) EXACTLY SEVEN characters, the seven of the character references and NO ONE ELSE (no extra sushi, no crowd, no food): Sa-pon (salmon block with tiny arms and legs), Gari-mi (pink curly ginger fluff), Shari-o (white rice block with black nori belt), Uni-maru (golden spiky sea urchin), Ebisuke (orange shrimp), Kanibu (orange crab), Ika-choro (white squid with NO legs, only tentacles). Each keeps EXACTLY the shape, colours and face of its own reference, drawn in the anime film style of the STYLE reference (the last reference). Setting: ON the Moon at night, grey cratered ground, black starry sky, the blue Earth at the top centre, two big spotlight beams crossing from the top corners (no moon in the sky). FORMATION (a team poster): FRONT ROW, big and close: Sa-pon on the left pointing at the camera with a wink, Shari-o in the CENTRE with arms crossed and a confident grin, Gari-mi on the right with a peace sign and a wink. BACK ROW, higher up behind them: Uni-maru on the left glowing gold, Kanibu in the top centre with both claws raised, Ebisuke on the right mid-kick, Ika-choro at the top right with swirling tentacles. Everyone in a KIME-POSE, glowing auras, sparks and dust, LOW ANGLE. Slightly wider framing so all seven fit fully in the frame."
     }
   ],
   "redo": []
