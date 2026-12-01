@@ -400,6 +400,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const shotSpec = (img: string | null | undefined): Shot | null => (img && stillShots[img] ? SHOTS[stillShots[img]] ?? null : null);
   const underTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const clearStillOnShow = useRef(false);
+  // a still dissolving away over the motion that replaces it (a 'bgvideo' step's `dissolve`, client 2026-12-01)
+  const stillDissolve = useRef(0);
+  const [stillOut, setStillOut] = useState<{ image: string; sec: number; key: number } | null>(null);
   const [placeholder, setPlaceholder] = useState<MotionId | null>(null);
   /** 'whiteout' step: the screen fades to white; the next scene fades in from it. */
   const [white, setWhite] = useState(false);
@@ -800,6 +803,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           // a motion on screen behind (a loop, a motion, a background motion): the new one dissolves in over it
           // (client 2026-11-28: OBOLON's universe stopped at each join)
           const behind = [...steps.slice(0, n)].reverse().find((x) => ['still', 'black', 'film', 'video', 'loop', 'bgvideo', 'whiteout', 'ticket'].includes(x.t));
+          stillDissolve.current = behind?.t === 'still' && stillRef.current ? (s.dissolve ?? 0) : 0;
           playMedia(s.motion, false, false, behind && ['video', 'loop', 'bgvideo'].includes(behind.t) ? BG_DISSOLVE : 0, bgRate.current);
           n++;
         } else if (s.t === 'vanish') {
@@ -959,7 +963,15 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         setBlackout(false);
         if (clearStillOnShow.current) {
           clearStillOnShow.current = false;
+          const sec = stillDissolve.current;
+          stillDissolve.current = 0;
+          const was = stillRef.current;
           setStill(null);
+          if (sec > 0 && was) {
+            const key = Date.now();
+            setStillOut({ image: was, sec, key });
+            setTimeout(() => setStillOut((o) => (o?.key === key ? null : o)), sec * 1000 + 100);
+          }
         }
         // schedule the starting motion's timed captions from its first visible frame
         const caps = pendingCaptions.current;
@@ -1643,12 +1655,27 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           className="story-fit pointer-events-none absolute inset-0 z-[2] h-full w-full"
         />
       )}
+      {stillOut && (
+        <div
+          key={stillOut.key}
+          className="pointer-events-none absolute inset-0 z-[2]"
+          style={{ animation: `stillOut ${stillOut.sec}s ease-in-out forwards` }}
+          aria-hidden
+        >
+          {ownStage && shotSpec(stillOut.image) ? (
+            <ShotView src={stillUrl(stillOut.image)} spec={shotSpec(stillOut.image)!} resolve={shotSrc} under />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={stillUrl(cleanStill(stillOut.image))} alt="" className="story-fit absolute inset-0 h-full w-full" />
+          )}
+        </div>
+      )}
       {fore && !still && FOREGROUNDS[fore] && (
         <div className="pointer-events-none absolute inset-0 z-[3]" aria-hidden>
           <ForegroundView layers={FOREGROUNDS[fore]} />
         </div>
       )}
-      <style>{'@keyframes stillIn{from{opacity:0}to{opacity:1}}'}</style>
+      <style>{'@keyframes stillIn{from{opacity:0}to{opacity:1}}@keyframes stillOut{from{opacity:1}to{opacity:0}}'}</style>
       </Camera>
       {mvShow && (
         <MvPlayer

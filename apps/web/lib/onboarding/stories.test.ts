@@ -134,7 +134,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       { t: 'video', motion: 'd2-kimorin-face' },
       { t: 'video', motion: 12, from: 2.6 },
       { t: 'loop', motion: 13 },
-      { t: 'bgvideo', motion: 14, then: [15] }, // day 2: at its own speed
+      { t: 'bgvideo', motion: 14, then: [15], dissolve: 1.2 }, // day 2: at its own speed, dissolving in from the still (client 2026-12-01)
     ]);
     const sky = span.findIndex((s) => s.t === 'bgvideo');
     expect(span[sky - 1]).toEqual({ t: 'fore', layers: 'kimorin-watch' });

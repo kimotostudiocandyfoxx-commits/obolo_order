@@ -196,7 +196,8 @@ export const DAY2: Step[] = [
   // dualVideo) — with KIMORIN's back large and soft in front, watching
   { t: 'se', sound: 'star-sky' },
   { t: 'fore', layers: 'kimorin-watch' },
-  { t: 'bgvideo', motion: 14, then: [15] },
+  // client 2026-12-01: the over-the-shoulder still dissolves into the film (no cut), KIMORIN's back staying where it was
+  { t: 'bgvideo', motion: 14, then: [15], dissolve: 1.2 },
   { t: 'wait', s: 6.5 }, // 地球が浮かんでから、しばらく、見とれる間（client 2026-10-22／10-29）
   { t: 'say', who: 'KIMORIN', text: '……めちゃくちゃすごい！' }, // ゴーグルを額に押し上げる。目の切れ目が、青く光る
   // B8 MONBANが、入り口から歩いてくる (replaces d2-monban-walkin): out of the dark, he is there

@@ -157,21 +157,11 @@ export const FOREGROUNDS: Record<string, ShotLayer[]> = {
       rim: 'rgba(255,215,150,.35)',
     },
   ],
-  // (the goggles-up back view as on the plaza: client 2026-11-30)
-  'kimorin-watch': [
-    {
-      src: 'kb-back-plaza',
-      x: 24,
-      y: 122,
-      h: 62,
-      blur: 3,
-      drift: [-2, -1],
-      tone: 'brightness(0.62) contrast(1.05) saturate(0.9)',
-      key: 'linear-gradient(200deg, rgba(150,175,255,.55) 0%, rgba(255,205,140,.35) 45%, rgba(10,14,40,.6) 100%)',
-      rim: 'rgba(190,210,255,.55)',
-    },
-  ],
+  // client 2026-12-01: the same back view, in the same place, as the walk and the over-the-shoulder plate before it
+  // (the plaza's back view sat further right when the Earth came up)
+  'kimorin-watch': [],
 };
+FOREGROUNDS['kimorin-watch'] = FOREGROUNDS['kimorin-walk'];
 
 /** KIMORIN alone at the Moon temple's bowl (s/moon-bowl), in the lab coat, the given pose: shot id `bowl-kimorin-<pose>` */
 function bowlKimorin(pose: 'talk' | 'think' | 'shock' | 'joy' | 'smug'): Record<string, Shot> {

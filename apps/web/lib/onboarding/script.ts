@@ -97,7 +97,7 @@ export type Step =
    * it plays. `then` motions follow automatically when it ends; the last one holds its final frame.
    * Still unskippable: there are no controls, the dialogue just runs on top of it.
    */
-  | { t: 'bgvideo'; motion: MotionId; then?: MotionId[]; /** playback speed of the motion and its chain (1.1 = 10 % faster) */ rate?: number }
+  | { t: 'bgvideo'; motion: MotionId; then?: MotionId[]; /** playback speed of the motion and its chain (1.1 = 10 % faster) */ rate?: number; /** from a still: it dissolves into the motion over this many seconds (instead of a cut) */ dissolve?: number }
   /**
    * Show a character image (transparent PNG/WebP in public/onboarding, e.g. "kimorin-1") standing in
    * front of the background motion; it stays until the next sprite step, null, or a blocking video.
