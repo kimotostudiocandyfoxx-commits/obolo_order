@@ -1,14 +1,16 @@
-# UI art — 2026-12-01T11:05:11.260Z
+# UI art — 2026-12-01T11:12:57.266Z
 
-Seedream 5.0 Pro / 10枚 / 約151円
+Seedream 5.0 Pro / 12枚 / 約19円
 
-- ✅ mvs9/cut-bati
-- ✅ mvs9/cut-user-dance
-- ✅ mvs9/cut-user-run
-- ✅ mvs9/cut-user-smile
-- ✅ mvs9/cut-user-wave
-- ✅ mvs9/plate-U2
-- ✅ mvs9/plate-U3
-- ✅ mvs9/plate-U4
-- ✅ mvs9/plate-U5
-- ✅ mvs9/plate-U7
+- ✅ mvs10/flash-cut-user-dance
+- ✅ mvs10/flash-cut-user-jump
+- ✅ mvs10/flash-cut-user-run
+- ✅ mvs10/flash-cut-user-smile
+- ✅ mvs10/flash-cut-user-surprised
+- ✅ mvs10/flash-cut-user-wave
+- ✅ mvs10/klein-cut-user-dance
+- ✅ mvs10/klein-cut-user-jump
+- ✅ mvs10/klein-cut-user-run
+- ✅ mvs10/klein-cut-user-smile
+- ✅ mvs10/klein-cut-user-surprised
+- ✅ mvs10/klein-cut-user-wave
