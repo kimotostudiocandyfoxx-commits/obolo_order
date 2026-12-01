@@ -76,9 +76,10 @@ export function speechFailed(now = Date.now()): boolean {
   }
   return false;
 }
-export function markSpeechFailed(now = Date.now()) {
+/** `lasting`: remembered on the device for SPEECH_FAILED_DAYS (a refusal that stays); else for this visit only */
+export function markSpeechFailed(now = Date.now(), lasting = true) {
   failedMem = true;
-  for (const s of [session(), local()]) {
+  for (const s of lasting ? [session(), local()] : [session()]) {
     try {
       s?.setItem(FAILED_KEY, String(now));
     } catch {

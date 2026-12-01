@@ -9,10 +9,16 @@ const busy: boolean[] = [];
 vi.mock('@/lib/onboarding/audio', () => ({ micSession: (on: boolean) => void session.push(on), micBusy: (on: boolean) => void busy.push(on), unlockAudio: () => null }));
 const reports: { fault: string; name?: string; engine: string; path: string; os: string; browser: string }[] = [];
 const dictated: Blob[] = [];
+const partialsSent: Blob[] = [];
 let dictateAnswer: () => Promise<{ text: string }> = async () => ({ text: 'こんにちは' });
+let partialAnswer: (b: Blob) => Promise<{ text: string }> = async (b) => ({ text: `とちゅう${b.size}` });
 vi.mock('@/lib/api', () => ({
   getApi: () => ({
-    dictate: (b: Blob) => {
+    dictate: (b: Blob, o?: { partial?: boolean }) => {
+      if (o?.partial) {
+        partialsSent.push(b);
+        return partialAnswer(b);
+      }
       dictated.push(b);
       return dictateAnswer();
     },
@@ -103,12 +109,16 @@ class FakeRecorder {
     this.mimeType = opts?.mimeType ? `${opts.mimeType};codecs=mp4a.40.2` : '';
     FakeRecorder.made.push(this);
   }
-  start() {
+  timer: ReturnType<typeof setInterval> | null = null;
+  start(slice?: number) {
     this.state = 'recording';
+    // the browser hands the recording on in pieces while it records (start(250))
+    if (slice) this.timer = setInterval(() => this.ondataavailable?.({ data: new Blob([new Uint8Array(500)]) }), slice);
   }
   stop() {
     if (this.state === 'inactive') return;
     this.state = 'inactive';
+    if (this.timer) clearInterval(this.timer);
     this.ondataavailable?.({ data: new Blob([new Uint8Array(4000)]) });
     this.onstop?.();
   }
@@ -147,11 +157,12 @@ async function load() {
 
 type End = { fault: string | null; heard: boolean; engine: string };
 function listener() {
-  const got = { finals: [] as string[], phases: [] as string[], end: null as End | null };
+  const got = { finals: [] as string[], phases: [] as string[], interims: [] as string[], end: null as End | null };
   return {
     got,
     opts: {
       path: 'bati' as const,
+      onInterim: (t: string) => void got.interims.push(t),
       onFinal: (t: string) => void got.finals.push(t),
       onPhase: (p: string) => void got.phases.push(p),
       onEnd: (r: End) => void (got.end = r),
@@ -171,6 +182,8 @@ beforeEach(() => {
   meterLive = true;
   reports.length = 0;
   dictated.length = 0;
+  partialsSent.length = 0;
+  partialAnswer = async (b) => ({ text: `とちゅう${b.size}` });
   FakeRec.made = [];
   FakeRecorder.made = [];
   FakeRecorder.supports = ['audio/mp4'];
@@ -643,5 +656,159 @@ describe('the remembered refusal', () => {
     expect(failedMarkValid(String(now - 86400_000), now)).toBe(true);
     expect(failedMarkValid(String(now - SPEECH_FAILED_DAYS * 86400_000 - 1), now)).toBe(false);
     expect(failedMarkValid('junk', now)).toBe(false);
+  });
+});
+
+/** speech: loud and soft by turns (a steady level is the room's noise to the gate, not a voice) */
+async function speak(ms: number, step = 120) {
+  for (let t = 0; t < ms; t += step) {
+    meterLevel = (t / step) % 2 < 1 ? 0.5 : 0.03;
+    await vi.advanceTimersByTimeAsync(Math.min(step, ms - t));
+  }
+}
+
+describe('words while you speak (client 2026-12-01: 「文字にしています」 と待たされる)', () => {
+  it('the recorder: the words so far come every ~2 s while speaking, a pause cuts a piece (its words written), the stop sends only the tail', async () => {
+    phone(UA.iosChrome);
+    const hear = await load();
+    const l = listener();
+    let n = 0;
+    dictateAnswer = async () => ({ text: ++n === 1 ? 'きょうは海に行った。' : 'たのしかった。' });
+    const h = hear(l.opts);
+    await flush(10);
+    await speak(2300);
+    // a partial went out and its words are shown lighter — nothing written yet
+    expect(partialsSent.length).toBe(1);
+    expect(l.got.interims.at(-1)).toMatch(/^とちゅう\d+$/);
+    expect(l.got.finals).toEqual([]);
+    await speak(2000);
+    expect(partialsSent.length).toBe(2);
+    // a pause: the piece is cut and heard whole, a new recorder goes on at once
+    meterLevel = 0.004;
+    await flush(800);
+    expect(FakeRecorder.made).toHaveLength(2);
+    expect(dictated).toHaveLength(1);
+    expect(l.got.finals).toEqual(['きょうは海に行った。']);
+    expect(l.got.end).toBeNull();
+    expect(l.got.phases).not.toContain('thinking');
+    // more words, then the stop: only the last piece is sent, a small sign meanwhile
+    await speak(1200);
+    h.stop();
+    expect(l.got.phases.at(-1)).toBe('thinking');
+    await flush(10);
+    expect(dictated).toHaveLength(2);
+    expect(dictated[1].size).toBeLessThan(dictated[0].size);
+    expect(l.got.finals).toEqual(['きょうは海に行った。', 'たのしかった。']);
+    expect(l.got.end).toEqual({ fault: null, heard: true, engine: 'record' });
+    expect(l.got.interims.at(-1)).toBe('');
+  });
+
+  it('the quiet piece after the last words is not sent', async () => {
+    phone(UA.iosChrome);
+    const hear = await load();
+    const l = listener();
+    const h = hear(l.opts);
+    await flush(10);
+    await speak(4000);
+    meterLevel = 0.004;
+    await flush(900);
+    expect(dictated).toHaveLength(1);
+    await flush(1000);
+    h.stop();
+    await flush(10);
+    expect(dictated).toHaveLength(1);
+    expect(l.got.end).toEqual({ fault: null, heard: true, engine: 'record' });
+  });
+
+  it('the API says too many: the partials stop, the take still gets its words', async () => {
+    phone(UA.iosChrome);
+    const hear = await load();
+    const l = listener();
+    partialAnswer = async () => Promise.reject(Object.assign(new Error('x'), { status: 429, code: 'RATE_LIMITED' }));
+    const h = hear(l.opts);
+    await flush(10);
+    await speak(6000);
+    expect(partialsSent.length).toBe(1);
+    h.stop();
+    await flush(10);
+    expect(l.got.finals).toEqual(['こんにちは']);
+    expect(reports).toHaveLength(0);
+  });
+
+  it('a long take without a pause is still cut (the partials’ audio stays short), and a take sends at most 30 partials', async () => {
+    phone(UA.iosChrome);
+    const hear = await load();
+    const l = listener();
+    const h = hear(l.opts);
+    await flush(10);
+    await speak(14500, 100);
+    expect(FakeRecorder.made.length).toBeGreaterThanOrEqual(2);
+    await speak(30000, 100);
+    expect(partialsSent.length).toBeLessThanOrEqual(30);
+    h.abort();
+  });
+
+  it('Safari: words not final when iOS ends a run after a pause are kept (the next run starts a list of its own)', async () => {
+    phone(UA.iosSafari);
+    const hear = await load();
+    const l = listener();
+    const h = hear(l.opts);
+    const r = FakeRec.made[0];
+    r.say('きょうは', false);
+    expect(l.got.interims.at(-1)).toBe('きょうは');
+    expect(l.got.finals).toEqual([]);
+    await flush(3000);
+    r.onend?.();
+    expect(l.got.finals).toEqual(['きょうは']);
+    r.say('いい天気', false);
+    h.stop();
+    await flush(20);
+    expect(l.got.finals).toEqual(['きょうは', 'いい天気']);
+  });
+
+  it('Safari: iOS sends a final again with resultIndex 0 — written once', async () => {
+    phone(UA.iosSafari);
+    const hear = await load();
+    const l = listener();
+    const h = hear(l.opts);
+    const r = FakeRec.made[0];
+    r.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'はい' } }] });
+    r.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'はい' } }, { isFinal: false, 0: { transcript: 'そう' } }] });
+    expect(l.got.finals).toEqual(['はい']);
+    expect(l.got.interims.at(-1)).toBe('そう');
+    h.abort();
+  });
+
+  it('Safari: the ring of light follows the recogniser (it gives no loudness)', async () => {
+    phone(UA.iosSafari);
+    const hear = await load();
+    const levels: number[] = [];
+    const l = listener();
+    const h = hear({ ...l.opts, onLevel: (v: number) => void levels.push(v) });
+    await flush(200);
+    expect(Math.max(...levels)).toBe(0);
+    FakeRec.made[0].say('こんにちは', false);
+    await flush(100);
+    expect(levels.at(-1)!).toBeGreaterThan(0.5);
+    await flush(3000);
+    expect(levels.at(-1)!).toBeLessThan(0.05);
+    h.abort();
+  });
+
+  it('a hiccup of the recogniser counts for this visit only; a refusal that stays (dictation off) for days', async () => {
+    phone(UA.iosSafari);
+    let hear = await load();
+    let l = listener();
+    hear(l.opts);
+    FakeRec.made[0].onerror?.({ error: 'network' });
+    await flush(400);
+    expect(local.size).toBe(0);
+    phone(UA.iosSafari);
+    hear = await load();
+    l = listener();
+    hear(l.opts);
+    FakeRec.made.at(-1)!.onerror?.({ error: 'service-not-allowed' });
+    await flush(400);
+    expect(local.size).toBe(1);
   });
 });

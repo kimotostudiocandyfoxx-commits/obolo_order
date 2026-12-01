@@ -122,6 +122,16 @@ export function speechErrorAction(code: string): 'ignore' | 'fallback' {
   return code === 'no-speech' || code === 'aborted' ? 'ignore' : 'fallback';
 }
 
+/**
+ * Whether a recogniser refusal stays on this phone (remembered for days, lib/mic/env.ts): Safari's `service-not-allowed`
+ * (Siri / dictation off) and `not-allowed` (speech recognition not allowed for the site). Everything else — a network
+ * hiccup, the mic busy for a moment, a run that ended at once, takes with no word — counts for this visit only (client
+ * 2026-12-01: an iPhone Safari that once had a hiccup waited for 「文字にしています」 for a week).
+ */
+export function speechRefusalLasts(code: string): boolean {
+  return code === 'service-not-allowed' || code === 'not-allowed';
+}
+
 /** takes that ended with no word at all before the recogniser is given up for the visit (it "listens" but hears nothing) */
 export const EMPTY_TAKES_TO_FALL_BACK = 2;
 export function afterEmptyTake(emptyInARow: number): 'stay' | 'fallback' {

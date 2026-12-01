@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { BatiSaysBody, BatiVoiceBody, LineVoiceNowBody, LineVoicesBody, RegisterVoiceBody, SpeakBody, TranscribeBody } from '@obolo/shared';
 import type { Request } from 'express';
 import { AuthGuard, UserId } from '../auth/auth.guard';
@@ -66,13 +66,21 @@ export class VoiceController {
   /**
    * The mic where the browser cannot hear by itself (iPhone Chrome, in-app browsers): one take as the raw body
    * (Content-Type: audio/*, parsed by express.raw in main.ts) → its words; the take is not stored.
-   * PLACEHOLDER (P-VOICE-7): 300 a day and 40 in ten minutes per member.
+   * PLACEHOLDER (P-VOICE-7): 600 a day and 80 in ten minutes per member (a take is heard in pieces cut at its pauses
+   * now, client 2026-12-01). `?partial=1` — the words so far of a piece still being spoken (web lib/mic/live.ts, ≤ 30 a
+   * take, one at a time): a limit of their own, 2000 a day and 200 in ten minutes, and at most PARTIAL_MAX_SECONDS
+   * of audio; the web just stops sending them when it is reached (the take's words still come).
    */
   @Post('dictate')
   @HttpCode(200)
-  async dictate(@UserId() userId: string, @Headers('content-type') type: string | undefined, @Req() req: Request) {
-    await rateLimit(this.kv, `voice-dictate:${userId}`, 300, 86400);
-    await rateLimit(this.kv, `voice-dictate-burst:${userId}`, 40, 600);
+  async dictate(@UserId() userId: string, @Headers('content-type') type: string | undefined, @Req() req: Request, @Query('partial') partial?: string) {
+    if (partial === '1') {
+      await rateLimit(this.kv, `voice-dictate-live:${userId}`, 2000, 86400);
+      await rateLimit(this.kv, `voice-dictate-live-burst:${userId}`, 200, 600);
+      return this.voice.dictate(type, req.body, { partial: true });
+    }
+    await rateLimit(this.kv, `voice-dictate:${userId}`, 600, 86400);
+    await rateLimit(this.kv, `voice-dictate-burst:${userId}`, 80, 600);
     return this.voice.dictate(type, req.body);
   }
 
