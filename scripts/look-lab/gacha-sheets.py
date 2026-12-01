@@ -59,6 +59,81 @@ KEYS_RGB = {'green': (0, 255, 0), 'magenta': (255, 0, 255), 'blue': (0, 0, 255),
 BAND = 28  # px inside the outline where a painted key-coloured glow can sit
 
 
+KEY_CH = {'green': ([1], [0, 2]), 'magenta': ([0, 2], [1]), 'blue': ([2], [0, 1]), 'red': ([0], [1, 2]), 'cyan': ([1, 2], [0])}
+
+
+def picture_key(rgb):
+    """the key a picture was painted on (its border's median, nearest of KEYS_RGB), or None for no flat key"""
+    border = np.concatenate([rgb[:6].reshape(-1, 3), rgb[-6:].reshape(-1, 3), rgb[:, :6].reshape(-1, 3), rgb[:, -6:].reshape(-1, 3)])
+    med = np.median(border, axis=0)
+    key = min(KEYS_RGB, key=lambda k: float(np.sum((np.array(KEYS_RGB[k]) - med) ** 2)))
+    return key if float(np.sum((np.array(KEYS_RGB[key]) - med) ** 2)) <= 160 ** 2 else None
+
+
+def fix_overunmix(rgb, rgba):
+    """(2026-12-01) the model's mask leaves light fabric (a white robe, a pale bunny ear) partly transparent deep inside
+    the figure, and un-mixing the key out of those pixels swings them to the key's opposite (green on a magenta key) —
+    a green, see-through patch on the bowl. a) inside the figure (> 3 px from the outline) a pixel whose painted colour
+    has none of the key in it is the figure: its own colour, solid. b) in the outline band the cut's colour may not
+    swing further from the key than the body's own colour nearby (so a green costume on magenta stays green)."""
+    import cv2
+    key = picture_key(rgb)
+    if key is None:
+        return rgba
+    hi, lo = KEY_CH[key]
+    raw = rgb.astype(np.float32)
+    out = rgba.astype(np.float32)
+    kn = lambda x: x[..., hi].min(-1) - x[..., lo].max(-1)  # noqa: E731
+    a = out[..., 3]
+    dist = cv2.distanceTransform((a > 8).astype(np.uint8), cv2.DIST_L2, 5)
+    rk = kn(raw)
+    # a) solid again where the painting itself has no key
+    deep = (dist > 3) & (a > 8) & (a < 255) & (rk < 12)
+    out[deep, :3] = raw[deep]
+    out[deep, 3] = 255
+    # b) the body's own key-ness nearby (solid pixels well inside), the floor for the band
+    sure = (out[..., 3] >= 254) & (dist > 4)
+    wsum = cv2.GaussianBlur(sure.astype(np.float32), (0, 0), 6)
+    ksum = cv2.GaussianBlur(np.where(sure, rk, 0).astype(np.float32), (0, 0), 6)
+    ref = np.where(wsum > 1e-3, ksum / np.maximum(wsum, 1e-3), 0)
+    floor = np.minimum(ref, 0) - 8
+    k = kn(out[..., :3])
+    under = (out[..., 3] > 8) & (dist <= 4) & (k < floor)
+    deficit = np.where(under, floor - k, 0)
+    for c in lo:
+        out[..., c] -= deficit
+    # c) the outermost pixels un-mixed off-hue (a dark-red or teal ink line on magenta, olive hair strands on green):
+    # a pixel whose hue swings away from the body's colour just inside it (3–6 px in) takes that colour at its own
+    # lightness, so an ink line stays dark but loses the key's leftover hue
+    out = np.clip(out, 0, 255)
+    alpha = out[..., 3]
+    dist = cv2.distanceTransform((alpha > 8).astype(np.uint8), cv2.DIST_L2, 5)
+    ring = (dist > 3) & (dist <= 6) & (alpha >= 254)
+    col = out[..., :3]
+    inner = np.zeros_like(col)
+    got = np.zeros(alpha.shape, bool)
+    for s in (2.0, 5.0):
+        ws = cv2.GaussianBlur(ring.astype(np.float32), (0, 0), s)
+        cs = np.stack([cv2.GaussianBlur((col[..., c] * ring).astype(np.float32), (0, 0), s) for c in range(3)], -1)
+        ok = (ws > 1e-3) & ~got
+        inner[ok] = cs[ok] / ws[ok][:, None]
+        got |= ok
+    edge = (alpha > 8) & (dist <= 2.5) & got
+    if edge.any():
+        L, R = keying.oklab(col[edge]), keying.oklab(inner[edge])
+        cp, cr = np.hypot(L[:, 1], L[:, 2]), np.hypot(R[:, 1], R[:, 2])
+        dh = np.abs((np.arctan2(L[:, 2], L[:, 1]) - np.arctan2(R[:, 2], R[:, 1]) + np.pi) % (2 * np.pi) - np.pi)
+        off = (cp > 0.04) & ((dh > 0.6) | (cr < 0.03)) & (cp > cr * 0.6)
+        # the inner colour at the pixel's lightness (OKLab L kept, a/b from the inside, scaled by the lightness ratio)
+        Nw = R.copy()
+        Nw[:, 0] = L[:, 0]
+        Nw[:, 1:] *= np.clip(L[:, 0] / np.maximum(R[:, 0], 1e-3), 0, 1)[:, None]
+        fixed = np.where(off[:, None], keying.srgb(Nw), col[edge])
+        col[edge] = fixed
+        out[..., :3] = col
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def despill_edge(rgb, rgba):
     """the key's own colour painted as a glow just inside the outline (a "rim light" in the key colour, client
     2026-11-30: the green halo around the ニート cut-outs) — the model keeps it as part of the figure. Within BAND px of
@@ -133,6 +208,7 @@ def cutout(pid):
         # M-R370: model first, like the app (the background-removal model's mask art/cut-masks/gacha-<id>.png, made by
         # .github/workflows/cut-masks.yml from design/cut-mask-queue.json); the colour cut only without one
         rgba, info = keying.cut(rgb, name=mask_name(pid))
+        rgba = fix_overunmix(rgb, rgba)
         rgba = despill_edge(rgb, rgba)
         box = keying.trim_box(rgba[..., 3], pad=4)
         im = Image.fromarray(rgba, 'RGBA').crop(box) if box else Image.fromarray(rgba, 'RGBA')
@@ -531,11 +607,11 @@ def touch_sheets(cheap=None):
 
 def semireal6_gacha():
     """semireal6-gacha.jpg (client 2026-11-30): a real gacha in the chosen touch — semi-real, about 6 heads, only lightly
-    deformed, the favourite colour on — two pulls of four from each photo (Seedream 5.0 Pro)"""
+    deformed, the favourite colour on — one pull of four from each photo (Seedream 5.0 Pro)"""
     s = Sheet(W)
     s.text('半リアル・6頭身のガチャ — 写真から本当に引いてみた', px=34, col=GOLD,
            sub='決まったタッチ（半リアル・ややアニメ寄り・6頭身・軽いデフォルメ）で、地球のガチャを1回ずつ（写真はどれも合成の架空の人）。1回＝その星の8つから4つ'
-               '（かっこいい2＋ネタ2）、色は1枚ずつ別の好きな色。Seedream 5.0 Pro。切り抜いて月の水盤に立たせた見え方（左上は描かれたまま）。')
+               '、色は1枚ずつ別の好きな色（名前の横）。Seedream 5.0 Pro。切り抜いて月の水盤に立たせた見え方（左上は描かれたまま）。')
     arch = {a['id']: (p, a) for p in PLANETS.values() for a in p['archetypes']}
     for smp, pulls in SETUP['gacha6'].items():
         th = 140
@@ -548,12 +624,12 @@ def semireal6_gacha():
             pl = arch[aids[0]][0]
             s.text(f'{pl["ja"]}のガチャ（1回）', px=26, pad=10, col=GOLD)
             legend(s, pl, [arch[a][1] for a in aids], [pull[a] for a in aids])
+            # client 2026-12-01: one pull of 4 per sample; the man's is the "own age" redo (the standard now)
+            sfx = '-age' if smp == 'man' else ''
             if smp == 'man':
-                s.text('最初の指定（「15〜20歳の見た目」のまま）— 若返ってヒゲも消えた', px=20, pad=8)
-            s.row([f'g-{smp}-{a}-{pull[a]}' for a in aids], [arch[a][1]['ja'] for a in aids], CW, CH)
-            if smp == 'man':
-                s.text('描き直し（「写真の年齢・ヒゲ・顔の形のまま」）— こちらを標準にした', px=20, pad=8, col=GOLD)
-                s.row([f'g-{smp}-{a}-{pull[a]}-age' for a in aids], [arch[a][1]['ja'] for a in aids], CW, CH)
+                s.text('「写真の年齢・ヒゲ・顔の形のまま」の指定で描いたもの（「15〜20歳」の指定だと若返ってヒゲが消えた）', px=20, pad=8)
+            s.row([f'g-{smp}-{a}-{pull[a]}{sfx}' for a in aids],
+                  [f"{arch[a][1]['ja']}・{PALETTE[pull[a]]['ja']}" for a in aids], CW, CH)
     s.save('semireal6-gacha.jpg')
 
 
