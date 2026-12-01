@@ -6,6 +6,7 @@ import { StoryPlayer } from '@/components/onboarding/StoryPlayer';
 import { knownSealsOn, solvedSealsOn, stampsOn } from '@/components/onboarding/StoryExtras';
 import { demoBati, demoStickerArt, demoFromReference, demoNeoLooks, demoRefine } from '@/lib/look';
 import { getApi } from '@/lib/api';
+import { demoBatiForms } from '@/lib/api/demoBati';
 import { useAuth } from '@/lib/auth';
 import { realLessonApi, type LessonApi } from '@/lib/onboarding/lessonApi';
 import type { Made } from '@/lib/onboarding/made';
@@ -253,17 +254,28 @@ export function DemoDay({
         if (live) setMe(await getApi().batiEgg(food, egg));
       }}
       onHatch={async () => {
+        // client 2026-12-01 (the food gacha): four forms to pick from — the tapped one is {bati}
         if (live) {
           try {
             const u = await getApi().batiHatch();
             setMe(u);
+            if (u.bati?.forms?.length && !u.bati.imageUrl)
+              return {
+                forms: u.bati.forms,
+                pick: async (id: string) => {
+                  const m = await getApi().batiPick(id);
+                  setMe(m);
+                  return { url: done(m.bati?.imageUrl ?? demoBati(batiFood)) };
+                },
+              };
             return done(u.bati?.imageUrl ?? demoBati(batiFood));
           } catch {
             return done(demoBati(batiFood));
           }
         }
-        await new Promise((r) => setTimeout(r, 1500));
-        return done(demoBati(batiFood));
+        await new Promise((r) => setTimeout(r, 4000));
+        const forms = demoBatiForms(batiFood);
+        return { forms, pick: async (id: string) => ({ url: done(forms.find((f) => f.id === id)?.url ?? demoBati(batiFood)) }) };
       }}
       onBatiName={async (n) => {
         onBatiName?.(n);

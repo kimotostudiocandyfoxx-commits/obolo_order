@@ -14,7 +14,7 @@ import { MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
 import { DualVideo, LOOP_XFADE, type LoopMode } from '@/lib/onboarding/dualVideo';
 import { hasKanji, nameCharsOk, nameWithReadingOk, neoForm } from '@obolo/shared';
 import { eggSvg } from '@/lib/look';
-import { EggStep, HatchStep } from './BatiSteps';
+import { EggStep, HatchStep, type HatchResult } from './BatiSteps';
 import { EclipsePay, type OrderApi } from './EclipsePay';
 import { LookMaker, type LookApi } from './LookMaker';
 import { LookPick4Panel, LookStepsPanel } from '@/components/look/LookSteps';
@@ -136,8 +136,8 @@ interface Props {
   onEgg?: (food: string, egg: BatiEggKind) => Promise<string | void>;
   /** 'evolve' step decided ({bati}'s look / one's own): the account changed — the caller reads it again */
   onLookFixed?: (who: 'bati' | 'self') => void;
-  /** Day 4 'hatch' step: resolves with the Bati picture. */
-  onHatch?: () => Promise<string | { url: string; /** the mana the birth picture took (shown small) */ mana?: number }>;
+  /** Day 2 'hatch' step: resolves with the Bati picture, or (client 2026-12-01, the food gacha) the four forms to pick from. */
+  onHatch?: () => Promise<HatchResult>;
   /** Day 4 'batiname' step. */
   onBatiName?: (name: string) => Promise<void>;
   /** The Eclipse day's 'order' step: the payment. `ordered` = already paid. */

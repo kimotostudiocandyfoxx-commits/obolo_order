@@ -16,6 +16,7 @@ import {
   normalizeBatiPersonality,
   isBatiRare,
   type BatiCard,
+  type BatiFormView,
   type BatiEggKind,
   type BatiPersonality,
   type BatiRole,
@@ -56,6 +57,13 @@ export interface BatiRecord {
    * shelf put one back without painting again). Kept inside batis_json (no migration).
    */
   looks?: BatiLook[];
+  /**
+   * client 2026-12-01 (the food gacha): the four forms born from the seed, painted and cut out, until one is picked
+   * (POST /me/bati/pick); `formsPaid` = their mana was taken already (the stand-in's paid repaint), `form` = the one picked
+   */
+  forms?: BatiFormView[];
+  formsPaid?: boolean;
+  form?: { shape: string; name: string };
   /** a rare personality's fixed story lines, rewritten at birth (line as written → its line) */
   lines?: Record<string, string>;
   createdAt: string;
@@ -188,6 +196,7 @@ export function batiViewExtra(r: BatiRecord): Partial<BatiView> {
     ...(r.lines && Object.keys(r.lines).length ? { lines: r.lines } : {}),
     looks: lookUrls(r),
     seedKind: r.seedKind,
+    ...(r.forms?.length ? { forms: r.forms } : {}),
   };
 }
 

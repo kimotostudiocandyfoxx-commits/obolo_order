@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Req, UseGuards } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
-import { BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookPick4Body, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody } from '@obolo/shared';
+import { BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiPickBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookPick4Body, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody } from '@obolo/shared';
 import type { Request } from 'express';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -143,6 +143,13 @@ export class LookController {
   async hatch(@UserId() userId: string, @Req() req: Request) {
     await rateLimit(this.kv, `hatch:${userId}`, 4, 60);
     return this.look.hatch(userId, origin(req));
+  }
+
+  /** client 2026-12-01 (the food gacha): the form tapped out of the four becomes {bati} (its mana is taken now) */
+  @Post('bati/pick')
+  @HttpCode(200)
+  batiPick(@UserId() userId: string, @Body() body: unknown) {
+    return this.look.pickForm(userId, parseBody(BatiPickBody, body).form);
   }
 
   /** client 2026-11-27: the stand-in {bati} gets its real birth picture (the normal price; given back when it fails again) */
