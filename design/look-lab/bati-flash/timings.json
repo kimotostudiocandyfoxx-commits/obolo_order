@@ -1,0 +1,117 @@
+{
+ "pulls": {
+  "curry": {
+   "at": "2026-12-01T03:08:31.698Z",
+   "size": [
+    1536,
+    1536
+   ],
+   "pictures": [
+    {
+     "id": "kami-curry-1",
+     "paintS": 17.2,
+     "cutS": 8.8,
+     "doneS": 26.1,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "kami-curry-2",
+     "paintS": 18.9,
+     "cutS": 5,
+     "doneS": 24.2,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "kami-curry-3",
+     "paintS": 17.7,
+     "cutS": 4.7,
+     "doneS": 22.7,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "kami-curry-4",
+     "paintS": 16.3,
+     "cutS": 9,
+     "doneS": 25.6,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    }
+   ],
+   "errors": [],
+   "wall": 26.1,
+   "wallPaint": 18.9,
+   "yen": 11.556,
+   "cutYen": 0.36
+  },
+  "pudding": {
+   "at": "2026-12-01T03:09:01.620Z",
+   "size": [
+    1536,
+    1536
+   ],
+   "pictures": [
+    {
+     "id": "kami-pudding-1",
+     "paintS": 15.5,
+     "cutS": 8.7,
+     "doneS": 24.3,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "kami-pudding-2",
+     "paintS": 17.8,
+     "cutS": 9,
+     "doneS": 26.8,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "kami-pudding-3",
+     "paintS": 20.7,
+     "cutS": 9.1,
+     "doneS": 29.9,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "kami-pudding-4",
+     "paintS": 15.7,
+     "cutS": 9.1,
+     "doneS": 24.9,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    }
+   ],
+   "errors": [],
+   "wall": 29.9,
+   "wallPaint": 20.7,
+   "yen": 11.556,
+   "cutYen": 0.36
+  }
+ },
+ "redos": [],
+ "size": [
+  1536,
+  1536
+ ]
+}
