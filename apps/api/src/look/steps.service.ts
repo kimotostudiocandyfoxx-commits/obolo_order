@@ -5,11 +5,11 @@ import {
   backLookStep,
   canLookStep,
   canLookStepBack,
-  drawArchetypes,
   EMPTY_LOOK_STEPS,
+  gachaArchetypesOf,
   gachaPullsOf,
   LOOK_GACHA_KEY,
-  lookGachaPaid,
+  LOOK_GACHA_MAX_PULLS,
   lookRefusalLine,
   lookStepView,
   type LookGachaBody,
@@ -39,12 +39,15 @@ import { LedgerService } from '../wallet/ledger.service';
 import { livePrices } from '../wallet/price-book';
 import { LOOK_STEP_MIN_CHANGE, pictureChange } from './change';
 import { batiLookLocked, batiRoundLockedOf, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
+import { AdaptivePool, eachOnceMore } from './gacha-pool';
 import { LookService } from './look.service';
 
 type Row = typeof users.$inferSelect;
 
 /** the screen's words when a picture could not be made or cut cleanly (nothing taken, nothing counted) */
 export const LOOK_AGAIN = 'うまく描けなかった……もういちど';
+/** client 2026-12-01: a resident's free pulls are used up (LOOK_GACHA_MAX_PULLS) */
+export const LOOK_GACHA_DONE = '、、、器の水は、もう眠ってしまった。用意された姿から、選んでくれ。';
 /** client 2026-11-30: the step changed nothing visible, twice (nothing taken, nothing counted) */
 export const LOOK_NO_CHANGE = '、、、うまく変わらなかった。変えたい所を、もう少しくわしく言ってみろ。「髪を金色にして」のように。';
 class CutFailed extends Error {}
@@ -75,10 +78,10 @@ export function stepsOf(u: Pick<Row, 'onboardingJson'>, who: LookStepWho): LookS
  *  - `step`: one edit of the picture it has now (LOOK_STEP_MODEL) by what was said and / or a reference picture; one
  *    step's mana (MakeKind 'lookStep') is taken from the gem before it is painted and given back when nothing came;
  *    LOOK_STEP_MAX steps a round.
- *  - `gacha` / `base` (client 2026-12-01, shared lookGacha.ts): the own-look planet gacha — four looks of four different
- *    archetypes of the chosen planet, in the chosen colour, from the photo (or the words), painted and cut at once; the
- *    first pull of a round free ('lookGachaFirst', absorbed), each re-roll 'lookGacha'; the one tapped becomes the round's
- *    picture (`base`) and is decided at once (`fix`). The four-touch pick4 is retired.
+ *  - `gacha` / `base` (client 2026-12-01, shared lookGacha.ts): the own-look planet gacha — all 8 archetypes of the
+ *    chosen planet, in the chosen colour, from the photo (or the words), painted and cut at once and handed over as each
+ *    is ready; free ('lookGachaFirst', absorbed; no re-roll); the one chosen becomes the round's picture (`base`) and is
+ *    decided at once (`fix`). The four-touch pick4 is retired.
  *  - `fix`: the round is decided — the picture is worn (its expressions and the rest are painted from it then, not at
  *    every step); one's own look is confirmed with it (the profile look's mana, 'profileLook': the first one through
  *    LookService.confirmFirstLook, a member's later one as a normal charge).
@@ -148,7 +151,7 @@ export class LookStepsService {
     return {
       bati: lookStepView(stepsOf(u, 'bati'), u.batiImageUrl),
       self: lookStepView(stepsOf(u, 'self'), u.avatarUrl),
-      prices: { step: p.lookStep, gacha: p.lookGacha, fix: p.profileLook, birth: p.batiBirth },
+      prices: { step: p.lookStep, fix: p.profileLook, birth: p.batiBirth },
     };
   }
 
@@ -232,78 +235,69 @@ export class LookStepsService {
   }
 
   /**
-   * D03-S004 (client 2026-12-01): one pull of the own-look planet gacha — four DIFFERENT archetypes of the chosen planet
-   * (drawArchetypes), in the chosen colour, from the photo (never stored, M-R148) or — no photo may be used (canUseMedia
-   * false, M-R250) — from the look described in words (moderateOwnLookWish). The four are painted at once (LOOK_GACHA_MODEL,
-   * 3:4, each on its own key colour: gachaKey, M-R370) and cut out at once (the shared model-first cut ladder through
-   * LookService.cutOrNothing; R-2026-12-01: pick4 cut one after another, ~40 s of a 48 s call). A look no try cut cleanly
-   * is left out. The first pull of a round is free (run as 'lookGachaFirst', absorbed); each re-roll takes 'lookGacha'
-   * before anything is painted (402 NO_MANA) and gives it back when nothing came. A pull that brought nothing is not
-   * counted.
+   * D03-S004 (client 2026-12-01): one pull of the own-look planet gacha — ALL 8 archetypes of the chosen planet
+   * (gachaArchetypesOf), in the chosen colour, from the photo (never stored, M-R148) or — no photo may be used (canUseMedia
+   * false, M-R250) — from the look described in words (moderateOwnLookWish). The 8 are painted at once (LOOK_GACHA_MODEL,
+   * 3:4, each on its own key colour: gachaKey, M-R370) through a small pool (AdaptivePool: 8 at once, 4 once Runware refused
+   * a burst) and each is cut out as soon as it is painted (the shared model-first cut ladder through
+   * LookService.cutOrNothing), skin-filtered, stored, and handed to `onLook` (the screen shows it at once). A look that was
+   * not painted or not cut cleanly is painted once more, then left out. Free for the member (absorbed: 'lookGachaFirst');
+   * a resident has LOOK_GACHA_MAX_PULLS pulls (409 LOOK_GACHA_DONE after them); a pull that brought nothing is not counted.
    */
-  async gacha(userId: string, body: LookGachaBody, origin: string, unlimited = false, rand: () => number = Math.random): Promise<LookGachaResult> {
+  async gacha(userId: string, body: LookGachaBody, origin: string, unlimited = false, onLook?: (c: LookGachaCandidate) => void): Promise<LookGachaResult> {
     const u = await this.user(userId);
     this.selfOpen(u, { ...EMPTY_LOOK_STEPS }, unlimited);
     if (body.photo && !canUseMedia(u)) throw apiError(HttpStatus.FORBIDDEN, 'PHOTO_NOT_ALLOWED', 'A photo cannot be used for this account');
     const wish = (body.wish ?? '').trim();
     if (!body.photo && !wish) throw apiError(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'A photo or a wish is needed');
+    const pulls = gachaPullsOf(u.onboardingJson);
+    if (!unlimited && pulls >= LOOK_GACHA_MAX_PULLS) throw apiError(HttpStatus.CONFLICT, 'LOOK_GACHA_DONE', LOOK_GACHA_DONE);
     if (wish && !body.photo) {
       // one's own look (client 2026-11-30): the own-look check, with OBOLON's reason when refused
       const m = await moderateOwnLookWish(wish, this.llm);
       if (m.flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'MODERATION', lookRefusalLine(m.categories[0], 'self'));
     }
     const refs: GeneratedImage[] = body.photo ? [{ data: Buffer.from(body.photo.data, 'base64'), mime: body.photo.mime }] : [];
-    const pulls = gachaPullsOf(u.onboardingJson);
-    const paid = !unlimited && lookGachaPaid(pulls);
-    const price = paid ? (await livePrices()).lookGacha : 0;
-    const fee = paid ? await this.ledger.charge(this.db, userId, 'lookGacha') : { refund: async () => undefined };
     const painter = this.gachaPainter ?? this.painter;
-    const drawn = drawArchetypes(body.planet, undefined, rand);
+    const all = gachaArchetypesOf(body.planet);
+    const pool = new AdaptivePool();
     const t0 = Date.now();
-    const run = async (): Promise<LookGachaCandidate[]> => {
-      const one = async (archetype: string, i: number): Promise<LookGachaCandidate | null> => {
-        const { prompt, key } = lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
-        let img: GeneratedImage;
-        try {
-          img = await painter.generate(prompt, i, refs);
-        } catch (e) {
-          // the painter refuses bursts when its balance runs low (Runware concurrentRequestLimitExceeded, R22): once more
-          this.log.warn(`look gacha ${archetype} not painted (${String(e).slice(0, 120)}), once more`);
-          img = await painter.generate(prompt, i + 10, refs);
-        }
-        const painted = Date.now();
-        const cut = await this.look.cutOrNothing(img, 768, key as KeyName, `look gacha ${archetype} of ${userId}`);
-        this.log.log(`look gacha ${archetype} (${body.colour}, ${key}): painted ${((painted - t0) / 1000).toFixed(1)} s, cut ${((Date.now() - painted) / 1000).toFixed(1)} s${cut.png ? '' : ' — left out'}`);
-        if (!cut.png) return null;
-        // 命令文A + the local filter (client 2026-12-01): only the skin is smoothed; no face found, the look as cut
-        let png = cut.png;
-        if (this.skin) {
-          const s = await this.skin.apply(png);
-          png = s.png;
-          this.log.log(`look gacha ${archetype}: skin filter ${s.face ? `${(s.skin * 100).toFixed(1)} %` : 'no face'} in ${s.ms} ms`);
-        }
-        const m = await this.media.storeImage(userId, 'avatar', 'image/png', png, origin);
-        return { id: m.id, url: m.url, archetype };
-      };
-      // the four painted AND cut at once
-      const made = await Promise.allSettled(drawn.map((a, i) => one(a.id, i)));
-      for (const r of made) if (r.status === 'rejected') this.log.warn(`look gacha: ${String(r.reason).slice(0, 200)}`);
-      return made.flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []));
+    const sec = (t: number) => ((t - t0) / 1000).toFixed(1);
+    const one = async (archetype: string, i: number, attempt: number): Promise<LookGachaCandidate | null> => {
+      const { prompt, key } = lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
+      const img = await pool.run(() => painter.generate(prompt, i + attempt * 10, refs));
+      const painted = Date.now();
+      const cut = await this.look.cutOrNothing(img, 768, key as KeyName, `look gacha ${archetype} of ${userId}`);
+      this.log.log(`look gacha ${archetype} (${body.colour}, ${key}${attempt ? ', again' : ''}): painted at ${sec(painted)} s, cut ${((Date.now() - painted) / 1000).toFixed(1)} s${cut.png ? '' : ' — not clean'}`);
+      if (!cut.png) return null;
+      // 命令文A + the local filter (client 2026-12-01): only the skin is smoothed; no face found, the look as cut
+      let png = cut.png;
+      if (this.skin) {
+        const f = await this.skin.apply(png);
+        png = f.png;
+        this.log.log(`look gacha ${archetype}: skin filter ${f.face ? `${(f.skin * 100).toFixed(1)} %` : 'no face'} in ${f.ms} ms`);
+      }
+      const m = await this.media.storeImage(userId, 'avatar', 'image/png', png, origin);
+      return { id: m.id, url: m.url, archetype };
     };
-    const candidates = paid ? await run() : await costScope.run({ ...costScope.get(), userId, feature: 'lookGachaFirst', kind: undefined, paid: false }, run);
-    this.log.log(`look gacha of ${userId} (${body.planet}, ${body.colour}, pull ${pulls + 1}): ${candidates.length}/${drawn.length} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-    if (!candidates.length) {
-      await fee.refund();
-      return { candidates, mana: 0, pulls };
-    }
-    // a new pull starts the round over; counted on the account (the first is free)
+    const run = () =>
+      eachOnceMore(
+        all.map((a, i) => ({ id: a.id, i })),
+        (a, attempt) => one(a.id, a.i, attempt),
+        (c) => onLook?.(c),
+        (a, attempt, e) => this.log.warn(`look gacha ${a.id}: ${e ? String(e).slice(0, 200) : 'not cut cleanly'}${attempt ? ' — left out' : ', painted once more'}`),
+      );
+    const candidates = await costScope.run({ ...costScope.get(), userId, feature: 'lookGachaFirst', kind: undefined, paid: false }, run);
+    this.log.log(`look gacha of ${userId} (${body.planet}, ${body.colour}, pull ${pulls + 1}): ${candidates.length}/${all.length} in ${sec(Date.now())} s${pool.narrowed ? ` (narrowed to ${pool.limit} at once)` : ''}`);
+    if (!candidates.length) return { candidates, pulls };
+    // a new pull starts the round over; counted on the account
     const cur = await this.user(userId);
     const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>), [stepsKey('self')]: JSON.stringify({ ...EMPTY_LOOK_STEPS, back: [] }), [LOOK_GACHA_KEY]: String(pulls + 1) };
     await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
-    return { candidates, mana: price, pulls: pulls + 1 };
+    return { candidates, pulls: pulls + 1 };
   }
 
-  /** one of the four looks of a pull becomes the picture of one's own round (then `fix` decides it) */
+  /** the look chosen out of a pull becomes the picture of one's own round (then `fix` decides it) */
   async base(userId: string, mediaId: string): Promise<LookStepResult> {
     const u = await this.user(userId);
     const s = stepsOf(u, 'self');

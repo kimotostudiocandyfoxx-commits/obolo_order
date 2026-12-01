@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { drawArchetypes, GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaKey, gachaPullsOf, LOOK_GACHA_KEY, LOOK_GACHA_MODEL, LOOK_GACHA_PULL, LOOK_GACHA_SIZE, LookGachaBody, lookGachaPaid } from './lookGacha';
-import { ABSORBED_FEATURES, MAKE_KINDS } from './manaPrice';
+import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaArchetypesOf, gachaCanChoose, gachaKey, gachaPullsOf, LOOK_GACHA_AT_ONCE, LOOK_GACHA_AT_ONCE_FALLBACK, LOOK_GACHA_KEY, LOOK_GACHA_MAX_PULLS, LOOK_GACHA_MIN_READY, LOOK_GACHA_MODEL, LOOK_GACHA_PULL, LOOK_GACHA_SIZE, LookGachaBody } from './lookGacha';
+import { ABSORBED_FEATURES, DEFAULT_COST_RATES, estimateJpy, lookGachaPullEstimate, MAKE_KINDS, usageLineOf } from './manaPrice';
 
 const JSON_PATH = join(__dirname, '../../../design/look-lab/archetypes.json');
 
@@ -21,30 +21,36 @@ describe('the look gacha menu', () => {
     expect(GACHA_PLANETS.map((p) => [p.id, p.ja, p.desc, p.archetypes.map((a) => [a.id, a.ja, a.desc, a.key])])).toEqual(A.planets.map((p) => [p.id, p.ja, p.desc, p.archetypes.map((a) => [a.id, a.ja, a.desc, a.key])]));
     expect(GACHA_PALETTE.map((c) => c.id)).toEqual(A.palette.map((c) => c.id));
   });
-  it('Seedream 5.0 Flash at 3:4, four a pull', () => {
+  it('Seedream 5.0 Flash at 3:4, the planet’s 8 a pull, 8 painted at once (4 after a refusal)', () => {
     expect(LOOK_GACHA_MODEL).toBe('bytedance:seedream@5.0-flash');
     expect(LOOK_GACHA_SIZE[0] / LOOK_GACHA_SIZE[1]).toBeCloseTo(3 / 4, 6);
-    expect(LOOK_GACHA_PULL).toBe(4);
+    expect(LOOK_GACHA_PULL).toBe(8);
+    expect(LOOK_GACHA_AT_ONCE).toBe(8);
+    expect(LOOK_GACHA_AT_ONCE_FALLBACK).toBe(4);
   });
 });
 
 describe('a pull', () => {
-  it('draws four DIFFERENT archetypes of the chosen planet', () => {
-    for (let k = 0; k < 200; k++) {
-      const p = GACHA_PLANETS[k % 9];
-      const got = drawArchetypes(p.id);
-      expect(got).toHaveLength(4);
-      expect(new Set(got.map((a) => a.id)).size).toBe(4);
+  it('is every archetype of the chosen planet, in the menu’s order (client 2026-12-01: no random draw)', () => {
+    for (const p of GACHA_PLANETS) {
+      const got = gachaArchetypesOf(p.id);
+      expect(got.map((a) => a.id)).toEqual(p.archetypes.map((a) => a.id));
+      expect(got).toHaveLength(LOOK_GACHA_PULL);
       for (const a of got) expect(gachaArchetype(a.id)?.planet).toBe(p.id);
     }
+    // a copy: the menu is never changed through it
+    gachaArchetypesOf('earth').pop();
+    expect(gachaArchetypesOf('earth')).toHaveLength(8);
+    expect(() => gachaArchetypesOf('sun')).toThrow();
   });
-  it('can draw every archetype (no one left out), even with a rand at its ends', () => {
-    const seen = new Set<string>();
-    for (let k = 0; k < 400; k++) for (const a of drawArchetypes('neptune')) seen.add(a.id);
-    expect(seen.size).toBe(8);
-    expect(drawArchetypes('earth', 4, () => 0.9999999).map((a) => a.id)).toHaveLength(4);
-    expect(new Set(drawArchetypes('earth', 4, () => 0).map((a) => a.id)).size).toBe(4);
-    expect(() => drawArchetypes('sun')).toThrow();
+  it('the choice opens when all are there, or after the wait with at least four ready', () => {
+    expect(LOOK_GACHA_MIN_READY).toBe(4);
+    expect(gachaCanChoose(8, true, false)).toBe(true);
+    expect(gachaCanChoose(3, true, false)).toBe(true); // all done, some left out
+    expect(gachaCanChoose(0, true, true)).toBe(false);
+    expect(gachaCanChoose(7, false, false)).toBe(false);
+    expect(gachaCanChoose(3, false, true)).toBe(false);
+    expect(gachaCanChoose(4, false, true)).toBe(true);
   });
   it('M-R370: the key avoids the costume colour — the colour’s first key the archetype does not hold; おまかせ its own', () => {
     expect(gachaKey({ key: 'magenta' }, 'red')).toBe('green');
@@ -62,13 +68,15 @@ describe('a pull', () => {
           if (c.id === 'red' || c.id === 'pink') expect(k).not.toMatch(/red|magenta/);
         }
   });
-  it('the first pull of a round is free, every re-roll paid (MakeKind lookGacha; the first one absorbed)', () => {
-    expect(lookGachaPaid(0)).toBe(false);
-    expect(lookGachaPaid(1)).toBe(true);
-    expect(lookGachaPaid(5)).toBe(true);
-    expect(MAKE_KINDS).toContain('lookGacha');
+  it('a pull is free (absorbed as lookGachaFirst, ≈ ¥25 for the 8); the re-roll kind is retired', () => {
+    expect(MAKE_KINDS).not.toContain('lookGacha');
     expect(MAKE_KINDS).not.toContain('lookPick4');
+    expect(usageLineOf('lookGacha')).toBe('usage:art'); // old rows
     expect(ABSORBED_FEATURES).toContain('lookGachaFirst');
+    const yen = estimateJpy(lookGachaPullEstimate(), DEFAULT_COST_RATES);
+    expect(yen).toBeGreaterThan(23);
+    expect(yen).toBeLessThan(28);
+    expect(LOOK_GACHA_MAX_PULLS).toBe(3);
     expect(gachaPullsOf({ [LOOK_GACHA_KEY]: '2' })).toBe(2);
     expect(gachaPullsOf({})).toBe(0);
     expect(gachaPullsOf(null)).toBe(0);

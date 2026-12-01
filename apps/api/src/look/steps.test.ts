@@ -1,4 +1,4 @@
-import { LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
+import { gachaArchetypesOf, LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { LookStepsService, stepsOf } from './steps.service';
@@ -10,7 +10,7 @@ async function pic(fill = '#e05050') {
   return sharp(dot).png().toBuffer();
 }
 
-function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once' } = {}) {
+function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once'; /** these calls (1-based) throw */ failCalls?: number[]; /** the planet's first look fails every time (its seed is 0, and 10 when painted again) */ failFirst?: boolean; /** more than this many at once: Runware's concurrentRequestLimitExceeded */ refuseAbove?: number } = {}) {
   const user: Record<string, unknown> = {
     id: 'u',
     email: 'u@example.com',
@@ -45,11 +45,31 @@ function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail
     getOwned: async (_u: string, id: string, kind: string) => stored.find((m) => m.id === id && m.kind === kind) ?? null,
   };
   const prompts: { prompt: string; refs: number }[] = [];
+  let running = 0;
+  let peak = 0;
+  let refused = false;
+  let peakAfter = 0;
   const painter = {
     name: 'fake',
-    generate: async (prompt: string, _i: number, refs: unknown[] = []) => {
+    generate: async (prompt: string, i: number, refs: unknown[] = []) => {
       prompts.push({ prompt, refs: refs.length });
+      const n = prompts.length;
+      running++;
+      peak = Math.max(peak, running);
+      if (refused) peakAfter = Math.max(peakAfter, running);
+      try {
+        await new Promise((r) => setTimeout(r, 5));
+        if (o.refuseAbove && running > o.refuseAbove) {
+          refused = true;
+          throw new Error('runware 400 [{"code":"concurrentRequestLimitExceeded"}]');
+        }
+      } finally {
+        running--;
+      }
       if (o.fail) throw new Error('painter down');
+      if (o.failCalls?.includes(n)) throw new Error('painter hiccup');
+      // the seed of a gacha look is its place in the planet (+10 when painted again): the 1st archetype always fails
+      if (o.failFirst && i % 10 === 0 && prompt.startsWith('Rules first:')) throw new Error('painter refuses this one');
       if (o.same === 'always' || (o.same === 'once' && prompts.length === 1)) return { data: await pic(), mime: 'image/png' };
       return { data: await pic('#50e050'), mime: 'image/png' };
     },
@@ -88,7 +108,7 @@ function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail
     },
   };
   const s = new LookStepsService(db as never, media as never, painter as never, { name: 'mock' } as never, ledger as never, look as never, painter as never);
-  return { s, user, prompts, charged, refunded, worn, confirmed, stored, cuts, balance: () => balance };
+  return { s, user, prompts, charged, refunded, worn, confirmed, stored, cuts, balance: () => balance, peak: () => peak, peakAfterRefusal: () => peakAfter };
 }
 
 describe('{bati} の進化 (D03-S005b)', () => {
@@ -160,9 +180,9 @@ describe('{bati} の進化 (D03-S005b)', () => {
     expect(t.balance()).toBe(88);
     expect(stepsOf(t.user as never, 'bati')).toMatchObject({ used: 0, url: null });
     expect(t.stored).toEqual([]);
-    // a gacha pull the same: none cut cleanly → nothing shown, nothing counted (the first pull is free anyway)
-    const four = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'earth', colour: 'red' }, 'https://x');
-    expect(four).toEqual({ candidates: [], mana: 0, pulls: 0 });
+    // a gacha pull the same: none cut cleanly → nothing shown, nothing counted (a pull is free anyway)
+    const none = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'earth', colour: 'red' }, 'https://x');
+    expect(none).toEqual({ candidates: [], pulls: 0 });
     expect(t.balance()).toBe(88);
   });
 
@@ -296,57 +316,79 @@ describe('{bati} の進化: who may', () => {
 });
 
 describe('{name} の姿 — the planet gacha (D03-S004, client 2026-12-01)', () => {
-  it('four DIFFERENT archetypes of the chosen planet, in the chosen colour, painted and cut at once; the first pull free, a re-roll paid; the one tapped is confirmed with the profile look’s mana', async () => {
+  it('ALL 8 archetypes of the chosen planet, in the chosen colour, painted and cut at once, each handed over as it is ready; free; the one chosen is confirmed with the profile look’s mana', async () => {
     const t = make();
-    const one = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'neptune', colour: 'green' }, 'https://x');
-    expect(one.candidates).toHaveLength(4);
-    expect(new Set(one.candidates.map((c) => c.archetype)).size).toBe(4);
-    expect(one.candidates.every((c) => c.archetype.startsWith('neptune-'))).toBe(true);
-    expect(one).toMatchObject({ mana: 0, pulls: 1 });
+    const seen: string[] = [];
+    const one = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'neptune', colour: 'green' }, 'https://x', false, (c) => seen.push(c.archetype));
+    expect(one.candidates).toHaveLength(8);
+    expect(one.candidates.map((c) => c.archetype)).toEqual(gachaArchetypesOf('neptune').map((a) => a.id));
+    expect([...seen].sort()).toEqual(one.candidates.map((c) => c.archetype).sort());
+    expect(one).toMatchObject({ pulls: 1 });
+    expect(one).not.toHaveProperty('mana');
     expect(t.charged).toEqual([]);
     // the rules first, the colour slot, the words instead of a photo, a key that is not the costume's green
+    expect(t.prompts).toHaveLength(8);
     expect(t.prompts.every((p) => p.prompt.startsWith('Rules first:') && p.prompt.includes('fresh leaf green (#3FA65B)') && p.prompt.includes('銀色の髪の旅人') && !p.prompt.includes('chroma-key green'))).toBe(true);
     expect(t.prompts.every((p) => p.refs === 0)).toBe(true);
-    expect(t.cuts).toHaveLength(4);
+    expect(t.cuts).toHaveLength(8);
     expect(t.cuts.every((k) => k !== 'green')).toBe(true);
     expect(t.stored.every((m) => m.kind === 'avatar')).toBe(true);
-    // 〔もう一度呼び出す〕: paid
-    const two = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'neptune', colour: 'omakase' }, 'https://x');
-    expect(two).toMatchObject({ mana: MAKE_COST.lookGacha, pulls: 2 });
-    expect(t.charged).toEqual(['lookGacha']);
-    // tap one → it is the round's picture → decided: worn and confirmed (the first look: confirmFirstLook)
-    await t.s.base('u', two.candidates[1].id);
+    // all 8 asked at once (the pool's 8)
+    expect(t.peak()).toBe(8);
+    // choose one → it is the round's picture → decided: worn and confirmed (the first look: confirmFirstLook)
+    await t.s.base('u', one.candidates[5].id);
     const f = await t.s.fix('u', 'self', 'https://x');
-    expect(t.worn).toEqual([`self:${two.candidates[1].url}`]);
+    expect(t.worn).toEqual([`self:${one.candidates[5].url}`]);
     expect(t.confirmed).toEqual([true]);
     expect(f.mana).toBe(MAKE_COST.profileLook);
     expect(f.steps.fixed).toBe(true);
-    expect(t.balance()).toBe(Math.round((88 - MAKE_COST.lookGacha - MAKE_COST.profileLook) * 10) / 10);
+    expect(t.balance()).toBe(Math.round((88 - MAKE_COST.profileLook) * 10) / 10);
   });
 
-  it('a photo is the reference of all four; refused for an account whose photo may not be used (the words instead)', async () => {
+  it('a photo is the reference of all 8; refused for an account whose photo may not be used (the words instead)', async () => {
     const photo = { mime: 'image/jpeg' as const, data: Buffer.from('jpeg'.repeat(60)).toString('base64') };
     const t = make();
     await expect(t.s.gacha('u', { photo, planet: 'earth', colour: 'red' }, 'https://x')).rejects.toMatchObject({ response: { error: { code: 'PHOTO_NOT_ALLOWED' } } });
     expect(t.prompts).toHaveLength(0);
     const ok = make({ media: true });
     await ok.s.gacha('u', { photo, planet: 'earth', colour: 'red' }, 'https://x');
-    expect(ok.prompts.map((p) => p.refs)).toEqual([1, 1, 1, 1]);
+    expect(ok.prompts.map((p) => p.refs)).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
     expect(ok.prompts.every((p) => p.prompt.includes('attached photo'))).toBe(true);
   });
 
-  it('a re-roll without the mana is refused before anything is painted; a pull that brought nothing gives it back', async () => {
-    const t = make({ balance: 1 });
-    await t.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x');
-    const painted = t.prompts.length;
-    await expect(t.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x')).rejects.toThrow('NO_MANA');
-    expect(t.prompts).toHaveLength(painted);
+  it('a look that failed is painted once more; failed again it is left out', async () => {
+    // the 2nd and the 3rd call fail once each (painted again: 8 come); a look whose two tries both fail is left out
+    const t = make({ failCalls: [2, 3] });
+    const r = await t.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x');
+    expect(r.candidates).toHaveLength(8);
+    expect(t.prompts).toHaveLength(10);
+    const u = make({ failFirst: true });
+    const r2 = await u.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x');
+    expect(r2.candidates).toHaveLength(7);
+    expect(u.prompts).toHaveLength(9);
+  });
+
+  it('Runware refuses the burst of 8: the pool narrows to 4 and the refused ones are asked again', async () => {
+    const t = make({ refuseAbove: 4 });
+    const r = await t.s.gacha('u', { wish: '旅人', planet: 'venus', colour: 'omakase' }, 'https://x');
+    expect(r.candidates).toHaveLength(8);
+    expect(t.peakAfterRefusal()).toBeLessThanOrEqual(4);
+  });
+
+  it('free, but a resident has three pulls; a pull that brought nothing is not counted', async () => {
     const bad = make({ badCut: true });
-    (bad.user.onboardingJson as Record<string, string>)['gacha.self'] = '1';
     const r = await bad.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x');
-    expect(r).toMatchObject({ candidates: [], mana: 0, pulls: 1 });
-    expect(bad.charged).toEqual(['lookGacha']);
-    expect(bad.refunded).toEqual(['lookGacha']);
+    expect(r).toEqual({ candidates: [], pulls: 0 });
+    expect(bad.charged).toEqual([]);
+    expect(bad.prompts).toHaveLength(16); // each painted twice
+    const t = make();
+    for (let k = 1; k <= 3; k++) expect((await t.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x')).pulls).toBe(k);
+    const painted = t.prompts.length;
+    await expect(t.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x')).rejects.toMatchObject({ status: 409, response: { error: { code: 'LOOK_GACHA_DONE' } } });
+    expect(t.prompts).toHaveLength(painted);
+    expect(t.charged).toEqual([]);
+    // the operator's admin token lifts it
+    expect((await t.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'blue' }, 'https://x', true)).pulls).toBe(4);
   });
 
   it('after it is confirmed a resident’s look stays as it is; an Obolo Order member opens a new round', async () => {

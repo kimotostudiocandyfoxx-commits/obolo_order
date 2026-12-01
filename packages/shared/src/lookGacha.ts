@@ -5,21 +5,37 @@ import { GACHA_PALETTE, GACHA_PLANETS } from './lookGachaData';
  * Client 2026-11-30 / 12-01 (prototype design/look-lab/, sheets design/refs/2026-11-30-look-gacha/ and
  * 2026-12-01-flash-tuning/): the member's own space look on day 2 (D03-S004) is a "planet gacha" —
  *   photo (or, when no photo may be used, the look said in words) → a favourite COLOUR (glowing orbs over the bowl) →
- *   a favourite PLANET (9, a carousel; the highlighted one shows its 8 archetypes as silhouettes) → 4 looks appear, each a
- *   DIFFERENT archetype drawn at random from that planet's 8 → one is tapped and becomes the profile look.
- * 〔もう一度呼び出す〕 draws 4 again: the first pull of a round is free, every re-roll costs MakeKind 'lookGacha'.
- * Painted by LOOK_GACHA_MODEL at LOOK_GACHA_SIZE, the four at once, each on its own key colour (gachaKey, M-R370), cut out
- * by the shared model-first cut (apps/api media/cutting.ts). Nothing is rarer than anything else: no odds to show.
+ *   a favourite PLANET (9, a carousel; the highlighted one shows its 8 archetypes as silhouettes) → ALL 8 archetypes of
+ *   that planet are painted at once and appear as each is ready → one is chosen and becomes the profile look.
+ * Client decision 2026-12-01 (design/refs/2026-12-01-look-gacha-8/): no random draw of four and no re-roll
+ * (〔もう一度呼び出す〕 is gone) — one pull paints the planet's 8, in parallel, and the member chooses out of all 8 (a
+ * shorter wait than pull + re-roll, and a nicer choice). A pull is free for the member (run as the absorbed feature
+ * 'lookGachaFirst', ≈ ¥25 for the 8 with their cuts); a resident has LOOK_GACHA_MAX_PULLS of them (a reload, a failed
+ * pull) — a pull that brought nothing is not counted.
+ * Painted by LOOK_GACHA_MODEL at LOOK_GACHA_SIZE, each on its own key colour (gachaKey, M-R370), cut out by the shared
+ * model-first cut (apps/api media/cutting.ts); a look that failed is painted once more, then left out. Nothing is rarer
+ * than anything else: no odds to show.
  * The menu itself (planets, archetypes, palette) is generated from design/look-lab/archetypes.json into lookGachaData.ts
  * (scripts/look-lab/gacha-export.mjs); the costume words stay in packages/ai.
  */
 export const LOOK_GACHA_MODEL = 'bytedance:seedream@5.0-flash';
 /** 3:4, the size the flash tuning painted at (design/look-lab/flash-queue.json) */
 export const LOOK_GACHA_SIZE: readonly [number, number] = [1248, 1664];
-/** the looks in one pull */
-export const LOOK_GACHA_PULL = 4;
-/** where the pulls of the round are counted on the account (onboardingJson): the first is free */
+/** the looks in one pull: every archetype of the planet (8) */
+export const LOOK_GACHA_PULL = 8;
+/** where the pulls are counted on the account (onboardingJson) */
 export const LOOK_GACHA_KEY = 'gacha.self';
+/** the pulls a resident has (all free; a reload or a lost connection may need a second one) */
+export const LOOK_GACHA_MAX_PULLS = 3;
+/** how many paintings run at once, and how many after Runware refused a burst (concurrentRequestLimitExceeded) */
+export const LOOK_GACHA_AT_ONCE = 8;
+export const LOOK_GACHA_AT_ONCE_FALLBACK = 4;
+/**
+ * the screen: the choice opens when every look is there, or — some still painting — after this long with at least
+ * LOOK_GACHA_MIN_READY ready (the late ones still come in)
+ */
+export const LOOK_GACHA_WAIT_MS = 50_000;
+export const LOOK_GACHA_MIN_READY = 4;
 
 export type GachaKeyName = 'green' | 'magenta' | 'blue' | 'red' | 'cyan';
 export interface GachaArchetype {
@@ -65,18 +81,15 @@ export function gachaArchetype(id: string): (GachaArchetype & { planet: string }
   return undefined;
 }
 
-/** `n` DIFFERENT archetypes of the planet, at random (a partial Fisher–Yates; `rand` in [0, 1)) */
-export function drawArchetypes(planet: string, n: number = LOOK_GACHA_PULL, rand: () => number = Math.random): GachaArchetype[] {
+/** a pull's looks: every archetype of the planet, in the menu's order */
+export function gachaArchetypesOf(planet: string): GachaArchetype[] {
   const p = gachaPlanet(planet);
   if (!p) throw new Error(`unknown planet ${planet}`);
-  const a = [...p.archetypes];
-  const k = Math.min(n, a.length);
-  for (let i = 0; i < k; i++) {
-    const j = i + Math.floor(Math.max(0, Math.min(0.999999, rand())) * (a.length - i));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a.slice(0, k);
+  return [...p.archetypes];
 }
+
+/** the screen may choose: every look there, or the wait is over with enough of them ready */
+export const gachaCanChoose = (ready: number, allDone: boolean, waited: boolean): boolean => ready > 0 && (allDone || (waited && ready >= LOOK_GACHA_MIN_READY));
 
 const KEY_NAMES: readonly GachaKeyName[] = ['green', 'magenta', 'blue', 'red', 'cyan'];
 const asKey = (k: string | undefined): GachaKeyName | null => (k && (KEY_NAMES as readonly string[]).includes(k) ? (k as GachaKeyName) : null);
@@ -92,9 +105,6 @@ export function gachaKey(a: Pick<GachaArchetype, 'key' | 'avoidKeys'>, colour: s
   const k = c.keys.find((x) => !(a.avoidKeys ?? []).includes(x));
   return asKey(k) ?? own;
 }
-
-/** a re-roll is paid; the first pull of a round is free (pulls: the pulls made before this one) */
-export const lookGachaPaid = (pulls: number): boolean => Math.max(0, Math.floor(Number(pulls) || 0)) > 0;
 
 const Picture = z.object({ mime: z.enum(['image/jpeg', 'image/png', 'image/webp']), data: z.string().min(100).max(2_000_000) });
 
@@ -120,10 +130,9 @@ export interface LookGachaCandidate {
   archetype: string;
 }
 export interface LookGachaResult {
+  /** the looks that came, in the planet's order (a look that failed twice is left out) */
   candidates: LookGachaCandidate[];
-  /** the mana this pull took (0: the free first pull, or nothing came) */
-  mana: number;
-  /** the pulls of this round so far, this one included */
+  /** the pulls so far, this one included */
   pulls: number;
 }
 

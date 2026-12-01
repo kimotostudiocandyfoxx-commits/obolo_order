@@ -1,4 +1,4 @@
-import type { PlanetWorkKind, WorkScope } from '@obolo/shared';
+import type { LookGachaCandidate, LookGachaResult, PlanetWorkKind, WorkScope } from '@obolo/shared';
 import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, Paid } from './types';
 import { ApiError } from './types';
@@ -805,8 +805,47 @@ export class HttpApi implements Api {
   lookStep(body: Parameters<Api['lookStep']>[0]) {
     return this.req<Awaited<ReturnType<Api['lookStep']>>>('POST', '/me/look/steps', body);
   }
-  lookGacha(body: Parameters<Api['lookGacha']>[0]) {
-    return this.req<Awaited<ReturnType<Api['lookGacha']>>>('POST', '/me/look/steps/gacha', body);
+  /** POST /me/look/steps/gacha/stream (Server-Sent Events): a `look` as each is ready, then `done` or `error` */
+  async lookGacha(body: Parameters<Api['lookGacha']>[0], onLook?: Parameters<Api['lookGacha']>[1]) {
+    const headers: Record<string, string> = { 'content-type': 'application/json', accept: 'text/event-stream' };
+    const token = tokenStore.get();
+    if (token) headers.authorization = `Bearer ${token}`;
+    let res: Response;
+    try {
+      res = await fetch(`${this.base}/me/look/steps/gacha/stream`, { method: 'POST', headers, body: JSON.stringify(body) });
+    } catch {
+      throw new ApiError(0, 'NETWORK', 'Network error');
+    }
+    if (!res.ok || !res.body) {
+      const json = (await res.json().catch(() => null)) as { error?: { code: string; message: string } } | null;
+      if (res.status === 401) tokenStore.lost();
+      throw new ApiError(res.status, json?.error?.code ?? 'ERROR', json?.error?.message ?? res.statusText);
+    }
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    const seen: LookGachaCandidate[] = [];
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      let cut: number;
+      while ((cut = buf.indexOf('\n\n')) >= 0) {
+        const block = buf.slice(0, cut);
+        buf = buf.slice(cut + 2);
+        const event = /^event: (.+)$/m.exec(block)?.[1];
+        const data = /^data: (.*)$/m.exec(block)?.[1];
+        if (!event || data === undefined) continue; // the keep-alive comment
+        const json = JSON.parse(data) as LookGachaCandidate & LookGachaResult & { code?: string; message?: string; status?: number };
+        if (event === 'look') {
+          seen.push(json);
+          onLook?.(json);
+        } else if (event === 'done') return json as LookGachaResult;
+        else if (event === 'error') throw new ApiError(json.status ?? 502, json.code ?? 'LOOK_STEP_FAILED', json.message || 'Look gacha error');
+      }
+    }
+    // the line was cut after some looks came: those stay to choose from
+    if (seen.length) return { candidates: seen, pulls: 0 };
+    throw new ApiError(502, 'LOOK_STEP_FAILED', 'The pull was cut off');
   }
   lookStepBase(mediaId: string) {
     return this.req<Awaited<ReturnType<Api['lookStepBase']>>>('POST', '/me/look/steps/base', { mediaId });

@@ -121,7 +121,7 @@ export const LookStepBody = z.object({
 });
 export type LookStepBody = z.infer<typeof LookStepBody>;
 
-/** one of the four looks of a pull (shared lookGacha.ts) becomes the round's picture */
+/** the look chosen out of a pull (the planet's 8, shared lookGacha.ts) becomes the round's picture */
 export const LookBaseBody = z.object({ mediaId: z.string().uuid() });
 export type LookBaseBody = z.infer<typeof LookBaseBody>;
 
@@ -149,7 +149,7 @@ export interface LookStepResult {
 export interface LookStepsInfo {
   bati: LookStepView;
   self: LookStepView;
-  prices: { step: number; gacha: number; fix: number; birth: number };
+  prices: { step: number; fix: number; birth: number };
 }
 
 /**

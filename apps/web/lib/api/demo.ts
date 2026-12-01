@@ -229,7 +229,7 @@ import { getBlob, putBlob } from './idb';
 import { demoUnfurl } from './demoUnfurl';
 import { tokenStore } from './token';
 import { ApiError, type Api, type BuddyChatOpts, type Paid } from './types';
-import { afterLookStep, backLookStep, canLookStep, canLookStepBack, drawArchetypes, EMPTY_LOOK_STEPS, foodNameByRules, lookStepView, type LookGachaResult, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
+import { afterLookStep, backLookStep, canLookStep, canLookStepBack, EMPTY_LOOK_STEPS, gachaArchetypesOf, LOOK_GACHA_MAX_PULLS, foodNameByRules, lookStepView, type LookGachaResult, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
 import { BIRTH_YEAR_REQUIRED_WORDS, clampVoiceTune, CUTE_VOICE_RATE, cuteVoiceMana, isDefaultVoiceTune, isVoiceVersion, validBirthYear, VOICE_TUNE_DEFAULT, type VoiceVersion } from '@obolo/shared';
 import { incantNorm, premiumRequest, songVoiceKey, songVoiceQuote, type IncantView, type SongVoiceQuoteView, type SongVoiceUseView, type SongVoiceVersion } from '@obolo/shared';
 
@@ -2901,7 +2901,7 @@ export class DemoApi implements Api {
     return {
       bati: lookStepView(this.stepRound('bati'), this.wornOf('bati')),
       self: lookStepView(this.stepRound('self'), this.wornOf('self')),
-      prices: { step: MAKE_COST.lookStep, gacha: MAKE_COST.lookGacha, fix: MAKE_COST.profileLook, birth: MAKE_COST.batiBirth },
+      prices: { step: MAKE_COST.lookStep, fix: MAKE_COST.profileLook, birth: MAKE_COST.batiBirth },
     };
   }
   async lookStep(body: Parameters<Api['lookStep']>[0]): Promise<LookStepResult> {
@@ -2924,11 +2924,13 @@ export class DemoApi implements Api {
     return { who: body.who, steps: lookStepView(next, this.wornOf(body.who)), mana: MAKE_COST.lookStep };
   }
   /**
-   * client 2026-12-01: the own-look planet gacha, like the API (LookStepsService.gacha) — four different archetypes of the
-   * chosen planet; the pictures are the prototype's looks of those archetypes (public/look/gacha/demo, made by
-   * scripts/look-lab/gacha-app-assets.py), the same for every colour. The first pull free, a re-roll charged.
+   * client 2026-12-01: the own-look planet gacha, like the API (LookStepsService.gacha) — ALL 8 archetypes of the chosen
+   * planet, each handed to `onLook` as it is ready (here at staggered times, like the real 8 coming in over ~20–40 s,
+   * shortened); the pictures are the prototype's looks of those archetypes (public/look/gacha/demo, made by
+   * scripts/look-lab/gacha-app-assets.py), the same for every colour. Free; LOOK_GACHA_MAX_PULLS pulls.
+   * `?gachaSlow=1` holds the last look back past the screen's wait (LOOK_GACHA_WAIT_MS) to see the early choice.
    */
-  async lookGacha(body: Parameters<Api['lookGacha']>[0]): Promise<LookGachaResult> {
+  async lookGacha(body: Parameters<Api['lookGacha']>[0], onLook?: Parameters<Api['lookGacha']>[1]): Promise<LookGachaResult> {
     demoUnlocked(this.s.users[this.uid()]);
     const wish = (body.wish ?? '').trim();
     if (wish && !body.photo) {
@@ -2937,13 +2939,30 @@ export class DemoApi implements Api {
     }
     const key = `obolo.gacha.${this.uid()}`;
     const pulls = Number(localStorage.getItem(key) ?? 0) || 0;
-    if (pulls > 0) this.charge('lookGacha');
-    await new Promise((r) => setTimeout(r, 2400));
-    const candidates = drawArchetypes(body.planet).map((a) => ({ id: uid(), url: `/look/gacha/demo/${a.id}.webp`, archetype: a.id }));
+    if (pulls >= LOOK_GACHA_MAX_PULLS) throw new ApiError(409, 'LOOK_GACHA_DONE', '、、、器の水は、もう眠ってしまった。用意された姿から、選んでくれ。');
+    const slow = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gachaSlow');
+    // the order they finish in: not the menu's (a real pull finishes in any order)
+    const all = gachaArchetypesOf(body.planet);
+    const order = [3, 0, 6, 1, 5, 7, 2, 4];
+    const candidates = all.map((a) => ({ id: uid(), url: `/look/gacha/demo/${a.id}.webp`, archetype: a.id }));
+    await Promise.all(
+      order.map(
+        (k, n) =>
+          new Promise<void>((done) =>
+            setTimeout(
+              () => {
+                onLook?.(candidates[k]);
+                done();
+              },
+              slow && n === order.length - 1 ? 62_000 : 3200 + n * 900,
+            ),
+          ),
+      ),
+    );
     this.lookCache = [...this.lookCache, ...candidates];
     this.saveRound('self', { ...EMPTY_LOOK_STEPS });
     localStorage.setItem(key, String(pulls + 1));
-    return { candidates, mana: pulls > 0 ? MAKE_COST.lookGacha : 0, pulls: pulls + 1 };
+    return { candidates, pulls: pulls + 1 };
   }
   async lookStepBase(mediaId: string): Promise<LookStepResult> {
     const c = this.lookCache.find((x) => x.id === mediaId);

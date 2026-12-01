@@ -13,13 +13,13 @@ import type { Step } from './script';
  *    「魔法、使えるのですか？」, the 「引っかけ問題」)
  *  - on the Moon (M-R350, client 2026-11-29; script P02/c01.md): 「魔法の星、月へ、ようこそ」 (D03-S003), then KIMORIN's dragon as the
  *    quick example (OBOLON casts; he comes back in the lab coat), the visitor's own look cast by OBOLON (D03-S004, client
- *    2026-12-01: the planet gacha — selfie → colour → planet → four looks → one tapped, confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
+ *    2026-12-01: the planet gacha — selfie → colour → planet → all 8 looks of the planet → one chosen, confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
  *    turns KIMORIN into the red robe, hood and round sunglasses, no wing, for the rest of the day), the eggs (moon = ♀, sun = ♂, shown
  *    only as a small mark once {bati} is born), うんちピンポンくん, {bati} born from the food's name and named, the voice,
  *    {bati}'s evolution (D03-S005b), {bati}'s chat (D03-S008) and sleep on the Moon (D03-S009). No name is asked on
  *    day 2 any more: the name told on day 1 is {neo} too (the old D03-S004c is gone). Bluena comes on the morning of day 3.
- *  - mana: every picture is taken from the gem as it is made — the birth, each step ({mana_step}), a re-roll of the own
- *    look's gacha (lookGacha; the first pull is free) and the confirmed look ({mana_fix}); the numbers are the live
+ *  - mana: every picture is taken from the gem as it is made — the birth, each step ({mana_step}) and the confirmed look
+ *    ({mana_fix}); the own look's gacha is free (its 8 pictures absorbed, no re-roll); the numbers are the live
  *    prices (MAKE_COST is their fallback).
  * Pictures: Seedance motions d2-* (each starting and ending on the stills around it), the Day-1 motions for
  * the HQ (d1-gate-loop, 9, 11, 12), Seedream stills s/d2-*.
@@ -422,9 +422,9 @@ export const DAY2: Step[] = [
   // magic, before {bati} is born) — a planet gacha: the selfie on the bowl's water (an in-app front camera only; no photo
   // may be used — under 13, 13〜15 without the guardian's consent, M-R250 — or the camera refused: the look in words) →
   // the favourite colour (glowing orbs over the bowl) → the favourite planet (9, a carousel; its 8 silhouettes above it) →
-  // four looks of four archetypes of that planet appear out of the water (〔もう一度呼び出す〕: a re-roll, its own small
-  // mana; the first pull is free) → the one tapped is the look, confirmed at once ({mana_fix}: the expressions, the back
-  // view, the figures on every planet). No transform steps in the story any more (the hologram panel stays for a later
+  // client decision 2026-12-01: all 8 archetypes of that planet are painted at once and come out of the water as each is
+  // ready (8 orbs in two arcs; free, no re-roll) → an 8-way choice, a tap shows it larger, 〔この姿にする〕 makes it the
+  // look, confirmed at once ({mana_fix}: the expressions, the back view, the figures on every planet). No transform steps in the story any more (the hologram panel stays for a later
   // change outside it). One pass; no name is asked (the day-1 name is kept).
   { t: 'scene', id: 'D03-S004' }, // 宇宙での姿
   // M-R364 (client 2026-11-29): the client's look-making music (media bucket, BGM_REMOTE) from here — before the photo —

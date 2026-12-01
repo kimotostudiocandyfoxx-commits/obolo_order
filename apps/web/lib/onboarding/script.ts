@@ -265,9 +265,9 @@ export type Step =
    * D03-S004 (client 2026-11-30 / 12-01; shared lookGacha.ts): one's own space look as a planet gacha
    * (components/look/LookGacha) — the selfie on the bowl's water (`camera`, an in-app front camera only; no photo may be
    * used, or the camera is refused: the look in words, `noCamera` / `words`) → the favourite colour (glowing orbs,
-   * `colour`) → the favourite planet (a carousel with its 8 silhouettes, `planet`) → `spell` while the water paints the
-   * four → four looks of four archetypes, 〔もう一度呼び出す〕 (a re-roll, paid) → the one tapped is the look, confirmed
-   * at once ({mana_fix}; the film of the bowl, the look full screen). Saves look, f_d03_photo, f_d03_card,
+   * `colour`) → the favourite planet (a carousel with its 8 silhouettes, `planet`) → `spell` while the water paints all
+   * 8 of the planet (client decision 2026-12-01; each comes out as it is ready) → `pick`: the 8-way choice, a tap shows it
+   * larger, 〔この姿にする〕 is the look (no re-roll), confirmed at once ({mana_fix}; the film of the bowl, the look full screen). Saves look, f_d03_photo, f_d03_card,
    * f_d03_colour, f_d03_planet, f_d03_pulls.
    */
   | { t: 'gacha'; camera: ScriptLine; noCamera: ScriptLine; words: ScriptLine; colour: ScriptLine; planet: ScriptLine; spell: ScriptLine; pick: ScriptLine }

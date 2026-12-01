@@ -1,6 +1,6 @@
 'use client';
 
-import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, MAKE_COST, formatMana, type GachaColour, type LookGachaBody, type LookGachaCandidate } from '@obolo/shared';
+import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { VoiceField } from '@/components/onboarding/StoryExtras';
@@ -19,20 +19,26 @@ import { FixFilm, TemplePlate, type Bowl, type StepLine } from './LookSteps';
  *  2. the favourite colour: glowing magic orbs, one a palette colour and a prismatic おまかせ, floating at different
  *     heights over the bowl; the one touched glows and sinks into the water.
  *  3. the favourite planet: the 9 in a carousel; above the highlighted one its 8 archetypes as dark silhouettes with a
- *     faint rim glow (public/look/gacha/sil), 「？ × 8」, its one line under it.
- *  4. the ritual while the four paint (~30 s): OBOLON's spell, the water glows, four orbs rise and breathe, then crack one
- *     by one into the silhouette of what they hold and the look (nothing is rarer than anything else: no odds).
- *  5. the four with their names; 〔もう一度呼び出す〕 draws four again (a re-roll: its own small mana, the first pull free);
- *     the one tapped is the look — worn and confirmed at once (POST base → fix: the profile look's mana, the
- *     expressions, the back view and the figures as before), the film of the bowl, the look full screen.
+ *     faint rim glow (public/look/gacha/sil), 「この8つの姿で、呼び出される」, its one line under it.
+ *  4. the ritual (client decision 2026-12-01: ALL 8 archetypes painted at once, design/refs/2026-12-01-look-gacha-8/):
+ *     OBOLON's spell, the water glows, 8 orbs rise from the bowl into two arcs of four and breathe; each cracks into its
+ *     silhouette and then its look as soon as that look is ready (the stream: getApi().lookGacha's onLook), in the
+ *     planet's order of places (nothing is rarer than anything else: no odds).
+ *  5. the 8-way choice (2×4, each with its name and one line): open when all 8 are there, or after LOOK_GACHA_WAIT_MS
+ *     with at least 4 ready (the late ones still come in; one that failed twice is left out). A tap opens it larger
+ *     (‹ › to the others) with 〔この姿にする〕 — no accidental pick — and that one is the look: worn and confirmed at
+ *     once (POST base → fix: the profile look's mana, the expressions, the back view and the figures as before), the
+ *     film of the bowl, the look full screen. No re-roll.
  */
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 const AGAIN = 'うまく描けなかった……もういちど';
 /** the shortest ritual (the orbs must be seen rising before they crack), and the time between two cracks */
-const RISE_MS = 5200;
-const CRACK_GAP_MS = 900;
+const RISE_MS = 4200;
+const CRACK_GAP_MS = 520;
 /** how long the silhouette shows before the look comes out of it */
 const SIL_MS = 520;
+/** the whole pull's longest wait (the looks that came by then stay to choose from) */
+const PULL_MAX_MS = 180_000;
 
 export interface GachaLines {
   camera: StepLine;
@@ -43,7 +49,7 @@ export interface GachaLines {
   spell: StepLine;
   pick: StepLine;
 }
-/** what the screen answered: `f_d03_photo`, `f_d03_card`, `f_d03_colour`, `f_d03_planet`, `f_d03_pulls` */
+/** what the screen answered: `f_d03_photo`, `f_d03_card` (1–8: the archetype's place on the planet), `f_d03_colour`, `f_d03_planet`, `f_d03_pulls` */
 export interface GachaFlags {
   photo?: 'camera' | 'words';
   card?: number;
@@ -56,10 +62,15 @@ type Phase = 'camera' | 'words' | 'colour' | 'planet' | 'ritual' | 'failed' | 'f
 
 const errLine = (e: unknown, fallback: string): string => {
   const x = e as { code?: string; message?: string } | null;
-  if (x?.code === 'NO_MANA') return '、、、マナが足りない。マナジェムを満たしてから、もう一度呼び出せ。今の4つから選ぶこともできる。';
-  if (x?.code === 'MODERATION' || x?.code === 'LOOK_LOCKED' || x?.code === 'LOOK_STEPS_DONE') return x.message || fallback;
+  if (x?.code === 'MODERATION' || x?.code === 'LOOK_LOCKED' || x?.code === 'LOOK_STEPS_DONE' || x?.code === 'LOOK_GACHA_DONE') return x.message || fallback;
   if (x?.code === 'PHOTO_NOT_ALLOWED') return 'ここでは、写真は使えません';
   return fallback;
+};
+/** an archetype's place on its planet (0–7): its orb's and its look's place */
+const placeOf = (archetype: string): number => {
+  const a = gachaArchetype(archetype);
+  const p = a && GACHA_PLANETS.find((x) => x.id === a.planet);
+  return Math.max(0, p?.archetypes.findIndex((x) => x.id === archetype) ?? 0);
 };
 
 export function LookGacha({
@@ -84,21 +95,17 @@ export function LookGacha({
   const [wish, setWish] = useState('');
   const [colour, setColour] = useState<string | null>(null);
   const [planet, setPlanet] = useState<string>('earth');
-  const [cands, setCands] = useState<LookGachaCandidate[] | null>(null);
+  const [cands, setCands] = useState<LookGachaCandidate[]>([]);
+  const [allDone, setAllDone] = useState(false);
+  const [waited, setWaited] = useState(false);
   const [pulls, setPulls] = useState(0);
   const [err, setErr] = useState<string | null>(null);
-  const [price, setPrice] = useState<number>(MAKE_COST.lookGacha);
+  const [spent, setSpent] = useState(false);
   const [picked, setPicked] = useState<LookGachaCandidate | null>(null);
   const [run, setRun] = useState(0);
   const ended = useRef(false);
   const fixing = useRef<Promise<unknown> | null>(null);
-
-  useEffect(() => {
-    getApi()
-      .lookStepsInfo()
-      .then((i) => i.prices?.gacha && setPrice(i.prices.gacha))
-      .catch(() => undefined);
-  }, []);
+  const pullId = useRef(0);
 
   const flags = (): GachaFlags => ({ photo: photo ? 'camera' : 'words', colour: colour ?? undefined, planet, pulls });
   const finish = (url: string | null, extra: GachaFlags = {}) => {
@@ -110,36 +117,59 @@ export function LookGacha({
   const pull = async () => {
     if (!colour) return;
     const body: LookGachaBody = { colour, planet, ...(photo ? { photo, via: 'camera' as const } : { wish: wish.trim() }) };
+    const me = ++pullId.current;
+    const mine = () => me === pullId.current;
     setErr(null);
-    setCands(null);
+    setCands([]);
+    setAllDone(false);
+    setWaited(false);
     setPicked(null);
     setRun((n) => n + 1);
     setPhase('ritual');
+    // the choice may open before the last ones (LOOK_GACHA_WAIT_MS with enough of them ready)
+    const wait = setTimeout(() => mine() && setWaited(true), LOOK_GACHA_WAIT_MS);
+    let got = 0;
+    const late = setTimeout(() => {
+      if (!mine()) return;
+      if (got) setAllDone(true);
+      else {
+        pullId.current++;
+        setErr(AGAIN);
+        setPhase('failed');
+      }
+    }, PULL_MAX_MS);
     try {
-      const r = await Promise.race([getApi().lookGacha(body), new Promise<never>((_, no) => setTimeout(() => no(new Error('timeout')), 180_000))]);
+      const r = await getApi().lookGacha(body, (c) => {
+        if (!mine()) return;
+        got++;
+        setCands((cs) => (cs.some((x) => x.id === c.id) ? cs : [...cs, c]));
+      });
+      if (!mine()) return;
       if (!r.candidates.length) {
         setErr(AGAIN);
         return setPhase('failed');
       }
-      setPulls(r.pulls);
-      setCands(r.candidates);
+      if (r.pulls) setPulls(r.pulls);
+      // whatever the stream missed (a proxy that buffered it): the final list
+      setCands((cs) => [...cs, ...r.candidates.filter((c) => !cs.some((x) => x.id === c.id))]);
+      setAllDone(true);
     } catch (e) {
+      if (!mine()) return;
       console.warn('look gacha: the pull failed', e);
-      const line = errLine(e, AGAIN);
-      // a re-roll refused (a short balance): the four of before stay to choose from
-      if ((e as { code?: string })?.code === 'NO_MANA' && cands?.length) {
-        setCands(cands);
-        setErr(line);
-        return;
-      }
-      setErr(line);
-      setPhase((e as { code?: string })?.code === 'MODERATION' && !photo ? 'words' : 'failed');
+      const code = (e as { code?: string })?.code;
+      setErr(errLine(e, AGAIN));
+      if (code === 'LOOK_GACHA_DONE') setSpent(true);
+      setPhase(code === 'MODERATION' && !photo ? 'words' : 'failed');
+    } finally {
+      clearTimeout(wait);
+      clearTimeout(late);
     }
   };
 
-  // tap one → it is the look: the round's picture, decided at once (asked while the film of the bowl plays)
+  // 〔この姿にする〕 → it is the look: the round's picture, decided at once (asked while the film of the bowl plays)
   const choose = (c: LookGachaCandidate) => {
     if (picked) return;
+    pullId.current++; // the late looks of this pull are not wanted any more
     setPicked(c);
     setErr(null);
     const asked = (async () => {
@@ -155,7 +185,7 @@ export function LookGacha({
     try {
       await fixing.current;
       setPhase('reveal');
-      setTimeout(() => finish(c?.url ?? null, { card: c && cands ? cands.findIndex((x) => x.id === c.id) + 1 : undefined }), 2800);
+      setTimeout(() => finish(c?.url ?? null, { card: c ? placeOf(c.archetype) + 1 : undefined }), 2800);
     } catch (e) {
       setErr(errLine(e, 'うまく決められなかった……もういちど'));
       setPicked(null);
@@ -226,25 +256,12 @@ export function LookGacha({
             />
           )}
           {phase === 'planet' && <PlanetCarousel line={lines.planet} planet={planet} onPlanet={setPlanet} onPull={() => void pull()} />}
-          {phase === 'ritual' && (
-            <Ritual
-              key={run}
-              bowl={bowl}
-              spell={lines.spell}
-              pick={lines.pick}
-              err={err}
-              cands={cands}
-              picked={picked}
-              price={price}
-              onChoose={choose}
-              onAgain={() => void pull()}
-            />
-          )}
+          {phase === 'ritual' && <Ritual key={run} bowl={bowl} spell={lines.spell} pick={lines.pick} err={err} cands={cands} allDone={allDone} waited={waited} picked={picked} onChoose={choose} />}
           {phase === 'failed' && (
             <>
               <Bubble line={{ name: 'OBOLON', text: err || AGAIN }} />
               <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 px-6 pb-10" style={{ fontFamily: SERIF }}>
-                <Gold onClick={() => void pull()}>もう一度</Gold>
+                {!spent && <Gold onClick={() => void pull()}>もう一度</Gold>}
                 <Plain onClick={() => setPhase('forms')}>用意された8つの姿から選ぶ</Plain>
               </div>
             </>
@@ -539,7 +556,6 @@ function PlanetCarousel({ line, planet, onPlanet, onPull }: { line: StepLine; pl
       <span aria-hidden className="pointer-events-none absolute inset-0 z-0 bg-black/45" />
       <Bubble line={line} />
       <div className="absolute inset-x-0 z-10 flex flex-col items-center" style={{ top: 'calc(env(safe-area-inset-top) + 9.6rem)', bottom: 0, fontFamily: SERIF }}>
-        <p className="text-[11px] tracking-[0.2em] text-white/55">えらんだ星の8つの姿から、きみの姿が生まれる</p>
         {/* the highlighted planet's 8 archetypes: dark silhouettes with a faint rim glow */}
         <div key={p.id} className="mt-2 grid w-full max-w-sm animate-[fadeIn_0.5s_ease-out] grid-cols-4 gap-x-1 gap-y-1 px-3" data-testid="gacha-silhouettes">
           {p.archetypes.map((a) => (
@@ -549,7 +565,7 @@ function PlanetCarousel({ line, planet, onPlanet, onPull }: { line: StepLine; pl
             </div>
           ))}
         </div>
-        <p className="mt-1 text-[15px] tracking-[0.2em] text-sky-200/80">？ × 8</p>
+        <p className="mt-1 text-[14px] tracking-[0.2em] text-sky-200/85" data-testid="gacha-eight">この8つの姿で、呼び出される</p>
         {/* the carousel: the highlighted planet big in the middle, two each side; a swipe or a tap moves it */}
         <div
           className="relative mt-1 h-[118px] w-full max-w-sm touch-pan-y select-none"
@@ -603,14 +619,16 @@ function PlanetCarousel({ line, planet, onPlanet, onPull }: { line: StepLine; pl
   );
 }
 
-// --- 4. the ritual, 5. the four ---------------------------------------------------------------------------------------
+// --- 4. the ritual, 5. the 8-way choice ---------------------------------------------------------------------------------
 
-/** where the four orbs float and the looks stand (percent of the screen: two by two above the bowl) */
+/**
+ * the 8 places (percent of the screen): two arcs of four over the bowl — the upper one bowed up, the lower one bowed down,
+ * like a ring; the archetype's place on its planet is its place here (the same order as the silhouettes)
+ */
+const COLS = [13, 37.7, 62.3, 87];
 const SPOTS: { left: number; top: number }[] = [
-  { left: 27, top: 33 },
-  { left: 73, top: 33 },
-  { left: 27, top: 62 },
-  { left: 73, top: 62 },
+  ...COLS.map((left, k) => ({ left, top: k === 0 || k === 3 ? 37 : 34.5 })),
+  ...COLS.map((left, k) => ({ left, top: k === 0 || k === 3 ? 63 : 65.5 })),
 ];
 
 function Ritual({
@@ -619,25 +637,29 @@ function Ritual({
   pick,
   err,
   cands,
+  allDone,
+  waited,
   picked,
-  price,
   onChoose,
-  onAgain,
 }: {
   bowl: Bowl;
   spell: StepLine;
   pick: StepLine;
   err: string | null;
-  cands: LookGachaCandidate[] | null;
+  /** the looks so far, as they came */
+  cands: LookGachaCandidate[];
+  /** the pull is over (every look there, or left out) */
+  allDone: boolean;
+  /** LOOK_GACHA_WAIT_MS has passed */
+  waited: boolean;
   picked: LookGachaCandidate | null;
-  price: number;
   onChoose: (c: LookGachaCandidate) => void;
-  onAgain: () => void;
 }) {
   const [risen, setRisen] = useState(false);
   const [minDone, setMinDone] = useState(false);
   const [cracked, setCracked] = useState(0);
   const [shown, setShown] = useState(0);
+  const [open, setOpen] = useState<string | null>(null);
   const from = (bowl.y / bowl.H) * 100;
   useEffect(() => {
     const a = requestAnimationFrame(() => requestAnimationFrame(() => setRisen(true)));
@@ -647,92 +669,170 @@ function Ritual({
       clearTimeout(t);
     };
   }, []);
-  const count = cands?.length ?? 0;
-  // the looks are there and the orbs have risen: they crack one by one — the silhouette first, then the look
+  const count = cands.length;
+  // a look is there and the orbs have risen: its orb cracks — the silhouette first, then the look (one after another)
   useEffect(() => {
-    if (!minDone || !count || cracked >= count) return;
+    if (!minDone || cracked >= count) return;
     const t = setTimeout(() => setCracked((c) => c + 1), cracked === 0 ? 200 : CRACK_GAP_MS);
     return () => clearTimeout(t);
   }, [minDone, count, cracked]);
   useEffect(() => {
     if (shown >= cracked) return;
-    const t = setTimeout(() => setShown(cracked), SIL_MS);
+    const t = setTimeout(() => setShown((s) => s + 1), SIL_MS);
     return () => clearTimeout(t);
   }, [cracked, shown]);
-  const all = count > 0 && shown >= count;
-  const line = err ? { name: 'OBOLON', text: err } : all ? pick : spell;
+  const over = allDone && shown >= count;
+  const can = gachaCanChoose(shown, over, waited);
+  const out = cands.slice(0, shown);
+  // the looks out of their orbs, in their places' order (the larger view moves through them)
+  const ready = [...out].sort((a, b) => placeOf(a.archetype) - placeOf(b.archetype));
+  const at = open ? ready.findIndex((c) => c.id === open) : -1;
+  const look = at >= 0 ? ready[at] : null;
+  const line = err ? { name: 'OBOLON', text: err } : can ? pick : spell;
+  const bySlot = new Map(cands.map((c, k) => [placeOf(c.archetype), { c, k }]));
   return (
     <>
-      <span aria-hidden className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-1000 ${all ? 'opacity-45' : 'opacity-20'}`} />
+      <span aria-hidden className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-1000 ${can ? 'opacity-50' : 'opacity-20'}`} />
       {/* the water glows while it paints */}
-      <span aria-hidden className={`ritual-pool pointer-events-none absolute rounded-[50%] ${all ? 'opacity-40' : ''}`} style={{ left: bowl.x - bowl.w * 0.46, top: bowl.y - bowl.w * 0.12, width: bowl.w * 0.92, height: bowl.w * 0.24 }} />
+      <span aria-hidden className={`ritual-pool pointer-events-none absolute rounded-[50%] ${over ? 'opacity-40' : ''}`} style={{ left: bowl.x - bowl.w * 0.46, top: bowl.y - bowl.w * 0.12, width: bowl.w * 0.92, height: bowl.w * 0.24 }} />
       <span aria-hidden className="mystic-motes pointer-events-none absolute inset-0" />
       <Bubble line={line} />
+      {/* the 8 orbs: they rise from the water into the two arcs and breathe until their look is there */}
       {SPOTS.map((s, i) => {
-        const gone = i < cracked;
-        const at = risen ? s : { left: (bowl.x / bowl.W) * 100, top: from };
+        const here = bySlot.get(i);
+        const gone = !!here && here.k < cracked;
+        const never = over && !here;
+        const p = risen ? s : { left: (bowl.x / bowl.W) * 100, top: from };
         return (
           <span
             key={`orb${i}`}
-            className={`pointer-events-none absolute z-10 h-[12svh] w-[12svh] rounded-full ${gone ? 'orb-burst' : risen ? 'orb-breath' : ''}`}
+            data-testid="gacha-orb"
+            className={`pointer-events-none absolute z-10 h-[9svh] w-[9svh] max-w-[22vw] rounded-full ${gone ? 'orb-burst' : risen ? 'orb-breath' : ''}`}
             style={{
-              left: `${at.left}%`,
-              top: `${at.top}%`,
+              left: `${p.left}%`,
+              top: `${p.top}%`,
               transform: 'translate(-50%, -50%)',
-              transition: gone ? undefined : `left 2.6s cubic-bezier(.3,.7,.2,1) ${i * 0.35}s, top 2.6s cubic-bezier(.3,.7,.2,1) ${i * 0.35}s, opacity 1s ${i * 0.35}s`,
-              opacity: risen && !(count > 0 && i >= count) ? 1 : 0,
-              animationDelay: gone ? '0s' : `${i * 0.3}s`,
+              transition: gone ? undefined : `left 2.4s cubic-bezier(.3,.7,.2,1) ${i * 0.18}s, top 2.4s cubic-bezier(.3,.7,.2,1) ${i * 0.18}s, opacity 1s ${never ? 0 : i * 0.18}s`,
+              opacity: risen && !never ? 1 : 0,
+              animationDelay: gone ? '0s' : `${i * 0.25}s`,
               background: 'radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(214,236,255,0.85) 28%, rgba(150,200,255,0.35) 55%, transparent 72%)',
-              boxShadow: '0 0 40px 10px rgba(170,215,255,0.35)',
+              boxShadow: '0 0 34px 8px rgba(170,215,255,0.32)',
             }}
           />
         );
       })}
-      {cands?.slice(0, cracked).map((c, i) => {
-        const s = SPOTS[i % SPOTS.length];
-        const me = picked?.id === c.id;
-        const away = !!picked && !me;
+      {/* the looks, each in its place, out of its orb */}
+      {cands.slice(0, cracked).map((c, k) => {
+        const s = SPOTS[placeOf(c.archetype)] ?? SPOTS[0];
         const a = gachaArchetype(c.archetype);
-        const out = i < shown;
+        const isOut = k < shown;
+        const me = picked?.id === c.id;
         return (
           <button
             key={c.id}
             type="button"
             data-testid="gacha-look"
-            onClick={() => onChoose(c)}
-            disabled={!all || !!picked}
-            className="absolute z-10 flex w-[46vw] max-w-[210px] flex-col items-center transition-all duration-700"
-            style={{ left: me ? '50%' : `${s.left}%`, top: me ? '48%' : `${s.top}%`, opacity: away ? 0 : 1, transform: `translate(-50%, -50%) scale(${me ? 1.4 : 1})` }}
+            data-archetype={c.archetype}
+            onClick={() => setOpen(c.id)}
+            disabled={!can || !isOut || !!picked}
+            aria-label={a?.ja}
+            className="absolute z-10 flex w-[24vw] max-w-[112px] flex-col items-center transition-all duration-700"
+            style={{ left: me ? '50%' : `${s.left}%`, top: me ? '46%' : `${s.top}%`, opacity: picked && !me ? 0 : 1, transform: `translate(-50%, -42%) scale(${me ? 2.1 : 1})`, zIndex: me ? 25 : undefined }}
           >
-            <span className="relative flex h-[24svh] w-full items-end justify-center">
-              {!out && (
+            <span className="relative flex h-[19svh] w-full items-end justify-center">
+              {!isOut && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/look/gacha/sil/${c.archetype}.webp`} alt="" className="form-pop max-h-[86%] max-w-full object-contain" />
+                <img src={`/look/gacha/sil/${c.archetype}.webp`} onError={(e) => ((e.currentTarget as HTMLImageElement).src = '/look/gacha/sil/generic.webp')} alt="" className="form-pop max-h-[86%] max-w-full object-contain" />
               )}
-              {out && (
+              {isOut && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={c.url} alt={a?.ja ?? ''} className="form-pop max-h-full max-w-full object-contain" style={{ filter: 'drop-shadow(0 0 16px rgba(190,225,255,0.55))' }} />
+                <img src={c.url} alt={a?.ja ?? ''} className="form-pop max-h-full max-w-full object-contain" style={{ filter: 'drop-shadow(0 0 12px rgba(190,225,255,0.55))' }} />
               )}
             </span>
-            {out && a && (
-              <span className="mt-0.5 flex max-w-full animate-[fadeIn_0.5s_ease-out] flex-col items-center" style={{ fontFamily: SERIF }}>
-                <span className="max-w-full truncate rounded-full bg-black/55 px-2.5 py-0.5 text-[13px] tracking-wider text-amber-50 [text-shadow:0_0_8px_rgba(255,214,140,0.7)]">{a.ja}</span>
-                {!picked && <span className="mt-0.5 line-clamp-2 px-1 text-center text-[10px] leading-snug text-white/75 [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{a.desc}</span>}
+            {isOut && a && !picked && (
+              <span className="mt-0.5 flex w-full animate-[fadeIn_0.5s_ease-out] flex-col items-center" style={{ fontFamily: SERIF }}>
+                <span className="max-w-full truncate rounded-full bg-black/55 px-2 py-0.5 text-[12px] tracking-wide text-amber-50 [text-shadow:0_0_8px_rgba(255,214,140,0.7)]">{a.ja}</span>
+                <span className="mt-0.5 line-clamp-2 px-0.5 text-center text-[9.5px] leading-snug text-white/75 [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{a.desc}</span>
               </span>
             )}
           </button>
         );
       })}
       {picked && <span className="pointer-events-none absolute inset-0 z-20 animate-[softFlash_0.9s_ease-out_both] bg-white" />}
-      {all && !picked && (
-        <div className="pb-safe absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-6 pb-7" style={{ fontFamily: SERIF }}>
-          <p className="mb-2 text-[11px] tracking-wider text-white/60">ひとつにふれると、それが{'きみ'}の姿になる</p>
-          <button type="button" onClick={onAgain} data-testid="gacha-again" className="rounded-full border border-white/30 bg-black/45 px-5 py-2 text-[13px] tracking-widest text-white/85 backdrop-blur-sm">
-            もう一度呼び出す<span className="ml-2 text-[11px] text-amber-100/70">マナ {formatMana(price)}</span>
-          </button>
+      {!picked && (
+        <div className="pb-safe pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-6 pb-6" style={{ fontFamily: SERIF }} data-testid="gacha-status">
+          {can ? (
+            <p className="text-[12px] tracking-wider text-white/70">ふれると、大きく見られる{over ? '' : `（あと${Math.max(0, LOOK_GACHA_PULL - shown)}つ、呼び出している）`}</p>
+          ) : (
+            <p className="text-[12px] tracking-[0.2em] text-sky-100/75">
+              呼び出している…… {shown} / {LOOK_GACHA_PULL}
+            </p>
+          )}
         </div>
       )}
+      {look && !picked && (
+        <LookPreview
+          look={look}
+          prev={at > 0 ? () => setOpen(ready[at - 1].id) : undefined}
+          next={at < ready.length - 1 ? () => setOpen(ready[at + 1].id) : undefined}
+          onClose={() => setOpen(null)}
+          onChoose={() => {
+            setOpen(null);
+            onChoose(look);
+          }}
+        />
+      )}
     </>
+  );
+}
+
+/** a look larger, with its name and its line: 〔この姿にする〕 decides it, ‹ › to the others, 「ほかの姿も見る」 back */
+function LookPreview({ look, prev, next, onClose, onChoose }: { look: LookGachaCandidate; prev?: () => void; next?: () => void; onClose: () => void; onChoose: () => void }) {
+  const a = gachaArchetype(look.archetype);
+  const touch = useRef<number | null>(null);
+  return (
+    <div className="absolute inset-0 z-30 flex flex-col items-center bg-black/80 backdrop-blur-[2px] animate-[fadeIn_0.25s_ease-out]" style={{ fontFamily: SERIF }} data-testid="gacha-preview">
+      <button type="button" aria-label="閉じる" onClick={onClose} className="absolute inset-0 cursor-default" />
+      <div
+        className="pt-safe relative mt-[4.5rem] flex w-full max-w-sm flex-1 items-center justify-center px-10"
+        onPointerDown={(e) => (touch.current = e.clientX)}
+        onPointerUp={(e) => {
+          if (touch.current == null) return;
+          const dx = e.clientX - touch.current;
+          touch.current = null;
+          if (dx < -40) next?.();
+          if (dx > 40) prev?.();
+        }}
+      >
+        <span aria-hidden className="absolute inset-x-6 top-1/2 h-[46svh] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,220,150,0.28),transparent_65%)]" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img key={look.id} src={look.url} alt={a?.ja ?? ''} className="form-pop relative max-h-[54svh] max-w-full object-contain" style={{ filter: 'drop-shadow(0 0 26px rgba(255,214,140,0.55))' }} />
+        {prev && (
+          <button type="button" aria-label="前の姿" onClick={prev} data-testid="gacha-prev" className="absolute left-1 top-1/2 h-12 w-10 -translate-y-1/2 text-3xl text-amber-100/80">
+            ‹
+          </button>
+        )}
+        {next && (
+          <button type="button" aria-label="次の姿" onClick={next} data-testid="gacha-next" className="absolute right-1 top-1/2 h-12 w-10 -translate-y-1/2 text-3xl text-amber-100/80">
+            ›
+          </button>
+        )}
+      </div>
+      <div className="pb-safe relative w-full max-w-sm px-6 pb-7 text-center">
+        <p key={`n${look.id}`} className="animate-[fadeIn_0.3s_ease-out] text-[24px] tracking-[0.15em] text-amber-200 [text-shadow:0_0_14px_rgba(255,200,120,0.5)]">
+          {a?.ja}
+        </p>
+        <p key={`d${look.id}`} className="mt-1 min-h-[2.6em] animate-[fadeIn_0.3s_ease-out] text-[14px] leading-snug text-amber-50/90">
+          {a?.desc}
+        </p>
+        <div className="mt-3 flex flex-col gap-2">
+          <Gold onClick={onChoose} testid="gacha-decide">
+            この姿にする
+          </Gold>
+          <Plain onClick={onClose}>ほかの姿も見る</Plain>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -343,8 +343,11 @@ export interface Api {
   lookStepsInfo(): Promise<import('@obolo/shared').LookStepsInfo>;
   /** one step: how to change it from the look it has now (words and / or a reference picture); one step's mana */
   lookStep(body: { who: import('@obolo/shared').LookStepWho; wish: string; image?: { mime: 'image/jpeg' | 'image/png' | 'image/webp'; data: string }; part?: string }): Promise<import('@obolo/shared').LookStepResult>;
-  /** client 2026-12-01: one pull of the own-look planet gacha (four looks of the chosen planet, in the chosen colour, from the selfie or the words); the first pull free, a re-roll paid */
-  lookGacha(body: import('@obolo/shared').LookGachaBody): Promise<import('@obolo/shared').LookGachaResult>;
+  /**
+   * client 2026-12-01: one pull of the own-look planet gacha — the planet's 8 looks in the chosen colour, from the selfie
+   * or the words, painted at once; `onLook` hears each as soon as it is ready (the stream); free (no re-roll)
+   */
+  lookGacha(body: import('@obolo/shared').LookGachaBody, onLook?: (c: import('@obolo/shared').LookGachaCandidate) => void): Promise<import('@obolo/shared').LookGachaResult>;
   lookStepBase(mediaId: string): Promise<import('@obolo/shared').LookStepResult>;
   /** 〔↶ ひとつ前の姿にもどす〕: the picture before the last step again (the count and the mana stay) */
   lookStepBack(who: import('@obolo/shared').LookStepWho): Promise<import('@obolo/shared').LookStepResult>;

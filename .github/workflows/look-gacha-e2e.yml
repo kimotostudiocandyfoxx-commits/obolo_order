@@ -1,9 +1,10 @@
 name: Look gacha e2e
 
-# Client 2026-12-01: the own-look planet gacha end to end with the real providers — one pull as the API makes it (four
-# Seedream 5.0 Flash looks at 1248×1664 from a synthetic sample photo, painted at once, cut at once by the shared cut
-# ladder, the local skin filter), timed. apps/api/scripts/gacha-e2e.ts; results in design/refs/2026-12-01-look-gacha-app/e2e
-# on this branch. About ¥12 of Runware a run (and a few tenths of a yen of Gemini for the cut judge).
+# Client 2026-12-01: the own-look planet gacha end to end with the real providers — one pull as the API makes it (ALL 8
+# archetypes of the planet: Seedream 5.0 Flash looks at 1248×1664 from a synthetic sample photo, painted through the
+# 8-then-4 pool, each cut as soon as it is painted by the shared cut ladder, a failed one painted once more, the local skin
+# filter), timed (each look's ready time, the 4th and the 8th) and metered. apps/api/scripts/gacha-e2e.ts; results in
+# design/refs/2026-12-01-look-gacha-8/e2e on this branch. About ¥25 of Runware a run (and a few tenths of a yen of Gemini).
 on:
   workflow_dispatch:
     inputs:
@@ -59,13 +60,13 @@ jobs:
         run: |
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           export GEMINI_API_KEY="$(gcloud secrets versions access latest --secret=obolo-gemini-api-key)"
-          npx --yes tsx@4.19.2 scripts/gacha-e2e.ts ../../design/refs/2026-12-01-look-gacha-app/e2e ../../design/look-lab/gacha/photo-boy-1.jpg "${{ inputs.planet || 'earth' }}" "${{ inputs.colour || 'sky' }}"
+          npx --yes tsx@4.19.2 scripts/gacha-e2e.ts ../../design/refs/2026-12-01-look-gacha-8/e2e ../../design/look-lab/gacha/photo-boy-1.jpg "${{ inputs.planet || 'earth' }}" "${{ inputs.colour || 'sky' }}"
       - name: Save to the branch
         if: always()
         run: |
           git config user.name "look-lab"
           git config user.email "look-lab@users.noreply.github.com"
-          git add -f design/refs/2026-12-01-look-gacha-app/e2e
+          git add -f design/refs/2026-12-01-look-gacha-8/e2e
           git diff --cached --quiet && exit 0
-          git commit -m "Look gacha e2e: one real pull, timed [skip ci]"
+          git commit -m "Look gacha e2e: one real pull of 8, timed [skip ci]"
           for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

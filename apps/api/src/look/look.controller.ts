@@ -1,7 +1,7 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
 import { BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiPickBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookGachaBody, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody } from '@obolo/shared';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
@@ -59,12 +59,45 @@ export class LookController {
     return this.steps.step(userId, parseBody(LookStepBody, body), origin(req), this.admin(token));
   }
 
-  /** client 2026-12-01: one pull of the own-look planet gacha (D03-S004); the four-touch pick4 is retired */
+  /** client 2026-12-01: one pull of the own-look planet gacha (D03-S004) — the planet's 8 looks, all at the end */
   @Post('look/steps/gacha')
   @HttpCode(200)
   async gacha(@UserId() userId: string, @Body() body: unknown, @Req() req: Request, @Headers('x-admin-token') token?: string) {
     await rateLimit(this.kv, `look-gacha:${userId}`, 4, 60);
     return this.steps.gacha(userId, parseBody(LookGachaBody, body), origin(req), this.admin(token));
+  }
+
+  /**
+   * The same pull written as it comes (Server-Sent Events; client 2026-12-01: the screen shows each look as it is ready):
+   * `event: look` with one LookGachaCandidate as soon as it is painted, cut and stored, then `event: done` with the
+   * LookGachaResult, or `event: error` with { code, message, status }. A comment line every 15 s keeps the line open.
+   */
+  @Post('look/steps/gacha/stream')
+  async gachaStream(@UserId() userId: string, @Body() body: unknown, @Req() req: Request, @Res() res: Response, @Headers('x-admin-token') token?: string) {
+    const b = parseBody(LookGachaBody, body);
+    await rateLimit(this.kv, `look-gacha:${userId}`, 4, 60);
+    res.status(200);
+    res.setHeader('content-type', 'text/event-stream; charset=utf-8');
+    res.setHeader('cache-control', 'no-cache, no-transform');
+    res.setHeader('x-accel-buffering', 'no');
+    res.flushHeaders();
+    let open = true;
+    res.on('close', () => (open = false));
+    const send = (event: string, data: unknown) => {
+      if (open) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    };
+    const beat = setInterval(() => open && res.write(': painting\n\n'), 15_000);
+    try {
+      const out = await this.steps.gacha(userId, b, origin(req), this.admin(token), (c) => send('look', c));
+      send('done', out);
+    } catch (err) {
+      const e = err as { getStatus?: () => number; getResponse?: () => { error?: { code?: string; message?: string } } };
+      const r = e.getResponse?.()?.error;
+      send('error', { code: r?.code ?? 'LOOK_STEP_FAILED', message: r?.message ?? '', status: e.getStatus?.() ?? 502 });
+    } finally {
+      clearInterval(beat);
+      res.end();
+    }
   }
 
   @Post('look/steps/base')
