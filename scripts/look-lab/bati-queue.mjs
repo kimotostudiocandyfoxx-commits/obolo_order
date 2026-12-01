@@ -53,7 +53,7 @@ const prompt = (t, food, f, key) =>
   `The creature is the food "${food.ja}" itself turned into a living partner character: ${f.en}. ` +
   `Proportions: about 2 to 2.5 heads tall — a big round head, a small soft body, short stubby limbs. Big friendly eyes, a happy, slightly silly and funny expression; cute and lovable, absolutely nothing scary, no sharp teeth, no angry face. ` +
   `Art style: ${t.en}. A Japanese 2D anime illustration — NOT western 3D CG, NOT a 3D render, NOT a plastic toy or clay figure, NOT a western cartoon. ` +
-  `An original design, not any existing character, mascot or brand. No text, no letters, no logo, no watermark, no frame, no white outline or sticker border around the body.`;
+  `No writing anywhere on the character or its props. An original design, not any existing character, mascot or brand. No text, no letters, no logo, no watermark, no frame, no white outline or sticker border around the body.`;
 
 if (process.argv[2] === 'masks') {
   // the background-removal model's masks (cut-masks.yml), one per painted picture
