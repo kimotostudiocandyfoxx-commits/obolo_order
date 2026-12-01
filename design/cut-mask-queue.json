@@ -1601,6 +1601,150 @@
   {
    "name": "gacha-d-boy-venus-postcard-blue",
    "src": "design/look-lab/gacha/d-boy-venus-postcard-blue.jpg"
+  },
+  {
+   "name": "gacha-m-flux2-klein-4b-boy-earth-futon-red",
+   "src": "design/look-lab/models/flux2-klein-4b/boy-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-flux2-klein-4b-boy-neptune-mermaid-sky",
+   "src": "design/look-lab/models/flux2-klein-4b/boy-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-flux2-klein-4b-boy-pluto-overdue-purple",
+   "src": "design/look-lab/models/flux2-klein-4b/boy-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-flux2-klein-4b-boy-saturn-mirrorball-white",
+   "src": "design/look-lab/models/flux2-klein-4b/boy-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-m-flux2-klein-9b-boy-earth-futon-red",
+   "src": "design/look-lab/models/flux2-klein-9b/boy-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-flux2-klein-9b-boy-neptune-mermaid-sky",
+   "src": "design/look-lab/models/flux2-klein-9b/boy-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-flux2-klein-9b-boy-pluto-overdue-purple",
+   "src": "design/look-lab/models/flux2-klein-9b/boy-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-flux2-klein-9b-boy-saturn-mirrorball-white",
+   "src": "design/look-lab/models/flux2-klein-9b/boy-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-m-nano-banana-2-lite-boy-earth-futon-red",
+   "src": "design/look-lab/models/nano-banana-2-lite/boy-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-nano-banana-2-lite-boy-neptune-mermaid-sky",
+   "src": "design/look-lab/models/nano-banana-2-lite/boy-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-nano-banana-2-lite-boy-pluto-overdue-purple",
+   "src": "design/look-lab/models/nano-banana-2-lite/boy-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-nano-banana-2-lite-boy-saturn-mirrorball-white",
+   "src": "design/look-lab/models/nano-banana-2-lite/boy-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-m-qwen-image-2-1-turbo-boy-earth-futon-red",
+   "src": "design/look-lab/models/qwen-image-2-1-turbo/boy-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-qwen-image-2-1-turbo-boy-neptune-mermaid-sky",
+   "src": "design/look-lab/models/qwen-image-2-1-turbo/boy-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-qwen-image-2-1-turbo-boy-pluto-overdue-purple",
+   "src": "design/look-lab/models/qwen-image-2-1-turbo/boy-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-qwen-image-2-1-turbo-boy-saturn-mirrorball-white",
+   "src": "design/look-lab/models/qwen-image-2-1-turbo/boy-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-m-qwen-image-2-1-turbo-girl-earth-futon-red",
+   "src": "design/look-lab/models/qwen-image-2-1-turbo/girl-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-qwen-image-2-1-turbo-girl-neptune-mermaid-sky",
+   "src": "design/look-lab/models/qwen-image-2-1-turbo/girl-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-qwen-image-2-1-turbo-girl-pluto-overdue-purple",
+   "src": "design/look-lab/models/qwen-image-2-1-turbo/girl-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-qwen-image-2-1-turbo-girl-saturn-mirrorball-white",
+   "src": "design/look-lab/models/qwen-image-2-1-turbo/girl-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-flash-boy-earth-futon-red",
+   "src": "design/look-lab/models/seedream-5-flash/boy-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-flash-boy-neptune-mermaid-sky",
+   "src": "design/look-lab/models/seedream-5-flash/boy-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-flash-boy-pluto-overdue-purple",
+   "src": "design/look-lab/models/seedream-5-flash/boy-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-flash-boy-saturn-mirrorball-white",
+   "src": "design/look-lab/models/seedream-5-flash/boy-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-flash-girl-earth-futon-red",
+   "src": "design/look-lab/models/seedream-5-flash/girl-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-flash-girl-neptune-mermaid-sky",
+   "src": "design/look-lab/models/seedream-5-flash/girl-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-flash-girl-pluto-overdue-purple",
+   "src": "design/look-lab/models/seedream-5-flash/girl-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-flash-girl-saturn-mirrorball-white",
+   "src": "design/look-lab/models/seedream-5-flash/girl-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-pro-boy-earth-futon-red",
+   "src": "design/look-lab/models/seedream-5-pro/boy-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-pro-boy-neptune-mermaid-sky",
+   "src": "design/look-lab/models/seedream-5-pro/boy-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-pro-boy-pluto-overdue-purple",
+   "src": "design/look-lab/models/seedream-5-pro/boy-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-pro-boy-saturn-mirrorball-white",
+   "src": "design/look-lab/models/seedream-5-pro/boy-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-pro-girl-earth-futon-red",
+   "src": "design/look-lab/models/seedream-5-pro/girl-earth-futon-red.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-pro-girl-neptune-mermaid-sky",
+   "src": "design/look-lab/models/seedream-5-pro/girl-neptune-mermaid-sky.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-pro-girl-pluto-overdue-purple",
+   "src": "design/look-lab/models/seedream-5-pro/girl-pluto-overdue-purple.jpg"
+  },
+  {
+   "name": "gacha-m-seedream-5-pro-girl-saturn-mirrorball-white",
+   "src": "design/look-lab/models/seedream-5-pro/girl-saturn-mirrorball-white.jpg"
   }
  ]
 }

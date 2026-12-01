@@ -7,6 +7,10 @@
     "girl": {
       "photo": "photo-girl-1",
       "key": "green"
+    },
+    "man": {
+      "photo": "photo-man-1",
+      "key": "green"
     }
   },
   "refs": [
@@ -110,6 +114,14 @@
         "mars-villain": "black",
         "mars-horror": "orange",
         "mars-director": "red"
+      }
+    ],
+    "man": [
+      {
+        "earth-futon": "green",
+        "earth-gamer": "black",
+        "earth-neet": "pink",
+        "earth-priest": "white"
       }
     ]
   },

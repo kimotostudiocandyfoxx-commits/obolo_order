@@ -32,6 +32,8 @@ const SETUP = {
   samples: {
     boy: { photo: 'photo-boy-1', key: 'green' },
     girl: { photo: 'photo-girl-1', key: 'green' },
+    // client 2026-11-30: a third synthetic sample, an ordinary man in his 40s (an invented person, painted below)
+    man: { photo: 'photo-man-1', key: 'green' },
   },
   refs: ['ref-3h-a', 'ref-4h-a', 'ref-5h-a', 'ref-6h-a'],
   // C (client updates 2026-11-30): the member picks a planet; the gacha makes THAT planet's 4 archetypes. All 9 × 4 = 36
@@ -64,6 +66,10 @@ const SETUP = {
     girl: [
       { 'earth-futon': 'pink', 'earth-gamer': 'purple', 'earth-neet': 'sky', 'earth-druid': 'green' },
       { 'mars-kaiju': 'blue', 'mars-villain': 'black', 'mars-horror': 'orange', 'mars-director': 'red' },
+    ],
+    // the man: one Earth pull (client 2026-12-01: one pull a sample)
+    man: [
+      { 'earth-futon': 'green', 'earth-gamer': 'black', 'earth-neet': 'pink', 'earth-priest': 'white' },
     ],
   },
   semi: ['mercury-kakigori', 'venus-letter', 'earth-bedhair', 'jupiter-thunder', 'saturn-maou', 'uranus-alchemist', 'pluto-scarf', 'neptune-mimic'],
@@ -112,6 +118,11 @@ const RULES = 'No text, no letters, no logo, no watermark. It must not resemble 
 
 // --- stage 1: the sample photos (synthetic people, never real ones) ---
 const PHOTO = {
+  man:
+    'An ordinary profile photo of an ordinary Japanese man in his mid-40s, short cropped black hair with a little grey at the sides, a roundish friendly face, ' +
+    'a light, neatly trimmed goatee, a warm friendly smile, wearing a dark navy business suit, a white shirt and a plain dark blue tie, chest-up, facing the camera, ' +
+    'in front of a plain grey concrete wall, soft even daylight, an ordinary phone-camera photo with slight noise, natural skin, not retouched. ' +
+    'An ordinary, fictional person — not a model, not a celebrity, not any real person, not resembling anyone famous. No text, no watermark.',
   boy:
     'A casual smartphone selfie photo of an ordinary Japanese teenage boy, about 17 years old, short slightly messy black hair with a natural fringe, ' +
     'wearing a plain navy zip hoodie over a white T-shirt, a relaxed friendly half-smile, holding the phone at arm\'s length, chest-up, ' +
@@ -187,6 +198,8 @@ if (stage === 1) {
   // (the eight were painted with the touch's first wording: about 6 heads, before "only lightly deformed")
   const six = A.artDirection.replace(/Body proportions about 6 heads tall, only lightly deformed \([^)]*\), (.*?) — the likeness comes first\./, 'Body proportions about 6 heads tall, $1.');
   for (const aid of SETUP.semi) items.push({ id: `s-boy-${aid}-${SETUP.colours[aid]}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], SETUP.colours[aid], six), refs: [photo], w: 1248, h: 1664 });
+  // the man's sample photo (synthetic), painted first in the same run (run.mjs waits for a reference painted alongside)
+  if (!existsSync(photoPath('man'))) items.push({ id: SETUP.samples.man.photo, engine: 'runware', model: SEEDREAM, prompt: PHOTO.man, w: 1536, h: 1536 });
   // a real gacha in the semi-real touch at about 6 heads (client 2026-11-30): two pulls of four from each photo, each
   // pull one planet's archetypes (two cool, two gag), every look in a different palette colour
   for (const [smp, pulls] of Object.entries(SETUP.gacha6))
@@ -220,7 +233,7 @@ if (stage === 1) {
 const REDO = ['c-boy-uranus-genius-sd', 'c-girl-uranus-genius-sd'];
 // stage 4, looked at by eye (2026-11-30): the camel's shoulders came out bare, the horror hero in a skin-tight suit, the
 // one-petal daisy too small to read — painted again once with the costume words made clearer
-const REDO4 = ['d-boy-mars-camel-pink', 'd-boy-mars-horror-yellow', 'd-boy-venus-petals-green'];
+const REDO4 = []; // done once (2026-11-30): d-boy-mars-camel-pink, d-boy-mars-horror-yellow, d-boy-venus-petals-green
 const path = 'design/look-lab/gacha-queue.json';
 let keep = [];
 try {
