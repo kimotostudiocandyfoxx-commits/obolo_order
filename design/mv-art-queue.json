@@ -25693,11 +25693,5 @@
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), with rich cinematic lighting described below, crisp detail, over-the-top expression. The character: Shari-o, an upright block of white sushi rice with a black nori belt. Pose: LEAPING toward the camera with both arms up, screaming with joy, foreshortened. LIGHTING: warm golden backlight from behind (a glowing doorway), pink sunset fill light on the front. STRICT: the light only shows ON the character's surface (highlights and rim on its body). Do NOT draw any light beam, cone, halo, glow, aura, sparkles or haze outside the character's outline - every pixel around the character stays the same flat pure green #00FF00."
     }
   ],
-  "redo": [
-    "mvs12/c1-sapon",
-    "mvs12/c3-shari-back",
-    "mvs12/c3-sapon-back",
-    "mvs12/c3-gari-back",
-    "mvs12/c5-shari-jump"
-  ]
+  "redo": []
 }
