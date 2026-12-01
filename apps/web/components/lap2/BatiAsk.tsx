@@ -52,7 +52,6 @@ export function BatiAsk({ bati, onDone }: { bati: string; onDone: (a: Record<str
               <span className="mr-1 text-[11px] tracking-widest text-amber-200/80">{name}</span>
               {answer}
             </p>
-            <p className="text-[11px] leading-relaxed text-amber-50/55">{name}の答えが、まちがっていることもあります。大事なことは、自分でも確かめてね</p>
             <button
               onClick={() => {
                 setAnswer(null);

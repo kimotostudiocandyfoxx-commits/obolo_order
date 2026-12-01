@@ -274,7 +274,6 @@ export function WorkCard({
         </div>
       )}
 
-      {w.kind === 'lookup' && w.status === 'ready' && <p className="mt-1 text-[10px] text-amber-50/45">答えが、まちがっていることもあります。大事なことは、自分でも確かめてね</p>}
       {!showMaking && w.status !== 'failed' && shown.note && <p className="mt-1 text-[12px] text-amber-100/70">{shown.note}</p>}
 
       {/* §3: the works it was made from */}

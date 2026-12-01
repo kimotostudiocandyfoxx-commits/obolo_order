@@ -174,7 +174,8 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: {
           composer={
             <div>
               {rounds < FIRST_ROUNDS && <TalkComposer placeholder="" maxLength={120} disabled={casting} onState={setTalk} onSend={(v) => void ask(v)} />}
-              <p className="pb-safe pb-1 text-center text-[10px] text-amber-50/40">{bati}の答えが、まちがっていることもあります</p>
+              {/* M-R381 (client 2026-12-01): no note that {bati}'s answer may be wrong */}
+              <span className="pb-safe block" />
             </div>
           }
         />
@@ -300,7 +301,6 @@ function BatiChatFull({
               {noted.has(m.id) ? 'スペルブックに記しました' : '記す'}
             </button>
           )}
-          <p className="text-[10px] leading-snug text-amber-50/45">{bati}の答えが、まちがっていることもあります。大事なことは、自分でも確かめてね</p>
         </>
       ) : undefined,
   }));
