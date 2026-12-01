@@ -6,6 +6,7 @@ import { useI18n } from '@/lib/i18n/client';
 import { unlockAudio } from '@/lib/onboarding/audio';
 import { JOURNEY_WAIT_MS } from '@obolo/shared';
 import { playTimeSkip, startDrone, tick } from '@/lib/onboarding/sfx';
+import { fadeSkipMusic, startSkipMusic } from '@/lib/onboarding/skipMusic';
 import { WAIT_BATI_HREF, WAIT_DACHI_HREF, type NoSkipWaitWords } from '@/lib/onboarding/waitWords';
 
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
@@ -36,7 +37,10 @@ export function TomorrowScreen({
   untilText,
   noSkip,
   art,
+  music,
 }: {
+  /** M-R384: music from the press of the skip until the next day begins (lib/onboarding/skipMusic.ts) */
+  music?: string;
   /** M-R383: the picture behind (and the one the skip turns it into) — lib/onboarding/stories.ts waitArt */
   art?: { still: string; skip?: string };
   /**
@@ -115,6 +119,12 @@ export function TomorrowScreen({
   const skip = useCallback(() => {
     skipped.current = true;
     unlockAudio();
+    // M-R384: the music starts at the press; the drone before it stops
+    if (music && !awake) {
+      stopDrone.current?.();
+      stopDrone.current = null;
+      startSkipMusic(music);
+    }
     if (art?.skip && !awake) {
       setAwake(true);
       setShowButton(false);
@@ -123,7 +133,9 @@ export function TomorrowScreen({
     }
     roll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [art, awake]);
+  }, [art, awake, music]);
+  // the music fades out as the next day begins (this screen goes)
+  useEffect(() => () => fadeSkipMusic(2.5), []);
   const roll = () => {
     setPhase('skip');
     playTimeSkip(SKIP_SECONDS);

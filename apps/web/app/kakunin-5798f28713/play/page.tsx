@@ -156,6 +156,7 @@ function PreviewPlay() {
           skippedText={STORIES[day]?.skippedText}
           untilText={STORIES[day]?.untilText}
         art={STORIES[day]?.waitArt}
+        music={STORIES[day]?.skipMusic}
           canSkip
         onUnlocked={() => window.location.assign(nextDay)}
         />

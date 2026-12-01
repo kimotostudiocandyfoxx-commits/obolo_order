@@ -31,6 +31,7 @@ export default function TomorrowPreview() {
       skippedText={STORIES[day]?.skippedText ?? WAIT_SKIPPED_TEXT}
       untilText={STORIES[day]?.untilText}
         art={STORIES[day]?.waitArt}
+        music={STORIES[day]?.skipMusic}
       doneText={STORIES[day]?.doneText}
       bati={day >= 2 && STORIES[day]?.waitBati !== false ? { name: bati } : undefined}
       note={STORIES[day]?.waitNote?.replaceAll('{bati}', bati)}

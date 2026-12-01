@@ -64,6 +64,7 @@ export function HomeGate({ children }: { children: ReactNode }) {
         doneText={STORIES[day]?.doneText}
         untilText={STORIES[day]?.untilText}
         art={STORIES[day]?.waitArt}
+        music={STORIES[day]?.skipMusic}
         // client 2026-11-28: the skip after every day but into days 4 and 8 (the server keeps the same rule); those two
         // waits show their own words and 〔{bati}と話す〕〔ダチのホームへ〕
         canSkip={journeyWaitSkippable(day)}
