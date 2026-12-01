@@ -2753,9 +2753,7 @@ function TapPick({ pics, labels, onPick }: { pics: string[]; labels: string[]; o
           </button>
         ))}
       </div>
-      <p className="mt-6 text-[13px] tracking-[0.3em] text-amber-100/80" style={{ opacity: picked === null ? 1 : 0, transition: 'opacity 300ms' }}>
-        たまごをタップして選ぼう
-      </p>
+      {/* client 2026-12-01: no 「たまごをタップして選ぼう」 under the eggs any more */}
     </div>
   );
 }

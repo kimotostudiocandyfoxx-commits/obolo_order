@@ -111,6 +111,8 @@ export const STORY_READINGS: [RegExp, string][] = [
   [/駿之介/g, 'しゅんのすけ'],
   // client 2026-11-22: 「ロケット場」 is ロケットじょう; the default inviter MIKIE⭐︎DRILL is ミキエ ドリル
   [/ロケット場/g, 'ロケットじょう'],
+  // client 2026-12-01: 「陰と陽」 is いんとよう (the voice said かげとよう)
+  [/陰と陽/g, 'いんとよう'],
   [/MIKIE/g, 'ミキエ'],
   [/DRILL/g, 'ドリル'],
 ];
