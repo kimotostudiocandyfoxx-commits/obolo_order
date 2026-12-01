@@ -1,5 +1,6 @@
 'use client';
 
+import { MicAura } from '@/components/mic/MicAura';
 import { useEffect, useRef, useState } from 'react';
 import { useHoldRecorder } from '@/lib/dachi/useHoldRecorder';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
@@ -133,7 +134,7 @@ export function HoldMic({
           <div className="relative flex items-center justify-center pb-1 pt-1">
             <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>
             {right && <div className="absolute right-1 top-1/2 -translate-y-1/2">{right}</div>}
-            {r.recording && <span aria-hidden data-testid="mic-ring" className="pointer-events-none absolute left-1/2 top-1/2 h-[74px] w-[74px] rounded-full border-2 border-[#ffd0dc]/70 bg-[rgba(255,170,190,.14)]" style={{ transform: `translate(-50%,-50%) scale(${(1.15 + loud * 0.8).toFixed(3)})`, transition: 'transform 90ms linear' }} />}
+            <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[74px] w-[74px] -translate-x-1/2 -translate-y-1/2"><MicAura level={loud} active={r.recording} testId="mic-ring" /></span>
             <button
               data-testid="hold-mic"
               type="button"
@@ -176,7 +177,7 @@ export function HoldMic({
               onContextMenu={(e) => e.preventDefault()}
               className={`relative flex h-12 w-12 shrink-0 touch-none select-none items-center justify-center rounded-full border text-amber-100 transition disabled:opacity-35 ${r.recording ? 'scale-110 border-rose-300 bg-rose-400/30' : 'border-amber-200/40 bg-white/5'}`}
             >
-              {r.recording && <span data-testid="mic-ring" className="absolute inset-0 rounded-full border border-rose-200/70 bg-rose-400/25" style={{ transform: `scale(${(1.1 + loud * 0.7).toFixed(3)})`, transition: 'transform 90ms linear' }} />}
+              <MicAura level={loud} active={r.recording} spread={0.7} testId="mic-ring" />
               <MicGlyph className="relative h-6 w-6" />
             </button>
           </div>

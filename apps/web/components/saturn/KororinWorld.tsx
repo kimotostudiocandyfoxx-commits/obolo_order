@@ -1146,7 +1146,7 @@ function DropComposer({
 
         {/* the mic types the words */}
         <div className="mt-4">
-          <MicButton listening={mic.listening} interim={mic.interim} supported={mic.supported} error={mic.error} advice={mic.advice?.text} thinking={mic.phase === 'thinking'} onToggle={mic.toggle} />
+          <MicButton listening={mic.listening} interim={mic.interim} supported={mic.supported} error={mic.error} advice={mic.advice?.text} thinking={mic.phase === 'thinking'} level={mic.level} onToggle={mic.toggle} />
         </div>
         <textarea
           ref={box}

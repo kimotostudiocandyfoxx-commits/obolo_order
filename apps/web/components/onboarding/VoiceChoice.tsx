@@ -1,5 +1,7 @@
 'use client';
 
+import { MicAura } from '@/components/mic/MicAura';
+import { SpeakingDots } from '@/components/story/SpeakingDots';
 import { useEffect, useRef, useState } from 'react';
 import { ReplyChips } from '@/components/story/Chat';
 import { micAdvice, RECORD_NOTICE_POLITE, recordNoticeOnce } from '@/lib/mic/core';
@@ -123,15 +125,16 @@ export function VoiceChoice({ options, onPick }: { options: string[]; onPick: (k
       onInterim: (t) => {
         if (!t) return;
         setHeard(whole(said + t).text);
-        // iOS ends a one-shot recognition almost at once: listen on and stop ourselves after a short quiet
-        soon(1400);
+        // iOS ends a one-shot recognition almost at once: listen on and stop ourselves after a short quiet (the
+        // recogniser only — the recorder's words come while it still records, and it stops after a quiet by itself)
+        if (take.current?.engine() === 'speech') soon(1400);
       },
       onFinal: (t) => {
         said += t;
         const w = whole(said);
         setHeard(w.text);
         if (w.sel) edit.setSel(w.sel);
-        soon(400);
+        if (take.current?.engine() === 'speech') soon(400);
       },
       onEnd: (r) => {
         ended = true;
@@ -192,20 +195,17 @@ export function VoiceChoice({ options, onPick }: { options: string[]; onPick: (k
         <VoiceText testId="voice-choice-line" value={heard} edit={edit} locked={on} hint={false} onTouch={hold} className={`${lineClass} ${fixing ? '!mb-2' : ''}`} toolClass="mb-3" />
       ) : (
         <p data-testid="voice-choice-line" className={lineClass} style={{ fontFamily: SERIF }}>
-          {on && recordNote && !heard && phase !== 'thinking' ? RECORD_NOTICE_POLITE : on ? heard || (phase === 'thinking' ? '文字にしています……' : phase === 'hearing' ? '聞こえています……' : '聞いています……') : note || `例：${options.join('・')}`}
+          {on && recordNote && !heard && phase !== 'thinking' ? RECORD_NOTICE_POLITE : on ? heard || (phase === 'thinking' ? <SpeakingDots className="inline-flex h-[1em] justify-center align-middle" dot="h-1.5 w-1.5 bg-amber-100/85" testId="voice-transcribing" /> : phase === 'hearing' ? '聞こえています……' : '聞いています……') : note || `例：${options.join('・')}`}
         </p>
       )}
       {fixing && !on && note && <div className="mb-2 text-center text-[11px] text-amber-100/80" style={{ fontFamily: SERIF }}>{note}</div>}
       </div>
       <button onClick={tapGuard.guard(() => (listening.current ? stopNow.current() : listen()), () => listening.current)} data-testid="voice-mic" className="relative flex h-24 w-24 items-center justify-center rounded-full active:scale-95" aria-label="話してみよう">
         {/* rings of light going out while it listens; a slow breath while it waits */}
-        {on ? (
-          [0, 0.6, 1.2].map((d) => <span key={d} className="absolute inset-0 rounded-full border border-amber-200/70" style={{ animation: `micRing 1.8s ${d}s ease-out infinite` }} />)
-        ) : (
-          <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,206,120,0.28),transparent_70%)]" style={{ animation: 'micBreath 2.6s ease-in-out infinite' }} />
-        )}
+        {!on && <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,206,120,0.28),transparent_70%)]" style={{ animation: 'micBreath 2.6s ease-in-out infinite' }} />}
+        {/* the voice's light (client 2026-12-01) */}
+        <MicAura level={level} active={on} />
         <span className={`absolute inset-0 rounded-full border transition-colors duration-300 ${on ? 'border-amber-100 bg-[radial-gradient(circle_at_50%_35%,rgba(255,214,140,0.35),rgba(40,26,8,0.92)_70%)] shadow-[0_0_34px_rgba(255,204,120,0.65)]' : 'border-amber-200/70 bg-[radial-gradient(circle_at_50%_30%,rgba(70,48,18,0.95),rgba(8,6,12,0.95)_72%)] shadow-[0_0_22px_rgba(255,204,120,0.3)]'}`} />
-        {on && level !== null && <span aria-hidden data-testid="mic-ring" className="absolute inset-0 rounded-full bg-amber-200/20" style={{ transform: `scale(${(1.05 + Math.min(1, level * 1.5) * 0.6).toFixed(3)})`, transition: 'transform 90ms linear' }} />}
         <span className="absolute inset-[7px] rounded-full border border-amber-200/25" />
         <svg viewBox="0 0 24 24" className={`relative h-9 w-9 transition-colors ${on ? 'text-amber-50' : 'text-amber-200'}`} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <rect x="9" y="3" width="6" height="11" rx="3" fill={on ? 'currentColor' : 'none'} />
