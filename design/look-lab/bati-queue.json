@@ -1,13 +1,7 @@
 {
   "note": "Bati gacha prototype 2026-12-01 (scripts/look-lab/bati-queue.mjs)",
   "out": "design/look-lab/bati",
-  "redo": [
-    "kami-pudding-1",
-    "water-pudding-1",
-    "cel-pudding-1",
-    "yuru-pudding-1",
-    "water-pudding-2"
-  ],
+  "redo": [],
   "items": [
     {
       "id": "kami-curry-1",
