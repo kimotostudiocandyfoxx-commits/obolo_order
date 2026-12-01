@@ -1,0 +1,1067 @@
+{
+ "pulls": {
+  "plain-boy": {
+   "variant": "plain",
+   "sample": "boy",
+   "pictures": [
+    {
+     "id": "plain-boy-earth-neet-sky",
+     "paintS": 17.6,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.2,
+     "cutYen": 0.09,
+     "plainDoneS": 26.8,
+     "kleinS": 4.7,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 4.7,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 27.2,
+     "errors": []
+    },
+    {
+     "id": "plain-boy-earth-futon-blue",
+     "paintS": 19.1,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.7,
+     "cutYen": 0.09,
+     "plainDoneS": 23.8,
+     "kleinS": 4.8,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 6.3,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 30.4,
+     "errors": []
+    },
+    {
+     "id": "plain-boy-neptune-mermaid-pink",
+     "paintS": 21.7,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 20.4,
+     "cutYen": 0.09,
+     "plainDoneS": 42.1,
+     "kleinS": 4.9,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 5.7,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 32.5,
+     "errors": []
+    },
+    {
+     "id": "plain-boy-earth-gamer-red",
+     "paintS": 21,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 11.4,
+     "cutYen": 0.19499999999999998,
+     "plainDoneS": 32.4,
+     "kleinS": 4.9,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 9,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 35.1,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 42.1,
+   "wallKlein": 35.1,
+   "yen": 12.020999999999999,
+   "kleinYen": 1.62
+  },
+  "plain-girl": {
+   "variant": "plain",
+   "sample": "girl",
+   "pictures": [
+    {
+     "id": "plain-girl-earth-neet-pink",
+     "paintS": 19.1,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 8.9,
+     "cutYen": 0.09,
+     "plainDoneS": 28,
+     "kleinS": 3.6,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 5.5,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 28.3,
+     "errors": []
+    },
+    {
+     "id": "plain-girl-earth-futon-purple",
+     "paintS": 17,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.5,
+     "cutYen": 0.09,
+     "plainDoneS": 21.5,
+     "kleinS": 3.6,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 5.1,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 25.8,
+     "errors": []
+    },
+    {
+     "id": "plain-girl-neptune-mermaid-sky",
+     "paintS": 17.9,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.1,
+     "cutYen": 0.09,
+     "plainDoneS": 27,
+     "kleinS": 3.9,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 6.1,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 28,
+     "errors": []
+    },
+    {
+     "id": "plain-girl-earth-gamer-purple",
+     "paintS": 18.7,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.1,
+     "cutYen": 0.09,
+     "plainDoneS": 27.8,
+     "kleinS": 4.4,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 10.6,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 33.8,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 28,
+   "wallKlein": 33.8,
+   "yen": 11.915999999999999,
+   "kleinYen": 1.62
+  },
+  "plain-man": {
+   "variant": "plain",
+   "sample": "man",
+   "pictures": [
+    {
+     "id": "plain-man-earth-neet-green",
+     "paintS": 16.9,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 8.9,
+     "cutYen": 0.09,
+     "plainDoneS": 25.8,
+     "kleinS": 4,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 21.4,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 42.4,
+     "errors": []
+    },
+    {
+     "id": "plain-man-earth-futon-red",
+     "paintS": 16.2,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9,
+     "cutYen": 0.09,
+     "plainDoneS": 25.2,
+     "kleinS": 4.6,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 8.9,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 29.7,
+     "errors": []
+    },
+    {
+     "id": "plain-man-neptune-mermaid-blue",
+     "paintS": 37,
+     "yen": 2.889,
+     "tries": 3,
+     "cutS": 5.4,
+     "cutYen": 0.09,
+     "plainDoneS": 42.4,
+     "kleinS": 3.8,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 6.2,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 47.1,
+     "errors": []
+    },
+    {
+     "id": "plain-man-earth-gamer-black",
+     "paintS": 17.8,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.8,
+     "cutYen": 0.09,
+     "plainDoneS": 27.6,
+     "kleinS": 3.7,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 8.7,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 30.3,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 42.4,
+   "wallKlein": 47.1,
+   "yen": 11.915999999999999,
+   "kleinYen": 1.62
+  },
+  "soft-boy": {
+   "variant": "soft",
+   "sample": "boy",
+   "pictures": [
+    {
+     "id": "soft-boy-earth-neet-sky",
+     "paintS": 17,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 18.4,
+     "cutYen": 0.09,
+     "plainDoneS": 35.4,
+     "kleinS": 3.6,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 23.1,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 43.7,
+     "errors": []
+    },
+    {
+     "id": "soft-boy-earth-futon-blue",
+     "paintS": 16.2,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 22.8,
+     "cutYen": 0.09,
+     "plainDoneS": 39,
+     "kleinS": 18.1,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 9.9,
+     "kleinCutYen": 0.19499999999999998,
+     "kleinDoneS": 44.3,
+     "errors": []
+    },
+    {
+     "id": "soft-boy-neptune-mermaid-pink",
+     "paintS": 15.4,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.8,
+     "cutYen": 0.09,
+     "plainDoneS": 25.2,
+     "kleinS": 4.2,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 13.8,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 33.5,
+     "errors": []
+    },
+    {
+     "id": "soft-boy-earth-gamer-red",
+     "paintS": 16.8,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 30.1,
+     "cutYen": 0.19499999999999998,
+     "plainDoneS": 46.9,
+     "kleinS": 17.7,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 5.5,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 40.2,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 46.9,
+   "wallKlein": 44.3,
+   "yen": 12.020999999999999,
+   "kleinYen": 1.725
+  },
+  "soft-girl": {
+   "variant": "soft",
+   "sample": "girl",
+   "pictures": [
+    {
+     "id": "soft-girl-earth-neet-pink",
+     "paintS": 17,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 5,
+     "cutYen": 0.09,
+     "plainDoneS": 22,
+     "kleinS": 3.4,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": 35,
+     "errors": [
+      "klein cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.2928 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    },
+    {
+     "id": "soft-girl-earth-futon-purple",
+     "paintS": 15.4,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 8.5,
+     "cutYen": 0.09,
+     "plainDoneS": 23.9,
+     "kleinS": 4.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 4.8,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 24.8,
+     "errors": []
+    },
+    {
+     "id": "soft-girl-neptune-mermaid-sky",
+     "paintS": 17.5,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 8.9,
+     "cutYen": 0.09,
+     "plainDoneS": 26.4,
+     "kleinS": 3.7,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": 35.8,
+     "errors": [
+      "klein cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.2928 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    },
+    {
+     "id": "soft-girl-earth-gamer-purple",
+     "paintS": 23,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": null,
+     "cutYen": 0,
+     "plainDoneS": 23,
+     "kleinS": 4.4,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 22,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 49.5,
+     "errors": [
+      "cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.2928 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    }
+   ],
+   "errors": [],
+   "wallPlain": 26.4,
+   "wallKlein": 49.5,
+   "yen": 11.825999999999999,
+   "kleinYen": 1.44
+  },
+  "soft-man": {
+   "variant": "soft",
+   "sample": "man",
+   "pictures": [
+    {
+     "id": "soft-man-earth-neet-green",
+     "paintS": 26.3,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.4,
+     "cutYen": 0.09,
+     "plainDoneS": 30.7,
+     "kleinS": 4.2,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 5.5,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 36.1,
+     "errors": []
+    },
+    {
+     "id": "soft-man-earth-futon-red",
+     "paintS": 19,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.3,
+     "cutYen": 0.09,
+     "plainDoneS": 28.3,
+     "kleinS": 4.2,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 20.6,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 43.9,
+     "errors": []
+    },
+    {
+     "id": "soft-man-neptune-mermaid-blue",
+     "paintS": 19.7,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.4,
+     "cutYen": 0.09,
+     "plainDoneS": 29.1,
+     "kleinS": 4.4,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 5.1,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 29.3,
+     "errors": []
+    },
+    {
+     "id": "soft-man-earth-gamer-black",
+     "paintS": 18.9,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.3,
+     "cutYen": 0.09,
+     "plainDoneS": 28.2,
+     "kleinS": 4.3,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 4.6,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 27.9,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 30.7,
+   "wallKlein": 43.9,
+   "yen": 11.915999999999999,
+   "kleinYen": 1.62
+  },
+  "illust-boy": {
+   "variant": "illust",
+   "sample": "boy",
+   "pictures": [
+    {
+     "id": "illust-boy-earth-neet-sky",
+     "paintS": 14.7,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.4,
+     "cutYen": 0.09,
+     "plainDoneS": 24.1,
+     "kleinS": 4.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 4.7,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 24,
+     "errors": []
+    },
+    {
+     "id": "illust-boy-earth-futon-blue",
+     "paintS": 17.8,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 10.3,
+     "cutYen": 0.09,
+     "plainDoneS": 28.1,
+     "kleinS": 4.6,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 9.2,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 31.7,
+     "errors": []
+    },
+    {
+     "id": "illust-boy-neptune-mermaid-pink",
+     "paintS": 24.9,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 5.2,
+     "cutYen": 0.09,
+     "plainDoneS": 30.1,
+     "kleinS": 4.8,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 21.6,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 51.3,
+     "errors": []
+    },
+    {
+     "id": "illust-boy-earth-gamer-red",
+     "paintS": 22.5,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.8,
+     "cutYen": 0.09,
+     "plainDoneS": 27.3,
+     "kleinS": 4.2,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 15.8,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 42.5,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 30.1,
+   "wallKlein": 51.3,
+   "yen": 11.915999999999999,
+   "kleinYen": 1.62
+  },
+  "illust-girl": {
+   "variant": "illust",
+   "sample": "girl",
+   "pictures": [
+    {
+     "id": "illust-girl-earth-neet-pink",
+     "paintS": 18.8,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9.6,
+     "cutYen": 0.09,
+     "plainDoneS": 28.4,
+     "kleinS": 4.4,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 4.7,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 28,
+     "errors": []
+    },
+    {
+     "id": "illust-girl-earth-futon-purple",
+     "paintS": 19.2,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 9,
+     "cutYen": 0.09,
+     "plainDoneS": 28.2,
+     "kleinS": 5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 4.9,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 29.1,
+     "errors": []
+    },
+    {
+     "id": "illust-girl-neptune-mermaid-sky",
+     "paintS": 23.5,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 8.6,
+     "cutYen": 0.09,
+     "plainDoneS": 32.1,
+     "kleinS": 4.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 9.2,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 37.3,
+     "errors": []
+    },
+    {
+     "id": "illust-girl-earth-gamer-purple",
+     "paintS": 22.8,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 8.6,
+     "cutYen": 0.09,
+     "plainDoneS": 31.4,
+     "kleinS": 4.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 4.6,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 31.9,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 32.1,
+   "wallKlein": 37.3,
+   "yen": 11.915999999999999,
+   "kleinYen": 1.62
+  },
+  "illust-man": {
+   "variant": "illust",
+   "sample": "man",
+   "pictures": [
+    {
+     "id": "illust-man-earth-neet-green",
+     "paintS": 17.8,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": null,
+     "cutYen": 0,
+     "plainDoneS": 17.8,
+     "kleinS": 3.3,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": 34.9,
+     "errors": [
+      "cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.0623 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P",
+      "klein cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.0623 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    },
+    {
+     "id": "illust-man-earth-futon-red",
+     "paintS": 16,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": null,
+     "cutYen": 0,
+     "plainDoneS": 16,
+     "kleinS": 4.9,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": 34.8,
+     "errors": [
+      "klein cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.0623 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P",
+      "cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.0623 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    },
+    {
+     "id": "illust-man-neptune-mermaid-blue",
+     "paintS": 18.9,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": null,
+     "cutYen": 0,
+     "plainDoneS": 18.9,
+     "kleinS": null,
+     "kleinYen": 0,
+     "kleinSize": null,
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": null,
+     "errors": [
+      "cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.0623 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P",
+      "klein: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.0623 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.\",\"taskType\":\"imageInfer"
+     ]
+    },
+    {
+     "id": "illust-man-earth-gamer-black",
+     "paintS": 17,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": null,
+     "cutYen": 0,
+     "plainDoneS": 17,
+     "kleinS": 4.4,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 6.3,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 27.8,
+     "errors": [
+      "cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 8.0623 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    }
+   ],
+   "errors": [],
+   "wallPlain": 18.9,
+   "wallKlein": 34.9,
+   "yen": 11.556,
+   "kleinYen": 1.0350000000000001
+  },
+  "airbrush-boy": {
+   "variant": "airbrush",
+   "sample": "boy",
+   "pictures": [
+    {
+     "id": "airbrush-boy-earth-neet-sky",
+     "paintS": 20.3,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.5,
+     "cutYen": 0.09,
+     "plainDoneS": 24.8,
+     "kleinS": 3.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 20,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 44,
+     "errors": []
+    },
+    {
+     "id": "airbrush-boy-earth-futon-blue",
+     "paintS": 17.2,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.6,
+     "cutYen": 0.09,
+     "plainDoneS": 21.8,
+     "kleinS": 3.6,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 4.7,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 25.6,
+     "errors": []
+    },
+    {
+     "id": "airbrush-boy-neptune-mermaid-pink",
+     "paintS": 17.7,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.4,
+     "cutYen": 0.09,
+     "plainDoneS": 22.1,
+     "kleinS": 4.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 11,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 33.4,
+     "errors": []
+    },
+    {
+     "id": "airbrush-boy-earth-gamer-red",
+     "paintS": 19.5,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 8.6,
+     "cutYen": 0.09,
+     "plainDoneS": 28.1,
+     "kleinS": 3.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 9.6,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 32.6,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 28.1,
+   "wallKlein": 44,
+   "yen": 11.915999999999999,
+   "kleinYen": 1.62
+  },
+  "airbrush-girl": {
+   "variant": "airbrush",
+   "sample": "girl",
+   "pictures": [
+    {
+     "id": "airbrush-girl-earth-neet-pink",
+     "paintS": 18.2,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.7,
+     "cutYen": 0.09,
+     "plainDoneS": 22.9,
+     "kleinS": 3.9,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 9.1,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 31.4,
+     "errors": []
+    },
+    {
+     "id": "airbrush-girl-earth-futon-purple",
+     "paintS": 17.8,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 6.4,
+     "cutYen": 0.09,
+     "plainDoneS": 24.2,
+     "kleinS": 4.7,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 9.2,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 31.9,
+     "errors": []
+    },
+    {
+     "id": "airbrush-girl-neptune-mermaid-sky",
+     "paintS": 23,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 4.7,
+     "cutYen": 0.09,
+     "plainDoneS": 27.7,
+     "kleinS": 4.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 6.1,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 33.7,
+     "errors": []
+    },
+    {
+     "id": "airbrush-girl-earth-gamer-purple",
+     "paintS": 18.9,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 5.2,
+     "cutYen": 0.09,
+     "plainDoneS": 24.1,
+     "kleinS": 4.5,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": 5.2,
+     "kleinCutYen": 0.09,
+     "kleinDoneS": 28.7,
+     "errors": []
+    }
+   ],
+   "errors": [],
+   "wallPlain": 27.7,
+   "wallKlein": 33.7,
+   "yen": 11.915999999999999,
+   "kleinYen": 1.62
+  },
+  "airbrush-man": {
+   "variant": "airbrush",
+   "sample": "man",
+   "pictures": [
+    {
+     "id": "airbrush-man-earth-neet-green",
+     "paintS": 18.6,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": null,
+     "cutYen": 0,
+     "plainDoneS": 18.6,
+     "kleinS": 4.2,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": 38,
+     "errors": [
+      "cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 7.9036 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P",
+      "klein cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 7.9036 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    },
+    {
+     "id": "airbrush-man-earth-futon-red",
+     "paintS": 19.8,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": null,
+     "cutYen": 0,
+     "plainDoneS": 19.8,
+     "kleinS": null,
+     "kleinYen": 0,
+     "kleinSize": null,
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": null,
+     "errors": [
+      "cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 7.9036 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P",
+      "klein: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 7.9036 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.\",\"taskType\":\"imageInfer"
+     ]
+    },
+    {
+     "id": "airbrush-man-neptune-mermaid-blue",
+     "paintS": 18.3,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": 5.6,
+     "cutYen": 0.09,
+     "plainDoneS": 23.9,
+     "kleinS": 4.4,
+     "kleinYen": 0.315,
+     "kleinSize": [
+      1248,
+      1664
+     ],
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": 37.2,
+     "errors": [
+      "klein cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 7.9036 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    },
+    {
+     "id": "airbrush-man-earth-gamer-black",
+     "paintS": 21.4,
+     "yen": 2.889,
+     "tries": 1,
+     "cutS": null,
+     "cutYen": 0,
+     "plainDoneS": 21.4,
+     "kleinS": null,
+     "kleinYen": 0,
+     "kleinSize": null,
+     "kleinCutS": null,
+     "kleinCutYen": 0,
+     "kleinDoneS": null,
+     "errors": [
+      "klein: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 7.9036 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.\",\"taskType\":\"imageInfer",
+      "cut: Error: 400 [{\"code\":\"concurrentRequestLimitExceeded\",\"message\":\"Insufficient available balance. 7.9036 credits are currently reserved for requests in progress, and this request needs 0.5946 credits. P"
+     ]
+    }
+   ],
+   "errors": [],
+   "wallPlain": 23.9,
+   "wallKlein": 38,
+   "yen": 11.645999999999999,
+   "kleinYen": 0.63
+  }
+ }
+}
