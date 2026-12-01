@@ -53,7 +53,7 @@ export function NeoChooser({ onChoose }: { onChoose: (id: string) => Promise<voi
               <p className="mt-1 text-sm text-white/60">{sel.line}</p>
             </>
           ) : (
-            <p className="text-base tracking-wider text-amber-50/90">宇宙での姿を、ひとつ選ぶ</p>
+            <p className="text-base tracking-wider text-amber-50/90">ペルソナを、ひとつ選ぶ</p>
           )}
         </div>
         <div className="mt-4 grid grid-cols-4 gap-3">

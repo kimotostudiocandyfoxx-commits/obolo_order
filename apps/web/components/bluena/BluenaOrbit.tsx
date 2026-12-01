@@ -118,7 +118,7 @@ export function BluenaOrbit({ day, told = true, face, bati, onPlanet, onAll, onM
       </svg>
 
       {/* the Moon: you, and {bati} with you */}
-      <button onClick={onMoon} aria-label="月（自分の姿とバティ）" className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: cx, top: cy }}>
+      <button onClick={onMoon} aria-label="月（ペルソナとバティ）" className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: cx, top: cy }}>
         <span className="relative block h-[88px] w-[88px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#fffdf3,#d9d6c8_55%,#8f8c82)] p-[3px] shadow-[0_0_34px_rgba(255,250,220,0.35)]">
           {face && (
             // eslint-disable-next-line @next/next/no-img-element

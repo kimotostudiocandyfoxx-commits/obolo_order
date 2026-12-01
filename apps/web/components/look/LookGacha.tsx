@@ -408,7 +408,7 @@ function CameraBowl({ bowl, line, onShot, onLost }: { bowl: Bowl; line: StepLine
         ) : (
           <>
             <button type="button" aria-label="写す" disabled={state !== 'live'} onClick={take} data-testid="gacha-shutter" className="shutter-orb h-[84px] w-[84px] rounded-full disabled:opacity-40" />
-            <p className="mt-2 text-[11px] tracking-wider text-white/55">写真は、姿を作るためだけに使い、残しません</p>
+            <p className="mt-2 text-[11px] tracking-wider text-white/55">写真は、ペルソナを作るためだけに使い、残しません</p>
           </>
         )}
       </div>

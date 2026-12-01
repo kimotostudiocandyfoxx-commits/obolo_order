@@ -213,7 +213,7 @@ function MeSheet({ onClose, onDone, name: given }: { onClose: () => void; onDone
       <div className="card max-h-[92svh] w-full max-w-xl overflow-y-auto rounded-b-none px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-4" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center gap-2">
           <RoomIcon id={mode === 'bati' ? 'dress' : 'magic'} />
-          <h3 className="flex-1 text-[15px] font-black">{mode === 'bati' ? '着替え・変身' : '自分の姿を変えてもらう'}</h3>
+          <h3 className="flex-1 text-[15px] font-black">{mode === 'bati' ? '着替え・変身' : 'ペルソナを変えてもらう'}</h3>
           <button className="btn btn-ghost h-9 w-9 !p-0" onClick={onClose} disabled={busy} aria-label="閉じる">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden>
               <path d="M6 6l12 12M18 6 6 18" />

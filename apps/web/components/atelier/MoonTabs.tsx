@@ -291,7 +291,7 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView }: { onClose: () 
             <span className="text-amber-300">★</span>
           </button>
           <button onClick={() => setShelf(true)} className="h-9 shrink-0 rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.6)] px-3 text-[12px] font-bold text-[#f4f1ff] backdrop-blur">
-            姿とバティ
+            ペルソナとバティ
           </button>
         </div>
         {/* the kinds you have */}
@@ -350,7 +350,7 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView }: { onClose: () 
             <button onClick={() => setShelf(false)} aria-label="もどる" className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-sky-100/80">
               ‹
             </button>
-            <b className="flex-1 text-center text-[14px] text-[#f4f1ff]">姿とバティ</b>
+            <b className="flex-1 text-center text-[14px] text-[#f4f1ff]">ペルソナとバティ</b>
             <span className="w-8" />
           </div>
           <MoonShelf kinds={openKinds(me?.journeyDay).filter((k) => !KIND_PLANET[k])} ctx={ctx} />

@@ -203,7 +203,7 @@ function VoiceAndPhoto() {
     try {
       if (hasVoice) setMe(await getApi().removeBatiVoice());
       if (hasLook) setMe(await getApi().removeLook());
-      setNote('写真と声を消しました。写真を使わない姿に戻りました');
+      setNote('写真と声を消しました。写真を使わないペルソナに戻りました');
     } catch {
       setNote('うまく消せませんでした。もう一度どうぞ');
     } finally {
@@ -220,14 +220,14 @@ function VoiceAndPhoto() {
   return (
     <section className="mt-4 rounded-3xl border border-white/10 bg-white/5 p-4">
       <h2 className="text-sm font-black">写真と声</h2>
-      <p className="mt-1 text-[11px] leading-relaxed text-white/50">写真は、あなたの姿を作るために使います。声は、ダチへの声メッセージを、あなたの声できれいに読むために使います。ほかの目的には使いません。</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-white/50">写真は、あなたのペルソナを作るために使います。声は、ダチへの声メッセージを、あなたの声できれいに読むために使います。ほかの目的には使いません。</p>
       <div className="mt-1 divide-y divide-white/10">
         {state('あなたの声', hasVoice ? (voice === 'making' ? 'あなたの声を、覚えているところです' : 'ダチへの声メッセージ（きれい）を、あなたの声で読みます') : '録音した声はありません')}
-        {state('あなたの姿', hasLook ? '写真から作った姿があります（写真そのものは保存していません）' : '写真から作った姿はありません')}
+        {state('あなたのペルソナ', hasLook ? '写真から作ったペルソナがあります（写真そのものは保存していません）' : '写真から作ったペルソナはありません')}
       </div>
       <ConfirmRow
         label="写真と声を消す"
-        note="消すと、写真を使わない姿に戻り、声メッセージ（きれい）は用意した声で読みます"
+        note="消すと、写真を使わないペルソナに戻り、声メッセージ（きれい）は用意した声で読みます"
         can={hasVoice || hasLook}
         ask={ask}
         busy={busy}

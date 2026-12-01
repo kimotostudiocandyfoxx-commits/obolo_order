@@ -165,7 +165,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
   });
   it('the Moon temple is the short one (M-R348 / M-R350, client 2026-11-29): 魔法の星、月へようこそ, the joke, the magic of a new look, KIMORIN to the water', () => {
     const k = steps.findIndex((s) => s.t === 'say' && s.text === '、、、きたか。魔法の星、月へ、ようこそ。');
-    const says = steps.slice(k).filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say').slice(0, 9).map((s) => `${s.who}:${s.text}`);
+    const says = steps.slice(k).filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say').slice(0, 11).map((s) => `${s.who}:${s.text}`);
     expect(says).toEqual([
       'OBOLON:、、、きたか。魔法の星、月へ、ようこそ。',
       'KIMORIN:魔法の星？',
@@ -174,7 +174,9 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       'OBOLON:ジョークじゃない。{name}たちも、魔法を使えるようになる。',
       'KIMORIN:え？　そうなの？　魔法って、例えば、どんな魔法ですか？',
       'OBOLON:そうだな、、、せっかく、宇宙旅行に来たんだ。',
-      'OBOLON:宇宙旅行にぴったりな姿に、変身する魔法でも、唱えてみよう。',
+      'OBOLON:、、、ペルソナ魔法を、唱えてみよう。',
+      'KIMORIN:ペルソナ魔法？',
+      'OBOLON:宇宙での、もう一人の自分に、変身する魔法だ。',
       'OBOLON:では、KIMORIN、この魔法の水の前に来てほしい。',
     ]);
     // the reason lines and his lab boast are gone
@@ -182,7 +184,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     // one place, the Bati chat's bowl (client 2026-11-29): every still from the arrival to the line before the look is
     // s/moon-bowl or its painted reverse (s/bw-kimorin, 2026-11-30), and each of KIMORIN's lines is on his solo framing
     // (never beside OBOLON)
-    const end = steps.findIndex((s) => s.t === 'say' && s.text === 'よし、、、{name}も、宇宙での姿に、なろう。');
+    const end = steps.findIndex((s) => s.t === 'say' && s.text === '、、、{name}も、ペルソナ魔法を、唱えよう。');
     const part = steps.slice(k - 1, end);
     expect(part.filter((s) => s.t === 'still').every((s) => s.t === 'still' && (s.image === 's/moon-bowl' || s.image === 's/bw-kimorin'))).toBe(true);
     let shot = '';
@@ -235,10 +237,10 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       say('では、KIMORIN、この魔法の水の前に来てほしい。'),
       at((s) => s.t === 'video' && s.motion === 'd2-dragon'),
       say('やっぱり、戻してください。'),
-      say('よし、、、{name}も、宇宙での姿に、なろう。'),
+      say('、、、{name}も、ペルソナ魔法を、唱えよう。'),
       t.indexOf('gacha'),
       at((s) => s.t === 'video' && s.motion === 'd2-kimorin-back-normal'),
-      at((s) => s.t === 'caption' && s.text === '宇宙での姿になった'),
+      at((s) => s.t === 'caption' && s.text === 'ペルソナができた'),
       say('あなたの姿、とてもいいですね。、、、私も、この姿、とっても気に入っております。'),
       say('それでは、、、魔法の相方、バティを、誕生させよう。'),
       say('好きな食べ物を、教えてほしい。、、、まずは、KIMORINだ。'),
@@ -265,7 +267,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const robe = steps.findIndex((s) => s.t === 'sprite' && [s.image].flat().includes('kimorin-sun'));
     expect(robe).toBeGreaterThan(evolve('self'));
     const back = say('やっぱり、戻してください。');
-    expect(steps.slice(back, say('よし、、、{name}も、宇宙での姿に、なろう。')).some((s) => s.t === 'still' && s.image === 's/bw-kimorin' && s.shot === 'bw-kimorin')).toBe(true);
+    expect(steps.slice(back, say('、、、{name}も、ペルソナ魔法を、唱えよう。')).some((s) => s.t === 'still' && s.image === 's/bw-kimorin' && s.shot === 'bw-kimorin')).toBe(true);
     // うんちピンポンくん is not born yet at the dragon: OBOLON casts, nobody says ピンポーン before the egg
     expect(steps.slice(0, say('……うんち。')).some((s) => s.t === 'say' && s.who === 'うんちピンポンくん')).toBe(false);
     // M-R348: the food question right after the mana gem (no 「愛、と言っても…」); 「何と話しかければ」 is gone — but KIMORIN's

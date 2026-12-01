@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
  * (or chosen) there; elsewhere just the planet's little picture. No numbers, no ranks.
  */
 const ROWS: { planet: string; icon: string; what: (a: Record<string, string>, look?: string) => string | null }[] = [
-  { planet: '月', icon: '🌙', what: (a, look) => (a.l2_earth_look === 'change' || look ? 'プロフィールの姿' : null) },
+  { planet: '月', icon: '🌙', what: (a, look) => (a.l2_earth_look === 'change' || look ? 'ペルソナ' : null) },
   { planet: '土星', icon: '🪐', what: (a) => (a.l2_saturn_plaza === 'make' ? '作った広場' : null) },
   { planet: '木星', icon: '🌳', what: (a) => (a.l2_jupiter_jacket_text ? `『${a.l2_jupiter_jacket_text}』` : null) },
   { planet: '水星', icon: '🏝️', what: (a) => (a.l2_mercury_place && a.l2_mercury_place !== 'none' ? '島に並べた曲' : null) },

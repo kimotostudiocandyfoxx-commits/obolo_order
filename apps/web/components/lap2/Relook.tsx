@@ -117,7 +117,7 @@ export function Relook({ onDone }: { onDone: (a: Record<string, string>) => void
           <div className="mt-3 space-y-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={sel.url} alt="" className="mx-auto h-40 w-40 rounded-full object-cover ring-2 ring-sky-200/60" />
-            <p className="text-center text-[13px] text-sky-50/80">この姿が、あなたのプロフィールとして表示されます</p>
+            <p className="text-center text-[13px] text-sky-50/80">このペルソナが、あなたのプロフィールとして表示されます</p>
             <button onClick={() => void choose()} className={btn}>
               この姿にする
             </button>

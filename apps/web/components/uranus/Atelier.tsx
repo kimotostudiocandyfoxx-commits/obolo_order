@@ -48,7 +48,7 @@ export function Atelier() {
     if (!me) return;
     const made = madeFrom(me.story);
     const list: Piece[] = [];
-    if (me.avatarUrl) list.push({ key: 'look', kind: 'look', ref: 'look', url: me.avatarUrl, poster: null, text: me.displayName, label: '宇宙での姿' });
+    if (me.avatarUrl) list.push({ key: 'look', kind: 'look', ref: 'look', url: me.avatarUrl, poster: null, text: me.displayName, label: 'ペルソナ' });
     if (me.bati?.imageUrl) list.push({ key: 'bati', kind: 'bati', ref: 'bati', url: me.bati.imageUrl, poster: null, text: me.bati.name ?? '', label: me.bati.name ?? 'バティ' });
     made.stickers?.forEach((s, k) => list.push({ key: `sticker-${k}`, kind: 'sticker', ref: `sticker-${k}`, url: s.url, poster: null, text: s.text, label: s.text }));
     made.kororins?.forEach((t, k) => list.push({ key: `kororin-${k}`, kind: 'kororin', ref: `kororin-${k}`, url: null, poster: null, text: t, label: t }));

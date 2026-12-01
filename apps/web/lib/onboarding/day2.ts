@@ -13,7 +13,7 @@ import type { Step } from './script';
  *    「魔法、使えるのですか？」, the 「引っかけ問題」)
  *  - on the Moon (M-R350, client 2026-11-29; script P02/c01.md): 「魔法の星、月へ、ようこそ」 (D03-S003), then KIMORIN's dragon as the
  *    quick example (OBOLON casts; he comes back in the lab coat), the visitor's own look cast by OBOLON (D03-S004, client
- *    2026-12-01: the planet gacha — selfie → colour → planet → all 8 looks of the planet → one chosen, confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
+ *    2026-12-01: the planet gacha — selfie → colour → planet → all 8 looks of the planet → one chosen, confirmed), its closing beat (D03-S004d 〔ペルソナができた〕: the splash
  *    turns KIMORIN into the red robe, hood and round sunglasses, no wing, for the rest of the day), the eggs (moon = ♀, sun = ♂, shown
  *    only as a small mark once {bati} is born), うんちピンポンくん, {bati} born from the food's name and named, the voice,
  *    {bati}'s evolution (D03-S005b), {bati}'s chat (D03-S008) and sleep on the Moon (D03-S009). No name is asked on
@@ -376,7 +376,12 @@ export const DAY2: Step[] = [
   // is not born yet)
   { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'そうだな、、、せっかく、宇宙旅行に来たんだ。' },
-  { t: 'say', who: 'OBOLON', text: '宇宙旅行にぴったりな姿に、変身する魔法でも、唱えてみよう。' },
+  // M-R375 (client 2026-12-01): the look-making magic is named 「ペルソナ魔法」
+  { t: 'say', who: 'OBOLON', text: '、、、ペルソナ魔法を、唱えてみよう。' },
+  { t: 'still', image: 's/bw-kimorin', shot: 'bw-kimorin', fade: 0.12 },
+  { t: 'say', who: 'KIMORIN', text: 'ペルソナ魔法？' },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon', fade: 0.12 },
+  { t: 'say', who: 'OBOLON', text: '宇宙での、もう一人の自分に、変身する魔法だ。' },
   // 黒い球が、KIMORINのほうへ向く
   { t: 'say', who: 'OBOLON', text: 'では、KIMORIN、この魔法の水の前に来てほしい。' },
   // KIMORINが、白衣の裾をひるがえして、水の器の前に立つ
@@ -416,7 +421,7 @@ export const DAY2: Step[] = [
   // 黒い球が、くるりと、こちらへ向く
   { t: 'still', image: 's/moon-bowl', fade: 0.4 },
   { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: 'よし、、、{name}も、宇宙での姿に、なろう。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}も、ペルソナ魔法を、唱えよう。' },
 
   // M-R334 / M-R350, client 2026-11-30 / 12-01 (shared lookGacha.ts): the visitor's own look, cast by OBOLON (the first
   // magic, before {bati} is born) — a planet gacha: the selfie on the bowl's water (an in-app front camera only; no photo
@@ -426,7 +431,7 @@ export const DAY2: Step[] = [
   // ready (8 orbs in two arcs; free, no re-roll) → an 8-way choice, a tap shows it larger, 〔この姿にする〕 makes it the
   // look, confirmed at once ({mana_fix}: the expressions, the back view, the figures on every planet). No transform steps in the story any more (the hologram panel stays for a later
   // change outside it). One pass; no name is asked (the day-1 name is kept).
-  { t: 'scene', id: 'D03-S004' }, // 宇宙での姿
+  { t: 'scene', id: 'D03-S004' }, // ペルソナ
   // M-R364 (client 2026-11-29): the client's look-making music (media bucket, BGM_REMOTE) from here — before the photo —
   // through the gacha until the look is decided; it loops from its start if it runs out
   // client 2026-11-30: the music before fades out, about 1 s of quiet, then the (re-edited, v2) look-making music
@@ -468,7 +473,7 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/moon-bowl', fade: 0.4 },
   { t: 'sprite', image: ['@me', 'kimorin-sun'] },
   { t: 'se', sound: 'sparkle' },
-  { t: 'caption', text: '宇宙での姿になった' },
+  { t: 'caption', text: 'ペルソナができた' },
   { t: 'set', key: 'f_neo_created', value: 'true' },
   { t: 'sprite', image: ['obolon', '@me'] },
   { t: 'say', who: 'OBOLON', text: '、、、いい姿だ。' },

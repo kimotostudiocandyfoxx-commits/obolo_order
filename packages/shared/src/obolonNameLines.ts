@@ -29,7 +29,7 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   no('地球も、俺も、{name}も。\n想像しうる全てが\n宇宙、そこで生まれる。'), // 「地球も、俺も。」 leaves the member out
   // day 2 (D03-S003 … D03-S008)
   yes('ジョークじゃない。{name}たちも、魔法を使えるようになる。', 'ジョークじゃない。魔法を使えるようになる。'),
-  yes('よし、、、{name}も、宇宙での姿に、なろう。', 'よし、、、宇宙での姿に、なろう。'),
+  yes('、、、{name}も、ペルソナ魔法を、唱えよう。', '、、、ペルソナ魔法を、唱えよう。'), // M-R375
   // client 2026-12-01: the own look is the planet gacha (D03-S004); the nameless words still need their voices made
   yes('、、、水に、顔が映らないようだ。言葉で、{name}の姿を教えてくれ。', '、、、水に、顔が映らないようだ。言葉で、姿を教えてくれ。'),
   yes('、、、{name}の好きな色は？', '、、、好きな色は？'),

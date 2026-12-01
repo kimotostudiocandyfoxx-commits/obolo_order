@@ -54,7 +54,7 @@ export function daysUntil(kind: AtelierKind, day: number | null | undefined, tol
 
 /** R12: how a kind not open yet is named in {bati}'s line (「絵は、4日目から作れるようになるよ」) */
 export const LOCK_WORD: Record<AtelierKind, string> = {
-  look: '姿を変えるの',
+  look: 'ペルソナを変えるの',
   bati: '着せかえ',
   lookup: '調べもの',
   image: '絵を見るの',

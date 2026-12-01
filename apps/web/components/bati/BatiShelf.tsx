@@ -101,7 +101,7 @@ function PastLooks({ me, onMe }: { me: Me; onMe: (me: Me) => void }) {
     );
   return (
     <div className="mb-3 space-y-1.5 rounded-2xl bg-white/[0.04] p-2" aria-label="前の姿">
-      {row(own, me.avatarUrl, (u) => getApi().lookRestore(u), true, '自分の前の姿')}
+      {row(own, me.avatarUrl, (u) => getApi().lookRestore(u), true, '前のペルソナ')}
       {row(bati, me.bati?.imageUrl, (u) => getApi().batiLookRestore(u), false, `${me.bati?.name ?? 'バティ'}の前の姿`)}
     </div>
   );

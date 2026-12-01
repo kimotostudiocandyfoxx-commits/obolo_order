@@ -22,7 +22,7 @@ const MAKE_ANY = /作って|つくって|作りたい|つくりたい|作れる|
  * "やり直して") are a refinement of the newest card.
  */
 const WORDS: [AtelierKind, RegExp][] = [
-  ['look', /姿|見た目|プロフィール|アイコン|自分の顔/],
+  ['look', /ペルソナ|姿|見た目|プロフィール|アイコン|自分の顔/],
   ['bati', /着せ?かえ|着替え|変身|コスプレ/],
   // R12: seeing / finding a picture needs a clear search word (SEE); 「画像を作って」 is art (detect sorts them)
   ['image', /画像|がぞう|写真|しゃしん|絵|イラスト|見せて|みせて/],
@@ -141,7 +141,7 @@ export function detect(text: string, hasCard: boolean, names?: MarkNames): Inten
 
 /** how each kind is said in a chip / a line */
 export const KIND_WORD: Record<AtelierKind, string> = {
-  look: '自分の姿',
+  look: 'ペルソナ',
   bati: '着せかえ・変身',
   lookup: '調べもの',
   image: '絵を見る',
@@ -231,7 +231,7 @@ export function wantsPicture(text: string): boolean {
  * 「〜にしたい」「〜がいい」, or 「やっぱり〜」) drop it and start that kind (its words carried over). Null: a change of the spell.
  */
 /** how {bati} names a kind in a short line (「曲はやめて、絵にしよう」) */
-export const KIND_NOUN: Record<AtelierKind, string> = { look: '姿', bati: '着せかえ', lookup: '調べもの', image: '絵', voice: 'コロリン', art: '絵', song: '曲', video: '動画', radio: 'ラジオ', novel: '本', game: 'ゲーム', goods: 'グッズ' };
+export const KIND_NOUN: Record<AtelierKind, string> = { look: 'ペルソナ', bati: '着せかえ', lookup: '調べもの', image: '絵', voice: 'コロリン', art: '絵', song: '曲', video: '動画', radio: 'ラジオ', novel: '本', game: 'ゲーム', goods: 'グッズ' };
 export type SpellTurn = { cancel: true } | { switchTo: AtelierKind; content: string };
 const CANCEL = /やめ(?:て|る|た|とく|ておく|とこ|ましょう|よう|よっか|ます)?(?:[。！!、\s　]|$|て|よ|ね|な|わ|に|で|ちゃ)|止めて|キャンセル|きゃんせる|なしで|無しで|なしに|いらない|要らない|いらん|もういい|中止|とりやめ|取りやめ/;
 const OTHER_KIND: [AtelierKind, RegExp][] = [
