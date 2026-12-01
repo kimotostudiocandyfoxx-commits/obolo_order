@@ -206,6 +206,11 @@ if (stage === 1) {
     for (const pull of pulls)
       for (const [aid, cid] of Object.entries(pull))
         items.push({ id: `g-${smp}-${aid}-${cid}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid), refs: [photoPath(smp)], w: 1248, h: 1664 });
+  // the man (2026-12-01): "a good-looking 15 to 20 year old" made him a smooth young man and dropped his goatee — once
+  // more with his own age and facial hair kept (the -age pictures), side by side with the first ones
+  const ownAge = A.artDirection.replace('a good-looking 15 to 20 year old', 'looking their own age as in the photo (an adult stays an adult: a man in his 40s stays in his 40s), keeping their facial hair (such as a goatee), face shape and build');
+  for (const [aid, cid] of Object.entries(SETUP.gacha6.man[0]))
+    items.push({ id: `g-man-${aid}-${cid}-age`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid, ownAge), refs: [photoPath('man')], w: 1248, h: 1664 });
 } else {
   for (const s of ['boy', 'girl']) {
     const key = KEY_WORDS[SETUP.samples[s].key];
