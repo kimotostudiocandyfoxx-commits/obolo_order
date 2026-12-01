@@ -1047,6 +1047,7 @@ body {
 .voice-interim { opacity: 0.55; animation: voiceInterim 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .mic-aura-drift, .mic-aura-mote, .voice-interim { animation: none; }
+}
 /* client 2026-12-01: the own-look planet gacha (components/look/LookGacha.tsx) — the selfie on the bowl's water (a slow
    ripple, the gold rim), the shutter orb, the colour orbs floating over the bowl, the water taking the colour, the pool
    glowing while the four are painted */
