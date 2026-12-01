@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { cutByModel, cutLadder, cutPicture } from './cutting';
 import { chooseKey, keyBackground, KEY_WORDS, rankKeys } from './keying';
-import { damage, decontaminate, fringeLeft, keyForWords, KORORIN_BASE, matteCut, pickKey, refineMatte } from './matte';
+import { damage, decontaminate, edt, fixOverUnmix, fringeLeft, keyForWords, keyOfBorder, KORORIN_BASE, matteCut, pickKey, refineMatte } from './matte';
 
 // Client decision M-R370 (2026-11-30): the key colour chosen per picture, the background-removal model first, the
 // edge decontaminated. The same synthetic pictures as scripts/lib/test_modelcut.py.
@@ -162,5 +162,68 @@ describe('3. the edge: no background colour left (despill / decontamination)', (
     const a = decontaminate(px, r.alpha, W, H, [255, 255, 255]);
     expect(fringeLeft(px, a, W, H, [255, 255, 255])).toBeLessThan(0.02);
     for (let i = 0; i < W * H; i++) if (a[i] > 0.2 && a[i] < 0.9) expect(px[i * 4]).toBeLessThan(120);
+  });
+});
+
+// client 2026-12-01: pale fabric the model left see-through, un-mixed toward the key's opposite (the gacha sheets'
+// fix_overunmix). The same synthetic picture as scripts/lib/test_modelcut.py OverUnmix.
+describe('4. pale fabric the model left see-through (fixOverUnmix)', () => {
+  /** a white robe (with a green sleeve) on magenta; the model is unsure (alpha 110) of a patch deep inside the robe */
+  const robe = () => {
+    const W = 200;
+    const H = 200;
+    const px = new Uint8Array(W * H * 4);
+    const m = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const body = x >= 50 && x < 150 && y >= 30 && y < 170;
+        const sleeve = body && x < 70 && y >= 60 && y < 140;
+        const c = sleeve ? [60, 170, 70] : body ? [245, 245, 240] : [255, 0, 255];
+        px.set([...c, 255], i * 4);
+        m[i] = body ? (x >= 90 && x < 120 && y >= 80 && y < 120 ? 110 : 255) : 0;
+      }
+    return { px, m, W, H };
+  };
+  it('the patch is the robe again — solid, its own white; the green sleeve on magenta stays green', () => {
+    const { px, m, W, H } = robe();
+    const info = matteCut(px, W, H, m, [255, 0, 255]);
+    const at = (x: number, y: number) => Array.from(px.subarray((y * W + x) * 4, (y * W + x) * 4 + 4));
+    expect(info.overunmix).toBeGreaterThan(500);
+    const c = at(105, 100);
+    expect(c[3]).toBe(255);
+    expect(Math.abs(c[0] - 245) + Math.abs(c[1] - 245) + Math.abs(c[2] - 240)).toBeLessThan(6);
+    const sl = at(60, 100);
+    expect(sl[3]).toBe(255);
+    expect(sl[1] - Math.max(sl[0], sl[2])).toBeGreaterThan(80);
+    // outside stays clear
+    expect(at(10, 10)[3]).toBe(0);
+  });
+  it('without the fix the patch would be see-through and pushed toward green (what it repairs)', () => {
+    const { px, m, W, H } = robe();
+    const r = refineMatte(px, W, H, m, [255, 0, 255]);
+    const a = decontaminate(px, r.alpha, W, H, [255, 0, 255]);
+    const i = 100 * W + 105;
+    expect(a[i]).toBeLessThan(0.6);
+    expect(px[i * 4 + 1]).toBeGreaterThan(Math.min(px[i * 4], px[i * 4 + 2]));
+  });
+  it('only on a flat key: a picture on white paper is left alone', () => {
+    const { px, m, W, H } = robe();
+    const before = px.slice();
+    expect(keyOfBorder([250, 250, 250])).toBeNull();
+    expect(keyOfBorder([250, 10, 245])).toBe('magenta');
+    expect(fixOverUnmix(before, px, W, H, [250, 250, 250])).toBe(0);
+    expect(px).toEqual(before);
+  });
+  it('the exact distance transform (scipy distance_transform_edt)', () => {
+    const W = 7;
+    const H = 5;
+    const mask = new Uint8Array(W * H).fill(1);
+    mask[2 * W + 3] = 0;
+    const d = edt(mask, W, H);
+    expect(d[2 * W + 3]).toBe(0);
+    expect(d[2 * W + 4]).toBe(1);
+    expect(d[3 * W + 4]).toBeCloseTo(Math.SQRT2, 6);
+    expect(d[0]).toBeCloseTo(Math.hypot(3, 2), 6);
   });
 });

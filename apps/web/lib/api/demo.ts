@@ -229,7 +229,7 @@ import { getBlob, putBlob } from './idb';
 import { demoUnfurl } from './demoUnfurl';
 import { tokenStore } from './token';
 import { ApiError, type Api, type BuddyChatOpts, type Paid } from './types';
-import { afterLookStep, backLookStep, canLookStep, canLookStepBack, EMPTY_LOOK_STEPS, foodNameByRules, lookStepView, type LookPick4Result, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
+import { afterLookStep, backLookStep, canLookStep, canLookStepBack, drawArchetypes, EMPTY_LOOK_STEPS, foodNameByRules, lookStepView, type LookGachaResult, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
 import { BIRTH_YEAR_REQUIRED_WORDS, clampVoiceTune, CUTE_VOICE_RATE, cuteVoiceMana, isDefaultVoiceTune, isVoiceVersion, validBirthYear, VOICE_TUNE_DEFAULT, type VoiceVersion } from '@obolo/shared';
 import { incantNorm, premiumRequest, songVoiceKey, songVoiceQuote, type IncantView, type SongVoiceQuoteView, type SongVoiceUseView, type SongVoiceVersion } from '@obolo/shared';
 
@@ -2901,7 +2901,7 @@ export class DemoApi implements Api {
     return {
       bati: lookStepView(this.stepRound('bati'), this.wornOf('bati')),
       self: lookStepView(this.stepRound('self'), this.wornOf('self')),
-      prices: { step: MAKE_COST.lookStep, pick4: MAKE_COST.lookPick4, fix: MAKE_COST.profileLook, birth: MAKE_COST.batiBirth },
+      prices: { step: MAKE_COST.lookStep, gacha: MAKE_COST.lookGacha, fix: MAKE_COST.profileLook, birth: MAKE_COST.batiBirth },
     };
   }
   async lookStep(body: Parameters<Api['lookStep']>[0]): Promise<LookStepResult> {
@@ -2923,17 +2923,27 @@ export class DemoApi implements Api {
     this.saveRound(body.who, next);
     return { who: body.who, steps: lookStepView(next, this.wornOf(body.who)), mana: MAKE_COST.lookStep };
   }
-  async lookPick4(body: Parameters<Api['lookPick4']>[0]): Promise<LookPick4Result> {
+  /**
+   * client 2026-12-01: the own-look planet gacha, like the API (LookStepsService.gacha) — four different archetypes of the
+   * chosen planet; the pictures are the prototype's looks of those archetypes (public/look/gacha/demo, made by
+   * scripts/look-lab/gacha-app-assets.py), the same for every colour. The first pull free, a re-roll charged.
+   */
+  async lookGacha(body: Parameters<Api['lookGacha']>[0]): Promise<LookGachaResult> {
     demoUnlocked(this.s.users[this.uid()]);
-    this.charge('lookPick4');
-    await new Promise((r) => setTimeout(r, 1800));
-    const urls = body.photo
-      ? await Promise.all([0, 1, 2, 3].map((v) => demoFromReference(`data:${body.photo!.mime};base64,${body.photo!.data}`, {}, v)))
-      : demoNeoLooks({ animal: body.wish ?? 'おまかせ', color: body.wish ?? 'おまかせ', mood: body.wish ?? 'おまかせ' }, 0);
-    const candidates = urls.map((url) => ({ id: uid(), url }));
+    const wish = (body.wish ?? '').trim();
+    if (wish && !body.photo) {
+      const why = ownLookWishCategory(wish);
+      if (why) throw new ApiError(422, 'MODERATION', lookRefusalLine(why, 'self'));
+    }
+    const key = `obolo.gacha.${this.uid()}`;
+    const pulls = Number(localStorage.getItem(key) ?? 0) || 0;
+    if (pulls > 0) this.charge('lookGacha');
+    await new Promise((r) => setTimeout(r, 2400));
+    const candidates = drawArchetypes(body.planet).map((a) => ({ id: uid(), url: `/look/gacha/demo/${a.id}.webp`, archetype: a.id }));
     this.lookCache = [...this.lookCache, ...candidates];
     this.saveRound('self', { ...EMPTY_LOOK_STEPS });
-    return { candidates, mana: MAKE_COST.lookPick4 };
+    localStorage.setItem(key, String(pulls + 1));
+    return { candidates, mana: pulls > 0 ? MAKE_COST.lookGacha : 0, pulls: pulls + 1 };
   }
   async lookStepBase(mediaId: string): Promise<LookStepResult> {
     const c = this.lookCache.find((x) => x.id === mediaId);

@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Req, UseGuards } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
-import { BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiPickBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookPick4Body, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody } from '@obolo/shared';
+import { BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiPickBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookGachaBody, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody } from '@obolo/shared';
 import type { Request } from 'express';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -59,11 +59,12 @@ export class LookController {
     return this.steps.step(userId, parseBody(LookStepBody, body), origin(req), this.admin(token));
   }
 
-  @Post('look/steps/pick4')
+  /** client 2026-12-01: one pull of the own-look planet gacha (D03-S004); the four-touch pick4 is retired */
+  @Post('look/steps/gacha')
   @HttpCode(200)
-  async pick4(@UserId() userId: string, @Body() body: unknown, @Req() req: Request, @Headers('x-admin-token') token?: string) {
-    await rateLimit(this.kv, `look-pick4:${userId}`, 3, 60);
-    return this.steps.pick4(userId, parseBody(LookPick4Body, body), origin(req), this.admin(token));
+  async gacha(@UserId() userId: string, @Body() body: unknown, @Req() req: Request, @Headers('x-admin-token') token?: string) {
+    await rateLimit(this.kv, `look-gacha:${userId}`, 4, 60);
+    return this.steps.gacha(userId, parseBody(LookGachaBody, body), origin(req), this.admin(token));
   }
 
   @Post('look/steps/base')

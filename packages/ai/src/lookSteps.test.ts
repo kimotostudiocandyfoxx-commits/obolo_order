@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batiCharacterPrompt, foodNameOf, lookEditOf, lookPick4Prompt, lookStepPrompt } from './prompts/lookSteps';
+import { batiCharacterPrompt, foodNameOf, lookEditOf, lookStepPrompt } from './prompts/lookSteps';
 import type { LlmProvider } from './types';
 
 const llm = (answer: string | Error): LlmProvider => ({
@@ -74,10 +74,5 @@ describe('the pictures’ words', () => {
     expect(await lookEditOf(llm(new Error('down')), 'self', '金髪にしてほしい')).toBe('');
     expect(await lookEditOf(undefined, 'self', '金髪にしてほしい')).toBe('');
     expect(await lookEditOf(llm('x'), 'self', '')).toBe('');
-  });
-  it('the four first pictures differ in heads (3 / 4 / 5 / 6, client 2026-11-30)', () => {
-    const heads = [0, 1, 2, 3].map((i) => /exactly (\d) heads tall/.exec(lookPick4Prompt(i, { photo: true }))?.[1]);
-    expect(heads).toEqual(['3', '4', '5', '6']);
-    expect(lookPick4Prompt(0, { photo: false, wish: '銀色の髪の旅人' })).toContain('銀色の髪の旅人');
   });
 });
