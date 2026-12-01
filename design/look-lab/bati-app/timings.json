@@ -1,0 +1,63 @@
+{
+ "pulls": {
+  "onigiri": {
+   "at": "2026-12-01T03:53:40.407Z",
+   "size": [
+    1024,
+    1024
+   ],
+   "pictures": [
+    {
+     "id": "onigiri-1-fairy",
+     "paintS": 21,
+     "cutS": 9.2,
+     "doneS": 30.2,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "onigiri-2-ryu",
+     "paintS": 22.1,
+     "cutS": 8.9,
+     "doneS": 31.1,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "onigiri-3-chick",
+     "paintS": 16.6,
+     "cutS": 10,
+     "doneS": 26.7,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    },
+    {
+     "id": "onigiri-4-bear",
+     "paintS": 22,
+     "cutS": 9.7,
+     "doneS": 31.8,
+     "yen": 2.889,
+     "cutYen": 0.09,
+     "tries": 1,
+     "error": null
+    }
+   ],
+   "errors": [],
+   "wall": 31.8,
+   "wallPaint": 22.1,
+   "yen": 11.556,
+   "cutYen": 0.36
+  }
+ },
+ "redos": [],
+ "size": [
+  1024,
+  1024
+ ]
+}
