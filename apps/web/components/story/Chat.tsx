@@ -1,5 +1,6 @@
 'use client';
 
+import { MicAura } from '@/components/mic/MicAura';
 import { phraseBreaks } from '@/lib/story/phrases';
 import { fastTap } from '@/lib/story/fastTap';
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -387,7 +388,7 @@ export function MessageBar({
   return (
     <form onSubmit={send} className="pb-safe absolute inset-x-0 bottom-0 z-[12] px-3" style={{ fontFamily: SANS }}>
       <div className="mx-auto mb-3 max-w-md animate-[chatIn_0.45s_cubic-bezier(.2,.8,.2,1)_both]">
-        <div className="mb-1.5 min-h-[18px] px-2 text-right">{err ? <p className="text-xs text-rose-300">{err}</p> : dict.advice && !dict.listening ? <p className="text-xs leading-relaxed text-amber-100/85">{dict.advice.text}</p> : recordNote ? <p className="text-xs text-amber-100/70" data-testid="mic-record-notice">{RECORD_NOTICE_POLITE}</p> : dict.listening && dict.phase === 'thinking' ? <p className="text-xs text-amber-100/70">文字にしています…</p> : note?.(v)}</div>
+        <div className="mb-1.5 min-h-[18px] px-2 text-right">{err ? <p className="text-xs text-rose-300">{err}</p> : dict.advice && !dict.listening ? <p className="text-xs leading-relaxed text-amber-100/85">{dict.advice.text}</p> : recordNote ? <p className="text-xs text-amber-100/70" data-testid="mic-record-notice">{RECORD_NOTICE_POLITE}</p> : dict.listening && dict.phase === 'thinking' ? <SpeakingDots className="justify-end" dot="h-1.5 w-1.5 bg-amber-100/80" testId="voice-transcribing" /> : dict.listening && dict.interim ? <p className="voice-interim truncate text-xs text-amber-50" data-testid="voice-interim">{v}{dict.interim}</p> : note?.(v)}</div>
         <div className="flex items-center gap-2 rounded-full border border-amber-200/30 bg-[rgba(16,11,26,0.72)] p-1.5 pl-4 shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl">
           <input
             ref={input}
@@ -403,9 +404,10 @@ export function MessageBar({
               type="button"
               onClick={dict.toggle}
               aria-label={dict.listening ? '話し終わった' : 'マイクで話す'}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition active:scale-90 ${dict.listening ? 'animate-pulse border-rose-300 bg-rose-400/30' : 'border-amber-200/40 bg-white/5'}`}
+              className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition active:scale-90 ${dict.listening ? 'border-amber-100 bg-amber-300/20' : 'border-amber-200/40 bg-white/5'}`}
             >
-              <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-amber-100" strokeWidth={1.8} strokeLinecap="round" aria-hidden>
+              <MicAura level={dict.level} active={dict.listening} spread={0.55} />
+              <svg viewBox="0 0 24 24" className="relative h-5 w-5 fill-none stroke-amber-100" strokeWidth={1.8} strokeLinecap="round" aria-hidden>
                 <rect x="9" y="3" width="6" height="11" rx="3" />
                 <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
               </svg>

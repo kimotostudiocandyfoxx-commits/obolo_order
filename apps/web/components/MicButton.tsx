@@ -1,5 +1,7 @@
 'use client';
 
+import { MicAura } from '@/components/mic/MicAura';
+
 /**
  * The big mic of every text box (client decision 2026-10-07: mic first). Tap = start / stop.
  * Shows what is being heard while listening and a short hint on how to fix a part.
@@ -14,6 +16,7 @@ export function MicButton({
   caption,
   advice,
   thinking = false,
+  level,
 }: {
   listening: boolean;
   interim: string;
@@ -27,6 +30,8 @@ export function MicButton({
   advice?: string;
   /** the recording is being turned into words */
   thinking?: boolean;
+  /** the voice's level 0..1 (lib/useDictation `level`): the light round the mic */
+  level?: number | null;
 }) {
   return (
     <div className="flex flex-col items-center">
@@ -40,7 +45,7 @@ export function MicButton({
         }`}
         style={{ width: size, height: size }}
       >
-        {listening && <span className="absolute inset-0 animate-ping rounded-full bg-pink-400/40" />}
+        <MicAura level={level ?? null} active={listening && !thinking} spread={0.7} light />
         {listening ? (
           <span className="relative block rounded-md bg-white" style={{ width: size * 0.3, height: size * 0.3 }} />
         ) : (
@@ -55,7 +60,7 @@ export function MicButton({
           (!supported
           ? 'このブラウザではマイクが使えないので、文字で入力してね'
           : thinking
-            ? '文字にしているよ…'
+            ? (interim || '…')
           : !listening && advice
             ? advice
           : error === 'denied'

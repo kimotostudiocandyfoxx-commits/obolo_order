@@ -1,5 +1,6 @@
 'use client';
 
+import { MicAura } from '@/components/mic/MicAura';
 import { CardGlyph } from '@/components/dachi/CardScan';
 import { ShellEggFx, SmallEgg } from '@/components/bati/SmallEgg';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
@@ -241,7 +242,8 @@ export function VoiceField({
     );
 
   const sub = light ? 'text-slate-400' : 'text-white/55';
-  const heardWords = (value || typing) && (
+  // client 2026-12-01: the words show while they are spoken (lighter until written), also on a first take
+  const heardWords = (value || typing || (mic.listening && !!mic.interim)) && (
     <div className={`mb-3 flex w-full gap-2 ${typing ? 'items-center' : 'flex-col'}`}>
       {typing ? field : <VoiceText value={value} edit={edit} interim={mic.interim} locked={mic.listening} tone={light ? 'light' : 'dark'} className={`w-full rounded-xl px-3 py-2 text-center text-[16px] font-bold ${light ? 'bg-amber-50 text-slate-700' : 'bg-white/10 text-amber-50'}`} />}
     </div>
@@ -288,12 +290,10 @@ export function VoiceField({
       data-testid="voice-mic"
       className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40"
     >
-      {/* the gold mic of the voice answers (client 2026-10-29): rings of light while it listens, a slow breath while it waits */}
-      {mic.listening ? (
-        [0, 0.6, 1.2].map((d) => <span key={d} className="absolute inset-0 rounded-full border border-amber-200/70" style={{ animation: `micRing 1.8s ${d}s ease-out infinite` }} />)
-      ) : (
-        <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,206,120,0.28),transparent_70%)]" style={{ animation: 'micBreath 2.6s ease-in-out infinite' }} />
-      )}
+      {/* the gold mic of the voice answers (client 2026-10-29): a slow breath while it waits; while it listens the voice's
+          own light swells with the voice (client 2026-12-01, components/mic/MicAura.tsx) */}
+      {!mic.listening && <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,206,120,0.28),transparent_70%)]" style={{ animation: 'micBreath 2.6s ease-in-out infinite' }} />}
+      <MicAura level={mic.level} active={mic.listening} light={light} />
       <span className={`absolute inset-0 rounded-full border transition-colors duration-300 ${mic.listening ? 'border-amber-100 bg-[radial-gradient(circle_at_50%_35%,rgba(255,214,140,0.35),rgba(40,26,8,0.92)_70%)] shadow-[0_0_34px_rgba(255,204,120,0.65)]' : 'border-amber-200/70 bg-[radial-gradient(circle_at_50%_30%,rgba(70,48,18,0.95),rgba(8,6,12,0.95)_72%)] shadow-[0_0_22px_rgba(255,204,120,0.3)]'}`} />
       <span className="absolute inset-[7px] rounded-full border border-amber-200/25" />
       <svg viewBox="0 0 24 24" className={`relative h-9 w-9 ${mic.listening ? 'text-amber-50' : 'text-amber-200'}`} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -303,12 +303,13 @@ export function VoiceField({
       </svg>
     </button>
   );
-  // client 2026-11-30: while the take is being written into words, the characters' three bouncing dots stand above
-  // 「文字にしています…」 — in the line that said 「話しおわったら、もう一度タップ」 (the same height: nothing moves)
+  // client 2026-11-30: while the take is being written into words, the characters' three bouncing dots — in the line
+  // that said 「話しおわったら、もう一度タップ」 (the same height: nothing moves). Client 2026-12-01: only the recorder's last
+  // piece is still on its way then (a second or so); the words themselves show while they are spoken
   const transcribing = mic.listening && mic.phase === 'thinking';
   const dots = <SpeakingDots className="inline-flex h-[1em] justify-center align-middle" dot={`h-1.5 w-1.5 ${light ? 'bg-amber-600/80' : 'bg-amber-100/85'}`} testId="voice-transcribing" />;
   const micWords = transcribing ? dots : mic.listening ? '話しおわったら、もう一度タップ' : value ? 'もう一度、話してみる' : '話してみよう';
-  const micSub = mic.listening ? mic.interim || (mic.phase === 'thinking' ? '文字にしています…' : mic.phase === 'hearing' ? '聞こえています…' : 'きいています…') : ((typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? (placeholder ? `例「${exampleOf(placeholder)}」` : ''));
+  const micSub = mic.listening ? (mic.phase === 'thinking' ? '' : mic.phase === 'hearing' ? '聞こえています…' : 'きいています…') : ((typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? (placeholder ? `例「${exampleOf(placeholder)}」` : ''));
   const kbButton = !typing && (
     <button
       type="button"
