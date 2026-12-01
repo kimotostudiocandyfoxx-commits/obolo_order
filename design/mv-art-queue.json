@@ -23386,10 +23386,12 @@
       "id": "mvs6/19-shari-run",
       "refs": [
         "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/sushi/gari-ref.jpg",
         "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg",
         "design/mv-art/out/mvs5/roll-2-gari.jpg"
       ],
-      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) EXACTLY ONE character - no other characters, no other sushi, no crowd. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference. The rocket is exactly the rocket of the rocket reference (black hull with gold filigree, pink and cyan neon lines). Setting: ON the Moon, grey ground, black starry sky, blue Earth (no moon in the sky). The character: Shari-o (an upright block of white sushi rice with a black nori belt). Seen FROM BEHIND, LOW ANGLE close to the ground: it sprints AWAY from the camera TOWARD the gigantic rocket standing ahead in the distance, arms pumping, nori bow flapping, dust kicking up toward the camera, speed lines toward the rocket.",
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) EXACTLY THREE characters: Shari-o (an upright block of white sushi rice with a black nori belt) in front, Sa-pon (a block of salmon sashimi with tiny arms and legs) and Gari-mi (a fluffy round mop of curly pink ginger) just behind. Each character keeps EXACTLY the shape, colours and face of its own character reference, drawn in the anime film style of the STYLE reference (the last reference). No other characters, no other sushi, no crowd. Setting: ON the Moon, grey ground, black starry sky, blue Earth (no moon in the sky). The rocket is exactly the rocket of the rocket reference. Seen FROM BEHIND, LOW ANGLE close to the ground: the three sprint AWAY from the camera TOWARD the gigantic rocket standing ahead with its boarding stairs down, dust kicking up toward the camera, speed lines toward the rocket, excited energy.",
       "always": false,
       "w": 1440,
       "h": 2560,
@@ -23402,10 +23404,13 @@
       "id": "mvs6/20-ebi-dash",
       "refs": [
         "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/sushi/ika-ref.jpg",
         "design/mv-art/out/mvs2/bg-rocket-moon-a.jpg",
         "design/mv-art/out/mvs5/roll-2-gari.jpg"
       ],
-      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) EXACTLY ONE character - no other characters, no other sushi, no crowd. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference. The rocket is exactly the rocket of the rocket reference (black hull with gold filigree, pink and cyan neon lines). Setting: ON the Moon, grey ground, black starry sky, blue Earth (no moon in the sky). The character: Ebisuke (a chubby orange shrimp with long antennae and a fan tail). Seen FROM BEHIND and slightly to the side, GROUND-LEVEL: it dashes AWAY from the camera TOWARD the rocket's boarding stairs ahead, antennae streaming back toward the camera, dust trail.",
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) EXACTLY FOUR characters: Ebisuke (a chubby orange shrimp with long antennae), Kanibu (a round orange crab with big claws), Uni-maru (a round golden spiky sea urchin) and Ika-choro (a white squid - NO legs, only tentacles). Each character keeps EXACTLY the shape, colours and face of its own character reference, drawn in the anime film style of the STYLE reference (the last reference). No other characters, no other sushi, no crowd. Setting: ON the Moon, grey ground, black starry sky, blue Earth (no moon in the sky). The rocket is exactly the rocket of the rocket reference. REVERSE SHOT from the rocket's open hatch at the top of the boarding stairs, looking DOWN at the four running TOWARD the camera across the moon dust, over-excited faces, arms and claws waving, dust trails behind them, the blue Earth on the horizon behind them, fisheye-like wide angle.",
       "always": false,
       "w": 1440,
       "h": 2560,
@@ -23917,9 +23922,7 @@
     }
   ],
   "redo": [
-    "mvs6/45-sapon-peek",
-    "mvs6/46-gari-peek",
-    "mvs6/47-shari-peek",
-    "mvs6/48-shari-jump"
+    "mvs6/19-shari-run",
+    "mvs6/20-ebi-dash"
   ]
 }
