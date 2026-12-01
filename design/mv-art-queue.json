@@ -25515,5 +25515,10 @@
       "model": "bytedance:seedream@5.0-flash"
     }
   ],
-  "redo": []
+  "redo": [
+    "mvs11/c-shari-kime",
+    "mvs11/c-shari-runfront",
+    "mvs11/c-sapon-climb",
+    "mvs11/c-ika-enter"
+  ]
 }
