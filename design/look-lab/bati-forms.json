@@ -1,0 +1,130 @@
+{
+  "note": "Bati gacha prototype (client 2026-12-01): favourite food → egg cracks over the Moon bowl → 4 orbs → 4 forms of that food → pick one. Each form = the food itself × a creature shape, ~2–2.5 heads, cute, a bit funny, nothing scary. Painted by scripts/look-lab/bati-queue.mjs (カレー + プリン) into design/look-lab/bati/.",
+  "foods": [
+    {
+      "id": "curry",
+      "ja": "カレー",
+      "key": "blue",
+      "forms": [
+        {
+          "id": "curry-1",
+          "ja": "カレードラゴン",
+          "line": "火をふくつもりが、出てくるのはいいにおいの湯気だけ。",
+          "en": "a small chubby baby dragon whose whole body is glossy golden-brown curry roux, its round belly a soft mound of white steamed rice, little potato and carrot chunks as the spikes along its back, two tiny stubby wings, proudly puffing a little curl of fragrant steam from its mouth instead of fire"
+        },
+        {
+          "id": "curry-2",
+          "ja": "カレーマントのごはんぐま",
+          "line": "マントが重くて、いつもちょっと前のめり。",
+          "en": "a round little bear made of fluffy white steamed rice (the rice grains visible), wearing a flowing cape of glossy golden curry sauce tied at the neck with a round carrot-slice brooch, standing heroically but leaning a little forward under the heavy cape"
+        },
+        {
+          "id": "curry-3",
+          "ja": "スプーンを持ったカレー妖精",
+          "line": "スプーンは魔法の杖じゃなくて、味見用。",
+          "en": "a tiny fairy creature with a puffy dress made of golden curry and white rice ruffles, a carrot-shaped hair ornament, translucent warm golden wings, holding up a big shiny silver spoon like a magic wand, sneaking a taste from it"
+        },
+        {
+          "id": "curry-4",
+          "ja": "湯気のおばけ",
+          "line": "おどかすつもりが、みんなのおなかが鳴っちゃう。",
+          "key": "magenta",
+          "en": "a soft fluffy little ghost made of warm white steam, rising out of a small bowl of curry rice that it wears like a skirt, round rosy cheeks, two little floating arms, a proud 'boo!' face that is not scary at all"
+        }
+      ]
+    },
+    {
+      "id": "pudding",
+      "ja": "プリン",
+      "key": "green",
+      "forms": [
+        {
+          "id": "pudding-1",
+          "ja": "プリンペンギン",
+          "line": "ぷるんと歩くので、よくころぶ。",
+          "en": "a round penguin whose body is a glossy wobbly custard pudding in cream yellow, the dark glossy caramel top of the pudding forming its head cap, a lighter cream belly, small orange beak and feet, little flipper wings, wobbling as it walks"
+        },
+        {
+          "id": "pudding-2",
+          "ja": "カラメル帽子のねこ",
+          "line": "帽子をなめたくて、ずっと上を向いている。",
+          "en": "a little cream-coloured cat wearing a small glossy custard pudding as a hat, sweet caramel sauce dripping down the brim, the cat looking upward with its tongue out trying to lick the hat"
+        },
+        {
+          "id": "pudding-3",
+          "ja": "ぷるぷるスライム",
+          "line": "なでると、いつまでもぷるぷるしている。",
+          "en": "a jiggly blob creature made entirely of glossy custard pudding, shaped like a pudding (wider at the bottom) with a shiny caramel top, a small dollop of whipped cream and a red cherry on its head, two tiny nub arms, wobbling happily"
+        },
+        {
+          "id": "pudding-4",
+          "ja": "プリンの騎士",
+          "line": "よろいがぷるぷるで、守れるのは気持ちだけ。",
+          "en": "a tiny brave knight whose armour is made of wobbly custard pudding, a caramel-brown pudding helmet with a whipped-cream plume, a round wafer-cookie shield and a little silver spoon held up as a sword, standing proudly while the armour jiggles"
+        }
+      ]
+    },
+    {
+      "id": "takoyaki",
+      "ja": "たこ焼き",
+      "key": "cyan",
+      "forms": [
+        {
+          "id": "takoyaki-1",
+          "ja": "たこ焼きだこ",
+          "line": "かつおぶしの髪が、一日じゅう踊っている。",
+          "en": "a little octopus whose round head is a golden takoyaki ball with brown sauce and mayonnaise lines, dancing bonito flakes as hair, short pink octopus legs"
+        },
+        {
+          "id": "takoyaki-2",
+          "ja": "つまようじハリネズミ",
+          "line": "背中のトゲは、ぜんぶおすそわけ用。",
+          "en": "a round hedgehog whose body is a takoyaki ball, its spines made of little toothpicks each holding a tiny takoyaki, offering one with a smile"
+        },
+        {
+          "id": "takoyaki-3",
+          "ja": "あつあつたこ焼き忍者",
+          "line": "かくれても、湯気でバレる。",
+          "en": "a round little ninja whose body is a takoyaki ball, a strip of nori seaweed as the ninja mask, green aonori sprinkles, hiding but giving itself away with rising steam"
+        },
+        {
+          "id": "takoyaki-4",
+          "ja": "まんまるたこ焼きすずめ",
+          "line": "ソースのほっぺが自慢です。",
+          "en": "a puffed-up round sparrow whose body is a takoyaki ball, brown sauce cheeks, a mayonnaise zigzag on its chest, tiny bonito-flake feathers"
+        }
+      ]
+    },
+    {
+      "id": "ramen",
+      "ja": "ラーメン",
+      "key": "magenta",
+      "forms": [
+        {
+          "id": "ramen-1",
+          "ja": "ずるずるラーメン龍",
+          "line": "長すぎて、しっぽはいつもどんぶりの中。",
+          "en": "a cute Eastern-style dragon whose long body is curly ramen noodles, a naruto swirl on its forehead, menma whiskers, its tail still dipped in a bowl"
+        },
+        {
+          "id": "ramen-2",
+          "ja": "なるとほっぺのねこ",
+          "line": "ほっぺのうずまきを見ると、目がまわる。",
+          "en": "a little cat with naruto fish-cake swirl cheeks, wearing a ramen bowl as a hat with noodles hanging like hair"
+        },
+        {
+          "id": "ramen-3",
+          "ja": "チャーシューこうらのかめ",
+          "line": "こうらがおいしそうで、いつもねらわれている。",
+          "en": "a small turtle whose shell is a big slice of chashu pork, a nori sheet as a little cape, slow and proud"
+        },
+        {
+          "id": "ramen-4",
+          "ja": "煮たまごひよこ",
+          "line": "半熟なので、いつも半分ねむい。",
+          "en": "a chick hatching from a soft-boiled ramen egg (ajitama), the jammy orange yolk as its body, half-asleep eyes"
+        }
+      ]
+    }
+  ]
+}
