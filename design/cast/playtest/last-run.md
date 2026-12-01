@@ -1,6 +1,5 @@
-# UI art — 2026-12-01T11:24:20.956Z
+# UI art — 2026-12-01T12:02:02.312Z
 
-Seedream 5.0 Pro / 2枚 / 約16円
+Seedream 5.0 Pro / 1枚 / 約7円
 
-- ✅ pp-hand-robe
-- ✅ pp-head-robe
+- ✅ d2-moon-bed-awake
