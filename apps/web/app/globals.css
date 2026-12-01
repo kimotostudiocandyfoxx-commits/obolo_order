@@ -1032,3 +1032,22 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .orb-breath { animation: none; }
 }
+/* client 2026-12-01: the own-look planet gacha (components/look/LookGacha.tsx) — the selfie on the bowl's water (a slow
+   ripple, the gold rim), the shutter orb, the colour orbs floating over the bowl, the water taking the colour, the pool
+   glowing while the four are painted */
+@keyframes waterRipple { 0% { transform: scale(0.6); opacity: 0.55; } 100% { transform: scale(1.25); opacity: 0; } }
+@keyframes rimGlow { 0%, 100% { box-shadow: 0 0 0 3px rgba(232, 196, 120, 0.85), 0 0 22px 6px rgba(255, 214, 140, 0.35), inset 0 0 26px 6px rgba(150, 205, 255, 0.35); } 50% { box-shadow: 0 0 0 3px rgba(245, 214, 150, 0.95), 0 0 34px 10px rgba(255, 214, 140, 0.5), inset 0 0 34px 8px rgba(170, 220, 255, 0.45); } }
+@keyframes orbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes shutterGlow { 0%, 100% { box-shadow: 0 0 0 3px rgba(240, 210, 150, 0.85), 0 0 26px 8px rgba(190, 220, 255, 0.45); } 50% { box-shadow: 0 0 0 3px rgba(255, 228, 170, 1), 0 0 40px 14px rgba(200, 228, 255, 0.7); } }
+@keyframes waterTake { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+@keyframes ritualPool { 0%, 100% { opacity: 0.65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+.water-ripple { background: repeating-radial-gradient(circle at 50% 55%, rgba(200, 230, 255, 0) 0 18px, rgba(200, 230, 255, 0.1) 19px 21px, rgba(200, 230, 255, 0) 22px 40px); animation: waterRipple 4.8s ease-out infinite; mix-blend-mode: screen; }
+.water-rim { animation: rimGlow 3.6s ease-in-out infinite; }
+.orb-float { animation: orbFloat 6s ease-in-out infinite; }
+.shutter-orb { background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.98) 0%, rgba(220, 236, 255, 0.85) 22%, rgba(120, 160, 230, 0.75) 58%, rgba(40, 60, 130, 0.95) 100%); animation: shutterGlow 2.8s ease-in-out infinite; }
+.shutter-orb:active { transform: scale(0.94); }
+.water-take { background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.7), transparent 70%); animation: waterTake 1.2s ease-out forwards; }
+.ritual-pool { background: radial-gradient(ellipse at center, rgba(200, 235, 255, 0.85), rgba(150, 200, 255, 0.35) 45%, transparent 72%); filter: blur(4px); animation: ritualPool 2.4s ease-in-out infinite; transition: opacity 1s; }
+@media (prefers-reduced-motion: reduce) {
+  .water-ripple, .water-rim, .orb-float, .shutter-orb, .ritual-pool { animation: none; }
+}

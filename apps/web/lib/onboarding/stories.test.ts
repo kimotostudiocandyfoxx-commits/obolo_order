@@ -236,9 +236,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       at((s) => s.t === 'video' && s.motion === 'd2-dragon'),
       say('やっぱり、戻してください。'),
       say('よし、、、{name}も、宇宙での姿に、なろう。'),
-      t.indexOf('pick4'),
-      say('これが今の{name}の姿だな。ここからどう変身する？'),
-      evolve('self'),
+      t.indexOf('gacha'),
       at((s) => s.t === 'video' && s.motion === 'd2-kimorin-back-normal'),
       at((s) => s.t === 'caption' && s.text === '宇宙での姿になった'),
       say('あなたの姿、とてもいいですね。、、、私も、この姿、とっても気に入っております。'),
@@ -280,25 +278,20 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     // Bluena is given on the morning of day 3 (M-R207/M-R212)
     expect(steps.some((s) => s.t === 'say' && s.text.includes('作るのは、月。しまうのは、Bluena。'))).toBe(false);
   });
-  it('the two rounds (M-R334): the choices, OBOLON’s last line, {bati}’s spell; the four pictures before the own round', () => {
+  it('the {bati} round (M-R334): the choices, OBOLON’s last line, {bati}’s spell; one’s own look is the planet gacha (client 2026-12-01), no transform round', () => {
     const rounds = steps.filter((s): s is Extract<Step, { t: 'evolve' }> => s.t === 'evolve');
-    expect(rounds.map((r) => [r.who, r.counter, r.ok, r.more])).toEqual([
-      ['self', '変身', 'この姿にする', '変身させる'],
-      ['bati', '進化', '{bati}の姿はこれだ', '進化させる'],
-    ]);
+    expect(rounds.map((r) => [r.who, r.counter, r.ok, r.more])).toEqual([['bati', '進化', '{bati}の姿はこれだ', '進化させる']]);
     for (const r of rounds) expect(r.limit).toEqual({ t: 'say', who: 'OBOLON', text: '、、、今日の魔法は、ここまでだ。' });
-    expect(rounds[0].spell).toBeUndefined(); // OBOLON casts one's own (M-R350)
-    expect(rounds[1].spell).toEqual({ t: 'say', who: 'バティ', text: 'いくよ！' });
-    const four = steps.find((s): s is Extract<Step, { t: 'pick4' }> => s.t === 'pick4');
-    // M-R350: OBOLON casts the first look ({bati} is not born yet): no spell line of {bati}'s
-    expect(four?.spell).toBeUndefined();
+    expect(rounds[0].spell).toEqual({ t: 'say', who: 'バティ', text: 'いくよ！' });
+    const gacha = steps.find((s): s is Extract<Step, { t: 'gacha' }> => s.t === 'gacha');
+    // M-R350: OBOLON casts the first look ({bati} is not born yet)
+    expect(gacha?.spell.who).toBe('OBOLON');
     // M-R363: no small explanation or mana figure after the confirmed look (the mana is still taken)
-    const k = steps.findIndex((s) => s.t === 'evolve' && s.who === 'self');
+    const k = steps.findIndex((s) => s.t === 'gacha');
     expect(steps[k + 1]).not.toMatchObject({ t: 'notice' });
     expect(JSON.stringify(steps)).not.toMatch(/プロフィールになった|何かを答える時|マナジェム −/);
     // OBOLON says the four (M-R338; M-R364: 8 → 4) before each round
     expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' });
-    expect(steps[k - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '4回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' });
     expect(steps.slice(steps.findIndex((s) => s.t === 'scene' && s.id === 'D03-S009')).some((s) => s.t === 'notice')).toBe(false);
   });
   it("M-R338: no restyle in the chat any more — the looks stay until Obolo Order; then OBOLON's lookups and the free questions", () => {

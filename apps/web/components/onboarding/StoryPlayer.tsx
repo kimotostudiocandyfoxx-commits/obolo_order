@@ -17,7 +17,8 @@ import { eggSvg } from '@/lib/look';
 import { EggStep, HatchStep, type HatchResult } from './BatiSteps';
 import { EclipsePay, type OrderApi } from './EclipsePay';
 import { LookMaker, type LookApi } from './LookMaker';
-import { LookPick4Panel, LookStepsPanel } from '@/components/look/LookSteps';
+import { LookStepsPanel } from '@/components/look/LookSteps';
+import { LookGacha } from '@/components/look/LookGacha';
 import { PlanetHome } from '@/components/planetHome/PlanetHome';
 import { StoryNewHome, storyOwnWork } from './StoryNewHome';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '@/lib/planetHomes';
@@ -1078,7 +1079,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // in the robe from day 2's change on (a day after it passes kimorinRobe; M-R351: his star comes later, on day 6)
   const kimorinRobe = v.kimorinRobe ?? v.kimorinStar;
   // where today's look is made (answers after it show the visitor's look)
-  const lookStepAt = steps.findIndex((x) => x.t === 'look' || x.t === 'pick4');
+  const lookStepAt = steps.findIndex((x) => x.t === 'look' || x.t === 'gacha');
   // client playtest 2026-11-30: until the look is made on day 2 the member has no look at all — day 1, and day 2 before
   // its look step unless it was made in this very play (answers.look). An account's look from an earlier run (a replay of
   // days 1–2) must not show (it came up on day 1 after 「宇宙に、行ってみたいと思うか？」)
@@ -2242,20 +2243,33 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
-      {/* D03-S004 (M-R334): the four first pictures of one's own look — photo (or the wished look by voice) → four → one */}
-      {started && step?.t === 'pick4' && (
-        <LookPick4Panel
+      {/* D03-S004 (client 2026-12-01): one's own look as a planet gacha — the selfie on the water (or the look in words) →
+          the favourite colour → the favourite planet → four looks → the one tapped is the look, confirmed at once */}
+      {started && step?.t === 'gacha' && (
+        <LookGacha
           key={i}
           noPhoto={v.mediaOk === false}
-          spell={step.spell ? { name: speakerName(step.spell.who, v), text: sayText(step.spell.who, step.spell.text, v), face: step.spell.who === 'バティ' ? v.batiImage : undefined } : undefined}
-          onSaid={(t) => addLine({ id: `pw${i}`, kind: 'me', text: t })}
+          lines={{
+            camera: { name: speakerName(step.camera.who, v), text: sayText(step.camera.who, step.camera.text, v) },
+            noCamera: { name: speakerName(step.noCamera.who, v), text: sayText(step.noCamera.who, step.noCamera.text, v) },
+            words: { name: speakerName(step.words.who, v), text: sayText(step.words.who, step.words.text, v) },
+            colour: { name: speakerName(step.colour.who, v), text: sayText(step.colour.who, step.colour.text, v) },
+            planet: { name: speakerName(step.planet.who, v), text: sayText(step.planet.who, step.planet.text, v) },
+            spell: { name: speakerName(step.spell.who, v), text: sayText(step.spell.who, step.spell.text, v) },
+            pick: { name: speakerName(step.pick.who, v), text: sayText(step.pick.who, step.pick.text, v) },
+          }}
+          onSaid={(t) => addLine({ id: `gw${i}`, kind: 'me', text: t })}
           onChooseForm={async (id) => {
             await lookApi?.chooseForm(id);
           }}
           onDone={(url, flags) => {
             remember('look', url ?? '');
-            if (flags?.photo) remember('f_d03_photo', flags.photo);
-            if (flags?.card != null) remember('f_d03_card', String(flags.card));
+            if (flags.photo) remember('f_d03_photo', flags.photo);
+            if (flags.card != null) remember('f_d03_card', String(flags.card));
+            if (flags.colour) remember('f_d03_colour', flags.colour);
+            if (flags.planet) remember('f_d03_planet', flags.planet);
+            if (flags.pulls != null) remember('f_d03_pulls', String(flags.pulls));
+            if (url) onLookFixed?.('self');
             run(iRef.current + 1);
           }}
         />

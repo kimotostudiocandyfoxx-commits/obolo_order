@@ -12,20 +12,20 @@ import type { Step } from './script';
  *  - the Earth temple, the rocket plaza and the Moon temple are back to the longer conversations (KIMORIN's 24-hour skip,
  *    「魔法、使えるのですか？」, the 「引っかけ問題」)
  *  - on the Moon (M-R350, client 2026-11-29; script P02/c01.md): 「魔法の星、月へ、ようこそ」 (D03-S003), then KIMORIN's dragon as the
- *    quick example (OBOLON casts; he comes back in the lab coat), the visitor's own look cast by OBOLON (D03-S004: photo →
- *    four pictures → up to 4 transformations → confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
+ *    quick example (OBOLON casts; he comes back in the lab coat), the visitor's own look cast by OBOLON (D03-S004, client
+ *    2026-12-01: the planet gacha — selfie → colour → planet → four looks → one tapped, confirmed), its closing beat (D03-S004d 〔宇宙での姿になった〕: the splash
  *    turns KIMORIN into the red robe, hood and round sunglasses, no wing, for the rest of the day), the eggs (moon = ♀, sun = ♂, shown
  *    only as a small mark once {bati} is born), うんちピンポンくん, {bati} born from the food's name and named, the voice,
  *    {bati}'s evolution (D03-S005b), {bati}'s chat (D03-S008) and sleep on the Moon (D03-S009). No name is asked on
  *    day 2 any more: the name told on day 1 is {neo} too (the old D03-S004c is gone). Bluena comes on the morning of day 3.
- *  - mana: every picture is taken from the gem as it is made — the birth picture, each step ({mana_step}), the four
- *    first pictures ({mana_pick4}) and the confirmed look ({mana_fix}); the numbers are the live prices (MAKE_COST is
- *    their fallback).
+ *  - mana: every picture is taken from the gem as it is made — the birth, each step ({mana_step}), a re-roll of the own
+ *    look's gacha (lookGacha; the first pull is free) and the confirmed look ({mana_fix}); the numbers are the live
+ *    prices (MAKE_COST is their fallback).
  * Pictures: Seedance motions d2-* (each starting and ending on the stills around it), the Day-1 motions for
  * the HQ (d1-gate-loop, 9, 11, 12), Seedream stills s/d2-*.
  * The egg (M-R215 / M-R334): the visitor picks the moon egg (♀) or the sun egg (♂), f_egg; KIMORIN⭐︎ gets the other one.
  * Saved: times (+ timesWords), egg, the favourite food (its name only), {bati} and its name, f_d03_voice, f_bati_evolve, the look
- * (f_d03_photo, f_d03_card, f_d03_change), f_neo_created, f_d03_bati_look, f_d03_bati_talk.
+ * (f_d03_photo, f_d03_card, f_d03_colour, f_d03_planet, f_d03_pulls), f_neo_created, f_d03_bati_look, f_d03_bati_talk.
  */
 export const DAY2: Step[] = [
   { t: 'bgm', track: 'd2-arrive' }, // client 2026-11-30: day 2's own arrival music (day 1 keeps 'opening')
@@ -418,47 +418,32 @@ export const DAY2: Step[] = [
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: 'よし、、、{name}も、宇宙での姿に、なろう。' },
 
-  // M-R334 / M-R350: the visitor's own look, cast by OBOLON (the first magic, before {bati} is born) — photo → four
-  // pictures (anime touches, 3 / 4 / 5 / 6 heads; {mana_pick4}) → one is the base → 〔この姿にする〕 from then on at any
-  // time, up to 4 transformations (M-R364; {mana_step} each) → confirmed ({mana_fix}: the expressions, the back view, the
-  // figures on every planet). One pass; no name is asked (the day-1 name is kept).
+  // M-R334 / M-R350, client 2026-11-30 / 12-01 (shared lookGacha.ts): the visitor's own look, cast by OBOLON (the first
+  // magic, before {bati} is born) — a planet gacha: the selfie on the bowl's water (an in-app front camera only; no photo
+  // may be used — under 13, 13〜15 without the guardian's consent, M-R250 — or the camera refused: the look in words) →
+  // the favourite colour (glowing orbs over the bowl) → the favourite planet (9, a carousel; its 8 silhouettes above it) →
+  // four looks of four archetypes of that planet appear out of the water (〔もう一度呼び出す〕: a re-roll, its own small
+  // mana; the first pull is free) → the one tapped is the look, confirmed at once ({mana_fix}: the expressions, the back
+  // view, the figures on every planet). No transform steps in the story any more (the hologram panel stays for a later
+  // change outside it). One pass; no name is asked (the day-1 name is kept).
   { t: 'scene', id: 'D03-S004' }, // 宇宙での姿
   // M-R364 (client 2026-11-29): the client's look-making music (media bucket, BGM_REMOTE) from here — before the photo —
-  // through the four pictures and the transforms until the look is decided; it loops from its start if it runs out
+  // through the gacha until the look is decided; it loops from its start if it runs out
   // client 2026-11-30: the music before fades out, about 1 s of quiet, then the (re-edited, v2) look-making music
   { t: 'bgm', track: null, fade: 1.2 },
   { t: 'wait', s: 2.2 },
   { t: 'bgm', track: 'd2-profile' },
-  // M-R250: under 13 (or 13〜15 without the guardian's consent) no photo — the wished look is said by voice
-  { t: 'branch', key: 'f_media', cases: { no: 'look-wish' }, otherwise: 'look-photo' },
-  { t: 'label', id: 'look-photo' },
-  { t: 'say', who: 'OBOLON', text: 'まず、、、{name}の姿を、器の水に映せ。' },
-  { t: 'goto', id: 'look-make' },
-  { t: 'label', id: 'look-wish' },
-  { t: 'say', who: 'OBOLON', text: '、、、器の水に、なりたい姿を、思い浮かべろ。' },
-  { t: 'label', id: 'look-make' },
-  { t: 'sprite', image: null },
-  { t: 'pick4' },
-  // a preset form (the four could not be drawn): nothing to transform, nothing taken
-  { t: 'branch', key: 'look', cases: { '': 'look-done' }, otherwise: 'look-change' },
-  { t: 'label', id: 'look-change' },
-  { t: 'sprite', image: ['obolon', '@me'] },
-  // client 2026-11-30: the look as it is now, then how to change it (「決まりは、ひとつだけ…」 cut)
-  { t: 'say', who: 'OBOLON', text: 'これが今の{name}の姿だな。ここからどう変身する？' },
-  { t: 'say', who: 'OBOLON', text: '4回まで、、、変身できる。変えたい所を、、、1か所ずつ、変えていくのがいい。' }, // M-R338 / M-R364 (8 → 4)
   { t: 'sprite', image: null },
   {
-    t: 'evolve',
-    who: 'self',
-    counter: '変身',
-    ok: 'この姿にする',
-    more: '変身させる',
-    example: '髪を銀色にして',
-    limit: { t: 'say', who: 'OBOLON', text: '、、、今日の魔法は、ここまでだ。' },
+    t: 'gacha',
+    camera: { t: 'say', who: 'OBOLON', text: '、、、器の水に、顔を映せ。' },
+    noCamera: { t: 'say', who: 'OBOLON', text: '、、、水に、顔が映らないようだ。言葉で、{name}の姿を教えてくれ。' },
+    words: { t: 'say', who: 'OBOLON', text: '、、、器の水に、なりたい姿を、思い浮かべろ。' },
+    colour: { t: 'say', who: 'OBOLON', text: '、、、{name}の好きな色は？' },
+    planet: { t: 'say', who: 'OBOLON', text: '、、、{name}の好きな星は？' },
+    spell: { t: 'say', who: 'OBOLON', text: '、、、器の水よ。{name}の姿を、呼び出せ。' },
+    pick: { t: 'say', who: 'OBOLON', text: '、、、どれが、{name}だ？' },
   },
-  // M-R363 (client 2026-11-29): after the film and the look shown big, no small explanation and no mana figure (the mana
-  // is still taken)
-  { t: 'label', id: 'look-done' },
 
   // M-R350: the closing beat of the look — 決めの止め絵 (about 6 s): the water rises like a pillar and the visitor comes out
   // of the light in the new look, the blue Earth behind. Until its plate is painted: the bowl and the visitor's own figure
