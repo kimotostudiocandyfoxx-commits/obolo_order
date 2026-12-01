@@ -1745,6 +1745,134 @@
   {
    "name": "gacha-m-seedream-5-pro-girl-saturn-mirrorball-white",
    "src": "design/look-lab/models/seedream-5-pro/girl-saturn-mirrorball-white.jpg"
+  },
+  {
+   "name": "gacha-g-boy-earth-futon-blue",
+   "src": "design/look-lab/gacha/g-boy-earth-futon-blue.jpg"
+  },
+  {
+   "name": "gacha-g-boy-earth-gamer-red",
+   "src": "design/look-lab/gacha/g-boy-earth-gamer-red.jpg"
+  },
+  {
+   "name": "gacha-g-boy-earth-neet-yellow",
+   "src": "design/look-lab/gacha/g-boy-earth-neet-yellow.jpg"
+  },
+  {
+   "name": "gacha-g-boy-earth-priest-white",
+   "src": "design/look-lab/gacha/g-boy-earth-priest-white.jpg"
+  },
+  {
+   "name": "gacha-g-boy-neptune-angler-orange",
+   "src": "design/look-lab/gacha/g-boy-neptune-angler-orange.jpg"
+  },
+  {
+   "name": "gacha-g-boy-neptune-dice-green",
+   "src": "design/look-lab/gacha/g-boy-neptune-dice-green.jpg"
+  },
+  {
+   "name": "gacha-g-boy-neptune-mermaid-pink",
+   "src": "design/look-lab/gacha/g-boy-neptune-mermaid-pink.jpg"
+  },
+  {
+   "name": "gacha-g-boy-neptune-pirate-purple",
+   "src": "design/look-lab/gacha/g-boy-neptune-pirate-purple.jpg"
+  },
+  {
+   "name": "gacha-g-girl-earth-druid-green",
+   "src": "design/look-lab/gacha/g-girl-earth-druid-green.jpg"
+  },
+  {
+   "name": "gacha-g-girl-earth-futon-pink",
+   "src": "design/look-lab/gacha/g-girl-earth-futon-pink.jpg"
+  },
+  {
+   "name": "gacha-g-girl-earth-gamer-purple",
+   "src": "design/look-lab/gacha/g-girl-earth-gamer-purple.jpg"
+  },
+  {
+   "name": "gacha-g-girl-earth-neet-sky",
+   "src": "design/look-lab/gacha/g-girl-earth-neet-sky.jpg"
+  },
+  {
+   "name": "gacha-g-girl-mars-director-red",
+   "src": "design/look-lab/gacha/g-girl-mars-director-red.jpg"
+  },
+  {
+   "name": "gacha-g-girl-mars-horror-orange",
+   "src": "design/look-lab/gacha/g-girl-mars-horror-orange.jpg"
+  },
+  {
+   "name": "gacha-g-girl-mars-kaiju-blue",
+   "src": "design/look-lab/gacha/g-girl-mars-kaiju-blue.jpg"
+  },
+  {
+   "name": "gacha-g-girl-mars-villain-black",
+   "src": "design/look-lab/gacha/g-girl-mars-villain-black.jpg"
+  },
+  {
+   "name": "gacha-g-man-earth-futon-green",
+   "src": "design/look-lab/gacha/g-man-earth-futon-green.jpg"
+  },
+  {
+   "name": "gacha-g-man-earth-gamer-black",
+   "src": "design/look-lab/gacha/g-man-earth-gamer-black.jpg"
+  },
+  {
+   "name": "gacha-g-man-earth-neet-pink",
+   "src": "design/look-lab/gacha/g-man-earth-neet-pink.jpg"
+  },
+  {
+   "name": "gacha-g-man-earth-priest-white",
+   "src": "design/look-lab/gacha/g-man-earth-priest-white.jpg"
+  },
+  {
+   "name": "gacha-h45-boy-earth-bedhair-sky",
+   "src": "design/look-lab/gacha/h45-boy-earth-bedhair-sky.jpg"
+  },
+  {
+   "name": "gacha-h45-boy-saturn-maou-black",
+   "src": "design/look-lab/gacha/h45-boy-saturn-maou-black.jpg"
+  },
+  {
+   "name": "gacha-h5-boy-earth-bedhair-sky",
+   "src": "design/look-lab/gacha/h5-boy-earth-bedhair-sky.jpg"
+  },
+  {
+   "name": "gacha-h5-boy-saturn-maou-black",
+   "src": "design/look-lab/gacha/h5-boy-saturn-maou-black.jpg"
+  },
+  {
+   "name": "gacha-s-boy-earth-bedhair-sky",
+   "src": "design/look-lab/gacha/s-boy-earth-bedhair-sky.jpg"
+  },
+  {
+   "name": "gacha-s-boy-jupiter-thunder-yellow",
+   "src": "design/look-lab/gacha/s-boy-jupiter-thunder-yellow.jpg"
+  },
+  {
+   "name": "gacha-s-boy-mercury-kakigori-pink",
+   "src": "design/look-lab/gacha/s-boy-mercury-kakigori-pink.jpg"
+  },
+  {
+   "name": "gacha-s-boy-neptune-mimic-blue",
+   "src": "design/look-lab/gacha/s-boy-neptune-mimic-blue.jpg"
+  },
+  {
+   "name": "gacha-s-boy-pluto-scarf-red",
+   "src": "design/look-lab/gacha/s-boy-pluto-scarf-red.jpg"
+  },
+  {
+   "name": "gacha-s-boy-saturn-maou-black",
+   "src": "design/look-lab/gacha/s-boy-saturn-maou-black.jpg"
+  },
+  {
+   "name": "gacha-s-boy-uranus-alchemist-green",
+   "src": "design/look-lab/gacha/s-boy-uranus-alchemist-green.jpg"
+  },
+  {
+   "name": "gacha-s-boy-venus-letter-white",
+   "src": "design/look-lab/gacha/s-boy-venus-letter-white.jpg"
   }
  ]
 }
