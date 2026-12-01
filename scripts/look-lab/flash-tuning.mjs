@@ -136,8 +136,14 @@ async function klein(jpg) {
 const log = [];
 let yenAll = 0;
 for (const pull of q.pulls) {
-  const done = pull.items.every((x) => existsSync(join(OUT, `${x.id}.jpg`)) && existsSync(join(OUT, `${x.id}-klein.jpg`)));
-  if (done && !redo.has(pull.id)) continue;
+  // a pull whose Flash pictures are all there is not painted again, even when a klein pass is missing (2026-12-01: the
+  // balance ran out mid-run; an unrelated push must not repaint four pictures for one missing klein) — "redo" repaints it
+  const done = pull.items.every((x) => existsSync(join(OUT, `${x.id}.jpg`)));
+  if (done && !redo.has(pull.id)) {
+    const noKlein = pull.items.filter((x) => !existsSync(join(OUT, `${x.id}-klein.jpg`))).map((x) => x.id);
+    if (noKlein.length) log.push(`- ${pull.id}: skipped (klein missing: ${noKlein.join(', ')} — "redo": ["${pull.id}"] repaints the pull)`);
+    continue;
+  }
   const t0 = performance.now();
   const res = await Promise.allSettled(
     pull.items.map(async (x) => {

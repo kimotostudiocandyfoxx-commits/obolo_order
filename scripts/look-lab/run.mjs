@@ -24,6 +24,11 @@ if (queue.flash) {
   await import('./flash-tuning.mjs');
   process.exit(0);
 }
+// the bati kami touch on Seedream 5.0 Flash (2026-12-01, design/look-lab/bati-flash-queue.json): timed pulls + model cut
+if (queue.batiFlash) {
+  await import('./bati-flash.mjs');
+  process.exit(0);
+}
 const OUT = queue.out ?? 'design/look-lab';
 mkdirSync(OUT, { recursive: true });
 const redo = new Set(queue.redo ?? []);
