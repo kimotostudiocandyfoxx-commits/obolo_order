@@ -3,7 +3,7 @@
  * rules alone (no model), the card, three at most, swapping, 呼び方 / 一人称, the small egg. `obolo.demo.eggReady` = '1'
  * in localStorage makes the egg ready at once (to try the hatching without waiting 88 days).
  */
-import { batiEggState, batiWishByRules, BATI_WISH_REFUSE, BATI_MAX, BATI_PERSONALITIES, batiPersonaByRules, batiSeedKind, batiSelf, isBatiRare, type BatiEggKind, type BatiSummary, type Me } from '@obolo/shared';
+import { batiEggState, batiWishByRules, BATI_WISH_REFUSE, BATI_MAX, BATI_PERSONALITIES, batiPersonaByRules, batiSeedKind, batiSelf, isBatiRare, type BatiEggKind, type BatiFormView, type BatiSummary, type Me, batiPresetOf, BATI_PRESET_FORMS } from '@obolo/shared';
 import { ApiError } from './types';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -73,6 +73,15 @@ export function demoBatiEgg(u: Me, food: string, egg: BatiEggKind): Partial<Me> 
   const keep = list.length > 1 ? list.filter((r) => r.id !== u.bati?.id).map((r) => ({ ...r, active: false })) : [];
   const { summary, view } = born(food, egg, 0, keep.map((r) => r.personality));
   return { bati: view, batis: [...keep, summary], batiEgg: demoEggOf(u, keep.length + 1) };
+}
+
+/**
+ * client 2026-12-01 (the food gacha): the demo's four forms — the Flash kami pictures of the prototype, cut by their
+ * model masks (public/onboarding/bati-forms/: プリン's for pudding, カレー's for every other seed), with their names
+ */
+export function demoBatiForms(seed: string): BatiFormView[] {
+  const p = batiPresetOf(seed)?.id === 'pudding' ? BATI_PRESET_FORMS[1] : BATI_PRESET_FORMS[0];
+  return p.forms.map((f) => ({ id: f.id, shape: f.shape, name: f.name, line: f.line, url: `/onboarding/bati-forms/${f.id}.webp` }));
 }
 
 /** the picture / the name landed on the active one: the list and the card follow */

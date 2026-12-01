@@ -222,7 +222,7 @@ import { findOrderPass, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, pass
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
-import { demoEggOf, demoBatiEgg, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
+import { demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
 import { castLook } from '@/lib/talk/demoLooks';
 import { getBlob, putBlob } from './idb';
@@ -2989,17 +2989,25 @@ export class DemoApi implements Api {
   }
 
   async batiHatch() {
-    await new Promise((r) => setTimeout(r, 2500));
-    // client 2026-11-27: the birth picture's mana from the gem, once the picture is there (a short balance never stops the story)
-    const first = this.s.users[this.uid()];
-    if (first.bati && !first.bati.imageUrl && (first.batis ?? []).length <= 1) {
+    // client 2026-12-01 (the food gacha): the four forms of the seed, after the ritual's wait (the real one paints ≈30 s)
+    await new Promise((r) => setTimeout(r, 6000));
+    return this.patchMe((u) => (u.bati && !u.bati.imageUrl && !u.bati.forms?.length ? { bati: { ...u.bati, forms: demoBatiForms(u.bati.food) } } : {}));
+  }
+
+  async batiPick(form: string) {
+    const u = this.s.users[this.uid()];
+    const f = u.bati?.forms?.find((x) => x.id === form);
+    if (!u.bati?.forms?.length) throw new ApiError(409, 'NO_FORMS', 'Nothing to pick');
+    if (!f) throw new ApiError(404, 'NOT_FOUND', 'No such form');
+    // client 2026-11-27: the birth's mana from the gem, once picked — the first {bati} only (a short balance never stops the story)
+    if ((u.batis ?? []).length <= 1) {
       try {
         this.charge('batiBirth');
       } catch {
         /* never stops the story */
       }
     }
-    this.patchMe((u) => (u.bati ? { bati: { ...u.bati, imageUrl: u.bati.imageUrl ?? demoBati(u.bati.food) } } : {}));
+    this.patchMe((m) => (m.bati ? { bati: { ...m.bati, imageUrl: f.url, forms: undefined } } : {}));
     return this.patchMe(demoBatiSync);
   }
 

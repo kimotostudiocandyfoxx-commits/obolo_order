@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { afterLookStep, backLookStep, BATI_BIRTH_MODEL, canLookStep, canLookStepBack, eggMark, EMPTY_LOOK_STEPS, foodNameByRules, LOOK_STEP_MAX, LOOK_STEP_MODEL, LookStepBody, lookStepChoices, lookStepsLeft, lookStepsLeftLabel, lookStepsMana, lookStepView, type LookStepState } from './lookSteps';
-import { CUT_CHECK_USD, DEFAULT_COST_RATES, estimateJpy, MAKE_COST, MAKE_COST_ESTIMATE, manaFor10, pictureUsd } from './manaPrice';
+import { CUT_CHECK_USD, DEFAULT_COST_RATES, estimateJpy, MAKE_COST, MAKE_COST_ESTIMATE, manaFor10, pictureUsd, textUsd } from './manaPrice';
 
 describe('the step counter (進化 / 変身 あと◯回)', () => {
   it('counts down from 4 and stops at 0', () => {
@@ -77,13 +77,15 @@ describe('the mana of the steps', () => {
     expect(yen).toBeGreaterThan(11);
     expect(yen).toBeLessThan(13.5);
     expect(MAKE_COST.lookGacha).toBe(14.7);
-    expect(MAKE_COST.batiBirth).toBe(3.6);
+    // client 2026-12-01: the birth is the food gacha — four Flash pictures, each cut out and checked, and the shape pick
+    expect(MAKE_COST.batiBirth).toBe(14.6);
+    expect(MAKE_COST_ESTIMATE.batiBirth.usd).toBeCloseTo(4 * (pictureUsd('bytedance:seedream@5.0-flash') + CUT_CHECK_USD) + textUsd('gemini-flash-lite-latest', { in: 1200, out: 500 }), 9);
     expect(MAKE_COST.profileLook).toBe(28.1);
   });
   it('the whole of day 2 fits the 88-mana gem', () => {
     // {bati}'s birth and 4 evolve steps, the gacha's free first pull and one re-roll, the confirmed look
     const all = MAKE_COST.batiBirth + 4 * MAKE_COST.lookStep + MAKE_COST.lookGacha + MAKE_COST.profileLook;
-    expect(Math.round(all * 10) / 10).toBe(48.8);
+    expect(Math.round(all * 10) / 10).toBe(59.8);
     expect(all).toBeLessThan(88);
   });
 });
