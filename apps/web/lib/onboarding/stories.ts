@@ -33,6 +33,11 @@ export interface DayStory {
   waitBati?: boolean;
   /** the words under the countdown (default 「つぎの扉が ひらくまで」) */
   untilText?: string;
+  /**
+   * M-R383: a picture behind the countdown (onboarding/<file>.jpg), and the one it turns into the moment the skip is
+   * pressed (the same picture, the eyes opened and glowing) before the clock rolls to zero
+   */
+  waitArt?: { still: string; skip?: string };
 }
 
 export const DEFAULT_SKIP_LABEL = '明日まで待てない';
@@ -44,7 +49,7 @@ export const STORIES: Record<number, DayStory> = {
   1: { steps: DAY1, skipLabel: DEFAULT_SKIP_LABEL, skippedText: '24時間スキップした', untilText: '宇宙行きの切符が届くまで' },
   // the end of day 2 (the Moon): D03-S009 (M-R362, client 2026-11-29) — the countdown with one button only,
   // 〔もちろん、明日まで待てない〕: no {bati} chat or note under it, no 〔{bati}と話す〕
-  2: { steps: DAY2, skipLabel: DAY2_SKIP_LABEL, waitBati: false },
+  2: { steps: DAY2, skipLabel: DAY2_SKIP_LABEL, waitBati: false, waitArt: { still: 's/d2-moon-bed-nowing', skip: 's/d2-moon-bed-awake' } },
   3: { steps: DAY3 },
   4: { steps: DAY4 },
   5: { steps: DAY5 },

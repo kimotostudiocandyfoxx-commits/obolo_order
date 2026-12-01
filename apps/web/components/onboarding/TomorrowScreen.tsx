@@ -35,7 +35,10 @@ export function TomorrowScreen({
   doneText,
   untilText,
   noSkip,
+  art,
 }: {
+  /** M-R383: the picture behind (and the one the skip turns it into) — lib/onboarding/stories.ts waitArt */
+  art?: { still: string; skip?: string };
   /**
    * A wait that cannot be skipped (into day 4 / day 8, client 2026-11-28; lib/onboarding/waitWords.ts): its words under
    * the countdown, and 〔{bati}と話す〕 + 〔ダチのホームへ〕 instead of the skip button. `bati` = the name.
@@ -107,9 +110,21 @@ export function TomorrowScreen({
     }, 50);
   };
 
+  // M-R383: the skip first wakes the picture behind (the eyes open and glow), then the clock rolls to zero
+  const [awake, setAwake] = useState(false);
   const skip = useCallback(() => {
     skipped.current = true;
     unlockAudio();
+    if (art?.skip && !awake) {
+      setAwake(true);
+      setShowButton(false);
+      setTimeout(() => roll(), 1500);
+      return;
+    }
+    roll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [art, awake]);
+  const roll = () => {
     setPhase('skip');
     playTimeSkip(SKIP_SECONDS);
     // roll the digits down to zero with an ease-in curve
@@ -127,7 +142,7 @@ export function TomorrowScreen({
       }
     };
     requestAnimationFrame(step);
-  }, []);
+  };
 
   useEffect(() => {
     if (phase !== 'open') return;
@@ -152,6 +167,24 @@ export function TomorrowScreen({
       style={{ fontFamily: SERIF }}
       onPointerDown={enableSound}
     >
+      {art && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/onboarding/${art.still}.jpg`} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+          {art.skip && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={`/onboarding/${art.skip}.jpg`}
+              alt=""
+              aria-hidden
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${awake ? 'wait-awake' : ''}`}
+              style={{ opacity: awake ? 1 : 0, transition: 'opacity 0.18s ease-out' }}
+            />
+          )}
+          {/* the clock reads over it: the picture darkened toward the middle */}
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_42%,rgba(5,4,12,0.72),rgba(5,4,12,0.35)_70%,rgba(5,4,12,0.55))]" />
+        </>
+      )}
       <Stars warp={phase === 'skip'} />
       {phase === 'open' ? (
         <div className="relative animate-[fadeUp_1.2s_ease-out]">
