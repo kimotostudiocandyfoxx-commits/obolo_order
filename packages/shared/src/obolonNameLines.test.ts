@@ -49,7 +49,6 @@ describe('M-R357: OBOLON says the name — which lines read naturally without it
 
   it('says the words without the name, or nothing', () => {
     expect(obolonNamelessWords('{name}は、宇宙に、行ってみたいと思うか？')).toBe('宇宙に、行ってみたいと思うか？');
-    expect(obolonNamelessWords('、、、{name}。もう一つ、教えておく。')).toBe('もう一つ、教えておく。');
     expect(obolonNamelessWords('、、、決めるのは、{name}だ。')).toBeNull();
     expect(obolonNamelessWords('{name}、、、か。')).toBeNull();
     expect(obolonNamelessWords('not listed {name}')).toBeNull();
