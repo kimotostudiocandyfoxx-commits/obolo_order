@@ -44,7 +44,8 @@ export function BatiChat(props: Parameters<typeof BatiChatFull>[0] & { muted?: b
 
 /** how many answers the first talk on the Moon lasts (M-R179: about five rounds, then {bati} grows sleepy) */
 /** D03-S008 (M-R207): about three rounds, then {bati} hops; M-R223: 「1〜2往復すると」 — two */
-const FIRST_ROUNDS = 2;
+// client 2026-12-01: one question, one answer, then the story goes on
+const FIRST_ROUNDS = 1;
 /** the Moon temple chat's lettering (AtelierChat) */
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 const sentences = (t: string) => (t.match(/[^。！？!?\n]+[。！？!?]*/g) ?? [t]).map((x) => x.trim()).filter(Boolean);

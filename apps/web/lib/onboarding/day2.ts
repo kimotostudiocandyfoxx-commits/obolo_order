@@ -680,7 +680,8 @@ export const DAY2: Step[] = [
   // → {bati}'s chat
   { t: 'sprite', image: '@bati' },
   { t: 'face', who: '@bati', expr: 'sparkle' },
-  { t: 'say', who: 'バティ', text: '気になること、調べてほしいこと、ある？' },
+  // client 2026-12-01: about the food {neo} chose — one question, one answer, then on (voiced at once: live)
+  { t: 'say', who: 'バティ', text: '{food}で、聞きたいこと、ある？', live: true },
   // {neo} asks freely; {bati} looks it up and answers (photos, maps, pictures) — 1〜2 rounds (saves f_d03_bati_talk)
   { t: 'batitalk', first: true },
   { t: 'se', sound: 'boing' },
