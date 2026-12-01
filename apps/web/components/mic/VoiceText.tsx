@@ -240,7 +240,7 @@ export function VoiceText({
     </span>
   );
   const mid = interim ? (
-    <span key="interim" className="opacity-60">
+    <span key="interim" className="voice-interim" data-testid="voice-interim">
       {interim}
     </span>
   ) : null;

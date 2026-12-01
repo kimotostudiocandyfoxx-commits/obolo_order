@@ -1,5 +1,6 @@
 'use client';
 
+import { MicAura } from '@/components/mic/MicAura';
 import { CUTE_VOICE_RATE, DACHI_TEXT_MAX, DACHI_VOICE_MAX_SECONDS, VOICE_SOUND_HEADING, VOICE_SOUND_LABEL, VOICE_SOUNDS, VOICE_VERSION_WORDS, type DachiVoiceDraft, type VoiceSound, type VoiceVersion } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MicNotice } from '@/components/mic/MicCheck';
@@ -193,7 +194,7 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
         <div className="relative flex items-center justify-center pb-1 pt-1">
           <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>
           {right && <div className="absolute right-1 top-1/2 -translate-y-1/2">{right}</div>}
-          {rec.recording && <span aria-hidden data-testid="mic-ring" className="pointer-events-none absolute left-1/2 top-1/2 h-[74px] w-[74px] rounded-full border-2 border-[#ffd0dc]/70 bg-[rgba(255,170,190,.14)]" style={{ transform: `translate(-50%,-50%) scale(${(1.15 + loud * 0.8).toFixed(3)})`, transition: 'transform 90ms linear' }} />}
+          <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[74px] w-[74px] -translate-x-1/2 -translate-y-1/2"><MicAura level={loud} active={rec.recording} testId="mic-ring" /></span>
           <button
             data-testid="tap-mic"
             type="button"
@@ -322,8 +323,9 @@ function DraftCard({ draft, busy, switching, err, onDrop, onChoose, onSend }: { 
           {draft.ready && (
             <div className="flex flex-col gap-1.5">
               {!typing && mic.supported && (
-                <button type="button" onClick={mic.toggle} aria-label={mic.listening ? '話し終わる' : TAP_VOICE_WORDS.say} aria-pressed={mic.listening} data-testid="caption-mic" className={`${small} ${mic.listening ? 'animate-pulse !border-rose-300 !bg-rose-400/30' : ''}`}>
-                  <MicGlyph className="h-[18px] w-[18px]" />
+                <button type="button" onClick={mic.toggle} aria-label={mic.listening ? '話し終わる' : TAP_VOICE_WORDS.say} aria-pressed={mic.listening} data-testid="caption-mic" className={`${small} relative ${mic.listening ? '!border-amber-100 !bg-amber-300/20' : ''}`}>
+                  <MicAura level={mic.level} active={mic.listening} spread={0.5} />
+                  <MicGlyph className="relative h-[18px] w-[18px]" />
                 </button>
               )}
               <button type="button" onClick={() => (mic.listening && mic.stop(), setTyping((t) => !t))} aria-label={typing ? TAP_VOICE_WORDS.typeDone : TAP_VOICE_WORDS.type} className={`${small} text-[14px]`}>

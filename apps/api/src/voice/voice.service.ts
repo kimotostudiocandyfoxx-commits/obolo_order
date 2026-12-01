@@ -17,6 +17,8 @@ import { batiVoiceId } from './voice-models';
 
 /** one dictated take is at most this long (the web's recorder stops at 45 s) */
 export const DICTATE_MAX_SECONDS = 50;
+/** a partial (the words so far of a piece still being spoken: its piece is cut at 14 s by the web) is read this far */
+export const PARTIAL_MAX_SECONDS = 16;
 
 /**
  * Member voices (client decision 2026-10-07): Fish Audio voice models per member — their own voice ('self') and the
@@ -135,7 +137,7 @@ export class VoiceService {
    * model — but the recording comes in the request and is NOT stored: it is turned into words and dropped.
    * iPhone sends audio/mp4, Chrome / Firefox audio/webm (VOICE_MIME_TYPES).
    */
-  async dictate(mimeHeader: string | undefined, body: unknown): Promise<{ text: string }> {
+  async dictate(mimeHeader: string | undefined, body: unknown, o: { partial?: boolean } = {}): Promise<{ text: string }> {
     const mime = (mimeHeader ?? '').split(';')[0].trim().toLowerCase();
     if (!(VOICE_MIME_TYPES as readonly string[]).includes(mime)) throw apiError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, 'UNSUPPORTED_AUDIO', `Unsupported audio type: ${mime || 'none'}`);
     if (!Buffer.isBuffer(body) || body.length === 0) throw apiError(HttpStatus.BAD_REQUEST, 'EMPTY_UPLOAD', 'No audio received');
@@ -143,7 +145,7 @@ export class VoiceService {
     if (!this.llm.transcribe) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'STT_OFF', 'Speech to text is not available');
     let mp3: Buffer;
     try {
-      mp3 = await toMp3(body, 0, DICTATE_MAX_SECONDS);
+      mp3 = await toMp3(body, 0, o.partial ? PARTIAL_MAX_SECONDS : DICTATE_MAX_SECONDS);
     } catch (e) {
       this.log.warn(`dictate convert failed (${mime}, ${body.length} bytes): ${String(e)}`);
       throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'BAD_AUDIO', 'Could not read this recording');
@@ -159,7 +161,8 @@ export class VoiceService {
     // model's marks for "no speech" are taken out (shared heardText), and such a take is logged with its loudness, so
     // the logs tell a silent recording (the phone gave no sound) from a voice the model could not hear
     const text = cleanHeard(raw).slice(0, 600);
-    if (!text) {
+    // a partial with no words yet is nothing to look into (the piece's final is logged)
+    if (!text && !o.partial) {
       const vol = await loudness(mp3);
       this.log.warn(`dictate no speech (${mime}, ${body.length} bytes, model ${JSON.stringify(raw.trim().slice(0, 40))}, mean ${vol?.meanDb ?? '?'} dB, max ${vol?.maxDb ?? '?'} dB)`);
     }

@@ -1057,8 +1057,10 @@ export class DemoApi implements Api {
 
   // demo: nothing is heard for real — a recording with sound in it comes back as a stand-in line, so the mic's way
   // (record → words → 〔送る〕) can be walked through
-  async dictate(blob: Blob): Promise<{ text: string }> {
-    await sleep(500);
+  async dictate(blob: Blob, o?: { partial?: boolean }): Promise<{ text: string }> {
+    await sleep(o?.partial ? 350 : 500);
+    // a piece of a take still going on: a part of the stand-in line, longer the longer the piece (the live words show)
+    if (o?.partial) return { text: '（デモ）こんにちは、きょうは'.slice(0, Math.min(14, 4 + Math.floor(blob.size / 4000))) };
     return { text: blob.size > 1500 ? '（デモ）こんにちは' : '' };
   }
 

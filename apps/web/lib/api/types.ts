@@ -158,7 +158,8 @@ export interface Api {
    * The words of what was just said (the mic where the browser has no speech recognition of its own: iPhone Chrome,
    * in-app browsers …). The recording is turned into words and thrown away — nothing is kept (POST /voice/dictate).
    */
-  dictate(blob: Blob): Promise<{ text: string }>;
+  /** `partial` (client 2026-12-01, lib/mic/live.ts): a piece of a take still going on — its own, wider limit on the server */
+  dictate(blob: Blob, o?: { partial?: boolean }): Promise<{ text: string }>;
   /** a mic failure for the operator (POST /diag/mic): the fault and the browser family only, no personal data */
   micDiag(report: import('@/lib/mic/core').MicReport): Promise<void>;
   /** story lines with the member's names in them: voiced ones back, the rest being voiced (poll) */

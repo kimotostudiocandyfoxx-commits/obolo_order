@@ -1,5 +1,7 @@
 'use client';
 
+import { MicAura } from '@/components/mic/MicAura';
+import { SpeakingDots } from '@/components/story/SpeakingDots';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MicGlyph, SendGlyph } from '@/components/dachi/HoldMic';
 import { MicNotice } from '@/components/mic/MicCheck';
@@ -27,7 +29,8 @@ export const MIC_PHASE_WORDS: Record<HearPhase, string> = {
   opening: 'マイクをひらいているよ…',
   listening: '聞いているよ。話してね',
   hearing: '聞こえているよ',
-  thinking: '文字にしているよ…',
+  // client 2026-12-01: only the recorder's last piece is on its way then (a second or so): three dots, no words
+  thinking: '',
 };
 export function TalkComposer({
   onSend,
@@ -172,7 +175,7 @@ export function TalkComposer({
       <MicNotice advice={advice} className="mb-2 max-w-sm text-center text-[12px] leading-relaxed text-amber-100/90 [text-shadow:0_1px_4px_#000]" linkClass="ml-1 rounded-full border border-amber-100/50 px-2 py-0.5 text-[11px] font-bold text-amber-50" />
       {mic.listening && mic.phase && (
         <p className="mb-2 text-center text-[12px] font-bold text-[#dfe6ff] [text-shadow:0_1px_4px_#000]" data-testid="mic-phase" data-phase={mic.phase} data-engine={mic.engine ?? ''} role="status">
-          {MIC_PHASE_WORDS[mic.phase]}
+          {mic.phase === 'thinking' ? <SpeakingDots className="inline-flex h-[1em] justify-center align-middle" dot="h-1.5 w-1.5 bg-[#dfe6ff]/85" testId="voice-transcribing" /> : MIC_PHASE_WORDS[mic.phase]}
           {mic.engine === 'record' && (mic.phase === 'listening' || mic.phase === 'hearing') && <span className="ml-1 font-normal text-[#b9bde6]">（話し終わったら、もう一度タップ）</span>}
           {recordNote && mic.engine === 'record' && <span className="mt-0.5 block font-normal text-[#b9bde6]" data-testid="mic-record-notice">{RECORD_NOTICE}</span>}
         </p>
@@ -181,8 +184,6 @@ export function TalkComposer({
         {side && <div className="absolute left-0 top-1/2 -translate-y-1/2">{side}</div>}
         {/* the hidden field the dictation writes into */}
         <input ref={field} value={text} onChange={(e) => setText(e.target.value)} className="sr-only" tabIndex={-1} aria-hidden />
-        {/* it hears you: a ring that grows with the loudness */}
-        {mic.listening && <span aria-hidden data-testid="mic-ring" className="pointer-events-none absolute left-1/2 top-1/2 h-[74px] w-[74px] rounded-full border-2 border-[#ffd0dc]/70 bg-[rgba(255,170,190,.14)]" style={{ transform: `translate(-50%,-50%) scale(${(1.12 + loud * 0.75).toFixed(3)})`, transition: 'transform 90ms linear', opacity: mic.phase === 'thinking' ? 0.35 : 1 }} />}
         {/* the prototype's big glowing mic (design/talk/proto.html .mic) */}
         <button
           data-testid="talk-mic"
@@ -197,7 +198,9 @@ export function TalkComposer({
           className="relative grid h-[74px] w-[74px] place-items-center rounded-full text-[#070b24] transition active:scale-95 disabled:opacity-40"
           style={{ background: 'radial-gradient(circle at 35% 30%,#ffffff,#cdd8ff 55%,#9fb2ff)', boxShadow: '0 0 0 6px rgba(223,230,255,.16),0 0 32px rgba(160,180,255,.55)', animation: mic.listening ? 'talk-pulse 1.2s ease-in-out infinite' : undefined }}
         >
-          <MicGlyph className="h-[30px] w-[30px]" />
+          {/* it hears you: the voice's light swells with the loudness (client 2026-12-01, components/mic/MicAura.tsx) */}
+          <MicAura level={loud} active={mic.listening && mic.phase !== 'thinking'} testId="mic-ring" />
+          <MicGlyph className="relative h-[30px] w-[30px]" />
         </button>
         <button onClick={() => (bargeIn(), setTyping(true))} aria-label="文字で答える" className="absolute right-0 top-1/2 grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] text-[15px] text-[#f4f1ff]">
           ⌨

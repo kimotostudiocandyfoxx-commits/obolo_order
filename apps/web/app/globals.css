@@ -1032,6 +1032,21 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .orb-breath { animation: none; }
 }
+
+/* the voice's light around the mic (components/mic/MicAura.tsx, client 2026-12-01): the motes drift round slowly and
+   twinkle; the swell itself is written by the component (transform / opacity only) */
+@keyframes micAuraDrift { to { transform: rotate(360deg); } }
+@keyframes micAuraTwinkle {
+  0%, 100% { opacity: 0.35; transform: translateY(0) scale(0.8); }
+  50% { opacity: 1; transform: translateY(-3px) scale(1.15); }
+}
+.mic-aura-drift { animation: micAuraDrift 16s linear infinite; }
+.mic-aura-mote { animation: micAuraTwinkle 2.4s ease-in-out infinite; }
+/* the words not final yet (components/mic/VoiceText.tsx): lighter, a faint shimmer until they are written */
+@keyframes voiceInterim { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.68; } }
+.voice-interim { opacity: 0.55; animation: voiceInterim 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mic-aura-drift, .mic-aura-mote, .voice-interim { animation: none; }
 /* client 2026-12-01: the own-look planet gacha (components/look/LookGacha.tsx) — the selfie on the bowl's water (a slow
    ripple, the gold rim), the shutter orb, the colour orbs floating over the bowl, the water taking the colour, the pool
    glowing while the four are painted */
