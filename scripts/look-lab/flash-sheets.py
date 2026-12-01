@@ -265,13 +265,13 @@ def label(item_id):
 W = 1480
 
 
-def sample_sheet(smp, best):
+def sample_sheet(smp, best, cols=None, heads=None, out_name=None, title=None):
     """<sample>.jpg: Flash plain | best prompt | prompt + local filter | prompt + klein, per archetype, + face crops"""
     nb = numbers()
     a = nb.get('all', {})
     lt = (np.mean(FILTER_TIMES) if FILTER_TIMES else 0)
     s = gs.Sheet(W)
-    s.text(f'Seedream 5.0 Flash の肌の調整 — {gs.SAMPLE_JA[smp]}', px=34, col=gs.GOLD,
+    s.text(title or f'Seedream 5.0 Flash の肌の調整 — {gs.SAMPLE_JA[smp]}', px=34, col=gs.GOLD,
            sub='同じ写真・同じ4種（好きな色あり・半リアル約6頭身）。左から：いまの命令文そのまま／肌の命令文を変えたもの／'
                'それにローカルの肌補正（無料・この機械で）／それに FLUX.2 klein 4B の肌だけ補正（Runware）。下の段は顔のアップ。')
     th = 120
@@ -283,8 +283,8 @@ def sample_sheet(smp, best):
         d.text((16 + th + 14, 46), f"4枚1回：そのまま 約{a['wall']:.0f}秒・約{a['yen']:.1f}円 ／ ローカル補正 +約{lt:.1f}秒・0円 ／ "
                f"klein補正 +約{a['wallK'] - a['wall']:.0f}秒・+約{a['kyen']:.1f}円", font=gs.font(20), fill=gs.INK)
     s.add(im)
-    cols = [('plain', ''), (best, ''), (best, '+local'), (best, '-klein')]
-    heads = ['Flash そのまま', VJA[best], VJA[best].split(' ')[0] + '＋ローカル補正', VJA[best].split(' ')[0] + '＋klein補正']
+    cols = cols or [('plain', ''), (best, ''), (best, '+local'), (best, '-klein')]
+    heads = heads or ['Flash そのまま', VJA[best], VJA[best].split(' ')[0] + '＋ローカル補正', VJA[best].split(' ')[0] + '＋klein補正']
     cw, ch, fc = 340, 452, 340
     gap = (W - 4 * cw) // 5
     im = Image.new('RGB', (W, 44), gs.BG)
@@ -306,8 +306,9 @@ def sample_sheet(smp, best):
     for p in s.parts:
         out.paste(p, (0, y))
         y += p.height
-    out.save(os.path.join(DST, f'{smp}.jpg'), quality=86, optimize=True, progressive=True)
-    print(f'{smp}.jpg', out.size)
+    name = out_name or f'{smp}.jpg'
+    out.save(os.path.join(DST, name), quality=86, optimize=True, progressive=True)
+    print(name, out.size)
 
 
 def overview(best):
@@ -373,6 +374,13 @@ def overview(best):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'ab':
+        # client 2026-12-01: prompt A + local filter vs prompt B + local filter
+        for smp in ('boy', 'girl', 'man'):
+            sample_sheet(smp, 'illust', cols=[('soft', ''), ('soft', '+local'), ('illust', ''), ('illust', '+local')],
+                         heads=['命令文A', '命令文A＋ローカル補正', '命令文B', '命令文B＋ローカル補正'],
+                         out_name=f'ab-{smp}.jpg', title=f'命令文A と 命令文B（それぞれローカル補正つき）— {gs.SAMPLE_JA[smp]}')
+        sys.exit(0)
     best = sys.argv[1] if len(sys.argv) > 1 else 'illust'
     for smp in SAMPLES:  # the local filter first, so its time is known for the headers
         for it in pull_items(best, smp):
