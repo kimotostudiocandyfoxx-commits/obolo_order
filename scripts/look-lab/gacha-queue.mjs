@@ -168,6 +168,8 @@ const archKey = (a) => KEY_WORDS[a.key];
 const PALETTE = Object.fromEntries(A.palette.map((c) => [c.id, c]));
 /** the picture's key from the chosen colour (M-R370): the colour's first key the archetype doesn't avoid; おまかせ: its own */
 const colourKey = (a, cid) => (cid === 'omakase' ? a.key : PALETTE[cid].keys.find((k) => !(a.avoidKeys ?? []).includes(k)));
+// the art direction as the g- / s- / race pictures were painted (before "their own age", 2026-12-01)
+const TEEN = A.artDirection.replace(/good-looking and flattering, looking their own age as in the photo \([^)]*\), keeping their facial hair, face shape and build/, 'a good-looking 15 to 20 year old');
 const dPrompt = (a, cid, touch = A.artDirection) => {
   const c = PALETTE[cid];
   const art = touch.replace('{colour}', c.words ? `${c.words} (${c.hex})` : a.own).replace('{accents}', a.accents || 'none');
@@ -182,7 +184,7 @@ if (stage === 1) {
   for (let i = 0; i < 4; i++) for (const v of ['a', 'b']) items.push({ id: `ref-${HEADS[i]}h-${v}`, engine: 'runware', model: SEEDREAM, prompt: refPrompt(i), w: 1536, h: 1536 });
 } else if (stage === 5) {
   // (painted at 6 heads, the touch's first wording, so every model and pull stays comparable)
-  const six = A.artDirection.replace(/Body proportions about 6 heads tall, only lightly deformed \([^)]*\), (.*?) — the likeness comes first\./, 'Body proportions about 6 heads tall, $1.');
+  const six = TEEN.replace(/Body proportions about 6 heads tall, only lightly deformed \([^)]*\), (.*?) — the likeness comes first\./, 'Body proportions about 6 heads tall, $1.');
   const pulls = ['boy', 'girl'].map((smp) => Object.entries(SETUP.race).map(([aid, cid]) => ({ id: `${smp}-${aid}-${cid}`, prompt: dPrompt(ARCH[aid], cid, six), refs: [photoPath(smp)] })));
   const rq = 'design/look-lab/model-race-queue.json';
   writeFileSync(rq, JSON.stringify({ note: 'Look gacha model race 2026-11-30 (scripts/look-lab/gacha-queue.mjs 5 → model-race.mjs)', race: true, out: 'design/look-lab/models', redo: [], models: RACE_MODELS, pulls }, null, 2) + '\n');
@@ -196,7 +198,7 @@ if (stage === 1) {
   for (const cid of SETUP.futon) items.push(d('earth-futon', cid));
   // the unified semi-real touch (client decision 2026-11-30): eight of the added archetypes again, same colours
   // (the eight were painted with the touch's first wording: about 6 heads, before "only lightly deformed")
-  const six = A.artDirection.replace(/Body proportions about 6 heads tall, only lightly deformed \([^)]*\), (.*?) — the likeness comes first\./, 'Body proportions about 6 heads tall, $1.');
+  const six = TEEN.replace(/Body proportions about 6 heads tall, only lightly deformed \([^)]*\), (.*?) — the likeness comes first\./, 'Body proportions about 6 heads tall, $1.');
   for (const aid of SETUP.semi) items.push({ id: `s-boy-${aid}-${SETUP.colours[aid]}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], SETUP.colours[aid], six), refs: [photo], w: 1248, h: 1664 });
   // the man's sample photo (synthetic), painted first in the same run (run.mjs waits for a reference painted alongside)
   if (!existsSync(photoPath('man'))) items.push({ id: SETUP.samples.man.photo, engine: 'runware', model: SEEDREAM, prompt: PHOTO.man, w: 1536, h: 1536 });
@@ -205,10 +207,10 @@ if (stage === 1) {
   for (const [smp, pulls] of Object.entries(SETUP.gacha6))
     for (const pull of pulls)
       for (const [aid, cid] of Object.entries(pull))
-        items.push({ id: `g-${smp}-${aid}-${cid}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid), refs: [photoPath(smp)], w: 1248, h: 1664 });
+        items.push({ id: `g-${smp}-${aid}-${cid}`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid, TEEN), refs: [photoPath(smp)], w: 1248, h: 1664 });
   // the man (2026-12-01): "a good-looking 15 to 20 year old" made him a smooth young man and dropped his goatee — once
   // more with his own age and facial hair kept (the -age pictures), side by side with the first ones
-  const ownAge = A.artDirection.replace('a good-looking 15 to 20 year old', 'looking their own age as in the photo (an adult stays an adult: a man in his 40s stays in his 40s), keeping their facial hair (such as a goatee), face shape and build');
+  const ownAge = TEEN.replace('a good-looking 15 to 20 year old', 'looking their own age as in the photo (an adult stays an adult: a man in his 40s stays in his 40s), keeping their facial hair (such as a goatee), face shape and build');
   for (const [aid, cid] of Object.entries(SETUP.gacha6.man[0]))
     items.push({ id: `g-man-${aid}-${cid}-age`, engine: 'runware', model: SEEDREAM, prompt: dPrompt(ARCH[aid], cid, ownAge), refs: [photoPath('man')], w: 1248, h: 1664 });
 } else {

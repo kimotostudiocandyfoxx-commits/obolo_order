@@ -30,7 +30,7 @@ PLANETS = {p['id']: p for p in json.load(open(os.path.join(ROOT, 'design', 'look
 SETUP = json.load(open(os.path.join(SRC, 'setup.json')))
 HEADS = [3, 4, 5, 6]
 TOUCH = ['3頭身・かわいい', '4頭身・バトル漫画', '5頭身・アニメ映画', '6頭身・セミリアル']
-SAMPLE_JA = {'boy': 'サンプル写真①（男の子っぽい）', 'girl': 'サンプル写真②（女の子っぽい）'}
+SAMPLE_JA = {'boy': 'サンプル写真①（男の子っぽい）', 'girl': 'サンプル写真②（女の子っぽい）', 'man': 'サンプル写真③（40代の男性）'}
 BG = (14, 14, 26)
 GOLD = (222, 190, 120)
 INK = (236, 232, 222)
@@ -534,7 +534,7 @@ def semireal6_gacha():
     deformed, the favourite colour on — two pulls of four from each photo (Seedream 5.0 Pro)"""
     s = Sheet(W)
     s.text('半リアル・6頭身のガチャ — 写真から本当に引いてみた', px=34, col=GOLD,
-           sub='決まったタッチ（半リアル・ややアニメ寄り・6頭身・軽いデフォルメ）で、好きな星のガチャを2回ずつ。1回＝その星の8つから4つ'
+           sub='決まったタッチ（半リアル・ややアニメ寄り・6頭身・軽いデフォルメ）で、地球のガチャを1回ずつ（写真はどれも合成の架空の人）。1回＝その星の8つから4つ'
                '（かっこいい2＋ネタ2）、色は1枚ずつ別の好きな色。Seedream 5.0 Pro。切り抜いて月の水盤に立たせた見え方（左上は描かれたまま）。')
     arch = {a['id']: (p, a) for p in PLANETS.values() for a in p['archetypes']}
     for smp, pulls in SETUP['gacha6'].items():
@@ -543,13 +543,66 @@ def semireal6_gacha():
         im.paste(photo_thumb(smp, th), (16, 0))
         ImageDraw.Draw(im).text((16 + th + 14, th // 2), SAMPLE_JA[smp], font=font(24), fill=INK, anchor='lm')
         s.add(im)
-        for n, pull in enumerate(pulls):
+        for n, pull in enumerate(pulls[:1]):
             aids = list(pull)
             pl = arch[aids[0]][0]
-            s.text(f'{pl["ja"]}のガチャ（{"1回目" if n == 0 else "2回目"}）', px=26, pad=10, col=GOLD)
+            s.text(f'{pl["ja"]}のガチャ（1回）', px=26, pad=10, col=GOLD)
             legend(s, pl, [arch[a][1] for a in aids], [pull[a] for a in aids])
+            if smp == 'man':
+                s.text('最初の指定（「15〜20歳の見た目」のまま）— 若返ってヒゲも消えた', px=20, pad=8)
             s.row([f'g-{smp}-{a}-{pull[a]}' for a in aids], [arch[a][1]['ja'] for a in aids], CW, CH)
+            if smp == 'man':
+                s.text('描き直し（「写真の年齢・ヒゲ・顔の形のまま」）— こちらを標準にした', px=20, pad=8, col=GOLD)
+                s.row([f'g-{smp}-{a}-{pull[a]}-age' for a in aids], [arch[a][1]['ja'] for a in aids], CW, CH)
     s.save('semireal6-gacha.jpg')
+
+
+def pro_vs_cheap(cheap='seedream-5-flash'):
+    """05-models-pro-vs-flash.jpg (client 2026-12-01: short): Seedream 5.0 Pro against the most promising cheaper model
+    on the same pulls (semi-real touch, the favourite colour on), and the speed / price table of every model tried"""
+    q, r = race_info()
+    models = {m['slug']: m for m in q['models']}
+    arch = {a['id']: a for p in PLANETS.values() for a in p['archetypes']}
+    s = Sheet(W)
+    s.text(f'モデルの比べ — Seedream 5.0 Pro vs {models[cheap]["ja"]}', px=34, col=GOLD,
+           sub='同じ命令文（半リアル・好きな色・3:4・全身）・同じ写真。秒数は本番の pick4 と同じく4枚を同時に頼んだときのもの、'
+               '「4枚＋切り抜き」は背景除去モデルの切り抜き（同時）まで含めた待ち時間。円は4枚1回ぶん（切り抜き込み）。')
+    # the table
+    rows = []
+    for m in q['models']:
+        nb = race_numbers(r.get(m['slug'], {}))
+        rows.append((m['ja'], nb))
+    f = font(20)
+    im = Image.new('RGB', (s.w, 40 + 34 * (len(rows) + 1)), BG)
+    d = ImageDraw.Draw(im)
+    cols = [24, 420, 640, 900]
+    for x, t in zip(cols, ['モデル', '1枚の時間', '4枚＋切り抜き', '1回(4枚)']):
+        d.text((x, 14), t, font=f, fill=DIM)
+    for i, (name, nb) in enumerate(rows):
+        y = 14 + 34 * (i + 1)
+        hl = name.startswith('Seedream 5.0 Pro') or name == models[cheap]['ja']
+        col = GOLD if hl else INK
+        d.text((cols[0], y), name, font=f, fill=col)
+        if nb:
+            d.text((cols[1], y), f"{nb['paint']:.0f} 秒", font=f, fill=col)
+            d.text((cols[2], y), f"{nb['wall']:.0f} 秒", font=f, fill=col)
+            d.text((cols[3], y), f"約 {nb['yen']:.1f} 円", font=f, fill=col)
+    s.add(im)
+    for k, smp in enumerate(('boy', 'girl')):
+        pull = q['pulls'][k]
+        labels = []
+        for x in pull:
+            aid, cid = x['id'].split('-', 1)[1].rsplit('-', 1)
+            labels.append(f"{arch[aid]['ja']}・{PALETTE[cid]['ja']}")
+        th = 110
+        im = Image.new('RGB', (s.w, th + 10), BG)
+        im.paste(photo_thumb(smp, th), (16, 0))
+        ImageDraw.Draw(im).text((16 + th + 12, th // 2), SAMPLE_JA[smp], font=font(22), fill=DIM, anchor='lm')
+        s.add(im)
+        for slug in ('seedream-5-pro', cheap):
+            s.text(models[slug]['ja'], px=22, pad=8, col=GOLD)
+            s.row([f"m:{slug}:{x['id']}" for x in pull], labels, CW, CH)
+    s.save('05-models-pro-vs-flash.jpg')
 
 
 PLANET_ORDER = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'pluto', 'neptune']
@@ -700,6 +753,8 @@ if __name__ == '__main__':
         selector8('neptune')
     if 'models' in what:
         model_sheets()
+    if 'pro-vs' in what:
+        pro_vs_cheap()
     if 'gacha6' in what:
         semireal6_gacha()
     if 'touch' in what:
