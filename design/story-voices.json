@@ -207,6 +207,48 @@
       "voice": "Leda",
       "pitch": 3,
       "brief": "Bati: a tiny newborn magical creature, the player's partner; a cheerful, innocent, childlike voice, bright and bouncy, curious about everything, kind"
+    },
+    "サーぽん": {
+      "fish": "fixed",
+      "model": "270c409c18d14a60a81ad8c2f24007b9",
+      "label": "スシモン（Fish Audio）",
+      "tempo": 0.7692
+    },
+    "ガリみ♡": {
+      "fish": "fixed",
+      "model": "73647cd4ff7c477cb787d5fd8068f3e8",
+      "label": "スシモン（Fish Audio）",
+      "tempo": 0.7692
+    },
+    "えびすけ": {
+      "fish": "fixed",
+      "model": "ee9ca603ea9a422ea8114c412a5f2402",
+      "label": "スシモン（Fish Audio）",
+      "tempo": 0.7692
+    },
+    "ウニまる": {
+      "fish": "fixed",
+      "model": "1a34b4b871514a0da95f79fe39016757",
+      "label": "スシモン（Fish Audio）",
+      "tempo": 0.7692
+    },
+    "いかチョロ": {
+      "fish": "fixed",
+      "model": "79035d51a5f94579bb6221a5663f533a",
+      "label": "スシモン（Fish Audio）",
+      "tempo": 0.7692
+    },
+    "しゃりお": {
+      "fish": "fixed",
+      "model": "7b057c33b9b241b282954ee216af9906",
+      "label": "スシモン（Fish Audio）",
+      "tempo": 0.7692
+    },
+    "かにぶぅ": {
+      "fish": "fixed",
+      "model": "b723ba9d90da4546bb5eb11364d83bef",
+      "label": "スシモン（Fish Audio）",
+      "tempo": 0.7692
     }
   },
   "redo": [],
