@@ -1,0 +1,134 @@
+{
+ "at": "2026-12-01T05:21:10.634Z",
+ "model": "bytedance:seedream@5.0-flash",
+ "size": [
+  1248,
+  1664
+ ],
+ "planet": "earth",
+ "colour": "sky",
+ "looks": 8,
+ "readyS": [
+  41,
+  41,
+  41,
+  41,
+  44,
+  44.1,
+  44.1,
+  45.7
+ ],
+ "fourthReadyS": 41,
+ "allReadyS": 45.7,
+ "wallS": 45.7,
+ "narrowedTo": null,
+ "meteredUsd": 0.1599,
+ "meteredJpy": 25.59,
+ "byModel": {
+  "runware:bytedance:seedream@5.0-flash": {
+   "usd": 0.15408,
+   "calls": 8,
+   "exact": true
+  },
+  "runware:runware:109@1": {
+   "usd": 0.0048,
+   "calls": 8,
+   "exact": true
+  },
+  "gemini:gemini-flash-lite-latest": {
+   "usd": 0.00108,
+   "calls": 8,
+   "exact": true
+  }
+ },
+ "pictures": [
+  {
+   "archetype": "earth-futon",
+   "tries": 1,
+   "key": "magenta",
+   "promptChars": 2311,
+   "paintedS": 17.8,
+   "cutS": 21.2,
+   "cut": "model",
+   "skin": "2.9 % in 1868 ms",
+   "readyS": 41
+  },
+  {
+   "archetype": "earth-gatekeeper",
+   "tries": 1,
+   "key": "magenta",
+   "promptChars": 2311,
+   "paintedS": 19.2,
+   "cutS": 17.7,
+   "cut": "model",
+   "skin": "2.7 % in 3990 ms",
+   "readyS": 41
+  },
+  {
+   "archetype": "earth-gamer",
+   "tries": 1,
+   "key": "magenta",
+   "promptChars": 2294,
+   "paintedS": 21.5,
+   "cutS": 23.8,
+   "cut": "model",
+   "skin": "2.9 % in 300 ms",
+   "readyS": 45.7
+  },
+  {
+   "archetype": "earth-neet",
+   "tries": 1,
+   "key": "magenta",
+   "promptChars": 2252,
+   "paintedS": 21.9,
+   "cutS": 17.1,
+   "cut": "model",
+   "skin": "2.8 % in 1876 ms",
+   "readyS": 41
+  },
+  {
+   "archetype": "earth-priest",
+   "tries": 1,
+   "key": "magenta",
+   "promptChars": 2264,
+   "paintedS": 21.3,
+   "cutS": 19.7,
+   "cut": "model",
+   "skin": "1.6 % in 2844 ms",
+   "readyS": 44.1
+  },
+  {
+   "archetype": "earth-druid",
+   "tries": 1,
+   "key": "magenta",
+   "promptChars": 2244,
+   "paintedS": 20.2,
+   "cutS": 18.8,
+   "cut": "model",
+   "skin": "3.2 % in 1910 ms",
+   "readyS": 41
+  },
+  {
+   "archetype": "earth-merchant",
+   "tries": 1,
+   "key": "magenta",
+   "promptChars": 2240,
+   "paintedS": 17.3,
+   "cutS": 23.7,
+   "cut": "model",
+   "skin": "7.4 % in 2874 ms",
+   "readyS": 44.1
+  },
+  {
+   "archetype": "earth-bedhair",
+   "tries": 1,
+   "key": "magenta",
+   "promptChars": 2257,
+   "paintedS": 19.5,
+   "cutS": 21.5,
+   "cut": "model",
+   "skin": "2.6 % in 2845 ms",
+   "readyS": 44
+  }
+ ]
+}
