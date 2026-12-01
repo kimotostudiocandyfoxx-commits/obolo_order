@@ -818,6 +818,20 @@
     "design/refs/2026-11-28-playtest/refs/kimorin-button-device.jpg"
    ],
    "prompt": "EXTREME CLOSE-UP INSERT SHOT of the small retro brushed-silver device — copy it EXACTLY from the first picture: a little box with rounded corners like a tiny old television, a dark glass screen in a raised silver frame, a small speaker grille below it, a thin coiled cable. It is NOT on his head any more: KIMORIN HOLDS it up in both big fluffy white plush paws (blue pads) in front of his chest, the screen facing the camera. ON THE SCREEN: one single big bright CIRCLE outline — the Japanese quiz-show 'correct answer' maru mark ○ — a thick glowing ring of warm white-gold light, centred, filling most of the screen (one ring only, NOT two rings, no text); it glows and casts a soft golden light on the silver frame and the plush paws. Behind the device: the chest of his deep-red velvet hooded robe with white-and-silver embroidered borders and a round blue gem clasp with two blue tassels, softly out of focus. KIMORIN now wears his NEW LOOK: a deep-red velvet HOODED ROBE with white-and-silver embroidered borders and cuffs (copy it exactly from the second picture) — NO white lab coat anywhere. The device fills the middle third of the frame, seen straight from the front, very close. Background beyond: dark, a faint cool moonlit blue with soft round bokeh. No face in the picture. No text, no letters, no watermark."
+  },
+  {
+   "id": "d2-moon-bed-awake",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/playtest/d2-moon-bed-nowing.jpg"
+   ],
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same moonlit bedroom of the Moon temple, the arched windows with the Earth outside, the white bed and silk sheets, KIMORIN (the white fox spirit in the red hooded robe with round black sunglasses) and UNCHI PINPON-KUN (the swirled golden soft-serve shaped little creature) lying in the bed in exactly the same poses, the same framing, light and colours. Change ONLY their eyes: both have their eyes WIDE OPEN now, suddenly awake, and their eyes GLOW eerily — KIMORIN's two eye slits shine a bright mysterious ice-blue light that glows right through and around his round black sunglasses; UNCHI PINPON-KUN's eyes shine a bright uncanny golden light; each glowing pair casts a soft halo of its light on their faces and the pillow around them. A mischievous, mysterious, slightly spooky mood, as if they are up to something. Nothing else changes. No text, no letters, no watermark."
   }
  ]
 }
