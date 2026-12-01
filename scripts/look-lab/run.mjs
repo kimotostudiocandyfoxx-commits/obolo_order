@@ -19,6 +19,11 @@ if (queue.race) {
   await import('./model-race.mjs');
   process.exit(0);
 }
+// the Flash tuning (2026-12-01, design/look-lab/flash-queue.json): Flash pulls + the klein skin pass, timed, by its own script
+if (queue.flash) {
+  await import('./flash-tuning.mjs');
+  process.exit(0);
+}
 const OUT = queue.out ?? 'design/look-lab';
 mkdirSync(OUT, { recursive: true });
 const redo = new Set(queue.redo ?? []);
