@@ -250,7 +250,13 @@ function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps
             {!popped && lead === p.id && <span className={m.orbLead}>{p.name}</span>}
             {popped && ms - popAt < 700 && <Drops x={60} y={60} r={50} />}
             {popped && ms >= popAt + VOICE_AFTER_POP_MS && (
-              <div className={m.bubo} data-testid="orb-words">
+              <div
+                className={m.bubo}
+                data-testid="orb-words"
+                // client 2026-12-01: never off the screen's edge — the bubble slides in toward the middle (it is at most
+                // 62% of the width; the orb's own scale is undone for the shift)
+                style={{ transform: `translate(calc(-50% + ${(Math.min(Math.max(at.x, W * 0.31 + 8), W - W * 0.31 - 8) - at.x) / (at.s || 1)}px), -6px)` }}
+              >
                 {words ? `「${words}」` : '♪'}
                 <button
                   type="button"
