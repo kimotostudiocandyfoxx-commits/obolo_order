@@ -1,16 +1,44 @@
-# UI art — 2026-12-01T11:12:57.266Z
+# UI art — 2026-12-01T11:49:03.086Z
 
-Seedream 5.0 Pro / 12枚 / 約19円
+Seedream 5.0 Pro / 40枚 / 約259円
 
-- ✅ mvs10/flash-cut-user-dance
-- ✅ mvs10/flash-cut-user-jump
-- ✅ mvs10/flash-cut-user-run
-- ✅ mvs10/flash-cut-user-smile
-- ✅ mvs10/flash-cut-user-surprised
-- ✅ mvs10/flash-cut-user-wave
-- ✅ mvs10/klein-cut-user-dance
-- ✅ mvs10/klein-cut-user-jump
-- ✅ mvs10/klein-cut-user-run
-- ✅ mvs10/klein-cut-user-smile
-- ✅ mvs10/klein-cut-user-surprised
-- ✅ mvs10/klein-cut-user-wave
+- ✅ mvs11/c-ebi-dance
+- ✅ mvs11/c-ebi-kime
+- ✅ mvs11/c-ebi-runfront
+- ✅ mvs11/c-gari-kime
+- ✅ mvs11/c-gari-pompom
+- ✅ mvs11/c-gari-runback
+- ✅ mvs11/c-gari-wave
+- ✅ mvs11/c-ika-enter
+- ✅ mvs11/c-ika-kime
+- ✅ mvs11/c-ika-pompom
+- ✅ mvs11/c-ika-runfront
+- ✅ mvs11/c-kani-kime
+- ✅ mvs11/c-kani-runfront
+- ✅ mvs11/c-sapon-climb
+- ✅ mvs11/c-sapon-kime
+- ✅ mvs11/c-sapon-mic
+- ✅ mvs11/c-sapon-runback
+- ✅ mvs11/c-sapon-tuna
+- ✅ mvs11/c-shari-groove
+- ✅ mvs11/c-shari-kime
+- ✅ mvs11/c-shari-launch
+- ✅ mvs11/c-shari-runback
+- ✅ mvs11/c-shari-runfront
+- ✅ mvs11/c-shari-think
+- ✅ mvs11/c-uni-climb
+- ✅ mvs11/c-uni-kime
+- ✅ mvs11/c-uni-pompom
+- ✅ mvs11/c-uni-runfront
+- ✅ mvs11/p-cockpit
+- ✅ mvs11/p-cockpit-saturn
+- ✅ mvs11/p-hatch-view
+- ✅ mvs11/p-lineup
+- ✅ mvs11/p-moon-party
+- ✅ mvs11/p-moon-spot
+- ✅ mvs11/p-saturn-ground
+- ✅ mvs11/p-stage
+- ✅ mvs11/p-stairs
+- ✅ mvs11/p-stall
+- ✅ mvs11/p-window
+- ✅ mvs11/p-window-saturn
