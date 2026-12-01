@@ -251,7 +251,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       t.indexOf('baticard'),
       say('魔法を唱える時は、、、この器の前に、来るんだ。'),
       say('今度は、、、{bati}と一緒に、{bati}の姿を、変えるんだ。'),
-      say('{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。'),
+      say('今度は、、、{bati}の姿を、変えてやろう。今の姿から、どう変えるか、を伝えろ。'),
       evolve('bati'),
       say('これが、ぼくの姿だね！'),
       say('……うんちピンポンくんも、負けていませんよ。'),
@@ -291,7 +291,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     expect(steps[k + 1]).not.toMatchObject({ t: 'notice' });
     expect(JSON.stringify(steps)).not.toMatch(/プロフィールになった|何かを答える時|マナジェム −/);
     // OBOLON says the four (M-R338; M-R364: 8 → 4) before each round
-    expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' });
+    expect(steps[steps.findIndex((s) => s.t === 'evolve' && s.who === 'bati') - 2]).toEqual({ t: 'say', who: 'OBOLON', text: '今度は、、、{bati}の姿を、変えてやろう。今の姿から、どう変えるか、を伝えろ。' });
     expect(steps.slice(steps.findIndex((s) => s.t === 'scene' && s.id === 'D03-S009')).some((s) => s.t === 'notice')).toBe(false);
   });
   it("M-R338: no restyle in the chat any more — the looks stay until Obolo Order; then OBOLON's lookups and the free questions", () => {

@@ -643,7 +643,7 @@ export const DAY2: Step[] = [
   // {mana_step} from the gem; 〔{bati}の姿はこれだ〕／〔進化させる〕 after every step
   { t: 'scene', id: 'D03-S005b' }, // {bati}の進化
   { t: 'sprite', image: ['obolon', '@bati'] }, // {bati}が、器のふちに、ぴょんと跳びのる
-  { t: 'say', who: 'OBOLON', text: '{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。' },
+  { t: 'say', who: 'OBOLON', text: '今度は、、、{bati}の姿を、変えてやろう。今の姿から、どう変えるか、を伝えろ。' },
   { t: 'sprite', image: null },
   {
     t: 'evolve',

@@ -40,7 +40,6 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   no('次は、、、{name}だ。好きな食べ物は？'), // the turn moves from KIMORIN to the member: the name is the point
   yes('{name}も、、、名前を、つけてやれ。', '名前を、つけてやれ。'),
   yes('{name}、{bati}。、、、こっちへ来い。', 'こっちへ来い。'),
-  no('{name}の姿の時と、、、同じだ。今の姿から、どう変えるか、を伝えろ。'),
   yes('、、、{name}。もう一つ、教えておく。', 'もう一つ、教えておく。'),
   // the eggs grew (SYS-S003)
   yes('、、、{name}。たまごが、育った。', 'たまごが、育った。'),
