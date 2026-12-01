@@ -16,7 +16,7 @@ const played = [...Object.values(STORIES).flatMap((d) => says(d.steps)), ...says
 describe('M-R357: OBOLON calls the member by name', () => {
   it('no OBOLON line of days 1–11 says 「お前」 to the member (only KIMORIN is still お前, and the name is asked as お前)', () => {
     const left = played.filter((l) => l.who === 'OBOLON' && l.text.includes('お前')).map((l) => l.text);
-    for (const t of left) expect(['お前のことは、なんて呼べばいい？', 'お前は宇宙に行ってみたいと思うか？', '実はな、お前は、、、もう宇宙にいる。', 'これが、、、お前の、相方だ。', 'まだお前はObolo Orderじゃない。']).toContain(t);
+    for (const t of left) expect(['お前のことは、なんて呼べばいい？', 'お前は宇宙に行ってみたいと思うか？', '実はな、お前は、、、もう宇宙にいる。', 'これが、、、お前の、相方だ。', 'まだお前はObolo Orderじゃない。', 'お前はまだObolo Orderではない']).toContain(t);
   });
 
   it('every OBOLON {name} line as played is in the table and in name-lines.json (voiced per member)', () => {

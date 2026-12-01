@@ -45,7 +45,7 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   no('、、、最後のたまごは、、、{name}の言葉で、かえる。'), // 「、、、言葉で、かえる。」: whose words is lost
   // day 3 (D04-S002, D04-S002b)
   // M-R360 addendum: the mana explanation and Obolo Neo (the only place the name is said)
-  yes('{name}たちは、まだ、体からマナを生成できない。昨日の魔法も、、、マナジェムのマナを、借りて唱えたんだ。', 'まだ、体からマナを生成できない。昨日の魔法も、、、マナジェムのマナを、借りて唱えたんだ。'),
+  yes('{name}たちは、まだ、体からマナを生成できない。', 'まだ、体からマナを生成できない。'), // M-R385: the rest of the line cut
   no('そんな{name}たちのことを、、、Obolo Neo、と呼ぶ。'), // 「そんな、、、ことを」 loses whom
   // M-R366 (D04-S007): the light day 3 — the オボロカード on the Moon plaza
   yes('もし、、、{name}の周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。', 'もし、、、周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。'),
