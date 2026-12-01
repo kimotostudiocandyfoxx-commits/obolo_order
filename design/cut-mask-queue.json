@@ -1873,6 +1873,22 @@
   {
    "name": "gacha-s-boy-venus-letter-white",
    "src": "design/look-lab/gacha/s-boy-venus-letter-white.jpg"
+  },
+  {
+   "name": "gacha-g-man-earth-futon-green-age",
+   "src": "design/look-lab/gacha/g-man-earth-futon-green-age.jpg"
+  },
+  {
+   "name": "gacha-g-man-earth-gamer-black-age",
+   "src": "design/look-lab/gacha/g-man-earth-gamer-black-age.jpg"
+  },
+  {
+   "name": "gacha-g-man-earth-neet-pink-age",
+   "src": "design/look-lab/gacha/g-man-earth-neet-pink-age.jpg"
+  },
+  {
+   "name": "gacha-g-man-earth-priest-white-age",
+   "src": "design/look-lab/gacha/g-man-earth-priest-white-age.jpg"
   }
  ]
 }
