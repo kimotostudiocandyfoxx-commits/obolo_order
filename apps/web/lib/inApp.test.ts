@@ -27,7 +27,7 @@ describe('out of the in-app browsers (client 2026-12-01)', () => {
     expect(plan(UA.lineIos, '/moon', { lineTried: true })).toMatchObject({ redirect: null, guide: true });
     expect(plan(UA.lineIos, '/moon?openExternalBrowser=1')).toMatchObject({ redirect: null, guide: true });
     // Android: 〔Chromeで開く〕 too
-    expect(plan(UA.lineAndroid, '/moon', { lineTried: true }).intent).toMatch(/^intent:\/\/oboloorder-web\.vercel\.app\/moon#Intent;scheme=https;package=com\.android\.chrome;/);
+    expect(plan(UA.lineAndroid, '/moon', { lineTried: true }).intent).toMatch(/^intent:\/\/www\.obolo\.life\/moon#Intent;scheme=https;package=com\.android\.chrome;/);
   });
   it('a payment coming back is never sent away, nor guided', () => {
     expect(plan(UA.lineIos, '/pay/return?p=1')).toMatchObject({ redirect: null, guide: false });
