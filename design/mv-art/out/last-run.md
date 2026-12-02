@@ -1,6 +1,4 @@
-# UI art — 2026-12-02T00:45:29.817Z
+# UI art — 2026-12-02T00:47:44.796Z
 
-Seedream 5.0 Pro / 2枚 / 約6円
+Seedream 5.0 Pro / 0枚 / 約0円
 
-- ✅ mvs14/inv-dance
-- ✅ mvs14/inv-jump
