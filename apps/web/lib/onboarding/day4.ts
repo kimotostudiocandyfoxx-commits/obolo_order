@@ -1,4 +1,5 @@
 import { kimorinBack } from './kimorinBack';
+import { learnMagic } from './magics';
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D4_NEW, D4_STAMP, d4Atelier, journeyNotes, withNewHomes } from './newHomeScenes';
@@ -106,6 +107,7 @@ const DAY4_OLD: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、アートを、作れるようになる。' },
   TOLD, // ⑥: from here the art can be made (the Moon atelier too)
+  ...learnMagic('art'), // M-R387: {bati}が『アート魔法』を覚えた
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: 'アートは、、、正方形の、一枚の絵だ。写真でも、描いた絵でも、字だけでも、いい。' },
   { t: 'say', who: 'OBOLON', text: '{bati}に、話せ。どんな絵にしたいか。{bati}が、それを、魔法で、描く。' },

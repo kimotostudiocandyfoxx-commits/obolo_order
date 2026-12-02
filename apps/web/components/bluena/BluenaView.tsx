@@ -12,6 +12,8 @@ import { ShowArt } from '@/components/venus/radio/ShowArt';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Glyph, GLYPH_NAMES, type GlyphId } from './glyphs';
+import { MagicMark } from '@/components/bati/MagicMark';
+import { magicOfKind } from '@obolo/shared';
 import { castWorkById, castOfWork, castWork } from '@/lib/planetTemplate/castWorks';
 
 type FolderId = 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'uranus' | 'neptune' | 'pluto';
@@ -93,6 +95,28 @@ const MAKE: Record<FolderId, string> = {
   neptune: 'game',
   pluto: 'book',
 };
+
+/** 〔〇〇魔法で作る〕: the folder's make button, in its magic's mark and colour (M-R387) */
+function MakeLink({ kind }: { kind: string }) {
+  const m = magicOfKind(kind);
+  return (
+    <Link
+      href={`/moon/atelier?kind=${kind}`}
+      aria-label={m ? `${m.name}で作る` : '月で作る'}
+      className="flex h-8 w-8 items-center justify-center rounded-full border"
+      style={m ? { borderColor: `${m.color}77`, background: `${m.color}1f`, color: m.color } : undefined}
+      data-testid="bluena-make"
+    >
+      {m ? (
+        <MagicMark magic={m.id} className="h-4 w-4" />
+      ) : (
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden>
+          <path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5z" />
+        </svg>
+      )}
+    </Link>
+  );
+}
 
 const HINT_KEY = 'obolo.bluenaHint';
 
@@ -200,15 +224,8 @@ function Works({ folder, onFolder }: { folder: FolderId; onFolder: (f: FolderId)
             <Glyph id={f.glyph} className="h-5 w-5" />
           </span>
           <span className="flex items-center gap-2">
-            <Link
-              href={`/moon/atelier?kind=${MAKE[folder]}`}
-              aria-label="月で作る"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-100/30 bg-amber-100/10 text-amber-100"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden>
-                <path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5z" />
-              </svg>
-            </Link>
+            {/* M-R387: the make button carries the mark and colour of the magic it is made with (@obolo/shared MAGICS) */}
+            <MakeLink kind={MAKE[folder]} />
             {/* しまった作品: someone else's works kept here (Mercury / Mars: members' songs and films; every planet: the cast's ☆) */}
             <button
               onClick={() => setKept((v) => !v)}

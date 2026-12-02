@@ -1,4 +1,4 @@
-import { asksForPicture, spellSaid, type BluenaPlanet, type ItemMarkId, type MarkNames } from '@obolo/shared';
+import { asksForPicture, MAGIC, spellSaid, type BluenaPlanet, type ItemMarkId, type MarkNames } from '@obolo/shared';
 import type { AtelierKind } from '@/lib/atelier/unlock';
 
 /**
@@ -6,7 +6,7 @@ import type { AtelierKind } from '@/lib/atelier/unlock';
  * exists (探して / 見せて / 見たい / 調べて / 〇〇の画像ある？). Only a search word with no making word is a picture search.
  */
 /** story 2026-11-25: グッズ and its six kinds (トート, Tシャツ, ステッカー, アクスタ, マグカップ, 缶バッジ) */
-const GOODS_WORD = /グッズ|ぐっず|トート|Tシャツ|ティーシャツ|ステッカー|シール|アクスタ|アクリルスタンド|マグカップ|マグ(?!ロ)|缶バッ[ジチ]/i;
+const GOODS_WORD = /グッズ|ぐっず|クラフト|トート|Tシャツ|ティーシャツ|ステッカー|シール|アクスタ|アクリルスタンド|マグカップ|マグ(?!ロ)|缶バッ[ジチ]/i;
 const ART_WORD = /アート|絵|イラスト|画像|がぞう|写真|しゃしん|ペイント|お絵かき|おえかき|ピクチャ/;
 // 「え、かいて」「えかいて」: 絵 in kana (only in front of a drawing / making word)
 const KANA_E = /(^|[^ぁ-ん])え(を|、|,|\s)?(かいて|描いて|つくって|作って|ほしい|欲しい)/;
@@ -152,7 +152,8 @@ export const KIND_WORD: Record<AtelierKind, string> = {
   radio: 'ラジオ番組',
   novel: '本',
   game: 'ゲーム',
-  goods: 'グッズ',
+  // M-R387 (client 2026-12-02): the goods' making is called by its magic's name (the shop, obolo商店, stays)
+  goods: MAGIC.craft.name,
 };
 
 /** the request names only the kind (「アートを作って」): {bati} asks what it should be */

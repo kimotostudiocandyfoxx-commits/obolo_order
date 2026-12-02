@@ -1,4 +1,5 @@
 import type { Step } from './script';
+import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D6_MIKIE_MOON, D6_NEW, D6_NIGHT, D6_STUDIOS, D6_STUDIOS_FROM, d6Studio, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
@@ -88,6 +89,7 @@ const DAY6_OLD: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、映像を、作れるようになる。' },
   TOLD, // ⑥: from here the video can be made (the Moon atelier too)
+  ...learnMagic('movie'), // M-R387: {bati}が『ムービー魔法』を覚えた
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: 'きのうの曲に、映像をつける。MVだ。、、、カメラは、いらない。撮りたい場面を、話せばいい。' },
   { t: 'say', who: 'KIMORIN', text: '話すだけで、映画が撮れる。……監督の仕事が、なくなりますね。' },

@@ -498,6 +498,13 @@
       "when": 1795920912917,
       "tag": "0070_more_ways_to_pay",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796170634721,
+      "tag": "0071_spell_book_star",
+      "breakpoints": true
     }
   ]
 }

@@ -1538,6 +1538,12 @@ export class DemoApi implements Api {
     this.save();
     return this.bookView(r);
   }
+  async starSpell(id: string, on: boolean) {
+    const r = this.bookRow(id);
+    r.starred = on;
+    this.save();
+    return this.bookView(r);
+  }
   async dropSpell(id: string) {
     this.bookRow(id);
     this.s.spellBook = (this.s.spellBook ?? []).filter((x) => x.id !== id);

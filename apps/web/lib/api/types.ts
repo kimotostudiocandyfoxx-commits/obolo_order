@@ -199,6 +199,8 @@ export interface Api {
   saveSpell(body: SaveSpellBody): Promise<SaveSpellResult>;
   renameSpell(id: string, name: string): Promise<SavedSpell>;
   usedSpell(id: string): Promise<SavedSpell>;
+  /** M-R388: ★ a kept spell (on / off) */
+  starSpell(id: string, on: boolean): Promise<SavedSpell>;
   dropSpell(id: string): Promise<{ ok: true }>;
   /** client 2026-11-25 (本): a new book from its spell, or the next chapter from a chapter spell (free; capped a day) */
   novelChapter(body: NovelChapterBody): Promise<BookView>;

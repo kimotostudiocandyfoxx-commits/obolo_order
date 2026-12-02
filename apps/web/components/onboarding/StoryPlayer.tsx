@@ -31,6 +31,7 @@ import { DachiVoiceStep } from './DachiVoiceStep';
 import { EggVoiceStep } from './EggVoiceStep';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
 import { BatiCardStep } from '@/components/bati/BatiCard';
+import { SpellBookStep } from '@/components/bati/SpellBook';
 import { BatiRoleStep, NewBatiStep } from '@/components/bati/NewBatiSteps';
 import { batiLine, batiLineVaried } from '@/lib/onboarding/batiLine';
 import { eggOf } from '@/lib/onboarding/egg';
@@ -2352,6 +2353,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       )}
       {/* M-R217: the newborn {bati}'s card in the chat */}
       {started && step?.t === 'baticard' && <BatiCardStep card={v.batiCard} onNext={() => run(iRef.current + 1)} />}
+      {/* M-R387 / M-R388: {bati}'s スペルブック — given on day 2, a page lit at each learning scene */}
+      {started && step?.t === 'spellbook' && (
+        <SpellBookStep key={i} learn={step.learn} bati={v.bati || 'バティ'} batiImage={v.batiImage} onSparkle={() => playSfx('sparkle', mutedRef.current, mixRef.current.se)} onNext={() => run(iRef.current + 1)} />
+      )}
       {/* SYS-S003: the grown egg's seed, the new {bati} born; its greeting and its role */}
       {started && step?.t === 'newbati' && (
         <NewBatiStep

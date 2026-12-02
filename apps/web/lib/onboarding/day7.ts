@@ -1,4 +1,5 @@
 import type { Step } from './script';
+import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D7_BOOTHS, D7_BOOTHS_FROM, d7Booth, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
@@ -77,6 +78,7 @@ const DAY7_OLD: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、ラジオを、作れるようになる。' },
   TOLD, // ⑥: from here the show can be made (the Moon atelier too)
+  ...learnMagic('radio'), // M-R387: {bati}が『ラジオ魔法』を覚えた
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: '自分の声で、話す。自分の曲を、かける。、、、それを、録っておく。それが、番組だ。' },
   { t: 'say', who: 'OBOLON', text: '声と、曲を、混ぜて、届ける。' },

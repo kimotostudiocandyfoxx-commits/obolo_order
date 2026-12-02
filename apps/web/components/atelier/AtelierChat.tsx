@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { TalkComposer } from '@/components/talk/TalkComposer';
-import { talkMuted, TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
+import { GLASS, talkMuted, TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
 import { batiVoiceUrl, speakable } from '@/lib/atelier/batiSpeak';
 import { loadManaPrices, manaPricesNow } from '@/lib/manaPrices';
 import { canPlay, loadClip, playClip, readyClip, VOICE_WAIT_MS } from '@/lib/voice/webVoice';
@@ -22,6 +22,7 @@ import { choiceOf, detectOpen, pickOpen, type OpenAsk } from '@/lib/bluena/find'
 import { EDIT_EVENT, openInBluena, takeEdit } from '@/lib/bluena/edit';
 import { isStorageAsk, isStorageCancel, storageTierOf, STORAGE_LINES, type StorageTierPrice, type StorageView } from '@obolo/shared';
 import { ART_TITLE_LINES, artTitleTalk, songTitleTalk, type ArtTitleTalk } from '@obolo/shared';
+import { spellBookGiven } from '@obolo/shared';
 import { sendScopeLabels, WORK_SCOPES, type HomePlanet, type WorkScope } from '@obolo/shared';
 import { VOICE_TUNE_CHIPS, VOICE_TUNE_DEFAULT, VOICE_TUNE_LINES, voiceTuneTalk, voiceTuneWords } from '@obolo/shared';
 import { coverTalk, GAME_COVER_LINES, GOODS_LINES, goodsKindOf, MAKE_COST, pickArt, type GoodsArt, type GoodsKind } from '@obolo/shared';
@@ -47,6 +48,7 @@ import { Teach } from './Teach';
 import { KindMark, WorkCard, WorkThumb } from './WorkCard';
 import { ChangePreview } from './ChangePreview';
 import { DeviceButton } from './DeviceButton';
+import { SpellBookButton, SpellBookSheet } from '@/components/bati/SpellBook';
 import { ClipRelic } from '@/components/relic/ClipRelics';
 import { PortalRelic } from '@/components/relic/PortalRelic';
 import { CLUSTER_MAX } from '@/lib/relic/layout';
@@ -849,6 +851,16 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     // R12: a work of the spell just cast is done (a happy word about it may bring {bati}'s offer to keep the spell)
     if (w.status === 'ready' && !story && lastCast.current && !lastCast.current.done) {
       lastCast.current = { ...lastCast.current, done: true };
+      // M-R388: the スペルブック keeps the spells cast (how the works were made) — on its magic's page, kept quietly
+      const c = lastCast.current;
+      if (!c.kept)
+        void getApi()
+          .saveSpell({ kind: c.kind, tags: c.tags, ...(c.lyrics && c.kind === 'song' ? { lyrics: c.lyrics } : {}) })
+          .then((r) => {
+            if (lastCast.current === c) lastCast.current = { ...c, kept: r };
+            bookList.current = [r, ...(bookList.current ?? []).filter((x) => x.id !== r.id)];
+          })
+          .catch(() => undefined);
       const m = toolMemory();
       saveToolMemory({ ...m, works: m.works + 1 });
     }
@@ -1464,6 +1476,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   // ── R12 (client 2026-11-25): {bati}'s two tools — the compass (reads a spell from a photo / a YouTube link) and the
   // spell book (keeps the spells liked). Never shown all the time: they float up over the bowl only while used. ──
   const [tool, setTool] = useState<ToolShow>(null);
+  /** M-R388: the スペルブック's pages (from the bar's button) */
+  const [pages, setPages] = useState(false);
   const toolRef = useRef(tool);
   toolRef.current = tool;
   const toolTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -2576,7 +2590,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         otsAt={casting ? 0.21 : 0.5}
         otsStand={casting ? TEMPLE_PLATE.bati : TEMPLE_PLATE.batiFront}
         top={story ? 40 : 0}
-        bar={{ title: partner.name, onList, unread, onBack, below: banner }}
+        bar={{ title: partner.name, onList, unread, onBack, below: banner, right: !story && me && spellBookGiven(day) ? <SpellBookButton className={GLASS} onClick={() => setPages(true)} /> : undefined }}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         onRing={(it, at) => it.mark && ring.open(it.mark.kind, it.mark.id, at)}
         composer={
@@ -2596,6 +2610,18 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         }
       />
       {story && <StoryButton story={story} msgs={msgs} busy={busy} />}
+      {/* M-R388: {bati}'s スペルブック (a page per magic); a spell chosen there is cast again here */}
+      {pages && (
+        <SpellBookSheet
+          day={day}
+          told={told}
+          onClose={() => setPages(false)}
+          onCast={(sp) => {
+            setPages(false);
+            useKept(sp);
+          }}
+        />
+      )}
       {ring.node}
       {/* §3: the materials waiting for the next thing made */}
       {!!mats.length && (

@@ -1,4 +1,5 @@
 import type { Step } from './script';
+import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D5_NEW, D5_STAMP, d5Island, journeyNotes, withNewHomes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
@@ -97,6 +98,7 @@ const DAY5_OLD: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、曲を、作れるようになる。' },
   TOLD, // ⑥: from here the song can be made (the Moon atelier too)
+  ...learnMagic('song'), // M-R387: {bati}が『ソング魔法』を覚えた
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: '今日食べたラーメンが、美味しかった。学校に、遅刻しそうだ。、、、そんな自分の日常を、話せばいい。言葉が、そのまま、歌詞になる。' },
   { t: 'say', who: 'OBOLON', text: 'きのうのアートを、曲の顔に、してもいい。' },

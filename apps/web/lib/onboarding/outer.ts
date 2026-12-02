@@ -1,4 +1,5 @@
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
+import { learnMagic } from './magics';
 import { kimorinBack } from './kimorinBack';
 import { oshiNote } from './newHomeScenes';
 import { SEND_SCOPE_FLAGS } from '@obolo/shared';
@@ -145,6 +146,7 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、物語を、作れるようになる。' },
   TOLD, // ⑥: from here the story can be made (the Moon atelier too)
+  ...learnMagic('book'), // M-R387: {bati}が『ブック魔法』を覚えた
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'sprite', image: null },
   { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、本の形の記号
@@ -310,6 +312,7 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、ゲームを、作れるようになる。' },
   TOLD, // ⑥: from here the game can be made (the Moon atelier too)
+  ...learnMagic('game'), // M-R387: {bati}が『ゲーム魔法』を覚えた
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'sprite', image: null },
   { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、コントローラーの形の記号
@@ -482,6 +485,7 @@ export const DAY10_BEFORE: Step[] = [
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、グッズを、作れるようになる。' },
   TOLD, // ⑥: from here the goods can be made (the Moon atelier too)
+  ...learnMagic('craft'), // M-R387: {bati}が『クラフト魔法』を覚えた
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'sprite', image: null },
   { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、Tシャツの形の記号

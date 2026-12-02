@@ -30,6 +30,9 @@ export const SaveSpellBody = z.object({
 export type SaveSpellBody = z.infer<typeof SaveSpellBody>;
 export const RenameSpellBody = z.object({ name: z.string().trim().min(1).max(40) });
 export type RenameSpellBody = z.infer<typeof RenameSpellBody>;
+/** M-R388: ★ a spell (the スペルブック's page groups the ★ ones on top) */
+export const StarSpellBody = z.object({ on: z.boolean() });
+export type StarSpellBody = z.infer<typeof StarSpellBody>;
 export interface SavedSpell {
   id: string;
   kind: SpellBookKind;
@@ -40,6 +43,8 @@ export interface SavedSpell {
   createdAt: string;
   /** the last time it was brought back as the spell (none: never) */
   usedAt: string | null;
+  /** M-R388: ★ (grouped on top of its page) */
+  starred?: boolean;
 }
 /** POST /moon/spellbook: the spell kept (or the one already kept with the same tags: `already`) */
 export type SaveSpellResult = SavedSpell & { already?: boolean };

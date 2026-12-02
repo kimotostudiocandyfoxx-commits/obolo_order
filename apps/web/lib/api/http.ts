@@ -237,6 +237,9 @@ export class HttpApi implements Api {
   usedSpell(id: string) {
     return this.req<Awaited<ReturnType<Api['usedSpell']>>>('POST', `/moon/spellbook/${encodeURIComponent(id)}/used`, {});
   }
+  starSpell(id: string, on: boolean) {
+    return this.req<Awaited<ReturnType<Api['starSpell']>>>('POST', `/moon/spellbook/${encodeURIComponent(id)}/star`, { on });
+  }
   dropSpell(id: string) {
     return this.req<Awaited<ReturnType<Api['dropSpell']>>>('DELETE', `/moon/spellbook/${encodeURIComponent(id)}`);
   }

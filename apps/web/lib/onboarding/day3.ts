@@ -1,4 +1,5 @@
 import type { Step } from './script';
+import { learnMagic, LEARN_VOICE_MAGIC } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { journeyNotes } from './newHomeScenes';
 import { OBOLO_CARD_CHOICE } from './dachiChat';
@@ -210,6 +211,7 @@ const DAY3_OLD: Step[] = [
   { t: 'notice', text: D3_BLUENA_NOTE },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、ついに、コロリンを、作れるようになる。' },
   TOLD, // ⑥: from here the kororin can be made (the Moon atelier too)
+  ...learnMagic('voice'), // M-R387: {bati}が『ボイス魔法』を覚えた
   { t: 'say', who: 'OBOLON', text: 'その魔法を、今日は、教える。' },
   { t: 'say', who: 'OBOLON', text: '、、、つぶやきだ。思ったことを、声で、{bati}に、話せ。' },
   { t: 'say', who: 'OBOLON', text: '{bati}が、魔法で、それを、コロリンにする。' },
@@ -477,6 +479,9 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'sprite', image: '@bati' },
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
+  // M-R387: the kororin can be made from here (the light day 3 has no workshop lesson), and {bati} learns the ボイス魔法
+  TOLD,
+  ...LEARN_VOICE_MAGIC,
   { t: 'say', who: 'バティ', text: 'さっそく、コロリンを作ろう！' },
   // client 2026-12-01: said with {name} in {bati}'s own voice and manner, made at once (live), as the bowl's lines
   { t: 'say', who: 'バティ', text: '{name}、なんでもいいから、話してみて！', live: true },

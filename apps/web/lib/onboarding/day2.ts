@@ -1,4 +1,5 @@
 import type { Step } from './script';
+import { SPELLBOOK_GIVEN } from './magics';
 
 /**
  * DAY 2 【地球 → 月】 — the simple version with the client's fixes of 2026-11-22 (M-R207; wip/P01/c04.md D02-S001〜S002,
@@ -677,6 +678,8 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: '『サーチ魔法』は、、、調べる魔法だ。' },
   { t: 'say', who: 'OBOLON', text: '調べて分かることは、、、大体、分かる。' },
   { t: 'say', who: 'OBOLON', text: '試しに、どんなことでもいい。{bati}に、聞いてみろ。' },
+  // M-R387 / M-R388: {bati} gets its スペルブック — page 1 ペルソナ魔法, page 2 サーチ魔法, the rest 「？」
+  ...SPELLBOOK_GIVEN,
   // → {bati}'s chat
   { t: 'sprite', image: '@bati' },
   { t: 'face', who: '@bati', expr: 'sparkle' },

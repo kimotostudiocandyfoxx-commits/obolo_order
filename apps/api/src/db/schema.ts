@@ -1309,6 +1309,8 @@ export const spellBook = pgTable(
     /** spellKey(kind, tags) (a song with lyrics: songSpellKey): the same spell is not kept twice */
     spellKey: text('spell_key').notNull(),
     usedAt: timestamp('used_at', { withTimezone: true }),
+    /** M-R388: ★ (the スペルブック's page groups the ★ ones on top) */
+    starred: boolean('starred').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

@@ -87,7 +87,7 @@ describe('R12 spell book: POST/GET/PATCH/DELETE /moon/spellbook', () => {
   it(`at most ${SPELL_BOOK_MAX}: one more is refused (409) until one is thrown away`, async () => {
     const { s, rows } = bookOf();
     const one = (i: number): SpellTag[] => [{ ja: `星${i}`, en: `star ${i}`, group: 'theme' }, { ja: 'ポップ', en: 'pop', group: 'genre' }];
-    for (let i = 0; i < SPELL_BOOK_MAX; i++) rows.push({ id: `id-${i}`, userId: 'u1', kind: 'song', name: `n${i}`, tagsJson: one(i), lyricsJson: null, spellKey: spellKey('song', one(i)), usedAt: null, createdAt: new Date(i), updatedAt: new Date(i) });
+    for (let i = 0; i < SPELL_BOOK_MAX; i++) rows.push({ id: `id-${i}`, userId: 'u1', kind: 'song', name: `n${i}`, tagsJson: one(i), lyricsJson: null, spellKey: spellKey('song', one(i)), usedAt: null, starred: false, createdAt: new Date(i), updatedAt: new Date(i) });
     expect(await status(s.save('u1', { kind: 'song', tags: one(999) }))).toBe(409);
     // another member's book is their own
     expect(await status(s.save('u2', { kind: 'song', tags: one(999) }))).toBe(200);
@@ -103,6 +103,15 @@ describe('R12 spell book: POST/GET/PATCH/DELETE /moon/spellbook', () => {
     expect((await s.used('u1', a.id)).usedAt).toBeTruthy();
     expect(await s.remove('u1', a.id)).toEqual({ ok: true });
     expect(await s.list('u1')).toEqual([]);
+  });
+  it('M-R388: a spell can be starred and unstarred (only one’s own)', async () => {
+    const { s } = bookOf();
+    const a = await s.save('u1', { kind: 'art', tags: spellFrom('art', '夜の海の水彩') });
+    expect(a.starred).toBe(false);
+    expect((await s.star('u1', a.id, { on: true })).starred).toBe(true);
+    expect(await status(s.star('u2', a.id, { on: false }))).toBe(404);
+    expect((await s.list('u1'))[0].starred).toBe(true);
+    expect((await s.star('u1', a.id, { on: false })).starred).toBe(false);
   });
   it('the talismans are the dictionary’s own labels again (no stray English, no second genre)', async () => {
     const { s } = bookOf();

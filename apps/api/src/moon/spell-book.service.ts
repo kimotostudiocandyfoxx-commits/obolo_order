@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { SPELL_BOOK_MAX, songSpellKey, spellBookName, spellKey, spellNameClean, spellNameUnique, spellNormalize, type RenameSpellBody, type SaveSpellBody, type SaveSpellResult, type SavedSpell, type SpellBookKind } from '@obolo/shared';
+import { SPELL_BOOK_MAX, songSpellKey, spellBookName, spellKey, spellNameClean, spellNameUnique, spellNormalize, type RenameSpellBody, type SaveSpellBody, type SaveSpellResult, type SavedSpell, type SpellBookKind, type StarSpellBody } from '@obolo/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -8,7 +8,7 @@ import { spellBook } from '../db/schema';
 type Row = typeof spellBook.$inferSelect;
 type NewRow = typeof spellBook.$inferInsert;
 
-export const view = (r: Row): SavedSpell => ({ id: r.id, kind: r.kind as SpellBookKind, name: r.name, tags: r.tagsJson, ...(r.lyricsJson ? { lyrics: r.lyricsJson } : {}), createdAt: r.createdAt.toISOString(), usedAt: r.usedAt?.toISOString() ?? null });
+export const view = (r: Row): SavedSpell => ({ id: r.id, kind: r.kind as SpellBookKind, name: r.name, tags: r.tagsJson, ...(r.lyricsJson ? { lyrics: r.lyricsJson } : {}), createdAt: r.createdAt.toISOString(), usedAt: r.usedAt?.toISOString() ?? null, starred: !!r.starred });
 
 /**
  * R12 (client 2026-11-25): {bati}'s スペルブック — the spells a member keeps, on the server (spell_book), only their own.
@@ -54,6 +54,13 @@ export class SpellBookService {
     const row = (await this.rows(userId)).find((r) => r.id === id);
     if (!row) throw apiError(HttpStatus.NOT_FOUND, 'SPELL_NOT_FOUND', 'Spell not found');
     return view(await this.update(userId, id, { usedAt: new Date() }));
+  }
+
+  /** M-R388: ★ on / off (the page groups the ★ ones on top) */
+  async star(userId: string, id: string, b: StarSpellBody): Promise<SavedSpell> {
+    const row = (await this.rows(userId)).find((r) => r.id === id);
+    if (!row) throw apiError(HttpStatus.NOT_FOUND, 'SPELL_NOT_FOUND', 'Spell not found');
+    return view(await this.update(userId, id, { starred: b.on }));
   }
 
   async remove(userId: string, id: string): Promise<{ ok: true }> {
