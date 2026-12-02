@@ -2189,6 +2189,10 @@
   {
    "name": "kororin2-mini-user",
    "src": "design/cast/kororin-mini/mini-user.jpg"
+  },
+  {
+   "name": "letter-paper-1",
+   "src": "design/cast/letter/letter-paper-1.jpg"
   }
  ]
 }
