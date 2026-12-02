@@ -2628,53 +2628,38 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
 }
 
 /**
- * The inviter's letter (day 2, with the mana gem — client playtest 2026-11-30): an aged cream sheet in the invitation
- * card's world — a fine double gold rule round it, the golden compass seal of the Order at its head, the salutation, the
- * words in the inviter's hand (mincho), a gold rule and 「差出人」 with the inviter's name at its foot; on the dark.
+ * The inviter's letter (day 2, with the mana gem — client playtest 2026-11-30). Client 2026-12-02 (「安っぽい」): a painted
+ * sheet of aged parchment with a fine gold filigree border, stars and compass roses in the corners and a faint compass
+ * watermark (public/onboarding/letter-paper.webp, design/cast/letter); the words in the inviter's hand (mincho) inside
+ * the border, a gold rule and 「差出人」 with the inviter's name at its foot; on the dark.
  */
 function LetterCard({ to, text, from }: { to?: string; text: string; from?: string }) {
   const gold = '#a8823f';
   return (
     <div
-      className="relative w-full max-w-[340px] -rotate-[0.6deg] animate-[letterIn_0.8s_ease-out] rounded-[3px] px-7 pb-8 pt-12 text-left text-[#3a2914] shadow-[0_24px_70px_rgba(0,0,0,0.75),0_0_50px_rgba(255,200,110,0.18)]"
-      style={{
-        fontFamily: '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif',
-        background: 'radial-gradient(ellipse at 30% 12%, #fbf4e2 0%, #f1e4c6 45%, #e3cfa4 100%)',
-      }}
+      className="relative w-[min(88vw,360px)] -rotate-[0.6deg] animate-[letterIn_0.8s_ease-out] text-left text-[#3a2914] [filter:drop-shadow(0_24px_50px_rgba(0,0,0,0.75))_drop-shadow(0_0_40px_rgba(255,200,110,0.16))]"
+      style={{ aspectRatio: '720 / 1082', fontFamily: '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif' }}
     >
-      {/* the double gold rule round the sheet */}
-      <div className="pointer-events-none absolute inset-[9px] rounded-[2px] border" style={{ borderColor: `${gold}b0` }} aria-hidden />
-      <div className="pointer-events-none absolute inset-[13px] rounded-[1px] border" style={{ borderColor: `${gold}55` }} aria-hidden />
-      {/* the compass seal of the Order, half over the top edge */}
-      <svg viewBox="0 0 64 64" className="absolute left-1/2 top-0 h-14 w-14 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_3px_8px_rgba(80,50,10,0.55)]" aria-hidden>
-        <defs>
-          <radialGradient id="letter-seal" cx="40%" cy="35%" r="70%">
-            <stop offset="0%" stopColor="#ffe9b0" />
-            <stop offset="55%" stopColor="#d4a24c" />
-            <stop offset="100%" stopColor="#8a5f22" />
-          </radialGradient>
-        </defs>
-        <circle cx="32" cy="32" r="29" fill="url(#letter-seal)" stroke="#7a521c" strokeWidth="1.2" />
-        <circle cx="32" cy="32" r="22" fill="none" stroke="#fff3cf" strokeOpacity="0.55" strokeWidth="0.8" />
-        <path d="M32 9 L35.5 28.5 L55 32 L35.5 35.5 L32 55 L28.5 35.5 L9 32 L28.5 28.5 Z" fill="#fff6dc" fillOpacity="0.9" stroke="#7a521c" strokeWidth="0.7" />
-        <path d="M32 18 L33.6 30.4 L46 32 L33.6 33.6 L32 46 L30.4 33.6 L18 32 L30.4 30.4 Z" fill="#9b6b26" transform="rotate(45 32 32)" fillOpacity="0.75" />
-        <circle cx="32" cy="32" r="2.6" fill="#7a521c" />
-      </svg>
-      {to && <p className="relative mb-4 text-[17px] font-semibold tracking-[0.12em]">{to}</p>}
-      <p className="relative whitespace-pre-wrap text-[16px] leading-[2.05] tracking-[0.04em] [word-break:keep-all]">{text}</p>
-      {from && (
-        <div className="relative mt-6">
-          <div className="mb-3 flex items-center justify-center gap-2" aria-hidden>
-            <span className="h-px flex-1" style={{ background: `linear-gradient(to right, transparent, ${gold})` }} />
-            <span className="h-1.5 w-1.5 rotate-45" style={{ background: gold }} />
-            <span className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${gold})` }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/onboarding/letter-paper.webp" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full select-none" draggable={false} />
+      {/* the words inside the gold border (its corners' compass roses kept clear) */}
+      <div className="no-scrollbar absolute inset-x-[15%] bottom-[13%] top-[14%] flex flex-col overflow-y-auto">
+        {to && <p className="mb-3 text-[16px] font-semibold tracking-[0.12em]">{to}</p>}
+        <p className="whitespace-pre-wrap text-[15px] leading-[2] tracking-[0.04em] [word-break:keep-all]">{text}</p>
+        {from && (
+          <div className="mt-auto pt-5">
+            <div className="mb-2.5 flex items-center justify-center gap-2" aria-hidden>
+              <span className="h-px flex-1" style={{ background: `linear-gradient(to right, transparent, ${gold})` }} />
+              <span className="h-1.5 w-1.5 rotate-45" style={{ background: gold }} />
+              <span className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${gold})` }} />
+            </div>
+            <p className="flex items-baseline justify-end gap-3">
+              <span className="text-[11.5px] tracking-[0.3em] text-[#6e5328]">差出人</span>
+              <span className="text-[18px] font-semibold tracking-[0.08em]">{from}</span>
+            </p>
           </div>
-          <p className="flex items-baseline justify-end gap-3">
-            <span className="text-[12px] tracking-[0.3em] text-[#6e5328]">差出人</span>
-            <span className="text-[19px] font-semibold tracking-[0.08em]">{from}</span>
-          </p>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
