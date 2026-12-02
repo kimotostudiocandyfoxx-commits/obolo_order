@@ -1,4 +1,4 @@
-import { ROCKET_SONG_URL, SATURN_SONG_URL } from '../media';
+import { ROCKET_SONG_URL, SATURN_MV_AUDIO_URL, SATURN_MV_VIDEO_URL } from '../media';
 import rocket from './rocket.json';
 import saturn from './saturn.json';
 
@@ -50,14 +50,58 @@ export interface MvData {
   fadeOut?: number;
   /** the sung lines as the script writes them (the song carries them; story-sync counts them as played) */
   sung: { who: string; text: string }[];
+  /**
+   * M-R398 (client 2026-12-02): a finished MV video under the subtitles instead of the still cuts (`cuts` empty). It
+   * plays muted; `src` is its music alone, the clock it follows (as the songs of the still MVs)
+   */
+  video?: string;
+  /** M-R398: where 〔スキップ〕 jumps (the video's own fade to black), when not the hold / `end` */
+  skip?: number;
+  /** M-R398: the member cards over the video (the Sushimon's roll call) */
+  rollCards?: MvRollCard[];
+  /** M-R398: the user's and the inviter's cut-outs drawn over the video (none: the video alone) */
+  overlays?: MvOverlay[];
+}
+
+/** M-R398: one member card (design/mv-art/saturn-mv-spec.json roll_cards) */
+export interface MvRollCard {
+  s: number;
+  e: number;
+  num: string;
+  name: string;
+  en: string;
+  /** the number block's colour, [r, g, b] */
+  color: [number, number, number];
+}
+
+/** M-R398: the poses a member's MV cut-outs are painted in (6 as the user, `cheer` for when they are someone's inviter) */
+export const MV_POSES = ['dance', 'jump', 'run', 'smile', 'surprised', 'wave', 'cheer'] as const;
+export type MvPose = (typeof MV_POSES)[number];
+/** a member's cut-outs by pose (missing ones are not drawn) */
+export type MvPoseSet = Partial<Record<MvPose, string>>;
+
+/**
+ * M-R398: one place where the user or the inviter stands in the MV (spec `overlays`): from t0 to t1 (one cut), the
+ * picture's centre at `x` and its feet at `bottom` (fractions of the 720x1280 frame), `height` of the frame tall
+ */
+export interface MvOverlay {
+  who: 'user' | 'inviter';
+  pose: MvPose;
+  t0: number;
+  t1: number;
+  x: number;
+  bottom: number;
+  height: number;
+  motion: 'still' | 'pop' | 'hop' | 'climb' | 'shake' | 'toward' | 'away' | 'fly';
 }
 
 export const MVS = {
   // the song itself stays out of the public repository (lib/onboarding/media.ts ROCKET_SONG_URL)
   rocket: { ...(rocket as unknown as Omit<MvData, 'src'>), src: ROCKET_SONG_URL },
-  // M-R366: day 3's Saturn rocket song — one placeholder still for the whole song until its video exists (no `hold` cut:
-  // the story goes on when the song has ended or is skipped). M-R395: it stops at the outro (`end`, after 「土星だーーー！」)
-  saturn: { ...(saturn as unknown as Omit<MvData, 'src'>), src: SATURN_SONG_URL },
+  // M-R398 (client 2026-12-02): day 3's finished Saturn MV — the video played to its end (it fades to black itself; the
+  // story goes on to D04-S003 then), the user's and the inviter's cut-outs and the subtitles drawn over it. Replaces
+  // M-R366's placeholder still + song and M-R395's `end` at the old song's outro
+  saturn: { ...(saturn as unknown as Omit<MvData, 'src' | 'video'>), src: SATURN_MV_AUDIO_URL, video: SATURN_MV_VIDEO_URL },
 } satisfies Record<string, MvData>;
 export type MvId = keyof typeof MVS;
 
@@ -93,7 +137,7 @@ export function holdAt(mv: MvData): number {
 /** where 〔スキップ〕 jumps: the hold, or (an MV with an `end`) the start of its fade-out, so it still fades (M-R395) */
 export function skipTo(mv: MvData): number {
   const hold = mv.cuts.find((c) => c.hold)?.t;
-  return hold ?? (mv.end != null ? Math.min(mv.end, mv.duration) : mv.duration);
+  return hold ?? (mv.end != null ? Math.min(mv.end, mv.duration) : mv.skip != null ? Math.min(mv.skip, mv.duration) : mv.duration);
 }
 
 export const isHolding = (mv: MvData, t: number) => t >= holdAt(mv);
@@ -137,4 +181,56 @@ export function subtitleAt(mv: MvData, t: number, fade = 0.12): { text: string; 
   const l = mv.subtitles.find((x) => t >= x.s && t < x.e);
   if (!l) return null;
   return { text: l.text, opacity: clamp01(Math.min((t - l.s) / fade, (l.e - t) / fade)) };
+}
+
+/**
+ * M-R398: the camera of each cut of the Saturn MV (spec `camera`): over the cut (u = 0..1) it zooms z = 1 + 0.05u and pans
+ * by (-16u, -8u) px of a 1080x1920 plate; a point (x, y) of the frame at u = 0 moves to ((x - W/2 - pan_x)z + W/2,
+ * (y - H/2 - pan_y)z + H/2) and sizes scale by z — the cut-outs move with it, so they stay on the ground
+ */
+export function mvCamera(u: number): { z: number; panX: number; panY: number } {
+  const k = clamp01(u);
+  return { z: 1 + 0.05 * k, panX: (-16 * k) / 1080, panY: (-8 * k) / 1920 };
+}
+
+const easeOutCubic = (x: number) => 1 - (1 - x) ** 3;
+
+/** where one cut-out is at second t (fractions of the frame: centre x, feet y, height), or null outside its cut */
+export function overlayPlace(o: MvOverlay, t: number): { x: number; bottom: number; height: number } | null {
+  if (t < o.t0 || t >= o.t1) return null;
+  const u = clamp01((t - o.t0) / Math.max(0.001, o.t1 - o.t0));
+  // spec motion_rules: still / pop / hop / climb / shake keep their size (no bounce); toward grows, away shrinks; fly
+  // eases in from a little smaller and nearer the middle
+  let { x, bottom, height } = o;
+  if (o.motion === 'toward') {
+    height *= 0.94 + 0.1 * u;
+    bottom += 0.01 * u;
+  } else if (o.motion === 'away') {
+    height *= 1 - 0.12 * u;
+    bottom -= 0.03 * u;
+  } else if (o.motion === 'fly') {
+    const e = easeOutCubic(Math.min(1, 1.4 * u));
+    height *= 0.88 + 0.12 * e;
+    x = 0.5 + (x - 0.5) * (0.92 + 0.08 * e);
+  }
+  const cam = mvCamera(u);
+  return { x: (x - 0.5 - cam.panX) * cam.z + 0.5, bottom: (bottom - 0.5 - cam.panY) * cam.z + 0.5, height: height * cam.z };
+}
+
+/** the cut-outs on screen at second t whose pictures exist (a member without them: none, the video alone) */
+export function overlaysAt(mv: MvData, t: number, poses: { user?: MvPoseSet | null; inviter?: MvPoseSet | null }): { o: MvOverlay; src: string; x: number; bottom: number; height: number }[] {
+  const out: { o: MvOverlay; src: string; x: number; bottom: number; height: number }[] = [];
+  for (const o of mv.overlays ?? []) {
+    const src = poses[o.who]?.[o.pose];
+    const at = src ? overlayPlace(o, t) : null;
+    if (src && at) out.push({ o, src, ...at });
+  }
+  return out;
+}
+
+/** M-R398: the member card at second t — how far it has slid in (0..1, 0.28 s) and its opacity (out over 0.12 s), or null */
+export function rollCardAt(mv: MvData, t: number): { card: MvRollCard; slide: number; opacity: number } | null {
+  const card = (mv.rollCards ?? []).find((c) => t >= c.s && t < c.e);
+  if (!card) return null;
+  return { card, slide: easeOutCubic(clamp01((t - card.s) / 0.28)), opacity: clamp01((card.e - t) / 0.12) };
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { audioCtx, masterBus } from '@/lib/onboarding/audio';
-import { cutLook, endAt, endFade, holdAt, mvFrame, mvImage, skipTo, subtitleAt, type MvData } from '@/lib/onboarding/mv';
+import { cutLook, endAt, endFade, holdAt, mvFrame, mvImage, overlaysAt, rollCardAt, skipTo, subtitleAt, type MvData, type MvPoseSet } from '@/lib/onboarding/mv';
 
 /** the song's level under the story's lines once the last picture holds (KIMORIN talks over the outro) */
 const OUTRO_LEVEL = 0.35;
@@ -19,8 +19,28 @@ const OUTRO_LEVEL = 0.35;
  * No sound (no audio context, or the song did not load): the pictures run on the page clock alone.
  * M-R395 (client 2026-12-02): an MV with an `end` stops there — the picture goes to black and the song fades out together
  * (`fadeOut`), and once faded the MV is over (onHold and onEnd); 〔スキップ〕 jumps to the start of that fade.
+ *
+ * M-R398 (client 2026-12-02): an MV with a `video` (the finished Saturn MV) shows that video instead of the cuts — muted,
+ * kept on the song's clock (`src` is its music alone) — and draws over it the user's and the inviter's cut-outs (`poses`;
+ * none yet or failed: the video alone) and the subtitles and member cards in the MV's own look (MvVideoFrame).
  */
-export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvData; muted: boolean; onHold: () => void; onEnd: () => void; /** resumed after the MV: only the last picture, no song */ silent?: boolean }) {
+export function MvPlayer({
+  mv,
+  muted,
+  onHold,
+  onEnd,
+  silent = false,
+  poses,
+}: {
+  mv: MvData;
+  muted: boolean;
+  onHold: () => void;
+  onEnd: () => void;
+  /** resumed after the MV: only the last picture, no song */
+  silent?: boolean;
+  /** M-R398: the cut-outs of the user and of the inviter (a video MV's overlays) */
+  poses?: { user?: MvPoseSet | null; inviter?: MvPoseSet | null };
+}) {
   const hold = holdAt(mv);
   const over = endAt(mv);
   const [t, setT] = useState(silent ? mv.duration : 0);
@@ -158,6 +178,29 @@ export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvD
   }, []);
 
   const holding = t >= hold;
+  const skipButton = !holding && !(mv.end != null && t >= mv.end) && !(mv.skip != null && t >= mv.skip) && (
+    <button
+      onClick={() => seekRef.current(skipTo(mv))}
+      className="absolute bottom-[calc(28px+env(safe-area-inset-bottom))] right-4 z-[2] rounded-full border border-white/30 bg-black/40 px-4 py-1.5 text-xs tracking-[0.3em] text-white/80 backdrop-blur"
+      style={{ fontFamily: '"Shippori Mincho", serif' }}
+    >
+      スキップ
+    </button>
+  );
+  if (mv.video) {
+    return (
+      <div
+        className={`absolute inset-0 overflow-hidden bg-black ${holding ? 'pointer-events-none z-[3]' : 'z-[14]'}`}
+        data-testid="mv-player"
+        data-mv-video={mv.id}
+        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        {!silent && <MvVideoFrame mv={mv} t={t} started={started} poses={poses} />}
+        {skipButton}
+      </div>
+    );
+  }
   const f = mvFrame(mv, started ? t : 0);
   const sub = started && !holding ? subtitleAt(mv, t) : null;
   const layer = (k: number, alpha: number) => {
@@ -199,15 +242,165 @@ export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvD
           {sub.text}
         </p>
       )}
-      {!holding && !(mv.end != null && t >= mv.end) && (
-        <button
-          onClick={() => seekRef.current(skipTo(mv))}
-          className="absolute bottom-[calc(28px+env(safe-area-inset-bottom))] right-4 z-[2] rounded-full border border-white/30 bg-black/40 px-4 py-1.5 text-xs tracking-[0.3em] text-white/80 backdrop-blur"
-          style={{ fontFamily: '"Shippori Mincho", serif' }}
-        >
-          スキップ
-        </button>
+      {skipButton}
+    </div>
+  );
+}
+
+/** M-R398: the frame of a video MV (720x1280) on the screen: covering a phone-shaped screen, contained in a wide one */
+interface Box {
+  W: number;
+  H: number;
+  w: number;
+  h: number;
+  left: number;
+  top: number;
+}
+const FRAME_W = 720;
+const FRAME_H = 1280;
+const ROUNDED = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif';
+const DELA = '"Dela Gothic One", "M PLUS Rounded 1c", sans-serif';
+
+/**
+ * M-R398: the finished MV video (muted, kept within a quarter second of the song's clock: seeked when it drifts, at most
+ * once a second so a slow network is not made slower), the cut-outs over it where the spec places them (they move with
+ * each cut's camera, lib/onboarding/mv overlayPlace), then the subtitles (M PLUS Rounded 1c ExtraBold, white with a
+ * dark navy edge and a soft shadow, centred at 88.5% of the frame's height) and the Sushimon's member cards (Dela Gothic
+ * One on a slanted navy bar sliding in from the left, the number on the card's colour). Positioned elements, not a
+ * canvas: the cut-outs are plain <img>s, the type stays sharp at any size.
+ */
+function MvVideoFrame({ mv, t, started, poses }: { mv: MvData; t: number; started: boolean; poses?: { user?: MvPoseSet | null; inviter?: MvPoseSet | null } }) {
+  const wrap = useRef<HTMLDivElement | null>(null);
+  const video = useRef<HTMLVideoElement | null>(null);
+  const lastSeek = useRef(-10);
+  const [box, setBox] = useState<Box | null>(null);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const fit = () => {
+      const W = el.clientWidth;
+      const H = el.clientHeight;
+      if (!W || !H) return;
+      const s = W / H <= 0.75 ? Math.max(W / FRAME_W, H / FRAME_H) : Math.min(W / FRAME_W, H / FRAME_H);
+      const w = FRAME_W * s;
+      const h = FRAME_H * s;
+      setBox({ W, H, w, h, left: (W - w) / 2, top: (H - h) / 2 });
+    };
+    fit();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  // the cut-outs into the cache before their cuts come
+  useEffect(() => {
+    for (const set of [poses?.user, poses?.inviter]) for (const src of Object.values(set ?? {})) if (src) new Image().src = src;
+  }, [poses]);
+  // the video follows the song's clock
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !started) return;
+    if (t >= mv.duration - 0.04) {
+      v.pause();
+      return;
+    }
+    const now = performance.now() / 1000;
+    if (v.readyState >= 1 && Math.abs(v.currentTime - t) > 0.25 && now - lastSeek.current > 1) {
+      lastSeek.current = now;
+      try {
+        v.currentTime = t;
+      } catch {
+        /* not seekable yet */
+      }
+    }
+    if (v.paused && !v.ended) void v.play().catch(() => undefined);
+  }, [t, started, mv.duration]);
+
+  const sub = started ? subtitleAt(mv, t) : null;
+  const card = started ? rollCardAt(mv, t) : null;
+  const cutouts = started && poses ? overlaysAt(mv, t, poses) : [];
+  // the part of the frame on screen (a phone crops the frame's sides)
+  const visLeft = box ? Math.max(0, box.left) : 0;
+  const visW = box ? Math.min(box.W, box.w) : 0;
+  const subSize = sub && box ? Math.min(box.w * 0.062, ((visW - 32) * 0.96) / Math.max(1, ...sub.text.split('\n').map((l) => l.length))) : 0;
+  return (
+    <div ref={wrap} className="pointer-events-none absolute inset-0">
+      {box && (
+        <div className="absolute" style={{ left: box.left, top: box.top, width: box.w, height: box.h }}>
+          <video ref={video} src={mv.video} muted playsInline preload="auto" disablePictureInPicture className="absolute inset-0 h-full w-full object-fill" data-testid="mv-video" />
+          {cutouts.map((c, k) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={`${c.o.t0}-${c.o.who}-${k}`}
+              src={c.src}
+              alt=""
+              draggable={false}
+              className="absolute"
+              data-mv-overlay={`${c.o.who}-${c.o.pose}`}
+              style={{ left: `${c.x * 100}%`, top: `${(c.bottom - c.height) * 100}%`, height: `${c.height * 100}%`, width: 'auto', maxWidth: 'none', transform: 'translateX(-50%)' }}
+            />
+          ))}
+        </div>
       )}
+      <div className="absolute inset-0 bg-black" style={{ opacity: started ? 0 : 1 }} aria-hidden />
+      {box && sub && (
+        <p
+          className="absolute whitespace-pre text-center text-white"
+          data-testid="mv-subtitle"
+          style={{
+            left: visLeft + 16,
+            width: visW - 32,
+            top: box.top + box.h * 0.885,
+            transform: 'translateY(-50%)',
+            opacity: sub.opacity,
+            fontFamily: ROUNDED,
+            fontWeight: 800,
+            fontSize: subSize,
+            lineHeight: 1.25,
+            letterSpacing: '0.02em',
+            // the edge outside the letters (paint-order): 10% of the size on each side
+            WebkitTextStroke: `${(subSize * 0.2).toFixed(1)}px rgb(20,20,30)`,
+            paintOrder: 'stroke fill',
+            filter: 'drop-shadow(0 0 4px rgba(0,0,0,0.6))',
+          }}
+        >
+          {sub.text}
+        </p>
+      )}
+      {box && card && <RollCard box={box} visLeft={visLeft} visW={visW} {...card} />}
+    </div>
+  );
+}
+
+/** M-R398: one Sushimon's member card (spec roll_card_style) */
+function RollCard({ box, visLeft, visW, card, slide, opacity }: { box: Box; visLeft: number; visW: number } & NonNullable<ReturnType<typeof rollCardAt>>) {
+  const h = box.h * 0.075;
+  const [r, g, b] = card.color;
+  return (
+    <div
+      className="absolute flex items-stretch overflow-hidden"
+      data-testid="mv-rollcard"
+      style={{
+        left: visLeft,
+        top: box.top + box.h * 0.875,
+        width: visW * 0.86,
+        height: h,
+        opacity,
+        transform: `translateX(${(-(1 - slide) * 105).toFixed(2)}%)`,
+        background: 'rgba(12,16,32,0.9)',
+        clipPath: `polygon(0 0, 100% 0, calc(100% - ${h * 0.45}px) 100%, 0 100%)`,
+      }}
+    >
+      <div className="flex shrink-0 items-center justify-center" style={{ width: h * 1.3, background: `rgb(${r},${g},${b})`, clipPath: `polygon(0 0, 100% 0, calc(100% - ${h * 0.3}px) 100%, 0 100%)` }}>
+        <span style={{ fontFamily: DELA, fontSize: h * 0.5, color: 'rgb(12,16,32)', paddingRight: h * 0.15 }}>{card.num}</span>
+      </div>
+      <div className="flex min-w-0 flex-col justify-center" style={{ paddingLeft: h * 0.28 }}>
+        <span className="truncate text-white" style={{ fontFamily: DELA, fontSize: h * 0.44, lineHeight: 1.05 }}>
+          {card.name}
+        </span>
+        <span className="truncate" style={{ fontFamily: DELA, fontSize: h * 0.2, lineHeight: 1.2, letterSpacing: '0.18em', color: `rgb(${r},${g},${b})` }}>
+          {card.en}
+        </span>
+      </div>
     </div>
   );
 }

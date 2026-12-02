@@ -291,9 +291,13 @@ export const BGM_LOOPS: Record<string, readonly [number, number]> = {
 export const ROCKET_SONG_URL = 'https://media.obolo.life/story/rocket-mv/rocket-song-v2.mp3';
 
 /**
- * M-R366 (client 2026-11-30): the Saturn rocket's song of day 3 (85.7 s; the seven Sushimon join in it), played by the
- * `mv` step (lib/onboarding/mv/saturn.json: until its video exists, one placeholder still for the whole song). Copied
- * from the client's Google Cloud Storage (story/saturn-mv/saturn-song.mp3) to Cloudflare R2 by the "Story media to R2"
- * workflow, like the rocket song. Until it is there the still runs on the page clock alone (MvPlayer), 〔スキップ〕 too.
+ * M-R398 (client 2026-12-02): the finished Saturn MV of day 3 (D04-S002; 720x1280, 30 fps, 81.3 s, the last 1.4 s fading
+ * to black) replaces the placeholder still + song of M-R366 (story/saturn-mv/saturn-song.mp3 is no longer used). Its
+ * background, the Sushimon, KIMORIN and the light are baked in; the app draws the user's and the inviter's cut-outs and
+ * the subtitles over it (lib/onboarding/mv/saturn.json, components/story/MvPlayer.tsx). Copied from the client's Google
+ * Cloud Storage (story/saturn-mv/saturn-mv-base.mp4) to Cloudflare R2 by the "Saturn MV to R2" workflow
+ * (.github/workflows/saturn-mv-r2.yml): the video remuxed to play from the start (played muted) and its music alone
+ * (the MV's clock, on the story's unlocked audio context).
  */
-export const SATURN_SONG_URL = 'https://media.obolo.life/story/saturn-mv/saturn-song.mp3';
+export const SATURN_MV_VIDEO_URL = 'https://media.obolo.life/story/saturn-mv/saturn-mv-base-v1.mp4';
+export const SATURN_MV_AUDIO_URL = 'https://media.obolo.life/story/saturn-mv/saturn-mv-audio-v1.m4a';

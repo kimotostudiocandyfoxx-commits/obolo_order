@@ -2,7 +2,7 @@ import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DAY2 } from '../day2';
 import { ROCKET_SONG_URL } from '../media';
-import { cutAt, cutLook, endAt, endFade, END_FADE, holdAt, isHolding, mvFrame, mvImage, MVS, skipTo, subtitleAt } from './index';
+import { cutAt, cutLook, endAt, endFade, holdAt, isHolding, mvCamera, mvFrame, mvImage, MVS, MV_POSES, overlayPlace, overlaysAt, rollCardAt, skipTo, subtitleAt } from './index';
 
 const mv = MVS.rocket;
 
@@ -99,18 +99,61 @@ describe('the rocket MV as still cuts (M-R358)', () => {
   });
 });
 
-describe('M-R395: the Saturn MV stops at the outro', () => {
+describe('M-R398: the finished Saturn MV (video) plays to its end', () => {
   const sat = MVS.saturn;
-  it('fades picture and song out from 76.3 s (after 「土星だーーー！」) and is over once faded', () => {
-    expect(sat.end).toBe(76.3);
-    expect(endFade(sat, 70)).toBe(0);
-    expect(endFade(sat, 76.3)).toBe(0);
-    expect(endFade(sat, 76.3 + END_FADE / 2)).toBeCloseTo(0.5);
-    expect(endFade(sat, 80)).toBe(1);
-    expect(endAt(sat)).toBeCloseTo(76.3 + END_FADE);
-    // no hold cut: the story goes on when the fade is over; 〔スキップ〕 jumps to the fade's start
-    expect(holdAt(sat)).toBeCloseTo(76.3 + END_FADE);
-    expect(skipTo(sat)).toBe(76.3);
+  it("has no `end` any more (the old song's 76.3 s outro cut): over at the video's end, 〔スキップ〕 to its baked fade", () => {
+    expect(sat.end).toBeUndefined();
+    expect(endFade(sat, 80)).toBe(0);
+    expect(endAt(sat)).toBe(81.3);
+    expect(holdAt(sat)).toBe(81.3);
+    expect(skipTo(sat)).toBe(79.9);
+  });
+  it('carries the spec: 32 subtitles, 7 member cards, 12 places for the user and the inviter', () => {
+    expect(sat.subtitles).toHaveLength(32);
+    expect(sat.subtitles[0]).toEqual({ s: 0.3, e: 3.0, text: 'ちょっとまってくださーい！' });
+    expect(sat.subtitles.at(-1)).toEqual({ s: 73.15, e: 75.6, text: '土星だーーー！' });
+    expect(sat.rollCards).toHaveLength(7);
+    expect(sat.overlays).toHaveLength(12);
+    expect(new Set(sat.overlays!.filter((o) => o.who === 'user').map((o) => o.pose))).toEqual(new Set(['smile', 'run', 'surprised', 'wave', 'dance', 'jump']));
+    expect(new Set(sat.overlays!.filter((o) => o.who === 'inviter').map((o) => o.pose))).toEqual(new Set(['dance', 'run', 'cheer', 'jump']));
+    for (const o of sat.overlays!) expect(MV_POSES).toContain(o.pose);
+    expect(subtitleAt(sat, 20.7)?.text).toBe('土星が大好き！');
+    expect(subtitleAt(sat, 12)).toBeNull();
+  });
+  it('member cards slide in over 0.28 s and fade out over 0.12 s', () => {
+    expect(rollCardAt(sat, 9.0)).toBeNull();
+    const a = rollCardAt(sat, 9.56)!;
+    expect(a.card.name).toBe('サーぽん');
+    expect(a.slide).toBe(0);
+    expect(rollCardAt(sat, 9.56 + 0.28)!.slide).toBeCloseTo(1);
+    expect(rollCardAt(sat, 10.79 - 0.06)!.opacity).toBeCloseTo(0.5);
+    expect(rollCardAt(sat, 10.8)!.card.num).toBe('02');
+    expect(rollCardAt(sat, 18.2)).toBeNull();
+  });
+  it("a cut-out stands where the spec puts it and moves with the cut's camera", () => {
+    const smile = sat.overlays![0];
+    expect(overlayPlace(smile, smile.t0)).toEqual({ x: 0.32, bottom: 0.92, height: 0.5 });
+    const end = overlayPlace(smile, smile.t1 - 1e-6)!;
+    const cam = mvCamera(1);
+    expect(cam.z).toBeCloseTo(1.05);
+    expect(end.height).toBeCloseTo(0.5 * 1.05, 4);
+    expect(end.x).toBeCloseTo((0.32 - 0.5 + 16 / 1080) * 1.05 + 0.5, 4);
+    expect(end.bottom).toBeCloseTo((0.92 - 0.5 + 8 / 1920) * 1.05 + 0.5, 4);
+    expect(overlayPlace(smile, smile.t1)).toBeNull();
+    // toward grows, fly comes in from nearer the middle
+    const run = sat.overlays!.find((o) => o.motion === 'toward')!;
+    expect(overlayPlace(run, run.t0)!.height).toBeCloseTo(run.height * 0.94);
+    const fly = sat.overlays!.find((o) => o.motion === 'fly')!;
+    const f0 = overlayPlace(fly, fly.t0)!;
+    expect(f0.height).toBeCloseTo(fly.height * 0.88);
+    expect(f0.x).toBeCloseTo(0.5 + (fly.x - 0.5) * 0.92);
+  });
+  it('no pictures, no cut-outs (the video alone); only the poses there are drawn', () => {
+    expect(overlaysAt(sat, 23.5, {})).toEqual([]);
+    expect(overlaysAt(sat, 23.5, { user: null, inviter: null })).toEqual([]);
+    expect(overlaysAt(sat, 23.5, { user: { smile: 'u.webp' } }).map((c) => c.src)).toEqual(['u.webp']);
+    // at 37.6 s the user and the inviter run together: only the inviter's picture exists here
+    expect(overlaysAt(sat, 37.6, { inviter: { run: 'i.webp' } }).map((c) => `${c.o.who}:${c.src}`)).toEqual(['inviter:i.webp']);
   });
   it('an MV without an end plays whole, as before', () => {
     expect(endFade(mv, 74)).toBe(0);

@@ -427,8 +427,9 @@ export const D3_COUNTDOWN = '新しい惑星まで';
  * M-R366 (client 2026-11-30, story 0a365677): day 3 made much lighter, so that days 1–3 can be played in one go — it ends
  * once {neo} can talk with the dachi who invited them. wip/P02/c02.md D04-S002 → D04-S003, c03.md D04-S004 → D04-S007:
  *  - D04-S002: the morning as before, without Bluena (handed over on day 4's morning now, D05-S001) → 〔ロケットに乗る〕 →
- *    the Saturn rocket's song (MVS.saturn: one placeholder still until its video exists; M-R395: it fades out where the
- *    outro starts, after 「土星だーーー！」); no talk in the rocket or on arrival
+ *    the Saturn MV (MVS.saturn; M-R398, client 2026-12-02: the finished video, played to its end — it fades to black
+ *    itself — with the user's and the inviter's cut-outs and the subtitles drawn over it); no talk in the rocket or on
+ *    arrival
  *  - D04-S003 (M-R395, client 2026-12-02 「土星へようこそ／推しあい」): {neo}'s Saturn home with no kororin yet, up behind
  *    the lines ('homestage', lib/onboarding/storyLayers.ts); the takoyaki siblings, KIMORIN and the Sushimon talk 推しあい
  *    → the bond telop 「スシモン、たこ焼きファミリーの推しになった」 (f_d04_oshi) → their nine kororins fall onto the home
@@ -449,13 +450,14 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'bgm', track: null, fade: 0.8 },
   { t: 'black', fade: 0.8 },
   { t: 'wait', s: 1 },
-  // 豪華映像（曲・約86秒）：映像ができるまでは、仮の止め絵1枚をベタで置き、曲だけ流す。途中で、スシモンの7体が合流する
+  // 豪華映像（約81秒・M-R398）：できあがった土星のMVの動画。ユーザーと招待者の切り抜き（ポーズ画像）と、テロップを、その上に重ねる。
+  // 最後のブラックアウトまで流して、土星のホームへ。途中で、スシモンの7体が合流する
   { t: 'mv', id: 'saturn' },
   { t: 'mvend' },
 
   // D04-S003 土星へようこそ／推しあい（M-R395：依頼主の台本に差しかえた）
   { t: 'scene', id: 'D04-S003' },
-  // 豪華映像と曲がフェードアウト → フェードインすると、土星のホーム。見わたすかぎりの巨大なレコードの上。コロリンは、まだ1個も
+  // 豪華映像がブラックアウト → フェードインすると、土星のホーム。見わたすかぎりの巨大なレコードの上。コロリンは、まだ1個も
   // いない。ここから、その日の88分の計測が裏で始まる（画面には出さない）
   { t: 'clock', on: true },
   { t: 'bgm', track: 'saturn' },

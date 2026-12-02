@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { D3_COUNTDOWN, D3_POPS, DAY3, DAY3_LIGHT } from './day3';
 import { DAY4_NEW_HOME } from './day4';
 import { MVS } from './mv';
-import { SATURN_SONG_URL } from './media';
+import { SATURN_MV_AUDIO_URL, SATURN_MV_VIDEO_URL } from './media';
 import type { Step } from './script';
 import { STORIES } from './stories';
 import { NEW_PLANET_TEXT, clockText } from '@/components/onboarding/NewPlanetClock';
@@ -18,7 +18,7 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(DAY3).toBe(DAY3_LIGHT);
     expect(STORIES[3].steps).toBe(DAY3_LIGHT);
   });
-  it('the morning without Bluena → 〔ロケットに乗る〕 → the Saturn song (one placeholder still, the song on R2, M-R395: it stops at the outro) → straight onto the home', () => {
+  it('the morning without Bluena → 〔ロケットに乗る〕 → the finished Saturn MV (M-R398: the video on R2, played to its end) → straight onto the home', () => {
     expect(says(d).some((t) => t.includes('Bluena'))).toBe(false);
     expect(d.some((s) => s.t === 'caption' && s.text === 'Bluenaを手に入れた')).toBe(false);
     const board = at(d, (s) => s.t === 'action' && s.label === 'ロケットに乗る');
@@ -30,11 +30,16 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     // no lines, no notices (no oshi screen) between the button and the home
     expect(d.slice(board, home).some((s) => s.t === 'say' || s.t === 'notice' || s.t === 'caption')).toBe(false);
     expect(d[home]).toEqual({ t: 'homestage', stage: 'empty' });
-    expect(MVS.saturn.src).toBe(SATURN_SONG_URL);
-    expect(SATURN_SONG_URL).toBe('https://media.obolo.life/story/saturn-mv/saturn-song.mp3');
-    expect(MVS.saturn.end).toBe(76.3);
-    expect(MVS.saturn.cuts).toHaveLength(1);
-    expect(MVS.saturn.cuts.some((c) => c.hold)).toBe(false);
+    // M-R398: the video (muted) on its music's clock; no still cuts, no `end` at the old song's outro
+    expect(MVS.saturn.video).toBe(SATURN_MV_VIDEO_URL);
+    expect(MVS.saturn.src).toBe(SATURN_MV_AUDIO_URL);
+    expect(SATURN_MV_VIDEO_URL).toBe('https://media.obolo.life/story/saturn-mv/saturn-mv-base-v1.mp4');
+    expect(MVS.saturn.end).toBeUndefined();
+    expect(MVS.saturn.duration).toBe(81.3);
+    expect(MVS.saturn.cuts).toHaveLength(0);
+    // the MV is over, then the step after it (mvend) goes on to D04-S003
+    expect(d[mv + 1]).toEqual({ t: 'mvend' });
+    expect(d[mv + 2]).toEqual({ t: 'scene', id: 'D04-S003' });
   });
   it('M-R395 Saturn: the home with no kororin, the 推しあい talk, the bond telop, the nine fall, six pops, ▶ only, six in the cypher, the sky, a plaza; the 88 minutes on Saturn only', () => {
     expect(d.some((s) => s.t === 'home')).toBe(false);
