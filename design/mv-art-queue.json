@@ -27580,6 +27580,62 @@
         "design/mv-art/ref/angel.jpg"
       ],
       "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips), with a SERIOUS, stern, resolute face (no smile) pointing straight up at a breaking gap in the storm clouds where brilliant light is about to burst through, looking up intently, wind and ash swirling upward."
+    },
+    {
+      "id": "tak2e-10-soar",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) soaring freely high above a sea of clouds with wings spread to their full span, the sun blazing behind, flocks of white doves around, pure freedom, sweeping wide view. His face: bright, serene and ENLIGHTENED - a calm, knowing, peaceful smile, eyes soft and clear as if he has understood everything; radiant light on his face."
+    },
+    {
+      "id": "tak2e-11-spiral",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) spiralling joyfully through the sky in a barrel roll, trails of golden light and feathers, laughing, dynamic baroque ceiling composition seen from below. Instead of laughing, gliding gracefully in a wide spiral. His face: bright, serene and ENLIGHTENED - a calm, knowing, peaceful smile, eyes soft and clear as if he has understood everything; radiant light on his face."
+    },
+    {
+      "id": "tak2e-14-two-views",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) standing at the edge of a cloud cliff gazing at an infinite glowing golden horizon full of floating islands and light, while far below a small ordinary town is visible through the clouds; the contrast of two worlds. Show his face in three-quarter view, turned slightly toward the viewer. His face: bright, serene and ENLIGHTENED - a calm, knowing, peaceful smile, eyes soft and clear as if he has understood everything; radiant light on his face."
+    },
+    {
+      "id": "tak2e-15-serene",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) floating serenely with eyes closed and a peaceful smile, hands open, a large soft halo of light behind him, petals hanging still in the air. His face: bright, serene and ENLIGHTENED - a calm, knowing, peaceful smile, eyes soft and clear as if he has understood everything; radiant light on his face."
     }
   ],
   "redo": []
