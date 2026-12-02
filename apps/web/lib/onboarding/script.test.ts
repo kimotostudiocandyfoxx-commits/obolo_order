@@ -76,10 +76,11 @@ describe('day 1 script', () => {
 describe('day 2 music (the client, 2026-11-28)', () => {
   const at = (pred: (s: (typeof DAY2)[number]) => boolean) => bgmAt(DAY2, DAY2.findIndex(pred));
   const say = (text: string) => (s: (typeof DAY2)[number]) => s.t === 'say' && s.text === text;
-  it("MONBAN's theme 4.5 s into his smoke (2 s earlier than before: playtest 2026-11-28)", () => {
+  it('client 2026-12-02: the opening theme at the ticket; the HQ music from the arrival on through MONBAN (no theme of his) until 「待ちなさい。」', () => {
+    expect(DAY2.find((s) => s.t === 'bgm')).toMatchObject({ track: 'opening' });
     const i = DAY2.findIndex((s) => s.t === 'video' && s.motion === 'd1-monban');
-    expect(DAY2[i]).toMatchObject({ bgmAt: { track: 'monban', at: 4.5 } });
-    expect(bgmAt(DAY2, i + 1)).toBe('monban');
+    expect(DAY2[i]).not.toHaveProperty('bgmAt');
+    expect(bgmAt(DAY2, i + 1)).toBe('hq2');
   });
   it("KIMORIN's theme from his appearance until just before the Earth temple", () => {
     expect(at(say('待ちなさい。'))).toBe(null); // no music under it (client 2026-11-29)

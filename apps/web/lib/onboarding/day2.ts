@@ -28,7 +28,8 @@ import type { Step } from './script';
  * (f_d03_photo, f_d03_card, f_d03_colour, f_d03_planet, f_d03_pulls), f_neo_created, f_d03_bati_look, f_d03_bati_talk.
  */
 export const DAY2: Step[] = [
-  { t: 'bgm', track: 'd2-arrive' }, // client 2026-11-30: day 2's own arrival music (day 1 keeps 'opening')
+  // client 2026-12-02: not the HQ music at the ticket (it comes with the arrival at HQ): the opening theme, as on day 1
+  { t: 'bgm', track: 'opening' },
   { t: 'scene', id: 'D02-S001' }, // 宇宙行きの切符（no email check before it since 2026-11-28: stories.ts）
   { t: 'caption', text: '2日目' },
   { t: 'se', sound: 'sparkle' },
@@ -59,7 +60,8 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'smoke' },
   // 黒い煙が湧き、MONBANが現れる。金色の目が、こちらへ向く (the day-1 film of his arrival; his music comes with him)
   // his music 2 s earlier than it was (client playtest 2026-11-28: 6.5 s → 4.5 s into the smoke)
-  { t: 'video', motion: 'd1-monban', bgmAt: { track: 'monban', at: 4.5 } },
+  // client 2026-12-02: no MONBAN theme — the HQ music plays on through him until KIMORIN's 「待ちなさい。」
+  { t: 'video', motion: 'd1-monban' },
   // client playtest 2026-11-30: MONBAN's loop slower, its passes joined by a very short crossfade, every other one mirrored
   { t: 'loop', motion: '9-l', mode: 'mirror-xfade', rate: 0.85 },
   { t: 'say', who: 'MONBAN', text: '来たか…切符は持ってきたか？' },
