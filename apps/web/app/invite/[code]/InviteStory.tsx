@@ -127,6 +127,7 @@ export function InviteStory({ code }: { code: string }) {
         skipLabel={STORIES[1].skipLabel}
         skippedText={STORIES[1].skippedText}
         untilText={STORIES[1].untilText}
+        art={STORIES[1].waitArt}
         onUnlocked={async (skipped) => {
           try {
             setMe(await getApi().advanceJourney(skipped));

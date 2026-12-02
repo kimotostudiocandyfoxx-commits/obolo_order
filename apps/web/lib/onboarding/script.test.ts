@@ -35,11 +35,11 @@ describe('day 1 script', () => {
     // the client's HQ music (2026-11-28): from just before the crane reaches HQ, through MONBAN, until the temple
     // …cued 2 s into the arrival (playtest 2026-11-28), not by a bgm step before it: the opening theme plays on until then
     const arrive = DAY1.findIndex((s) => s.t === 'video' && s.motion === 'd1-arrive');
-    expect(DAY1[arrive]).toMatchObject({ bgmAt: { track: 'd1-hq', at: 2 } });
-    expect(DAY1.slice(0, arrive).some((s) => s.t === 'bgm' && s.track === 'd1-hq')).toBe(false);
+    expect(DAY1[arrive]).toMatchObject({ bgmAt: { track: 'hq2', at: 2 } });
+    expect(DAY1.slice(0, arrive).some((s) => s.t === 'bgm' && s.track === 'hq2')).toBe(false);
     expect(bgmAt(DAY1, arrive)).toBe('opening');
-    expect(bgmAt(DAY1, arrive + 1)).toBe('d1-hq');
-    expect(bgmAt(DAY1, DAY1.findIndex((s) => s.t === 'video' && s.motion === 'd1-monban') + 1)).toBe('d1-hq');
+    expect(bgmAt(DAY1, arrive + 1)).toBe('hq2');
+    expect(bgmAt(DAY1, DAY1.findIndex((s) => s.t === 'video' && s.motion === 'd1-monban') + 1)).toBe('hq2');
     expect(bgmAt(DAY1, DAY1.findIndex((s) => s.t === 'video' && s.motion === 12))).toBe(null);
     expect(bgmAt(DAY1, DAY1.findIndex((s) => s.t === 'name'))).toBe('obolon');
     expect(bgmAt(DAY1, DAY1.findIndex((s) => s.t === 'say' && s.text === 'おい待て、そこまでだ。'))).toBe('monban');

@@ -49,7 +49,7 @@ export const DAY2_SKIP_LABEL = 'もちろん、明日まで待てない';
 
 export const STORIES: Record<number, DayStory> = {
   // the script's telop (QA 14 R53); the countdown waits for the ticket MONBAN promised (client 2026-11-28)
-  1: { steps: DAY1, skipLabel: DEFAULT_SKIP_LABEL, skippedText: '24時間スキップした', untilText: '宇宙行きの切符が届くまで' },
+  1: { steps: DAY1, skipLabel: DEFAULT_SKIP_LABEL, skippedText: '24時間スキップした', untilText: '宇宙行きの切符が届くまで', waitArt: { still: 's/d1-wait-moon' } }, // client 2026-12-02: a fantastical moon
   // the end of day 2 (the Moon): D03-S009 (M-R362, client 2026-11-29) — the countdown with one button only,
   // 〔もちろん、明日まで待てない〕: no {bati} chat or note under it, no 〔{bati}と話す〕
   2: { steps: DAY2, skipLabel: DAY2_SKIP_LABEL, waitBati: false, waitArt: { still: 's/d2-moon-bed-sleep', skip: 's/d2-moon-bed-awake2', zoom: 2.1, origin: '31% 53%' }, skipMusic: SKIP_WAIT_URL },
