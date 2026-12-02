@@ -1,7 +1,7 @@
 {
  "model": "runware:109@1",
- "calls": 550,
- "usd": 0.3321,
+ "calls": 551,
+ "usd": 0.3327,
  "note": "the first run (2026-11-30) stopped before writing its costs: its calls are counted at $0.0006 each (the price Runware reported for runware:109@1)",
  "items": {
   "chibi-bossg": 0.0006,
@@ -550,6 +550,7 @@
   "kororin2-mini-shari": 0.0006,
   "kororin2-mini-sister": 0.0006,
   "kororin2-mini-uni": 0.0006,
-  "kororin2-mini-user": 0.0006
+  "kororin2-mini-user": 0.0006,
+  "letter-paper-1": 0.0006
  }
 }
