@@ -27051,11 +27051,5 @@
       "model": "bytedance:seedream@5.0-flash"
     }
   ],
-  "redo": [
-    "mvs14/c-ika-enter",
-    "mvs14/c-rf-ika",
-    "mvs14/c-k-ika",
-    "mvs14/c-kim-stunned",
-    "mvs14/p12"
-  ]
+  "redo": []
 }
