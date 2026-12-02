@@ -12,7 +12,7 @@ import { IconButton } from '@/components/story/parts';
 import { TicketArt } from '@/components/story/Ticket';
 import { SpeakingDots } from '@/components/story/SpeakingDots';
 import { micTrouble, useDictation } from '@/lib/useDictation';
-import { RECORD_NOTICE_POLITE, TYPING_FALLBACK, nextMisses, offerTyping } from '@/lib/mic/core';
+import { MIC_NEAR, RECORD_NOTICE_POLITE, TYPING_FALLBACK, nextMisses, offerTyping } from '@/lib/mic/core';
 import { useRecordNotice } from '@/lib/mic/useRecordNotice';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
 import { useMicTapGuard } from '@/components/mic/useMicTapGuard';
@@ -309,7 +309,7 @@ export function VoiceField({
   const transcribing = mic.listening && mic.phase === 'thinking';
   const dots = <SpeakingDots className="inline-flex h-[1em] justify-center align-middle" dot={`h-1.5 w-1.5 ${light ? 'bg-amber-600/80' : 'bg-amber-100/85'}`} testId="voice-transcribing" />;
   const micWords = transcribing ? dots : mic.listening ? '話しおわったら、もう一度タップ' : value ? 'もう一度、話してみる' : '話してみよう';
-  const micSub = mic.listening ? (mic.phase === 'thinking' ? '' : mic.phase === 'hearing' ? '聞こえています…' : 'きいています…') : ((typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? (placeholder ? `例「${exampleOf(placeholder)}」` : ''));
+  const micSub = mic.listening ? (mic.phase === 'thinking' ? '' : MIC_NEAR) : ((typeInstead && mic.supported && !offerTyping(0, mic.code) ? TYPING_FALLBACK : micTrouble(mic.supported ? mic.code : 'unsupported')) ?? (placeholder ? `例「${exampleOf(placeholder)}」` : ''));
   const kbButton = !typing && (
     <button
       type="button"

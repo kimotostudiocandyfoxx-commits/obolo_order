@@ -562,6 +562,7 @@ export const DAY2: Step[] = [
   { t: 'label', id: 'pinpon' },
   { t: 'wait', s: 4.4, keepChat: true }, // シーン…… ピンポン（7.1秒、押した時から）が鳴り終わってから、曲が戻る
   { t: 'bgm', track: 'tender' },
+  { t: 'say', who: 'OBOLON', text: 'そうか、わかった。' }, // client 2026-12-02: after the ピンポン, then うんちピンポンくん is born
   { t: 'se', sound: 'magic' }, // KIMORIN⭐︎のマナジェムが光る。体からも、あたたかい光がにじみ出て、たまごの中へ
   { t: 'se', sound: 'egg-crack' },
   { t: 'branch', key: 'f_egg', cases: { sun: 'unpon-earth' }, otherwise: 'unpon-sun' },
@@ -606,7 +607,7 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/egg-bowl-gem-moon', fade: 0.4 },
   { t: 'label', id: 'food-egg' },
   { t: 'egg', submit: 'これにする' }, // the food by voice (the words as said); saves the food and the egg on the account
-  { t: 'say', who: 'OBOLON', text: '{food}、か。愛が伝わってくる。わかった。' },
+  { t: 'say', who: 'OBOLON', text: 'そうか、わかった。' }, // client 2026-12-02 (was 「{food}、か。愛が伝わってくる。わかった。」)
   // 映画の場面：{neo}のマナジェムが光る。体からも光。二つの光がたまごの中へ。模様が速く回り、ひび、〈{food}〉の香りの光の粒、殻が割れて転がり出る
   { t: 'sprite', image: null },
   { t: 'se', sound: 'magic' },

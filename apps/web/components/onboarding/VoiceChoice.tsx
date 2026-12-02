@@ -4,7 +4,7 @@ import { MicAura } from '@/components/mic/MicAura';
 import { SpeakingDots } from '@/components/story/SpeakingDots';
 import { useEffect, useRef, useState } from 'react';
 import { ReplyChips } from '@/components/story/Chat';
-import { micAdvice, RECORD_NOTICE_POLITE, recordNoticeOnce } from '@/lib/mic/core';
+import { MIC_NEAR, micAdvice, RECORD_NOTICE_POLITE, recordNoticeOnce } from '@/lib/mic/core';
 import { currentEngine, currentEnv } from '@/lib/mic/env';
 import { hear, type HearPhase, type Hearing } from '@/lib/mic/hear';
 import { LineIcon } from '@/components/LineIcon';
@@ -195,7 +195,7 @@ export function VoiceChoice({ options, onPick }: { options: string[]; onPick: (k
         <VoiceText testId="voice-choice-line" value={heard} edit={edit} locked={on} hint={false} onTouch={hold} className={`${lineClass} ${fixing ? '!mb-2' : ''}`} toolClass="mb-3" />
       ) : (
         <p data-testid="voice-choice-line" className={lineClass} style={{ fontFamily: SERIF }}>
-          {on && recordNote && !heard && phase !== 'thinking' ? RECORD_NOTICE_POLITE : on ? heard || (phase === 'thinking' ? <SpeakingDots className="inline-flex h-[1em] justify-center align-middle" dot="h-1.5 w-1.5 bg-amber-100/85" testId="voice-transcribing" /> : phase === 'hearing' ? '聞こえています……' : '聞いています……') : note || `例：${options.join('・')}`}
+          {on && recordNote && !heard && phase !== 'thinking' ? RECORD_NOTICE_POLITE : on ? heard || (phase === 'thinking' ? <SpeakingDots className="inline-flex h-[1em] justify-center align-middle" dot="h-1.5 w-1.5 bg-amber-100/85" testId="voice-transcribing" /> : MIC_NEAR) : note || `例：${options.join('・')}`}
         </p>
       )}
       {fixing && !on && note && <div className="mb-2 text-center text-[11px] text-amber-100/80" style={{ fontFamily: SERIF }}>{note}</div>}
