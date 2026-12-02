@@ -28053,6 +28053,51 @@
         "design/mv-art/out/mvs5/roll-3-shari.jpg"
       ],
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo, glow, aura or sparkles outside its outline. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), crisp detail, over-the-top expression. The character: Shari-o, an upright block of white sushi rice with a black nori belt (NO hair). Pose: sitting, one hand on a steering wheel (wheel included), the other fist pumping, head-banging grin. LIGHTING: neon dashboard light. FRAMING RULE (most important): the WHOLE character is inside the picture with a wide empty margin of flat background on every side (at least 10% of the picture width on the left and right, and above the head and below the feet). Nothing touches or crosses the picture edge: both hands with all fingers, both feet, the hair, tails, tentacles and anything the character holds (pom-poms, microphone, props) are fully visible. If a pose would not fit, make the character smaller - never crop it. The steering wheel is small and fully inside the picture too; no car body, no dashboard, no seat."
+    },
+    {
+      "id": "mvs17/c3-sapon-back",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/mvs5/roll-1-sapon.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), with rich cinematic lighting described below, crisp detail, over-the-top expression. The character: Sa-pon, a block of salmon sashimi with tiny arms and stubby legs. Pose: seen FROM BEHIND (only its back, no face), running away from the camera. LIGHTING: soft even daylight on the body, its back slightly shaded; NO rim light, NO backlight glow, NO outline glow. STRICT: the light only shows ON the character's surface (highlights and rim on its body). Do NOT draw any light beam, cone, halo, glow, aura, sparkles or haze outside the character's outline - every pixel around the character stays the same flat pure green #00FF00. FRAMING RULE (most important): the WHOLE character is inside the picture with a wide empty margin of flat background on every side (at least 10% of the picture width on the left and right, and above the head and below the feet). Nothing touches or crosses the picture edge. If a pose would not fit, make the character smaller - never crop it."
+    },
+    {
+      "id": "mvs17/c3-gari-back",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), with rich cinematic lighting described below, crisp detail, over-the-top expression. The character: Gari-mi, a fluffy round mop of curly pink pickled ginger. Pose: seen FROM BEHIND (only its fluffy back, no face), bouncing away from the camera. LIGHTING: soft even daylight on the body, its back slightly shaded; NO rim light, NO backlight glow, NO outline glow. STRICT: the light only shows ON the character's surface (highlights and rim on its body). Do NOT draw any light beam, cone, halo, glow, aura, sparkles or haze outside the character's outline - every pixel around the character stays the same flat pure green #00FF00. FRAMING RULE (most important): the WHOLE character is inside the picture with a wide empty margin of flat background on every side (at least 10% of the picture width on the left and right, and above the head and below the feet). Nothing touches or crosses the picture edge. If a pose would not fit, make the character smaller - never crop it."
+    },
+    {
+      "id": "mvs17/c3-shari-back",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/mvs5/roll-3-shari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), with rich cinematic lighting described below, crisp detail, over-the-top expression. The character: Shari-o, an upright block of white sushi rice with a black nori belt. Pose: seen FROM BEHIND (only its back, no face), sprinting away from the camera, arms pumping. LIGHTING: soft even daylight on the body, its back slightly shaded; NO rim light, NO backlight glow, NO outline glow. STRICT: the light only shows ON the character's surface (highlights and rim on its body). Do NOT draw any light beam, cone, halo, glow, aura, sparkles or haze outside the character's outline - every pixel around the character stays the same flat pure green #00FF00. FRAMING RULE (most important): the WHOLE character is inside the picture with a wide empty margin of flat background on every side (at least 10% of the picture width on the left and right, and above the head and below the feet). Nothing touches or crosses the picture edge. If a pose would not fit, make the character smaller - never crop it."
     }
   ],
   "redo": []
