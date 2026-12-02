@@ -1,11 +1,7 @@
-# UI art — 2026-12-02T09:49:17.678Z
+# UI art — 2026-12-02T10:24:00.205Z
 
-Seedream 5.0 Pro / 7枚 / 約32円
+Seedream 5.0 Pro / 3枚 / 約45円
 
-- ✅ mvs15/f-tuna-close
-- ✅ mvs16/cut-user-dance
-- ✅ mvs16/cut-user-jump
-- ✅ mvs16/cut-user-run
-- ✅ mvs16/cut-user-smile
-- ✅ mvs16/cut-user-surprised
-- ✅ mvs16/cut-user-wave
+- ✅ mvs17/c3-gari-back
+- ✅ mvs17/c3-sapon-back
+- ✅ mvs17/c3-shari-back
