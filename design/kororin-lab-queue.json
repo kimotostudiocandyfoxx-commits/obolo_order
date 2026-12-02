@@ -1,0 +1,83 @@
+{
+ "note": "依頼主 2026-12-02：土星のコロリンの形の試作。丸を土台に、キャラの特徴（えびの触覚・かにのハサミなど）を少しとび出させる。寿司モン5体。",
+ "dir": "../../../design/cast/kororin-lab",
+ "png": true,
+ "redo": [],
+ "items": [
+  {
+   "id": "ball2-ebi",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-ebi.webp",
+    "apps/web/public/planets/sample/fig-saturn-ebi.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: its two long thin curling shrimp ANTENNAE sprouting from the top of the ball and a small fan-shaped shrimp TAIL fin peeking out at the bottom back; the ball has shrimp's orange segmented shell stripes. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-kani",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kani.webp",
+    "apps/web/public/planets/sample/fig-saturn-kani.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: two chunky orange crab CLAWS (pincers) raised at the left and right sides of the ball, and a few tiny crab legs peeking out underneath; the ball has the crab's orange shell on top and cream underside. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-ika",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-ika.webp",
+    "apps/web/public/planets/sample/fig-saturn-ika.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: a pointed squid FIN cap (the triangular mantle tip) on top of the ball and a short fringe of little curling squid TENTACLES hanging from the bottom; pearly white squid skin. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-uni",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-uni.webp",
+    "apps/web/public/planets/sample/fig-saturn-uni.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: a crown of short golden-orange sea-urchin SPINES all around the ball like a soft spiky halo, and the bright orange uni flesh peeking at the top; dark brown spiny ball. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-gari",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-gari.webp",
+    "apps/web/public/planets/sample/fig-saturn-gari.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: curly frilly ribbons of pink pickled-ginger slices fluffing out from the top and sides of the ball like soft hair; pale pink and cream ginger colours. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  }
+ ]
+}
