@@ -1,6 +1,5 @@
-# UI art — 2026-12-02T07:15:11.775Z
+# UI art — 2026-12-02T07:43:12.526Z
 
-Seedream 5.0 Pro / 2枚 / 約29円
+Seedream 5.0 Pro / 1枚 / 約15円
 
-- ✅ tak2e-10b-arms-wide
-- ✅ tak2w-09b-arms-up
+- ✅ mvs14/f-sapon-mic-close
