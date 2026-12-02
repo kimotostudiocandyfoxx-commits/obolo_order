@@ -1,0 +1,302 @@
+{
+ "note": "依頼主 2026-12-02：土星のコロリンから飛び出すキャラを、二頭身の平面アニメのミニキャラに。全員マイクを持ち、ポーズは少しずつ違う。",
+ "dir": "../../../design/cast/kororin-mini",
+ "png": true,
+ "redo": [],
+ "items": [
+  {
+   "id": "mini-ebi",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-ebi.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, leaning forward and shouting happily into the mic held in both hands. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-kani",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kani.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, singing with eyes closed, the mic in one claw and the other claw raised high. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-ika",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-ika.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, twirling on one foot, holding the mic out toward the viewer with a tentacle. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-uni",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-uni.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, shyly holding the mic close to the mouth with both hands, cheeks blushing, peeking up. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-gari",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-gari.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, winking and blowing a kiss, the mic in one hand, a little heart floating. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-sapon",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sapon.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, jumping with a big grin, the mic held up high like a trophy. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-shari",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-shari.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, standing proudly, one hand on the hip, talking into the mic with a thumbs-up. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-brother",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-brother.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, crouching low like a rapper, the mic close, the other hand making a cool gesture. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-sister",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sister.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, elegantly singing an aria, the mic held gracefully with the pinky out, eyes closed. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-kaiser",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kaiser.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, striking a heroic pose, shouting a battle cry into the mic, leaves flapping. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-freezy",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-freezy.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, floating mysteriously, whispering into the mic held in a ghostly hand, purple wisps. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-hipokin",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hipokin.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, laughing out loud like a talk-show host, the mic in hand, the other hand gesturing. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-bossg",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-bossg.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, leaning back cool, the mic held sideways like a hip-hop boss, gold chain shining. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-longg",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-longg.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, dancing with the mic in one hand and a maraca in the other. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-hatg",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hatg.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, bobbing to the beat, singing into the mic with one hand on his bucket hat. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-croco",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-croco.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, fanning herself with a folding fan, purring into the mic like a diva. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-onimonk",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-onimonk.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, beatboxing into the mic, the boombox on his shoulder. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-monban",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, standing calm and serious, holding the mic still in front of the hood, the golden eye glowing. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-mikie",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, cheering with the mic held out toward the viewer as if asking them to sing. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-kimorin",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, pointing at the viewer with one paw, talking enthusiastically into the mic held in the other paw. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "mini-user",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    720,
+    960
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-user.webp"
+   ],
+   "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a FLAT 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours — NOT 3D, NOT glossy, NOT a figure, NOT a render. Keep the character's face, colours, outfit and signature features exactly recognisable from the reference. Holding a small handheld microphone, giving a peace sign, the mic in the other hand, smiling brightly. Centered, the whole character inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  }
+ ]
+}
