@@ -1,9 +1,4 @@
-# UI art — 2026-12-02T01:05:44.770Z
+# UI art — 2026-12-02T01:07:46.232Z
 
-Seedream 5.0 Pro / 5枚 / 約74円
+Seedream 5.0 Pro / 0枚 / 約0円
 
-- ✅ mvs14/c-ika-enter
-- ✅ mvs14/c-k-ika
-- ✅ mvs14/c-kim-stunned
-- ✅ mvs14/c-rf-ika
-- ✅ mvs14/p12
