@@ -27636,6 +27636,56 @@
         "design/mv-art/ref/angel.jpg"
       ],
       "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) floating serenely with eyes closed and a peaceful smile, hands open, a large soft halo of light behind him, petals hanging still in the air. His face: bright, serene and ENLIGHTENED - a calm, knowing, peaceful smile, eyes soft and clear as if he has understood everything; radiant light on his face."
+    },
+    {
+      "id": "tak2c-16-choir-wide",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. A colossal heavenly CHOIR: hundreds of angels with white wings arranged in tiered rows on rising banks of golden clouds like a vast cathedral of light, all singing with open mouths toward the sky, grand and majestic, god rays, wide view."
+    },
+    {
+      "id": "tak2c-17-choir-close",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. Close view of rows of angels and cherubs in the heavenly choir singing passionately with mouths open and heads raised, holding open songbooks with blank pages (no text), golden light, rose petals."
+    },
+    {
+      "id": "tak2c-18-conductor",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) with a bright enlightened face conducting the enormous angel choir with both arms raised high, the choir rows glowing behind and below him, triumphant and grand, low angle."
+    },
+    {
+      "id": "tak2c-19-choir-swell",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. An overwhelming finale: the whole sky filled with singing angels spiralling upward around a blinding column of golden light, trumpets raised, petals and feathers swirling, epic baroque ceiling composition."
     }
   ],
   "redo": []
