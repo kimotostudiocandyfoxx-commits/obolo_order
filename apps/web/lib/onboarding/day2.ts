@@ -744,10 +744,8 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/d2-moon-bed-nowing', shot: 'moon-bed' }, // 月の神殿のベッドに、KIMORINとうんちピンポンくん。KIMORINは、もう、すやすや
   { t: 'wait', s: 1 },
   // M-R382 (client 2026-12-01): KIMORIN says good night, then falls asleep; the sleep talk in three lines
-  { t: 'say', who: 'KIMORIN', text: 'それでは、おやすみなさいです。' },
-  { t: 'wait', s: 1.4 }, // すやすや寝息を立てはじめる
-  { t: 'say', who: 'KIMORIN', text: '……うんちピンポンくん、、、' }, // 寝言
-  { t: 'say', who: 'KIMORIN', text: '……いや、、、うんぽん、、、' }, // 寝言
+  // client 2026-12-02: one line with no gaps (the pause and the two sleep-talk lines were unnatural)
+  { t: 'say', who: 'KIMORIN', text: 'おやすみなさいです。うんちピンポンくん。いや、うんぽん' },
   { t: 'say', who: 'うんちピンポンくん', text: '……うんポーン、、、' }, // 寝言
   // M-R334: the profile look is confirmed and its mana taken at the bowl of water (D03-S004); a look of the preset forms is
   // confirmed without mana when the day is finished (POST /me/journey/complete → LookService.confirmFirstLook)
