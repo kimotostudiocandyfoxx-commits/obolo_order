@@ -1,23 +1,11 @@
-# UI art — 2026-12-02T03:25:43.322Z
+# UI art — 2026-12-02T03:31:20.005Z
 
-Seedream 5.0 Pro / 19枚 / 約274円
+Seedream 5.0 Pro / 7枚 / 約105円
 
-- ✅ tak2-01-heaven-open
-- ✅ tak2-02-angel-backlit
-- ✅ tak2-03-hourglass
-- ✅ tak2-04-glance
-- ✅ tak2-05-walk-forward
-- ✅ tak2-06-cling
-- ✅ tak2-07-mirror
-- ✅ tak2-08-fist
-- ✅ tak2-09-point-sky
-- ✅ tak2-10-soar
-- ✅ tak2-11-spiral
-- ✅ tak2-12-leaving
-- ✅ tak2-13-shrug
-- ✅ tak2-14-two-views
-- ✅ tak2-15-serene
-- ✅ tak2-16-ledger
-- ✅ tak2-17-envelope
-- ✅ tak2-18-bow
-- ✅ tak2-19-farewell
+- ✅ mvs14/c-gari-door
+- ✅ mvs14/c-sapon-door
+- ✅ mvs14/c-shari-door
+- ✅ mvs14/p50b
+- ✅ mvs14/p51b
+- ✅ mvs14/p52b
+- ✅ tak2-07b-feet
