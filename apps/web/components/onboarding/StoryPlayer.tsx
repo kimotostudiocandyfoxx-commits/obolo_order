@@ -70,7 +70,7 @@ import { nameLineAfter, nameVoiceNow } from '@/lib/story/nameVoiceNow';
 import { FilmReel } from './FilmReel';
 import { SaturnLesson } from '@/components/saturn/SaturnLesson';
 import { SealGate, sealGateSeen } from './SealGate';
-import { PlainStart, SignalStart } from './SignalStart';
+import { SignalStart } from './SignalStart';
 import { VenusLesson } from '@/components/venus/VenusLesson';
 import { tapAction, TAP_FADE } from '@/lib/onboarding/tap';
 import { bgmAt, DAY_TITLE, fill, labelIndex, mediaAt, sayText, speakerName, type PictureFx, type Speaker, type Step, type StoryVars, type TimedCaption } from '@/lib/onboarding/script';
@@ -1428,8 +1428,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   };
 
   // the second journey's next chapter, straight from 〔…へ向かう〕: the sound is already awake
+  // client 2026-12-02: day 3 on has no 〔はじめる〕 screen — the day starts at once; the sound wakes at the first tap
+  // anywhere (lib/onboarding/audio.ts, the app-wide AudioUnlock), or is awake already from the tap that opened the day
   useEffect(() => {
-    if (autoStart) start();
+    if (autoStart || plainStart) start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -2570,9 +2572,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
 
       {!started && i === 0 && opensWithSeal(steps) && !gateSeen && <SealGate knownYear={vars.birthYear} onOpen={() => start(true)} />}
       {!started && !(i === 0 && opensWithSeal(steps) && !gateSeen) && (
-        plainStart ? (
-          <PlainStart label={i === 0 ? 'はじめる' : '続きから'} onStart={() => start()} />
-        ) : (
+        plainStart ? null : (
           <SignalStart label={i === 0 ? '信号を受信する' : '続きから'} onStart={() => start()} />
         )
       )}
