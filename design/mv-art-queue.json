@@ -27686,6 +27686,36 @@
       ],
       "refs": [],
       "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. An overwhelming finale: the whole sky filled with singing angels spiralling upward around a blinding column of golden light, trumpets raised, petals and feathers swirling, epic baroque ceiling composition."
+    },
+    {
+      "id": "tak2s-03-statue-past",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "/tmp/mv-tak2s-1.jpg",
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. a weathered European cathedral-style STONE STATUE of the man in the reference photo (his face carved faithfully in grey marble: the same face shape, eyes, nose, mouth and his long side-swept fringe of hair), standing on a pedestal, wearing carved stone robes, the stone cracked and dusty, the statue sternly raising one stone hand with a pointing finger as if lecturing, in the smoky ruins of the battlefield, embers drifting, dramatic low angle, the statue's mouth slightly open as if speaking."
+    },
+    {
+      "id": "tak2s-07b-statue-feet",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "/tmp/mv-tak2s-1.jpg",
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. a weathered European cathedral-style STONE STATUE of the man in the reference photo (his face carved faithfully in grey marble: the same face shape, eyes, nose, mouth and his long side-swept fringe of hair), standing on a pedestal, wearing carved stone robes, the stone cracked and dusty, the statue frowning and pointing down with its stone finger at a muscular blond winged angel who hovers just above the scorched ground nearby (his feet not touching the earth), the statue as if speaking, ash in the air."
     }
   ],
   "redo": []
