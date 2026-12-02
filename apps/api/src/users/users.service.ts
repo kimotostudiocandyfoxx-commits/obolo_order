@@ -36,6 +36,7 @@ import {
   isMinorPayer,
   type InviterView,
   D02_SKIPPED_KEY,
+  mvPosesOf,
 } from '@obolo/shared';
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -107,6 +108,8 @@ export function toMe(u: typeof users.$inferSelect): Me {
     lookIcon: (u.onboardingJson as Record<string, string> | null)?.['look.icon'] ?? null,
     // client 2026-11-25: the look from behind (made with the talk's pictures), and whether the look can be changed now
     lookBack: lookBackOf(u),
+    // M-R398 (client 2026-12-02): the persona's pose cut-outs for the Saturn MV (made once when the look is confirmed)
+    mvPoses: mvPosesOf(u.onboardingJson as Record<string, unknown> | null),
     lookLocked: lookLockedOf(u),
     // M-R232〜M-R235: the look in the side-by-side talk (made in the background when the look was decided)
     talk: talkLookOf((u.onboardingJson ?? {}) as Record<string, string>, 'me', u.avatarUrl),
@@ -187,7 +190,8 @@ export class UsersService {
     const [u] = await this.db.read.select({ name: users.displayName, look: users.avatarUrl, onboarding: users.onboardingJson, deletedAt: users.deletedAt }).from(users).where(eq(users.id, me.by));
     if (!u || u.deletedAt) return null;
     const standee = (u.onboarding as Record<string, string> | null)?.['look.standee'] ?? null;
-    return { name: me.name ?? u.name ?? '', look: standee ?? u.look ?? null, note: me.note ?? null };
+    // M-R398: their own pose cut-outs (made as a user) for the invitee's Saturn MV; none: the MV without them
+    return { name: me.name ?? u.name ?? '', look: standee ?? u.look ?? null, note: me.note ?? null, mvPoses: mvPosesOf(u.onboarding as Record<string, unknown> | null) };
   }
 
   async grantMonth(userId: string, at = new Date()) {

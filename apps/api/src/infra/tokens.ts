@@ -16,6 +16,8 @@ export const BATI_BIRTH_IMAGES = Symbol('BATI_BIRTH_IMAGES');
 export const SATURN_CHIBI_IMAGES = Symbol('SATURN_CHIBI_IMAGES');
 export const SATURN_BALL_IMAGES = Symbol('SATURN_BALL_IMAGES');
 export const PLANET_CHIBI_IMAGES = Symbol('PLANET_CHIBI_IMAGES');
+/** M-R398 (client 2026-12-02): the Saturn MV's pose pictures (shared MV_POSE_MODEL at MV_POSE_SIZE, 9:16) */
+export const MV_POSE_IMAGES = Symbol('MV_POSE_IMAGES');
 /** Bati's conversation: Claude Haiku 5.5 when its key is set, else the same chain as LLM */
 export const BUDDY_LLM = Symbol('BUDDY_LLM');
 /** client 2026-11-25: a book's chapters (NOVEL_MODEL) and a game's code (GAME_MODEL), each its own provider chain */

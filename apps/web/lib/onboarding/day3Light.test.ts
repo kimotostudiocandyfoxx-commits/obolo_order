@@ -33,7 +33,7 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     // M-R398: the video (muted) on its music's clock; no still cuts, no `end` at the old song's outro
     expect(MVS.saturn.video).toBe(SATURN_MV_VIDEO_URL);
     expect(MVS.saturn.src).toBe(SATURN_MV_AUDIO_URL);
-    expect(SATURN_MV_VIDEO_URL).toBe('https://media.obolo.life/story/saturn-mv/saturn-mv-base-v1.mp4');
+    expect(SATURN_MV_VIDEO_URL).toBe('https://media.obolo.life/story/saturn-mv/saturn-mv-base-v2.mp4');
     expect(MVS.saturn.end).toBeUndefined();
     expect(MVS.saturn.duration).toBe(81.3);
     expect(MVS.saturn.cuts).toHaveLength(0);

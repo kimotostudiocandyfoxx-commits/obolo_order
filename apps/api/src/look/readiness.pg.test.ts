@@ -41,7 +41,7 @@ describe.skipIf(!URL)('GET /admin/planets-readiness on Postgres (M-R326)', () =>
   beforeAll(async () => {
     db = new Database({ DATABASE_URL: URL!, DB_POOL_MAX: 2 } as AppConfig);
     await db.write.execute(sql`DELETE FROM users WHERE email LIKE '%@readiness.test'`);
-    c = new ChibiBackfillController(db, {} as never, cfg, kv, figures);
+    c = new ChibiBackfillController(db, {} as never, cfg, kv, figures, {} as never);
   });
   afterAll(async () => {
     for (const t of ['planet_posts', 'songs', 'games']) await db.write.execute(sql`DELETE FROM ${sql.raw(t)} WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@readiness.test')`);

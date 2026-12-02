@@ -299,5 +299,5 @@ export const ROCKET_SONG_URL = 'https://media.obolo.life/story/rocket-mv/rocket-
  * (.github/workflows/saturn-mv-r2.yml): the video remuxed to play from the start (played muted) and its music alone
  * (the MV's clock, on the story's unlocked audio context).
  */
-export const SATURN_MV_VIDEO_URL = 'https://media.obolo.life/story/saturn-mv/saturn-mv-base-v1.mp4';
-export const SATURN_MV_AUDIO_URL = 'https://media.obolo.life/story/saturn-mv/saturn-mv-audio-v1.m4a';
+export const SATURN_MV_VIDEO_URL = 'https://media.obolo.life/story/saturn-mv/saturn-mv-base-v2.mp4';
+export const SATURN_MV_AUDIO_URL = 'https://media.obolo.life/story/saturn-mv/saturn-mv-audio-v2.m4a';

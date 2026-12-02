@@ -471,6 +471,9 @@ export interface StoryVars {
   inviterMessage?: string;
   /** M-R352 (D04-S007): the inviter's own space look, walking across the Moon plaza (the '@inviter' sprite) */
   inviterLook?: string;
+  /** M-R398 (client 2026-12-02): the Saturn MV's cut-outs — the member's own poses and their inviter's (none: the MV alone) */
+  mvPoses?: import('@obolo/shared').MvPoseSet;
+  inviterMvPoses?: import('@obolo/shared').MvPoseSet;
   /** Times round the Sun ({age}). */
   age?: string;
   /** the talk looks made for the side-by-side talk (Me.talk, BatiView.talk): yours and {bati}'s, with their faces */

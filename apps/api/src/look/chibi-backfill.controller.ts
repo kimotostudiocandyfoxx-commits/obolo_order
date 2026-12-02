@@ -1,6 +1,6 @@
 import { Controller, Get, Headers, HttpCode, Inject, Ip, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
+import { MV_POSES_KEY, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { and, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -14,6 +14,7 @@ import { cutKey, GAP_CHECKED, GAP_CUT_VERSION, versionKey, WINGS_KEY } from './f
 import { PLANET_FIGURE_PROMPT_VERSION } from '@obolo/ai';
 import { costScope } from '../wallet/cost-scope';
 import { LookService } from './look.service';
+import { MvPosesService } from './mv-poses.service';
 
 /** a figure of the look worn now that is not made and still has tries left */
 const missing = (f: (typeof PLANET_FIGURES)[number]) => {
@@ -42,6 +43,7 @@ export class ChibiBackfillController {
     @Inject(CONFIG) private readonly cfg: AppConfig,
     @Inject(KV) private readonly kv: KvStore,
     private readonly figures: PlanetFiguresService,
+    private readonly mvPoses: MvPosesService,
   ) {}
 
   @Post(['chibi-backfill', 'figures-backfill'])
@@ -59,6 +61,30 @@ export class ChibiBackfillController {
     const origin = `${req.protocol}://${req.get('host')}`;
     for (const r of rows) if (r.look) await this.look.enqueueFigures(r.id, origin, r.look, false, true);
     return { queued: rows.length, tries: FIGURE_TRIES };
+  }
+
+  /**
+   * M-R398 backfill (client 2026-12-02; admin token only): the Saturn MV's pose pictures of members whose look was
+   * confirmed before they existed (an inviter's are drawn in their invitee's MV) — `limit` at a time (default 20, at most
+   * 200), oldest first, only those with no record yet (a member's poses are made once; a pose out of its tries is not
+   * painted again). Absorbed ('figures'): about $0.135 (≈ 20 yen) a member.
+   *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/mv-poses-backfill?limit=20"
+   */
+  @Post('mv-poses-backfill')
+  @HttpCode(200)
+  async mvPosesBackfill(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Req() req: Request, @Query('limit') limit?: string) {
+    await rateLimit(this.kv, `admin:${ip}`, 120, 600);
+    assertAdmin(this.cfg, token);
+    const n = Math.max(1, Math.min(200, Number(limit) || 20));
+    const rows = await this.db.read
+      .select({ id: users.id, look: users.avatarUrl })
+      .from(users)
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MV_POSES_KEY}) IS NULL`))
+      .orderBy(users.createdAt)
+      .limit(n);
+    const origin = `${req.protocol}://${req.get('host')}`;
+    for (const r of rows) if (r.look) await this.mvPoses.enqueue(r.id, origin, r.look, undefined, true);
+    return { queued: rows.length };
   }
 
   /**

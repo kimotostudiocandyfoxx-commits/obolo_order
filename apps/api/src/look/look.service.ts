@@ -26,6 +26,7 @@ import { day9At, toMe } from '../users/users.service';
 import { canUseMedia } from '../voice/media-consent';
 import { costScope } from '../wallet/cost-scope';
 import { PlanetFiguresService } from './figures.service';
+import { MvPosesService } from './mv-poses.service';
 import type { FigureStore } from './figures';
 import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
 
@@ -171,6 +172,8 @@ export class LookService {
     @Optional() @Inject(CUTOUT_MODEL) private readonly cutModel?: BackgroundRemover | null,
     /** client 2026-11-27: the one picture a {bati} is born with (BATI_BIRTH_MODEL, Seedream 5.0 Flash); {bati}'s painter without it */
     @Optional() @Inject(BATI_BIRTH_IMAGES) private readonly birthPainter?: ImageProvider,
+    /** M-R398 (client 2026-12-02): the Saturn MV's pose pictures, made once for the look confirmed on day 2 */
+    @Optional() private readonly mvPoses?: MvPosesService,
   ) {
     this.queue.register('bati.lines', ({ userId, batiId }) => this.writeLines(userId, batiId));
     this.queue.register('bati.paint', ({ userId, origin }) => this.paintBati(userId, origin).then(() => undefined));
@@ -1434,6 +1437,8 @@ export class LookService {
       // the talk's pictures and the back view were made when it was chosen (made now if they were not); the figures now
       await this.enqueueTalk(userId, 'me', look, origin);
       await this.enqueueFigures(userId, origin, look, true);
+      // M-R398: the persona's pose pictures for the Saturn MV of day 3 (and of the people they invite), as that making
+      await this.mvPoses?.enqueue(userId, origin, look, { kind: 'profileLook', job: firstLookKey(userId) });
     }
     return { me: toMe(nu), mana };
   }

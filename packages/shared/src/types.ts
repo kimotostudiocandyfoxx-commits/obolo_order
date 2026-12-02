@@ -78,6 +78,8 @@ export interface Me {
    * standee, cut out) — your back in the over-the-shoulder talk and the Moon's ダチ hall (SelfBack); null until made
    */
   lookBack?: string | null;
+  /** M-R398 (client 2026-12-02): the persona's pose cut-outs for the Saturn MV (mvPoses.ts), null until made */
+  mvPoses?: import('./mvPoses').MvPoseSet | null;
   /**
    * client 2026-11-25: the own profile look can't be changed now (confirmed at the end of day 2, not an Obolo Order
    * member: membership.ts profileLookLocked) — the API refuses a change with LOOK_LOCKED
@@ -730,4 +732,6 @@ export interface InviterView {
   look: string | null;
   /** the note they wrote on the invitation (null = none) */
   note: string | null;
+  /** M-R398: their own pose cut-outs (made as a user), drawn in the invitee's Saturn MV; null = none (the MV without them) */
+  mvPoses?: import('./mvPoses').MvPoseSet | null;
 }

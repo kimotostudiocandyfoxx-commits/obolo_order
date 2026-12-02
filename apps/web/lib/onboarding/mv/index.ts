@@ -1,3 +1,4 @@
+import type { MvPose, MvPoseSet } from '@obolo/shared';
 import { ROCKET_SONG_URL, SATURN_MV_AUDIO_URL, SATURN_MV_VIDEO_URL } from '../media';
 import rocket from './rocket.json';
 import saturn from './saturn.json';
@@ -75,10 +76,7 @@ export interface MvRollCard {
 }
 
 /** M-R398: the poses a member's MV cut-outs are painted in (6 as the user, `cheer` for when they are someone's inviter) */
-export const MV_POSES = ['dance', 'jump', 'run', 'smile', 'surprised', 'wave', 'cheer'] as const;
-export type MvPose = (typeof MV_POSES)[number];
-/** a member's cut-outs by pose (missing ones are not drawn) */
-export type MvPoseSet = Partial<Record<MvPose, string>>;
+export { MV_POSES, type MvPose, type MvPoseSet } from '@obolo/shared';
 
 /**
  * M-R398: one place where the user or the inviter stands in the MV (spec `overlays`): from t0 to t1 (one cut), the

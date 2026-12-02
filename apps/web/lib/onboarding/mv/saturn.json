@@ -62,8 +62,8 @@
     {"who": "user", "pose": "surprised", "t0": 53.755, "t1": 56.216, "x": 0.3, "bottom": 0.95, "height": 0.6, "motion": "pop"},
     {"who": "user", "pose": "dance", "t0": 61.951, "t1": 63.205, "x": 0.3, "bottom": 0.95, "height": 0.55, "motion": "hop"},
     {"who": "inviter", "pose": "dance", "t0": 61.951, "t1": 63.205, "x": 0.72, "bottom": 0.95, "height": 0.56, "motion": "hop"},
-    {"who": "user", "pose": "jump", "t0": 73.143, "t1": 74.397, "x": 0.25, "bottom": 0.93, "height": 0.6, "motion": "fly"},
-    {"who": "inviter", "pose": "jump", "t0": 73.143, "t1": 74.397, "x": 0.76, "bottom": 0.93, "height": 0.6, "motion": "fly"}
+    {"who": "user", "pose": "jump", "t0": 73.143, "t1": 76.278, "x": 0.25, "bottom": 0.93, "height": 0.6, "motion": "fly"},
+    {"who": "inviter", "pose": "jump", "t0": 73.143, "t1": 76.278, "x": 0.76, "bottom": 0.93, "height": 0.6, "motion": "fly"}
   ],
   "sung": []
 }

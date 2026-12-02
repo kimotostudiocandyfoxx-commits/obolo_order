@@ -79,3 +79,4 @@ export * from './inviteGift';
 export * from './batiForms';
 export * from './externalBrowser';
 export * from './magics';
+export * from './mvPoses';

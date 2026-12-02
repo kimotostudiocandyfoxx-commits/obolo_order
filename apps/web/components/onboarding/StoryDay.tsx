@@ -2,7 +2,7 @@
 
 import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { batiLineVoiceOf } from '@/lib/onboarding/batiLine';
-import { D02_SKIPPED_KEY, JOURNEY_PAYMENT, MAKE_COST } from '@obolo/shared';
+import { D02_SKIPPED_KEY, JOURNEY_PAYMENT, MAKE_COST, type MvPoseSet } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StoryPlayer, type StoryProgress } from '@/components/onboarding/StoryPlayer';
 import { getApi } from '@/lib/api';
@@ -29,13 +29,19 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
   const space = useSpaceClock(me?.id, day >= 3, clockOn);
   // M-R352 (D04-S007): the inviter walks across the Moon plaza in their own space look
   const [inviterLook, setInviterLook] = useState<string | undefined>(undefined);
+  // M-R398: the inviter's own pose cut-outs, drawn in the Saturn MV of day 3
+  const [inviterMvPoses, setInviterMvPoses] = useState<MvPoseSet | undefined>(undefined);
   useEffect(() => {
     // M-R386: the inviter joins on day 2 and stands in the morning of day 3
     if ((day !== 2 && day !== 3) || !me?.invitedByName) return;
     let live = true;
     void getApi()
       .inviter()
-      .then((r) => live && setInviterLook(r?.look ?? undefined))
+      .then((r) => {
+        if (!live) return;
+        setInviterLook(r?.look ?? undefined);
+        setInviterMvPoses(r?.mvPoses ?? undefined);
+      })
       .catch(() => undefined);
     return () => {
       live = false;
@@ -98,6 +104,9 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         inviterMessage: me.invitedByMessage ?? undefined,
         // M-R352: the inviter's space look on the Moon plaza (day 3)
         inviterLook,
+        // M-R398: the Saturn MV's cut-outs (made in the background once the look was confirmed on day 2)
+        mvPoses: me.mvPoses ?? undefined,
+        inviterMvPoses,
         // {neo} is the display name, the name told on day 1 (M-R350: no NEO name is asked on the Moon any more)
         neo: me.displayName,
         // M-R351: 「KIMORIN⭐︎」 from day 6's caption (MIKIE⭐︎DRILL names him), 「KIMORIN」 before

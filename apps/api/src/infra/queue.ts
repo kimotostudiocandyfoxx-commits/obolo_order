@@ -9,7 +9,7 @@ import { createRedis } from './kv';
  * - "bullmq": pushes to Redis; `apps/api/dist/worker.js` (a separate Cloud Run service or
  *   GPU worker pool later) consumes it. Handlers are identical in both modes.
  */
-export type JobName = 'buddy.summarize' | 'jobs.run' | 'voice.line' | 'bati.paint' | 'bati.repaint' | 'bati.faces' | 'bati.lines' | 'talk.look' | 'voice.bati' | 'look.chibi' | 'look.figures' | 'song.title';
+export type JobName = 'buddy.summarize' | 'jobs.run' | 'voice.line' | 'bati.paint' | 'bati.repaint' | 'bati.faces' | 'bati.lines' | 'talk.look' | 'voice.bati' | 'look.chibi' | 'look.figures' | 'look.mvposes' | 'song.title';
 
 export interface JobPayloads {
   'buddy.summarize': { userId: string };
@@ -34,6 +34,8 @@ export interface JobPayloads {
    * profile look change that paid for them (its costs are that making's), none = absorbed (the first look, the backfill)
    */
   'look.figures': { userId: string; origin: string; look?: string; paid?: { kind: 'profileLook'; job: string } };
+  /** M-R398 (client 2026-12-02): the Saturn MV's pose pictures of the look confirmed on day 2 (MvPosesService); `paid`: as 'look.figures' */
+  'look.mvposes': { userId: string; origin: string; look?: string; paid?: { kind: 'profileLook'; job: string } };
   /** M-R246: the member's own voice model made from the day-2 recording (BatiVoiceService; M-R342: not {bati}'s voice) */
   'voice.bati': { userId: string; url: string; text?: string };
   /**

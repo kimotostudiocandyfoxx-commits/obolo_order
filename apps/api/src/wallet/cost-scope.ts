@@ -76,7 +76,8 @@ export function featureOfJob(name: string): UsageFeature {
   // client 2026-11-25: the planet figures nobody can pay for any more (the admin backfill of looks confirmed before the
   // first look was charged) are absorbed (ABSORBED_FEATURES); the first look and every profile look change tag their job
   // as that profileLook making (PlanetFiguresService.make); so do the talk's pictures (LookService.talkLook)
-  if (name === 'look.figures' || name === 'look.chibi') return 'figures';
+  // M-R398: the Saturn MV's pose pictures are figures of the look too
+  if (name === 'look.figures' || name === 'look.chibi' || name === 'look.mvposes') return 'figures';
   if (name.startsWith('bati.') || name === 'talk.look') return 'look';
   return 'other';
 }
