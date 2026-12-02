@@ -27049,6 +27049,30 @@
       ],
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no other objects. A SAMPLE inviter character: the young woman of the reference (short silver-lavender bob hair, round gold earrings, a cropped pastel lilac jacket over a white top, wide trousers, white sneakers) as an anime character, drawn in the anime film style of the STYLE reference. Pose: leaping toward the camera with both arms up, shouting with joy.",
       "model": "bytedance:seedream@5.0-flash"
+    },
+    {
+      "id": "misc/angel-letter-a",
+      "always": false,
+      "w": 1440,
+      "h": 1800,
+      "size": [
+        1440,
+        1800
+      ],
+      "refs": [],
+      "prompt": "A glowing heavenly classical painting in a soft Renaissance / Baroque oil style, warm golden-peach light: a radiant sky full of soft billowing cream and peach clouds, golden god rays streaming from the top centre, pink rose petals drifting in the air. In the LOWER part of the picture, a SMALLER, FULL-BODY winged angel stands on the clouds: a young man with golden curly hair and a soft halo, a heroic muscular bodybuilder physique, a white cloth draped around his hips, huge white feathered wings spread wide, arms opened wide in welcome, calm confident gaze. The angel takes up only the lower 45% of the picture and his whole body down to his bare feet on the clouds is visible. The UPPER 55% of the picture is open, soft, bright glowing sky and clouds with no objects, kept calm and evenly lit so text can be placed there later. No birds, no storks, no babies, no other figures. Absolutely no text, no letters, no logo, no watermark, no border. Portrait 4:5 composition."
+    },
+    {
+      "id": "misc/angel-letter-b",
+      "always": false,
+      "w": 1440,
+      "h": 1800,
+      "size": [
+        1440,
+        1800
+      ],
+      "refs": [],
+      "prompt": "A glowing heavenly classical painting in a soft Renaissance / Baroque oil style, warm golden-peach light: a radiant sky full of soft billowing cream and peach clouds, golden god rays streaming from the top centre, pink rose petals drifting in the air. In the LOWER part of the picture, a SMALLER, FULL-BODY winged angel stands on the clouds: a young man with golden curly hair and a soft halo, a heroic muscular bodybuilder physique, a white cloth draped around his hips, huge white feathered wings spread wide, arms opened wide in welcome, calm confident gaze. The angel takes up only the lower 45% of the picture and his whole body down to his bare feet on the clouds is visible. The UPPER 55% of the picture is open, soft, bright glowing sky and clouds with no objects, kept calm and evenly lit so text can be placed there later. No birds, no storks, no babies, no other figures. Absolutely no text, no letters, no logo, no watermark, no border. Portrait 4:5 composition."
     }
   ],
   "redo": []
