@@ -425,7 +425,7 @@ export interface Bowl {
  * Client 2026-11-29: the background of the latest {bati} chat (BatiFirstTalk / AtelierChat) — the Moon temple with its
  * water bowl (TEMPLE_PLATE), not blurred, covering the screen; the children are placed by the bowl's place on it.
  */
-export function TemplePlate({ children, zoom = 1 }: { children: (bowl: Bowl) => ReactNode; /** the camera's push in on the bowl (it stays where it is; the temple grows round it) */ zoom?: number }) {
+export function TemplePlate({ children, zoom = 1, focus }: { children: (bowl: Bowl) => ReactNode; /** the camera's push in on the bowl (it stays where it is; the temple grows round it) */ zoom?: number; /** client 2026-12-02: the push in toward this height (a share of the screen) above the bowl instead — the bowl then moves down the screen as it grows, leaving room above it */ focus?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ W: number; H: number } | null>(null);
   useEffect(() => {
@@ -447,10 +447,11 @@ export function TemplePlate({ children, zoom = 1 }: { children: (bowl: Bowl) => 
   const oy = (H - ph) / 2;
   const bx = ox + TEMPLE_PLATE.bowl.u * pw;
   const by = oy + TEMPLE_PLATE.bowl.v * ph;
-  const bowl: Bowl = { x: bx, y: by, w: TEMPLE_PLATE.bowl.w * pw * zoom, W, H };
+  const fy = focus != null ? H * focus : by;
+  const bowl: Bowl = { x: bx, y: fy + (by - fy) * zoom, w: TEMPLE_PLATE.bowl.w * pw * zoom, W, H };
   return (
     <div ref={box} className="absolute inset-0 z-20 overflow-hidden bg-[#05060f] text-amber-50" data-testid="look-steps">
-      <div className="absolute inset-0" style={{ transform: `scale(${zoom})`, transformOrigin: `${bx}px ${by}px`, transition: 'transform 3.2s cubic-bezier(.4,.1,.2,1)' }}>
+      <div className="absolute inset-0" style={{ transform: `scale(${zoom})`, transformOrigin: `${bx}px ${fy}px`, transition: 'transform 3.2s cubic-bezier(.4,.1,.2,1)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={TEMPLE_PLATE.src} alt="" aria-hidden className="absolute max-w-none" style={{ left: ox, top: oy, width: pw, height: ph }} />
         {/* the water glows a little: the projector of the look */}
