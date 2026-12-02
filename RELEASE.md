@@ -37,3 +37,4 @@
 - R33 2026-12-02T00:14Z d46f9596 — 2日目の流れ（ペルソナ魔法・バティの名乗りとカード・サーチ魔法・招待者と合流・夜とカウントダウン）、3日目（新しい朝・土星のコロリン・月の器のコロリンづくり）、色の玉、寿司モンの新しい投稿と☆
 - R34 2026-12-02T02:18Z fce1cd3d — Persona one at a time on the water, day 2 script and voices (plaza, dachi, おはよー), Bati voice fixes, mic hint and hold-to-delete, no はじめる screen on days 3+, spellbook (migration 0071)
 - R35 2026-12-02T03:29Z 9a64b5f0 — Look gacha: a flat key background asked first, a busy background painted flat before the cut
+- R36 2026-12-02T08:28Z b37f9f38 — Saturn kororin 2 and minis, cypher/tap fixes, mystic Obolo card sheet, day 2 script cuts and voices (いんとよう new file), music, cough and pinpon stills, letter paper, great-hall dachi scene, stand-in inviter
