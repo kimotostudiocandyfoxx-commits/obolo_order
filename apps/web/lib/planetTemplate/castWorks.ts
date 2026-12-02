@@ -115,11 +115,12 @@ const figureOf = (planet: HomePlanet, pic: string) => `/planets/sample/fig-${pla
 
 /**
  * M-R395 (client 2026-12-02, D04-S003): a cast member's first Saturn line as the script now has it, over the story team's
- * copied one (castWorks.json is never reworded) — いかチョロ's kororin says 「連帯保証人を探しています。」 (in his new deep,
- * dandy voice once that is approved: design/story-voices-round40-saturn.json made it, kept as cast/ika/saturn-r395.mp3).
+ * copied one (castWorks.json is never reworded) — いかチョロ's kororin says 「連帯保証人を探しています。」. Its voice was made
+ * by the Story voices run of design/story-voices-round40-saturn.json and copied here as cast/ika/saturn-r395.mp3 — in his
+ * present voice; to be made again once his deep, dandy voice (M-R395) is approved in design/story-voices.json.
  */
 export const CAST_SATURN_FIRST: Readonly<Record<string, { text: string; voice: string | null }>> = {
-  ika: { text: '連帯保証人を探しています。', voice: null },
+  ika: { text: '連帯保証人を探しています。', voice: 'saturn-r395.mp3' },
 };
 
 /** one cast member's work on `planet`, as a home shows it */
