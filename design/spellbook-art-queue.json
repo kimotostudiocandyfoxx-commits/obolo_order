@@ -1,0 +1,149 @@
+{
+ "note": "依頼主 2026-12-02：{bati}のスペルブックを、魔法の映画に出てくる魔法書の見た目に（革の装丁・金の飾り・光るルーン・羊皮紙・魔法の光）。page：シートの背景（羊皮紙のページと金の枠）、book-closed / book-open：物語の差し込み（本が開く）、m-<魔法>：魔法ごとのメダル（黒地に描いて丸く切り抜く）、m-sealed：まだ覚えていない魔法の封印されたメダル（「？」は HTML で重ねる）。描いた絵は design/cast/spellbook/<id>.jpg、scripts/spellbook/build.py が apps/web/public/bati/spellbook/ に書き出す。実行：Actions の「UI art」を queue=design/spellbook-art-queue.json で。",
+ "dir": "../../../design/cast/spellbook",
+ "png": true,
+ "always": "No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
+ "redo": [],
+ "items": [
+  {
+   "id": "page",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "prompt": "A single tall page of an ancient magic GRIMOIRE seen straight on, filling the whole vertical frame, as the backdrop of a fantasy animated feature film's spellbook. Around the edges: the book's dark oxblood-brown tooled LEATHER cover peeking out with worn edges, and an ornate frame of GOLD FILIGREE — scrolling vines, tiny stars and crescent moons, elaborate corner pieces at all four corners, a thin double gold border line running round the page. Along the border a faint ring of softly GLOWING golden runes (abstract magical symbols, not letters). The CENTRE of the page (about 75% of the frame) is plain, warm, aged PARCHMENT — creamy ivory with soft honey-brown stains, subtle fibres and gently darkened vignette edges — completely EMPTY: no writing, no drawings, no diagrams, so text can be laid over it. Soft warm magical light falls on the page from above, a few tiny golden dust motes float in the air. Painterly-photoreal, rich, cosy and mysterious, very high detail."
+  },
+  {
+   "id": "book-closed",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "prompt": "A closed ancient magic GRIMOIRE floating in the exact centre of the frame, seen from the front and slightly below, tilted a little, on a PURE BLACK background (nothing else). Thick dark oxblood leather cover, worn and soft, with raised GOLD FILIGREE corner pieces and a gold clasp; in the middle of the cover a round gold emblem of a CRESCENT MOON within a ring of glowing runes (abstract symbols, not letters) that shine softly golden; thick gilded page edges. A warm magical glow spills from between the pages, golden motes and tiny sparkles float around it. Fantasy animated feature film prop, painterly-photoreal, cinematic light, crisp detail. The book fills about 70% of the frame."
+  },
+  {
+   "id": "book-open",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "prompt": "An ancient magic GRIMOIRE lying OPEN in the centre of the frame, seen from slightly above and in front, on a PURE BLACK background (nothing else). Dark oxblood leather cover with gold filigree corners; the two aged parchment pages are fanned open and BLANK (no writing), glowing warmly from within; a column of soft golden magical LIGHT rises from the open pages, filled with swirling sparkles and floating glowing motes, faint glowing rune rings (abstract symbols, not letters) hover above the pages. The book fills the lower-middle 70% of the frame width; the rising light fills the upper part. Fantasy animated feature film, painterly-photoreal, cinematic, magical, very high detail."
+  },
+  {
+   "id": "m-persona",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of soft lavender violet amethyst (#c9a2ff), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a theatrical masquerade MASK (an elegant eye mask with two eye holes), bold and instantly readable as a silhouette, centred. A gentle halo of soft lavender violet amethyst (#c9a2ff) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-search",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of pale mint teal aquamarine (#8fd3c8), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a MAGNIFYING GLASS (round lens with a short handle, tilted), bold and instantly readable as a silhouette, centred. A gentle halo of pale mint teal aquamarine (#8fd3c8) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-voice",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of warm honey amber gold (#e9c27a), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a SOUND WAVE (five vertical bars of different heights, like an audio waveform), bold and instantly readable as a silhouette, centred. A gentle halo of warm honey amber gold (#e9c27a) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-art",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of burnt orange copper (#e0915a), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a PAINT BRUSH (a slender artist brush drawn diagonally, with a curl of paint at its tip), bold and instantly readable as a silhouette, centred. A gentle halo of burnt orange copper (#e0915a) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-song",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of bright sky blue sapphire (#6cc9f0), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a MUSIC NOTE (a single eighth note with its flag), bold and instantly readable as a silhouette, centred. A gentle halo of bright sky blue sapphire (#6cc9f0) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-movie",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of vivid coral red ruby (#ff6e4e), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a CLAPPERBOARD (a film slate with its striped clapper arm slightly open), bold and instantly readable as a silhouette, centred. A gentle halo of vivid coral red ruby (#ff6e4e) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-radio",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of sunny lemon yellow citrine (#f6d84c), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a vintage studio MICROPHONE (a round capsule mic on a small stand), bold and instantly readable as a silhouette, centred. A gentle halo of sunny lemon yellow citrine (#f6d84c) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-book",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of pale silver moonstone blue-grey (#c9d3e0), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: an open BOOK (two pages fanned open, seen from the front), bold and instantly readable as a silhouette, centred. A gentle halo of pale silver moonstone blue-grey (#c9d3e0) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-game",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of periwinkle indigo blue (#7f8fff), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a GAME CONTROLLER (a rounded gamepad with a cross pad and two buttons), bold and instantly readable as a silhouette, centred. A gentle halo of periwinkle indigo blue (#7f8fff) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-craft",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame, no chain, no hand, no table). The medallion: a thick antique GOLD rim richly carved with delicate gold filigree scrollwork and a ring of tiny engraved glowing rune-like ornaments (abstract symbols, not letters); inside the rim a domed glowing enamel-and-crystal disc of bright aqua cyan turquoise (#7fe3e8), luminous from within like a jewel lit by magic, with faint swirling light inside; in the middle of the disc, raised in polished gold and softly glowing, one clear simple emblem: a craftsman HAMMER (a small hammer drawn diagonally), bold and instantly readable as a silhouette, centred. A gentle halo of bright aqua cyan turquoise (#7fe3e8) light spreads around the medallion into the black, with a few tiny golden sparkles. Magical fantasy animated feature film prop, painterly-photoreal, warm cinematic light, crisp detail."
+  },
+  {
+   "id": "m-sealed",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "prompt": "A single round magic MEDALLION seen perfectly flat from the front, exactly centred, a perfect circle filling about 82% of the square, on a PURE BLACK background (nothing else in the frame). The medallion is SEALED and dormant: a thick antique tarnished dark-bronze rim carved with filigree scrollwork, its engraved rune ring dark and unlit; inside, a domed disc of smoky dark indigo glass, cloudy and EMPTY (no emblem, no symbol), with only a very faint cold blue-violet shimmer deep inside like a sleeping star; two thin crossed dark iron bands across the disc held by a small round lock plate at the centre. A very faint cool glow at its edge. Magical fantasy animated feature film prop, painterly-photoreal, moody low light, crisp detail."
+  }
+ ]
+}
