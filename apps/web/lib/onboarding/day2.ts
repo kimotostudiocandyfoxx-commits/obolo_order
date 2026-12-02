@@ -61,7 +61,8 @@ export const DAY2: Step[] = [
   // 黒い煙が湧き、MONBANが現れる。金色の目が、こちらへ向く (the day-1 film of his arrival; his music comes with him)
   // his music 2 s earlier than it was (client playtest 2026-11-28: 6.5 s → 4.5 s into the smoke)
   // client 2026-12-02: no MONBAN theme — the HQ music plays on through him until KIMORIN's 「待ちなさい。」
-  { t: 'video', motion: 'd1-monban' },
+  // client 2026-12-02: from the arrival at the gate into MONBAN's smoke as a cross-dissolve (not a cut)
+  { t: 'video', motion: 'd1-monban', xfade: 1 },
   // client playtest 2026-11-30: MONBAN's loop slower, its passes joined by a very short crossfade, every other one mirrored
   { t: 'loop', motion: '9-l', mode: 'mirror-xfade', rate: 0.85 },
   { t: 'say', who: 'MONBAN', text: '来たか…切符は持ってきたか？' },

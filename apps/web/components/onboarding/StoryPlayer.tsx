@@ -925,7 +925,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           clearCaptions();
           pendingCaptions.current = s.captions ?? [];
           pendingBgm.current = s.bgmAt ?? null;
-          playMedia(s.motion, false, false, 0, 1, s.until ?? null, s.from ?? 0);
+          playMedia(s.motion, false, false, s.xfade ?? 0, 1, s.until ?? null, s.from ?? 0);
           setI(n);
           return;
         } else {
