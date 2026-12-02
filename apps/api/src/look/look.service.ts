@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import type { BackgroundRemover } from '@obolo/ai';
 import { cutByModel, cutLadder, cutPicture, ladderRecord, llmCutJudge, type LadderResult } from '../media/cutting';
 import { KORORIN_BASE, keyForWords, keysClearOf } from '../media/matte';
-import { chooseKey, cutoutKey, KEY_WORDS, onKey, rankKeys, rekeyPrompt, type KeyName } from '../media/keying';
+import { chooseKey, cutoutKey, FLAT_MIN, KEY_WORDS, keyFlatness, onKey, rankKeys, rekeyPrompt, type KeyName } from '../media/keying';
 import { ageBand, BATI_BIRTH_FORMS, type BatiFormView, BATI_SEED_QUESTION, BATI_WISH_REFUSE, batiEggState, BATI_RESTYLE_TOUCHES, LOOK_HISTORY_MAX, BATI_MAX, BATI_SCRIPT_LINES, batiSeedKind, type BatiEggKind, type BatiNewHatchBody, type BatiSpeechBody, BATI_FACES, BATI_MAGIC_PER_DAY, BATI_RESTYLE_PER_DAY, type BatiRestyleResult, type BatiFace, JOURNEY_DONE, type MakeKind, type MakeConfirm, type SpellTag, spellKey, spellPrompt, type StickerArtBody, type BatiEggBody, type Me, type NeoLookBody, type NeoLookResult, type PuniPicBody, type PuniPicResult, type RefineLookBody, SELF_TALK_FACES, TALK_FACES, type TalkExpression, type TalkFace, type TalkLook } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -917,6 +917,26 @@ export class LookService {
    * back). When no try passes NOTHING is kept, as the ladder is meant (the planet figures' way): `png` is null, the
    * caller leaves the picture out, and it is logged as an error with every step and the checks it failed (`record`).
    */
+  /**
+   * Client 2026-12-02: a painting whose background is not the flat key it was asked on (a glow, sparkles, a gradient —
+   * keyFlatness) has its background painted flat on that key first (rekeyPrompt: the character kept as it is), so the
+   * cut is clean; the flatter of the two goes on to the cut. Free for the member (as the cut's own retries).
+   */
+  async flatKey(img: GeneratedImage, key: KeyName, what: string): Promise<GeneratedImage> {
+    const before = await keyFlatness(img.data, key).catch(() => 1);
+    if (before >= FLAT_MIN) return img;
+    const scope = costScope.get();
+    const again = await costScope
+      .run({ userId: scope?.userId, feature: 'cutRetry' }, () => this.looks.generate(rekeyPrompt(key), 0, [img]))
+      .catch((e: unknown) => {
+        this.log.warn(`flat background of ${what} failed: ${String(e).slice(0, 160)}`);
+        return null;
+      });
+    const after = again ? await keyFlatness(again.data, key).catch(() => 0) : 0;
+    this.log.log(`flat background of ${what}: ${(before * 100).toFixed(0)} % → ${again ? `${(after * 100).toFixed(0)} %` : 'not repainted'}`);
+    return again && after > before ? again : img;
+  }
+
   async cutOrNothing(img: GeneratedImage, out: number, key: KeyName, what: string): Promise<{ png: Buffer | null; record: string }> {
     const r = await this.ladder(img, out, key, what);
     if (r?.ok) return { png: r.png, record: '' };

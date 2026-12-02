@@ -573,3 +573,37 @@ export async function moveToKey(input: Buffer, from: Rgb, to: KeyName): Promise<
   const png = await sharp(Buffer.from(px.buffer, px.byteOffset, px.length), { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
   return { ...(await onKey(png, to)), png };
 }
+
+// --- how flat the background really is (client 2026-12-02) -----------------------------------------------------------
+
+/** a background pixel this close to the key (OKLab) counts as the key */
+const FLAT_NEAR = 0.09;
+/** the share of the frame band that must be the key for a background to be flat enough to cut cleanly */
+export const FLAT_MIN = 0.96;
+
+/**
+ * Client 2026-12-02 (「背景エフェクトやグラデーションがかかっていると、切り抜きが雑に見える」): the share of a band round the
+ * picture's edge (6 % of the shorter side deep, where only background should be — the figure is asked small with room
+ * around it) that is the key colour. A painter that ignored the flat key (a glow, sparkles, a gradient, a floor) scores
+ * low, and the picture's background is painted flat first (LookService.flatKey) before it is cut.
+ */
+export async function keyFlatness(input: Buffer, key: KeyName): Promise<number> {
+  const { data, info } = await sharp(input).removeAlpha().resize(256, 256, { fit: 'inside' }).raw().toBuffer({ resolveWithObject: true });
+  const W = info.width;
+  const H = info.height;
+  const band = Math.max(3, Math.round(Math.min(W, H) * 0.06));
+  const K = KEYS[key];
+  const k = oklab(K[0], K[1], K[2]);
+  const c = [0, 0, 0];
+  let n = 0;
+  let near = 0;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      if (x >= band && x < W - band && y >= band && y < H - band) continue;
+      const i = (y * W + x) * info.channels;
+      oklab(data[i], data[i + 1], data[i + 2], c);
+      n++;
+      if (Math.hypot(c[0] - k[0], c[1] - k[1], c[2] - k[2]) <= FLAT_NEAR) near++;
+    }
+  return n ? near / n : 0;
+}

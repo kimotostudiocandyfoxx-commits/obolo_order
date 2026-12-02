@@ -97,6 +97,7 @@ function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail
   const confirmed: boolean[] = [];
   const look = {
     // the shared checked cut-out (media/cutting.ts cutLadder) is LookService.cut: every picture of a round goes through it
+    flatKey: async (img: { data: Buffer }) => img,
     cutOrNothing: async (img: { data: Buffer }, _out: number, key: string) => (cuts.push(key), o.badCut ? { png: null, record: 'colour:vision|model:vision|repaint:vision|repaint2:vision' } : { png: img.data, record: '' }),
     wearBati: async (_u: string, _cur: unknown, url: string) => (worn.push(`bati:${url}`), (user.batiImageUrl = url), {}),
     wearLook: async (_u: string, url: string) => (worn.push(`self:${url}`), (user.avatarUrl = url), {}),

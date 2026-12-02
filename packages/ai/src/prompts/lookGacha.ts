@@ -12,7 +12,8 @@ import { GACHA_COSTUMES } from './lookGachaCostumes';
  * softly painted skin with no pores, gentle cel-like face shading, an anime-film finish), the archetype's costume with
  * the colour slot, and the flat key background (M-R370) — the whole well under LOOK_GACHA_PROMPT_MAX.
  */
-export const LOOK_GACHA_PROMPT_MAX = 2400;
+// client 2026-12-02: 2600 (the background words grew, for a clean cut-out); still well under the painter's 3,000
+export const LOOK_GACHA_PROMPT_MAX = 2600;
 
 const RULES =
   'Rules first: nothing sexual or revealing (a fully covered, modest costume); no text, letters, numbers, logo or watermark (signs and labels blank); ' +
@@ -38,8 +39,10 @@ const KEY_WORDS: Record<GachaKeyName, string> = {
   red: 'pure red (#FF0000)',
   cyan: 'pure cyan (#00FFFF)',
 };
+// client 2026-12-02 (「背景エフェクトやグラデーションがかかっていると、切り抜きが雑」): the background straight after the rules
+// (the painter weighs the start most), as a sticker on a flat sheet, every effect kept inside the character's outline
 const background = (key: GachaKeyName) =>
-  `Background: flat, solid ${KEY_WORDS[key]}, one even colour everywhere, also in the gaps; no gradient, floor, shadow or other objects; nothing on the character is that colour.`;
+  `Background: perfectly flat solid ${KEY_WORDS[key]}, one even colour edge to edge and in every gap; no gradient, glow, aura, sparkles, particles, smoke, floor or shadow around the character (magic only inside the props); nothing on the character is that colour.`;
 
 export interface LookGachaPromptInput {
   /** the archetype (shared GACHA_PLANETS) */
@@ -63,6 +66,6 @@ export function lookGachaPrompt(o: LookGachaPromptInput): { prompt: string; key:
   const main = !col || col.id === OMAKASE || !col.words ? `its own colours (${c.own})` : `${col.words} (${col.hex})`;
   const colour = `The main colour is ${main}: the costume's main colour and the props in it${c.accents ? `, with its own accents (${c.accents})` : ''}; skin, hair and eyes stay natural.`;
   const who = o.photo ? FROM_PHOTO : fromWords(o.wish ?? '');
-  const prompt = [RULES, who, STYLE, `The character: ${c.costume}`, colour, background(key)].join(' ');
+  const prompt = [RULES, background(key), who, STYLE, `The character: ${c.costume}`, colour].join(' ');
   return { prompt, key };
 }

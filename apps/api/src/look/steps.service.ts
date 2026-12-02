@@ -266,7 +266,9 @@ export class LookStepsService {
     const sec = (t: number) => ((t - t0) / 1000).toFixed(1);
     const one = async (archetype: string, i: number, attempt: number): Promise<LookGachaCandidate | null> => {
       const { prompt, key } = lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
-      const img = await pool.run(() => painter.generate(prompt, i + attempt * 10, refs));
+      const painted0 = await pool.run(() => painter.generate(prompt, i + attempt * 10, refs));
+      // client 2026-12-02: a background that is not the flat key (a glow, a gradient) is painted flat before the cut
+      const img = await this.look.flatKey(painted0, key as KeyName, `look gacha ${archetype} of ${userId}`);
       const painted = Date.now();
       const cut = await this.look.cutOrNothing(img, 768, key as KeyName, `look gacha ${archetype} of ${userId}`);
       this.log.log(`look gacha ${archetype} (${body.colour}, ${key}${attempt ? ', again' : ''}): painted at ${sec(painted)} s, cut ${((Date.now() - painted) / 1000).toFixed(1)} s${cut.png ? '' : ' — not clean'}`);
