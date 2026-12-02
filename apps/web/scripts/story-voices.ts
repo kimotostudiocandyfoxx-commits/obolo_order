@@ -48,13 +48,17 @@ const json = <T>(p: string, d: T): T => (existsSync(p) ? (JSON.parse(readFileSyn
 /**
  * STORY_VOICES_ONLY=design/<file>.json (the workflow's `only` input): make just the lines listed there
  * ({ "lines": [{ who, text }] } — whole lines, or the fixed words of a line with names, nameParts) that have no file yet,
+ * (or, marked "redo": true, said again although they have one)
  * in each speaker's chosen voice; no auditions, no re-timing, nothing removed. For a run limited to some days (playtest
  * 2026-11-28: days 1–2; the list is written by scripts/voice-coverage.ts --days 1,2 --only <file>) without regenerating
  * the rest, and without touching design/story-voices.json (a push to it starts the full run).
  */
 const ONLY_FILE = process.env.STORY_VOICES_ONLY?.trim() || '';
 if (ONLY_FILE && !/^design\/[\w.-]+\.json$/.test(ONLY_FILE)) throw new Error('STORY_VOICES_ONLY must be design/<name>.json');
-const ONLY = ONLY_FILE ? json<{ lines: { who: string; text: string; act?: string }[] }>(join(ROOT, ONLY_FILE), { lines: [] }).lines : null;
+const ONLY = ONLY_FILE ? json<{ lines: { who: string; text: string; act?: string; redo?: boolean }[] }>(join(ROOT, ONLY_FILE), { lines: [] }).lines : null;
+// client 2026-12-02 (「陰と陽」 still かげとよう after round25): a listed line with "redo": true is said again even though it
+// has a file (a reading fixed in STORY_READINGS does not change the line's key, so the old take stayed)
+const ONLY_REDO = new Set((ONLY ?? []).filter((x) => x.redo).map((x) => x.text));
 if (ONLY && !ONLY.length) throw new Error(`${ONLY_FILE}: no lines`);
 const MAX = Number(process.env.MAX_LINES ?? (json<{ batch?: number }>(join(ROOT, 'design/story-voices.json'), {}).batch ?? 400));
 
@@ -386,7 +390,7 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   // "parts": only these parts are voiced now (the first journey = P01–P04); "redoLines": lines (their words,
   // or a part of them) to say again; lines no longer in the story lose their files (cleanup)
   const parts = (cfg.parts as string[] | undefined) ?? idx.parts;
-  const redoLines = (cfg.redoLines as string[] | undefined) ?? [];
+  const redoLines = [...((cfg.redoLines as string[] | undefined) ?? []), ...ONLY_REDO];
   const spoken = new Map<string, { act?: string; text: string }[]>();
   for (const p of parts) for (const sc of json<Scene[]>(join(STORY, `${p}.json`), [])) walk(sc.lines, (l) => l.k === 'say' && spoken.set(l.who, [...(spoken.get(l.who) ?? []), { act: l.act, text: l.text }]));
   // "extra": lines the client added in the app before the story has them ({ who, text, act? })
