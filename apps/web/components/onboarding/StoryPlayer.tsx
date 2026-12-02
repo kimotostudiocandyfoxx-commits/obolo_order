@@ -293,6 +293,7 @@ const STILL_LOOK: Record<string, string> = {
   's/d2-gate-kimorin-face-goggles-up': 'kimorin-iu',
   's/tk-kimorin': 'kimorin-iu',
   's/tk-kimorin-shock': 'kimorin-iu',
+  's/tk-kimorin-cough': 'kimorin-iu',
   's/tk-kimorin-sky': 'kimorin-iu',
   's/d2-hall-run-goggles-up': 'kimorin-iu',
   's/bw-kimorin': 'kimorin-iu',

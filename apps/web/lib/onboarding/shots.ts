@@ -353,6 +353,8 @@ export const SHOTS: Record<string, Shot> = {
   'pp-head': { from: C(1.14, 52, 46), to: C(1.02, 52, 46), dur: 1.4, enter: 'settle', fx: [{ k: 'glow', x: 52, y: 46, r: 18, color: 'rgba(255,220,150,.7)' }] },
   // 「気になりますか？　これが。」: the button held out, a slow push onto it
   'pp-show': { from: C(1.0, 50, 50), to: C(1.1, 42, 46), dur: 5, fx: [{ k: 'glow', x: 38, y: 44, r: 10, color: 'rgba(255,210,130,.55)' }] },
+  // client 2026-12-02: 「気になりますか？　これが。」 — the device held out in both paws, a slow push in on its ○
+  'pp-show-coat': { from: C(1.0, 50, 46), to: C(1.12, 50, 43), dur: 5, fx: [{ k: 'glow', x: 50, y: 42, r: 13, color: 'rgba(255,210,130,.5)' }] },
   // the Moon temple's talk at the water bowl (the Bati chat's terrace, s/moon-bowl): OBOLON floating over the bowl, KIMORIN's
   // back big and soft in front (right), a slow push on OBOLON. A clean cut to and from KIMORIN's solo framing on the same
   // plate (bowl-kimorin-*), not a pan

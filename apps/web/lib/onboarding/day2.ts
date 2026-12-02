@@ -113,7 +113,8 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'MONBAN', text: '、、、、' },
   { t: 'bgm', track: 'd2-kimorin' },
   // he shows the button, proudly, to us and MONBAN — the device itself on screen for 「これが。」
-  { t: 'still', image: 's/pp-hand', shot: 'pp-show', fade: 0.2 },
+  // client 2026-12-02: the device held out in both paws, the ○ on its screen (s/pp-show-coat, design/playtest-art-queue.json)
+  { t: 'still', image: 's/pp-show-coat', shot: 'pp-show-coat', fade: 0.2 },
   { t: 'say', who: 'KIMORIN', text: '気になりますか？　これが。' },
   { t: 'still', image: 's/rv-kimorin', shot: 'gate-rv-kimorin', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'これは私が発明した、持ち運び式完全肯定型デバイス『ピンポン2.5』です。' },
@@ -220,8 +221,10 @@ export const DAY2: Step[] = [
   // his chin, as if he has seen through a scam (tk-kimorin-sly) for the cough and 「…お金が、かかりますよねー？」; genuinely
   // client 2026-12-01: both repainted facing the camera, natural (…2): surprised for 「え？　本当に？」 (tk-kimorin-surprised2); wary for 「後から請求書を…」 and the silence after; cheerful again
   // (tk-kimorin-sky2) for 「、、、そうですか！…」
-  { t: 'still', image: 's/tk-kimorin-sly', shot: 'tk-solo', fade: 0.12 },
+  // client 2026-12-02: the cough itself — smug, a paw at his mouth (tk-kimorin-cough, design/playtest-art-queue.json)
+  { t: 'still', image: 's/tk-kimorin-cough', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: '、、、は！、、ゴホンゴホン！' }, // 咳払い
+  { t: 'still', image: 's/tk-kimorin-sly', shot: 'tk-solo', fade: 0.12 },
   { t: 'say', who: 'KIMORIN', text: 'なるほどなるほど。わかりました。そういう手口ですか。' },
   { t: 'say', who: 'KIMORIN', text: '宇宙に行ってみたいかですって？ふふ、、' },
   { t: 'say', who: 'KIMORIN', text: 'もちろんそれには、、お金が、かかりますよねー？' },
