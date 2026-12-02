@@ -1,0 +1,54 @@
+name: Stand-in inviter
+
+# client 2026-12-02: an invitation issued by name only (issue-invite.yml) has no inviter account — this makes a stand-in
+# account with that name and a picture of the web app as its look, and points those invitations (and the members who
+# accepted them) at it, so day 2's dachi talk has someone to open (POST /admin/stand-in-inviter)
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 招待者の名前（招待状と同じ）
+        default: 木元 駿之介
+      picture:
+        description: 姿の絵（Web の public の中のパス）
+        default: /testers/kimoto-inviter.webp
+
+env:
+  REGION: asia-northeast1
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+  RUNTIME_SA: ${{ vars.GCP_RUNTIME_SA || format('obolo-api-runtime@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Make the stand-in
+        env:
+          IN_NAME: ${{ inputs.name }}
+          IN_PICTURE: ${{ inputs.picture }}
+        run: |
+          API="https://obolo-api-${{ vars.GCP_PROJECT_NUMBER }}.${REGION}.run.app"
+          IMAGE=$(gcloud run services describe obolo-api --region "$REGION" --format='value(spec.template.spec.containers[0].image)')
+          BODY=$(python3 -c 'import json,os; print(json.dumps({"name":os.environ["IN_NAME"],"picture":os.environ["IN_PICTURE"]}, ensure_ascii=False))' | base64 -w0)
+          SCRIPT=$(printf '%s' "const b=Buffer.from(process.env.BODY_B64,'base64').toString();const r=await fetch(process.env.API+'/admin/stand-in-inviter',{method:'POST',headers:{'content-type':'application/json','x-admin-token':process.env.ADMIN_TOKEN},body:b});const j=await r.json().catch(()=>null);console.log('STATUS '+r.status+' '+JSON.stringify(j).slice(0,400));" | base64 -w0)
+          gcloud run jobs deploy obolo-stand-in-inviter --region "$REGION" --image "$IMAGE" --service-account "$RUNTIME_SA" \
+            --set-secrets ADMIN_TOKEN=obolo-admin-token:latest \
+            --set-env-vars "^##^API=$API##BODY_B64=$BODY##SCRIPT_B64=$SCRIPT" \
+            --command node --args "^##^--input-type=module##-e##await import('data:text/javascript;base64,' + process.env.SCRIPT_B64)" \
+            --memory 512Mi --task-timeout 120 --max-retries 0 --quiet
+          gcloud run jobs execute obolo-stand-in-inviter --region "$REGION" --wait || true
+          EXEC=$(gcloud run jobs executions list --job obolo-stand-in-inviter --region "$REGION" --limit 1 --format='value(metadata.name)')
+          sleep 20
+          gcloud logging read "resource.type=cloud_run_job AND resource.labels.job_name=obolo-stand-in-inviter AND labels.\"run.googleapis.com/execution_name\"=\"$EXEC\"" \
+            --order=asc --limit=50 --format='value(textPayload)' | tee log.txt
+          grep -q 'STATUS 200' log.txt

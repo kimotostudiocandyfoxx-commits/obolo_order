@@ -11,6 +11,7 @@ import { OrderPassService } from './billing/order-pass.service';
 import { PayController } from './billing/pay.controller';
 import { PayService } from './billing/pay.service';
 import { AdminMediaR2Controller } from './admin/media-r2.controller';
+import { AdminStandInInviterController } from './admin/stand-in-inviter.controller';
 import { AdminReportsController } from './admin/reports.controller';
 import { CommsController } from './comms/comms.controller';
 import { PushController } from './push/push.controller';
@@ -162,6 +163,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     VoiceController,
     CommsController,
     AdminMediaR2Controller,
+    AdminStandInInviterController,
     AdminReportsController,
     PushController,
     MvController,

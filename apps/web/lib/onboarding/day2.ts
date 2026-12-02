@@ -693,8 +693,8 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'ああ。ダチが集まる広場がある。、、、こっちだ。ついてこい。' },
   { t: 'sprite', image: null },
   { t: 'black', fade: 0.8 },
-  // 月の神殿の外の、月の広場。白い砂の上に、ロケットの発射台。空に、青い地球
-  { t: 'still', image: 's/moon-surface', fade: 0.8 },
+  // client 2026-12-02: the great hall of the Moon temple, where the ダチ walk (MOON_ZONES.hall — the plaza of the Moon home)
+  { t: 'still', image: 's/moon-hall', fade: 0.8 },
   { t: 'se', sound: 'footsteps' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: 'おやおや、、、誰かいますね。' },
@@ -714,8 +714,8 @@ export const DAY2: Step[] = [
   { t: 'black', fade: 0.8 },
   // {inviter}とのダチのトーク画面（オボロカードの解禁点）：〔一言送ろう〕のテロップ、いつものマイク入力で一言送る
   { t: 'dachivoice', unlock: true, prompt: '一言送ろう', words: true },
-  // back on the plaza: KIMORIN asks to be a dachi too
-  { t: 'still', image: 's/moon-surface', fade: 0.6 },
+  // back in the great hall: KIMORIN asks to be a dachi too
+  { t: 'still', image: 's/moon-hall', fade: 0.6 },
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '私も、うんちピンポンくん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。' },
   { t: 'se', sound: 'chime' },

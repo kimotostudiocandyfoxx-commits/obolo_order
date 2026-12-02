@@ -4,6 +4,7 @@ import type { DachiThreadView } from '@obolo/shared';
 import { useEffect, useState } from 'react';
 import { DachiThread } from '@/components/dachi/DachiThread';
 import { HoldMic } from '@/components/dachi/HoldMic';
+import { TalkComposer } from '@/components/talk/TalkComposer';
 import { getApi } from '@/lib/api';
 
 /**
@@ -15,7 +16,7 @@ import { getApi } from '@/lib/api';
  * Works in the demo too (lib/api/demo.ts keeps the threads in this browser). `test` (the review page with no account):
  * no thread can be read, so the fallback gets the mic and the take is sent nowhere.
  */
-export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt, words = false }: { fallback?: { name: string; text: string }; onDone: (answer: 'reply' | 'later') => void; /** M-R352: the talk is open (the オボロカード unlock point) */ onOpen?: () => void; test?: boolean; /** client 2026-12-02: a telop as the talk opens (「一言送ろう」) */ prompt?: string; /** the usual mic: words, not a recorded voice */ words?: boolean }) {
+export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt, words = false, inviter }: { fallback?: { name: string; text: string }; onDone: (answer: 'reply' | 'later') => void; /** M-R352: the talk is open (the オボロカード unlock point) */ onOpen?: () => void; test?: boolean; /** client 2026-12-02: a telop as the talk opens (「一言送ろう」) */ prompt?: string; /** the usual mic: words, not a recorded voice */ words?: boolean; /** client 2026-12-02: the inviter as the story knows them — the stand-in talk when they have no account to talk with (an invitation issued by name only) */ inviter?: { name: string; look?: string } }) {
   const [thread, setThread] = useState<DachiThreadView | null | undefined>(undefined);
   const [telop, setTelop] = useState(!!prompt);
   useEffect(() => {
@@ -61,10 +62,15 @@ export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt,
           <p className="mt-1 inline-block rounded-2xl rounded-tl-sm bg-white/10 px-3 py-2 text-[15px] text-amber-50">{fallback.text}</p>
         </div>
       )}
-      {thread === null && (test || !fallback) && (
-        <div className="mt-auto">
-          <HoldMic onSend={async () => onDone('reply')} />
-        </div>
+      {thread === null && words && inviter ? (
+        <StandInTalk inviter={inviter} onSent={() => setTimeout(() => onDone('reply'), 1200)} />
+      ) : (
+        thread === null &&
+        (test || !fallback) && (
+          <div className="mt-auto">
+            <HoldMic onSend={async () => onDone('reply')} />
+          </div>
+        )
       )}
       {thread && <DachiThread id={thread.id} thread={thread} wordsOnly={words} onSent={() => setTimeout(() => onDone('reply'), 1200)} />}
       {prompt && telop && (
@@ -74,6 +80,52 @@ export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt,
           </p>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Client 2026-12-02 (「ダチとのチャット画面にならない」): an invitation issued by name only (the operators' invitations of the
+ * testers: no inviter account behind it) has no thread to open — the talk is drawn all the same: the inviter at the top,
+ * their 「やぁ」, and the usual mic; the word is shown as sent (it reaches nobody: there is nobody to reach).
+ */
+function StandInTalk({ inviter, onSent }: { inviter: { name: string; look?: string }; onSent: () => void }) {
+  const [sent, setSent] = useState<string | null>(null);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col" data-testid="dachi-standin">
+      <div className="flex items-center gap-3 border-b border-white/10 px-4 pb-3">
+        <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#1b1636] ring-1 ring-amber-200/50">
+          {inviter.look ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={inviter.look} alt="" className="h-full w-full object-cover object-top" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-[16px]">{[...inviter.name][0]}</span>
+          )}
+        </span>
+        <p className="text-[15px] font-bold tracking-wide">{inviter.name}</p>
+      </div>
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        <div className="flex items-end gap-2">
+          <p className="max-w-[75%] rounded-2xl rounded-bl-sm bg-white/10 px-3.5 py-2 text-[15px]">やぁ</p>
+        </div>
+        {sent && (
+          <div className="flex justify-end">
+            <p className="max-w-[75%] animate-[fadeIn_0.3s_ease-out] rounded-2xl rounded-br-sm bg-amber-200/90 px-3.5 py-2 text-[15px] text-[#2a1600]">{sent}</p>
+          </div>
+        )}
+      </div>
+      <div className="pb-safe px-2 pb-3">
+        {!sent && (
+          <TalkComposer
+            micPath="dachi"
+            placeholder={`${inviter.name}に送る`}
+            onSend={(t) => {
+              setSent(t);
+              onSent();
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

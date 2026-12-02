@@ -2155,6 +2155,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           test={atelierTest}
           prompt={step.prompt}
           words={step.words}
+          inviter={v.inviter ? { name: v.inviter, look: v.inviterLook } : undefined}
           fallback={step.fallback ? { name: speakerName(step.fallback.who, v), text: fill(step.fallback.text, v) } : undefined}
           onOpen={() => {
             // M-R352 / オボロカード: the dachi talk is open — the unlock point (dachiAt is set by befriendInviter just before);
