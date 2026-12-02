@@ -250,6 +250,8 @@ export const BGM_LEVELS: Record<string, number> = {
   comedy: 0.6,
   suspect: 0.75,
   'd1-hq': 0.8,
+  // client 2026-12-02: the HQ music of days 1 and 2
+  hq2: 0.8,
   'd2-kimorin': 1,
   'd2-temple': 0.85,
   'd2-crimson': 0.9,

@@ -1705,7 +1705,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         </div>
       )}
       {fore && !still && FOREGROUNDS[fore] && (
-        <div className="pointer-events-none absolute inset-0 z-[3]" aria-hidden>
+        // a soft fade in when it comes (client 2026-12-02: KIMORIN's back appears as the screen comes up from the dark)
+        <div key={fore} className="pointer-events-none absolute inset-0 z-[3]" style={{ animation: 'stillIn 0.7s ease-out both' }} aria-hidden>
           <ForegroundView layers={FOREGROUNDS[fore]} />
         </div>
       )}

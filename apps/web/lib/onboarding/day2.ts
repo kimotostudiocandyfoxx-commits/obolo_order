@@ -47,7 +47,8 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'paper' }, // 切符が折り鶴に折れる
   { t: 'video', motion: '5-f' }, // 鶴が空を飛んでいく
   { t: 'se', sound: 'whoosh' },
-  { t: 'video', motion: 'd1-arrive' }, // 金の雲を抜けて都へ降り、本部の門の前へ
+  // client 2026-12-02: the HQ music on day 2 too, from 2 s into the arrival (MONBAN's theme still comes with him)
+  { t: 'video', motion: 'd1-arrive', bgmAt: { track: 'hq2', at: 2 } }, // 金の雲を抜けて都へ降り、本部の門の前へ
   // no city music here any more (playtest 2026-11-28: its intro is a run of plucked koto-like strings that rang out just as
   // the crane reached the gate): the opening theme plays on until MONBAN's theme comes with him
   // the descent flows straight into the gate (playtest 2026-11-28: the still s/d2-gate-near is framed closer than the
@@ -120,7 +121,7 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'MONBAN', text: '……………。' },
   { t: 'say', who: 'MONBAN', text: '誰だ…お前は…。' },
   { t: 'still', image: 's/rv-kimorin', shot: 'gate-rv-kimorin', fade: 0.1 },
-  { t: 'say', who: 'KIMORIN', text: '申し遅れました。わたしは、このように、思いついたことを、なんでも発明してしまう。天才発明家、KIMORINです。' },
+  { t: 'say', who: 'KIMORIN', text: '申し遅れました。わたしは、このように、人々の幸せに繋がる発明を、次々にしている。天才発明家、KIMORINです。' },
   { t: 'still', image: 's/d2-gate-near-ots', shot: 'gate-ots-monban', fade: 0.1 },
   { t: 'say', who: 'MONBAN', text: 'この先はObolo Orderしか入れない…帰れ…。' },
   { t: 'still', image: 's/rv-kimorin', shot: 'gate-rv-kimorin', fade: 0.1 },
@@ -160,8 +161,10 @@ export const DAY2: Step[] = [
   // A9–B2 門をくぐり、神殿の奥へ (client 2026-11-29): day 1's film again — motion 12 from just past the gate (where the cut
   // before 「待ちなさい。」 stopped) down the avenue into the temple, to the pillar of light and OBOLON in it; then his loop
   // (13), as on day 1. KIMORIN walks with us: his lab-coat back big and soft in the foreground (as in the universe scene)
-  { t: 'fore', layers: 'kimorin-walk' },
+  // client 2026-12-02: no back view on the way (it looked cheap); it appears when the screen comes back up from the dark
+  // just before OBOLON — with his loop
   { t: 'video', motion: 12, from: 2.6 },
+  { t: 'fore', layers: 'kimorin-walk' },
   { t: 'loop', motion: 13 },
   // M-R169 (QA 6 §4-6・QA 8 R20): OBOLON looks at you once, and his eyes narrow
   // (QA 10 R28: in to him and the eyes narrow; they stay narrowed into his first line)

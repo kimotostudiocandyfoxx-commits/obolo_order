@@ -43,7 +43,7 @@ export const DAY1: Step[] = [
   // the arrival (client playtest 2026-11-28: 「2秒遅く」), the picture is not held back for it
   { t: 'se', sound: 'portal' },
   { t: 'se', sound: 'whoosh' },
-  { t: 'video', motion: 'd1-arrive', bgmAt: { track: 'd1-hq', at: 2 } }, // 金の雲を抜けて都へ降り、門の光に飛びこむ
+  { t: 'video', motion: 'd1-arrive', bgmAt: { track: 'hq2', at: 2 } }, // client 2026-12-02: the new HQ music (bgm-hq2) // 金の雲を抜けて都へ降り、門の光に飛びこむ
   { t: 'loop', motion: 'd1-gate-loop' },
   { t: 'caption', text: '本部に到着しました' },
   { t: 'action', label: '中に入る' },

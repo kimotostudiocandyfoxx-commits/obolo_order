@@ -103,7 +103,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     // client 2026-11-29: into the temple on day 1's film, from just past the gate to OBOLON's light, then his loop
     const through = at((s) => s.t === 'action' && s.label === '地球の神殿に向かう');
     const into = at((s) => s.t === 'video' && s.motion === 12 && s.from === 2.6);
-    expect(steps.slice(into - 1, into + 2)).toEqual([{ t: 'fore', layers: 'kimorin-walk' }, { t: 'video', motion: 12, from: 2.6 }, { t: 'loop', motion: 13 }]);
+    expect(steps.slice(into, into + 3)).toEqual([{ t: 'video', motion: 12, from: 2.6 }, { t: 'fore', layers: 'kimorin-walk' }, { t: 'loop', motion: 13 }]);
     expect(steps.slice(through, into).some((s) => s.t === 'still')).toBe(false);
     expect([line, monban, ask, show, give, open, go, wait, who, invite, through, into].every((x, k, a) => x > -1 && (k === 0 || x > a[k - 1]))).toBe(true);
     // his entrance is held only briefly: one still after the look back, then he talks (the walk-up and the long reveal are cut)

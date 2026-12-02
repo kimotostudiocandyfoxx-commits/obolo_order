@@ -870,6 +870,50 @@
     1920
    ],
    "prompt": "A breathtaking fantastical night sky, vertical 9:16, for a mystical Japanese anime feature film: a huge luminous full moon floating in the UPPER PART of the frame (its centre about 20% from the top, about 45% of the frame wide), glowing pale gold and silver with soft detailed craters and a gentle halo of light; a deep blue-violet sky full of countless twinkling stars and a faint milky way, delicate wisps of luminous cloud drifting below the moon, tiny shooting stars; at the very bottom a dark calm sea of clouds softly lit by moonlight. The middle of the frame is a calm, darker open sky (text will be shown there). Dreamy, magical, serene, photoreal-painterly, cinematic lighting, very high detail. No people, no buildings, no text, no letters, no watermark."
+  },
+  {
+   "id": "tk-kimorin-cough",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/playtest/tk-kimorin-sly.jpg",
+    "apps/web/public/onboarding/kimorin-iu.webp"
+   ],
+   "prompt": "Copy the FIRST picture EXACTLY — the same place, camera, framing and scale, the same KIMORIN (white fox spirit, white lab coat, goggles pushed up, the small silver box device on his head, the fan of tail feathers) and the same light — and change ONLY his pose and expression: he CLEARS HIS THROAT with a smug, self-satisfied look ('ahem, ahem!'): one paw curled in a loose fist in front of his mouth as he coughs, chest puffed out, chin slightly raised, his glowing eye slits narrowed into a confident, knowing smug curve (a doya-gao), ears perked, the other paw on his hip. His face: the smooth white porcelain fox face with no nose and no muzzle, blue leaf mark on the forehead, blue spirals on the cheeks; his small mouth CLOSED behind the fist. Natural, not exaggerated. SOLO SHOT. No text, no letters, no watermark."
+  },
+  {
+   "id": "tk-kimorin-cough-open",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/playtest/tk-kimorin-cough.jpg"
+   ],
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same character, pose, paws, fist, expression, eyes, coat, goggles, ears, tail, lighting, background, framing and every pixel outside his mouth. Change ONLY his mouth: it is now slightly OPEN as if speaking, a small rounded open mouth, dark inside with a little pink tongue, just beside the fist. Nothing else changes. No text, no letters, no watermark."
+  },
+  {
+   "id": "pp-show-coat",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/playtest/pp-head-robe.jpg",
+    "design/cast/playtest/pp-hand.jpg"
+   ],
+   "prompt": "Copy the FIRST picture EXACTLY — the same extreme close-up: the small retro brushed-silver device (rounded corners like a tiny old television, a dark glass screen in a raised silver frame, a small speaker grille below, a thin coiled cable) HELD UP in both big fluffy white plush paws with blue pads, the screen facing the camera, and on the screen one single big glowing CIRCLE outline — the quiz-show 'correct answer' maru mark ○ — a thick ring of warm white-gold light (one ring only, no text), its glow on the silver and the paws — and change ONLY the clothes behind it: instead of the red robe, KIMORIN wears his WHITE LABORATORY COAT (patched, slightly baggy, with a leather tool belt) over a black shirt, as in the second picture's sleeve; a hint of his white fox fur at the collar. The background beyond: dark with soft warm round bokeh, the night at the gate of the headquarters. No face in the picture. No text, no letters, no watermark."
   }
  ]
 }
