@@ -233,10 +233,11 @@
       "tempo": 0.7692
     },
     "いかチョロ": {
-      "fish": "fixed",
-      "model": "79035d51a5f94579bb6221a5663f533a",
-      "label": "スシモン（Fish Audio）",
-      "tempo": 0.7692
+      "voice": "Charon",
+      "pitch": -3,
+      "tempo": 0.9,
+      "label": "いかチョロ（Gemini Charon・依頼主 2026-12-02 M-R395：劇画のマッチョに合う、めちゃくちゃ渋いダンディーな声）",
+      "brief": "Ika-choro: a gekiga-style hyper-muscular squid; a very deep, low, rich baritone, dandy and cool, slow and calm like a hard-boiled film narrator (deadpan, a little absurd because he is a squid)"
     },
     "しゃりお": {
       "fish": "fixed",
@@ -251,7 +252,7 @@
       "tempo": 0.7692
     }
   },
-  "redo": [],
+  "redo": ["いかチョロ"],
   "batch": 900,
   "parts": [
     "P01",
