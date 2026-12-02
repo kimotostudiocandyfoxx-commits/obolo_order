@@ -1,10 +1,17 @@
-# UI art — 2026-12-02T09:32:47.623Z
+# UI art — 2026-12-02T09:38:44.132Z
 
-Seedream 5.0 Pro / 6枚 / 約89円
+Seedream 5.0 Pro / 13枚 / 約74円
 
-- ✅ mvs15/c-rf-ebi
-- ✅ mvs15/c-rf-ika
-- ✅ mvs15/c-rf-kani
-- ✅ mvs15/c-rf-uni
-- ✅ mvs15/f-tuna-close
-- ✅ mvs15/p21n
+- ✅ mvs16/c-ika-enter
+- ✅ mvs16/c-pp-kani
+- ✅ mvs16/c-shari-groove
+- ✅ mvs16/cut-user-dance
+- ✅ mvs16/cut-user-jump
+- ✅ mvs16/cut-user-run
+- ✅ mvs16/cut-user-smile
+- ✅ mvs16/cut-user-surprised
+- ✅ mvs16/cut-user-wave
+- ✅ mvs16/inv-cheer
+- ✅ mvs16/inv-dance
+- ✅ mvs16/inv-jump
+- ✅ mvs16/inv-run
