@@ -39,3 +39,4 @@
 - R35 2026-12-02T03:29Z 9a64b5f0 — Look gacha: a flat key background asked first, a busy background painted flat before the cut
 - R36 2026-12-02T08:28Z b37f9f38 — Saturn kororin 2 and minis, cypher/tap fixes, mystic Obolo card sheet, day 2 script cuts and voices (いんとよう new file), music, cough and pinpon stills, letter paper, great-hall dachi scene, stand-in inviter
 - R37 2026-12-02T09:31Z 699fdffb — Stand-in inviter: names with or without spaces, the accepted members linked, the other name-only invitations reported
+- R38 2026-12-02T09:46Z 5460f1c8 — Stand-in inviter: aliases (「木元」) linked to the one account
