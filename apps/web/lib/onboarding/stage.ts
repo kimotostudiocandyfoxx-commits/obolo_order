@@ -15,7 +15,8 @@ export type StoryStage = 'film' | 'cinema' | 'row';
 
 /** per-scene override (scene id → stage), e.g. { 'D04-S005': 'cinema' } */
 // day 3's morning in the Moon temple's hall is staged with shots (lib/onboarding/shots.ts d3m-*, client 2026-11-29)
-export const SCENE_STAGE: Record<string, StoryStage> = { 'D04-S002': 'cinema' };
+// client 2026-12-02: day 3's Saturn talk (D04-S003) too — the one speaking big on screen, as on day 2's Earth (not the row)
+export const SCENE_STAGE: Record<string, StoryStage> = { 'D04-S002': 'cinema', 'D04-S003': 'cinema' };
 
 /** the scenes whose id starts with one of these are film / cinema (unless SCENE_STAGE says otherwise) */
 export const FILM_SCENES = /^D01-/;
@@ -33,7 +34,7 @@ export function stageOf(sceneId: string | null | undefined): StoryStage {
  */
 export type StoryLines = 'subtitles' | 'bubbles';
 // …with the subtitles of day 3 on, as the rest of the day
-export const SCENE_LINES: Record<string, StoryLines> = { 'D04-S002': 'subtitles' };
+export const SCENE_LINES: Record<string, StoryLines> = { 'D04-S002': 'subtitles', 'D04-S003': 'subtitles' };
 export function linesOf(sceneId: string | null | undefined, stage: StoryStage, flag?: string | null): StoryLines {
   if (flag === '1') return 'subtitles';
   if (flag === '0') return 'bubbles';
