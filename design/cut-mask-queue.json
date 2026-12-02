@@ -2021,6 +2021,174 @@
   {
    "name": "d2-hall-noorb-kb",
    "src": "design/cast/playtest/d2-hall-noorb-kb.jpg"
+  },
+  {
+   "name": "kororin2-ball2-bossg",
+   "src": "design/cast/kororin-lab/ball2-bossg.jpg"
+  },
+  {
+   "name": "kororin2-ball2-brother",
+   "src": "design/cast/kororin-lab/ball2-brother.jpg"
+  },
+  {
+   "name": "kororin2-ball2-croco",
+   "src": "design/cast/kororin-lab/ball2-croco.jpg"
+  },
+  {
+   "name": "kororin2-ball2-ebi",
+   "src": "design/cast/kororin-lab/ball2-ebi.jpg"
+  },
+  {
+   "name": "kororin2-ball2-freezy",
+   "src": "design/cast/kororin-lab/ball2-freezy.jpg"
+  },
+  {
+   "name": "kororin2-ball2-gari",
+   "src": "design/cast/kororin-lab/ball2-gari.jpg"
+  },
+  {
+   "name": "kororin2-ball2-hatg",
+   "src": "design/cast/kororin-lab/ball2-hatg.jpg"
+  },
+  {
+   "name": "kororin2-ball2-hipokin",
+   "src": "design/cast/kororin-lab/ball2-hipokin.jpg"
+  },
+  {
+   "name": "kororin2-ball2-ika",
+   "src": "design/cast/kororin-lab/ball2-ika.jpg"
+  },
+  {
+   "name": "kororin2-ball2-kaiser",
+   "src": "design/cast/kororin-lab/ball2-kaiser.jpg"
+  },
+  {
+   "name": "kororin2-ball2-kani",
+   "src": "design/cast/kororin-lab/ball2-kani.jpg"
+  },
+  {
+   "name": "kororin2-ball2-kimorin",
+   "src": "design/cast/kororin-lab/ball2-kimorin.jpg"
+  },
+  {
+   "name": "kororin2-ball2-longg",
+   "src": "design/cast/kororin-lab/ball2-longg.jpg"
+  },
+  {
+   "name": "kororin2-ball2-mikie",
+   "src": "design/cast/kororin-lab/ball2-mikie.jpg"
+  },
+  {
+   "name": "kororin2-ball2-monban",
+   "src": "design/cast/kororin-lab/ball2-monban.jpg"
+  },
+  {
+   "name": "kororin2-ball2-onimonk",
+   "src": "design/cast/kororin-lab/ball2-onimonk.jpg"
+  },
+  {
+   "name": "kororin2-ball2-sapon",
+   "src": "design/cast/kororin-lab/ball2-sapon.jpg"
+  },
+  {
+   "name": "kororin2-ball2-shari",
+   "src": "design/cast/kororin-lab/ball2-shari.jpg"
+  },
+  {
+   "name": "kororin2-ball2-sister",
+   "src": "design/cast/kororin-lab/ball2-sister.jpg"
+  },
+  {
+   "name": "kororin2-ball2-uni",
+   "src": "design/cast/kororin-lab/ball2-uni.jpg"
+  },
+  {
+   "name": "kororin2-ball2-user",
+   "src": "design/cast/kororin-lab/ball2-user.jpg"
+  },
+  {
+   "name": "kororin2-mini-bossg",
+   "src": "design/cast/kororin-mini/mini-bossg.jpg"
+  },
+  {
+   "name": "kororin2-mini-brother",
+   "src": "design/cast/kororin-mini/mini-brother.jpg"
+  },
+  {
+   "name": "kororin2-mini-croco",
+   "src": "design/cast/kororin-mini/mini-croco.jpg"
+  },
+  {
+   "name": "kororin2-mini-ebi",
+   "src": "design/cast/kororin-mini/mini-ebi.jpg"
+  },
+  {
+   "name": "kororin2-mini-freezy",
+   "src": "design/cast/kororin-mini/mini-freezy.jpg"
+  },
+  {
+   "name": "kororin2-mini-gari",
+   "src": "design/cast/kororin-mini/mini-gari.jpg"
+  },
+  {
+   "name": "kororin2-mini-hatg",
+   "src": "design/cast/kororin-mini/mini-hatg.jpg"
+  },
+  {
+   "name": "kororin2-mini-hipokin",
+   "src": "design/cast/kororin-mini/mini-hipokin.jpg"
+  },
+  {
+   "name": "kororin2-mini-ika",
+   "src": "design/cast/kororin-mini/mini-ika.jpg"
+  },
+  {
+   "name": "kororin2-mini-kaiser",
+   "src": "design/cast/kororin-mini/mini-kaiser.jpg"
+  },
+  {
+   "name": "kororin2-mini-kani",
+   "src": "design/cast/kororin-mini/mini-kani.jpg"
+  },
+  {
+   "name": "kororin2-mini-kimorin",
+   "src": "design/cast/kororin-mini/mini-kimorin.jpg"
+  },
+  {
+   "name": "kororin2-mini-longg",
+   "src": "design/cast/kororin-mini/mini-longg.jpg"
+  },
+  {
+   "name": "kororin2-mini-mikie",
+   "src": "design/cast/kororin-mini/mini-mikie.jpg"
+  },
+  {
+   "name": "kororin2-mini-monban",
+   "src": "design/cast/kororin-mini/mini-monban.jpg"
+  },
+  {
+   "name": "kororin2-mini-onimonk",
+   "src": "design/cast/kororin-mini/mini-onimonk.jpg"
+  },
+  {
+   "name": "kororin2-mini-sapon",
+   "src": "design/cast/kororin-mini/mini-sapon.jpg"
+  },
+  {
+   "name": "kororin2-mini-shari",
+   "src": "design/cast/kororin-mini/mini-shari.jpg"
+  },
+  {
+   "name": "kororin2-mini-sister",
+   "src": "design/cast/kororin-mini/mini-sister.jpg"
+  },
+  {
+   "name": "kororin2-mini-uni",
+   "src": "design/cast/kororin-mini/mini-uni.jpg"
+  },
+  {
+   "name": "kororin2-mini-user",
+   "src": "design/cast/kororin-mini/mini-user.jpg"
   }
  ]
 }
