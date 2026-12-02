@@ -1,44 +1,6 @@
-# UI art — 2026-12-02T00:43:13.126Z
+# UI art — 2026-12-02T00:45:29.817Z
 
-Seedream 5.0 Pro / 40枚 / 約547円
+Seedream 5.0 Pro / 2枚 / 約6円
 
-- ✅ mvs14/c-ebi-point
-- ✅ mvs14/c-gari-peek
-- ✅ mvs14/c-gari-wave
-- ✅ mvs14/c-ika-enter
-- ✅ mvs14/c-k-ebi
-- ✅ mvs14/c-k-ika
-- ✅ mvs14/c-k-kani
-- ✅ mvs14/c-k-uni
-- ✅ mvs14/c-kani-dance
-- ✅ mvs14/c-kani-jump
-- ✅ mvs14/c-kim-back
-- ✅ mvs14/c-kim-dance
-- ✅ mvs14/c-kim-jump
-- ✅ mvs14/c-kim-stunned
-- ✅ mvs14/c-kim-surprised
-- ✅ mvs14/c-obolon
-- ✅ mvs14/c-pp-ebi
-- ✅ mvs14/c-pp-ika
-- ✅ mvs14/c-pp-kani
-- ✅ mvs14/c-pp-sapon
-- ✅ mvs14/c-pp-uni
-- ✅ mvs14/c-rf-ebi
-- ✅ mvs14/c-rf-ika
-- ✅ mvs14/c-rf-kani
-- ✅ mvs14/c-rf-uni
-- ✅ mvs14/c-sapon-climb
-- ✅ mvs14/c-sapon-dance
-- ✅ mvs14/c-sapon-mic
-- ✅ mvs14/c-sapon-peek
-- ✅ mvs14/c-sapon-tuna
-- ✅ mvs14/c-shari-groove
-- ✅ mvs14/c-shari-launch
-- ✅ mvs14/c-shari-peek
-- ✅ mvs14/c-shari-think
-- ✅ mvs14/c-uni-climb
-- ✅ mvs14/c-uni-dance
-- ✅ mvs14/inv-back
-- ✅ mvs14/inv-cheer
-- ✅ mvs14/inv-run
-- ✅ mvs14/inv-stand
+- ✅ mvs14/inv-dance
+- ✅ mvs14/inv-jump
