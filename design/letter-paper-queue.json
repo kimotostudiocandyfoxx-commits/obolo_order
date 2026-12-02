@@ -1,0 +1,44 @@
+{
+ "note": "依頼主 2026-12-02：マナジェムといっしょに渡される招待者の手紙の紙を、世界観に合ったいい紙の絵に（文字はアプリが上にのせる。3枚から選ぶ）",
+ "dir": "../../../design/cast/letter",
+ "png": false,
+ "redo": [],
+ "items": [
+  {
+   "id": "letter-paper-1",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false,
+   "refs": [],
+   "prompt": "A single sheet of luxurious aged handmade parchment paper for the invitation letter of a secret magical society that travels the cosmos, seen perfectly flat from directly above and filling the ENTIRE frame edge to edge (no table, no background, no shadow around it). Warm ivory-cream paper with soft natural fibres and faint scattered gold flecks, the edges slightly darker and gently aged; an elegant thin double gold-foil filigree border with tiny stars, crescent moons and compass-rose ornaments in the four corners; a very faint embossed celestial compass watermark in the middle at very low contrast. The whole middle area is plain and empty for handwriting: NO text, no letters, no numbers, no writing, no seal, no objects. Soft even light, high detail, elegant and mystical."
+  },
+  {
+   "id": "letter-paper-2",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false,
+   "refs": [],
+   "prompt": "A single sheet of luxurious aged handmade parchment paper for the invitation letter of a secret magical society that travels the cosmos, seen perfectly flat from directly above and filling the ENTIRE frame edge to edge (no table, no background, no shadow around it). Warm ivory-cream paper with soft natural fibres and faint scattered gold flecks, the edges slightly darker and gently aged; an elegant thin double gold-foil filigree border with tiny stars, crescent moons and compass-rose ornaments in the four corners; a very faint embossed celestial compass watermark in the middle at very low contrast. The whole middle area is plain and empty for handwriting: NO text, no letters, no numbers, no writing, no seal, no objects. Soft even light, high detail, elegant and mystical."
+  },
+  {
+   "id": "letter-paper-3",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false,
+   "refs": [],
+   "prompt": "A single sheet of luxurious aged handmade parchment paper for the invitation letter of a secret magical society that travels the cosmos, seen perfectly flat from directly above and filling the ENTIRE frame edge to edge (no table, no background, no shadow around it). Warm ivory-cream paper with soft natural fibres and faint scattered gold flecks, the edges slightly darker and gently aged; an elegant thin double gold-foil filigree border with tiny stars, crescent moons and compass-rose ornaments in the four corners; a very faint embossed celestial compass watermark in the middle at very low contrast. The whole middle area is plain and empty for handwriting: NO text, no letters, no numbers, no writing, no seal, no objects. Soft even light, high detail, elegant and mystical."
+  }
+ ]
+}
