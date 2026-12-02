@@ -27759,6 +27759,95 @@
         "design/mv-art/out/mvs5/roll-1-sapon.jpg"
       ],
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) EXACTLY ONE character, no others. EXTREME CLOSE-UP SIDE VIEW (profile) of Sa-pon (a block of salmon sashimi with orange flesh and white fat stripes, exactly like the reference): only the lower part of its face with its mouth, and its tiny orange hand holding a small gold microphone right in front of the mouth, the mouth slightly open as if starting to explain a secret; the salmon texture in sharp detail. Background: the Moon at night with pink and cyan party lights, heavily blurred bokeh. Vertical frame, the mouth and microphone fill the frame."
+    },
+    {
+      "id": "mvs15/c-rf-ika",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs14/c-ika-full.jpg",
+        "design/mv-art/out/mvs13/ika-gag-gekiga.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE BLUE (#0000FF) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo, glow, aura or sparkles outside its outline. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), crisp detail, over-the-top expression. The character: the GAG Ika-choro of the reference: a TALL (about 4 heads) white squid in 1970s gekiga manga style with heavy ink hatching, an ultra-serious square-jawed face, a long muscular white torso with an eight-pack and exactly TWO huge muscular WHITE arms, long tentacles reaching the ground, no legs. Pose: striding toward the camera on its tentacles, arms pumping, dead-serious face. LIGHTING: cool moonlight, blue rim. STYLE IS CRITICAL: draw it EXACTLY like the reference - black ink gekiga line art with heavy hatching and cross-hatching on white, like a 1970s manga page; NOT smooth 3D, NOT glossy, NOT realistic rendering. The background is pure blue #0000FF everywhere; no blue light on the character's edges."
+    },
+    {
+      "id": "mvs15/c-rf-uni",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/uni-ref.jpg",
+        "design/mv-art/out/mvs5/roll-4-uni.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE BLUE (#0000FF) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo, glow, aura or sparkles outside its outline. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), crisp detail, over-the-top expression. The character: Uni-maru, a round golden spiky sea urchin with orange uni on top. Pose: bouncing toward the camera, laughing. LIGHTING: cool moonlight, blue rim. The background is pure blue #0000FF everywhere; no blue light on the character's edges."
+    },
+    {
+      "id": "mvs15/c-rf-ebi",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/ebi-ref.jpg",
+        "design/mv-art/out/mvs5/roll-5-ebi.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE BLUE (#0000FF) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo, glow, aura or sparkles outside its outline. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), crisp detail, over-the-top expression. The character: Ebisuke, a chubby orange shrimp with long antennae and a fan tail. Pose: running toward the camera, over-excited. LIGHTING: cool moonlight, blue rim. The background is pure blue #0000FF everywhere; no blue light on the character's edges."
+    },
+    {
+      "id": "mvs15/c-rf-kani",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/kani-ref.jpg",
+        "design/mv-art/out/mvs5/roll-6-kani.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE BLUE (#0000FF) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo, glow, aura or sparkles outside its outline. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), crisp detail, over-the-top expression. The character: Kanibu, a round orange crab with big claws. Pose: scuttling toward the camera, claws waving. LIGHTING: cool moonlight, blue rim. The background is pure blue #0000FF everywhere; no blue light on the character's edges."
+    },
+    {
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "id": "mvs15/p21n",
+      "refs": [
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) BACKGROUND PLATE ONLY: NO characters, NO people, NO creatures, NO sushi, NO stall, NO buildings, nothing alive - characters will be composited later; keep open space in the lower middle. ON the Moon (grey cratered ground, black starry sky, the big blue Earth; NO moon in the sky). Warm golden festive sparkles and soft bokeh floating over the moon dust, low angle."
+    },
+    {
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "id": "mvs15/f-tuna-close",
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) No full characters: only Sa-pon's tiny orange hands. Setting: ON the Moon: grey moon dust, the blue Earth in the starry sky (no moon in the sky). NO stall, NO counter, NO lanterns, NO buildings. EXTREME CLOSE-UP of one piece of maguro (red tuna) nigiri lifted high up toward the Earth by tiny orange hands, glistening, divine golden sparkles. No other food."
     }
   ],
   "redo": []
