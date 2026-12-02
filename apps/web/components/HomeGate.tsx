@@ -132,10 +132,14 @@ function ResumeStory() {
   const [code, setCode] = useState('resume');
   useEffect(() => setCode(loadDay1()?.code ?? 'resume'), []);
   return (
-    <main className="pt-safe pb-safe flex min-h-svh flex-col items-center justify-center gap-5 bg-black px-8 text-center" style={{ fontFamily: SERIF }}>
-      <span className="text-xs tracking-[0.6em] text-amber-200/70">DAY 1</span>
-      <p className="text-xl tracking-wider text-amber-50">{m.gate.resumeTitle}</p>
-      <Link href={`/invite/${code}`} className="mt-2 rounded-full border border-amber-200/60 px-8 py-3 tracking-widest text-amber-100">
+    <main className="pt-safe pb-safe relative flex min-h-svh flex-col items-center justify-center gap-5 overflow-hidden bg-black px-8 text-center" style={{ fontFamily: SERIF }}>
+      {/* client 2026-12-02: the eclipse behind 「物語の続きがあります」; the words sit below its ring */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/onboarding/resume-eclipse.jpg" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(0,0,0,0.55)_75%)]" />
+      <span className="relative mt-[38svh] text-xs tracking-[0.6em] text-amber-200/70">DAY 1</span>
+      <p className="relative text-xl tracking-wider text-amber-50">{m.gate.resumeTitle}</p>
+      <Link href={`/invite/${code}`} className="relative mt-2 rounded-full border bg-black/30 backdrop-blur-[2px] border-amber-200/60 px-8 py-3 tracking-widest text-amber-100">
         {m.gate.resume}
       </Link>
     </main>
