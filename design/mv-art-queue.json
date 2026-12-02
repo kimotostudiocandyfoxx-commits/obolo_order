@@ -27744,6 +27744,21 @@
         "design/mv-art/ref/angel.jpg"
       ],
       "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) flying freely high above a sea of clouds, facing the viewer, BOTH ARMS SPREAD WIDE open and wings spread to their full span, the sun blazing behind him, white doves around, pure freedom. His face: bright, serene and enlightened, a calm knowing peaceful smile, radiant light on his face."
+    },
+    {
+      "id": "mvs14/f-sapon-mic-close",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/mvs5/roll-1-sapon.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) EXACTLY ONE character, no others. EXTREME CLOSE-UP SIDE VIEW (profile) of Sa-pon (a block of salmon sashimi with orange flesh and white fat stripes, exactly like the reference): only the lower part of its face with its mouth, and its tiny orange hand holding a small gold microphone right in front of the mouth, the mouth slightly open as if starting to explain a secret; the salmon texture in sharp detail. Background: the Moon at night with pink and cyan party lights, heavily blurred bokeh. Vertical frame, the mouth and microphone fill the frame."
     }
   ],
   "redo": []
