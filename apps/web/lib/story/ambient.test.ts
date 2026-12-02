@@ -49,7 +49,8 @@ describe('ambient table', () => {
 
   it('the spec planets are the ones the story uses', () => {
     const used = new Set(Object.values(DAYS).flatMap((s) => rowStills(s).map(([sc, im]) => planetOf(sc, im))));
-    for (const p of ['moon', 'saturn', 'jupiter', 'mercury', 'mars', 'venus', 'sun', 'uranus', 'neptune']) expect(used.has(p as never), p).toBe(true);
+    // (client 2026-12-02: Saturn's one talk, D04-S003, is staged as the cinema now — no row still on Saturn)
+    for (const p of ['moon', 'jupiter', 'mercury', 'mars', 'venus', 'sun', 'uranus', 'neptune']) expect(used.has(p as never), p).toBe(true);
   });
 
   it('layers are well formed (colours, alphas, at most 6 sky layers after the merge)', () => {
