@@ -1,10 +1,6 @@
-# UI art — 2026-12-02T03:46:20.271Z
+# UI art — 2026-12-02T07:15:11.775Z
 
-Seedream 5.0 Pro / 6枚 / 約88円
+Seedream 5.0 Pro / 2枚 / 約29円
 
-- ✅ tak2c-16-choir-wide
-- ✅ tak2c-17-choir-close
-- ✅ tak2c-18-conductor
-- ✅ tak2c-19-choir-swell
-- ✅ tak2s-03-statue-past
-- ✅ tak2s-07b-statue-feet
+- ✅ tak2e-10b-arms-wide
+- ✅ tak2w-09b-arms-up
