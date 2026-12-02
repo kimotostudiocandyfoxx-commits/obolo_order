@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BOOK_MAGICS, MAGIC, magicLearned, magicOfSpell, type Magic, type MagicId, type SavedSpell } from '@obolo/shared';
+import { BOOK_MAGICS, isWordSpell, MAGIC, magicLearned, magicOfSpell, type Magic, type MagicId, type SavedSpell } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { SwipeCarousel } from '@/components/SwipeCarousel';
 import { MagicMark } from './MagicMark';
@@ -54,7 +54,7 @@ const CSS = `
 @keyframes spellPalm{0%{opacity:0;transform:translateY(70px) scale(.2)}60%{opacity:1;transform:translateY(-10px) scale(1.04)}100%{opacity:1;transform:none}}
 @keyframes spellAbsorb{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1}85%{opacity:1;transform:translate(-50%,-245px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-250px) scale(.4)}}
 @keyframes spellMote{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-120px)}}
-.spell-page{border-style:solid;border-width:58px 34px 50px;border-image:url(${ART}/page.webp) 150 76 130 fill / 58px 34px 50px stretch}
+.spell-page{border-style:solid;border-width:52px 50px 48px;border-image:url(${ART}/page.webp) 176 165 160 fill / 52px 50px 48px stretch}
 .spell-ring{background:conic-gradient(from 0deg,transparent 0 12%,rgba(255,226,150,.95) 20%,transparent 32% 50%,rgba(255,240,200,.8) 62%,transparent 74%);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 89%,#000 95%,transparent 99%);mask:radial-gradient(closest-side,transparent 86%,#000 89%,#000 95%,transparent 99%);animation:spellTurn 7s linear infinite}
 .spell-mote{position:absolute;width:4px;height:4px;border-radius:9999px;background:radial-gradient(circle,#fff6d8,rgba(255,214,130,.0) 70%);animation:spellMote 5.5s ease-in infinite}
 @media (prefers-reduced-motion: reduce){[data-spellbook] *{animation:none!important}}
@@ -103,7 +103,7 @@ export function Medallion({ magic, lit, size, flash = 0, show = lit }: { magic: 
 }
 
 /** the carousel of medallions: the magic in the middle big under a turning ring of light, two either side */
-function MagicCarousel({ at, onAt, lit, show = lit, flash, big = 118, className = '' }: { at: number; onAt?: (k: number) => void; lit: (m: Magic) => boolean; /** its lit picture loaded (the story's, before it lights) */ show?: (m: Magic) => boolean; flash?: { id: MagicId; n: number } | null; big?: number; className?: string }) {
+function MagicCarousel({ at, onAt, lit, show = lit, flash, big = 118, reach = 2.2, className = '' }: { at: number; reach?: number; onAt?: (k: number) => void; lit: (m: Magic) => boolean; /** its lit picture loaded (the story's, before it lights) */ show?: (m: Magic) => boolean; flash?: { id: MagicId; n: number } | null; big?: number; className?: string }) {
   return (
     <SwipeCarousel
       items={BOOK_MAGICS}
@@ -112,7 +112,7 @@ function MagicCarousel({ at, onAt, lit, show = lit, flash, big = 118, className 
       at={at}
       onAt={onAt}
       step={0.27}
-      reach={2.2}
+      reach={reach}
       className={className}
       testid="spellbook-carousel"
       render={(m, { a, centre, ease }) => {
@@ -205,7 +205,8 @@ export function SpellBookSheet({ day, told = true, onClose, onCast, spells: give
             setOpen(null);
           }}
           lit={learned}
-          className="mx-[-34px] h-[150px] shrink-0"
+          reach={1.4}
+          className="mx-[-44px] h-[150px] shrink-0"
         />
         <div key={m.id} className="shrink-0 animate-[spellRise_0.4s_ease-out_both] text-center" data-testid={on ? `spellbook-page-${m.id}` : 'spellbook-page-unknown'}>
           <b className={`block text-[22px] leading-tight tracking-[0.12em] ${SERIF}`} style={{ color: on ? INK : '#6d5a4a', textShadow: on ? `0 0 14px ${m.color}, 0 1px 0 rgba(255,240,210,.7)` : undefined }}>
@@ -249,7 +250,7 @@ export function SpellBookSheet({ day, told = true, onClose, onCast, spells: give
                         {s.name}
                       </b>
                     </span>
-                    {!!s.tags.length && <span className="mt-0.5 block truncate pl-[20px] text-[11px] text-[#7a5a3c]">{s.tags.map((t) => `〈${t.ja}〉`).join('')}</span>}
+                    {!!s.tags.length && !isWordSpell(s.kind) && <span className="mt-0.5 block truncate pl-[20px] text-[11px] text-[#7a5a3c]">{s.tags.map((t) => `〈${t.ja}〉`).join('')}</span>}
                   </button>
                 </li>
               ))}
@@ -459,8 +460,10 @@ export function SpellBookIntro({ phase, bati, batiImage, onSparkle }: { phase: S
   const newest = on ? pageSpells(spells, pm.id)[0] : undefined;
   const showCarousel = phase !== 'appear';
   return (
-    <div className="pointer-events-none absolute inset-0 z-[9] animate-[fadeIn_0.5s_ease-out] overflow-hidden bg-[#05040b]/80 text-[#f4ead2]" data-spellbook data-testid="spellbook-intro" data-phase={phase}>
+    // over the scene and its people, under the line being said (the talk's bubbles sit low: the dark fades out there)
+    <div className="pointer-events-none absolute inset-0 z-[11] animate-[fadeIn_0.5s_ease-out] overflow-hidden text-[#f4ead2]" data-spellbook data-testid="spellbook-intro" data-phase={phase}>
       <style>{CSS}</style>
+      <span aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(5,4,11,.88) 0%, rgba(5,4,11,.86) 58%, rgba(5,4,11,.35) 74%, transparent 84%)' }} />
       <span aria-hidden className="mystic-motes absolute inset-0" />
       <Motes />
       <div className="pt-safe absolute inset-x-0 top-0 flex flex-col items-center px-5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 52px)' }}>
