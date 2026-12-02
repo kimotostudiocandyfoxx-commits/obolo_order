@@ -106,6 +106,25 @@ export function VoiceText({
   const live = useRef({ edit, value, locked, onTouch });
   live.current = { edit, value, locked, onTouch };
 
+  // client 2026-12-02: 〔けす〕 held down keeps taking characters away, faster and faster (as a phone's ⌫ does)
+  const held = useRef<{ t: ReturnType<typeof setTimeout> | null; n: number }>({ t: null, n: 0 });
+  const stopHold = () => {
+    if (held.current.t) clearTimeout(held.current.t);
+    held.current = { t: null, n: 0 };
+  };
+  const startHold = () => {
+    stopHold();
+    live.current.edit.del();
+    const tick = () => {
+      if (!live.current.value) return stopHold();
+      live.current.edit.del();
+      held.current.n++;
+      held.current.t = setTimeout(tick, held.current.n < 6 ? 110 : held.current.n < 20 ? 65 : 35);
+    };
+    held.current.t = setTimeout(tick, 450);
+  };
+  useEffect(() => stopHold, []);
+
   // the first time heard words are on the screen (on this device): one line says they can be fixed
   const [showHint, setShowHint] = useState(false);
   useEffect(() => {
@@ -266,8 +285,25 @@ export function VoiceText({
       </p>
       {sel && !locked && (
         // client 2026-11-30: 〔けす〕 at the right, under the end of the words (where a phone's ⌫ is), not in the middle
-        <div className={`flex w-full items-center justify-end gap-2 pr-1 ${toolClass}`} data-testid="voice-tools">
-          <button type="button" className={btn} onClick={edit.del} disabled={!range && sel.a === 0} data-testid={range ? 'voice-del-range' : 'voice-del'}>
+        // client 2026-12-02: further to the right edge
+        <div className={`-mr-3 flex w-[calc(100%+0.75rem)] items-center justify-end gap-2 pr-0 ${toolClass}`} data-testid="voice-tools">
+          <button
+            type="button"
+            className={`${btn} touch-none`}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              e.preventDefault();
+              (e.currentTarget as HTMLButtonElement).setPointerCapture?.(e.pointerId);
+              startHold();
+            }}
+            onPointerUp={stopHold}
+            onPointerCancel={stopHold}
+            onLostPointerCapture={stopHold}
+            onContextMenu={(e) => e.preventDefault()}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), edit.del())}
+            disabled={!range && sel.a === 0}
+            data-testid={range ? 'voice-del-range' : 'voice-del'}
+          >
             <EraseGlyph />
             {range ? EDIT_WORDS.delRange : EDIT_WORDS.del}
           </button>
