@@ -685,10 +685,10 @@ export const DAY2: Step[] = [
   // → {bati}'s chat
   { t: 'sprite', image: '@bati' },
   { t: 'face', who: '@bati', expr: 'sparkle' },
-  // client 2026-12-01: about the food {neo} chose — one question, one answer, then on (voiced at once: live)
-  { t: 'say', who: 'バティ', text: '{food}で、聞きたいこと、ある？', live: true },
+  // client 2026-12-01: about the food {neo} chose — one question, one answer, then on. Client 2026-12-02: the question is
+  // {bati}'s first bubble IN the chat, with its voice (no longer a story line before it)
   // {neo} asks once; {bati} looks it up and answers — one round (client 2026-12-01; saves f_d03_bati_talk)
-  { t: 'batitalk', first: true },
+  { t: 'batitalk', first: true, opening: '{food}で、聞きたいこと、ある？' },
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
   // M-R380 (client 2026-12-01): {bati}'s 「『覚えといて』って言ってね」 is cut

@@ -12,13 +12,14 @@ import { Figure } from './Figure';
  */
 export const OTS_BACK = {
   /** its centre, as a fraction of the width */
-  x: 0.9,
+  x: 0.86,
   /** its feet, below the stage's bottom, and its height: in stage heights */
-  drop: 1.15,
-  h: 2.05,
+  // client 2026-12-02: bigger and nearer (「遠近法的に考えるとかなりちっちゃい…でかくて手前側の右側にぼやかして」)
+  drop: 1.3,
+  h: 2.3,
   /** its box's width, as a fraction of the screen's */
   w: 0.8,
-  filter: 'blur(3.5px) brightness(.9)',
+  filter: 'blur(4.5px) brightness(.88)',
 } as const;
 
 /** the talk stage's height and its bottom (the dock under it) for a screen h tall (TalkScene's, without the keyboard) */

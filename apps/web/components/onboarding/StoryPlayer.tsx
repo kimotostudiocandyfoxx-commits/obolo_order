@@ -2065,6 +2065,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           image={v.batiImage}
           faces={v.batiFaces}
           first={!!step.first}
+          opening={step.opening ? sayText('バティ', step.opening, v) : undefined}
           spell={!!step.spell}
           me={v.look}
           muted={muted || mix.voice === 0}

@@ -27,7 +27,7 @@ import { bargeIn } from '@/lib/voice/barge';
 /** PROVISIONAL wording: what the mic is doing now */
 export const MIC_PHASE_WORDS: Record<HearPhase, string> = {
   opening: 'マイクをひらいているよ…',
-  listening: '聞いているよ。話してね',
+  listening: 'マイクに口を近づけてゆっくり話してね', // client 2026-12-02 (was 「聞いているよ。話してね」)
   hearing: '聞こえているよ',
   // client 2026-12-01: only the recorder's last piece is on its way then (a second or so): three dots, no words
   thinking: '',

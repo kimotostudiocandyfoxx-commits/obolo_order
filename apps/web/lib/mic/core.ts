@@ -224,7 +224,7 @@ const leaveApp = (env: MicEnv) => (env.os === 'ios' ? 'Safariで開く' : 'ブ�
 export const RECORD_NOTICE = '声は、文字にするためだけに使って、保存しないよ';
 /** the same, in the story's polite register */
 /** client 2026-12-02: shown while the mic listens (the voice answers of the story) */
-export const MIC_NEAR = 'マイクに口を近づけて話してね';
+export const MIC_NEAR = 'マイクに口を近づけてゆっくり話してね';
 export const RECORD_NOTICE_POLITE = '声は、文字にするためだけに使います。保存はしません。';
 const RECORD_NOTICE_KEY = 'obolo.mic.recordNotice';
 /** true the first time on this device (and marks it said) */

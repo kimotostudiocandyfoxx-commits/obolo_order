@@ -39,7 +39,7 @@ function loadTalks(): Talk[] {
 type Msg = { id: number; who: 'me' | 'bati'; text: string; q?: string; picture?: BuddyPicture | null; picLoading?: boolean; noPic?: boolean; drawn?: string; sources?: BuddySource[]; face?: TalkFace; motion?: TalkMotion; faces?: TalkBeat[] };
 const EXAMPLES = ['ビッグバンって、いつ起きたの？', 'ブラックホールの正体って、なに？', '宇宙の果てって、あるの？'];
 
-export function BatiChat(props: Parameters<typeof BatiChatFull>[0] & { muted?: boolean }) {
+export function BatiChat(props: Parameters<typeof BatiChatFull>[0] & { muted?: boolean; opening?: string }) {
   return props.first ? <BatiFirstTalk {...props} /> : <BatiChatFull {...props} />;
 }
 
@@ -58,15 +58,31 @@ const sentences = (t: string) => (t.match(/[^。！？!?\n]+[。！？!?]*/g) ??
  * (none looked for, none drawn, no map) — words and the pages they were looked up on only. One small line at the
  * bottom says the answers can be wrong. Nothing is kept, no numbers.
  */
-function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: { bati: string; neo: string; image?: string; faces?: Partial<Record<string, string>>; me?: string; muted?: boolean; onDone: () => void }) {
-  const [msgs, setMsgs] = useState<Msg[]>([]); // its first words were said as a story line just before (no second time)
+function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, opening, onDone }: { bati: string; neo: string; image?: string; faces?: Partial<Record<string, string>>; me?: string; muted?: boolean; opening?: string; onDone: () => void }) {
+  // client 2026-12-02: {bati}'s question (「{food}で、聞きたいこと、ある？」) is its first bubble here, said aloud
+  const [msgs, setMsgs] = useState<Msg[]>(() => (opening ? [{ id: 0, who: 'bati', text: opening }] : []));
   const [, setFace] = useState<string>('sparkle');
   const [casting, setCasting] = useState(false);
   const [rounds, setRounds] = useState(0);
   const [talk, setTalk] = useState({ listening: false, keyboard: false });
   // a look changed meanwhile (on the Moon) wins
-  const { me: auth } = useAuth();
+  const { me: auth, setMe } = useAuth();
   const changed = auth?.bati?.imageUrl && image && auth.bati.imageUrl !== image ? auth.bati : null;
+  // client 2026-12-02: your back is your own look's (painted on the server after the look is decided — it may come
+  // while the day goes on): read the account again until it is there (a few minutes at most)
+  const noBack = !!auth && !auth.lookBack && !!auth.avatarUrl;
+  useEffect(() => {
+    if (!noBack) return;
+    let n = 0;
+    const t = setInterval(() => {
+      if (++n > 30) return clearInterval(t);
+      void getApi()
+        .me()
+        .then((u) => u.lookBack && (setMe(u), clearInterval(t)))
+        .catch(() => undefined);
+    }, 6000);
+    return () => clearInterval(t);
+  }, [noBack, setMe]);
   // the voice: one sentence after another, each played as soon as it is made — through Web Audio (M-R239: quiet with
   // the silent switch on; the AudioContext is let out by the tap that asked)
   const playing = useRef<Clip | null>(null);
@@ -91,6 +107,10 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: {
       await Promise.race([clip.done, new Promise((r) => setTimeout(r, 15_000))]);
     }
   };
+  useEffect(() => {
+    if (opening) void sayAloud(opening);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** inside the tap: let the AudioContext out, so the later plays are allowed */
   const openVoice = () => {
     if (!muted) unlockAudio();

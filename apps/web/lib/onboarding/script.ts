@@ -136,7 +136,7 @@ export type Step =
   /** waits until the MV's song has ended (at once if it has, or was never heard); the last picture stays */
   | { t: 'mvend' }
   /** 〔💬 バティに聞く〕: the chat with Bati (D03-S008 first, later on the Moon); `first` shows the how-to and the free first picture */
-  | { t: 'batitalk'; first?: boolean; /** Obolo Order (L2 Moon, M-R166): 〔📖 記す〕 under answers */ spell?: boolean }
+  | { t: 'batitalk'; first?: boolean; /** client 2026-12-02: {bati}'s first bubble in the chat, said aloud (its manner; names filled) */ opening?: string; /** Obolo Order (L2 Moon, M-R166): 〔📖 記す〕 under answers */ spell?: boolean }
   // --- the stage's directions (production UI 3, 2026-10-15) ---
   /** 〔カメラ：寄る／引く／揺れ〕 on the background; `focus` = where it moves in ("50% 30%") */
   | { t: 'cam'; move: 'in' | 'out' | 'shake'; focus?: string }
