@@ -454,7 +454,11 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   // the Fish model (if any) is made before the parallel run
   for (const j of todo) if (j.s.fish && !j.s.model) await fishModel(j.s, j.name, names).catch((e) => log.push(`- ❌ ${j.name}: ${String(e).slice(0, 200)}`));
   await pool(todo, 4, async (j) => {
-    const file = `/story/voices/lines/${j.key}.mp3`;
+    // client 2026-12-02 (「陰と陽」 still かげ after two retakes): a retake gets a NEW file name — phones and the CDN keep a
+    // voice file for a while (next.config: lines/ max-age 1 h + stale 1 day), so a take written over the old name could
+    // still be heard as the old one; the manifest (no-cache) points at the new name at once
+    const before = manifest[j.key];
+    const file = before ? `/story/voices/lines/${j.key}-${Date.now().toString(36)}.mp3` : `/story/voices/lines/${j.key}.mp3`;
     try {
       const tmp = join(PUB, `${file}.new.mp3`);
       // a take that is far too short for its words was cut off by the voice service: try again (keep the longest)
@@ -472,6 +476,8 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
       }
       renameSync(tmp, join(PUB, file));
       manifest[j.key] = file;
+      // the take of before goes once nothing points at it
+      if (before && before !== file && !Object.values(manifest).includes(before) && existsSync(join(PUB, before))) rmSync(join(PUB, before));
       made++;
       if (made % 25 === 0) writeFileSync(manifestPath, JSON.stringify(manifest));
     } catch (e) {
@@ -494,11 +500,11 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   // every line file at the current tempo, without silence at the head (files made this run already are)
   const tempoPath = join(STORY, 'voices/tempo.json');
   const tempoOf = json<Record<string, number>>(tempoPath, {});
-  for (const j of todo) tempoOf[`/story/voices/lines/${j.key}.mp3`] = TEMPO;
+  for (const j of todo) if (manifest[j.key]) tempoOf[manifest[j.key]] = TEMPO;
   // the takes of this run had their pauses cut in finish() (the files of before: voice-pauses.ts)
   const pausesPath = join(STORY, PAUSES_FILE);
   const pausesOf = json<Record<string, number>>(pausesPath, {});
-  for (const j of todo) if (manifest[j.key] === `/story/voices/lines/${j.key}.mp3`) pausesOf[manifest[j.key]] = 1;
+  for (const j of todo) if (manifest[j.key]?.startsWith(`/story/voices/lines/${j.key}`)) pausesOf[manifest[j.key]] = 1;
   let retimed = 0;
   for (const file of ONLY ? [] : new Set(Object.values(manifest))) {
     const had = tempoOf[file] ?? 1;

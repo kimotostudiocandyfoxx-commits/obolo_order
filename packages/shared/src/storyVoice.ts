@@ -123,6 +123,11 @@ export const STORY_READINGS: [RegExp, string][] = [
  * The names are said 平板 (flat, no fall — the way a mascot's name like 「ガチャピン」 is said).
  */
 export const STORY_LINE_READINGS: Record<string, { say: string; hint?: string }> = {
+  // client 2026-12-02, the third time (the voice kept saying かげとよう): written out in hiragana, and said how
+  '月と、太陽。、、、陰と陽の力で、このたまごは、生まれた。': {
+    say: '月と、太陽。、、、いんとようの力で、このたまごは、生まれた。',
+    hint: 'The word 「いんとよう」 is 陰と陽 (yin and yang): say it exactly as written in hiragana, い・ん・と・よ・う ("in to you") — never かげ (kage).',
+  },
   '俺の名前はOBOLON、双子座だ。': {
     say: '俺の名前は、オボロン。双子座だ。',
     hint: 'Pronounce the name 「オボロン」 (OBOLON) as one calm Japanese proper noun with a HEAD-HIGH (atamadaka) pitch accent: the first mora オ is high and the pitch falls right after it — オ high, ボ・ロ・ン low (like 「メロン」「ライオン」) — never English-like, never flat. 「双子座」 is ふたござ.',
