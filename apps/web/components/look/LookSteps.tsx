@@ -425,7 +425,7 @@ export interface Bowl {
  * Client 2026-11-29: the background of the latest {bati} chat (BatiFirstTalk / AtelierChat) — the Moon temple with its
  * water bowl (TEMPLE_PLATE), not blurred, covering the screen; the children are placed by the bowl's place on it.
  */
-export function TemplePlate({ children }: { children: (bowl: Bowl) => ReactNode }) {
+export function TemplePlate({ children, zoom = 1 }: { children: (bowl: Bowl) => ReactNode; /** the camera's push in on the bowl (it stays where it is; the temple grows round it) */ zoom?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ W: number; H: number } | null>(null);
   useEffect(() => {
@@ -445,13 +445,17 @@ export function TemplePlate({ children }: { children: (bowl: Bowl) => ReactNode 
   const ph = pw / a;
   const ox = (W - pw) / 2;
   const oy = (H - ph) / 2;
-  const bowl: Bowl = { x: ox + TEMPLE_PLATE.bowl.u * pw, y: oy + TEMPLE_PLATE.bowl.v * ph, w: TEMPLE_PLATE.bowl.w * pw, W, H };
+  const bx = ox + TEMPLE_PLATE.bowl.u * pw;
+  const by = oy + TEMPLE_PLATE.bowl.v * ph;
+  const bowl: Bowl = { x: bx, y: by, w: TEMPLE_PLATE.bowl.w * pw * zoom, W, H };
   return (
     <div ref={box} className="absolute inset-0 z-20 overflow-hidden bg-[#05060f] text-amber-50" data-testid="look-steps">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={TEMPLE_PLATE.src} alt="" aria-hidden className="absolute max-w-none" style={{ left: ox, top: oy, width: pw, height: ph }} />
-      {/* the water glows a little: the projector of the look */}
-      <span aria-hidden className="holo-pool absolute rounded-[50%]" style={{ left: bowl.x - bowl.w * 0.42, top: bowl.y - bowl.w * 0.1, width: bowl.w * 0.84, height: bowl.w * 0.2 }} />
+      <div className="absolute inset-0" style={{ transform: `scale(${zoom})`, transformOrigin: `${bx}px ${by}px`, transition: 'transform 3.2s cubic-bezier(.4,.1,.2,1)' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={TEMPLE_PLATE.src} alt="" aria-hidden className="absolute max-w-none" style={{ left: ox, top: oy, width: pw, height: ph }} />
+        {/* the water glows a little: the projector of the look */}
+        <span aria-hidden className="holo-pool absolute rounded-[50%]" style={{ left: bx - (bowl.w / zoom) * 0.42, top: by - (bowl.w / zoom) * 0.1, width: (bowl.w / zoom) * 0.84, height: (bowl.w / zoom) * 0.2 }} />
+      </div>
       {/* a soft dark at the top and the bottom, so the bubble and the controls read (the plate itself stays sharp) */}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
       <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/75 via-black/40 to-transparent" />
