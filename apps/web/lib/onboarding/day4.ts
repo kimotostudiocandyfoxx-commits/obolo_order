@@ -1,5 +1,5 @@
 import { kimorinBack } from './kimorinBack';
-import { learnMagic } from './magics';
+import { learnMagic, SPELLBOOK_APPEARS } from './magics';
 import type { Step } from './script';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D4_NEW, D4_STAMP, d4Atelier, journeyNotes, withNewHomes } from './newHomeScenes';
@@ -170,11 +170,12 @@ const DAY4_OLD: Step[] = [
       { t: 'say', who: 'バティ', text: '魔法陣、ちょっと焦げちゃった……。言葉は残ってるよ。もう1回やる？　字だけにする？' },
       { t: 'say', who: 'OBOLON', text: '、、、字だけのアートも、ある。' },
       { t: 'say', who: 'バティ', text: 'Bluenaに、しまったよ！' },
-      // R12: the art's spell goes into {bati}'s spell book (it opens over the bowl, takes the talismans in, closes)
-      { t: 'say', who: 'バティ', text: 'いまのスペルは、スペルブックにしまっておくね。また使いたくなったら、「スペルブック出して」って言ってね！' },
+      // (M-R389: the art's spell goes into the スペルブック after the talk — the book's first appearance, SPELLBOOK_APPEARS)
       { t: 'say', who: 'バティ', text: 'わかった！　直してみるね！' },
     ],
   },
+  // M-R389 (client 2026-12-02): the スペルブック appears for the first time, out of {bati}'s palm; the art's spell goes in
+  ...SPELLBOOK_APPEARS,
   { t: 'notice', text: 'アートを、Bluenaの額の棚にしまいました。{neo}だけの作品集です。誰にも送られていません' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、作ったアートは、飛ばせる。誰に見せるかは、{name}が、選べ。' },

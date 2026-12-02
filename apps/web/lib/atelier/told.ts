@@ -1,4 +1,6 @@
 import { loadDay } from '@/lib/onboarding/progress';
+import { SPELLBOOK_DAY } from '@obolo/shared';
+import { SPELLBOOK_SHOWN } from '@/lib/onboarding/magics';
 import { MAKE_TOLD } from '@/lib/onboarding/workshop';
 import { UNLOCK_DAY } from './unlock';
 
@@ -21,4 +23,16 @@ export function kindToldToday(
   const day = me.journeyDay;
   if (day < FIRST || day > LAST || me.journeyCompletedAt) return true;
   return read(day, me.id)?.answers?.[MAKE_TOLD] === 'true';
+}
+
+/**
+ * M-R389 (client 2026-12-02): the スペルブック first appears on day 4 (D05-S007; the story value SPELLBOOK_SHOWN). On
+ * that day the Moon atelier's book button waits until the story has reached it (@obolo/shared spellBookGiven).
+ */
+export function spellBookShownToday(
+  me: { id: string; journeyDay: number; journeyCompletedAt: string | null; story?: Record<string, string> | null } | null | undefined,
+  read: (day: number, userId: string) => { answers?: Record<string, string> } | null = loadDay,
+): boolean {
+  if (!me || me.journeyCompletedAt || me.journeyDay !== SPELLBOOK_DAY) return true;
+  return me.story?.[SPELLBOOK_SHOWN] === 'true' || read(SPELLBOOK_DAY, me.id)?.answers?.[SPELLBOOK_SHOWN] === 'true';
 }

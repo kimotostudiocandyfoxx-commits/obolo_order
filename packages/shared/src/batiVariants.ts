@@ -50,6 +50,31 @@ export const BATI_VARIANTS: Record<string, BatiVariantSet> = {
     galcool: "……よ。",
     galkansai: "……やっほー！",
   },
+  // M-R389 (client 2026-12-02): day 4 (D05-S007), the スペルブック's first appearance
+  "このスペル、いいね！　とっておきたいな、、、": {
+    teinei: "このスペル、いいデスね！　とっておきたいな、、、",
+    kansai: "このスペル、ええやん！　とっておきたいな、、、",
+    cool: "このスペル、いいな。とっておきたいな、、、",
+    mellow: "このスペル、いいねぇ。とっておきたいな、、、",
+    amae: "このスペル、いいね！　とっておきたいなぁ、、、",
+    gal: "このスペル、よすぎ！　とっておきたいな、、、",
+    galfuwa: "このスペル、いいね〜！　とっておきたいな、、、",
+    galane: "このスペル、いいじゃん！　とっておきたいな、、、",
+    galcool: "このスペル、いいね。とっておきたいな、、、",
+    galkansai: "このスペル、ええやん！　とっておきたいな、、、",
+  },
+  "もう、3つも覚えたんだ！": {
+    teinei: "もう、3つも覚えたんデス！",
+    kansai: "もう、3つも覚えたんや！",
+    cool: "もう、3つも覚えた。",
+    mellow: "もう、3つも覚えたんだねぇ。",
+    amae: "もう、3つも覚えたんだ！",
+    gal: "もう、3つも覚えたんだけど！",
+    galfuwa: "もう、3つも覚えたんだ〜！",
+    galane: "もう、3つも覚えたんだ！",
+    galcool: "もう、3つも覚えた。",
+    galkansai: "もう、3つも覚えたんや！",
+  },
   // M-R334 (day 2 rebuilt, client 2026-11-27): the voice remembered, the evolution's spell and the decided look
   "{name}の声、おぼえたよ！": {
     teinei: "{name}さんの声、おぼえマシタ！",
