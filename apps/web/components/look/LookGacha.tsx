@@ -486,7 +486,7 @@ const orbFill = (c: GachaColour): string =>
     : 'radial-gradient(circle at 34% 28%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.2) 16%, transparent 40%), conic-gradient(from 20deg, #ff5a6e, #ffb347, #ffe66d, #7be495, #5ad1ff, #7a7cff, #d77bff, #ff5a6e)';
 const orbGlow = (c: GachaColour): string => (c.hex ? (c.id === 'black' ? 'rgba(140,130,200,0.55)' : c.hex) : 'rgba(255,255,255,0.85)');
 /** the painted magic glass orb of each colour (design/orb-art-queue.json): painted on black, laid on with `screen` */
-const orbArt = (c: GachaColour) => `/look/gacha/orbs/${c.id}.jpg`;
+const orbArt = (c: GachaColour) => `/look/gacha/orbs/${c.id}.webp`;
 /** sparkles round an orb: angle (deg), distance (share of the orb), delay (s) */
 const MOTES: [number, number, number][] = [[-40, 0.62, 0], [70, 0.58, 0.9], [200, 0.66, 1.7]];
 const SPARKS = Array.from({ length: 14 }, (_, k) => ({ a: k * (360 / 14) + (k % 2 ? 9 : -6), d: 70 + ((k * 37) % 50) }));
@@ -545,7 +545,7 @@ function ColourOrbs({ bowl, line, onPick }: { bowl: Bowl; line: StepLine; onPick
                 onLoad={() => setArt((a) => ({ ...a, [c.id]: true }))}
                 onError={() => setArt((a) => ({ ...a, [c.id]: false }))}
                 className="orb-breath pointer-events-none absolute left-1/2 top-1/2 max-w-none"
-                style={{ width: size * 1.75, height: size * 1.75, transform: 'translate(-50%, -50%)', mixBlendMode: 'screen', opacity: art[c.id] ? 1 : 0, transition: 'opacity 0.6s', animationDelay: `${-k * 0.45}s`, filter: me ? 'brightness(1.45)' : undefined }}
+                style={{ width: size * 1.75, height: size * 1.75, transform: 'translate(-50%, -50%)', opacity: art[c.id] ? 1 : 0, transition: 'opacity 0.6s', animationDelay: `${-k * 0.45}s`, filter: me ? 'brightness(1.45)' : undefined }}
               />
               {/* sparkles twinkling round it */}
               {!chosen &&
