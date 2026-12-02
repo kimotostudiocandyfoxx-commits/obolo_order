@@ -41,8 +41,11 @@ describe('client 2026-12-01: the Sushimon have about five more Saturn lines each
         expect(existsSync(file(w.url!)), w.url!).toBe(true);
         expect(statSync(file(w.url!)).size, w.url!).toBeGreaterThan(5000);
       }
-    // a resident has their one line
-    expect(castSaturnWorks(castByKey('brother')!, 'oshi', at)).toHaveLength(1);
+    // M-R396 (client 2026-12-02): the takoyaki siblings have eight tips each after their own line (ids up to -9)
+    expect(castSaturnWorks(castByKey('brother')!, 'oshi', at)).toHaveLength(9);
+    expect(castSaturnWorks(castByKey('sister')!, 'oshi', at).at(-1)?.id).toBe('cast-sister-saturn-9');
+    // someone else of the cast has their one line
+    expect(castSaturnWorks(castByKey('kaiser')!, 'oshi', at)).toHaveLength(1);
   });
 
   it('M-R395: いかチョロ\'s kororin says 「連帯保証人を探しています。」 first', () => {
