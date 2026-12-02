@@ -1,6 +1,6 @@
 import { Body, Controller, Headers, HttpCode, Inject, Ip, Post, Req } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { rateLimit } from '../common/rate-limit';
@@ -60,16 +60,27 @@ export class AdminStandInInviterController {
     const m = await this.media.storeImage(u.id, 'avatar', mime, Buffer.from(await r.arrayBuffer()), `${req.protocol}://${req.get('host')}`);
     const j = { ...((u.onboardingJson ?? {}) as Record<string, string>), 'look.standee': m.url, 'look.standee.of': m.url, 'look.icon': m.url };
     await this.db.write.update(users).set({ avatarUrl: m.url, onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, u.id));
+    // the name as written on the invitations, with or without its spaces (「木元 駿之介」「木元駿之介」「木元　駿之介」)
+    const bare = (col: typeof invites.inviterName | typeof users.invitedByName) => sql`regexp_replace(coalesce(${col}, ''), '[[:space:]　]', '', 'g')`;
+    const key = b.name.replace(/[\s　]/g, '');
     const inv = await this.db.write
       .update(invites)
       .set({ inviterUserId: u.id })
-      .where(and(eq(invites.inviterName, b.name), isNull(invites.inviterUserId)))
-      .returning({ id: invites.id });
+      .where(and(sql`${bare(invites.inviterName)} = ${key}`, isNull(invites.inviterUserId)))
+      .returning({ id: invites.id, status: invites.status, accepted: invites.acceptedUserId });
+    // the members who came in by those invitations (or by that name), whoever they were told invited them
+    const accepted = (await this.db.write.select({ id: invites.acceptedUserId }).from(invites).where(eq(invites.inviterUserId, u.id)))
+      .map((r) => r.id)
+      .filter((x): x is string => !!x);
     const members = await this.db.write
       .update(users)
       .set({ invitedByUserId: u.id })
-      .where(and(eq(users.invitedByName, b.name), isNull(users.invitedByUserId)))
+      .where(and(isNull(users.invitedByUserId), or(sql`${bare(users.invitedByName)} = ${key}`, accepted.length ? inArray(users.id, accepted) : sql`false`)))
       .returning({ id: users.id });
-    return { ok: true, id: u.id, picture: m.url, invites: inv.length, members: members.length };
+    // for the operators: the other invitations still without an inviter account, by name and state
+    const others = await this.db.write.execute<{ name: string | null; status: string; n: number }>(
+      sql`SELECT inviter_name AS name, status, count(*)::int AS n FROM invites WHERE inviter_user_id IS NULL GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 20`,
+    );
+    return { ok: true, id: u.id, picture: m.url, invites: inv.map((i) => i.status), members: members.length, others: others.rows };
   }
 }
