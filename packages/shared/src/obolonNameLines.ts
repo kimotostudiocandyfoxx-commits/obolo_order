@@ -39,7 +39,6 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   yes('この卵にマナと、愛が、加われば、、、{name}だけの旅の相方、バティが、生まれる。', 'この卵にマナと、愛が、加われば、、、旅の相方、バティが、生まれる。'),
   no('次は、、、{name}だ。好きな食べ物は？'), // the turn moves from KIMORIN to the member: the name is the point
   yes('{name}も、、、名前を、つけてやれ。', '名前を、つけてやれ。'),
-  yes('{name}、{bati}。、、、こっちへ来い。', 'こっちへ来い。'),
   // client 2026-12-02: the Moon plaza after the first chat
   no('あれは、、、{name}を招待した、{inviter}だ。'), // 「招待した」 without whom does not stand
   yes('{name}、、、手紙をもらったお返しに、一言、送ってみよう。', '手紙をもらったお返しに、一言、送ってみよう。'),

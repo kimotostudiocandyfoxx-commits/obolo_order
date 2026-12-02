@@ -226,7 +226,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     const t = kinds(steps);
     expect(t).not.toContain('riddles');
     const scenes = steps.filter((s): s is Extract<Step, { t: 'scene' }> => s.t === 'scene').map((s) => s.id);
-    expect(scenes.slice(scenes.indexOf('D03-S003'))).toEqual(['D03-S003', 'D03-S004', 'D03-S004d', 'D03-S005', 'D03-S005b', 'D03-S008', 'D03-S009']);
+    expect(scenes.slice(scenes.indexOf('D03-S003'))).toEqual(['D03-S003', 'D03-S004', 'D03-S004d', 'D03-S005', 'D03-S008', 'D03-S009']);
     const at = (f: (s: Step) => boolean) => steps.findIndex(f);
     const say = (text: string) => at((s) => s.t === 'say' && s.text === text);
     const order = [
@@ -252,8 +252,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       // client 2026-12-01: {bati} says its name in its own voice; no step round after the four (its look is chosen there)
       say('ボクの名前は、{bati}！　{neo}、これからよろしくね！'),
       t.indexOf('baticard'),
-      say('魔法を唱える時は、、、この器の前に、来るんだ。'),
-      say('……うんちピンポンくんも、負けていませんよ。'),
+      // client 2026-12-02: the talk at the bowl after the card (「こっちへ来い」…「うんちピンポンくんも…」) is cut
       t.indexOf('batitalk'),
     ];
     expect(order.every((x, k, a) => x > -1 && (k === 0 || x > a[k - 1])), JSON.stringify(order)).toBe(true);

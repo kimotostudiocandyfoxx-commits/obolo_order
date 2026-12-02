@@ -650,25 +650,9 @@ export const DAY2: Step[] = [
   { t: 'caption', text: '{bati}が相方になった' },
   // M-R217: the {bati} card, in the chat (it is kept on Bluena's first shelf too)
   { t: 'baticard' },
-  { t: 'face', who: '@bati', expr: 'smile' },
-  // M-R361 (client 2026-11-29): {bati} speaks in the voice the client chose and never learns or copies {name}'s — the
-  // voice-taking (OBOLON's 「声を、聞かせてやれ」, the ring, 「{name}の声、おぼえたよ！」) is gone
-  // 黒い球が、床の真ん中の、水を張った大きな丸い器のほうへ向く
-  { t: 'still', image: 's/d2-moon-in' },
-  { t: 'sprite', image: ['obolon', '@bati'] },
-  { t: 'say', who: 'OBOLON', text: '{name}、{bati}。、、、こっちへ来い。' }, // {name}と{bati}が、器の前へ。器の水に、二人の姿が映る
-  { t: 'say', who: 'OBOLON', text: '魔法を唱える時は、、、この器の前に、来るんだ。' },
+  // client 2026-12-02: the talk from here to 「{bati}は、旅をするごとに…」 is cut (「こっちへ来い」「魔法を唱える時は…」
+  // 「いい相方だ」, KIMORIN's 「うんちピンポンくんも…」); the name, its line and the card stay
 
-  // M-R334: {bati}'s evolution — one rule: say how to change it from the look it has now; up to 4 steps (M-R364), each
-  // {mana_step} from the gem; 〔{bati}の姿はこれだ〕／〔進化させる〕 after every step
-  { t: 'scene', id: 'D03-S005b' }, // {bati}の進化
-  // client 2026-12-01: {bati}'s look was chosen out of the four (HatchStep) — no step round to change it again here
-  { t: 'sprite', image: ['obolon', '@bati'] },
-  { t: 'say', who: 'OBOLON', text: '、、、いい相方だ。' },
-  { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
-  { t: 'say', who: 'KIMORIN', text: '……うんちピンポンくんも、負けていませんよ。' },
-
-  // M-R338: the looks are decided already; OBOLON says {bati} looks things up, and {neo} (the day-1 name) asks freely (1〜2 rounds)
   { t: 'scene', id: 'D03-S008' }, // 調べるのが得意な{bati}
   { t: 'still', image: 's/moon-temple' },
   { t: 'sprite', image: '@bati' },
@@ -703,7 +687,7 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/d2-moon-in', fade: 0.6 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '今後、{bati}とは、、、月で、いつでも話せる。' },
-  { t: 'say', who: 'KIMORIN', text: 'うんちピンポンし放題、、、最高です。' },
+  { t: 'say', who: 'KIMORIN', text: 'それは、、、最高です。' }, // client 2026-12-02 (was 「うんちピンポンし放題、、、最高です。」)
   { t: 'say', who: 'OBOLON', text: 'そして、、、月にいるダチとも、いつでも話せる。' },
   { t: 'say', who: 'KIMORIN', text: 'ダチ？' },
   { t: 'say', who: 'OBOLON', text: 'ああ。ダチが集まる広場がある。、、、こっちだ。ついてこい。' },
