@@ -38,17 +38,18 @@ export const BATI_VARIANTS: Record<string, BatiVariantSet> = {
   ...ART_TITLE_VARIANTS,
   // story 2026-11-25: グッズ in the Moon atelier and a game's case art (goods.ts; PROVISIONAL)
   ...GOODS_VARIANTS,
-  "……やぁ！": {
-    teinei: "……こんにちは！",
-    kansai: "……まいど！",
-    cool: "……よう。",
-    mellow: "……やぁ！",
-    amae: "……えへへ、やぁ！",
-    gal: "……やっほー！",
-    galfuwa: "……やっほ〜！",
-    galane: "……よっ！",
-    galcool: "……よ。",
-    galkansai: "……やっほー！",
+  // client 2026-12-02: the hatch greeting is 「おはよー！」 (was 「……やぁ！」 / やっほー)
+  "……おはよー！": {
+    teinei: "……おはようございマス！",
+    kansai: "……おはようさん！",
+    cool: "……おはよ。",
+    mellow: "……おはよー。",
+    amae: "……えへへ、おはよー！",
+    gal: "……おはよー！",
+    galfuwa: "……おはよ〜！",
+    galane: "……おはよっ！",
+    galcool: "……おはよ。",
+    galkansai: "……おはよーさん！",
   },
   // M-R389 (client 2026-12-02): day 4 (D05-S007), the スペルブック's first appearance
   "このスペル、いいね！　とっておきたいな、、、": {

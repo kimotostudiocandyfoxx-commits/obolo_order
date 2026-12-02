@@ -626,7 +626,7 @@ export const DAY2: Step[] = [
   { t: 'label', id: 'hatch' },
   { t: 'hatch' }, // 〈{food}〉みたいな、小さくてかわいい生き物が、ころんと転がり出る。目が開く
   { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '……やぁ！' },
+  { t: 'say', who: 'バティ', text: '……おはよー！' }, // client 2026-12-02 (was 「……やぁ！」)
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: '相方が誕生した' },
   // 画面に、{neo}の{bati}だけが映る (client 2026-10-29) — by the water bowl (story M-R347: the small egg forms over the bowl)

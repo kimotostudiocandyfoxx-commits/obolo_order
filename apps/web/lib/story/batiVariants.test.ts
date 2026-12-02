@@ -44,10 +44,10 @@ describe("{bati}'s lines in each style with written lines (M-R225 / M-R227)", ()
     expect(batiLine('いくよ、{name}！', { personality: 'keigo' as never })).toBe('いきマス、{name}さん！');
     expect(batiLine('なんでも聞いて！　ボク、調べてみる！', { personality: 'amae', egg: 'moon' })).toContain('あたし');
     expect(batiLine('なんでも聞いて！　ボク、調べてみる！', { personality: 'genki' })).toBe('なんでも聞いて！　ボク、調べてみる！');
-    expect(batiLineVaried('……やぁ！', { personality: 'genki' })).toBe(false);
-    expect(batiLineVaried('……やぁ！', { personality: 'teinei' })).toBe(true);
+    expect(batiLineVaried('……おはよー！', { personality: 'genki' })).toBe(false);
+    expect(batiLineVaried('……おはよー！', { personality: 'teinei' })).toBe(true);
     // a rare one: the birth's rewrite, else the line as written
-    expect(batiLine('……やぁ！', { personality: 'bushi', lines: { '……やぁ！': '……参上でござる。' } })).toBe('……参上でござる。');
+    expect(batiLine('……おはよー！', { personality: 'bushi', lines: { '……おはよー！': '……参上でござる。' } })).toBe('……参上でござる。');
     expect(batiLine('工房に行こう！', { personality: 'bushi', lines: {} })).toBe('工房に行こう！');
   });
 
@@ -79,7 +79,7 @@ describe("{bati}'s lines in each style with written lines (M-R225 / M-R227)", ()
   it('only {bati} lines change; the others and the script stay word for word', () => {
     const v: StoryVars = { name: 'たろう', inviter: 'X', neo: 'ネオ', batiSpeech: { personality: 'kansai' } };
     expect(sayText('バティ', '工房は、逃げないよ！', v)).toBe('工房は、逃げへんで！');
-    expect(sayText('バティ', '……やぁ！', { ...v, batiSpeech: { personality: 'teinei' } })).toBe('……こんにちは！');
+    expect(sayText('バティ', '……おはよー！', { ...v, batiSpeech: { personality: 'teinei' } })).toBe('……おはようございマス！');
     expect(sayText('OBOLON', '、、、殻は、、、また、たまごになる。', v)).toBe('、、、殻は、、、また、たまごになる。');
     expect(sayText('バティ', 'おはよ、{neo}！　きょうも、元気！', { ...v, batiSpeech: undefined })).toBe('おはよ、ネオ！　きょうも、元気！');
   });

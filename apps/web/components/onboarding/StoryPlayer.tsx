@@ -1305,7 +1305,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     else voice.current?.stop();
   };
   useEffect(() => {
-    if (sayNow) speakLine(sayNow);
+    // client 2026-12-02 (「バティの声が再生されてない」): a {bati} line in another manner than the script's is made at once
+    // in the thread too (it was silent there)
+    if (sayNow) speakLine(sayNow, true);
     // the water bowl goes on from the line before it ({bati}「…話してみて！」, shown again in its balloon): its voice is
     // not cut by the step changing
     else if (!(started && steps[i]?.t === 'bowl')) voice.current?.stop();
