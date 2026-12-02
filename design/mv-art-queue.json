@@ -27418,6 +27418,20 @@
         "design/mv-art/out/mvs5/roll-3-shari.jpg"
       ],
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo or glow outside its outline. The character keeps EXACTLY the shape and colours of its reference, drawn in the anime film style of the STYLE reference (the last reference). The character: Shari-o, an upright block of white sushi rice with a black nori belt (NO hair). Seen FROM BEHIND (only its back, no face), standing still and leaning forward a little, ready to jump, arms slightly raised in excitement. LIGHTING: strong warm golden backlight from in front of it (a bright doorway), glowing rim on its edges, its back in soft shadow."
+    },
+    {
+      "id": "tak2-07b-feet",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) hovering calmly a little above a grassy hill, his bare feet clearly NOT touching the ground, a small gap of air and light under his feet; a stern cherub on the ground frowns and points at the gap under his feet. Gentle humour."
     }
   ],
   "redo": []
