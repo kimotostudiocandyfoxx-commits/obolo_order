@@ -1,6 +1,6 @@
-# UI art — 2026-12-02T00:06:17.659Z
+# UI art — 2026-12-02T00:11:45.248Z
 
 Seedream 5.0 Pro / 2枚 / 約30円
 
-- ✅ mvs13/ika-gag-final-a
-- ✅ mvs13/ika-gag-final-b
+- ✅ mvs13/ika-gag-tall-a
+- ✅ mvs13/ika-gag-tall-b
