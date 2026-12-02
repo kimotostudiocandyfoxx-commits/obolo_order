@@ -27446,6 +27446,140 @@
         "design/mv-art/ref/angel.jpg"
       ],
       "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. Bust portrait of the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) with a big bright warm carefree smile, eyes sparkling, one hand raised in a light friendly wave, soft golden backlight and petals, cheerful and charming."
+    },
+    {
+      "id": "tak2w-01-wasteland",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. A vast silent battlefield at dusk seen from above, smoke columns rising, a single shaft of light piercing the storm clouds onto the scorched ground. No figures."
+    },
+    {
+      "id": "tak2w-02-angel-backlit",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips), with a SERIOUS, stern, resolute face (no smile) seen from behind standing on a rocky ridge over the battlefield, wings half open and dusty, facing the smoky horizon, about to speak."
+    },
+    {
+      "id": "tak2w-03-hourglass",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. A stern cherub in the smoky ruins holding up an old cracked hourglass and a scorched scroll of the past, wagging a finger in disapproval, embers floating."
+    },
+    {
+      "id": "tak2w-04-glance",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. Close portrait of the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips), with a SERIOUS, stern, resolute face (no smile) glancing back over his shoulder, eyes sharp and knowing, ash drifting past, cold rim light."
+    },
+    {
+      "id": "tak2w-05-walk-forward",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips), with a SERIOUS, stern, resolute face (no smile) striding forward through the battlefield smoke, never looking back; behind him a ruined stone archway crumbles into dust. Low angle, heroic and grim."
+    },
+    {
+      "id": "tak2w-06-cling",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. Small cherubs desperately clinging to a toppled, cracked marble statue in the ruins, clutching scorched old letters, tearful, ash falling."
+    },
+    {
+      "id": "tak2w-07-mirror",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips), with a SERIOUS, stern, resolute face (no smile) facing a tall cracked gilded mirror standing in the ruins; his reflection is his younger self, dissolving into faint light as he looks on gravely."
+    },
+    {
+      "id": "tak2w-07b-feet",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips), with a SERIOUS, stern, resolute face (no smile) hovering calmly a little above the scorched ground, his bare feet clearly NOT touching the earth, a gap of air under his feet; a stern cherub on the ground frowns and points at the gap."
+    },
+    {
+      "id": "tak2w-08-fist",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips), with a SERIOUS, stern, resolute face (no smile) with one fist pressed to his chest, jaw set, determined, the storm clouds behind him beginning to glow at the edges, low angle."
+    },
+    {
+      "id": "tak2w-09-point-sky",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting, dramatic and grave, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. SETTING: a desolate war-torn WASTELAND battlefield - scorched barren earth, broken spears and banners, smoking ruins, drifting ash and glowing embers, a heavy stormy grey-brown sky with only thin shafts of cold light breaking through. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips), with a SERIOUS, stern, resolute face (no smile) pointing straight up at a breaking gap in the storm clouds where brilliant light is about to burst through, looking up intently, wind and ash swirling upward."
     }
   ],
   "redo": []
