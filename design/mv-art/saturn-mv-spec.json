@@ -1,0 +1,417 @@
+{
+ "size": [
+  720,
+  1280
+ ],
+ "fps": 30,
+ "end": 81.3,
+ "fade_out": {
+  "start": 79.9,
+  "dur": 1.4
+ },
+ "camera": "each cut: z(t)=1+0.05*t, pan_x(t)=-16*t, pan_y(t)=-8*t (t=0..1 over the cut, in pixels of a 1080x1920 plate); a point (x,y) in the frame at t=0 moves to ((x-W/2-pan_x)*z+W/2, (y-H/2-pan_y)*z+H/2) and sizes scale by z",
+ "overlays": [
+  {
+   "who": "user",
+   "pose": "smile",
+   "t0": 23.127,
+   "t1": 24.381,
+   "x": 0.32,
+   "bottom": 0.92,
+   "height": 0.5,
+   "motion": "hop",
+   "sample": "design/mv-art/out/mvs16/cut-user-smile.jpg"
+  },
+  {
+   "who": "inviter",
+   "pose": "dance",
+   "t0": 28.143,
+   "t1": 29.397,
+   "x": 0.5,
+   "bottom": 0.95,
+   "height": 0.6,
+   "motion": "hop",
+   "sample": "design/mv-art/out/mvs16/inv-dance.jpg"
+  },
+  {
+   "who": "user",
+   "pose": "run",
+   "t0": 37.501,
+   "t1": 38.755,
+   "x": 0.32,
+   "bottom": 0.97,
+   "height": 0.56,
+   "motion": "toward",
+   "sample": "design/mv-art/out/mvs16/cut-user-run.jpg"
+  },
+  {
+   "who": "inviter",
+   "pose": "run",
+   "t0": 37.501,
+   "t1": 38.755,
+   "x": 0.7,
+   "bottom": 0.95,
+   "height": 0.56,
+   "motion": "toward",
+   "sample": "design/mv-art/out/mvs16/inv-run.jpg"
+  },
+  {
+   "who": "inviter",
+   "pose": "cheer",
+   "t0": 41.169,
+   "t1": 42.609,
+   "x": 0.5,
+   "bottom": 0.78,
+   "height": 0.34,
+   "motion": "hop",
+   "sample": "design/mv-art/out/mvs16/inv-cheer.jpg"
+  },
+  {
+   "who": "user",
+   "pose": "surprised",
+   "t0": 41.169,
+   "t1": 42.609,
+   "x": 0.27,
+   "bottom": 1.06,
+   "height": 0.6,
+   "motion": "shake",
+   "sample": "design/mv-art/out/mvs16/cut-user-surprised.jpg"
+  },
+  {
+   "who": "user",
+   "pose": "wave",
+   "t0": 50.063,
+   "t1": 51.293,
+   "x": 0.32,
+   "bottom": 1.03,
+   "height": 0.62,
+   "motion": "pop",
+   "sample": "design/mv-art/out/mvs16/cut-user-wave.jpg"
+  },
+  {
+   "who": "user",
+   "pose": "surprised",
+   "t0": 53.755,
+   "t1": 56.216,
+   "x": 0.3,
+   "bottom": 0.95,
+   "height": 0.6,
+   "motion": "pop",
+   "sample": "design/mv-art/out/mvs16/cut-user-surprised.jpg"
+  },
+  {
+   "who": "user",
+   "pose": "dance",
+   "t0": 61.951,
+   "t1": 63.205,
+   "x": 0.3,
+   "bottom": 0.95,
+   "height": 0.55,
+   "motion": "hop",
+   "sample": "design/mv-art/out/mvs16/cut-user-dance.jpg"
+  },
+  {
+   "who": "inviter",
+   "pose": "dance",
+   "t0": 61.951,
+   "t1": 63.205,
+   "x": 0.72,
+   "bottom": 0.95,
+   "height": 0.56,
+   "motion": "hop",
+   "sample": "design/mv-art/out/mvs16/inv-dance.jpg"
+  },
+  {
+   "who": "user",
+   "pose": "jump",
+   "t0": 73.143,
+   "t1": 74.397,
+   "x": 0.25,
+   "bottom": 0.93,
+   "height": 0.6,
+   "motion": "fly",
+   "sample": "design/mv-art/out/mvs16/cut-user-jump.jpg"
+  },
+  {
+   "who": "inviter",
+   "pose": "jump",
+   "t0": 73.143,
+   "t1": 74.397,
+   "x": 0.76,
+   "bottom": 0.93,
+   "height": 0.6,
+   "motion": "fly",
+   "sample": "design/mv-art/out/mvs16/inv-jump.jpg"
+  }
+ ],
+ "subtitles": [
+  {
+   "t0": 0.3,
+   "t1": 3.0,
+   "text": "ちょっとまってくださーい！"
+  },
+  {
+   "t0": 3.95,
+   "t1": 6.3,
+   "text": "うちらもロケット のりたいです!!"
+  },
+  {
+   "t0": 6.5,
+   "t1": 8.8,
+   "text": "なぜかといいますと"
+  },
+  {
+   "t0": 18.12,
+   "t1": 20.4,
+   "text": "わたしたち ぜんいん！"
+  },
+  {
+   "t0": 20.65,
+   "t1": 22.8,
+   "text": "土星が大好き！"
+  },
+  {
+   "t0": 23.15,
+   "t1": 25.3,
+   "text": "土星が大好き！"
+  },
+  {
+   "t0": 25.66,
+   "t1": 27.8,
+   "text": "土星が大好き！"
+  },
+  {
+   "t0": 28.17,
+   "t1": 30.4,
+   "text": "土星が大好き！"
+  },
+  {
+   "t0": 30.7,
+   "t1": 33.1,
+   "text": "じゃあ お寿司を食べましょう！"
+  },
+  {
+   "t0": 36.3,
+   "t1": 38.6,
+   "text": "ロケット のりこめ！"
+  },
+  {
+   "t0": 38.78,
+   "t1": 39.33,
+   "text": "さん"
+  },
+  {
+   "t0": 39.38,
+   "t1": 39.93,
+   "text": "に"
+  },
+  {
+   "t0": 39.98,
+   "t1": 41.1,
+   "text": "いち"
+  },
+  {
+   "t0": 41.2,
+   "t1": 42.6,
+   "text": "はっしゃーー！"
+  },
+  {
+   "t0": 46.4,
+   "t1": 47.55,
+   "text": "月にバイバイ"
+  },
+  {
+   "t0": 47.62,
+   "t1": 48.78,
+   "text": "オボロンバイバイ"
+  },
+  {
+   "t0": 48.85,
+   "t1": 50.02,
+   "text": "月にバイバイ"
+  },
+  {
+   "t0": 50.08,
+   "t1": 51.25,
+   "text": "オボロンバイバイ"
+  },
+  {
+   "t0": 51.32,
+   "t1": 53.7,
+   "text": "持ったハンドル離さないし\nアクセルベタベタ ぶぶみぶみ"
+  },
+  {
+   "t0": 53.78,
+   "t1": 56.15,
+   "text": "ちょっと土星にいってみたいし\nがり縦 ガリ横 がり斜め てきな"
+  },
+  {
+   "t0": 56.23,
+   "t1": 58.65,
+   "text": "言いたい事は土星で言え\n行きたいからのってんじゃないの？"
+  },
+  {
+   "t0": 58.72,
+   "t1": 60.5,
+   "text": "みんな今日もグチャグチャ 脂のってんね"
+  },
+  {
+   "t0": 60.58,
+   "t1": 62.9,
+   "text": "みんな今日もグチャグチャ 脂のってんね"
+  },
+  {
+   "t0": 63.22,
+   "t1": 65.0,
+   "text": "あ！ 土星が出てきた"
+  },
+  {
+   "t0": 65.1,
+   "t1": 67.7,
+   "text": "着陸しない？ とりま着陸ろ？"
+  },
+  {
+   "t0": 68.2,
+   "t1": 69.4,
+   "text": "着陸しすぎる"
+  },
+  {
+   "t0": 69.44,
+   "t1": 70.02,
+   "text": "着陸サイコー！"
+  },
+  {
+   "t0": 70.05,
+   "t1": 71.2,
+   "text": "着陸サイコー！"
+  },
+  {
+   "t0": 71.3,
+   "t1": 71.88,
+   "text": "さん"
+  },
+  {
+   "t0": 71.93,
+   "t1": 72.5,
+   "text": "に"
+  },
+  {
+   "t0": 72.55,
+   "t1": 73.1,
+   "text": "いち"
+  },
+  {
+   "t0": 73.15,
+   "t1": 75.6,
+   "text": "土星だーーー！"
+  }
+ ],
+ "roll_cards": [
+  {
+   "t0": 9.56,
+   "t1": 10.79,
+   "num": "01",
+   "name": "サーぽん",
+   "en": "SA-PON",
+   "color": [
+    255,
+    110,
+    70
+   ]
+  },
+  {
+   "t0": 10.79,
+   "t1": 11.998,
+   "num": "02",
+   "name": "ガリみ♡",
+   "en": "GARI-MI",
+   "color": [
+    255,
+    120,
+    180
+   ]
+  },
+  {
+   "t0": 11.998,
+   "t1": 13.228,
+   "num": "03",
+   "name": "しゃりお",
+   "en": "SHARI-O",
+   "color": [
+    90,
+    200,
+    255
+   ]
+  },
+  {
+   "t0": 13.228,
+   "t1": 14.436,
+   "num": "04",
+   "name": "ウニまる",
+   "en": "UNI-MARU",
+   "color": [
+    255,
+    190,
+    50
+   ]
+  },
+  {
+   "t0": 14.436,
+   "t1": 15.667,
+   "num": "05",
+   "name": "えびすけ",
+   "en": "EBISUKE",
+   "color": [
+    255,
+    140,
+    60
+   ]
+  },
+  {
+   "t0": 15.667,
+   "t1": 16.874,
+   "num": "06",
+   "name": "かにぶぅ",
+   "en": "KANIBU",
+   "color": [
+    255,
+    80,
+    70
+   ]
+  },
+  {
+   "t0": 16.874,
+   "t1": 18.112,
+   "num": "07",
+   "name": "いかチョロ",
+   "en": "IKA-CHORO",
+   "color": [
+    200,
+    210,
+    230
+   ]
+  }
+ ],
+ "motion_rules": {
+  "still": "size x z only",
+  "pop/hop/climb/shake": "size x z only (no bounce)",
+  "toward": "height x (0.94+0.1t), bottom +0.01t",
+  "away": "height x (1-0.12t), bottom -0.03t",
+  "fly": "e=easeOutCubic(min(1,1.4t)); height x (0.88+0.12e); x = 0.5+(x-0.5)*(0.92+0.08e)"
+ },
+ "subtitle_style": {
+  "font": "M PLUS Rounded 1c ExtraBold",
+  "center_y": 0.885,
+  "fill": "white",
+  "stroke": "dark navy (20,20,30), width 10% of size",
+  "shadow": "black 60%, blur 4px"
+ },
+ "roll_card_style": {
+  "font": "Dela Gothic One",
+  "top_y": 0.875,
+  "bar_h": 0.075,
+  "bar": "navy (12,16,32) 90%, slanted, 86% wide from the left, slides in from the left in 0.28s",
+  "number_block": "card colour",
+  "fade_out": "0.12s"
+ }
+}
