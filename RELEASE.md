@@ -36,3 +36,4 @@
 - R32 2026-12-01T10:56Z 9883a520 — ペルソナ魔法、地球の神殿の後ろ姿とクロスディゾルブ、KIMORINの口と顔、ペルソナづくりの曲のつなぎ、星選びの触り心地、丸いカメラ、テスターのペルソナ作り直し
 - R33 2026-12-02T00:14Z d46f9596 — 2日目の流れ（ペルソナ魔法・バティの名乗りとカード・サーチ魔法・招待者と合流・夜とカウントダウン）、3日目（新しい朝・土星のコロリン・月の器のコロリンづくり）、色の玉、寿司モンの新しい投稿と☆
 - R34 2026-12-02T02:18Z fce1cd3d — Persona one at a time on the water, day 2 script and voices (plaza, dachi, おはよー), Bati voice fixes, mic hint and hold-to-delete, no はじめる screen on days 3+, spellbook (migration 0071)
+- R35 2026-12-02T03:29Z 9a64b5f0 — Look gacha: a flat key background asked first, a busy background painted flat before the cut
