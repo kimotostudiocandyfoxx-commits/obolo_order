@@ -12,6 +12,9 @@ on:
       picture:
         description: 姿の絵（Web の public の中のパス）
         default: /testers/kimoto-inviter.webp
+      aliases:
+        description: 同じ招待者の別の書き方（カンマ区切り。例：木元）
+        default: ''
 
 env:
   REGION: asia-northeast1
@@ -36,10 +39,11 @@ jobs:
         env:
           IN_NAME: ${{ inputs.name }}
           IN_PICTURE: ${{ inputs.picture }}
+          IN_ALIASES: ${{ inputs.aliases }}
         run: |
           API="https://obolo-api-${{ vars.GCP_PROJECT_NUMBER }}.${REGION}.run.app"
           IMAGE=$(gcloud run services describe obolo-api --region "$REGION" --format='value(spec.template.spec.containers[0].image)')
-          BODY=$(python3 -c 'import json,os; print(json.dumps({"name":os.environ["IN_NAME"],"picture":os.environ["IN_PICTURE"]}, ensure_ascii=False))' | base64 -w0)
+          BODY=$(python3 -c 'import json,os; a=[x.strip() for x in os.environ.get("IN_ALIASES","").split(",") if x.strip()]; print(json.dumps({"name":os.environ["IN_NAME"],"picture":os.environ["IN_PICTURE"],**({"aliases":a} if a else {})}, ensure_ascii=False))' | base64 -w0)
           SCRIPT=$(printf '%s' "const b=Buffer.from(process.env.BODY_B64,'base64').toString();const r=await fetch(process.env.API+'/admin/stand-in-inviter',{method:'POST',headers:{'content-type':'application/json','x-admin-token':process.env.ADMIN_TOKEN},body:b});const j=await r.json().catch(()=>null);console.log('STATUS '+r.status+' '+JSON.stringify(j).slice(0,400));" | base64 -w0)
           gcloud run jobs deploy obolo-stand-in-inviter --region "$REGION" --image "$IMAGE" --service-account "$RUNTIME_SA" \
             --set-secrets ADMIN_TOKEN=obolo-admin-token:latest \

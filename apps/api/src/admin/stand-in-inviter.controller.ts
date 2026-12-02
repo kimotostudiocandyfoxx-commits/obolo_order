@@ -18,6 +18,8 @@ const Body_ = z.object({
   name: z.string().trim().min(1).max(40),
   /** their picture: a path on the web app (WEB_ORIGIN), e.g. /testers/kimoto-inviter.webp */
   picture: z.string().regex(/^\/[\w./-]+\.(webp|png|jpg)$/),
+  /** client 2026-12-02: other names the same inviter was written as on invitations (「木元」) */
+  aliases: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
 });
 
 /**
@@ -62,11 +64,11 @@ export class AdminStandInInviterController {
     await this.db.write.update(users).set({ avatarUrl: m.url, onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, u.id));
     // the name as written on the invitations, with or without its spaces (「木元 駿之介」「木元駿之介」「木元　駿之介」)
     const bare = (col: typeof invites.inviterName | typeof users.invitedByName) => sql`regexp_replace(coalesce(${col}, ''), '[[:space:]　]', '', 'g')`;
-    const key = b.name.replace(/[\s　]/g, '');
+    const keys = [b.name, ...(b.aliases ?? [])].map((n) => n.replace(/[\s　]/g, ''));
     const inv = await this.db.write
       .update(invites)
       .set({ inviterUserId: u.id })
-      .where(and(sql`${bare(invites.inviterName)} = ${key}`, isNull(invites.inviterUserId)))
+      .where(and(inArray(bare(invites.inviterName), keys), isNull(invites.inviterUserId)))
       .returning({ id: invites.id, status: invites.status, accepted: invites.acceptedUserId });
     // the members who came in by those invitations (or by that name), whoever they were told invited them
     const accepted = (await this.db.write.select({ id: invites.acceptedUserId }).from(invites).where(eq(invites.inviterUserId, u.id)))
@@ -75,7 +77,7 @@ export class AdminStandInInviterController {
     const members = await this.db.write
       .update(users)
       .set({ invitedByUserId: u.id })
-      .where(and(isNull(users.invitedByUserId), or(sql`${bare(users.invitedByName)} = ${key}`, accepted.length ? inArray(users.id, accepted) : sql`false`)))
+      .where(and(isNull(users.invitedByUserId), or(inArray(bare(users.invitedByName), keys), accepted.length ? inArray(users.id, accepted) : sql`false`)))
       .returning({ id: users.id });
     // for the operators: the other invitations still without an inviter account, by name and state
     const others = await this.db.write.execute<{ name: string | null; status: string; n: number }>(

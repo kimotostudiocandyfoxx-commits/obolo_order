@@ -232,7 +232,7 @@ export function LookGacha({
     );
 
   return (
-    <TemplePlate zoom={phase === 'ritual' ? RITUAL_ZOOM : 1}>
+    <TemplePlate zoom={phase === 'ritual' ? RITUAL_ZOOM : 1} focus={phase === 'ritual' ? RITUAL_FOCUS : undefined}>
       {(bowl) => (
         <div className="absolute inset-0" data-testid="look-gacha" data-phase={phase}>
           {phase === 'camera' && (
@@ -691,9 +691,11 @@ const SPOTS: { left: number; top: number }[] = [
   ...COLS.map((left, k) => ({ left, top: k === 0 || k === 3 ? 65 : 67.5 })),
 ];
 /** the orbs still calling, once the first look stands on the water: a small row of lights under the bubble (top, % of the screen) */
-const WAIT_ROW_TOP = 23;
+const WAIT_ROW_TOP = 20;
 /** the camera's push in on the bowl during the ritual (client 2026-12-02: 「水の器の上に少しカメラが寄って」) */
-export const RITUAL_ZOOM = 1.3;
+export const RITUAL_ZOOM = 1.55;
+/** client 2026-12-02 (「ユーザー画像がめちゃくちゃちっちゃい」): the push in aims above the bowl, so the bowl sinks low and the look stands tall over it */
+export const RITUAL_FOCUS = 0.2;
 
 function Ritual({
   bowl,
@@ -766,9 +768,9 @@ function Ritual({
   const standing = cracked > 0;
   // the figure stands on the water line and reaches up to under the bubble
   const water = bowl.y - bowl.w * 0.01;
-  const top = bowl.H * (WAIT_ROW_TOP / 100) + 26;
+  const top = bowl.H * (WAIT_ROW_TOP / 100) + 18;
   const figH = Math.max(160, water - top);
-  const figW = Math.min(bowl.W * 0.7, figH * 0.66);
+  const figW = Math.min(bowl.W * 0.86, figH * 0.66);
   const waiting = SPOTS.map((_, i) => i).filter((i) => !(bySlot.get(i) && bySlot.get(i)!.k < cracked) && !(over && !bySlot.get(i)));
   return (
     <>
@@ -875,13 +877,6 @@ function Ritual({
         <div className="pb-safe absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-6 pb-5" style={{ fontFamily: SERIF }} data-testid="gacha-status">
           {look && lookOut && a && (
             <div className="mb-2 flex w-full max-w-sm flex-col items-center text-center">
-              {onWater.length > 1 && (
-                <div className="mb-1.5 flex gap-1.5" aria-hidden>
-                  {onWater.map((c, k) => (
-                    <span key={c.id} className={`h-1.5 rounded-full transition-all ${k === at ? 'w-4 bg-amber-200' : 'w-1.5 bg-white/40'}`} />
-                  ))}
-                </div>
-              )}
               <p key={`n${look.id}`} className="animate-[fadeIn_0.3s_ease-out] text-[22px] tracking-[0.15em] text-amber-200 [text-shadow:0_0_14px_rgba(255,200,120,0.5)]">
                 {a.ja}
               </p>
