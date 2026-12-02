@@ -85,7 +85,21 @@ function KororinPop({ o }: { o: OpenWork }) {
     const voice = voiceOf(o.work) ?? playVoice(o.work);
     const off = voice ? onVoiceEnd(voice, end) : null;
     if (!voice) ts.push(setTimeout(end, wordsMs(words) - POP.minTalkMs));
+    // client 2026-12-02: one more tap (anywhere but 「by 名前」) ends it at once, even mid-words — the voice stops, the
+    // chibi fades (the tap that opened it is let go first)
+    const armed = performance.now() + 350;
+    const cut = (e: PointerEvent) => {
+      if (performance.now() < armed || over) return;
+      if ((e.target as Element | null)?.closest?.('[data-pop-by]')) return;
+      over = true;
+      stopVoice(o.work);
+      ts.forEach(clearTimeout);
+      setPhase('away');
+      ts.push(setTimeout(() => close.current(), POP.doneAfterMs - POP.awayAfterMs));
+    };
+    window.addEventListener('pointerdown', cut, true);
     return () => {
+      window.removeEventListener('pointerdown', cut, true);
       ts.forEach(clearTimeout);
       off?.();
       stopVoice(o.work);
@@ -121,6 +135,7 @@ function KororinPop({ o }: { o: OpenWork }) {
           {words ? `「${words}」` : '♪'}
           <button
             type="button"
+            data-pop-by
             className={m.by}
             onClick={(e) => {
               e.stopPropagation();
@@ -240,11 +255,10 @@ function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps
         const popAt = ridePopMs(r);
         const popped = ms >= popAt;
         const fig = p.figure ?? cfg.standIn?.(p.id) ?? p.sprite;
-        const spin = -((ms - r.startMs) / 1000) * 140;
         const words = wordsOf(r.w);
         return (
           <div key={r.k} className={`${m.orb} ${popped ? m.popped : ''}`} style={{ transform: `translate3d(${at.x}px,${at.y}px,0) translate(-50%,-50%) scale(${at.s})`, zIndex: popped ? 50 + (r.k % 40) : 2 }} data-testid="orb">
-            {popped ? <img className={m.orbChibi} src={chibiOf(p)} alt="" draggable={false} /> : <img className={m.orbBall} src={fig} alt="" draggable={false} style={{ transform: `rotate(${spin}deg)` }} />}
+            {popped ? <img className={m.orbChibi} src={chibiOf(p)} alt="" draggable={false} /> : <img className={m.orbBall} src={fig} alt="" draggable={false} />} {/* client 2026-12-02: no spin in the cypher (the sunglasses stayed put while the ball turned under them) */}
             {/* M-R369 (client 2026-11-30): in the cypher every kororin wears round sunglasses — they drop on with a snap */}
             {!popped && <Shades kind="round" className={m.orbShades} />}
             {!popped && lead === p.id && <span className={m.orbLead}>{p.name}</span>}

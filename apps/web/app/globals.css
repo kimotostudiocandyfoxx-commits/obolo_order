@@ -1105,3 +1105,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [class*='bondIn'], [class*='bondRing'] { animation: none !important; }
 }
+
+/* client 2026-12-02: the オボロカード sheet's slow gold ring */
+.card-ring { animation: cardRing 60s linear infinite; }
+@keyframes cardRing { from { rotate: 0deg; } to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .card-ring { animation: none; } }

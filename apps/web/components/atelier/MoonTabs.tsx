@@ -145,19 +145,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
               <p className="rounded-2xl bg-[rgba(10,14,44,.6)] px-4 py-2.5 text-[14px] font-bold leading-relaxed text-[#f4f1ff] backdrop-blur">
                 {(me?.journeyDay ?? 0) < 3 ? 'ダチとは、もう少しあとで話せるようになるよ' : 'まだ、ダチはいないみたい。本当に知っている人に、オボロカードを見せてみよう'}
               </p>
-              {(me?.journeyDay ?? 0) >= 3 && (
-                <button onClick={() => setInvite(true)} className="rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.7)] px-5 py-2.5 text-[14px] font-bold text-[#f4f1ff] backdrop-blur">
-                  🤝 オボロカード
-                </button>
-              )}
-            </div>
-          )}
-          {/* only the story's ダチ so far (KIMORIN⭐︎ is everyone's): the invitation to a real one */}
-          {!!hall.length && lonely && (
-            <div className="absolute inset-x-0 bottom-[4%] z-[12] flex justify-center">
-              <button onClick={() => setInvite(true)} className="rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.7)] px-4 py-2 text-[13px] font-bold text-[#f4f1ff] backdrop-blur">
-                🤝 オボロカード
-              </button>
+              {/* client 2026-12-02: no 〔オボロカード〕 down here — it is the card button at the top (CardScanButton) */}
             </div>
           )}
           {/* the way down the stairs: 「みんな」 */}
