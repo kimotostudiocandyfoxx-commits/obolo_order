@@ -78,6 +78,246 @@
     "apps/web/public/planets/sample/fig-saturn-gari.webp"
    ],
    "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: curly frilly ribbons of pink pickled-ginger slices fluffing out from the top and sides of the ball like soft hair; pale pink and cream ginger colours. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-sapon",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sapon.webp",
+    "apps/web/public/planets/sample/fig-saturn-sapon.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the salmon's orange-and-white stripes wrapping the ball and two little salmon fins sticking out at the sides. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-shari",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-shari.webp",
+    "apps/web/public/planets/sample/fig-saturn-shari.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the black nori seaweed band around its middle and a rice-grain texture (it already reads as a round rice ball — keep it round, the nori band tied with a tiny bow sticking out). Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-brother",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-brother.webp",
+    "apps/web/public/planets/sample/fig-saturn-brother.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: his golden round helmet on top of the ball and his little dark arms' fists raised just peeking out at the sides. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-sister",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sister.webp",
+    "apps/web/public/planets/sample/fig-saturn-sister.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: her long flowing teal tentacle-like hair spilling out from the top and sides of the ball, and the pale cracked egg-shell cap on top. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-kaiser",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kaiser.webp",
+    "apps/web/public/planets/sample/fig-saturn-kaiser.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: bushy green daikon-radish leaves sprouting from the top of the ball; the ball itself is the white daikon. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-freezy",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-freezy.webp",
+    "apps/web/public/planets/sample/fig-saturn-freezy.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the ancient carved stone-tablet face plate and the dark shaggy fringe from the first picture sticking out around the ball, with faint purple wisps. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-hipokin",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hipokin.webp",
+    "apps/web/public/planets/sample/fig-saturn-hipokin.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: two small round hippo ears and a wide hippo snout on the ball, and a tiny tie peeking out at the bottom. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-bossg",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-bossg.webp",
+    "apps/web/public/planets/sample/fig-saturn-bossg.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: a gorilla brow ridge and short dark fur around the ball, gold sunglasses and a chunky gold chain hanging at the bottom. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-longg",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-longg.webp",
+    "apps/web/public/planets/sample/fig-saturn-longg.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the colourful shaman headdress and long patterned fringe from the first picture sticking out of the ball, a little maraca held out at one side. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-hatg",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hatg.webp",
+    "apps/web/public/planets/sample/fig-saturn-hatg.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: a yellow patterned bucket hat on top of the ball and round yellow sunglasses on the face; dark gorilla fur ball. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-croco",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-croco.webp",
+    "apps/web/public/planets/sample/fig-saturn-croco.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: a small crocodile snout bump and a jewelled golden crown on top of the ball; green scaly skin. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-onimonk",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-onimonk.webp",
+    "apps/web/public/planets/sample/fig-saturn-onimonk.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: a woven straw hat on top and two small blue oni horns poking out under it, a little boombox peeking at one side; blue skin. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-monban",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-monban.webp",
+    "apps/web/public/planets/sample/fig-saturn-monban.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the black hood draped over the ball (covering its top like the first picture) with the single golden eye on the hood's brow. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-mikie",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-mikie.webp",
+    "apps/web/public/planets/sample/fig-saturn-mikie.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: her short black bob hair on top of the ball and big round sunglasses on the face; a bright pink colour band at the bottom. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-kimorin",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kimorin.webp",
+    "apps/web/public/planets/sample/fig-saturn-kimorin.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: his big pointed white fox ears with deep blue insides, round black sunglasses and the deep-red hood edge around the ball. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
+  },
+  {
+   "id": "ball2-user",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    720,
+    720
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/sample/chibi-user.webp",
+    "apps/web/public/planets/sample/fig-saturn-user.webp"
+   ],
+   "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, but the character from the FIRST reference picture is now instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: short black hair on top of the ball and round black glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs beyond them. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain flat pure white background, no shadow, no ground. Safe for children. No text, no letters."
   }
  ]
 }
