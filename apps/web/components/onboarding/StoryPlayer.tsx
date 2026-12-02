@@ -21,6 +21,8 @@ import { LookStepsPanel } from '@/components/look/LookSteps';
 import { LookGacha } from '@/components/look/LookGacha';
 import { PlanetHome } from '@/components/planetHome/PlanetHome';
 import { StoryNewHome, storyOwnWork } from './StoryNewHome';
+import { StorySaturnHome } from './StorySaturnHome';
+import { homeStageAt, layerAt } from '@/lib/onboarding/storyLayers';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '@/lib/planetHomes';
 import { getApi } from '@/lib/api';
 import { neoRecord, takoyakiRecord, TAKOYAKI_BACKDROP } from '@/lib/planetHome/storyHomes';
@@ -42,7 +44,8 @@ import { DACHI_CHAT_OPEN } from '@/lib/onboarding/dachiChat';
 import { INVITER_NOTE } from '@/lib/onboarding/inviterNote';
 import { introduceOboloCard } from '@/lib/oboloCard/unlock';
 import { OboloCardMini } from '@/components/dachi/OboloCardMini';
-import { BowlKororin, type BowlSay } from './BowlKororin';
+import { BowlKororin, type BowlMakingProps, type BowlSay } from './BowlKororin';
+import { StoryBatiChat } from './StoryBatiChat';
 import { NewPlanetCountdown } from './NewPlanetClock';
 import { JOURNEY_WAIT_MS, WAIT_FROM_KEY } from '@obolo/shared';
 import { Shell as AtelierShell } from '@/components/atelier/Shell';
@@ -618,7 +621,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         const s = steps[n];
         if (!s) return;
         // a new picture takes the MV's last picture away (its song, if still playing, fades out with it)
-        if (mvOn.current && ['still', 'video', 'film', 'bgvideo', 'loop', 'black', 'arrive', 'whiteout', 'invitation', 'mv'].includes(s.t)) {
+        if (mvOn.current && ['still', 'video', 'film', 'bgvideo', 'loop', 'black', 'arrive', 'whiteout', 'invitation', 'mv', 'homestage', 'chatroom'].includes(s.t)) {
           mvOn.current = false;
           mvEnded.current = true;
           setMvShow(null);
@@ -852,6 +855,22 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           setMvShow({ id: s.id, key: n });
           setI(n);
           return;
+        } else if (s.t === 'homestage' || s.t === 'chatroom') {
+          // M-R395: the Saturn home (D04-S003) / {bati}'s chat (D04-S004) up behind the lines (rendered from storyLayers):
+          // the first one fades in from black; a Saturn stage that waits holds the story until the home says it is done
+          if (s.t === 'chatroom' || !homeStageAt(steps, n - 1)) {
+            setFore(null);
+            // the chat covers all; the Saturn home keeps the land's still under it while its picture comes
+            if (s.t === 'chatroom') setStill(null);
+            setBlackFade(s.t === 'chatroom' ? (s.fade ?? 1) : 1.2);
+          }
+          setBlackout(false);
+          setReady(true);
+          if (s.t === 'homestage' && s.stage !== 'empty') {
+            setI(n);
+            return;
+          }
+          n++;
         } else if (s.t === 'mvend') {
           if (mvEnded.current) n++;
           else {
@@ -1415,8 +1434,14 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     // a foreground over the motion behind (a 'fore' step since the last still or black)
     const lastFore = before.find((s) => s.t === 'fore' || s.t === 'still' || s.t === 'black' || s.t === 'arrive');
     setFore(lastFore?.t === 'fore' ? lastFore.layers : null);
-    if (['video', 'bgvideo', 'black', 'bgm', 'loop', 'label', 'scene', 'set', 'magic', 'goto', 'still', 'sprite', 'fore', 'whiteout', 'wait', 'vanish', 'se', 'spark', 'fx', 'screen', 'pause', 'clock', 'branch', 'invitation', 'mv', 'mvend'].includes(cur.t) || (cur.t === 'spellbook' && 'intro' in cur)) {
+    if (['video', 'bgvideo', 'black', 'bgm', 'loop', 'label', 'scene', 'set', 'magic', 'goto', 'still', 'sprite', 'fore', 'whiteout', 'wait', 'vanish', 'se', 'spark', 'fx', 'screen', 'pause', 'clock', 'branch', 'invitation', 'mv', 'mvend', 'homestage', 'chatroom'].includes(cur.t) || (cur.t === 'spellbook' && 'intro' in cur)) {
       run(i);
+      return;
+    }
+    // M-R395: reopened over the Saturn home or {bati}'s chat: they are the picture (drawn from the steps)
+    if (homeStageAt(steps, i) || layerAt(steps, i, 'chatroom')) {
+      setBlackout(false);
+      setReady(true);
       return;
     }
     const m = mediaAt(steps, i);
@@ -1609,8 +1634,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // the cinema's push for this line, from the same reading of the line as the directed row (a shout / a muse)
   const cineKind = cinema && talkSays ? lineKind(sayText(talkSays.who, talkSays.text, v)) : null;
   const cineShot = cineKind === 'shout' ? 'punch' : cineKind === 'muse' ? 'push' : null;
+  // M-R395: the Saturn home (D04-S003) and {bati}'s chat (D04-S004) up behind the lines
+  const homeNow = homeStageAt(steps, i);
+  const chatRoom = layerAt(steps, i, 'chatroom');
   // the row's background: the scene's plate (made for the figures' size) or the still with its cast painted out
-  const plate = !ownStage ? plateFor(sceneNow, still) : undefined;
+  // (none over the Saturn home or {bati}'s chat: they are the picture, M-R395)
+  const plate = !ownStage && !homeNow && !chatRoom ? plateFor(sceneNow, still) : undefined;
   const [plateAspect, setPlateAspect] = useState(0.5625);
   useEffect(() => {
     if (!plate) return;
@@ -1620,9 +1649,49 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   }, [plate]);
   const cleanStill = (img: string) => (!ownStage && STILL_CLEAN[img] ? STILL_CLEAN[img] : img);
   const sharpBack = !!plate || (!!still && !!STILL_CLEAN[still] && !ownStage);
-  const ambientPlanet = !ownStage ? planetOf(sceneNow, still) : null;
+  const ambientPlanet = !ownStage && !homeNow && !chatRoom ? planetOf(sceneNow, still) : null;
   const lineMode = linesOf(sceneNow, stage, subsFlag);
-  const talkOn = !ownStage && started && !!step && (chatOn || (charsOnStage.length > 0 && (['wait', 'vanish', 'spark'].includes(step.t) || (step.t === 'spellbook' && 'intro' in step))));
+  /** the 'bowl' step's making, drawn at the water bowl (BowlKororin) or in {bati}'s chat (StoryBatiChat, M-R395) */
+  const bowlProps = (b: Extract<Step, { t: 'bowl' }>): BowlMakingProps => {
+    const line = (w: BowlSay) => (w === 'retry' ? b.retry : w === 'sing' ? b.sing : w === 'made' ? b.made : b.flown[w]);
+    const face = (who: Speaker) => (who === 'バティ' ? (v.batiFaces?.smile ?? v.batiImage) : spriteUrl(who === 'OBOLON' ? 'obolon' : 'kimorin-sun'));
+    return {
+      test: atelierTest,
+      // M-R386: several dachi chosen (story value f_dachi_count) → OBOLON's 「ダチのもとへ」, else 「{inviter}のもとへ」
+      manyDachi: Number(answers.f_dachi_count ?? v.story?.f_dachi_count ?? 0) > 1,
+      lineOf: (w) => {
+        const l = line(w);
+        return { name: speakerName(l.who, v), text: sayText(l.who, l.text, v), face: face(l.who), bati: l.who === 'バティ' };
+      },
+      // its lines are said the story's one way (speakLine: pre-made, or {bati}'s made at once)
+      say: (w) => {
+        if (w !== 'sing') speakLine(line(w), true);
+      },
+      onWords: (t) => {
+        remember('kororinWords', t.slice(0, 100));
+        // M-R389: the kororin's words kept quietly on the ボイス魔法 page (the book appears on day 4)
+        keepWordSpell('voice', t, atelierTest);
+      },
+      onFlown: (scope) => {
+        remember('f_d04_colorin', 'true');
+        remember(SEND_SCOPE_FLAGS.saturn.key, scope);
+        remember(`f_send_scope_${scope}`, 'true');
+        // the kororin is taught by making one here: the Moon home's OBOLON sheet for it (atelier 'voice') is not shown
+        try {
+          const k = 'obolo.atelier.taught';
+          localStorage.setItem(k, JSON.stringify([...new Set([...(JSON.parse(localStorage.getItem(k) ?? '[]') as string[]), 'voice'])]));
+        } catch {
+          /* no memory on this device */
+        }
+        if (!atelierTest) void getApi().saveSysStory({ atelier_voice: '1' }).catch(() => undefined);
+      },
+      onDone: () => {
+        voice.current?.stop();
+        run(iRef.current + 1);
+      },
+    };
+  };
+  const talkOn = !chatRoom && !ownStage && started && !!step && (chatOn || (charsOnStage.length > 0 && (['wait', 'vanish', 'spark'].includes(step.t) || (step.t === 'spellbook' && 'intro' in step))));
   const sysNow = chatOn && step && chatLine(step, '')?.kind === 'sys' ? log[log.length - 1] : null;
   const talkDock = Math.max(84, chatOn && step ? chatBottom(step) : 30);
   // Keep the question visible while the visitor answers it (e.g. "お前の名前は？" above the name field).
@@ -2168,6 +2237,19 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
+      {/* M-R395 (D04-S003): {neo}'s first Saturn home, up behind the script's lines (lib/onboarding/storyLayers) */}
+      {started && homeNow && (
+        <StorySaturnHome
+          key={homeNow.from}
+          stage={homeNow.stage}
+          waiting={homeNow.waiting}
+          pops={homeNow.pops}
+          neo={v.neo || v.name || ''}
+          onDone={() => {
+            if (steps[iRef.current]?.t === 'homestage') run(iRef.current + 1);
+          }}
+        />
+      )}
       {/* 星のホーム in the story (M-R257 / M-R259): the takoyaki siblings' record, then {neo}'s — touch the rolling kororins */}
       {/* story 2026-11-27 (M-R330): with the planet's switch on, the NEW home with the people the script names */}
       {started && step?.t === 'home' && planetHomeIsNew(step.planet, PLANET_HOMES_ENV) && (
@@ -2220,53 +2302,34 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {/* D04-S004 (M-R366): the first kororin at the Moon temple's water bowl, made and flown for real */}
-      {started && step?.t === 'bowl' && (() => {
-        const line = (w: BowlSay) => (w === 'retry' ? step.retry : w === 'sing' ? step.sing : w === 'made' ? step.made : step.flown[w]);
+      {started && step?.t === 'bowl' && !(step.chat && chatRoom) && (() => {
         const face = (who: Speaker) => (who === 'バティ' ? (v.batiFaces?.smile ?? v.batiImage) : spriteUrl(who === 'OBOLON' ? 'obolon' : 'kimorin-sun'));
         const prev = [...steps.slice(0, i)].reverse().find((x) => x.t === 'say');
         return (
           <BowlKororin
             key={i}
             bati={v.batiFaces?.smile ?? v.batiImage}
-            test={atelierTest}
             talking={talking}
             voiceLoading={voiceLoading}
-            // M-R386: several dachi chosen (story value f_dachi_count) → OBOLON's 「ダチのもとへ」, else 「{inviter}のもとへ」
-            manyDachi={Number(answers.f_dachi_count ?? v.story?.f_dachi_count ?? 0) > 1}
             intro={prev?.t === 'say' ? { name: speakerName(prev.who, v), text: sayText(prev.who, prev.text, v), face: face(prev.who), bati: prev.who === 'バティ' } : undefined}
-            lineOf={(w) => {
-              const l = line(w);
-              return { name: speakerName(l.who, v), text: sayText(l.who, l.text, v), face: face(l.who), bati: l.who === 'バティ' };
-            }}
-            // its lines are said the story's one way (speakLine: pre-made, or {bati}'s made at once)
-            say={(w) => {
-              if (w !== 'sing') speakLine(line(w), true);
-            }}
-            onWords={(t) => {
-              remember('kororinWords', t.slice(0, 100));
-              // M-R389: the kororin's words kept quietly on the ボイス魔法 page (the book appears on day 4)
-              keepWordSpell('voice', t, atelierTest);
-            }}
-            onFlown={(scope) => {
-              remember('f_d04_colorin', 'true');
-              remember(SEND_SCOPE_FLAGS.saturn.key, scope);
-              remember(`f_send_scope_${scope}`, 'true');
-              // the kororin is taught by making one here: the Moon home's OBOLON sheet for it (atelier 'voice') is not shown
-              try {
-                const k = 'obolo.atelier.taught';
-                localStorage.setItem(k, JSON.stringify([...new Set([...(JSON.parse(localStorage.getItem(k) ?? '[]') as string[]), 'voice'])]));
-              } catch {
-                /* no memory on this device */
-              }
-              if (!atelierTest) void getApi().saveSysStory({ atelier_voice: '1' }).catch(() => undefined);
-            }}
-            onDone={() => {
-              voice.current?.stop();
-              run(iRef.current + 1);
-            }}
+            {...bowlProps(step)}
           />
         );
       })()}
+      {/* M-R395 (client 2026-12-02, D04-S004): {bati}'s chat screen up behind the scene's lines — the first kororin is made in it */}
+      {started && chatRoom && (
+        <StoryBatiChat
+          key={chatRoom.from}
+          bati={v.bati ?? 'バティ'}
+          neo={v.neo || v.name || ''}
+          image={v.batiImage}
+          faces={v.batiFaces}
+          me={v.look}
+          lines={log.flatMap((e) => (e.kind === 'them' ? [{ id: e.id, bati: e.who === 'バティ', name: speakerName(e.who, v), text: sayText(e.who, e.text, v) }] : []))}
+          talkingBati={talking && step?.t === 'say' && step.who === 'バティ'}
+          bowl={step?.t === 'bowl' && step.chat ? bowlProps(step) : undefined}
+        />
+      )}
       {/* D04-S007 (M-R366): the small オボロカード; a tap puts it away */}
       {started && step?.t === 'obolocard' && step.small && (
         <OboloCardMini

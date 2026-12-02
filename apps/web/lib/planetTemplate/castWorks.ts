@@ -113,6 +113,15 @@ export function castTapVoice(c: CastWorks, planet: HomePlanet): string | null {
 /** a cast member's figure on `planet` (the story team's art, scripts/planet-home/roster-figures.py) */
 const figureOf = (planet: HomePlanet, pic: string) => `/planets/sample/fig-${planet}-${pic}.webp`;
 
+/**
+ * M-R395 (client 2026-12-02, D04-S003): a cast member's first Saturn line as the script now has it, over the story team's
+ * copied one (castWorks.json is never reworded) — いかチョロ's kororin says 「連帯保証人を探しています。」 (in his new deep,
+ * dandy voice once that is approved: design/story-voices-round40-saturn.json made it, kept as cast/ika/saturn-r395.mp3).
+ */
+export const CAST_SATURN_FIRST: Readonly<Record<string, { text: string; voice: string | null }>> = {
+  ika: { text: '連帯保証人を探しています。', voice: null },
+};
+
 /** one cast member's work on `planet`, as a home shows it */
 export function castWork(planet: HomePlanet, c: CastWorks, rel: HomeRel, flownAt: string): HomeWork {
   const kind = PLANET_HOMES[planet].store ?? 'saturn_post';
@@ -120,8 +129,12 @@ export function castWork(planet: HomePlanet, c: CastWorks, rel: HomeRel, flownAt
   const author: HomeWork['author'] = planet === 'saturn' ? { id: castAuthorId(c.key), name: c.name, pic: null, figure: `/planets/sample/mini-${c.key}.webp`, ball: fig } : { id: castAuthorId(c.key), name: c.name, pic: null, figure: fig };
   const base = { id: castWorkId(c.key, planet), kind, author, rel, flownAt, demo: true, thumbUrl: castPicture(c, planet) } as const;
   switch (planet) {
-    case 'saturn':
+    case 'saturn': {
+      // M-R395: a first line the script set over the copied one (its own voice file, or words only until it is made)
+      const set = CAST_SATURN_FIRST[c.key];
+      if (set) return { ...base, text: set.text, url: set.voice ? castAsset(c.key, set.voice) : null };
       return { ...base, text: c.saturn, url: castAsset(c.key, 'saturn.mp3') };
+    }
     case 'jupiter':
       return { ...base, text: '', title: c.art, url: castAsset(c.key, 'art.webp') };
     case 'mercury':

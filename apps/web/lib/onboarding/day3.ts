@@ -427,11 +427,15 @@ export const D3_COUNTDOWN = '新しい惑星まで';
  * M-R366 (client 2026-11-30, story 0a365677): day 3 made much lighter, so that days 1–3 can be played in one go — it ends
  * once {neo} can talk with the dachi who invited them. wip/P02/c02.md D04-S002 → D04-S003, c03.md D04-S004 → D04-S007:
  *  - D04-S002: the morning as before, without Bluena (handed over on day 4's morning now, D05-S001) → 〔ロケットに乗る〕 →
- *    the Saturn rocket's song (MVS.saturn: one placeholder still until its video exists); no talk in the rocket or on
- *    arrival, no oshi screen — the seven Sushimon join {neo}'s oshi silently (the day's roster, lib/planetTemplate/roster)
- *  - D04-S003: straight onto Saturn's new home — no words, only hands: pop about six kororins, ▶, about six in the
- *    cypher ('home' until 'cypher'), {bati}'s two lines → the Moon (the 88 minutes count on Saturn only)
- *  - D04-S004: the first kororin at the Moon temple's water bowl, made and flown for real ('bowl')
+ *    the Saturn rocket's song (MVS.saturn: one placeholder still until its video exists; M-R395: it fades out where the
+ *    outro starts, after 「土星だーーー！」); no talk in the rocket or on arrival
+ *  - D04-S003 (M-R395, client 2026-12-02 「土星へようこそ／推しあい」): {neo}'s Saturn home with no kororin yet, up behind
+ *    the lines ('homestage', lib/onboarding/storyLayers.ts); the takoyaki siblings, KIMORIN and the Sushimon talk 推しあい
+ *    → the bond telop 「スシモン、たこ焼きファミリーの推しになった」 (f_d04_oshi) → their nine kororins fall onto the home
+ *    → pop six (f_d04_touched) → the sister's line, only ▶ pressable → six in the cypher (f_d04_cypher) → the sister's two
+ *    lines → pinch up to the sky (from this first visit) → land on a plaza (f_d04_sky) → the closing talk → black
+ *  - D04-S004 (M-R395): from black into {bati}'s chat screen ('chatroom'); the first kororin is made and flown for real in
+ *    it ('bowl' drawn as the chat, components/onboarding/StoryBatiChat)
  *  - D04-S007: OBOLON 「明日は、、、別の惑星に、行くぞ。」 → the countdown ('countdown') → the inviter on the Moon plaza
  *    (「やぁ！」, the dachi talk opens) → the small オボロカード → its reading button at the top → the day ends on the Moon
  *    home with the countdown at the top right (HomeGate). No Moon night.
@@ -449,44 +453,99 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'mv', id: 'saturn' },
   { t: 'mvend' },
 
-  // D04-S003 土星のホームを、触ってみる（台詞は出さない。手ぶりだけ）
+  // D04-S003 土星へようこそ／推しあい（M-R395：依頼主の台本に差しかえた）
   { t: 'scene', id: 'D04-S003' },
-  // 豪華映像が終わると、そのまま土星のホーム。ここから、その日の88分の計測が裏で始まる（画面には出さない）
+  // 豪華映像と曲がフェードアウト → フェードインすると、土星のホーム。見わたすかぎりの巨大なレコードの上。コロリンは、まだ1個も
+  // いない。ここから、その日の88分の計測が裏で始まる（画面には出さない）
   { t: 'clock', on: true },
   { t: 'bgm', track: 'saturn' },
-  { t: 'still', image: 's/saturn-records' },
-  { t: 'home', planet: 'saturn', place: 'takoyaki', until: 'cypher', pops: D3_POPS },
-  { t: 'set', key: 'f_d04_touched', value: 'true' },
-  { t: 'set', key: 'f_d04_cypher', value: 'true' },
-  // レコードの陰から、たこ焼きシスターが、ひょいと顔を出す（094b8a43）
+  { t: 'still', image: 's/saturn-records' }, // the land of records, under the home while its picture comes
+  { t: 'homestage', stage: 'empty' },
+  { t: 'sprite', image: 'takoyaki-brother' }, // 画面の手前に、たこ焼きブラザー（背景を抜いた立ち絵）
+  { t: 'say', who: 'たこ焼きブラザー', text: 'つぶやきの星、土星へようこそ。' },
+  { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] }, // たこ焼きシスター（背景を抜いた立ち絵）も、手前に出る
+  { t: 'say', who: 'たこ焼きシスター', text: '今日も、たくさんのコロリンが、飛んできてるワ。' },
+  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] }, // KIMORINが、口をパクパク動かしながら話す
+  { t: 'say', who: 'KIMORIN', text: 'コロリン？　どこにも、見当たりませんよ。' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'それはまだ、あなたたちに、推しがいないからワよ。' },
+  { t: 'say', who: 'たこ焼きブラザー', text: '自分のホームには、“ダチ”と“推し”のコロリンしか、現れないゼ。' },
+  // スシモンたちが、わらわらと出てくる
   { t: 'se', sound: 'pop' },
+  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister', 'sushi-sapon', 'sushi-kani', 'sushi-ebi', 'sushi-shari', 'sushi-gari', 'sushi-uni', 'sushi-ika'] },
+  { t: 'say', who: 'サーぽん', text: 'じゃあ、あなたたちの推しが見つかるまで、' },
+  { t: 'say', who: 'かにぶぅ', text: '代わりに、私たちを推すのは、どうだぶぅ？' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'あなたたちは……？' },
+  { t: 'say', who: 'えびすけ', text: '俺ら、スシモンっす！' },
+  { t: 'say', who: 'しゃりお', text: 'せっかく、同じロケットに乗ってきたんだし、' },
+  { t: 'say', who: 'ガリみ♡', text: 'お互いに、推しあっちゃお🎵' },
+  { t: 'say', who: 'KIMORIN', text: '全然、嫌です。なんで、さっき知り合った人たちのことを、推さないといけないんですか？' },
+  { t: 'say', who: 'KIMORIN', text: '私は、フォロー数やフォロワー数を、めちゃくちゃ気にするタイプなので、遠慮しときます。' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'なるほど、地球人らしくて、いいワね。' },
+  { t: 'say', who: 'たこ焼きブラザー', text: 'でも宇宙では、推していることも、推しを外したことも、数も、本人以外、誰にもわからないゼ。' },
+  { t: 'say', who: 'KIMORIN', text: 'え？　そうなの？' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'だから、今だけ推しといて、後で外せばいいワ。' },
+  { t: 'say', who: 'KIMORIN', text: 'そうですか。では、そうさせていただきます。' },
+  // いかチョロ（めちゃくちゃ渋い、ダンディーな声 — the new voice waits for the client's approval of its spec)
+  { t: 'say', who: 'いかチョロ', text: 'すみません、誰か、プロテイン持ってませんか？' },
+  { t: 'say', who: 'たこ焼きブラザー', text: '、、、、、' },
+  // テロップ（光の輪）：they become {neo}'s oshi here (M-R395; 「着いた時に、だまって推しに入る」 is gone)
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'sparkle' },
+  { t: 'caption', text: 'スシモン、たこ焼きファミリーの推しになった', bond: true },
+  // 保存：推し（スシモン7体・たこ焼きブラザー・たこ焼きシスター — the homes' day-3 roster, lib/planetTemplate/roster)
+  { t: 'set', key: 'f_d04_oshi', value: 'true' },
+  // 空から、スシモン7体とたこ焼きファミリーのコロリンが、ホームに、ころころ落ちてくる
+  { t: 'homestage', stage: 'drop' },
+  // テロップ：タップしてみよう → {name}が、コロリンを6個割ると——
+  { t: 'homestage', stage: 'pop', pops: D3_POPS },
+  { t: 'set', key: 'f_d04_touched', value: 'true' },
+  { t: 'se', sound: 'pop' },
+  { t: 'sprite', image: 'takoyaki-sister' }, // たこ焼きシスター（背景を抜いた立ち絵）が出てくる
+  { t: 'say', who: 'たこ焼きシスター', text: '再生ボタンを押したら、サイファーモードに突入するワよ。' },
+  // 再生ボタン以外は押せなくなる（再生ボタンが光る）→ サイファーモード → 6個再生されたら、ホームに戻る
+  { t: 'sprite', image: null },
+  { t: 'homestage', stage: 'play', pops: D3_POPS },
+  { t: 'set', key: 'f_d04_cypher', value: 'true' },
   { t: 'sprite', image: 'takoyaki-sister' },
-  { t: 'say', who: 'たこ焼きシスター', text: '{name}、コロリンが何か、もう分かったワね。' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: 'それじゃあ、コロリンを、作りに行こう！' },
-  // 景色が、光の粒になってほどけ、月の神殿の、水の器の前へ（月へ戻る間は、88分に数えない）
+  { t: 'say', who: 'たこ焼きシスター', text: 'ダチや推し以外のコロリンを見たい時は、空に飛ぶのよ。' },
+  { t: 'say', who: 'たこ焼きシスター', text: '2つの指で、画面をつまんでごらん。' },
+  // {name}が、2本の指で画面をつまむ → 上空モード：土星の空から、いくつもの広場が見える（M-R395：最初の土星から）
+  { t: 'sprite', image: null },
+  { t: 'homestage', stage: 'pinch' },
+  { t: 'sprite', image: 'takoyaki-sister' },
+  { t: 'say', who: 'たこ焼きシスター', text: '気になる広場があったら、降りてごらん。' },
+  // テロップ：気になる広場をタップしよう → その広場に降りる。そこにも、いろんなコロリンたちが、ころころ転がっている
+  { t: 'sprite', image: null },
+  { t: 'homestage', stage: 'land' },
+  { t: 'set', key: 'f_d04_sky', value: 'true' },
+  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
+  { t: 'say', who: 'たこ焼きブラザー', text: 'こうやって、新しい推しを見つければいいんだゼ。' },
+  { t: 'say', who: 'KIMORIN', text: 'なるほど、なんとなく分かってきました。それでは、私もコロリンを作ってみたいです。どうやったら、作れますか？' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'コロリンは魔法で作るから、魔法の星、月に行かないとね。' },
+  { t: 'say', who: 'KIMORIN', text: '月に、戻らないといけないのですか？' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'そうよ。月で作って、土星に飛ばすのよ。' },
+  { t: 'say', who: 'KIMORIN', text: 'そうですか、わかりました。では、{name}さん、月に戻りましょう。' },
+  // ブラックフェードアウト（月へ戻る間は、88分に数えない）
   { t: 'clock', on: false },
   { t: 'sprite', image: null },
-  { t: 'se', sound: 'dissolve' },
-  { t: 'motes', count: 40 },
-  { t: 'black', fade: 0.9 },
-  { t: 'motes', count: 0 },
+  { t: 'bgm', track: null, fade: 1 },
+  { t: 'black', fade: 1.2 },
+  { t: 'wait', s: 0.6 },
 
-  // D04-S004 月の水の器で、はじめてのコロリン
+  // D04-S004 {bati}とのチャットで、はじめてのコロリン（M-R395：月の水の器の前ではなく、チャットの画面のまま作る）
   { t: 'scene', id: 'D04-S004' },
   { t: 'bgm', track: 'moon' },
-  { t: 'still', image: 's/moon-bowl', fade: 0.8 }, // 月の神殿。水の器の前。{bati}が、器のふちに、ぴょんと跳びのる
-  { t: 'sprite', image: '@bati' },
-  { t: 'se', sound: 'boing' },
-  { t: 'face', who: '@bati', expr: 'smile' },
-  // M-R387: the kororin can be made from here (the light day 3 has no workshop lesson), and {bati} learns the ボイス魔法
+  { t: 'chatroom', fade: 1 }, // ブラックフェードインすると、{bati}とのチャットの画面
+  { t: 'say', who: 'バティ', text: '{name}、どんなコロリンを作る？', live: true },
+  // M-R387: {bati}の体が、ぽうっと光る — the kororin can be made from here, and {bati} learns the ボイス魔法
   TOLD,
   ...LEARN_VOICE_MAGIC,
   { t: 'say', who: 'バティ', text: 'さっそく、コロリンを作ろう！' },
-  // client 2026-12-01: said with {name} in {bati}'s own voice and manner, made at once (live), as the bowl's lines
+  // client 2026-12-01: said with {name} in {bati}'s own voice and manner, made at once (live), as the making's lines
   { t: 'say', who: 'バティ', text: '{name}、なんでもいいから、話してみて！', live: true },
   {
     t: 'bowl',
+    chat: true,
     retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
     sing: { t: 'say', who: 'コロリン', text: '♪〈{name}が吹き込んだ言葉、そのまま〉♪' },
     made: { t: 'say', who: 'バティ', text: 'できた！　土星に、飛ばしてみよう！' },
@@ -499,7 +558,7 @@ export const DAY3_LIGHT: Step[] = [
       dachis: { t: 'say', who: 'OBOLON', text: '、、、無事に、ダチのもとへ、飛んだな。' },
     },
   },
-  { t: 'sprite', image: null },
+  // the chat stays up for OBOLON's line and the countdown; the Moon plaza's still takes it away
 
   // D04-S007 明日は、別の惑星へ／月の広場の招待者
   { t: 'scene', id: 'D04-S007' },

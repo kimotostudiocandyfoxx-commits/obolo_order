@@ -18,42 +18,75 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(DAY3).toBe(DAY3_LIGHT);
     expect(STORIES[3].steps).toBe(DAY3_LIGHT);
   });
-  it('the morning without Bluena → 〔ロケットに乗る〕 → the Saturn song (one placeholder still, the song on R2) → straight onto the home', () => {
+  it('the morning without Bluena → 〔ロケットに乗る〕 → the Saturn song (one placeholder still, the song on R2, M-R395: it stops at the outro) → straight onto the home', () => {
     expect(says(d).some((t) => t.includes('Bluena'))).toBe(false);
     expect(d.some((s) => s.t === 'caption' && s.text === 'Bluenaを手に入れた')).toBe(false);
     const board = at(d, (s) => s.t === 'action' && s.label === 'ロケットに乗る');
     const mv = at(d, (s) => s.t === 'mv');
-    const home = at(d, (s) => s.t === 'home');
+    const home = at(d, (s) => s.t === 'homestage');
     expect(d[mv]).toEqual({ t: 'mv', id: 'saturn' });
     expect(board).toBeGreaterThan(0);
     expect(mv).toBeGreaterThan(board);
     // no lines, no notices (no oshi screen) between the button and the home
     expect(d.slice(board, home).some((s) => s.t === 'say' || s.t === 'notice' || s.t === 'caption')).toBe(false);
+    expect(d[home]).toEqual({ t: 'homestage', stage: 'empty' });
     expect(MVS.saturn.src).toBe(SATURN_SONG_URL);
     expect(SATURN_SONG_URL).toBe('https://media.obolo.life/story/saturn-mv/saturn-song.mp3');
-    expect(MVS.saturn.duration).toBe(85.7);
+    expect(MVS.saturn.end).toBe(76.3);
     expect(MVS.saturn.cuts).toHaveLength(1);
     expect(MVS.saturn.cuts.some((c) => c.hold)).toBe(false);
   });
-  it('Saturn: no words, only hands — about six pops, ▶, about six in the cypher; the sister and {bati} → the Moon; the 88 minutes on Saturn only', () => {
-    const home = d.find((s) => s.t === 'home');
-    expect(home).toEqual({ t: 'home', planet: 'saturn', place: 'takoyaki', until: 'cypher', pops: D3_POPS });
+  it('M-R395 Saturn: the home with no kororin, the 推しあい talk, the bond telop, the nine fall, six pops, ▶ only, six in the cypher, the sky, a plaza; the 88 minutes on Saturn only', () => {
+    expect(d.some((s) => s.t === 'home')).toBe(false);
+    const stages = d.flatMap((s) => (s.t === 'homestage' ? [s.stage] : []));
+    expect(stages).toEqual(['empty', 'drop', 'pop', 'play', 'pinch', 'land']);
+    expect(d.filter((s) => s.t === 'homestage' && (s.stage === 'pop' || s.stage === 'play')).every((s) => s.t === 'homestage' && s.pops === D3_POPS)).toBe(true);
     expect(D3_POPS).toBe(6);
-    const i = d.indexOf(home!);
+    const scene = at(d, (s) => s.t === 'scene' && s.id === 'D04-S003');
+    const st = (x: string) => at(d, (s) => s.t === 'homestage' && s.stage === x);
+    const line = (t: string) => at(d, (s) => s.t === 'say' && s.text === t);
+    const bond = at(d, (s) => s.t === 'caption' && s.text === 'スシモン、たこ焼きファミリーの推しになった');
+    // the talk over the empty home, the bond telop, then the nine fall
+    expect(line('つぶやきの星、土星へようこそ。')).toBeGreaterThan(st('empty'));
+    expect(d[line('すみません、誰か、プロテイン持ってませんか？')]).toMatchObject({ who: 'いかチョロ' });
+    expect(d[line('すみません、誰か、プロテイン持ってませんか？') + 1]).toMatchObject({ who: 'たこ焼きブラザー', text: '、、、、、' });
+    expect(d[bond]).toMatchObject({ bond: true });
+    expect(bond).toBeGreaterThan(line('そうですか。では、そうさせていただきます。'));
+    expect(st('drop')).toBeGreaterThan(bond);
+    expect(st('pop')).toBeGreaterThan(st('drop'));
+    // the sister's ▶ line between the pops and the cypher; her two sky lines after it; the plaza before the brother's line
+    expect(line('再生ボタンを押したら、サイファーモードに突入するワよ。')).toBeGreaterThan(st('pop'));
+    expect(line('再生ボタンを押したら、サイファーモードに突入するワよ。')).toBeLessThan(st('play'));
+    expect(line('2つの指で、画面をつまんでごらん。')).toBeGreaterThan(st('play'));
+    expect(st('pinch')).toBeGreaterThan(line('2つの指で、画面をつまんでごらん。'));
+    expect(st('land')).toBeGreaterThan(line('気になる広場があったら、降りてごらん。'));
+    expect(line('こうやって、新しい推しを見つければいいんだゼ。')).toBeGreaterThan(st('land'));
+    expect(says(d)).toContain('そうですか、わかりました。では、{name}さん、月に戻りましょう。');
+    // the old flow is gone (no wordless touching, no sister/bati lines to the water bowl)
+    expect(says(d)).not.toContain('{name}、コロリンが何か、もう分かったワね。');
+    expect(says(d)).not.toContain('それじゃあ、コロリンを、作りに行こう！');
+    expect(sets(d)).toEqual(expect.arrayContaining(['f_d04_touched=true', 'f_d04_cypher=true', 'f_d04_sky=true', 'f_d04_oshi=true']));
+    expect(at(d, (s) => s.t === 'set' && s.key === 'f_d04_oshi')).toBeGreaterThan(bond);
+    // the 88 minutes: from the landing on Saturn until the black fade to the Moon
     const on = at(d, (s) => s.t === 'clock' && s.on);
     const off = at(d, (s) => s.t === 'clock' && !s.on);
     expect(on).toBeGreaterThan(at(d, (s) => s.t === 'mvend'));
-    expect(on).toBeLessThan(i);
-    expect(off).toBeGreaterThan(i);
+    expect(on).toBeGreaterThan(scene);
+    expect(on).toBeLessThan(st('empty'));
+    expect(off).toBeGreaterThan(st('land'));
     expect(off).toBeLessThan(at(d, (s) => s.t === 'scene' && s.id === 'D04-S004'));
-    const sceneSays = d.slice(at(d, (s) => s.t === 'scene' && s.id === 'D04-S003'), i).filter((s) => s.t === 'say' || s.t === 'notice');
-    expect(sceneSays).toEqual([]);
-    expect(says(d)).toContain('{name}、コロリンが何か、もう分かったワね。');
-    expect(says(d)).toContain('それじゃあ、コロリンを、作りに行こう！');
-    expect(says(d)).not.toContain('{name}、コロリンが何か、もう分かったよね！');
-    expect(sets(d)).toEqual(expect.arrayContaining(['f_d04_touched=true', 'f_d04_cypher=true']));
-    // the siblings' talk of before is gone
-    expect(says(d).some((t) => t.includes('ZE'))).toBe(false);
+  });
+  it('M-R395 D04-S004: from black into {bati}\'s chat — 「{name}、どんなコロリンを作る？」 first, the kororin made in the chat', () => {
+    const scene = at(d, (s) => s.t === 'scene' && s.id === 'D04-S004');
+    const chat = at(d, (s) => s.t === 'chatroom');
+    expect(chat).toBeGreaterThan(scene);
+    expect(d.slice(scene, chat).some((s) => s.t === 'still')).toBe(false);
+    expect(d.slice(chat).find((s) => s.t === 'say')).toMatchObject({ who: 'バティ', text: '{name}、どんなコロリンを作る？' });
+    const b = d.find((s) => s.t === 'bowl');
+    expect(b).toMatchObject({ chat: true });
+    expect(d.indexOf(b!)).toBeGreaterThan(chat);
+    // no still between the chat and the making (the water bowl's still is gone)
+    expect(d.slice(chat, d.indexOf(b!)).some((s) => s.t === 'still' || s.t === 'black')).toBe(false);
   });
   it('the water bowl: the kororin made and flown for real, its lines kept in the step', () => {
     const b = d.find((s) => s.t === 'bowl');

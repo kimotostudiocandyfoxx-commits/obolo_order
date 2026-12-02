@@ -51,6 +51,12 @@ export interface StoryCastInput {
   sent?: boolean;
   /** {neo}'s own work: its words (Saturn), title and picture (the others) */
   own?: { text?: string; title?: string; image?: string | null };
+  /**
+   * M-R395 (client 2026-12-02, D04-S003): {neo}'s first Saturn home as the script has it — `empty`: not one kororin yet
+   * (「ホームには、ダチと推しのコロリンしか、現れない」, and {neo} has no oshi yet); `oshi`: the day's oshi only, the seven
+   * Sushimon and the takoyaki siblings (9), once they became {neo}'s oshi
+   */
+  firstHome?: 'empty' | 'oshi';
 }
 
 const as = (w: HomeWork, id: string, o: Partial<HomeWork> & { name?: string; rel?: HomeWork['rel'] } = {}): HomeWork => {
@@ -81,6 +87,7 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
   const kimorin = (rel: HomeWork['rel'], n = '') => withKimorinName(scripted(planet, KIMORIN.pic, `st-${planet}-kimorin${n}`, rel, k, now), day);
   /** one work each of the day's oshi, in the roster's order (their own) */
   const oshi = (skip: string[] = []) => castAround(planet as HomePlanet, { day, ordered: false }, now - 2 * 3600_000).filter((w) => w.rel === 'oshi' && !skip.includes(w.author.name));
+  if (o.firstHome) return { ...sample, owner: { id: 'story-neo', name: o.neo || 'あなた' }, own: [], around: o.firstHome === 'empty' ? [] : oshi(), far: [] };
   if (place !== 'neo') {
     // the resident's place: KIMORIN⭐︎ (pushed), and the story's cast met so far (never the hosts themselves).
     // M-R386 (client 2026-12-01): on the first Saturn visit the inviter's own kororin comes first when they have flown one

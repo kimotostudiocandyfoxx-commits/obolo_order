@@ -1,0 +1,157 @@
+'use client';
+
+import type { Me } from '@obolo/shared';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { PlanetTemplateHome, type HomeEvent, type HomeStory, type TemplateMe } from '@/components/planetTemplate/PlanetTemplateHome';
+import { planetHooks } from '@/components/planetTemplate/planetHooks';
+import { getApi } from '@/lib/api';
+import { HOME_HAS_OSHI, HOME_SKY, type HomeStage } from '@/lib/onboarding/storyLayers';
+import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
+import { grooveRide, ridePopMs, samplePast, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
+import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
+import { storyHome } from '@/lib/planetTemplate/storyCast';
+import { viewsOf } from '@/lib/story/views';
+
+/** the oshi's kororins have fallen onto the home (the last one's drop and bounce, CSS .dropIn) */
+const DROP_MS = 9 * 160 + 1300;
+/** no pinch after this long (a computer's mouse, a screen that will not pinch): a small 〔空へ〕 appears */
+const SKY_BUTTON_MS = 9000;
+/** the last kororin popped has closed again; or, if it stays open, the story goes on after this long all the same */
+const POP_SETTLE_MS = 6000;
+
+/** ▶ → the `pops`-th kororin of the cypher has said its words (the cypher keeps flowing, one ride every 2.6 s) */
+export function cypherHeardMs(pops: number): number {
+  return ridePopMs(grooveRide(Math.max(1, pops) - 1)) + VOICE_AFTER_POP_MS + 2600;
+}
+
+/**
+ * M-R395 (client 2026-12-02, D04-S003 「土星へようこそ／推しあい」): {neo}'s first Saturn home, up behind the script's lines
+ * from the moment the MV fades out (lib/onboarding/storyLayers.ts `homestage`). It starts with no kororin; the takoyaki
+ * siblings, KIMORIN and the Sushimon talk over it (the story's row stands in front); after the bond telop the nine oshi
+ * (the seven Sushimon and the siblings, lib/planetTemplate/storyCast `firstHome`) fall from the sky onto it. The stages
+ * that wait (`waiting`) bring it to the front and let the story go on by themselves:
+ *  - pop: 〔タップしてみよう〕 until the first pop; once `pops` were popped (and the last closed) → onDone
+ *  - play: only ▶ (glowing); ▶ starts the cypher, and once `pops` have sung its view is closed → onDone
+ *  - pinch: two fingers pinch up to the sky (or 〔空へ〕 after a while) → onDone
+ *  - land: 〔気になる広場をタップしよう〕; a continent landed on → onDone (the sky stays for the lines after it)
+ * Behind the lines it is drawn under the story's row and bubbles and takes no touch. Nothing is loaded or written here
+ * (the sky is the sample's, as in the other story homes); {neo}'s own place and record stay hidden (M-R368: マイレコード
+ * from the second visit), the sky is allowed from this first visit (M-R395).
+ */
+export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { stage: HomeStage; waiting: boolean; pops?: number; neo: string; onDone: () => void }) {
+  const firstHome = HOME_HAS_OSHI.has(stage) ? 'oshi' : 'empty';
+  const view = useMemo(() => storyHome('saturn', 'takoyaki', { neo, firstHome }), [neo, firstHome]);
+  const [who, setWho] = useState<Me | null>(null);
+  useEffect(() => {
+    let live = true;
+    getApi()
+      .me()
+      .then((m) => live && setWho(m))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  const me = useMemo<TemplateMe>(
+    () => ({
+      name: view.owner.name,
+      figure: SAMPLE_OWN_FIGURE('saturn'),
+      back: who?.lookBack ?? viewsOf('talk-user')?.back ?? '/planets/back.webp',
+      dance: who?.chibiPic ?? '/planets/sample/dance-user.webp',
+      chibi: who?.chibiPic ?? '/planets/sample/chibi-user.webp',
+    }),
+    [view.owner.name, who],
+  );
+  const hooks = useMemo(() => planetHooks('saturn', { load: (w) => songOf(null, w), sky: sampleSky('saturn'), me, past: async (x) => (x.works.length || x.mine ? x.works : samplePast(x)) }), [me]);
+
+  // what the visitor did during this stage (counted afresh when a waiting stage starts)
+  const [popped, setPopped] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [cypher, setCypher] = useState(false);
+  const [skyButton, setSkyButton] = useState(false);
+  const [command, setCommand] = useState<HomeStory['command']>(undefined);
+  const said = useRef(false);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+  const go = () => {
+    if (said.current) return;
+    said.current = true;
+    doneRef.current();
+  };
+  useEffect(() => {
+    said.current = false;
+    setPopped(0);
+    setCypher(false);
+    setSkyButton(false);
+    if (!waiting) return;
+    if (stage === 'drop') {
+      const t = setTimeout(go, DROP_MS);
+      return () => clearTimeout(t);
+    }
+    if (stage === 'pinch') {
+      const t = setTimeout(() => setSkyButton(true), SKY_BUTTON_MS);
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, waiting]);
+  // pop: once `pops` were popped and the last one has closed (or has stayed open a while)
+  useEffect(() => {
+    if (!waiting || stage !== 'pop' || popped < pops) return;
+    if (!open) {
+      const t = setTimeout(go, 500);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(go, POP_SETTLE_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, stage, popped, open, pops]);
+  // play: ▶ → once `pops` have sung in the cypher, its view closes (the story goes on when it has closed)
+  useEffect(() => {
+    if (!waiting || stage !== 'play' || !cypher) return;
+    const t = setTimeout(() => setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'stop' })), cypherHeardMs(pops));
+    return () => clearTimeout(t);
+  }, [waiting, stage, cypher, pops]);
+
+  const onEvent = (e: HomeEvent) => {
+    if (e === 'open') {
+      setOpen(true);
+      if (waiting && stage === 'pop') setPopped((n) => n + 1);
+    }
+    if (e === 'shut') setOpen(false);
+    if (!waiting) return;
+    if (e === 'play' && stage === 'play') setCypher(true);
+    if (e === 'played' && stage === 'play' && cypher) go();
+    if (e === 'sky' && stage === 'pinch') go();
+    if (e === 'land' && stage === 'land') go();
+  };
+  const story = useMemo<HomeStory>(() => ({ sky: HOME_SKY.has(stage), playOnly: waiting && stage === 'play' && !cypher, dropIn: true, command }), [stage, waiting, cypher, command]);
+  const hint = waiting && stage === 'pop' && popped === 0 ? 'タップしてみよう' : waiting && stage === 'land' ? '気になる広場をタップしよう' : null;
+  return (
+    <div
+      className={`absolute inset-0 overflow-hidden bg-[#04050d] ${waiting ? 'z-[40]' : 'pointer-events-none z-[3]'}`}
+      data-testid="story-saturn-home"
+      data-planet-home="new"
+      data-stage={stage}
+      data-waiting={waiting ? '1' : '0'}
+      data-popped={popped}
+      data-cypher={cypher ? '1' : '0'}
+    >
+      <PlanetTemplateHome planet="saturn" view={view} me={me} hooks={hooks} onEvent={onEvent} firstVisit story={story} />
+      {hint && (
+        <div className="pb-safe pointer-events-none absolute bottom-6 left-1/2 z-[210] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-sm font-black text-white shadow" data-testid="story-home-telop">
+          {hint}
+        </div>
+      )}
+      {waiting && stage === 'pinch' && skyButton && (
+        <button
+          type="button"
+          onClick={() => setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'sky' }))}
+          className="pb-safe absolute bottom-6 left-1/2 z-[210] -translate-x-1/2 whitespace-nowrap rounded-full border border-white/50 bg-black/55 px-5 py-2 text-sm font-black text-white shadow"
+          data-testid="story-home-sky"
+        >
+          ✌️ 空へ
+        </button>
+      )}
+    </div>
+  );
+}

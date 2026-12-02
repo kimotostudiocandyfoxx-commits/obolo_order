@@ -5,6 +5,8 @@
   "duration": 85.7,
   "crossfade": 0.4,
   "fadeIn": 1.0,
+  "end": 76.3,
+  "endNote": "M-R395 (client 2026-12-02): after 「土星だーーー！」 the MV fades out where the outro starts (76.3 s in the new 90.7 s song); the outro's three cuts (Saturn from above, the takoyaki brother, the sister) are not used",
   "base": "/onboarding/mv/saturn/",
   "cuts": [{ "t": 0.0, "image": "saturn-bg", "zoom": [1.0, 1.12] }],
   "subtitles": [],

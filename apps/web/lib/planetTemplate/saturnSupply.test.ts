@@ -1,7 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CAST_SATURN_MORE, CAST_SATURN_MORE_VOICED, CAST_WORKS, castAround, castByKey, castSaturnWorks, castWorkId } from './castWorks';
+import { CAST_SATURN_FIRST, CAST_SATURN_MORE, CAST_SATURN_MORE_VOICED, CAST_WORKS, castAround, castByKey, castSaturnWorks, castWorkId } from './castWorks';
 import { hasFresh, nextWork, refill, seat } from './layout';
 import { peopleOf } from './people';
 import { grooveOrder, grooveRide, grooveRides, leadRider, nextRider, POP, wordsMs } from './saturn';
@@ -38,11 +38,19 @@ describe('client 2026-12-01: the Sushimon have about five more Saturn lines each
     for (let i = 1; i < ws.length; i++) expect(ws[i].flownAt < ws[i - 1].flownAt).toBe(true);
     for (const s of sushimon)
       for (const w of castSaturnWorks(s, 'oshi', at)) {
+        // M-R395: いかチョロ's first line is the script's new one, words only until its voice is made (CAST_SATURN_FIRST)
+        if (!w.url && CAST_SATURN_FIRST[s.key]) continue;
         expect(existsSync(file(w.url!)), w.url!).toBe(true);
         expect(statSync(file(w.url!)).size, w.url!).toBeGreaterThan(5000);
       }
     // a resident has their one line
     expect(castSaturnWorks(castByKey('brother')!, 'oshi', at)).toHaveLength(1);
+  });
+
+  it('M-R395: いかチョロ\'s kororin says 「連帯保証人を探しています。」 first', () => {
+    const ws = castSaturnWorks(castByKey('ika')!, 'oshi', at);
+    expect(ws[0]).toMatchObject({ id: castWorkId('ika', 'saturn'), text: '連帯保証人を探しています。' });
+    expect(ws).toHaveLength(6);
   });
 
   it('the day-3 record has them all: each Sushimon one kororin with six lines', () => {

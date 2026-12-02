@@ -2,7 +2,7 @@ import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DAY2 } from '../day2';
 import { ROCKET_SONG_URL } from '../media';
-import { cutAt, cutLook, holdAt, isHolding, mvFrame, mvImage, MVS, subtitleAt } from './index';
+import { cutAt, cutLook, endAt, endFade, END_FADE, holdAt, isHolding, mvFrame, mvImage, MVS, skipTo, subtitleAt } from './index';
 
 const mv = MVS.rocket;
 
@@ -96,5 +96,25 @@ describe('the rocket MV as still cuts (M-R358)', () => {
     // only the fade of the music into the black before the song (client 2026-11-29: fade to black, 2 s, then the MV)
     expect(DAY2.slice(act, moon).some((s) => (s.t === 'bgm' && s.track !== null) || s.t === 'film' || s.t === 'bgvideo')).toBe(false);
     expect(DAY2.slice(act + 1, m)).toEqual([{ t: 'sprite', image: null }, { t: 'bgm', track: null, fade: 0.8 }, { t: 'black', fade: 0.8 }, { t: 'wait', s: 2 }]);
+  });
+});
+
+describe('M-R395: the Saturn MV stops at the outro', () => {
+  const sat = MVS.saturn;
+  it('fades picture and song out from 76.3 s (after 「土星だーーー！」) and is over once faded', () => {
+    expect(sat.end).toBe(76.3);
+    expect(endFade(sat, 70)).toBe(0);
+    expect(endFade(sat, 76.3)).toBe(0);
+    expect(endFade(sat, 76.3 + END_FADE / 2)).toBeCloseTo(0.5);
+    expect(endFade(sat, 80)).toBe(1);
+    expect(endAt(sat)).toBeCloseTo(76.3 + END_FADE);
+    // no hold cut: the story goes on when the fade is over; 〔スキップ〕 jumps to the fade's start
+    expect(holdAt(sat)).toBeCloseTo(76.3 + END_FADE);
+    expect(skipTo(sat)).toBe(76.3);
+  });
+  it('an MV without an end plays whole, as before', () => {
+    expect(endFade(mv, 74)).toBe(0);
+    expect(endAt(mv)).toBe(mv.duration);
+    expect(skipTo(mv)).toBe(holdAt(mv));
   });
 });

@@ -52,7 +52,7 @@ function once(key: string): boolean {
  * Tap one: the work opens the planet's way, its maker's figure and name under it (the five: at the top), ☆ into Bluena, ♡ 推す, ⋯ hide / report. ▶: the shore view, the works come one at a
  * time in a random order until stopped. Pinch in / ← go back up; pinch out on the sky (or your island) goes home.
  */
-export function SkyExplore({ planet, source, kit, me, onClose, toast }: { planet: HomePlanet; source: SkySource; kit: SkyKit; me: SkyMe; onClose: () => void; toast: (t: string) => void }) {
+export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: { planet: HomePlanet; source: SkySource; kit: SkyKit; me: SkyMe; onClose: () => void; toast: (t: string) => void; /** M-R395: a continent was landed on (the story waits for it) */ onLand?: (key: string) => void }) {
   const cfg = templateConfig(planet);
   const [on, setOn] = useState(false);
   const [scene, setScene] = useState<Scene>({ kind: 'map' });
@@ -86,6 +86,8 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast }: { planet
     };
   }, [source, toast]);
 
+  const onLandRef = useRef(onLand);
+  onLandRef.current = onLand;
   const byKey = useMemo(() => new Map(continents.map((c) => [c.key, c])), [continents]);
   const prevTrip = useRef<ContinentView[] | null>(null);
   const land = useCallback(
@@ -97,6 +99,7 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast }: { planet
     setTimeout(() => {
       setDive(null);
       setScene({ kind: 'land', c, back: from });
+      onLandRef.current?.(c.key);
     }, 650);
     },
     [snd, planet],

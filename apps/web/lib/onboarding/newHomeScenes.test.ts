@@ -34,12 +34,13 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
   });
 
   it('switch on: Saturn tells the play button as dropping onto the record; the other days open the resident’s place, then {neo}’s (door)', () => {
-    // M-R366: the light day 3 says nothing on Saturn — only hands (day3Light.test.ts); the long day keeps its words
+    // M-R366: the light day 3 has no notices on Saturn (M-R395: its talk is the script's, day3Light.test.ts); the long day keeps its words
     const notes3 = (d: Step[]) => d.flatMap((s) => (s.t === 'notice' ? [s.text] : []));
     expect(notes3(DAY3_BEFORE)).toContain(D3_PLAY_ALL_NOTE);
     expect(notes3(DAY3_NEW_HOME)).toEqual([]);
     expect(says(DAY3_NEW_HOME)).not.toContain(D3_GROOVE_NOW);
-    expect(homes(DAY3_NEW_HOME)).toEqual(['saturn:takoyaki:cypher']);
+    // M-R395: day 3's Saturn home stays up behind the lines ('homestage', day3Light.test.ts), no 'home' step
+    expect(homes(DAY3_NEW_HOME)).toEqual([]);
     void D3_GROOVE_NOTE;
     expect(homes(DAY4_NEW_HOME)).toEqual(['jupiter:host:next', 'jupiter:neo:door']);
     expect(homes(DAY5_NEW_HOME)).toEqual(['mercury:host:next', 'mercury:neo:door']);

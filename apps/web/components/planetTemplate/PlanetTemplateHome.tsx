@@ -76,6 +76,8 @@ export interface TemplateMe {
 export interface SkyOpen {
   close: () => void;
   toast: (t: string) => void;
+  /** M-R395: a continent (広場) was landed on (the story's D04-S003 waits for it) */
+  onLand?: (key: string) => void;
 }
 
 /** the per-planet hooks (the 02〜 documents fill them; every one has a default) */
@@ -100,7 +102,20 @@ export interface TemplateHooks {
   warm?: (w: HomeWork) => void;
 }
 
-export type HomeEvent = "open" | "play" | "sky" | "profile";
+// M-R395: "shut" (the work opened closed again), "played" (▶'s view closed), "land" (a continent landed on in the sky)
+export type HomeEvent = "open" | "play" | "sky" | "profile" | "shut" | "played" | "land";
+
+/**
+ * M-R395 (client 2026-12-02): what the story holds the home to at a moment of D04-S003 (components/onboarding/
+ * StorySaturnHome): the sky allowed from the first visit, only ▶ pressable (it glows), the kororins falling in, and a
+ * command from the story (`n` counts up: ▶'s view stopped, or up to the sky — the fallback for a screen with no pinch).
+ */
+export interface HomeStory {
+  sky?: boolean;
+  playOnly?: boolean;
+  dropIn?: boolean;
+  command?: { n: number; go: "stop" | "sky" };
+}
 
 /**
  * client 2026-11-28 (lib/planetTemplate/castChoices.ts): the member's ♡ for the residents (oshi from the start) and ☆
@@ -140,6 +155,7 @@ export function PlanetTemplateHome({
   cast,
   firstVisit = false,
   lead,
+  story,
 }: {
   planet: HomePlanet;
   view: PlanetHomeView | null;
@@ -154,6 +170,8 @@ export function PlanetTemplateHome({
   firstVisit?: boolean;
   /** M-R386 (client 2026-12-01): the person who comes first (the inviter on the first Saturn visit) — their name small under their figure, and first in ▶'s groove */
   lead?: string | null;
+  /** M-R395: the story's hold on the home (D04-S003) */
+  story?: HomeStory;
 }) {
   const cfg = useMemo(
     () => templateConfig(planet, hooks.config),
@@ -221,11 +239,17 @@ export function PlanetTemplateHome({
   // the story's steps (components/onboarding/StoryNewHome) hear what was done; the homes themselves pass no listener
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
+  const wasOpen = useRef(false);
   useEffect(() => {
     if (opened) onEventRef.current?.("open", opened.work.id);
+    else if (wasOpen.current) onEventRef.current?.("shut");
+    wasOpen.current = !!opened;
   }, [opened]);
+  const wasPlaying = useRef(false);
   useEffect(() => {
     if (playing) onEventRef.current?.("play");
+    else if (wasPlaying.current) onEventRef.current?.("played");
+    wasPlaying.current = !!playing;
   }, [playing]);
   useEffect(() => {
     if (sky) onEventRef.current?.("sky");
@@ -495,14 +519,16 @@ export function PlanetTemplateHome({
   }, [cfg.play.doneLine, toast, floor]);
 
   // --- the sky: pinch in (or ctrl + wheel on a computer) goes up; the first visit says how, once (M-R295) ---------
-  const skyOn = !firstVisit && !!(cfg.sky && hooks.sky);
+  // M-R395: the story's first Saturn visit flies up too, once the story allows it (story.sky)
+  const skyOn = (story ? !!story.sky : !firstVisit) && !!(cfg.sky && hooks.sky);
   const openSky = useCallback(() => {
     setOpened(null);
     setPlaying(null);
     setSky(true);
   }, []);
   useEffect(() => {
-    if (!skyOn) return;
+    // the story says it in its own words (D04-S003: the sister's 「2つの指で、画面をつまんでごらん。」)
+    if (!skyOn || story) return;
     let seen = false;
     try {
       seen = !!localStorage.getItem(HINT_KEY);
@@ -516,7 +542,19 @@ export function PlanetTemplateHome({
       900,
     );
     return () => clearTimeout(id);
-  }, [skyOn, toast]);
+  }, [skyOn, toast, story]);
+  // M-R395: the story's commands — ▶'s view stopped (the cypher's count reached), or up to the sky
+  const command = story?.command;
+  useEffect(() => {
+    if (!command) return;
+    if (command.go === "stop") setPlaying(null);
+    else if (skyOn) openSky();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [command?.n]);
+  // M-R395: the first kororins on the home fall from the sky (only the ones seated when they came: not the refills)
+  const dropping = useRef<Set<number> | null>(null);
+  if (story?.dropIn && dropping.current === null && crowd.seats.length > 0) dropping.current = new Set(crowd.seats.map((x) => x.n));
+  const dropOf = (n: number) => (story?.dropIn && dropping.current?.has(n) ? { cls: ` ${s.dropIn}`, delay: `${[...dropping.current].indexOf(n) * 0.16}s` } : null);
   // 06 §1: the sky's pictures are read when the planet opens (so going up does not wait for them)
   useEffect(() => {
     if (!skyOn || !cfg.sky) return;
@@ -690,13 +728,14 @@ export function PlanetTemplateHome({
           crowd.seats.map((st) => (
             <i
               key={`sh-${st.n}`}
-              className={s.ksh}
+              className={`${s.ksh}${dropOf(st.n)?.cls ?? ""}`}
               ref={(el) => {
                 if (el) shadows.current.set(st.n, el);
                 else shadows.current.delete(st.n);
               }}
               style={{
                 visibility: opened?.seatN === st.n ? "hidden" : undefined,
+                animationDelay: dropOf(st.n)?.delay,
               }}
             />
           ))}
@@ -710,7 +749,7 @@ export function PlanetTemplateHome({
                 if (el) els.current.set(st.n, el);
                 else els.current.delete(st.n);
               }}
-              className={s.fig}
+              className={`${s.fig}${dropOf(st.n)?.cls ?? ""}`}
               data-row={b?.row ?? motion.slotRow(st.slot)}
               data-flip={b?.flip ? "1" : "0"}
               data-motion={motion.kind}
@@ -720,6 +759,7 @@ export function PlanetTemplateHome({
               style={{
                 transform: b ? transformOf(b) : undefined,
                 visibility: opened?.seatN === st.n ? "hidden" : undefined,
+                animationDelay: dropOf(st.n)?.delay,
               }}
               onKeyDown={(e) =>
                 (e.key === "Enter" || e.key === " ") &&
@@ -777,9 +817,11 @@ export function PlanetTemplateHome({
       </div>
 
       <TopBar planet={planet} onSwitch={onSwitchPlanet} />
+      {/* M-R395: only ▶ can be pressed (a clear sheet over the rest; ▶ above it glows) */}
+      {story?.playOnly && !playing && <div className={s.storyBlock} data-testid="story-block" onPointerDown={(e) => e.stopPropagation()} />}
       <button
         type="button"
-        className={`${s.play} ${playing ? s.on : ""}`}
+        className={`${s.play} ${playing ? s.on : ""} ${story?.playOnly && !playing ? s.beckon : ""}`}
         onClick={() => setPlaying((v) => (v ? null : playOrder()))}
         aria-label={playing ? "止める" : "ぜんぶ見る"}
         data-testid="play"
@@ -871,7 +913,7 @@ export function PlanetTemplateHome({
           {castSaved ? KEEP_LABEL.done : KEEP_LABEL.keep}
         </button>
       )}
-      {sky && hooks.sky?.({ close: () => setSky(false), toast })}
+      {sky && hooks.sky?.({ close: () => setSky(false), toast, onLand: (key) => onEventRef.current?.("land", key) })}
       {toastText && (
         <div key={toastText.n} className={s.toast} role="status">
           {toastText.t}

@@ -128,6 +128,6 @@ export function skyHookOf(planet: HomePlanet, o: { sky: SkySource | null; me: Te
   if (!o.sky || !templateConfig(planet).sky) return undefined;
   const kit = skyKitOf(planet, o.load);
   const source = o.sky;
-  const SkyHook = (h: SkyOpen) => <SkyExplore planet={planet} source={source} kit={kit} me={o.me} onClose={h.close} toast={h.toast} />;
+  const SkyHook = (h: SkyOpen) => <SkyExplore planet={planet} source={source} kit={kit} me={o.me} onClose={h.close} toast={h.toast} onLand={h.onLand} />;
   return SkyHook;
 }

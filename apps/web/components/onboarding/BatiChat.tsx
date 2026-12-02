@@ -387,7 +387,7 @@ function BatiChatFull({
 }
 
 /** the two in the talk: {bati} (its look in the talk, else the story's picture and faces) and you */
-function talkPeople(bati: string, neo: string, image: string | undefined, faces: Partial<Record<string, string>> | undefined, own: BatiView | null | undefined, myIcon: string | undefined, me: Me | null): TalkPerson[] {
+export function talkPeople(bati: string, neo: string, image: string | undefined, faces: Partial<Record<string, string>> | undefined, own: BatiView | null | undefined, myIcon: string | undefined, me: Me | null): TalkPerson[] {
   const look = own?.talk && own.imageUrl === image ? own.talk : batiLook({ ...(own ?? ({} as BatiView)), imageUrl: image ?? own?.imageUrl ?? null, faces: (faces ?? own?.faces) as BatiView['faces'], talk: undefined }, image);
   return [
     { id: 'bati', name: bati, look, color: BATI_COLOR },

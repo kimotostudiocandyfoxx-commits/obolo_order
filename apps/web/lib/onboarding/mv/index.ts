@@ -41,6 +41,13 @@ export interface MvData {
   base: string;
   cuts: MvCut[];
   subtitles: MvSubtitle[];
+  /**
+   * M-R395 (client 2026-12-02): the second the MV stops before the song's end (the Saturn song's outro is not used): from
+   * here the picture and the song fade out together over `fadeOut` seconds, and the MV is over (the story goes on)
+   */
+  end?: number;
+  /** with `end`: the fade's length (s; default END_FADE) */
+  fadeOut?: number;
   /** the sung lines as the script writes them (the song carries them; story-sync counts them as played) */
   sung: { who: string; text: string }[];
 }
@@ -49,12 +56,27 @@ export const MVS = {
   // the song itself stays out of the public repository (lib/onboarding/media.ts ROCKET_SONG_URL)
   rocket: { ...(rocket as unknown as Omit<MvData, 'src'>), src: ROCKET_SONG_URL },
   // M-R366: day 3's Saturn rocket song — one placeholder still for the whole song until its video exists (no `hold` cut:
-  // the story goes on when the song has ended or is skipped)
+  // the story goes on when the song has ended or is skipped). M-R395: it stops at the outro (`end`, after 「土星だーーー！」)
   saturn: { ...(saturn as unknown as Omit<MvData, 'src'>), src: SATURN_SONG_URL },
 } satisfies Record<string, MvData>;
 export type MvId = keyof typeof MVS;
 
 export const mvImage = (mv: MvData, name: string) => `${mv.base}${name}.webp`;
+
+/** M-R395: how long the picture and the song take to fade out at `end` (s) */
+export const END_FADE = 1.6;
+
+/** the second the MV is over: its `end` and the fade after it (M-R395), else the song's end */
+export function endAt(mv: MvData): number {
+  return mv.end != null ? Math.min(mv.duration, mv.end + (mv.fadeOut ?? END_FADE)) : mv.duration;
+}
+
+/** M-R395: how far the fade-out at `end` has gone at second t (0 before it, 1 once over); 0 for an MV played whole */
+export function endFade(mv: MvData, t: number): number {
+  if (mv.end == null) return 0;
+  const f = mv.fadeOut ?? END_FADE;
+  return f > 0 ? clamp01((t - mv.end) / f) : t >= mv.end ? 1 : 0;
+}
 
 /** the cut on screen at second t (the last one that has started; the first before it starts) */
 export function cutAt(mv: MvData, t: number): number {
@@ -63,9 +85,15 @@ export function cutAt(mv: MvData, t: number): number {
   return k;
 }
 
-/** the second the story goes on over the last picture (the `hold` cut), or the song's end */
+/** the second the story goes on over the last picture (the `hold` cut), or the MV's end (M-R395: its `end`'s fade) */
 export function holdAt(mv: MvData): number {
-  return mv.cuts.find((c) => c.hold)?.t ?? mv.duration;
+  return mv.cuts.find((c) => c.hold)?.t ?? endAt(mv);
+}
+
+/** where 〔スキップ〕 jumps: the hold, or (an MV with an `end`) the start of its fade-out, so it still fades (M-R395) */
+export function skipTo(mv: MvData): number {
+  const hold = mv.cuts.find((c) => c.hold)?.t;
+  return hold ?? (mv.end != null ? Math.min(mv.end, mv.duration) : mv.duration);
 }
 
 export const isHolding = (mv: MvData, t: number) => t >= holdAt(mv);

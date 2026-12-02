@@ -352,7 +352,23 @@ export type Step =
    * as often as wanted; 〔次へ〕 goes on. Saves f_d04_colorin, f_send_scope_d04 (planet / mine), f_send_scope_planet /
    * f_send_scope_mine, kororinWords.
    */
-  | { t: 'bowl'; retry: ScriptLine; sing: ScriptLine; made: ScriptLine; flown: { planet: ScriptLine; mine: ScriptLine; /** M-R386: to the one dachi / to several */ dachi: ScriptLine; dachis: ScriptLine } }
+  | {
+      t: 'bowl';
+      retry: ScriptLine;
+      sing: ScriptLine;
+      made: ScriptLine;
+      flown: { planet: ScriptLine; mine: ScriptLine; /** M-R386: to the one dachi / to several */ dachi: ScriptLine; dachis: ScriptLine };
+      /** M-R395 (client 2026-12-02): made in {bati}'s chat screen (a 'chatroom' is up), not at the water bowl */
+      chat?: boolean;
+    }
+  /**
+   * M-R395 (client 2026-12-02, D04-S003): {neo}'s first Saturn home, up behind the script's lines (lib/onboarding/
+   * storyLayers.ts): the first puts it up from black; each sets what it shows or waits for (`pops`: how many kororins
+   * to pop on the home, then to hear in the cypher — the script's 6)
+   */
+  | { t: 'homestage'; stage: import('./storyLayers').HomeStage; pops?: number }
+  /** M-R395 (D04-S004): {bati}'s chat screen from black, up behind the scene's lines (they are its bubbles) */
+  | { t: 'chatroom'; fade?: number }
   /**
    * D04-S007 (M-R366): the countdown to the next planet — text only, fading up in the middle 「新しい惑星まで　24:00:00」
    * (unlike days 1–2's), then gliding to the top right, small, where it counts the 24 hours for the rest of the day (the

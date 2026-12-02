@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { audioCtx, masterBus } from '@/lib/onboarding/audio';
-import { cutLook, holdAt, mvFrame, mvImage, subtitleAt, type MvData } from '@/lib/onboarding/mv';
+import { cutLook, endAt, endFade, holdAt, mvFrame, mvImage, skipTo, subtitleAt, type MvData } from '@/lib/onboarding/mv';
 
 /** the song's level under the story's lines once the last picture holds (KIMORIN talks over the outro) */
 const OUTRO_LEVEL = 0.35;
@@ -17,9 +17,12 @@ const OUTRO_LEVEL = 0.35;
  * early (the day ends, a skip of the day), the song fades out quickly.
  *
  * No sound (no audio context, or the song did not load): the pictures run on the page clock alone.
+ * M-R395 (client 2026-12-02): an MV with an `end` stops there — the picture goes to black and the song fades out together
+ * (`fadeOut`), and once faded the MV is over (onHold and onEnd); 〔スキップ〕 jumps to the start of that fade.
  */
 export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvData; muted: boolean; onHold: () => void; onEnd: () => void; /** resumed after the MV: only the last picture, no song */ silent?: boolean }) {
   const hold = holdAt(mv);
+  const over = endAt(mv);
   const [t, setT] = useState(silent ? mv.duration : 0);
   const [started, setStarted] = useState(silent);
   const clock = useRef<() => number>(() => (silent ? mv.duration : 0));
@@ -40,16 +43,18 @@ export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvD
     let node: AudioBufferSourceNode | null = null;
     let buf: AudioBuffer | null = null;
     let at = 0;
-    const level = (time: number) => (mutedRef.current ? 0 : time >= hold ? OUTRO_LEVEL : 1);
+    // M-R395: an MV that stops at its `end` fades the song out with the picture (never down to the outro's level)
+    const level = (time: number) => (mutedRef.current ? 0 : mv.end != null ? 1 - endFade(mv, time) : time >= hold ? OUTRO_LEVEL : 1);
     const tick = () => {
       const now = clock.current();
       setT(now);
+      if (mv.end != null && gain.current && c && now >= mv.end && !told.current.end) gain.current.gain.setTargetAtTime(level(now), c.currentTime, 0.05);
       if (!told.current.hold && now >= hold) {
         told.current.hold = true;
         if (gain.current && c) gain.current.gain.setTargetAtTime(level(now), c.currentTime, 0.6);
         cb.current.onHold();
       }
-      if (!told.current.end && now >= (buf ? buf.duration : mv.duration)) {
+      if (!told.current.end && now >= Math.min(over, buf ? buf.duration : mv.duration)) {
         told.current.end = true;
         cb.current.onEnd();
       }
@@ -140,8 +145,8 @@ export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvD
 
   useEffect(() => {
     const c = audioCtx();
-    if (gain.current && c) gain.current.gain.setTargetAtTime(muted ? 0 : clock.current() >= hold ? OUTRO_LEVEL : 1, c.currentTime, 0.05);
-  }, [muted, hold]);
+    if (gain.current && c) gain.current.gain.setTargetAtTime(muted ? 0 : mv.end != null ? 1 - endFade(mv, clock.current()) : clock.current() >= hold ? OUTRO_LEVEL : 1, c.currentTime, 0.05);
+  }, [muted, hold, mv]);
 
   // for the review screenshots and the story test page: jump the song to a second (window.__oboloMvSeek(19.2))
   useEffect(() => {
@@ -179,7 +184,7 @@ export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvD
     >
       {started && f.under !== null && layer(f.under, 1)}
       {started && layer(f.cut, f.cut === 0 ? 1 : f.alpha)}
-      <div className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: started ? f.black : 1 }} aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: started ? Math.max(f.black, endFade(mv, t)) : 1 }} aria-hidden />
       {f.flash > 0 && <div className="pointer-events-none absolute inset-0 bg-white" style={{ opacity: f.flash }} aria-hidden />}
       {sub && (
         <p
@@ -194,9 +199,9 @@ export function MvPlayer({ mv, muted, onHold, onEnd, silent = false }: { mv: MvD
           {sub.text}
         </p>
       )}
-      {!holding && (
+      {!holding && !(mv.end != null && t >= mv.end) && (
         <button
-          onClick={() => seekRef.current(hold)}
+          onClick={() => seekRef.current(skipTo(mv))}
           className="absolute bottom-[calc(28px+env(safe-area-inset-bottom))] right-4 z-[2] rounded-full border border-white/30 bg-black/40 px-4 py-1.5 text-xs tracking-[0.3em] text-white/80 backdrop-blur"
           style={{ fontFamily: '"Shippori Mincho", serif' }}
         >

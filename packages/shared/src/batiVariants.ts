@@ -246,6 +246,19 @@ export const BATI_VARIANTS: Record<string, BatiVariantSet> = {
     galcool: "さっそく、コロリンを作ろう！",
     galkansai: "さっそく、コロリンを作ろう！",
   },
+  // M-R395 (client 2026-12-02, D04-S004): the first line in {bati}'s chat, from black
+  "{name}、どんなコロリンを作る？": {
+    teinei: "{name}さん、どんなコロリンを作りマスか？",
+    kansai: "{name}、どんなコロリン作るん？",
+    cool: "{name}、どんなコロリンを作る？",
+    mellow: "{name}、どんなコロリンを作るぅ？",
+    amae: "{name}、どんなコロリンを作るの？",
+    gal: "{name}っち、どんなコロリンを作る？",
+    galfuwa: "{name}ちゃん、どんなコロリンを作る〜？",
+    galane: "{name}、どんなコロリンを作るの？",
+    galcool: "{name}、どんなコロリンを作る？",
+    galkansai: "{name}、どんなコロリン作るん？",
+  },
   "{name}、なんでもいいから、話してみて！": {
     teinei: "{name}さん、なんでもいいから、話してみてくだサイ！",
     kansai: "{name}、なんでもええから、話してみて！",

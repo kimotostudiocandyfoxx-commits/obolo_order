@@ -40,7 +40,7 @@ export interface BowlLine {
 const STAGES = ['水に話す', 'コロリンが生まれる', '飛ばす'] as const;
 const stageOf = (p: BowlPhase): number => (p === 'idle' ? 0 : p === 'making' || p === 'forming' || p === 'singing' ? 1 : p === 'flown' ? 3 : 2);
 
-const CSS = `
+export const BOWL_CSS = `
 @keyframes bk-stream{0%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(1)}15%{opacity:1}85%{opacity:.9}100%{opacity:0;transform:translate(0,0) scale(.4)}}
 @keyframes bk-ripple{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 @keyframes bk-sink{0%{opacity:0;transform:translate(-50%,-30px) scale(1.1)}18%{opacity:1;transform:translate(-50%,0) scale(1)}55%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,var(--sink)) scale(.25)}}
@@ -93,7 +93,7 @@ function RecordGlyph({ size }: { size: number }) {
   );
 }
 
-type FlyTo = Extract<WorkScope, 'planet' | 'dachi' | 'mine'>;
+export type FlyTo = Extract<WorkScope, 'planet' | 'dachi' | 'mine'>;
 
 /** each fly button's orb: its light, its rune ring, its gradient */
 const ORB: Record<FlyTo, { glow: string; ring: string; dot: string; bg: string }> = {
@@ -118,7 +118,7 @@ function DachiGlyph({ size, dark = false }: { size: number; dark?: boolean }) {
  * Saturn's gold with its ring (the first choice, a little bigger), the dachi's rose (M-R386: the member always has a dachi
  * now, the inviter met on day 2), マイレコード's moonlight blue with a record — their names under them.
  */
-function MagicButton({ label, kind, onClick, disabled }: { label: string; kind: FlyTo; onClick: () => void; disabled?: boolean }) {
+export function MagicButton({ label, kind, onClick, disabled }: { label: string; kind: FlyTo; onClick: () => void; disabled?: boolean }) {
   const o = ORB[kind];
   const size = kind === 'planet' ? 76 : 60;
   return (
@@ -156,48 +156,30 @@ function MagicButton({ label, kind, onClick, disabled }: { label: string; kind: 
   );
 }
 
-/**
- * D04-S004 (M-R366; client 2026-12-01 「コロリンを作って飛ばす感じに」): the first kororin at the Moon temple's water bowl —
- * a making, not a chat. {bati} stands on the floor beside the bowl and says the script's lines in a balloon over its head;
- * the three moments are named at the top (水に話す → コロリンが生まれる → 飛ばす). Hold the mic and speak: the voice streams
- * into the water as light. The words (POST /voice/dictate) float over the water and sink into it, the water flashes and the
- * kororin (your Saturn ball) comes up out of it, puts on its sunglasses and sings the words in your own voice
- * (lib/saturn/sing). The take (POST /media/voice) is kept as a real kororin meanwhile (POST /saturn/posts, room-only).
- * 〔土星に飛ばす〕 (or 〔ダチに飛ばす〕, M-R386, or マイレコード) flies it for real (POST /saturn/posts/:id/publish, scope planet / dachi / mine) — it shoots off to the planet (the dachi, the record) at the top.
- * Nothing heard → {bati}'s 「もう一回」. `test` (the review page on a real account): nothing is written.
- * The lines' voices are the story's own (StoryPlayer's LineVoice, `say`): this component plays no line itself.
- */
-export function BowlKororin({
-  bati,
-  test = false,
-  talking = false,
-  voiceLoading = false,
-  manyDachi = false,
-  say,
-  lineOf,
-  intro,
-  onWords,
-  onFlown,
-  onDone,
-}: {
-  bati?: string;
+/** what the making needs from the story (the 'bowl' step's lines and what is done with the kororin) */
+export interface BowlMakingProps {
   test?: boolean;
-  /** the story's voice is speaking a line now / is being made (StoryPlayer's LineVoice) */
-  talking?: boolean;
-  voiceLoading?: boolean;
   /** the step's line for that moment: its voice (the story's LineVoice) */
   say: (which: BowlSay) => void;
-  /** …and its balloon */
+  /** …and its words */
   lineOf: (which: BowlSay) => BowlLine;
-  /** the balloon on arrival (the line said just before: {bati}「…話してみて！」) */
-  intro?: BowlLine;
   /** the words heard (the story keeps them: kororinWords) */
   onWords: (text: string) => void;
   /** M-R386: several dachi were chosen (〔ダチに飛ばす〕 sends to them all: OBOLON's 「ダチのもとへ」) */
   manyDachi?: boolean;
   onFlown: (scope: FlyTo) => void;
   onDone: () => void;
-}) {
+}
+
+/**
+ * The first kororin's making (D04-S004), apart from how it is drawn — the water bowl (BowlKororin) or, since M-R395,
+ * {bati}'s chat screen (StoryBatiChat): hold the mic, the words heard (POST /voice/dictate), the take kept as a real
+ * kororin meanwhile (POST /media/voice → POST /saturn/posts, room-only), the kororin sings the words in your own voice
+ * (lib/saturn/sing), and a fly button flies it for real (POST /saturn/posts/:id/publish). `onLine`: the line of the
+ * moment to show (null: none now).
+ */
+export function useBowlMaking({ test = false, manyDachi = false, say, lineOf, onWords, onFlown, onLine }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void }) {
+  const setBubble = onLine;
   const { me } = useAuth();
   const r = useHoldRecorder(BOWL_MAX_SEC, 'kororin');
   const loud = r.recording ? Math.min(1, r.level * 1.5) : 0;
@@ -209,7 +191,6 @@ export function BowlKororin({
   const song = useRef<HTMLAudioElement | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
-  const [bubble, setBubble] = useState<BowlLine | null>(intro ?? null);
   const sayNow = (which: BowlSay) => {
     say(which);
     if (which !== 'sing') setBubble(lineOf(which));
@@ -321,13 +302,49 @@ export function BowlKororin({
     }, 1300);
   };
 
+  return { r, loud, phase, made, words, scope, figure, fly };
+}
+
+/**
+ * D04-S004 (M-R366; client 2026-12-01 「コロリンを作って飛ばす感じに」): the first kororin at the Moon temple's water bowl —
+ * a making, not a chat. {bati} stands on the floor beside the bowl and says the script's lines in a balloon over its head;
+ * the three moments are named at the top (水に話す → コロリンが生まれる → 飛ばす). Hold the mic and speak: the voice streams
+ * into the water as light. The words (POST /voice/dictate) float over the water and sink into it, the water flashes and the
+ * kororin (your Saturn ball) comes up out of it, puts on its sunglasses and sings the words in your own voice
+ * (lib/saturn/sing). The take (POST /media/voice) is kept as a real kororin meanwhile (POST /saturn/posts, room-only).
+ * 〔土星に飛ばす〕 (or 〔ダチに飛ばす〕, M-R386, or マイレコード) flies it for real (POST /saturn/posts/:id/publish, scope planet / dachi / mine) — it shoots off to the planet (the dachi, the record) at the top.
+ * Nothing heard → {bati}'s 「もう一回」. `test` (the review page on a real account): nothing is written.
+ * The lines' voices are the story's own (StoryPlayer's LineVoice, `say`): this component plays no line itself.
+ */
+export function BowlKororin({
+  bati,
+  test = false,
+  talking = false,
+  voiceLoading = false,
+  manyDachi = false,
+  say,
+  lineOf,
+  intro,
+  onWords,
+  onFlown,
+  onDone,
+}: BowlMakingProps & {
+  bati?: string;
+  /** the story's voice is speaking a line now / is being made (StoryPlayer's LineVoice) */
+  talking?: boolean;
+  voiceLoading?: boolean;
+  /** the balloon on arrival (the line said just before: {bati}「…話してみて！」) */
+  intro?: BowlLine;
+}) {
+  const [bubble, setBubble] = useState<BowlLine | null>(intro ?? null);
+  const { r, loud, phase, made, words, scope, figure, fly } = useBowlMaking({ test, manyDachi, say, lineOf, onWords, onFlown, onLine: setBubble });
   const stage = stageOf(phase);
   const ball = phase === 'forming' || phase === 'singing' || phase === 'ready' || phase === 'flying';
   const micOn = phase === 'idle' || phase === 'flown';
   const streaming = r.recording || phase === 'making';
   return (
     <div className="absolute inset-0 z-[30]" data-testid="bowl-kororin" data-phase={phase}>
-      <style>{CSS}</style>
+      <style>{BOWL_CSS}</style>
       {/* the making's three moments (not a chat: what is being done, where we are in it) */}
       <div className="pt-safe pointer-events-none absolute inset-x-0 top-[5.6rem] z-[45] flex flex-col items-center gap-1.5 px-4" style={{ fontFamily: SERIF }} data-testid="bowl-stages" data-stage={stage}>
         <p className="text-[12px] tracking-[0.42em] text-amber-100/85 [text-shadow:0_1px_6px_#000]">はじめての コロリンづくり</p>
