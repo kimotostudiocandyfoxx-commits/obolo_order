@@ -27325,6 +27325,99 @@
         "design/mv-art/ref/angel.jpg"
       ],
       "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) flying away into a golden sunset over the clouds, small in the frame, wings wide, leaving a trail of light, the heavenly gate glowing behind. Peaceful ending."
+    },
+    {
+      "id": "mvs14/p50b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp",
+        "apps/web/public/art/saturn-bg.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) BACKGROUND PLATE ONLY: NO characters, NO people, NO creatures, nothing alive - characters will be composited later. INSIDE the rocket, looking toward its big round open hatch door (a tall round doorway, about three times the height of a small mascot), with a metal floor leading to it; through the doorway the bright pink-gold sunset of SATURN, giant vinyl records on the red-brown ground and the gigantic rings in the sky; warm golden light flooding in, dust motes. Camera straight on, low, a little away from the door."
+    },
+    {
+      "id": "mvs14/p51b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp",
+        "apps/web/public/art/saturn-bg.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) BACKGROUND PLATE ONLY: NO characters, NO people, NO creatures, nothing alive - characters will be composited later. INSIDE the rocket, looking toward its big round open hatch door (a tall round doorway, about three times the height of a small mascot), with a metal floor leading to it; through the doorway the bright pink-gold sunset of SATURN, giant vinyl records on the red-brown ground and the gigantic rings in the sky; warm golden light flooding in, dust motes. Camera from the left, low."
+    },
+    {
+      "id": "mvs14/p52b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "docs/story-rewrite/design/refs/places/rocket-inside-b.webp",
+        "apps/web/public/art/saturn-bg.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) BACKGROUND PLATE ONLY: NO characters, NO people, NO creatures, nothing alive - characters will be composited later. INSIDE the rocket, looking toward its big round open hatch door (a tall round doorway, about three times the height of a small mascot), with a metal floor leading to it; through the doorway the bright pink-gold sunset of SATURN, giant vinyl records on the red-brown ground and the gigantic rings in the sky; warm golden light flooding in, dust motes. Camera from the right, closer and lower, the light flaring."
+    },
+    {
+      "id": "mvs14/c-sapon-door",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/salmon-ref2.jpg",
+        "design/mv-art/out/mvs5/roll-1-sapon.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo or glow outside its outline. The character keeps EXACTLY the shape and colours of its reference, drawn in the anime film style of the STYLE reference (the last reference). The character: Sa-pon, a block of salmon sashimi with tiny arms and stubby legs. Seen FROM BEHIND (only its back, no face), standing still and leaning forward a little, ready to jump, arms slightly raised in excitement. LIGHTING: strong warm golden backlight from in front of it (a bright doorway), glowing rim on its edges, its back in soft shadow."
+    },
+    {
+      "id": "mvs14/c-gari-door",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/gari-ref.jpg",
+        "design/mv-art/out/mvs5/roll-2-gari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo or glow outside its outline. The character keeps EXACTLY the shape and colours of its reference, drawn in the anime film style of the STYLE reference (the last reference). The character: Gari-mi, a fluffy round mop of curly pink pickled ginger. Seen FROM BEHIND (only its back, no face), standing still and leaning forward a little, ready to jump, arms slightly raised in excitement. LIGHTING: strong warm golden backlight from in front of it (a bright doorway), glowing rim on its edges, its back in soft shadow."
+    },
+    {
+      "id": "mvs14/c-shari-door",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/sushi/shari-ref.jpg",
+        "design/mv-art/out/mvs5/roll-3-shari.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo or glow outside its outline. The character keeps EXACTLY the shape and colours of its reference, drawn in the anime film style of the STYLE reference (the last reference). The character: Shari-o, an upright block of white sushi rice with a black nori belt (NO hair). Seen FROM BEHIND (only its back, no face), standing still and leaning forward a little, ready to jump, arms slightly raised in excitement. LIGHTING: strong warm golden backlight from in front of it (a bright doorway), glowing rim on its edges, its back in soft shadow."
     }
   ],
   "redo": []
