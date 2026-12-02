@@ -27432,6 +27432,20 @@
         "design/mv-art/ref/angel.jpg"
       ],
       "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) hovering calmly a little above a grassy hill, his bare feet clearly NOT touching the ground, a small gap of air and light under his feet; a stern cherub on the ground frowns and points at the gap under his feet. Gentle humour."
+    },
+    {
+      "id": "tak2-18b-smile",
+      "always": false,
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "refs": [
+        "design/mv-art/ref/angel.jpg"
+      ],
+      "prompt": "Baroque Renaissance religious oil painting in the style of a grand ceiling fresco, warm golden divine light, god rays, soft billowing cream clouds, pale blue sky, rich glazing, fine visible brushwork, cinematic square composition, balanced centered framing that reads well in a 1:1 frame, ultra detailed, no text, no letters, no numbers, no watermark, no frame border. Bust portrait of the muscular blond angel from the reference image (curly golden hair, thin golden halo, large white feathered wings, extremely muscular bare torso, white cloth wrapped at the hips) with a big bright warm carefree smile, eyes sparkling, one hand raised in a light friendly wave, soft golden backlight and petals, cheerful and charming."
     }
   ],
   "redo": []
