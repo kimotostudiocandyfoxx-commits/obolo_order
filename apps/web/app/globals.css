@@ -1090,3 +1090,18 @@ body {
 @keyframes inappNod { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -5px); } }
 .inapp-arrow { animation: inappNod 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .inapp-arrow { animation: none; } }
+
+/* client 2026-12-02: the bond telop (「{inviter}と、ダチになった」) */
+@keyframes bondIn {
+  0% { opacity: 0; transform: scale(0.86); filter: blur(6px); letter-spacing: 0.5em; }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); letter-spacing: 0.18em; }
+}
+@keyframes bondRing {
+  0% { opacity: 0; transform: scale(0.4); }
+  45% { opacity: 1; }
+  100% { opacity: 0.85; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='bondIn'], [class*='bondRing'] { animation: none !important; }
+}

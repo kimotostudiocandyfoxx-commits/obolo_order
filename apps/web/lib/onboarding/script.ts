@@ -174,7 +174,7 @@ export type Step =
   | { t: 'loop'; motion: MotionId; mode?: 'cut' | 'mirror-xfade'; rate?: number; xfade?: number }
   /** テロップ: a short line in the middle of the screen (e.g. "MONBANが現れた"). Never spoken. Tap to continue. */
   /** a title; `when`: only if that story value is there (e.g. the inviter's words) */
-  | { t: 'caption'; text: string; when?: 'inviterMessage' }
+  | { t: 'caption'; text: string; when?: 'inviterMessage'; /** client 2026-12-02: a bond (「{inviter}と、ダチになった」): a glowing telop in the middle */ bond?: boolean }
   /** 〔画面：…〕 a short guidance note about how something works (e.g. the riddle book). Tap to continue. */
   | { t: 'notice'; text: string }
   /** Character line. Tap to continue. */
@@ -326,6 +326,10 @@ export type Step =
        * The card itself is introduced later in the scene (M-R356: {bati}'s lines, then 〔オボロカードを見る／あとで〕 → 'obolocard').
        */
       unlock?: boolean;
+      /** client 2026-12-02: a telop over the talk as it opens (「一言送ろう」) */
+      prompt?: string;
+      /** client 2026-12-02: the usual mic (heard words, sent as words) instead of a recorded voice message */
+      words?: boolean;
     }
   /**
    * M-R356 (D04-S007): 〔オボロカードを見る〕 — the card sheet (lib/oboloCard/unlock.ts introduceOboloCard, the root

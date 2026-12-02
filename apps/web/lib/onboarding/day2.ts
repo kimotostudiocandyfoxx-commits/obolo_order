@@ -693,30 +693,48 @@ export const DAY2: Step[] = [
   { t: 'se', sound: 'boing' },
   { t: 'face', who: '@bati', expr: 'smile' },
   // M-R380 (client 2026-12-01): {bati}'s 「『覚えといて』って言ってね」 is cut
-  // M-R386 (client 2026-12-01): the inviter joins on day 2 (invite-only: everyone has one) — across the great hall comes
-  // {inviter} in their own persona, a name tag over the head; 「やぁ！」 as text only; then KIMORIN asks to be a dachi too
+  // client 2026-12-02: after the chat, OBOLON says {bati} is on the Moon any time — and the ダチ too; on to the plaza,
+  // where {inviter} waits (invite-only: everyone has one). 「やぁ」 as text only; then {name} sends one word back
   { t: 'still', image: 's/d2-moon-in', fade: 0.6 },
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'OBOLON', text: '今後、{bati}とは、、、月で、いつでも話せる。' },
+  { t: 'say', who: 'KIMORIN', text: 'うんちピンポンし放題、、、最高です。' },
+  { t: 'say', who: 'OBOLON', text: 'そして、、、月にいるダチとも、いつでも話せる。' },
+  { t: 'say', who: 'KIMORIN', text: 'ダチ？' },
+  { t: 'say', who: 'OBOLON', text: 'ああ。ダチが集まる広場がある。、、、こっちだ。ついてこい。' },
   { t: 'sprite', image: null },
+  { t: 'black', fade: 0.8 },
+  // 月の神殿の外の、月の広場。白い砂の上に、ロケットの発射台。空に、青い地球
+  { t: 'still', image: 's/moon-surface', fade: 0.8 },
   { t: 'se', sound: 'footsteps' },
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: 'おやおや、、、誰かいますね。' },
+  // 広場の向こうから、{inviter}が自分の選んだ宇宙での姿で歩いてくる
+  { t: 'sprite', image: ['obolon', '@inviter'] },
+  { t: 'say', who: 'OBOLON', text: 'あれは、、、{name}を招待した、{inviter}だ。' },
   { t: 'sprite', image: '@inviter' },
-  { t: 'wait', s: 1.4 },
-  { t: 'say', who: '{inviter}', text: 'やぁ！' }, // 文字だけ。声は出さない
+  { t: 'say', who: '{inviter}', text: 'やぁ' }, // 文字だけ。声は出さない
   { t: 'se', sound: 'chime' },
-  { t: 'caption', text: '{inviter}がダチになった' },
+  { t: 'caption', text: '{inviter}と、ダチになった', bond: true },
   { t: 'set', key: 'f_dachi_inviter', value: 'true' },
   { t: 'set', key: 'f_d04_dachi_inviter', value: 'true' },
   { t: 'set', key: 'f_d04_inviter_dachi', value: 'true' },
+  { t: 'sprite', image: ['obolon', '@inviter'] },
+  { t: 'say', who: 'OBOLON', text: '{name}、、、手紙をもらったお返しに、一言、送ってみよう。' },
   { t: 'sprite', image: null },
-  // ピロン。チャットが開く（{inviter}との会話ができるようになった）— the inviter's dachi talk, the オボロカード's unlock point
-  { t: 'se', sound: 'blip' },
-  { t: 'dachivoice', unlock: true },
+  { t: 'black', fade: 0.8 },
+  // {inviter}とのダチのトーク画面（オボロカードの解禁点）：〔一言送ろう〕のテロップ、いつものマイク入力で一言送る
+  { t: 'dachivoice', unlock: true, prompt: '一言送ろう', words: true },
+  // back on the plaza: KIMORIN asks to be a dachi too
+  { t: 'still', image: 's/moon-surface', fade: 0.6 },
   { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '私も、うんぽん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。' },
+  { t: 'say', who: 'KIMORIN', text: '私も、うんちピンポンくん以外の、喋り相手が欲しいので、ぜひ、ダチになってください。' },
   { t: 'se', sound: 'chime' },
-  { t: 'caption', text: 'KIMORINがダチになった' },
+  { t: 'caption', text: 'KIMORINと、ダチになった', bond: true },
   { t: 'set', key: 'f_dachi_kimorin', value: 'true' },
   { t: 'set', key: 'f_kimorin_dachi', value: 'true' },
   { t: 'sprite', image: null },
+  { t: 'black', fade: 0.8 },
 
   // M-R207: Bluena and the Moon atelier moved to the morning of day 3 (D04-S002); the 24 hours until then are {bati}'s
   { t: 'scene', id: 'D03-S009' }, // 月で眠る／{bati}と話す24時間

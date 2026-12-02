@@ -2150,6 +2150,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         <DachiVoiceStep
           key={i}
           test={atelierTest}
+          prompt={step.prompt}
+          words={step.words}
           fallback={step.fallback ? { name: speakerName(step.fallback.who, v), text: fill(step.fallback.text, v) } : undefined}
           onOpen={() => {
             // M-R352 / オボロカード: the dachi talk is open — the unlock point (dachiAt is set by befriendInviter just before);
@@ -2724,6 +2726,23 @@ function TapLine({ step, vars, onNext }: { step: Step; vars: StoryVars; onNext: 
   }
 
   // the day's title (「1日目」) goes on by itself: right after the opening film nobody knew a tap was wanted (client 2026-10-26)
+  // client 2026-12-02: a bond — 「{inviter}と、ダチになった」 in the middle, gold, with a ring of light and motes
+  if (step.t === 'caption' && step.bond) {
+    return (
+      <button className="absolute inset-0 z-10 flex items-center justify-center bg-black/35" {...fastTap(onNext)} data-testid="bond-telop">
+        <span aria-hidden className="mystic-motes pointer-events-none absolute inset-0" />
+        <span aria-hidden className="absolute h-[62vw] max-h-80 w-[62vw] max-w-80 animate-[bondRing_2.4s_ease-out_both] rounded-full border border-amber-200/50 shadow-[0_0_60px_12px_rgba(255,206,120,0.28),inset_0_0_40px_rgba(255,206,120,0.25)]" />
+        <div className="relative flex flex-col items-center gap-2 px-6">
+          <span aria-hidden className="animate-[subIn_2s_ease-out_both] text-[12px] tracking-[0.6em] text-amber-200/80">✦ DACHI ✦</span>
+          <p className="animate-[bondIn_1.6s_cubic-bezier(.2,.8,.2,1)_0.2s_both] text-center text-[clamp(19px,5.6vw,26px)] tracking-[0.18em] text-amber-50 [text-shadow:0_0_18px_rgba(255,200,110,0.85),0_0_4px_rgba(0,0,0,0.9)] [word-break:keep-all]" style={{ fontFamily: '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif' }}>
+            {text}
+          </p>
+        </div>
+        <Cue />
+      </button>
+    );
+  }
+
   if (step.t === 'caption' || step.t === 'arrive') {
     return (
       <button className="absolute inset-0 z-10 flex items-end justify-center pb-[calc(18vh+env(safe-area-inset-bottom))]" {...fastTap(onNext)}>

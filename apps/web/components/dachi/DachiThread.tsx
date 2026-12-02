@@ -45,6 +45,8 @@ export type DachiThreadProps = {
   onList?: () => void;
   /** after a message went (the story sets f_d04_voice_reply from here) */
   onSent?: (m: DachiMessageView) => void;
+  /** client 2026-12-02 (the story's first word to {inviter}): the usual mic — heard words sent as words, no recorded voice */
+  wordsOnly?: boolean;
   /** the thread was heard (its unread dot can go) */
   onRead?: (id: string) => void;
   /** you blocked them: the thread is gone (reload the list, go back to it) */
@@ -67,7 +69,7 @@ export type DachiThreadProps = {
  * from its draft card (TapVoice.tsx), where it can be heard first; here both sides play a voice bubble, the sender too. Block and report are in the menu at the top right (a person's thread only). Messages go only
  * between dachi — the server refuses anything else. No live calls here (a later members' feature).
  */
-export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone, place = 'moon', day, banner, onBack, onDevice }: DachiThreadProps) {
+export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone, place = 'moon', day, banner, onBack, onDevice, wordsOnly = false }: DachiThreadProps) {
   const ring = useMarkRing();
   const { me } = useAuth();
   const [thread, setThread] = useState<DachiThreadView | undefined>(given);
@@ -408,7 +410,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                   </button>
                 )
               );
-              return me?.mediaOk ? (
+              return me?.mediaOk && !wordsOnly ? (
                 <TapVoice
                   onSend={sendVoice}
                   disabled={!!err && msgs?.length === 0}

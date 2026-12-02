@@ -15,8 +15,14 @@ import { getApi } from '@/lib/api';
  * Works in the demo too (lib/api/demo.ts keeps the threads in this browser). `test` (the review page with no account):
  * no thread can be read, so the fallback gets the mic and the take is sent nowhere.
  */
-export function DachiVoiceStep({ fallback, onDone, onOpen, test = false }: { fallback?: { name: string; text: string }; onDone: (answer: 'reply' | 'later') => void; /** M-R352: the talk is open (the オボロカード unlock point) */ onOpen?: () => void; test?: boolean }) {
+export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt, words = false }: { fallback?: { name: string; text: string }; onDone: (answer: 'reply' | 'later') => void; /** M-R352: the talk is open (the オボロカード unlock point) */ onOpen?: () => void; test?: boolean; /** client 2026-12-02: a telop as the talk opens (「一言送ろう」) */ prompt?: string; /** the usual mic: words, not a recorded voice */ words?: boolean }) {
   const [thread, setThread] = useState<DachiThreadView | null | undefined>(undefined);
+  const [telop, setTelop] = useState(!!prompt);
+  useEffect(() => {
+    if (!prompt) return;
+    const t = setTimeout(() => setTelop(false), 3200);
+    return () => clearTimeout(t);
+  }, [prompt]);
 
   useEffect(() => {
     let live = true;
@@ -60,7 +66,14 @@ export function DachiVoiceStep({ fallback, onDone, onOpen, test = false }: { fal
           <HoldMic onSend={async () => onDone('reply')} />
         </div>
       )}
-      {thread && <DachiThread id={thread.id} thread={thread} onSent={() => onDone('reply')} />}
+      {thread && <DachiThread id={thread.id} thread={thread} wordsOnly={words} onSent={() => setTimeout(() => onDone('reply'), 1200)} />}
+      {prompt && telop && (
+        <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center bg-black/30 animate-[fadeIn_0.6s_ease-out]" data-testid="dachi-prompt">
+          <p className="animate-[subIn_3.2s_ease-out_both] text-center text-[clamp(18px,5vw,24px)] tracking-[0.3em] text-amber-50 [text-shadow:0_0_16px_rgba(255,200,110,0.8),0_0_4px_rgba(0,0,0,0.9)]" style={{ fontFamily: '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif' }}>
+            {prompt}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
