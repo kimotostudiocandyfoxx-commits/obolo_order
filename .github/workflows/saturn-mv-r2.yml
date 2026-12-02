@@ -16,8 +16,8 @@ on:
         description: 'The base video in Google Cloud Storage'
         default: 'gs://obolo-order-models-asia-southeast1/story/saturn-mv/saturn-mv-base.mp4'
       version:
-        description: 'Name suffix of the published files (v1, v2, …)'
-        default: 'v1'
+        description: 'Name suffix of the published files (v1, v2 published; the next is v3)'
+        default: 'v3'
 
 env:
   WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
