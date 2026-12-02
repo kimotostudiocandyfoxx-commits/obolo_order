@@ -28055,13 +28055,5 @@
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo, glow, aura or sparkles outside its outline. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), crisp detail, over-the-top expression. The character: Shari-o, an upright block of white sushi rice with a black nori belt (NO hair). Pose: sitting, one hand on a steering wheel (wheel included), the other fist pumping, head-banging grin. LIGHTING: neon dashboard light. FRAMING RULE (most important): the WHOLE character is inside the picture with a wide empty margin of flat background on every side (at least 10% of the picture width on the left and right, and above the head and below the feet). Nothing touches or crosses the picture edge: both hands with all fingers, both feet, the hair, tails, tentacles and anything the character holds (pom-poms, microphone, props) are fully visible. If a pose would not fit, make the character smaller - never crop it. The steering wheel is small and fully inside the picture too; no car body, no dashboard, no seat."
     }
   ],
-  "redo": [
-    "mvs16/cut-user-dance",
-    "mvs16/cut-user-jump",
-    "mvs16/cut-user-run",
-    "mvs16/cut-user-smile",
-    "mvs16/cut-user-surprised",
-    "mvs16/cut-user-wave",
-    "mvs15/f-tuna-close"
-  ]
+  "redo": []
 }
