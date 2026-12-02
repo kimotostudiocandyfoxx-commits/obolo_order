@@ -13,225 +13,220 @@
   },
   {
    "name": "OBOLON",
-   "line": "招待された時点でObolo Orderになる資格を持っている、脱落など、存在しない。",
+   "line": "きのうの曲に、映像をつける。MVだ。、、、カメラは、いらない。撮りたい場面を、話せばいい。",
    "takes": [
     {
      "voice": "Gacrux-+0.7st-echo-hq",
      "file": "/story/voices/audition/obolon/1-Gacrux-+0.7st-echo-hq.mp3",
-     "seconds": 7.08
-    },
-    {
-     "voice": "Gacrux-+0.7st-echo-hq",
-     "file": "/story/voices/audition/obolon/2-Gacrux-+0.7st-echo-hq.mp3",
-     "seconds": 7.368
+     "seconds": 6.518
     }
    ]
   },
   {
    "name": "MONBAN",
-   "line": "……切符の裏の、錠も、開いた…。天王星と、海王星…。旅の、終わりのほうで、行ける…。",
+   "line": "お前の店だ…。形を選んで…絵をのせて…ハンドルを回すだけだ…。作るのは…月の工房だ…。",
    "takes": [
     {
      "voice": "Algenib-hq",
      "file": "/story/voices/audition/monban/1-Algenib-hq.mp3",
-     "seconds": 8.184
+     "seconds": 7.624
     },
     {
      "voice": "Orus-hq",
      "file": "/story/voices/audition/monban/2-Orus-hq.mp3",
-     "seconds": 7.536
+     "seconds": 7.371188
     },
     {
      "voice": "Iapetus-hq",
      "file": "/story/voices/audition/monban/3-Iapetus-hq.mp3",
-     "seconds": 9.024
+     "seconds": 8.74
     },
     {
      "voice": "Schedar-hq",
      "file": "/story/voices/audition/monban/4-Schedar-hq.mp3",
-     "seconds": 8.904
+     "seconds": 6.558
     }
    ]
   },
   {
    "name": "フリージー",
-   "line": "今度は、曲を三つ作って、一枚のアルバムにする。……まず、種を選べ。三つの曲を束ねる芯だ。",
+   "line": "ダチや、推してる人が曲を飛ばすと、音船になって、自分の島のまわりに、やってくる。",
    "takes": [
     {
      "voice": "Schedar--3st-hq",
      "file": "/story/voices/audition/c-1l8fmea/1-Schedar--3st-hq.mp3",
-     "seconds": 7.68
+     "seconds": 5.264479
     },
     {
      "voice": "Schedar--2st-hq",
      "file": "/story/voices/audition/c-1l8fmea/2-Schedar--2st-hq.mp3",
-     "seconds": 7.248
+     "seconds": 5.550708
     },
     {
      "voice": "Schedar--3st-big-hq",
      "file": "/story/voices/audition/c-1l8fmea/3-Schedar--3st-big-hq.mp3",
-     "seconds": 7.176
+     "seconds": 5.261042
     },
     {
      "voice": "Schedar-nopitch",
      "file": "/story/voices/audition/c-1l8fmea/4-Schedar-nopitch.mp3",
-     "seconds": 6.672
+     "seconds": 5.53
     }
    ]
   },
   {
    "name": "ヒポキン",
-   "line": "なお、三つ以外の曲にも、あとから映像は付けられる。\nどこまで付けるかも、お前が選んでいい。",
+   "line": "……そうだ。今日は、MIKIE⭐︎DRILLの新曲が、公開されたんだ！",
    "takes": [
     {
      "voice": "Gacrux--3st-hq",
      "file": "/story/voices/audition/c-13wd9v8/1-Gacrux--3st-hq.mp3",
-     "seconds": 6.6
+     "seconds": 3.695042
     },
     {
      "voice": "Charon--3st-hq",
      "file": "/story/voices/audition/c-13wd9v8/2-Charon--3st-hq.mp3",
-     "seconds": 6.672
+     "seconds": 3.927021
     },
     {
      "voice": "Algieba--3st-hq",
      "file": "/story/voices/audition/c-13wd9v8/3-Algieba--3st-hq.mp3",
-     "seconds": 6.984
+     "seconds": 3.916
     },
     {
      "voice": "Alnilam--4st-hq",
      "file": "/story/voices/audition/c-13wd9v8/4-Alnilam--4st-hq.mp3",
-     "seconds": 5.496
+     "seconds": 3.771479
     }
    ]
   },
   {
    "name": "たこ焼きブラザー",
-   "line": "地図で、扉だけ見えてた星だZE。Obolo Orderになった者だけが、入れるZE。",
+   "line": "でも宇宙では、推していることも、推しを外したことも、数も、本人以外、誰にもわからないゼ。",
    "takes": [
     {
      "voice": "Fenrir-hq",
      "file": "/story/voices/audition/c-op0tl3/1-Fenrir-hq.mp3",
-     "seconds": 4.872
+     "seconds": 6.748458
     },
     {
      "voice": "Algenib-hq",
      "file": "/story/voices/audition/c-op0tl3/2-Algenib-hq.mp3",
-     "seconds": 4.8
+     "seconds": 6.086
     },
     {
      "voice": "Sadaltager-hq",
      "file": "/story/voices/audition/c-op0tl3/3-Sadaltager-hq.mp3",
-     "seconds": 4.992
+     "seconds": 6.358042
     },
     {
      "voice": "Alnilam-hq",
      "file": "/story/voices/audition/c-op0tl3/4-Alnilam-hq.mp3",
-     "seconds": 5.472
+     "seconds": 6.192
     }
    ]
   },
   {
    "name": "たこ焼きシスター",
-   "line": ".....吹き込みが終わったら、バティが魔法で石をコロリンにしてくれるワ",
+   "line": "再生ボタンを押したら、サイファーモードに突入するワよ。",
    "takes": [
     {
      "voice": "Kore-hq",
      "file": "/story/voices/audition/c-105b577/1-Kore-hq.mp3",
-     "seconds": 3.816
+     "seconds": 2.96
     },
     {
      "voice": "Despina-hq",
      "file": "/story/voices/audition/c-105b577/2-Despina-hq.mp3",
-     "seconds": 3.576
+     "seconds": 2.91
     },
     {
      "voice": "Erinome-hq",
      "file": "/story/voices/audition/c-105b577/3-Erinome-hq.mp3",
-     "seconds": 4.176
+     "seconds": 3.206
     },
     {
      "voice": "Vindemiatrix-hq",
      "file": "/story/voices/audition/c-105b577/4-Vindemiatrix-hq.mp3",
-     "seconds": 3.72
+     "seconds": 3.031271
     }
    ]
   },
   {
    "name": "大根カイザー",
-   "line": "今日は、まだ見たことのないものを描くダ。撮っていなくても、思い描いたものは、描けるダ。",
+   "line": "ダチや、推している人がアートを飛ばすと、蝶になって、自分の木のまわりに、飛んでくるダ。",
    "takes": [
     {
      "voice": "Gacrux--6st-growl-hq",
      "file": "/story/voices/audition/c-16ueow0/1-Gacrux--6st-growl-hq.mp3",
-     "seconds": 6.24
+     "seconds": 7.54
     },
     {
      "voice": "Algenib--6st-growl-hq",
      "file": "/story/voices/audition/c-16ueow0/2-Algenib--6st-growl-hq.mp3",
-     "seconds": 7.2
+     "seconds": 7.226
     },
     {
      "voice": "Charon--7st-growl-hq",
      "file": "/story/voices/audition/c-16ueow0/3-Charon--7st-growl-hq.mp3",
-     "seconds": 6.912
+     "seconds": 6.662
     },
     {
      "voice": "Gacrux--8st-growl-hq",
      "file": "/story/voices/audition/c-16ueow0/4-Gacrux--8st-growl-hq.mp3",
-     "seconds": 7.128
+     "seconds": 8.065271
     }
    ]
   },
   {
    "name": "うんちピンポンくん",
-   "line": "OK！　ほかに、加えたい要素、ある？",
+   "line": "なるほど、わかった！　じゃあ、作り直すね！",
    "takes": [
     {
      "voice": "Puck-hq",
      "file": "/story/voices/audition/c-131ge3q/1-Puck-hq.mp3",
-     "seconds": 2.496
+     "seconds": 3.006
     },
     {
      "voice": "Laomedeia-hq",
      "file": "/story/voices/audition/c-131ge3q/2-Laomedeia-hq.mp3",
-     "seconds": 2.928
+     "seconds": 2.533354
     },
     {
      "voice": "Leda-hq",
      "file": "/story/voices/audition/c-131ge3q/3-Leda-hq.mp3",
-     "seconds": 2.592
+     "seconds": 2.65
     },
     {
      "voice": "Zephyr-hq",
      "file": "/story/voices/audition/c-131ge3q/4-Zephyr-hq.mp3",
-     "seconds": 2.784
+     "seconds": 2.406
     }
    ]
   },
   {
    "name": "ボスG",
-   "line": "ゆっくり回せば、二つの曲が、溶けあう。すっと回せば、ぱっと切りかわる。",
+   "line": "金星の雲の上には、一人に一つ、自分の放送ブースがある。",
    "takes": [
     {
      "voice": "Gacrux-hq",
      "file": "/story/voices/audition/c-1hwam1f/1-Gacrux-hq.mp3",
-     "seconds": 6.168
+     "seconds": 4.996
     },
     {
      "voice": "Algenib-hq",
      "file": "/story/voices/audition/c-1hwam1f/2-Algenib-hq.mp3",
-     "seconds": 6.216
+     "seconds": 4.452
     },
     {
      "voice": "Alnilam-hq",
      "file": "/story/voices/audition/c-1hwam1f/3-Alnilam-hq.mp3",
-     "seconds": 5.808
+     "seconds": 4.096
     },
     {
      "voice": "Sadaltager-hq",
      "file": "/story/voices/audition/c-1hwam1f/4-Sadaltager-hq.mp3",
-     "seconds": 5.712
+     "seconds": 4.54
     }
    ]
   },
@@ -306,7 +301,7 @@
   "ガリみ♡": "スシモン（Fish Audio）",
   "えびすけ": "スシモン（Fish Audio）",
   "ウニまる": "スシモン（Fish Audio）",
-  "いかチョロ": "スシモン（Fish Audio）",
+  "いかチョロ": "いかチョロ（Gemini Charon・依頼主 2026-12-02 M-R395：劇画のマッチョに合う、めちゃくちゃ渋いダンディーな声）",
   "しゃりお": "スシモン（Fish Audio）",
   "かにぶぅ": "スシモン（Fish Audio）"
  },
