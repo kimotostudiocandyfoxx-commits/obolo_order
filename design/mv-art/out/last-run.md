@@ -1,6 +1,44 @@
-# UI art — 2026-12-02T00:11:45.248Z
+# UI art — 2026-12-02T00:33:39.007Z
 
-Seedream 5.0 Pro / 2枚 / 約30円
+Seedream 5.0 Pro / 40枚 / 約591円
 
-- ✅ mvs13/ika-gag-tall-a
-- ✅ mvs13/ika-gag-tall-b
+- ✅ mvs14/c-ika-full
+- ✅ mvs14/c-k-gari
+- ✅ mvs14/c-k-shari
+- ✅ mvs14/p01
+- ✅ mvs14/p02
+- ✅ mvs14/p04
+- ✅ mvs14/p06
+- ✅ mvs14/p07
+- ✅ mvs14/p08
+- ✅ mvs14/p09
+- ✅ mvs14/p10
+- ✅ mvs14/p11
+- ✅ mvs14/p12
+- ✅ mvs14/p13b
+- ✅ mvs14/p13c
+- ✅ mvs14/p13d
+- ✅ mvs14/p21
+- ✅ mvs14/p24
+- ✅ mvs14/p25
+- ✅ mvs14/p26
+- ✅ mvs14/p27
+- ✅ mvs14/p28
+- ✅ mvs14/p29
+- ✅ mvs14/p33
+- ✅ mvs14/p35
+- ✅ mvs14/p36
+- ✅ mvs14/p37
+- ✅ mvs14/p39
+- ✅ mvs14/p40
+- ✅ mvs14/p41
+- ✅ mvs14/p42
+- ✅ mvs14/p43
+- ✅ mvs14/p44
+- ✅ mvs14/p46
+- ✅ mvs14/p50
+- ✅ mvs14/p51
+- ✅ mvs14/p52
+- ✅ mvs14/p54
+- ✅ mvs14/p56
+- ✅ mvs14/p57
