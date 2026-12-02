@@ -358,7 +358,7 @@ export function sampleWorksOf(planet: HomePlanet, now = Date.now()): (HomeWork &
     return VOICES.map(([words, by, topic, moods], i) => ({
       id: `sky-s${i}`,
       kind: 'saturn_post',
-      author: { id: `sky-${by}`, name: by, pic: null, figure: `/planets/sample/chibi-${sampleLookOf(by)}.webp`, ball: `/planets/sample/fig-saturn-${sampleLookOf(by)}.webp` },
+      author: { id: `sky-${by}`, name: by, pic: null, figure: `/planets/sample/mini-${sampleLookOf(by)}.webp`, ball: `/planets/sample/fig-saturn-${sampleLookOf(by)}.webp` },
       rel: 'stranger',
       text: words,
       url: null,

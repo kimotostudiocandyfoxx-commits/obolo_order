@@ -108,7 +108,7 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       expect(came.slice(1)).toHaveLength(COUNT[planet]);
       for (const w of alone.around.slice(1)) {
         expect(w.rel).toBe('oshi');
-        expect(w.author.figure ?? w.author.ball).toMatch(/^\/planets\/sample\/(fig|chibi)-/);
+        expect(w.author.figure ?? w.author.ball).toMatch(/^\/planets\/sample\/(fig|chibi|mini)-/);
       }
       for (const n of [...there, ...came]) expect(['ユウキ', 'nana', 'れい', 'ショウ', 'ミオ']).not.toContain(n);
       expect(alone.own).toEqual([]);

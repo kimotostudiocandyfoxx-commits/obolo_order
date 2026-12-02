@@ -50,7 +50,9 @@ export const PLANET_FIGURE_BACKGROUND: Record<PlanetFigureStyle, 'key' | 'white'
  * figures can be counted and painted again once. Mars 2 (client decision M-R328): no light under the saucer — the
  * beam was cut straight or broke the cut-out; the touch and the pattern are as before. No entry: version 1.
  */
-export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2 };
+// client 2026-12-02: Saturn's ball 2 (the character's one or two signature features sticking out of the ball) and the mini
+// with a microphone (design/cast/kororin-lab ball2-*, design/cast/kororin-mini mini-*: the cast's, painted by the lab)
+export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, saturnBall: 2, saturnChibi: 2 };
 
 /** the lab's default slot words (runware_planet_avatar.py) */
 export const FIGURE_SLOTS = {
@@ -73,7 +75,7 @@ export function saturnChibiPrompt(key: string): string {
   return (
     "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a flat 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): a big round head and a tiny body, keeping the character's face, hairstyle, outfit, colours and signature items exactly recognisable. " +
     'Clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours. Not 3D, not a figure, not a render. ' +
-    'Jumping out joyfully with both arms up, a big happy smile, waving one hand. Centered, the whole character inside the frame with a margin. ' +
+    'Holding a small handheld microphone and singing happily into it, a big happy smile, the other hand up with the beat. Centered, the whole character inside the frame with a margin. ' +
     `On ${keyedBackground(key)}, no shadow, no ground. Safe for children. No text, no letters.`
   );
 }
@@ -94,9 +96,9 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
       return saturnChibiPrompt(key);
     case 'saturnBall':
       return (
-        'A round ball-shaped mascot (a perfect glossy sphere with no arms and no legs) in exactly the same style as the SECOND reference picture: soft cute anime mascot, glossy highlight top-left, and the same simple face — two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. ' +
-        `Its colour and surface pattern are designed from the character in the FIRST reference picture: ${pattern}. Accessory: ${accessory} on the face. On top: ${top}. It must still read as a round ball first. ` +
-        `Front view, centered, filling about 80% of the frame. ${keyEnd(key, keyName)}`
+        'A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). ' +
+        `The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (${pattern}), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: ${top}; ${accessory} on the face. ` +
+        `Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. ${keyEnd(key, keyName)}`
       );
     case 'jupiter':
       return (

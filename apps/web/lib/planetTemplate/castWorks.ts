@@ -117,7 +117,7 @@ const figureOf = (planet: HomePlanet, pic: string) => `/planets/sample/fig-${pla
 export function castWork(planet: HomePlanet, c: CastWorks, rel: HomeRel, flownAt: string): HomeWork {
   const kind = PLANET_HOMES[planet].store ?? 'saturn_post';
   const fig = figureOf(planet, c.key);
-  const author: HomeWork['author'] = planet === 'saturn' ? { id: castAuthorId(c.key), name: c.name, pic: null, figure: `/planets/sample/chibi-${c.key}.webp`, ball: fig } : { id: castAuthorId(c.key), name: c.name, pic: null, figure: fig };
+  const author: HomeWork['author'] = planet === 'saturn' ? { id: castAuthorId(c.key), name: c.name, pic: null, figure: `/planets/sample/mini-${c.key}.webp`, ball: fig } : { id: castAuthorId(c.key), name: c.name, pic: null, figure: fig };
   const base = { id: castWorkId(c.key, planet), kind, author, rel, flownAt, demo: true, thumbUrl: castPicture(c, planet) } as const;
   switch (planet) {
     case 'saturn':

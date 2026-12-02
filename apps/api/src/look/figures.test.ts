@@ -18,7 +18,7 @@ vi.mock('../media/cutting', async (orig) => ({
 const LOOK = 'https://x/look.png';
 /** which figure a prompt paints (the words each style is known by) */
 const figureOfPrompt = (p: string): PlanetFigure =>
-  /jumping out joyfully/i.test(p)
+  /singing happily into it/i.test(p)
     ? 'saturnChibi'
     : /ball-shaped mascot/.test(p)
       ? 'saturnBall'
