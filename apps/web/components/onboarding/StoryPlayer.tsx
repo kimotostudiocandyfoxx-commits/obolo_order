@@ -1774,7 +1774,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           className={`pointer-events-none absolute inset-0 z-[5] flex items-center justify-center bg-black transition-opacity duration-700 ${ready || placeholder !== null ? 'opacity-0' : 'opacity-100'}`}
           aria-hidden
         >
-          <span className="h-3 w-3 animate-pulse rounded-full bg-amber-100 shadow-[0_0_40px_12px_rgba(255,214,140,0.7)]" />
+          {/* client 2026-12-02: no glowing dot while the first picture loads — just black */}
         </div>
       )}
 

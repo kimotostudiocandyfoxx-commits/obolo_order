@@ -88,8 +88,8 @@ export const DAY1: Step[] = [
   { t: 'say', who: 'OBOLON', text: '、、、いい名前だ。' },
   { t: 'say', who: 'OBOLON', text: 'ここは、宇宙秘密結社だ。' },
   { t: 'say', who: 'OBOLON', text: '{name}は、宇宙に、行ってみたいと思うか？' },
-  // answered by voice (M-R169): the voice note and the mic permission come once, here at the first 〔🎙〕
-  { t: 'choice', key: 'choice1', voice: true, options: [{ label: '行きたい' }, { label: '行きたくない' }, { label: 'まだわかんない' }] },
+  // client 2026-12-02: three buttons here, no mic (the mic and its permission come at the next voice answer)
+  { t: 'choice', key: 'choice1', options: [{ label: '行きたい' }, { label: '行きたくない' }, { label: 'まだわからない' }] },
   { t: 'say', who: 'OBOLON', text: 'そうか。' },
   { t: 'say', who: 'OBOLON', text: '実はな、{name}は、、、' },
   { t: 'say', who: 'OBOLON', text: '、、、もう宇宙にいる。' },
