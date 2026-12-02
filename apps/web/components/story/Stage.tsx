@@ -139,6 +139,9 @@ const CHAR: Record<string, CharSpec> = {
   'sushi-kani': { bottom: 10, height: 24, face: 0.4, tint: '#e0703a', bustMax: 1.4 },
   // her cat, Mii-chan (MIKIE⭐︎'s Bati)
   mii: { bottom: 10, height: 26, face: 0.4, tint: '#c8a070', bustMax: 1.4 },
+  // client 2026-12-02: the visitor's own look full length and large (it was small, high up: the '@' default) — as tall
+  // as KIMORIN, standing on the floor
+  '@me': { bottom: 10, height: 58, face: 0.18, tint: '#9a7ac8' },
 };
 /** the cinema close-up's background: the scene behind, blurred and dark */
 const CINE_BACK = 'blur(18px) brightness(0.4) saturate(0.8)';

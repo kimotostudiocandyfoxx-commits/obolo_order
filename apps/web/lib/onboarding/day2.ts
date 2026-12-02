@@ -481,8 +481,9 @@ export const DAY2: Step[] = [
   { t: 'caption', text: 'ペルソナができた' },
   { t: 'set', key: 'f_neo_created', value: 'true' },
   { t: 'sprite', image: ['obolon', '@me'] },
-  { t: 'say', who: 'OBOLON', text: '、、、いい姿だ。' },
-  { t: 'say', who: 'OBOLON', text: 'この姿で、、、宇宙へ行く。' },
+  // client 2026-12-02: the closing words of the look
+  { t: 'say', who: 'OBOLON', text: '、、、いい姿だ。Obolo Orderになれば、上級ペルソナ魔法を唱え、自分の姿を、変幻自在に操れるようになる。' },
+  { t: 'say', who: 'OBOLON', text: '今は、、、この姿で、宇宙旅行に行くとしよう。' },
   // KIMORIN in the robe at the bowl (s/bw-kimorin-robe, 2026-11-30), OBOLON over his robed shoulder (bowl-obolon-robe)
   { t: 'sprite', image: null },
   { t: 'still', image: 's/bw-kimorin-robe', shot: 'bw-kimorin-robe', fade: 0.3 },

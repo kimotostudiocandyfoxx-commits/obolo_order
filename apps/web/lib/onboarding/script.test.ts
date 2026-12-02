@@ -116,7 +116,7 @@ describe('day 2 music (the client, 2026-11-28)', () => {
     const fix = DAY2.findIndex((s) => s.t === 'scene' && s.id === 'D03-S004d');
     expect(DAY2[fix + 1]).toEqual({ t: 'bgm', track: null, fade: 1.5 });
     expect(DAY2[fix + 2]).toEqual({ t: 'bgm', track: 'moon', after: 2 });
-    expect(at(say('、、、いい姿だ。'))).toBe('moon');
+    expect(at(say('、、、いい姿だ。Obolo Orderになれば、上級ペルソナ魔法を唱え、自分の姿を、変幻自在に操れるようになる。'))).toBe('moon');
   });
   it('every day-2 track has a file; the new ones have a level and loop points inside the file', () => {
     const fs = require('node:fs') as typeof import('node:fs');
