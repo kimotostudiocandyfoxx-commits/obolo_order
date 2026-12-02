@@ -7,6 +7,7 @@ import { viewsOf } from '@/lib/story/views';
 import { useAuth } from '@/lib/auth';
 import { useEffect, useRef, useState } from 'react';
 import { getApi } from '@/lib/api';
+import { keepWordSpell } from '@/lib/spellKeep';
 import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
 import { saveSpell } from '@/components/jupiter/JupiterLesson';
@@ -115,6 +116,8 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, onDone }: {
       reply = r.reply.text;
       sources = r.reply.sources;
       look = { face: r.reply.face, motion: r.reply.motion, faces: r.reply.faces };
+      // M-R389: the question looked up is kept quietly on the サーチ魔法 page (the スペルブック appears on day 4)
+      keepWordSpell('lookup', t);
     } catch {
       reply = 'むむ…いまは、うまく調べられなかった！　ほかのこと、聞いてみて！';
     }
@@ -232,6 +235,7 @@ function BatiChatFull({
       drawn = r.reply.image?.url;
       sources = r.reply.sources;
       look = { face: r.reply.face, motion: r.reply.motion, faces: r.reply.faces };
+      keepWordSpell('lookup', t);
     } catch {
       reply = 'うーん、いまは、うまく調べられなかった……。また聞いてね。';
     }

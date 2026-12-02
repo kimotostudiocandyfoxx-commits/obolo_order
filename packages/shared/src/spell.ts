@@ -693,7 +693,7 @@ export function spellComplete(kind: SpellKind, tags: SpellTag[]): SpellTag[] {
 }
 
 /** the spell's fingerprint: the yes is tied to exactly this tag set (MakeConfirm.spell) */
-export function spellKey(kind: SpellKind, tags: SpellTag[]): string {
+export function spellKey(kind: string, tags: SpellTag[]): string {
   const s = `${kind}|${tags.map((t) => `${t.group}:${t.en}:${t.ja}`).join('|')}`;
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {

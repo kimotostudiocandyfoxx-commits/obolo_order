@@ -38,19 +38,21 @@ export interface Magic {
   kinds: readonly MagicMakeKind[];
   /** the spells kept for it in the スペルブック (by the spell book's kind; none: a magic without a spell yet) */
   spellKinds: readonly SpellBookKind[];
+  /** a page in {bati}'s スペルブック (M-R389: ペルソナ魔法 is OBOLON's — named, but no page) */
+  book: boolean;
 }
 
 export const MAGICS: readonly Magic[] = [
-  { id: 'persona', name: 'ペルソナ魔法', mark: 'mask', color: '#c9a2ff', day: 2, planet: null, makes: null, kinds: ['look', 'bati'], spellKinds: ['look', 'bati'] },
-  { id: 'search', name: 'サーチ魔法', mark: 'magnifier', color: '#8fd3c8', day: 2, planet: null, makes: null, kinds: ['lookup', 'image'], spellKinds: [] },
-  { id: 'voice', name: 'ボイス魔法', mark: 'wave', color: '#e9c27a', day: 3, planet: 'saturn', makes: 'コロリン', kinds: ['voice'], spellKinds: [] },
-  { id: 'art', name: 'アート魔法', mark: 'brush', color: '#e0915a', day: 4, planet: 'jupiter', makes: 'アート', kinds: ['art'], spellKinds: ['art'] },
-  { id: 'song', name: 'ソング魔法', mark: 'note', color: '#6cc9f0', day: 5, planet: 'mercury', makes: '曲', kinds: ['song'], spellKinds: ['song'] },
-  { id: 'movie', name: 'ムービー魔法', mark: 'clapper', color: '#ff6e4e', day: 6, planet: 'mars', makes: '映像', kinds: ['video'], spellKinds: ['video'] },
-  { id: 'radio', name: 'ラジオ魔法', mark: 'mic', color: '#f6d84c', day: 7, planet: 'venus', makes: 'ラジオ', kinds: ['radio'], spellKinds: [] },
-  { id: 'book', name: 'ブック魔法', mark: 'book', color: '#c9d3e0', day: 8, planet: 'pluto', makes: '物語', kinds: ['novel'], spellKinds: ['novel'] },
-  { id: 'game', name: 'ゲーム魔法', mark: 'controller', color: '#7f8fff', day: 9, planet: 'neptune', makes: 'ゲーム', kinds: ['game'], spellKinds: ['game'] },
-  { id: 'craft', name: 'クラフト魔法', mark: 'hammer', color: '#7fe3e8', day: 10, planet: 'uranus', makes: 'グッズ', kinds: ['goods'], spellKinds: [] },
+  { id: 'persona', name: 'ペルソナ魔法', mark: 'mask', color: '#c9a2ff', day: 2, planet: null, makes: null, kinds: ['look', 'bati'], spellKinds: ['look', 'bati'], book: false },
+  { id: 'search', name: 'サーチ魔法', mark: 'magnifier', color: '#8fd3c8', day: 2, planet: null, makes: null, kinds: ['lookup', 'image'], spellKinds: ['lookup'], book: true },
+  { id: 'voice', name: 'ボイス魔法', mark: 'wave', color: '#e9c27a', day: 3, planet: 'saturn', makes: 'コロリン', kinds: ['voice'], spellKinds: ['voice'], book: true },
+  { id: 'art', name: 'アート魔法', mark: 'brush', color: '#e0915a', day: 4, planet: 'jupiter', makes: 'アート', kinds: ['art'], spellKinds: ['art'], book: true },
+  { id: 'song', name: 'ソング魔法', mark: 'note', color: '#6cc9f0', day: 5, planet: 'mercury', makes: '曲', kinds: ['song'], spellKinds: ['song'], book: true },
+  { id: 'movie', name: 'ムービー魔法', mark: 'clapper', color: '#ff6e4e', day: 6, planet: 'mars', makes: '映像', kinds: ['video'], spellKinds: ['video'], book: true },
+  { id: 'radio', name: 'ラジオ魔法', mark: 'mic', color: '#f6d84c', day: 7, planet: 'venus', makes: 'ラジオ', kinds: ['radio'], spellKinds: [], book: true },
+  { id: 'book', name: 'ブック魔法', mark: 'book', color: '#c9d3e0', day: 8, planet: 'pluto', makes: '物語', kinds: ['novel'], spellKinds: ['novel'], book: true },
+  { id: 'game', name: 'ゲーム魔法', mark: 'controller', color: '#7f8fff', day: 9, planet: 'neptune', makes: 'ゲーム', kinds: ['game'], spellKinds: ['game'], book: true },
+  { id: 'craft', name: 'クラフト魔法', mark: 'hammer', color: '#7fe3e8', day: 10, planet: 'uranus', makes: 'グッズ', kinds: ['goods'], spellKinds: [], book: true },
 ];
 
 export const MAGIC: Readonly<Record<MagicId, Magic>> = Object.fromEntries(MAGICS.map((m) => [m.id, m])) as Record<MagicId, Magic>;
@@ -79,8 +81,17 @@ export function magicLearned(m: Magic | MagicId, day: number | null | undefined,
 export function magicsLearned(day: number | null | undefined, told = true): Magic[] {
   return MAGICS.filter((m) => magicLearned(m, day, told));
 }
-/** the spell book is there from day 2 (D03-S008: {bati} gets it after the サーチ魔法) */
-export const spellBookGiven = (day: number | null | undefined): boolean => day == null || day >= 2;
+/** the pages of {bati}'s スペルブック (M-R389: {bati}'s own magics, サーチ〜クラフト; ペルソナ魔法 is OBOLON's) */
+export const BOOK_MAGICS: readonly Magic[] = MAGICS.filter((m) => m.book);
+
+/**
+ * M-R389 (client 2026-12-02): the スペルブック first appears on day 4 (D05-S007, after the first art is in Bluena: it comes
+ * out of {bati}'s palm, the pages of the サーチ魔法 and the ボイス魔法 already written, the アート魔法 printed in gold). The
+ * spells cast before (day 2's lookups, day 3's kororin words) are kept quietly and are on their pages by then.
+ * `shown`: on day 4 itself, the story has reached that scene (the story value SPELLBOOK_SHOWN).
+ */
+export const SPELLBOOK_DAY = 4;
+export const spellBookGiven = (day: number | null | undefined, shown = true): boolean => day == null || day > SPELLBOOK_DAY || (day === SPELLBOOK_DAY && shown);
 
 // --- the learning scene's words (the script P02–P05m) -----------------------------------------------------------------
 

@@ -409,11 +409,15 @@ export type Step =
   /** M-R217: the newborn {bati}'s card in the chat (name, birth date, egg, the food as said, personality, 口ぐせ, intro) */
   | { t: 'baticard' }
   /**
-   * M-R387 / M-R388: {bati}'s スペルブック floats up (components/bati/SpellBook SpellBookStep). Without `learn`: day 2
-   * (D03-S008), {bati} gets it — page 1 ペルソナ魔法, page 2 サーチ魔法, the rest 「？」 (〔次へ〕). With `learn`: the
-   * learning scene — {bati} glows, a sparkle, that magic's page lights up (it goes on by itself). lib/onboarding/magics.ts
+   * M-R387 / M-R388 / M-R389: {bati}'s スペルブック (components/bati/SpellBook; lib/onboarding/magics.ts).
+   *  - `learn` (a learning scene, it goes on by itself): the book opens, the carousel glides to that magic's medallion and
+   *    it lights; with `glow` (before the book exists: day 3, and day 4's own learning) {bati} only glows.
+   *  - `intro` (day 4, D05-S007, the book's first appearance): the book layer over the lines — 'appear' (out of {bati}'s
+   *    palm, it opens), 'pages' (サーチ, ボイス written; アート printed in gold), 'absorb' (the art's spell goes into its
+   *    page), 'close'. Each but 'close' waits for its moment, then the story goes on with the book still open.
    */
-  | { t: 'spellbook'; learn?: import('@obolo/shared').MagicId }
+  | { t: 'spellbook'; learn: import('@obolo/shared').MagicId; glow?: boolean }
+  | { t: 'spellbook'; intro: 'appear' | 'pages' | 'absorb' | 'close' }
   /**
    * SYS-S003: the grown egg's seed said (a sound / a word, the words as said) and the new {bati} born from it — it
    * comes into the chat (POST /me/bati/new, then the hatching). Saves batiImage.

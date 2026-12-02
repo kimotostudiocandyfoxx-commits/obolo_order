@@ -1,8 +1,9 @@
 'use client';
 
 import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate } from '@obolo/shared';
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
+import { SwipeCarousel } from '@/components/SwipeCarousel';
 import { VoiceField } from '@/components/onboarding/StoryExtras';
 import { getApi } from '@/lib/api';
 import { spriteUrl } from '@/lib/onboarding/media';
@@ -610,40 +611,11 @@ function Sphere({ id, size }: { id: string; size: number }) {
 }
 
 function PlanetCarousel({ line, planet, onPlanet, onPull }: { line: StepLine; planet: string; onPlanet: (id: string) => void; onPull: () => void }) {
-  const n = GACHA_PLANETS.length;
   const at = Math.max(0, GACHA_PLANETS.findIndex((p) => p.id === planet));
   const p = GACHA_PLANETS[at];
-  const go = (k: number) => onPlanet(GACHA_PLANETS[((k % n) + n) % n].id);
   // client 2026-12-01 (「横にスクロールした時の触り心地をもっといい感じに」): the planets follow the finger, and on release
   // glide to the nearest one — a flick carries on by its speed (up to 3 planets); a tap on a side planet brings it in
-  const box = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; id: number; samples: { x: number; t: number }[]; moved: boolean } | null>(null);
-  const [dx, setDx] = useState<number | null>(null);
-  const suppressClick = useRef(false);
-  const lastRel = useRef(new Map<string, number>());
-  const step = () => (box.current?.clientWidth ?? 360) * 0.21;
-  const pos = at - (dx ?? 0) / step();
-  const end = (e: ReactPointerEvent) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d) return;
-    const moved = e.clientX - d.x;
-    if (!d.moved) {
-      setDx(null);
-      return;
-    }
-    suppressClick.current = true;
-    setTimeout(() => (suppressClick.current = false), 50);
-    const s = d.samples.filter((q) => performance.now() - q.t < 120);
-    const v = s.length > 1 ? (s[s.length - 1].x - s[0].x) / Math.max(16, s[s.length - 1].t - s[0].t) : 0; // px per ms
-    const flick = Math.max(-3, Math.min(3, (-v * 240) / step()));
-    const target = Math.round(at - moved / step() + flick);
-    setDx(null);
-    if (target !== at) {
-      go(target);
-      navigator.vibrate?.(8);
-    }
-  };
+  // (the shared SwipeCarousel, also {bati}'s スペルブック)
   return (
     <>
       <span aria-hidden className="pointer-events-none absolute inset-0 z-0 bg-black/45" />
@@ -660,70 +632,31 @@ function PlanetCarousel({ line, planet, onPlanet, onPull }: { line: StepLine; pl
         </div>
         <p className="mt-1 text-[14px] tracking-[0.2em] text-sky-200/85" data-testid="gacha-eight">この8つの姿で、呼び出される</p>
         {/* the carousel: the highlighted planet big in the middle, two each side; it follows the finger */}
-        <div
-          ref={box}
-          className="relative mt-1 h-[118px] w-full max-w-sm touch-pan-y select-none"
-          data-testid="gacha-carousel"
-          onPointerDown={(e) => {
-            drag.current = { x: e.clientX, id: e.pointerId, samples: [{ x: e.clientX, t: performance.now() }], moved: false };
-          }}
-          onPointerMove={(e) => {
-            const d = drag.current;
-            if (!d || d.id !== e.pointerId) return;
-            const m = e.clientX - d.x;
-            if (!d.moved && Math.abs(m) > 6) {
-              d.moved = true;
-              (e.currentTarget as HTMLDivElement).setPointerCapture?.(e.pointerId);
-            }
-            d.samples.push({ x: e.clientX, t: performance.now() });
-            if (d.samples.length > 8) d.samples.shift();
-            if (d.moved) setDx(m);
-          }}
-          onPointerUp={end}
-          onPointerCancel={end}
-        >
-          {GACHA_PLANETS.map((q, k) => {
-            let rel = k - pos;
-            rel = ((((rel + n / 2) % n) + n) % n) - n / 2;
-            const a = Math.abs(rel);
-            const prev = lastRel.current.get(q.id);
-            lastRel.current.set(q.id, rel);
-            // a planet going round the back (from one end to the other) jumps without a slide
-            const wrapped = prev !== undefined && Math.abs(prev - rel) > n / 2;
+        <SwipeCarousel
+          items={GACHA_PLANETS}
+          keyOf={(q) => q.id}
+          labelOf={(q) => q.ja}
+          at={at}
+          onAt={(k) => onPlanet(GACHA_PLANETS[k].id)}
+          className="mt-1 h-[118px] w-full max-w-sm"
+          testid="gacha-carousel"
+          render={(q, { a, centre, ease }) => {
             const size = a <= 1 ? 104 - 40 * a : Math.max(40, 64 - 16 * (a - 1));
-            const centre = ((Math.round(pos) % n) + n) % n === k;
             return (
-              <button
-                key={q.id}
-                type="button"
-                aria-label={q.ja}
-                tabIndex={a > 2.5 ? -1 : 0}
-                onClick={() => {
-                  if (suppressClick.current) return;
-                  if (k !== at) go(k);
-                }}
-                className="absolute left-1/2 top-1/2 flex flex-col items-center"
-                style={{
-                  transform: `translate(calc(-50% + ${rel * step()}px), -50%)`,
-                  opacity: a > 2.6 ? 0 : a <= 1 ? 1 - 0.2 * a : Math.max(0, 0.8 - 0.3 * (a - 1)),
-                  zIndex: 10 - Math.round(a * 2),
-                  transition: dx !== null || wrapped ? 'none' : 'transform 0.5s cubic-bezier(.22,.9,.24,1), opacity 0.4s ease-out',
-                  pointerEvents: a > 2.5 ? 'none' : undefined,
-                }}
-              >
+              <>
                 <span
-                  className={`grid place-items-center rounded-full ${centre && dx === null ? 'ring-2 ring-amber-200/80 shadow-[0_0_24px_rgba(255,214,140,0.45)]' : ''}`}
-                  style={{ width: 114, height: 114, transform: `scale(${(size + 10) / 114})`, transition: dx !== null || wrapped ? 'none' : 'transform 0.5s cubic-bezier(.22,.9,.24,1)' }}
+                  className={`grid place-items-center rounded-full ${centre ? 'ring-2 ring-amber-200/80 shadow-[0_0_24px_rgba(255,214,140,0.45)]' : ''}`}
+                  style={{ width: 114, height: 114, transform: `scale(${(size + 10) / 114})`, transition: ease('transform') }}
                 >
                   <Sphere id={q.id} size={104} />
                 </span>
-                <span className="text-[11px] text-white/70" style={{ opacity: Math.min(1, a * 1.5), transform: `translateY(${-(114 - size - 10) / 2 - 2}px)`, transition: dx !== null || wrapped ? 'none' : 'transform 0.5s cubic-bezier(.22,.9,.24,1), opacity 0.4s' }}>
+                <span className="text-[11px] text-white/70" style={{ opacity: Math.min(1, a * 1.5), transform: `translateY(${-(114 - size - 10) / 2 - 2}px)`, transition: ease('transform, opacity') }}>
                   {q.ja}
                 </span>
-              </button>
+              </>
             );
-          })}
-        </div>
+          }}
+        />
         <p key={`n${p.id}`} className="animate-[fadeIn_0.4s_ease-out] text-[28px] tracking-[0.2em] text-amber-200 [text-shadow:0_0_14px_rgba(255,200,120,0.5)]">
           {p.ja}
         </p>

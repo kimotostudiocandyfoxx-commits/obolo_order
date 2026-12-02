@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MAGICS, MAGIC_IDS, magicLearned, magicLearnedCaption, magicLearnedLine, magicOfKind, magicOfSpell, magicsLearned } from './magics';
-import { SPELL_BOOK_KINDS } from './spellTools';
+import { BOOK_MAGICS, MAGICS, MAGIC_IDS, magicLearned, spellBookGiven, magicLearnedCaption, magicLearnedLine, magicOfKind, magicOfSpell, magicsLearned } from './magics';
+import { SPELL_BOOK_KINDS, spellBookName, wordSpellBody, wordSpellWords } from './spellTools';
 
 describe('magics (M-R387)', () => {
   it('ten magics, one per page, in the book order, each with its own mark and colour', () => {
@@ -30,5 +30,23 @@ describe('magics (M-R387)', () => {
   it('the learning words', () => {
     expect(magicLearnedLine('voice')).toBe('、、、{bati}が、『ボイス魔法』を、覚えた。');
     expect(magicLearnedCaption('art')).toBe('{bati}が『アート魔法』を覚えた');
+  });
+  it('M-R389: the book is {bati}\'s magics only (9 pages), and appears on day 4 once the story has shown it', () => {
+    expect(BOOK_MAGICS.map((m) => m.id)).toEqual(['search', 'voice', 'art', 'song', 'movie', 'radio', 'book', 'game', 'craft']);
+    expect(spellBookGiven(2)).toBe(false);
+    expect(spellBookGiven(3)).toBe(false);
+    expect(spellBookGiven(4, false)).toBe(false);
+    expect(spellBookGiven(4, true)).toBe(true);
+    expect(spellBookGiven(5, false)).toBe(true);
+    expect(spellBookGiven(null)).toBe(true);
+  });
+  it('M-R389: a lookup and a kororin\'s words are kept as word spells on the サーチ / ボイス pages', () => {
+    const b = wordSpellBody('lookup', '  月の裏側には 何がある？ ')!;
+    expect(b.kind).toBe('lookup');
+    expect(wordSpellWords({ tags: b.tags, name: b.name! })).toBe('月の裏側には 何がある？');
+    expect(spellBookName('lookup', b.tags)).toBe('月の裏側には 何がある？');
+    expect(magicOfSpell('lookup')?.id).toBe('search');
+    expect(magicOfSpell('voice')?.id).toBe('voice');
+    expect(wordSpellBody('voice', '   ')).toBeNull();
   });
 });

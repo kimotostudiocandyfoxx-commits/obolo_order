@@ -14,8 +14,24 @@ import { SongLyrics } from './lyrics';
  */
 
 /** the kinds a spell book keeps (a chapter's small spell is not kept: the book's own spell is) */
-export const SPELL_BOOK_KINDS = ['song', 'art', 'video', 'look', 'bati', 'novel', 'game'] as const satisfies readonly SpellKind[];
+export const SPELL_BOOK_KINDS = ['song', 'art', 'video', 'look', 'bati', 'novel', 'game', 'lookup', 'voice'] as const;
 export type SpellBookKind = (typeof SPELL_BOOK_KINDS)[number];
+/**
+ * M-R389 (client 2026-12-02): the spells that are words, not talismans — a question {bati} looked up (サーチ魔法) and the
+ * words a kororin was made of (ボイス魔法). Kept quietly from day 2 / day 3, so they are written in the スペルブック when
+ * it first appears on day 4. Kept as one tag holding the words (wordSpellBody), named by the words.
+ */
+export const SPELL_WORD_KINDS = ['lookup', 'voice'] as const;
+export type SpellWordKind = (typeof SPELL_WORD_KINDS)[number];
+export const isWordSpell = (kind: string): kind is SpellWordKind => (SPELL_WORD_KINDS as readonly string[]).includes(kind);
+/** the body that keeps words as a spell (the words themselves, at most 80 characters, are its one tag) */
+export function wordSpellBody(kind: SpellWordKind, words: string): SaveSpellBody | null {
+  const w = words.replace(/\s+/g, ' ').trim();
+  if (!w) return null;
+  return { kind, tags: [{ ja: [...w].slice(0, 16).join(''), en: [...w].slice(0, 80).join(''), group: 'theme' }], name: spellNameClean(w) || undefined };
+}
+/** the words of a word spell (its one tag's long form) */
+export const wordSpellWords = (s: Pick<SavedSpell, 'tags' | 'name'>): string => s.tags[0]?.en || s.tags[0]?.ja || s.name;
 export const SPELL_BOOK_MAX = 200;
 export const SPELL_NAME_MAX = 16;
 
@@ -79,7 +95,7 @@ export function youtubeLink(text: string): string | null {
 
 // --- a saved spell's name --------------------------------------------------------------------------------------
 
-const KIND_NAME: Record<SpellBookKind, string> = { song: '曲', art: '絵', video: '映像', look: 'すがた', bati: 'きせかえ', novel: 'お話', game: 'ゲーム' };
+const KIND_NAME: Record<SpellBookKind, string> = { song: '曲', art: '絵', video: '映像', look: 'すがた', bati: 'きせかえ', novel: 'お話', game: 'ゲーム', lookup: '調べもの', voice: 'コロリン' };
 /** an adjective before a noun: 明るいポップ, 静かなバラード (not 明るいのポップ) */
 const adj = (w: string) => (/(い|しい)$/.test(w) ? w : /(か|り|気|みたい)$/.test(w) ? `${w}な` : null);
 
@@ -92,6 +108,7 @@ export function spellBookName(kind: SpellBookKind, tags: SpellTag[]): string {
   const g = (k: SpellTag['group']) => tags.filter((t) => t.group === k).map((t) => t.ja);
   let about: string[] = [];
   let head: string | undefined;
+  if (isWordSpell(kind)) return spellNameClean(tags[0]?.en ?? tags[0]?.ja ?? '') || KIND_NAME[kind];
   switch (kind) {
     case 'song':
       about = g('theme');

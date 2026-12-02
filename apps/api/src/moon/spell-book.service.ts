@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { SPELL_BOOK_MAX, songSpellKey, spellBookName, spellKey, spellNameClean, spellNameUnique, spellNormalize, type RenameSpellBody, type SaveSpellBody, type SaveSpellResult, type SavedSpell, type SpellBookKind, type StarSpellBody } from '@obolo/shared';
+import { isWordSpell, SPELL_BOOK_MAX, songSpellKey, spellBookName, spellKey, spellNameClean, spellNameUnique, spellNormalize, type RenameSpellBody, type SaveSpellBody, type SaveSpellResult, type SavedSpell, type SpellBookKind, type StarSpellBody } from '@obolo/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -26,7 +26,8 @@ export class SpellBookService {
   }
 
   async save(userId: string, b: SaveSpellBody): Promise<SaveSpellResult> {
-    const tags = spellNormalize(b.kind, b.tags);
+    // M-R389: a word spell (a lookup's question, a kororin's words) keeps its words as they are
+    const tags = isWordSpell(b.kind) ? b.tags.slice(0, 1) : spellNormalize(b.kind, b.tags);
     if (!tags.length) throw apiError(HttpStatus.BAD_REQUEST, 'NO_SPELL', 'No spell to keep');
     // R13: a song spell keeps both parts (style talismans + lyrics with metatags); the same pair is kept once
     const lyrics = b.kind === 'song' ? b.lyrics : undefined;

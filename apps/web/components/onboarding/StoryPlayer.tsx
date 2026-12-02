@@ -31,7 +31,8 @@ import { DachiVoiceStep } from './DachiVoiceStep';
 import { EggVoiceStep } from './EggVoiceStep';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
 import { BatiCardStep } from '@/components/bati/BatiCard';
-import { SpellBookStep } from '@/components/bati/SpellBook';
+import { keepWordSpell } from '@/lib/spellKeep';
+import { SPELLBOOK_INTRO_MS, SpellBookIntro, SpellBookStep, type SpellBookIntroPhase } from '@/components/bati/SpellBook';
 import { BatiRoleStep, NewBatiStep } from '@/components/bati/NewBatiSteps';
 import { batiLine, batiLineVaried } from '@/lib/onboarding/batiLine';
 import { eggOf } from '@/lib/onboarding/egg';
@@ -512,6 +513,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const [expressions, setExpressions] = useState<Record<string, string>>({});
   const [cutin, setCutin] = useState<string | null>(null);
   const [spark, setSpark] = useState<string | null>(null);
+  /** M-R389: the スペルブック's first appearance (day 4), open under the lines from 'appear' to 'close' */
+  const [bookIntro, setBookIntro] = useState<SpellBookIntroPhase | null>(null);
   const [smoke, setSmoke] = useState(0);
   const [motes, setMotes] = useState(0);
   const [talking, setTalking] = useState(false);
@@ -625,6 +628,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           n++;
         } else if (s.t === 'scene') {
           onSceneRef.current?.(s.id);
+          setBookIntro(null);
           n++;
         }
         else if (s.t === 'caption' && s.when && !varsRef.current[s.when]) n++;
@@ -689,6 +693,18 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         } else if (s.t === 'face') {
           setExpressions((e) => ({ ...e, [s.who]: s.expr }));
           n++;
+        } else if (s.t === 'spellbook' && 'intro' in s) {
+          // M-R389: the book's first appearance — each moment holds the story a while, the book stays open over the lines
+          if (s.intro === 'close') {
+            setBookIntro(null);
+            n++;
+          } else {
+            setBookIntro(s.intro);
+            setI(n);
+            const after = n + 1;
+            setTimeout(() => runRef.current(after), SPELLBOOK_INTRO_MS[s.intro]);
+            return;
+          }
         } else if (s.t === 'spark') {
           // the line before stays on screen under the flash; the story goes on once it is gone
           if (s.sound) playSfx(s.sound, mutedRef.current, mixRef.current.se);
@@ -1380,7 +1396,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     // a foreground over the motion behind (a 'fore' step since the last still or black)
     const lastFore = before.find((s) => s.t === 'fore' || s.t === 'still' || s.t === 'black' || s.t === 'arrive');
     setFore(lastFore?.t === 'fore' ? lastFore.layers : null);
-    if (['video', 'bgvideo', 'black', 'bgm', 'loop', 'label', 'scene', 'set', 'magic', 'goto', 'still', 'sprite', 'fore', 'whiteout', 'wait', 'vanish', 'se', 'spark', 'fx', 'screen', 'pause', 'clock', 'branch', 'invitation', 'mv', 'mvend'].includes(cur.t)) {
+    if (['video', 'bgvideo', 'black', 'bgm', 'loop', 'label', 'scene', 'set', 'magic', 'goto', 'still', 'sprite', 'fore', 'whiteout', 'wait', 'vanish', 'se', 'spark', 'fx', 'screen', 'pause', 'clock', 'branch', 'invitation', 'mv', 'mvend'].includes(cur.t) || (cur.t === 'spellbook' && 'intro' in cur)) {
       run(i);
       return;
     }
@@ -1585,7 +1601,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const sharpBack = !!plate || (!!still && !!STILL_CLEAN[still] && !ownStage);
   const ambientPlanet = !ownStage ? planetOf(sceneNow, still) : null;
   const lineMode = linesOf(sceneNow, stage, subsFlag);
-  const talkOn = !ownStage && started && !!step && (chatOn || (charsOnStage.length > 0 && ['wait', 'vanish', 'spark'].includes(step.t)));
+  const talkOn = !ownStage && started && !!step && (chatOn || (charsOnStage.length > 0 && (['wait', 'vanish', 'spark'].includes(step.t) || (step.t === 'spellbook' && 'intro' in step))));
   const sysNow = chatOn && step && chatLine(step, '')?.kind === 'sys' ? log[log.length - 1] : null;
   const talkDock = Math.max(84, chatOn && step ? chatBottom(step) : 30);
   // Keep the question visible while the visitor answers it (e.g. "お前の名前は？" above the name field).
@@ -2100,6 +2116,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
                   atelierWorks.current = [...atelierWorks.current, ...works];
                   const words = works.filter((w) => w.kind === 'voice' && w.text).map((w) => w.text!);
                   if (words.length) remember('kororinWords', words[words.length - 1].slice(0, 100));
+                  // M-R389: a kororin's words kept quietly on the ボイス魔法 page
+                  for (const w of words) keepWordSpell('voice', w, atelierTest);
                   next();
                 },
               })}
@@ -2198,7 +2216,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             say={(w) => {
               if (w !== 'sing') speakLine(line(w), true);
             }}
-            onWords={(t) => remember('kororinWords', t.slice(0, 100))}
+            onWords={(t) => {
+              remember('kororinWords', t.slice(0, 100));
+              // M-R389: the kororin's words kept quietly on the ボイス魔法 page (the book appears on day 4)
+              keepWordSpell('voice', t, atelierTest);
+            }}
             onFlown={(scope) => {
               remember('f_d04_colorin', 'true');
               remember(SEND_SCOPE_FLAGS.saturn.key, scope);
@@ -2353,10 +2375,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       )}
       {/* M-R217: the newborn {bati}'s card in the chat */}
       {started && step?.t === 'baticard' && <BatiCardStep card={v.batiCard} onNext={() => run(iRef.current + 1)} />}
-      {/* M-R387 / M-R388: {bati}'s スペルブック — given on day 2, a page lit at each learning scene */}
-      {started && step?.t === 'spellbook' && (
-        <SpellBookStep key={i} learn={step.learn} bati={v.bati || 'バティ'} batiImage={v.batiImage} onSparkle={() => playSfx('sparkle', mutedRef.current, mixRef.current.se)} onNext={() => run(iRef.current + 1)} />
+      {/* M-R387 / M-R388 / M-R389: {bati}'s スペルブック — a medallion lit at each learning scene ({bati} only glows
+          before the book exists); its first appearance on day 4 is a layer under the lines (bookIntro) */}
+      {started && step?.t === 'spellbook' && 'learn' in step && (
+        <SpellBookStep key={i} learn={step.learn} glow={step.glow} bati={v.bati || 'バティ'} batiImage={v.batiImage} onSparkle={() => playSfx('sparkle', mutedRef.current, mixRef.current.se)} onNext={() => run(iRef.current + 1)} />
       )}
+      {started && bookIntro && <SpellBookIntro phase={bookIntro} bati={v.bati || 'バティ'} batiImage={v.batiImage} onSparkle={() => playSfx('sparkle', mutedRef.current, mixRef.current.se)} />}
       {/* SYS-S003: the grown egg's seed, the new {bati} born; its greeting and its role */}
       {started && step?.t === 'newbati' && (
         <NewBatiStep

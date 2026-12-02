@@ -22,13 +22,14 @@ import { choiceOf, detectOpen, pickOpen, type OpenAsk } from '@/lib/bluena/find'
 import { EDIT_EVENT, openInBluena, takeEdit } from '@/lib/bluena/edit';
 import { isStorageAsk, isStorageCancel, storageTierOf, STORAGE_LINES, type StorageTierPrice, type StorageView } from '@obolo/shared';
 import { ART_TITLE_LINES, artTitleTalk, songTitleTalk, type ArtTitleTalk } from '@obolo/shared';
-import { spellBookGiven } from '@obolo/shared';
+import { isWordSpell, spellBookGiven, wordSpellWords } from '@obolo/shared';
+import { keepSpellQuietly, keepWordSpell } from '@/lib/spellKeep';
 import { sendScopeLabels, WORK_SCOPES, type HomePlanet, type WorkScope } from '@obolo/shared';
 import { VOICE_TUNE_CHIPS, VOICE_TUNE_DEFAULT, VOICE_TUNE_LINES, voiceTuneTalk, voiceTuneWords } from '@obolo/shared';
 import { coverTalk, GAME_COVER_LINES, GOODS_LINES, goodsKindOf, MAKE_COST, pickArt, type GoodsArt, type GoodsKind } from '@obolo/shared';
 import { BATI_LOOK_LOCKED_LINE, BATI_REST_HINT, type BatiRest, BLUENA_LINES, formatMana, LOOK_LOCKED_LINE, gameTierFor, gameMakeKind, matchGameTemplate, type GameTemplateId, type GameTier } from '@obolo/shared';
 import { daysUntil, isOpen, KINDS, lockLine, openKinds, openLessons, type AtelierKind, type Lesson } from '@/lib/atelier/unlock';
-import { kindToldToday } from '@/lib/atelier/told';
+import { kindToldToday, spellBookShownToday } from '@/lib/atelier/told';
 import { historyOf, recentRequest } from './carry';
 import { usePartner } from '@/lib/partner';
 import { useAtelierCtx } from './ctx';
@@ -820,6 +821,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       if (w.status === 'ready') line('saved');
       // R12 (day 4): {bati} keeps the spell of the art just made in its spell book (shown once)
       if (w.status === 'ready' && lines.book?.length) introBook(w, prompt);
+      // M-R389: otherwise the art's spell is kept quietly (the スペルブック appears after the talk, D05-S007, and takes it in)
+      else if (w.status === 'ready' && w.kind === 'art') keepSpellQuietly({ kind: 'art', tags: lastCast.current?.tags ?? spellFrom('art', prompt || w.prompt || 'アート') }, story.test);
       line('after');
       line('fix');
     } else if (isCraftKind(w.kind) && w.status === 'ready') {
@@ -846,6 +849,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       sayT(GAME_COVER_LINES.painted);
     }
     if (w.status === 'ready' && !story) void tipCheck();
+    // M-R389: a kororin's words are a spell of the ボイス魔法 page (kept quietly; the story keeps its own)
+    if (w.status === 'ready' && !story && w.kind === 'voice' && w.text) keepWordSpell('voice', w.text);
     // R18: the room after it (80%: said once)
     if (w.status === 'ready' && !story) void storageNotice();
     // R12: a work of the spell just cast is done (a happy word about it may bring {bati}'s offer to keep the spell)
@@ -1577,6 +1582,12 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     });
   /** a kept spell brought back: it becomes the spell (its talismans come out of the book), then the usual question */
   const useKept = (sp: SavedSpell) => {
+    // M-R389: a word spell (a question looked up, a kororin's words) is said again as it was
+    if (isWordSpell(sp.kind)) {
+      void getApi().usedSpell(sp.id).catch(() => undefined);
+      send(wordSpellWords(sp));
+      return;
+    }
     const kind = sp.kind as AtelierKind;
     if (!isOpen(kind, day, told)) return sayT(SPELL_TOOL_LINES.bookLocked, { spell: sp.name, d: daysUntil(kind, day, told) });
     const wasOpen = toolRef.current?.kind === 'book';
@@ -2590,7 +2601,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         otsAt={casting ? 0.21 : 0.5}
         otsStand={casting ? TEMPLE_PLATE.bati : TEMPLE_PLATE.batiFront}
         top={story ? 40 : 0}
-        bar={{ title: partner.name, onList, unread, onBack, below: banner, right: !story && me && spellBookGiven(day) ? <SpellBookButton className={GLASS} onClick={() => setPages(true)} /> : undefined }}
+        bar={{ title: partner.name, onList, unread, onBack, below: banner, right: !story && me && spellBookGiven(day, spellBookShownToday(me)) ? <SpellBookButton className={GLASS} onClick={() => setPages(true)} /> : undefined }}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         onRing={(it, at) => it.mark && ring.open(it.mark.kind, it.mark.id, at)}
         composer={
