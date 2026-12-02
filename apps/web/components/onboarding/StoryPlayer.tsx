@@ -1201,6 +1201,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       const s = steps[k];
       if (s.t === 'say') {
         if (!(s.who === 'バティ' && batiLineVaried(s.text, v.batiSpeech))) void voice.current?.prefetch(s.voice ?? s.who, s.text);
+        // client 2026-12-02: a {bati} line made at once is asked for ahead too (a fresh one takes the server up to ~12 s)
+        if (s.who === 'バティ' && !(s.text.includes('{bati}') && !v.bati) && (s.live || batiLineVaried(s.text, v.batiSpeech) || (hasNames(s.text) && !voice.current?.hasOwn(s.who, s.text)))) void liveVoice(sayText(s.who, s.text, v));
         break;
       }
     }
@@ -1295,12 +1297,26 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
    * `variedLive` (the water bowl's lines, client 2026-12-01 「最新版の声の読み込む感じに揃えて」) made at once too, as is a
    * {bati} line with names whose own voice is not there yet.
    */
+  /** {bati}'s lines made at once, by their words: asked for once (ahead, when they come near), a failure asked again */
+  const liveVoices = useRef(new Map<string, Promise<string | null>>());
+  const liveVoice = (said: string): Promise<string | null> => {
+    let p = liveVoices.current.get(said);
+    if (!p) {
+      p = getApi()
+        .batiSays(said)
+        .then((r) => r.url)
+        .catch(() => null);
+      void p.then((u) => u || liveVoices.current.delete(said));
+      liveVoices.current.set(said, p);
+    }
+    return p;
+  };
   const speakLine = (l: { who: Speaker; text: string; voice?: string; live?: boolean }, variedLive = false) => {
     const bati = l.who === 'バティ';
     const varied = bati && batiLineVaried(l.text, v.batiSpeech);
     if (bati && (l.live || (variedLive && (varied || (hasNames(l.text) && !voice.current?.hasOwn(l.who, l.text)))))) {
       const said = sayText(l.who, l.text, v);
-      void voice.current?.sayLive(() => getApi().batiSays(said).then((r) => r.url));
+      void voice.current?.sayLive(() => liveVoice(said));
     } else if (!varied) void voice.current?.say(l.voice ?? l.who, l.text);
     else voice.current?.stop();
   };
