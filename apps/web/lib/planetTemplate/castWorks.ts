@@ -117,7 +117,7 @@ const figureOf = (planet: HomePlanet, pic: string) => `/planets/sample/fig-${pla
  * M-R395 (client 2026-12-02, D04-S003): a cast member's first Saturn line as the script now has it, over the story team's
  * copied one (castWorks.json is never reworded) — いかチョロ's kororin says 「連帯保証人を探しています。」. Its voice was made
  * by the Story voices run of design/story-voices-round40-saturn.json and copied here as cast/ika/saturn-r395.mp3 — in his
- * present voice; to be made again once his deep, dandy voice (M-R395) is approved in design/story-voices.json.
+ * made again in his deep, dandy voice (M-R395, Gemini Charon) by round43, as are his further lines (saturn-2…6).
  */
 export const CAST_SATURN_FIRST: Readonly<Record<string, { text: string; voice: string | null }>> = {
   ika: { text: '連帯保証人を探しています。', voice: 'saturn-r395.mp3' },
@@ -167,7 +167,8 @@ export const CAST_SATURN_MORE: Readonly<Record<string, readonly string[]>> = sat
  * The Sushimon whose further lines have their voice files. A key not listed: its lines are shown as words only (a
  * placeholder until the voices are made — url null, the bubble stays as long as a voiced line would).
  */
-export const CAST_SATURN_MORE_VOICED: ReadonlySet<string> = new Set<string>(['sapon', 'gari', 'ebi', 'uni', 'ika', 'shari', 'kani']);
+// M-R396 (client 2026-12-02): the takoyaki siblings' tips, in their own voices (round43)
+export const CAST_SATURN_MORE_VOICED: ReadonlySet<string> = new Set<string>(['sapon', 'gari', 'ebi', 'uni', 'ika', 'shari', 'kani', 'sister', 'brother']);
 /** the id of a cast member's n-th Saturn line (n ≥ 2; the first is castWorkId(key, 'saturn')) */
 export const castSaturnId = (key: string, n: number) => `${castWorkId(key, 'saturn')}-${n}`;
 
