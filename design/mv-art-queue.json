@@ -25796,6 +25796,36 @@
         "design/mv-art/out/mvs13/ika-gag-muscle.jpg"
       ],
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no scenery, no other objects. A GAG version of Ika-choro: EXACTLY the gekiga squid of the first reference - a white squid drawn in an intense 1970s Japanese gekiga manga style with heavy ink hatching, a chiselled square jaw, thick eyebrows, piercing ultra-serious hard-boiled eyes and a stern mouth. The change: exactly TWO of its tentacles are hugely muscular bodybuilder arms (like the second reference) flexing a double-biceps pose - but these arms are the SAME WHITE squid-skin colour as its body (pale white with soft grey shading, NOT skin-coloured, NOT human), bulging white muscles drawn with the same gekiga ink hatching. The other tentacles stay normal wavy squid tentacles. No legs. Three-quarter view, low angle, the serious face glaring down at the camera, one muscular white arm flexing higher than the other."
+    },
+    {
+      "id": "mvs13/ika-gag-tall-a",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs13/ika-gag-final-b.jpg",
+        "design/mv-art/out/mvs13/ika-gag-gekiga.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no scenery, no other objects. A GAG version of Ika-choro: EXACTLY the gekiga squid of the first reference - a white squid drawn in an intense 1970s Japanese gekiga manga style with heavy ink hatching, a chiselled square jaw, thick eyebrows, piercing ultra-serious hard-boiled eyes and a stern mouth. The change: exactly TWO of its tentacles are hugely muscular bodybuilder arms (like the second reference) flexing a double-biceps pose - but these arms are the SAME WHITE squid-skin colour as its body (pale white with soft grey shading, NOT skin-coloured, NOT human), bulging white muscles drawn with the same gekiga ink hatching. The other tentacles stay normal wavy squid tentacles. No legs. Three-quarter view, low angle, the serious face glaring down at the camera, one muscular white arm flexing higher than the other. PROPORTIONS: make it TALL - about 4 heads tall in total (the head is only a quarter of the height): below the squid head a long muscular white torso with a broad chest and an eight-pack drawn in gekiga ink hatching, the two muscular white arms, and long tentacles reaching down to the ground like long legs, so it stands clearly taller and lankier than a small round mascot. Full body visible from the tip of the head to the ends of the tentacles."
+    },
+    {
+      "id": "mvs13/ika-gag-tall-b",
+      "always": false,
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mvs13/ika-gag-final-b.jpg",
+        "design/mv-art/out/mvs13/ika-gag-gekiga.jpg"
+      ],
+      "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame filled edge to edge. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no glow, no scenery, no other objects. A GAG version of Ika-choro: EXACTLY the gekiga squid of the first reference - a white squid drawn in an intense 1970s Japanese gekiga manga style with heavy ink hatching, a chiselled square jaw, thick eyebrows, piercing ultra-serious hard-boiled eyes and a stern mouth. The change: exactly TWO of its tentacles are hugely muscular bodybuilder arms (like the second reference) flexing a double-biceps pose - but these arms are the SAME WHITE squid-skin colour as its body (pale white with soft grey shading, NOT skin-coloured, NOT human), bulging white muscles drawn with the same gekiga ink hatching. The other tentacles stay normal wavy squid tentacles. No legs. Three-quarter view, low angle, the serious face glaring down at the camera, one muscular white arm flexing higher than the other. PROPORTIONS: make it TALL - about 4 heads tall in total (the head is only a quarter of the height): below the squid head a long muscular white torso with a broad chest and an eight-pack drawn in gekiga ink hatching, the two muscular white arms, and long tentacles reaching down to the ground like long legs, so it stands clearly taller and lankier than a small round mascot. Full body visible from the tip of the head to the ends of the tentacles. Front view, standing straight and still, arms in a front double-biceps pose."
     }
   ],
   "redo": []
