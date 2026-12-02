@@ -1,0 +1,144 @@
+name: Saturn MV to R2
+
+# M-R398 (client 2026-12-02): the finished Saturn MV's base video (720x1280, 30 fps, 81.3 s, music in it, the last 1.4 s
+# fading to black; no user / inviter, no subtitles — the app draws those over it) from the client's private Google Cloud
+# Storage to Cloudflare R2, served at https://media.obolo.life/story/saturn-mv/ (docs/media.md "物語の非公開メディア").
+#  - saturn-mv-base-v1.mp4: the same streams, remuxed so it plays from the start (+faststart; re-encoded only when it is
+#    heavier than 3 Mbit/s); the web plays it muted
+#  - saturn-mv-audio-v1.m4a: its music alone, decoded on the story's audio context (the clock of the subtitles and the
+#    overlays; a muted video may autoplay everywhere, a sounding one not on iPhone)
+# By hand (workflow_dispatch). Google Cloud: the deployer service account (objects.get only). R2: the same secrets /
+# variables as deploy-api.yml and story-media-r2.yml. A changed video gets a new name (-v2): the CDN keeps a name a year.
+on:
+  workflow_dispatch:
+    inputs:
+      gcs_object:
+        description: 'The base video in Google Cloud Storage'
+        default: 'gs://obolo-order-models-asia-southeast1/story/saturn-mv/saturn-mv-base.mp4'
+      version:
+        description: 'Name suffix of the published files (v1, v2, …)'
+        default: 'v1'
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  publish:
+    if: ${{ vars.GCP_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Download the base video
+        env:
+          GCS_OBJECT: ${{ inputs.gcs_object }}
+        run: |
+          set -euo pipefail
+          TOKEN=$(gcloud auth print-access-token)
+          echo "::add-mask::$TOKEN"
+          export TOKEN
+          python3 - <<'PY'
+          import os, re, sys, urllib.parse, urllib.request
+          m = re.fullmatch(r'gs://([a-z0-9._-]+)/([A-Za-z0-9._/-]+\.mp4)', os.environ['GCS_OBJECT'].strip())
+          if not m:
+              sys.exit('::error::gcs_object must look like gs://bucket/path/file.mp4')
+          url = 'https://storage.googleapis.com/storage/v1/b/' + urllib.parse.quote(m.group(1), safe='') + '/o/' + urllib.parse.quote(m.group(2), safe='') + '?alt=media'
+          req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + os.environ['TOKEN']})
+          with urllib.request.urlopen(req) as r, open('base.mp4', 'wb') as f:
+              while chunk := r.read(1 << 20):
+                  f.write(chunk)
+          print('got', os.path.getsize('base.mp4'), 'bytes')
+          PY
+
+      - name: Remux and take out the music
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+$ ]] || { echo "::error::version must look like v1"; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffprobe -v error -show_entries format=duration,bit_rate:stream=codec_type,codec_name,width,height,r_frame_rate,bit_rate -of default=nw=1 base.mp4 | tee probe.txt
+          BR=$(ffprobe -v error -show_entries format=bit_rate -of csv=p=0 base.mp4)
+          ACODEC=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 base.mp4)
+          [ -n "$ACODEC" ] || { echo "::error::the base video has no audio stream"; exit 1; }
+          mkdir -p out
+          V="out/saturn-mv-base-$VERSION.mp4"
+          A="out/saturn-mv-audio-$VERSION.m4a"
+          if [ "${BR:-0}" -gt 3000000 ]; then
+            echo "bit rate $BR > 3 Mbit/s: re-encoding the picture"
+            ffmpeg -v error -y -i base.mp4 -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -c:a copy -movflags +faststart "$V"
+          else
+            ffmpeg -v error -y -i base.mp4 -c copy -movflags +faststart "$V"
+          fi
+          if [ "$ACODEC" = "aac" ]; then
+            ffmpeg -v error -y -i base.mp4 -vn -c:a copy -movflags +faststart "$A"
+          else
+            ffmpeg -v error -y -i base.mp4 -vn -c:a aac -b:a 192k -movflags +faststart "$A"
+          fi
+          for f in "$V" "$A"; do
+            echo "$f: $(stat -c %s "$f") bytes, $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f") s"
+          done
+
+      - name: Upload to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          ACCOUNT: ${{ vars.R2_ACCOUNT_ID }}
+          BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$ACCOUNT" ] || [ -z "$BUCKET" ]; then
+            echo "::error::R2 secrets / variables missing (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ACCOUNT_ID, R2_BUCKET)"
+            exit 1
+          fi
+          echo "::add-mask::$ACCOUNT"
+          ENDPOINT="https://${ACCOUNT}.r2.cloudflarestorage.com"
+          : > uploads.tsv
+          for f in out/*; do
+            case "$f" in *.mp4) T=video/mp4 ;; *.m4a) T=audio/mp4 ;; *) continue ;; esac
+            KEY="story/saturn-mv/$(basename "$f")"
+            aws s3api put-object --endpoint-url "$ENDPOINT" --bucket "$BUCKET" --key "$KEY" --body "$f" \
+              --content-type "$T" --cache-control 'public, max-age=31536000, immutable' --output text --query 'ETag' < /dev/null > /dev/null
+            printf '%s\t%s\t%s\n' "$KEY" "$T" "$(stat -c %s "$f")" >> uploads.tsv
+            echo "put $KEY ($T)"
+          done
+
+      - name: Check the public URLs
+        env:
+          BASE: ${{ vars.R2_PUBLIC_BASE || 'https://media.obolo.life' }}
+        run: |
+          set -euo pipefail
+          BASE="${BASE%/}"
+          FAIL=0
+          { echo "| URL | status | content-type | content-length |"; echo "|---|---|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r KEY TYPE SIZE; do
+            URL="$BASE/$KEY"
+            STATUS=""; CT=""; LEN=""
+            for TRY in 1 2 3 4 5; do
+              HEAD=$(curl -sSI -o - --max-time 30 "$URL" || true)
+              STATUS=$(printf '%s' "$HEAD" | awk 'toupper($1) ~ /^HTTP\// {s=$2} END {print s}')
+              CT=$(printf '%s' "$HEAD" | awk -F': ' 'tolower($1)=="content-type" {v=$2} END {print v}' | tr -d '\r')
+              LEN=$(printf '%s' "$HEAD" | awk -F': ' 'tolower($1)=="content-length" {v=$2} END {print v}' | tr -d '\r')
+              [ "$STATUS" = "200" ] && break
+              sleep $(( TRY * 5 ))
+            done
+            echo "$URL  status=$STATUS  content-type=$CT  content-length=$LEN"
+            echo "| $URL | $STATUS | $CT | $LEN |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$STATUS" != "200" ] || [ "${CT%%;*}" != "$TYPE" ] || [ "$LEN" != "$SIZE" ]; then
+              echo "::error::$URL: expected 200, $TYPE, $SIZE bytes"
+              FAIL=1
+            fi
+          done < uploads.tsv
+          exit $FAIL
