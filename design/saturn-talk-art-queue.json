@@ -1,0 +1,78 @@
+{
+ "note": "依頼主 2026-12-03：3日目のロケットへ歩く場面の背景（月の地表とロケットだけ）、土星でたこ焼きブラザーが無言でプロテインを差し出す絵、たこ焼き兄妹の口パク用の口の絵（閉じた口・大きく開いた口）。scripts/saturn/ で切り抜き・差し込み。",
+ "dir": "../../../design/cast/saturn-talk",
+ "png": true,
+ "always": "Vertical frame for a premium Japanese anime feature film, in exactly the look of the reference pictures. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
+ "redo": [],
+ "items": [
+  {
+   "id": "moon-rocket-walk",
+   "refs": [
+    "design/cast/saturn-talk/ref-rocket-moon.jpg"
+   ],
+   "prompt": "THE SAME PLACE AND THE SAME ROCKET as the reference picture, in the same painterly anime-film look: the grey cratered lunar surface under the black starry sky with the big blue Earth, and the tall sleek silver-and-gold Saturn rocket with neon magenta and cyan lines and its glowing golden open door with a staircase — but seen from farther back: the rocket stands upright in the middle distance, slightly right of centre, about half the picture's height, its glowing door and stairs facing us; the whole lower half of the picture is an open, empty stretch of moon regolith leading toward the rocket, gentle footprints-free dust, soft rim light from the Earth. Nobody in the picture: no people, no characters, no creatures, no vehicles. Camera at standing eye level, looking toward the rocket.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "tako-protein",
+   "refs": [
+    "apps/web/public/onboarding/s/takoyaki-brother-x-talk.jpg",
+    "apps/web/public/onboarding/s/saturn-records.jpg"
+   ],
+   "prompt": "The TAKOYAKI BROTHER exactly as in the first picture (the same creature, the same design and colours: a huge hulking muscular dark-blue scaly body with spikes, a big round golden-brown cracked takoyaki-ball head with a wide toothy grin and long whisker-like spines, chains and a rough chain skirt) — now in a quiet deadpan comedy moment: he stands facing us and, without a word, holds out a big black protein shaker bottle (a gym shaker cup full of chocolate protein, clearly a protein shaker) toward the viewer with one huge hand, arm stretched forward, the other arm hanging; his pose stiff and serious, silent. The place behind him: the land of giant records on Saturn as in the second picture (huge black vinyl records standing in the dark, the ringed planet in the sky), softly out of focus. The protein shaker large and clearly readable as a shaker, in the foreground near the centre.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "tako-brother-talk-shut",
+   "refs": [
+    "apps/web/public/onboarding/s/takoyaki-brother-x-talk.jpg"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same creature, the same pose, the same framing and size, the same lighting, the same flat grey background — and change ONLY his mouth: the mouth is now fully CLOSED, the two rows of teeth pressed together with no dark gap between them, lips shut. Nothing else changes.",
+   "w": 864,
+   "h": 1152,
+   "size": [
+    864,
+    1152
+   ]
+  },
+  {
+   "id": "tako-brother-talk-wide",
+   "refs": [
+    "apps/web/public/onboarding/s/takoyaki-brother-x-talk.jpg"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same creature, the same pose, the same framing and size, the same lighting, the same flat grey background — and change ONLY his mouth: it is opened much WIDER as if speaking loudly, the jaw dropped, a big dark open mouth showing the upper and lower teeth far apart. Nothing else changes.",
+   "w": 864,
+   "h": 1152,
+   "size": [
+    864,
+    1152
+   ]
+  },
+  {
+   "id": "tako-sister-talk-wide",
+   "refs": [
+    "apps/web/public/onboarding/s/takoyaki-sister-x-talk.jpg"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly the same — the same figure, the same pose, the same framing and size, the same lighting, the same flat grey background — and change ONLY her mouth on the round head: instead of the thin closed slit, the mouth is OPEN as if speaking, a clearly visible dark oval opening about twice as tall as before. Nothing else changes.",
+   "w": 864,
+   "h": 1152,
+   "size": [
+    864,
+    1152
+   ]
+  }
+ ]
+}
