@@ -785,7 +785,6 @@
 | `f_m_neptune_done` | P05m |
 | `f_m_neptune_game` | P05m |
 | `f_m_neptune_publish` | P05m |
-| `f_m_neptune_trial` | P05m |
 | `f_m_pluto_done` | P05m |
 | `f_m_pluto_picturebook` | P05m |
 | `f_m_pluto_publish` | P05m |
