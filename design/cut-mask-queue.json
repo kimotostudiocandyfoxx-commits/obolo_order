@@ -2193,6 +2193,14 @@
   {
    "name": "letter-paper-1",
    "src": "design/cast/letter/letter-paper-1.jpg"
+  },
+  {
+   "name": "tako-brother-talk-shut",
+   "src": "design/cast/saturn-talk/tako-brother-talk-shut.jpg"
+  },
+  {
+   "name": "tako-sister-talk",
+   "src": "apps/web/public/onboarding/s/takoyaki-sister-x-talk.jpg"
   }
  ]
 }
