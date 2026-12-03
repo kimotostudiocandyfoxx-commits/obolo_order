@@ -2856,7 +2856,8 @@ function Cue() {
 /** client 2026-12-02: a pair side by side, well apart (the member's own look at the left, KIMORIN at the right) */
 function pairSlot(k: number, n: number) {
   if (n !== 2) return spriteSlot(k, n);
-  return { left: `${[29, 69][k]}%`, maxWidth: '46%' };
+  // (the member's look is a square cut-out with the figure in its middle: a narrow box would shrink it below KIMORIN)
+  return { left: `${[29, 69][k]}%`, maxWidth: '80%' };
 }
 
 /** Spread 1–3 standing characters across the screen (three get a wider spread and narrower slots). */

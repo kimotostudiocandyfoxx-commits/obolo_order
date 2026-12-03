@@ -235,6 +235,9 @@ export function StillMouth({ url, talking, level, className }: { url: string; ta
   return <img src={url} alt="" className={className} style={{ opacity: open ? 1 : 0 }} aria-hidden />;
 }
 
+/** client 2026-12-02: how much bigger the one speaking is when two stand together (the camera pushes in on them too) */
+const TOGETHER_SPEAKER_SCALE = 1.35;
+
 export function Cast({
   names,
   src,
@@ -322,8 +325,13 @@ export function Cast({
             flip={mirror === name}
             // beside someone in the video ('' slot): a little smaller, kept inside the screen
             // '@bati-weak' (out of mana, D08-S001): the body a little see-through
-            style={{ ...(real.length < names.length ? { left: `${names.length === 2 ? [30, 70][k] : [22, 50, 78][k] ?? 50}%` } : slot(k, names.length)), ...(name === '@bati-weak' ? { opacity: 0.5 } : {}) }}
-            scale={real.length < names.length ? 0.74 : 1}
+            style={{
+              ...(real.length < names.length ? { left: `${names.length === 2 ? [30, 70][k] : [22, 50, 78][k] ?? 50}%` } : slot(k, names.length)),
+              // client 2026-12-02 (together): the one speaking steps in, a little right of the middle; the other aside
+              ...(together && speaking && real.includes(speaking) ? { left: speaking === name ? '58%' : '20%', transition: 'left .45s cubic-bezier(.2,.8,.2,1)' } : together ? { transition: 'left .45s cubic-bezier(.2,.8,.2,1)' } : {}),
+              ...(name === '@bati-weak' ? { opacity: 0.5 } : {}),
+            }}
+            scale={real.length < names.length ? 0.74 : together && speaking === name ? TOGETHER_SPEAKER_SCALE : 1}
             className={className}
             cinema={cinema}
             shot={speaking === name ? shot : null}
