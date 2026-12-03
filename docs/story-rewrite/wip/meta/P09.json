@@ -1,5 +1,6 @@
 {
   "partId": "P09",
+  "note_m_r406": "M-R406（依頼主の確認 2026-12-03）：ゲーム『ナガレを越えて』はもうないので、L2-NEPTUNE-S002 の体験版を「ゲームを3つ、さわってみよう」に作り直し（フラグ `f_l2_neptune_play`・`f_l2_neptune_trial` をなくし、`f_l2_neptune_touched` にした）、chapters・scenes を合わせた。provisional・inconsistencies・openQuestions・revision・cutLog の海王星のゲーム・PLAYER の行は、その時点の記録（なくなったもの）。",
   "note_r21b": "第21稿（見直し R21b）：chapters・scenes は今の本文に合わせた（天王星＝物語の星 M-R158、海王星＝深海の都 M-R164）。plants・payoffs・provisional・inconsistencies・unverified・openQuestions・sceneMerges・cutLog・removedFlags の天空のアトリエ・obolo商店・グッズ・結社のゲームの行は第20稿までの記録で、作らない。",
   "chapters": [
     {
@@ -20,16 +21,16 @@
     },
     {
       "id": "L2-NEPTUNE",
-      "title": "海王星：深海の都（第21稿 M-R160・M-R163・M-R164。おかえり（潜水艇・灯りの入った巻き貝の館）→『ナガレを越えて』体験版（土星・木星）→地球に帰る。点数・順位なし）",
+      "title": "海王星：深海の都（第21稿 M-R163・M-R164。M-R406 で組み直し。おかえり（潜水艇・灯りの入った貝の館）→ゲームを3つ、さわってみよう→地球に帰る。点数・順位なし）",
       "sceneIds": [
         "L2-NEPTUNE-S001",
         "L2-NEPTUNE-S002",
         "L2-NEPTUNE-S003"
       ],
       "gag": {
-        "device": "体験版の木星のステージで旗を振る小さなKIMORINに「…………オレや。」→咳ばらい。漏れ1回",
-        "fromDesire": "KIMORINの『自分の小さい方を見守りたい』",
-        "choiceVariation": "S002：体験版（〔もう一回〕〔館を出る〕）。S003：go/stop"
+        "device": "なし（M-R406：体験版とともに「…………オレや。」をなくした）",
+        "fromDesire": "—",
+        "choiceVariation": "S002：館のゲームを3つさわる。S003：go/stop"
       }
     },
     {
@@ -165,7 +166,7 @@
       "sceneId": "L2-NEPTUNE-S001",
       "title": "深海の都",
       "where": "二周目・海王星（深海の都）",
-      "summary": "海王星に初めて着く（豪華映像：嵐の切れ間の海→潜水艇→ネオンの深海の都）。札『ようこそ、Obolo Order。ここは、扉の奥の星。深海の都。…』。灯りが入っているのは巻き貝の館『ナガレを越えて』だけ。KIMORIN「……海の底に、遊ぶためだけの都、ですか。」",
+      "summary": "海王星に初めて着く（豪華映像：嵐の切れ間の海→潜水艇→ネオンの深海の都）。札『ようこそ、Obolo Order。ここは、扉の奥の星。深海の都。…』。灯りの入った貝の館が、いくつか。KIMORIN「……海の底に、遊ぶためだけの都、ですか。」",
       "choices": [],
       "flags": [],
       "saveEvents": [
@@ -179,31 +180,29 @@
     },
     {
       "sceneId": "L2-NEPTUNE-S002",
-      "title": "『ナガレを越えて』体験版",
+      "title": "ゲームを3つ、さわってみよう",
       "where": "二周目・海王星（深海の都）",
-      "summary": "巻き貝の館の大きな画面で『ナガレを越えて』体験版（土星：コロリンが歌うと石の言葉がほどける／木星：{neo}の蝶で谷を越える）。結果は「クリア」だけ。旗を振る小さなKIMORINに「…………オレや。」",
+      "summary": "潜水艇で灯りの入った貝の館のあいだを進む。テロップ「ゲームを3つ、さわってみよう」。館をタップすると、その館のゲームが動きだし、さわった館に印（1／3〜3／3）。KIMORIN「……館ごとに、遊びが、違うのですね。」（M-R406。一周目 M-NEPTUNE-S002 と同じ形）",
       "choices": [
-        "遊んでみる",
-        "今は、館の中を見るだけ"
+        "（選択なし：館を3つさわる）"
       ],
       "flags": [
-        "f_l2_neptune_play",
-        "f_l2_neptune_trial"
+        "f_l2_neptune_touched"
       ],
       "saveEvents": [
         "点数・遊んだ回数は残さない"
       ],
-      "holdResume": "RESUME@L2-NEPTUNE-S002（そのステージのはじめから）",
-      "gagType": "型④",
+      "holdResume": "RESUME@L2-NEPTUNE-S002（頭から。さわった数は数え直す）",
+      "gagType": "なし",
       "mystery": "変化なし",
-      "clocks": "中断は選択・分かれ道から再開",
+      "clocks": "なし",
       "consent": "なし"
     },
     {
       "sceneId": "L2-NEPTUNE-S003",
       "title": "地球に帰る",
       "where": "二周目・海王星（深海の都）",
-      "summary": "KIMORIN「次は、地球ですね。」→［地球へ帰る／今日はここまで］。体験版はいつでも遊べる",
+      "summary": "KIMORIN「次は、地球ですね。」→［地球へ帰る／今日はここまで］。館のゲームはいつでも遊べる",
       "choices": [
         "地球へ帰る",
         "今日はここまで"
@@ -354,10 +353,6 @@
     }
   ],
   "payoffs": [
-    {
-      "item": "KIMORINのじいちゃんへの土産話→ゲームの目的",
-      "where": "L2-NEPTUNE-S002"
-    },
     {
       "item": "D05のKIMORIN「宇宙平和」の予想→外れて、OBOLONが平和の先を言う（謎3）",
       "where": "L2-RETURN-S006"
