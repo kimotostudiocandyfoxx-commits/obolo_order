@@ -29581,6 +29581,141 @@
       ],
       "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. CLOSE-UP of MIKIE (exactly as her reference sheet: 65-year-old woman, shoulder-length wavy black hair, navy school blazer open over a hot-pink blouse, colourful floral knee-length skirt, big diamond necklace, chrome pirate hook as the RIGHT forearm, chrome gatling gun with four seasoning bottles as the LEFT forearm, chrome drill bit instead of the RIGHT foot below the ankle, white sneaker on the left foot, NO sunglasses, her eyes visible) with a satisfied, cool smirk, one eyebrow up, sunset light glowing on her face and the diamond necklace sparkling.",
       "always": false
+    },
+    {
+      "id": "mikiemv/k4-i06-peace",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. Close-up of the hero boy (dark-brown messy hair, first reference sheet) sitting at his desk, flashing a cheeky peace sign with a big toothy grin and one eye winking, sparkle of morning light, the back of the classroom softly blurred behind. He is turned slightly toward the LEFT side of the frame (where the girl's desk is). CAMERA DIRECTION (very important): the camera stands at the FRONT of the classroom on the blackboard side, looking toward the BACK of the room, so the seated students FACE THE CAMERA (they face the blackboard, which is behind the camera and NOT visible). Behind the students we see the BACK wall of the classroom exactly like the background reference: a plain wall with a cork notice board and a row of small wooden cubby lockers, the windows on the RIGHT side of the frame and the corridor wall with one wooden door on the LEFT side. NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-i05a-sit",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. MEDIUM CLOSE-UP of the hero boy (dark-brown messy hair, navy blazer, loose red tie) plopping down into his chair at his own desk, backpack sliding off his shoulder, exhaling with relief, desk top in the foreground, classmates blurred behind. Every student sits at their OWN separate single desk; desks stand apart with a gap, never shared. He is turned slightly toward the LEFT side of the frame (where the girl's desk is). CAMERA DIRECTION (very important): the camera stands at the FRONT of the classroom on the blackboard side, looking toward the BACK of the room, so the seated students FACE THE CAMERA (they face the blackboard, which is behind the camera and NOT visible). Behind the students we see the BACK wall of the classroom exactly like the background reference: a plain wall with a cork notice board and a row of small wooden cubby lockers, the windows on the RIGHT side of the frame and the corridor wall with one wooden door on the LEFT side. NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-i05b-girl-point",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP of the girl (brown ponytail, beige cardigan under navy blazer, red ribbon) at her own desk, turning toward the RIGHT side of the frame (toward the boy sitting at the next desk, off screen) and pointing with a teasing grin, one eyebrow up; light from the windows on the right, background softly blurred. Every student sits at their OWN separate single desk; desks stand apart with a gap, never shared. CAMERA DIRECTION (very important): the camera stands at the FRONT of the classroom on the blackboard side, looking toward the BACK of the room, so the seated students FACE THE CAMERA (they face the blackboard, which is behind the camera and NOT visible). Behind the students we see the BACK wall of the classroom exactly like the background reference: a plain wall with a cork notice board and a row of small wooden cubby lockers, the windows on the RIGHT side of the frame and the corridor wall with one wooden door on the LEFT side. NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-i09-whisper",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mob.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. MEDIUM CLOSE-UP of two classmates (a boy with glasses and a girl with a black bob from the classmates sheet) leaning toward each other ACROSS THE AISLE from their own separate desks, whispering excitedly with hands at their mouths; other classmates blurred behind, buzzing. Every student sits at their OWN separate single desk; desks stand apart with a gap, never shared. CAMERA DIRECTION (very important): the camera stands at the FRONT of the classroom on the blackboard side, looking toward the BACK of the room, so the seated students FACE THE CAMERA (they face the blackboard, which is behind the camera and NOT visible). Behind the students we see the BACK wall of the classroom exactly like the background reference: a plain wall with a cork notice board and a row of small wooden cubby lockers, the windows on the RIGHT side of the frame and the corridor wall with one wooden door on the LEFT side. NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-i10-girl-lean",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP of the girl (brown ponytail, beige cardigan under navy blazer, red ribbon) leaning out from her own desk toward the RIGHT side of the frame (toward the boy at the next desk, off screen), eyes sparkling with excitement, hands clasped, mouth open telling big news; window light, background softly blurred. Every student sits at their OWN separate single desk; desks stand apart with a gap, never shared. CAMERA DIRECTION (very important): the camera stands at the FRONT of the classroom on the blackboard side, looking toward the BACK of the room, so the seated students FACE THE CAMERA (they face the blackboard, which is behind the camera and NOT visible). Behind the students we see the BACK wall of the classroom exactly like the background reference: a plain wall with a cork notice board and a row of small wooden cubby lockers, the windows on the RIGHT side of the frame and the corridor wall with one wooden door on the LEFT side. NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-i11a-boy-dream",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP of the hero boy (dark-brown messy hair, navy blazer, loose red tie) at his desk, chin in hand, gazing up dreamily with a goofy hopeful smile and pink cheeks, a soft sparkly glow around him (no figures, no text), background softly blurred. He is turned slightly toward the LEFT side of the frame (where the girl's desk is). CAMERA DIRECTION (very important): the camera stands at the FRONT of the classroom on the blackboard side, looking toward the BACK of the room, so the seated students FACE THE CAMERA (they face the blackboard, which is behind the camera and NOT visible). Behind the students we see the BACK wall of the classroom exactly like the background reference: a plain wall with a cork notice board and a row of small wooden cubby lockers, the windows on the RIGHT side of the frame and the corridor wall with one wooden door on the LEFT side. NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-i11b-girl-meh",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP of the girl (brown ponytail, beige cardigan under navy blazer, red ribbon) at her own desk looking toward the RIGHT side of the frame with half-lidded, unimpressed eyes and a little teasing pout, chin resting on her hand, background softly blurred, window light. CAMERA DIRECTION (very important): the camera stands at the FRONT of the classroom on the blackboard side, looking toward the BACK of the room, so the seated students FACE THE CAMERA (they face the blackboard, which is behind the camera and NOT visible). Behind the students we see the BACK wall of the classroom exactly like the background reference: a plain wall with a cork notice board and a row of small wooden cubby lockers, the windows on the RIGHT side of the frame and the corridor wall with one wooden door on the LEFT side. NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-i04b-peek",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP on the hero boy (dark-brown messy hair, navy blazer, loose red tie) peeking in through the gap of the half-open sliding door, sweaty, breathing hard, then a huge relieved grin; the door edge in the foreground on one side; the camera is INSIDE the classroom looking at the door, so BEHIND HIM is the school CORRIDOR (a plain corridor wall with windows, lockers or notice boards, softly out of focus), NOT the classroom and NO blackboard.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-i07-teacher-in",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-teacher-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. the homeroom teacher (mid-50s, beige knit vest, white shirt, brown tie) slides open the FRONT sliding door next to the blackboard and strides in cheerfully, one hand raised, holding a thin attendance book, big smile, seen from the students' seats. IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows. CAMERA DIRECTION: the camera is behind the seated students at the back half of the room, so we see the BACKS of their heads and shoulders, all facing the blackboard and the teacher; nobody faces the camera.",
+      "always": false
     }
   ],
   "redo": []
