@@ -73,6 +73,20 @@
     864,
     1152
    ]
+  },
+  {
+   "id": "pompom",
+   "refs": [
+    "design/cast/saturn-talk/ref-pompom-ika.jpg"
+   ],
+   "always": false,
+   "prompt": "ONE single fluffy cheerleader POMPOM alone, in exactly the painted anime-film look of the reference picture (the pink pompoms in いかチョロ's hands): a big round puff of glossy shiny metallic pink streamers with soft highlights, seen from the front, its short handle hidden inside the puff, centred, filling about 70% of the picture, on a perfectly FLAT PURE GREEN (#00FF00) background. No hand, no character, no other objects, no shadow, no text.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ]
   }
  ]
 }
