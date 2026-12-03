@@ -1,0 +1,65 @@
+{
+ "note": "依頼主 2026-12-03：7〜10日目の到着カット（台本 P04/c01v.md・P05m/c01.md の到着カットの説明どおり）。今あった絵は、場面に合っていなかった（金星＝土星のレコード、海王星＝浮き島 など）。",
+ "dir": "../../../design/cast/arrival",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "items": [
+  {
+   "id": "arr-venus",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-jupiter-canopy.jpg",
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "GOLDEN VENUS, THE RADIO PLANET: a golden-hazed planet seen from just above its clouds, the whole planet slowly pulsing like a huge speaker, soft concentric rings of radio waves rippling out across a sea of golden clouds; small round glass broadcasting booths float here and there on the golden clouds, each glowing warmly; warm amber and rose light, a deep starry sky above. Vertical arrival shot of a premium Japanese anime feature film, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). A wide establishing still for a slow camera move. Nobody in the picture: no people, no characters, no creatures, no vehicles in the foreground. No text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "arr-pluto",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-jupiter-canopy.jpg",
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "PLUTO, THE BOOK PLANET, the farthest and smallest: a vast white ice plain under a very dark sky where the sun is only a distant star; many small warm lanterns and lit windows dot the plain far away like scattered candles, a faint library-like silhouette on the horizon; quiet, cold blue and white with warm golden pin-lights, starry black sky. Vertical arrival shot of a premium Japanese anime feature film, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). A wide establishing still for a slow camera move. Nobody in the picture: no people, no characters, no creatures, no vehicles in the foreground. No text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "arr-neptune",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-jupiter-canopy.jpg",
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "NEPTUNE, THE GAME PLANET, the deep sea floor city: deep under the blue ocean, a city of buildings shaped like spiral conch shells and seashells lined along the dark sea bottom, their rims glowing with colourful neon tubes (cyan, magenta, violet), rays of faint light from far above, drifting bubbles and tiny glowing plankton, deep blue and teal darkness. Vertical arrival shot of a premium Japanese anime feature film, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). A wide establishing still for a slow camera move. Nobody in the picture: no people, no characters, no creatures, no vehicles in the foreground. No text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  },
+  {
+   "id": "arr-uranus",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-jupiter-canopy.jpg",
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "URANUS, THE CRAFT PLANET: above a layer of soft clouds, a green meadow floats on the cloud tops; small cosy shops with striped awnings dot the meadow like a little town, connected from shop to shop by rope bridges over the clouds; in the teal-blue sky the huge pale cyan planet Uranus with its rings turned on their side; bright, gentle pastel daylight. Vertical arrival shot of a premium Japanese anime feature film, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). A wide establishing still for a slow camera move. Nobody in the picture: no people, no characters, no creatures, no vehicles in the foreground. No text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ]
+  }
+ ]
+}
