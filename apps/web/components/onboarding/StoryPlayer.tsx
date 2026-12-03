@@ -110,6 +110,7 @@ import {
   unlockSfx,
   MicAllowed,
 } from './StoryExtras';
+import { ownBack } from '@/lib/talk/ownBack';
 
 /**
  * Full-screen story player used by the invite-only onboarding.
@@ -580,7 +581,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const spriteSrc = (n: string) =>
     !n ? null : n === '@bati' ? (expressions['@bati'] && v.batiFaces?.[expressions['@bati']]) || v.batiImage : n === '@bati-weak' ? v.batiImage : n === '@egg' ? eggSvg(v.batiFood ?? '') : n === '@me' ? v.look : n === '@inviter' ? v.inviterLook || spriteUrl('av-pen_lady') : spriteUrl(n);
   /** a shot's dynamic layers (lib/onboarding/shots.ts): '@me-back' is the visitor's look from behind (GET /me lookBack), else the talk's stand-in back */
-  const shotSrc = (n: string) => (n === '@me-back' ? v.lookBack || viewsOf('talk-user')?.back || '/planets/back.webp' : spriteSrc(n));
+  // client 2026-12-03: always the member's own back (their look's back view, else their own look as a silhouette) — never the stand-in's
+  // '@inviter-back': theirs the same way (none when nobody invited: the layer is left out)
+  const shotSrc = (n: string) =>
+    n === '@me-back' ? ownBack({ lookBack: v.lookBack, lookStandee: v.look }) : n === '@inviter-back' ? (v.inviter ? ownBack({ lookBack: v.inviterBack, lookStandee: v.inviterLook }) : null) : spriteSrc(n);
   /** Remember an answer (saved with the progress) without moving on. */
   const remember = (key: string, value: string) => {
     const a = { ...stateRef.current.answers, [key]: value };

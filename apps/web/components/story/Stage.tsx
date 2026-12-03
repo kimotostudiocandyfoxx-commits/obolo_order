@@ -31,6 +31,8 @@ export interface CharSpec {
   eye?: [number, number];
   /** how far the bust-up may zoom (small round characters stay small) */
   bustMax?: number;
+  /** cinema: where this one's face sits in the close-up, % from the top (default MOTION.cinema.faceAt) — a tall one lower */
+  bustFaceAt?: number;
   /** pictures for expressions: name → file (onboarding/<file>.webp) */
   faces?: Record<string, string>;
   /**
@@ -111,8 +113,9 @@ const CHAR: Record<string, CharSpec> = {
   obolon: { bottom: 38, height: 28, face: 0.5, tint: '#cfd3e6', bustMax: 1.35, poise: 'divine' },
   // at the launch pit, lower and smaller: clear of MONBAN's halo in the still behind (QA 7, R3)
   'obolon-pit': { bottom: 22, height: 21, face: 0.5, tint: '#cfd3e6', bustMax: 1.8, poise: 'divine' },
-  'takoyaki-brother': { bottom: 10, height: 60, face: 0.25, tint: '#d36a2a', faces: madeFaces('takoyaki-brother-x', FRIEND) },
-  'takoyaki-sister': { bottom: 10, height: 60, face: 0.25, tint: '#d35a8a', faces: madeFaces('takoyaki-sister-x', FRIEND) },
+  // client 2026-12-03 (「上すぎるし、でかすぎる」): their close-up shows the whole head and the chest, the face lower
+  'takoyaki-brother': { bottom: 10, height: 60, face: 0.25, tint: '#d36a2a', faces: madeFaces('takoyaki-brother-x', FRIEND), bustMax: 0.72, bustFaceAt: 40 },
+  'takoyaki-sister': { bottom: 10, height: 60, face: 0.25, tint: '#d35a8a', faces: madeFaces('takoyaki-sister-x', FRIEND), bustMax: 0.72, bustFaceAt: 40 },
   'daikon-kaiser': { bottom: 8, height: 70, face: 0.2, tint: '#7aa84a', faces: madeFaces('daikon-kaiser-x', FRIEND) },
   // the Kaiser grows each journey (client 2026-10-26): 1 the stern daikon on its roots (design/story/refs/cast/kaiser-journey1*)
   kaiser1: { bottom: 6, height: 72, face: 0.35, tint: '#7aa84a', faces: madeFaces('kaiser1-x', FRIEND), rest: 'talk' },
@@ -134,7 +137,8 @@ const CHAR: Record<string, CharSpec> = {
   'sushi-gari': { bottom: 10, height: 24, face: 0.4, tint: '#f0b0a0', bustMax: 1.4 },
   'sushi-ebi': { bottom: 10, height: 24, face: 0.4, tint: '#f09a5a', bustMax: 1.4 },
   'sushi-uni': { bottom: 10, height: 24, face: 0.4, tint: '#8a5a2a', bustMax: 1.4 },
-  'sushi-ika': { bottom: 10, height: 24, face: 0.4, tint: '#e8d0d8', bustMax: 1.4 },
+  // client 2026-12-03: the muscular gekiga いかチョロ of the MV — tall (about four heads), his head near the top
+  'sushi-ika': { bottom: 10, height: 40, face: 0.12, tint: '#e8d0d8', bustMax: 0.95, bustFaceAt: 26 },
   'sushi-shari': { bottom: 10, height: 24, face: 0.4, tint: '#e8e0c8', bustMax: 1.4 },
   'sushi-kani': { bottom: 10, height: 24, face: 0.4, tint: '#e0703a', bustMax: 1.4 },
   // her cat, Mii-chan (MIKIE⭐︎'s Bati)
@@ -412,7 +416,7 @@ function Character({ name, url: standing, posed: inPose, lit, bust, hidden, talk
   const own = name.startsWith('@') && name !== '@egg';
   const zoom = bust ? (cinema ? (close ? 1 : Math.min(spec.bustMax ? spec.bustMax * C.smallBoost : own ? 1.3 : C.zoom, C.zoom)) * (shot === 'punch' ? C.punch.zoom : 1) : Math.min(spec.bustMax ?? 1.75, 62 / (spec.height * Math.max(0.35, 1 - spec.face * 1.6)))) : 1;
   const faceY = 100 - spec.bottom - spec.height * (1 - spec.face);
-  const lift = bust ? (cinema ? `${((C.faceAt - faceY) / spec.height) * 100}%` : `${-12 - (spec.face - 0.2) * 40}%`) : '0';
+  const lift = bust ? (cinema ? `${(((spec.bustFaceAt ?? C.faceAt) - faceY) / spec.height) * 100}%` : `${-12 - (spec.face - 0.2) * 40}%`) : '0';
   // each time this one takes the floor in cinema: the camera pushes onto them (from the side they stood on)
   const [push, setPush] = useState(0);
   const wasBust = useRef(bust);

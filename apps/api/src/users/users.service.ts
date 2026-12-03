@@ -191,7 +191,10 @@ export class UsersService {
     if (!u || u.deletedAt) return null;
     const standee = (u.onboarding as Record<string, string> | null)?.['look.standee'] ?? null;
     // M-R398: their own pose cut-outs (made as a user) for the invitee's Saturn MV; none: the MV without them
-    return { name: me.name ?? u.name ?? '', look: standee ?? u.look ?? null, note: me.note ?? null, mvPoses: mvPosesOf(u.onboarding as Record<string, unknown> | null) };
+    // client 2026-12-03: their own back view (of the look they wear now), for the walk to the rocket on day 3
+    const j = (u.onboarding ?? {}) as Record<string, string>;
+    const back = j['look.back'] && j['look.back.of'] === u.look ? j['look.back'] : null;
+    return { name: me.name ?? u.name ?? '', look: standee ?? u.look ?? null, note: me.note ?? null, mvPoses: mvPosesOf(u.onboarding as Record<string, unknown> | null), back };
   }
 
   async grantMonth(userId: string, at = new Date()) {

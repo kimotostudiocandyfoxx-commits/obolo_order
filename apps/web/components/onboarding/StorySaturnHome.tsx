@@ -10,7 +10,7 @@ import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
 import { grooveRide, ridePopMs, samplePast, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
 import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { storyHome } from '@/lib/planetTemplate/storyCast';
-import { viewsOf } from '@/lib/story/views';
+import { ownBack } from '@/lib/talk/ownBack';
 
 /** the oshi's kororins have fallen onto the home (the last one's drop and bounce, CSS .dropIn) */
 const DROP_MS = 9 * 160 + 1300;
@@ -33,7 +33,8 @@ export function cypherHeardMs(pops: number): number {
  *  - pop: 〔タップしてみよう〕 until the first pop; once `pops` were popped (and the last closed) → onDone
  *  - play: only ▶ (glowing); ▶ starts the cypher, and once `pops` have sung its view is closed → onDone
  *  - pinch: two fingers pinch up to the sky (or 〔空へ〕 after a while) → onDone
- *  - land: 〔気になる広場をタップしよう〕; a continent landed on → onDone (the sky stays for the lines after it)
+ *  - land: 〔気になる広場をタップしよう〕; a continent landed on → 〔コロリンをタップしてみよう〕 (client 2026-12-03); one kororin
+ *    touched there (and closed, or open a while) → onDone (the plaza stays for the lines after it)
  * Behind the lines it is drawn under the story's row and bubbles and takes no touch. Nothing is loaded or written here
  * (the sky is the sample's, as in the other story homes); {neo}'s own place and record stay hidden (M-R368: マイレコード
  * from the second visit), the sky is allowed from this first visit (M-R395).
@@ -56,7 +57,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { sta
     () => ({
       name: view.owner.name,
       figure: SAMPLE_OWN_FIGURE('saturn'),
-      back: who?.lookBack ?? viewsOf('talk-user')?.back ?? '/planets/back.webp',
+      back: ownBack(who), // client 2026-12-03: their own back only (lib/talk/ownBack.ts)
       dance: who?.chibiPic ?? '/planets/sample/dance-user.webp',
       chibi: who?.chibiPic ?? '/planets/sample/chibi-user.webp',
     }),
@@ -68,6 +69,8 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { sta
   const [popped, setPopped] = useState(0);
   const [open, setOpen] = useState(false);
   const [cypher, setCypher] = useState(false);
+  /** land: 0 = in the sky, 1 = landed on a plaza, 2 = a kororin there touched */
+  const [landed, setLanded] = useState(0);
   const [skyButton, setSkyButton] = useState(false);
   const [command, setCommand] = useState<HomeStory['command']>(undefined);
   const said = useRef(false);
@@ -83,6 +86,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { sta
     setPopped(0);
     setCypher(false);
     setSkyButton(false);
+    setLanded(0);
     if (!waiting) return;
     if (stage === 'drop') {
       const t = setTimeout(go, DROP_MS);
@@ -105,6 +109,13 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { sta
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [waiting, stage, popped, open, pops]);
+  // land: once landed, one kororin of the plaza touched → on (client 2026-12-03: the brother's line comes after it)
+  useEffect(() => {
+    if (!waiting || stage !== 'land' || landed < 2) return;
+    const t = setTimeout(go, open ? POP_SETTLE_MS : 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, stage, landed, open]);
   // play: ▶ → once `pops` have sung in the cypher, its view closes (the story goes on when it has closed)
   useEffect(() => {
     if (!waiting || stage !== 'play' || !cypher) return;
@@ -116,16 +127,17 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { sta
     if (e === 'open') {
       setOpen(true);
       if (waiting && stage === 'pop') setPopped((n) => n + 1);
+      if (waiting && stage === 'land') setLanded((n) => (n === 1 ? 2 : n));
     }
     if (e === 'shut') setOpen(false);
     if (!waiting) return;
     if (e === 'play' && stage === 'play') setCypher(true);
     if (e === 'played' && stage === 'play' && cypher) go();
     if (e === 'sky' && stage === 'pinch') go();
-    if (e === 'land' && stage === 'land') go();
+    if (e === 'land' && stage === 'land') setLanded((n) => Math.max(n, 1));
   };
   const story = useMemo<HomeStory>(() => ({ sky: HOME_SKY.has(stage), playOnly: waiting && stage === 'play' && !cypher, dropIn: true, command }), [stage, waiting, cypher, command]);
-  const hint = waiting && stage === 'pop' && popped === 0 ? 'タップしてみよう' : waiting && stage === 'land' ? '気になる広場をタップしよう' : null;
+  const hint = waiting && stage === 'pop' && popped === 0 ? 'タップしてみよう' : waiting && stage === 'land' ? (landed === 0 ? '気になる広場をタップしよう' : landed === 1 ? 'コロリンをタップしてみよう' : null) : null;
   return (
     <div
       className={`absolute inset-0 overflow-hidden bg-[#04050d] ${waiting ? 'z-[40]' : 'pointer-events-none z-[3]'}`}

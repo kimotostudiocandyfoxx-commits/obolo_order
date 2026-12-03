@@ -6,12 +6,14 @@ import { batiTalkPlace, BowlFx } from '@/components/atelier/BowlFx';
 import { MicGlyph } from '@/components/dachi/HoldMic';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { Shades } from '@/components/planetTemplate/saturn/Shades';
+import { MIC_PHASE_WORDS } from '@/components/talk/TalkComposer';
 import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
 import { useAuth } from '@/lib/auth';
 import { viewsOf } from '@/lib/story/views';
 import { bargeIn } from '@/lib/voice/barge';
 import { BOWL_CSS, MagicButton, useBowlMaking, type BowlLine, type BowlMakingProps } from './BowlKororin';
 import { talkPeople } from './BatiChat';
+import { withoutBack } from '@/lib/talk/ownBack';
 
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 
@@ -47,16 +49,10 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
     },
   });
   const { r, loud, phase, made, words, scope, figure, fly } = making;
-  // a pointer let go anywhere stops the take (as at the bowl)
-  useEffect(() => {
-    if (!r.recording) return;
-    const up = () => r.release();
-    window.addEventListener('pointerup', up);
-    return () => window.removeEventListener('pointerup', up);
-  }, [r.recording, r.release]);
+  // client 2026-12-03: the mic is tapped on and tapped off, as every other mic of the app (no holding)
 
   const people: TalkPerson[] = [
-    ...talkPeople(bati, neo, image, faces, auth?.bati, me, auth).map((p) => (p.id === 'me' ? { ...p, views: { ...viewsOf('talk-user'), ...(auth?.lookBack ? { back: auth.lookBack } : {}) } } : p)),
+    ...talkPeople(bati, neo, image, faces, auth?.bati, me, auth).map((p) => (p.id === 'me' ? { ...p, views: { ...withoutBack(viewsOf('talk-user')), ...(auth?.lookBack ? { back: auth.lookBack } : {}) } } : p)),
     { id: 'obolon', name: 'OBOLON', look: null, color: '#cfd6ff', offstage: true },
   ];
   const all = [...lines, ...said];
@@ -96,7 +92,7 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
                       <MicNotice advice={r.advice} className="px-4 text-center text-xs text-rose-200" linkClass="ml-1 rounded-full border border-rose-200/60 px-2 py-0.5 text-[11px] font-bold text-rose-50" />
                     ) : (
                       <p className="text-[12.5px] tracking-wider text-[#dfe4ff]/85 [text-shadow:0_1px_4px_#000]" data-testid="bowl-mic-note">
-                        {r.recording ? `話している… ${r.elapsed}秒` : phase === 'flown' ? 'もう一つ作るなら、押したまま話してね' : '押している間だけ、録音するよ'}
+                        {r.recording ? `${MIC_PHASE_WORDS.listening}（${r.elapsed}秒・もう一度タップで終わる）` : phase === 'flown' ? 'もう一つ作るなら、マイクをタップして話してね' : 'マイクをタップして話してね'}
                       </p>
                     )}
                     <div className="relative">
@@ -104,15 +100,13 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
                       <button
                         type="button"
                         data-testid="bowl-mic"
-                        aria-label="押している間、録音する"
-                        onPointerDown={(e) => {
-                          e.preventDefault();
-                          (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+                        aria-label={r.recording ? '録音を終える' : '録音する'}
+                        aria-pressed={r.recording}
+                        onClick={() => {
+                          if (r.recording) return r.release();
                           bargeIn({ mic: true });
                           r.press();
                         }}
-                        onPointerUp={r.release}
-                        onPointerCancel={r.release}
                         onContextMenu={(e) => e.preventDefault()}
                         className={`relative grid h-[70px] w-[70px] touch-none select-none place-items-center rounded-full text-[#070b24] transition ${r.recording ? 'scale-105' : ''}`}
                         style={{ background: 'radial-gradient(circle at 35% 30%,#ffffff,#d4f4ff 55%,#8fd3ff)', boxShadow: r.recording ? '0 0 0 14px rgba(150,230,255,.16),0 0 48px rgba(140,220,255,.85)' : '0 0 0 6px rgba(210,240,255,.16),0 0 32px rgba(140,210,255,.55)' }}

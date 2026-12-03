@@ -31,6 +31,7 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
   const [inviterLook, setInviterLook] = useState<string | undefined>(undefined);
   // M-R398: the inviter's own pose cut-outs, drawn in the Saturn MV of day 3
   const [inviterMvPoses, setInviterMvPoses] = useState<MvPoseSet | undefined>(undefined);
+  const [inviterBack, setInviterBack] = useState<string | undefined>(undefined);
   useEffect(() => {
     // M-R386: the inviter joins on day 2 and stands in the morning of day 3
     if ((day !== 2 && day !== 3) || !me?.invitedByName) return;
@@ -41,6 +42,7 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         if (!live) return;
         setInviterLook(r?.look ?? undefined);
         setInviterMvPoses(r?.mvPoses ?? undefined);
+        setInviterBack(r?.back ?? undefined);
       })
       .catch(() => undefined);
     return () => {
@@ -107,6 +109,7 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         // M-R398: the Saturn MV's cut-outs (made in the background once the look was confirmed on day 2)
         mvPoses: me.mvPoses ?? undefined,
         inviterMvPoses,
+        inviterBack,
         // {neo} is the display name, the name told on day 1 (M-R350: no NEO name is asked on the Moon any more)
         neo: me.displayName,
         // M-R351: 「KIMORIN⭐︎」 from day 6's caption (MIKIE⭐︎DRILL names him), 「KIMORIN」 before

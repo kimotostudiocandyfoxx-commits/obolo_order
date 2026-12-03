@@ -71,16 +71,69 @@ export function SubtitleScrim({ bottom, height = 210 }: { bottom: number; height
  * A subtitle that types in by itself (the cinema of days 1–2 tried with subtitles, ?subs=1): the words come at the
  * reading pace; `reveal` lets a tap finish them first (as the story's bubbles do).
  */
+/** about this many characters fit the subtitles' two lines at phone width (19 px serif, wrapped by phrase) */
+export const SUB_PAGE_CHARS = 30;
+
+/**
+ * Client 2026-12-03 (「2行に収まってない会話が、文字が収まってない」): a line longer than two subtitle lines is shown in
+ * pages — cut after a sentence end (。！？) where one fits, else after a comma (、), else at the limit; a tap shows the
+ * next page before the story goes on. Plain text (the marks of a long line are dropped when it is paged).
+ */
+export function subtitlePages(plain: string, max = SUB_PAGE_CHARS): string[] {
+  const chars = [...plain];
+  if (chars.length <= max) return [plain];
+  const pages: string[] = [];
+  let rest = chars;
+  while (rest.length > max) {
+    const head = rest.slice(0, max + 1);
+    const at = (re: RegExp) => {
+      for (let k = head.length - 1; k >= Math.floor(max * 0.4); k--) if (re.test(head[k]) && !re.test(head[k + 1] ?? '')) return k + 1;
+      return -1;
+    };
+    let cut = at(/[。！？!?…」]/);
+    if (cut < 0) cut = at(/[、，,]/);
+    if (cut < 0) cut = max;
+    pages.push(rest.slice(0, cut).join('').trim());
+    rest = rest.slice(cut);
+    while (rest.length && /\s/.test(rest[0])) rest = rest.slice(1);
+  }
+  if (rest.length) {
+    // a tiny tail goes with the page before it rather than alone
+    if (rest.length <= 4 && pages.length) pages[pages.length - 1] += rest.join('');
+    else pages.push(rest.join(''));
+  }
+  return pages;
+}
+
 export function TypedSubtitle({ name, color, text, lineKey, reveal, live }: { name?: string | null; color?: string; text: string; lineKey: string; reveal: { current: { done: boolean; finish: () => void } }; live: boolean }) {
-  const plain = [...talkPlain(text)];
+  const pages = subtitlePages(talkPlain(text));
+  const [page, setPage] = useState(0);
+  const at = Math.min(page, pages.length - 1);
+  const shownText = pages.length > 1 ? pages[at] : text;
+  const plain = [...(pages.length > 1 ? pages[at] : talkPlain(text))];
   const [n, setN] = useState(0);
-  useEffect(() => setN(0), [lineKey]);
+  useEffect(() => {
+    setN(0);
+    setPage(0);
+  }, [lineKey]);
   useEffect(() => {
     if (n >= plain.length) return;
     const t = setTimeout(() => setN((x) => x + 1), n === 0 ? 120 : 34);
     return () => clearTimeout(t);
   }, [n, plain.length]);
-  if (live) reveal.current = { done: n >= plain.length, finish: () => setN(plain.length) };
+  const last = at >= pages.length - 1;
+  if (live)
+    reveal.current = {
+      done: last && n >= plain.length,
+      // a tap: the words of this page at once; on a page already out, the next page
+      finish: () => {
+        if (n < plain.length) return setN(plain.length);
+        if (!last) {
+          setPage(at + 1);
+          setN(0);
+        }
+      },
+    };
   const st = subtitleStyle(talkPlain(text));
-  return <Subtitle name={name} color={color} text={text} lineKey={lineKey} shown={n < plain.length ? n : undefined} style={st} />;
+  return <Subtitle name={name} color={color} text={shownText} lineKey={`${lineKey}-${at}`} shown={n < plain.length ? n : undefined} style={st} />;
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { spriteUrl } from '@/lib/onboarding/media';
 import type { Shot as ShotSpec, ShotCam, ShotFx, ShotLayer } from '@/lib/onboarding/shots';
+import { backFilter } from '@/lib/talk/ownBack';
 
 /**
  * A still-based cut (lib/onboarding/shots.ts; client 2026-11-28): the plate moved like a film camera, cut-outs standing
@@ -166,6 +167,7 @@ function Layer({ l, dur, reduced, epoch, resolve }: { l: ShotLayer; dur: number;
       [
         l.blur ? `blur(${l.blur}px)` : '',
         l.tone ?? '',
+        backFilter(url),
         l.rim ? `drop-shadow(0 0 ${soft ? 3 : 1.5}px ${l.rim})` : '',
         soft ? `drop-shadow(0 0 ${Math.round(l.blur! * 3)}px rgba(0,0,0,.45))` : '',
       ]

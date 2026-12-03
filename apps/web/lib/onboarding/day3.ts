@@ -448,6 +448,10 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'action', label: 'ロケットに乗る' },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 0.8 },
+  // 依頼主 2026-12-03：月の地表にロケット。ロケットに向かって歩く{neo}・招待者・KIMORIN（いちばん右）の後ろ姿。足音。約3秒でフェードアウト
+  { t: 'still', image: 's/moon-rocket-walk', shot: 'rocket-walk', fade: 0.6 },
+  { t: 'se', sound: 'footsteps' },
+  { t: 'wait', s: 3 },
   { t: 'black', fade: 0.8 },
   { t: 'wait', s: 1 },
   // 豪華映像（約81秒・M-R398）：できあがった土星のMVの動画。ユーザーと招待者の切り抜き（ポーズ画像）と、テロップを、その上に重ねる。
@@ -467,6 +471,9 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'say', who: 'たこ焼きブラザー', text: 'つぶやきの星、土星へようこそ。' },
   { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] }, // たこ焼きシスター（背景を抜いた立ち絵）も、手前に出る
   { t: 'say', who: 'たこ焼きシスター', text: '今日も、たくさんのコロリンが、飛んできてるワ。' },
+  // 依頼主 2026-12-03：KIMORINの「どこにも、見当たりませんよ」の前に、コロリンが1個もいない土星のホームを3秒ほど見せる
+  { t: 'sprite', image: null },
+  { t: 'wait', s: 3 },
   { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] }, // KIMORINが、口をパクパク動かしながら話す
   { t: 'say', who: 'KIMORIN', text: 'コロリン？　どこにも、見当たりませんよ。' },
   { t: 'say', who: 'たこ焼きシスター', text: 'それはまだ、あなたたちに、推しがいないからワよ。' },
@@ -487,9 +494,18 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'え？　そうなの？' },
   { t: 'say', who: 'たこ焼きシスター', text: 'だから、今だけ推しといて、後で外せばいいワ。' },
   { t: 'say', who: 'KIMORIN', text: 'そうですか。では、そうさせていただきます。' },
-  // いかチョロ（めちゃくちゃ渋い、ダンディーな声 — the new voice waits for the client's approval of its spec)
+  // いかチョロ（めちゃくちゃ渋い、ダンディーな声。MVの筋肉の劇画版）— 依頼主 2026-12-03：しゃべり出したら、音（曲・効果音）を0に
+  { t: 'bgm', track: null, fade: 0.3 },
   { t: 'say', who: 'いかチョロ', text: 'すみません、誰か、プロテイン持ってませんか？' },
   { t: 'say', who: 'たこ焼きブラザー', text: '、、、、、' },
+  // 依頼主 2026-12-03：もう一回タップすると、たこ焼きブラザーが、無言でプロテインを差し出す絵
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/tako-protein', fade: 0.25 },
+  { t: 'wait', s: 3 },
+  // (the picture ends the home's layer: the empty home is put up again under the telop)
+  { t: 'still', image: 's/saturn-records', fade: 0.3 },
+  { t: 'homestage', stage: 'empty' },
+  { t: 'bgm', track: 'saturn' },
   // テロップ（光の輪）：they become {neo}'s oshi here (M-R395; 「着いた時に、だまって推しに入る」 is gone)
   { t: 'sprite', image: null },
   { t: 'se', sound: 'sparkle' },
@@ -514,6 +530,8 @@ export const DAY3_LIGHT: Step[] = [
   // {name}が、2本の指で画面をつまむ → 上空モード：土星の空から、いくつもの広場が見える（M-R395：最初の土星から）
   { t: 'sprite', image: null },
   { t: 'homestage', stage: 'pinch' },
+  // 依頼主 2026-12-03：上空モードの画面を2秒ほど見せてから、シスターのセリフ
+  { t: 'wait', s: 2 },
   { t: 'sprite', image: 'takoyaki-sister' },
   { t: 'say', who: 'たこ焼きシスター', text: '気になる広場があったら、降りてごらん。' },
   // テロップ：気になる広場をタップしよう → その広場に降りる。そこにも、いろんなコロリンたちが、ころころ転がっている

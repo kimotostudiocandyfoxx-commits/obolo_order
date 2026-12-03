@@ -454,6 +454,20 @@ export const SHOTS: Record<string, Shot> = {
   'holds-pinpon': { from: C(1.0, 45, 45), to: C(1.08, 40, 42), dur: 6, cast: ['KIMORIN', 'うんちピンポンくん'] },
   'hatch-pinpon': { from: C(1.1, 50, 46), to: C(1.0, 50, 44), dur: 3.4, enter: 'flash', fx: [{ k: 'glow', x: 50, y: 36, r: 20, color: 'rgba(255,214,140,.6)' }, { k: 'dust', n: 22 }], cast: ['うんちピンポンくん'] },
   'temple-sky': { from: C(1.24, 50, 72), to: C(1.0, 50, 45), dur: 6.5, fx: [{ k: 'stars', n: 40, top: 0, bottom: 45 }] },
+  // client 2026-12-03: day 3, 〔ロケットに乗る〕 → the three walk to the Saturn rocket on the Moon, seen from behind ({neo}, the
+  // inviter, KIMORIN at the right) over the painted plate of the surface and the rocket alone (s/moon-rocket-walk); footsteps;
+  // about 3 s, then black and the rocket MV. Their backs: their own (lib/talk/ownBack.ts), KIMORIN's robe from behind
+  'rocket-walk': {
+    from: C(1.0, 50, 56),
+    to: C(1.05, 52, 52),
+    dur: 4,
+    layers: [
+      { src: '@me-back', x: 27, y: 104, h: 40, anim: 'walk-away', animDur: 4.2, tone: 'brightness(0.95) contrast(1.05)', rim: 'rgba(190,215,255,.7)' },
+      { src: '@inviter-back', x: 51, y: 102, h: 38, anim: 'walk-away', animDur: 4.4, tone: 'brightness(0.95) contrast(1.05)', rim: 'rgba(190,215,255,.7)' },
+      { src: 'kimorin-sun-back', x: 76, y: 104, h: 41, anim: 'walk-away', animDur: 4.1, tone: 'brightness(0.92) contrast(1.05)', rim: 'rgba(190,215,255,.7)' },
+    ],
+    cast: [],
+  },
   'leave-gate': {
     from: C(1.0, 50, 55),
     to: C(1.04, 50, 50),

@@ -44,7 +44,8 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
   it('M-R395 Saturn: the home with no kororin, the 推しあい talk, the bond telop, the nine fall, six pops, ▶ only, six in the cypher, the sky, a plaza; the 88 minutes on Saturn only', () => {
     expect(d.some((s) => s.t === 'home')).toBe(false);
     const stages = d.flatMap((s) => (s.t === 'homestage' ? [s.stage] : []));
-    expect(stages).toEqual(['empty', 'drop', 'pop', 'play', 'pinch', 'land']);
+    // (client 2026-12-03: the brother's protein picture between, then the empty home again under the telop)
+    expect(stages).toEqual(['empty', 'empty', 'drop', 'pop', 'play', 'pinch', 'land']);
     expect(d.filter((s) => s.t === 'homestage' && (s.stage === 'pop' || s.stage === 'play')).every((s) => s.t === 'homestage' && s.pops === D3_POPS)).toBe(true);
     expect(D3_POPS).toBe(6);
     const scene = at(d, (s) => s.t === 'scene' && s.id === 'D04-S003');

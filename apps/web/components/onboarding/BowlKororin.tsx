@@ -199,16 +199,12 @@ export function useBowlMaking({ test = false, manyDachi = false, say, lineOf, on
   sayRef.current = sayNow;
   const figure = ownFigure(me?.planetFigures, 'saturn') ?? SAMPLE_OWN_FIGURE('saturn');
 
-  // a pointer let go anywhere also stops the take
+  // client 2026-12-03: the mic is tapped on and tapped off (as every other mic); leaving the app still stops the take
   useEffect(() => {
     if (!r.recording) return;
     const up = () => r.release();
-    window.addEventListener('pointerup', up);
     window.addEventListener('blur', up);
-    return () => {
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('blur', up);
-    };
+    return () => window.removeEventListener('blur', up);
   }, [r.recording, r.release]);
   useEffect(
     () => () => {
@@ -483,7 +479,7 @@ export function BowlKororin({
           ことばが、水にとけていく…
         </p>
       )}
-      {/* the mic: held while speaking into the water */}
+      {/* the mic: tapped on, tapped off (client 2026-12-03) */}
       {micOn && (
         <div className="pb-safe absolute inset-x-0 bottom-6 z-[40] flex flex-col items-center gap-2">
           {phase === 'flown' && (
@@ -495,7 +491,7 @@ export function BowlKororin({
             <MicNotice advice={r.advice} className="px-4 text-center text-xs text-rose-200" linkClass="ml-1 rounded-full border border-rose-200/60 px-2 py-0.5 text-[11px] font-bold text-rose-50" />
           ) : (
             <p className="text-[12.5px] tracking-wider text-[#dfe4ff]/85 [text-shadow:0_1px_4px_#000]" style={{ fontFamily: SERIF }} data-testid="bowl-mic-note">
-              {r.recording ? `ことばを、水に吹きこんでいる… ${r.elapsed}秒` : phase === 'flown' ? 'もう一つ作るなら、押したまま水に話しかけてね' : r.asked ? 'もう一度、押したまま水に話しかけてね' : '押したまま、水に話しかけてね'}
+              {r.recording ? `ことばを、水に吹きこんでいる… ${r.elapsed}秒（もう一度タップで終わる）` : phase === 'flown' ? 'もう一つ作るなら、マイクをタップして水に話しかけてね' : r.asked ? 'もう一度、マイクをタップして水に話しかけてね' : 'マイクをタップして、水に話しかけてね'}
             </p>
           )}
           <div className="relative flex items-center gap-5">
@@ -503,15 +499,13 @@ export function BowlKororin({
             <button
               type="button"
               data-testid="bowl-mic"
-              aria-label="押している間、水に話しかける"
-              onPointerDown={(e) => {
-                e.preventDefault();
-                (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+              aria-label={r.recording ? '話しおえる' : '水に話しかける'}
+              aria-pressed={r.recording}
+              onClick={() => {
+                if (r.recording) return r.release();
                 bargeIn({ mic: true });
                 r.press();
               }}
-              onPointerUp={r.release}
-              onPointerCancel={r.release}
               onContextMenu={(e) => e.preventDefault()}
               className={`relative grid touch-none select-none place-items-center rounded-full text-[#070b24] transition ${r.recording ? 'scale-105' : ''}`}
               style={{ width: phase === 'flown' ? 60 : 78, height: phase === 'flown' ? 60 : 78, background: 'radial-gradient(circle at 35% 30%,#ffffff,#d4f4ff 55%,#8fd3ff)', boxShadow: r.recording ? '0 0 0 14px rgba(150,230,255,.16),0 0 48px rgba(140,220,255,.85)' : '0 0 0 6px rgba(210,240,255,.16),0 0 32px rgba(140,210,255,.55)' }}

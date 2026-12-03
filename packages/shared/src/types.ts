@@ -734,4 +734,7 @@ export interface InviterView {
   note: string | null;
   /** M-R398: their own pose cut-outs (made as a user), drawn in the invitee's Saturn MV; null = none (the MV without them) */
   mvPoses?: import('./mvPoses').MvPoseSet | null;
+  /** client 2026-12-03: their look seen from behind (their own back view, made with their look; null = none yet) — the
+   *  three walking to the rocket on day 3 */
+  back?: string | null;
 }
