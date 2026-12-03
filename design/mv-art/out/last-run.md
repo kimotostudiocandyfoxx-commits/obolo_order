@@ -1,18 +1,16 @@
-# UI art — 2026-12-03T07:46:44.530Z
+# UI art — 2026-12-03T08:14:28.916Z
 
-Seedream 5.0 Pro / 14枚 / 約208円
+Seedream 5.0 Pro / 12枚 / 約184円
 
-- ✅ mikiemv/k5-s04-lowbust
-- ✅ mikiemv/k5-s04b-eyes
-- ✅ mikiemv/k5-s05b-top
-- ✅ mikiemv/k5-s06b-dutch
-- ✅ mikiemv/k5-s09b-waist
-- ✅ mikiemv/k5-s11b-laundry
-- ✅ mikiemv/k5-s13b-bath
-- ✅ mikiemv/k5-s14b-fes-face
-- ✅ mikiemv/k5-s16b-bottles
-- ✅ mikiemv/k5-s17b-kitchen
-- ✅ mikiemv/k5-s21b-tea
-- ✅ mikiemv/k5-s24b-runface
-- ✅ mikiemv/k5-s27b-back
-- ✅ mikiemv/k5-s27c-arms
+- ✅ mikiemv/k6-i05a-sit
+- ✅ mikiemv/k6-i05b-girl-point
+- ✅ mikiemv/k6-i06-peace
+- ✅ mikiemv/k6-i09-whisper
+- ✅ mikiemv/k6-i10-girl-lean
+- ✅ mikiemv/k6-i11a-boy-dream
+- ✅ mikiemv/k6-i11b-girl-meh
+- ✅ mikiemv/k6-s02b-girl
+- ✅ mikiemv/k6-s07-front-boy
+- ✅ mikiemv/k6-s10-hook-girl
+- ✅ mikiemv/k6-s18-mayo
+- ✅ mikiemv/k6-s19-drill-desk
