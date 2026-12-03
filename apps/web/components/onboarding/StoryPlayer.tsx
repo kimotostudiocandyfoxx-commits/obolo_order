@@ -53,6 +53,7 @@ import type { StoryMode as AtelierStory } from '@/components/atelier/story';
 import type { Work as AtelierWork } from '@/components/atelier/work';
 import { fly as flyWork } from '@/components/atelier/makers';
 import { atelierReport, readyOf, type ReportKind } from '@/lib/onboarding/atelierReport';
+import { FLY_WHATS, flyStoryFirst, type FlyWhat } from '@/lib/onboarding/storyFlight';
 import { NeoChooser } from './NeoChooser';
 import { JupiterLesson } from '@/components/jupiter/JupiterLesson';
 import { saveAtelier } from '@/components/lap2/AtelierVisit';
@@ -2193,6 +2194,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           fill={(t) => fill(t, v)}
           onDone={(a) => {
             for (const [k, val] of Object.entries(a)) remember(k, val);
+            // client 2026-12-03: days 8–10's first book / game / goods flies to its planet for real
+            if (step.fly && FLY_WHATS.includes(step.what) && !atelierTest)
+              void flyStoryFirst(step.what as FlyWhat, { ...stateRef.current.answers, ...a }, getApi(), step.fly)
+                .then((got) => Object.entries(got).forEach(([k, val]) => remember(k, val)))
+                .catch(() => undefined);
             run(iRef.current + 1);
           }}
         />

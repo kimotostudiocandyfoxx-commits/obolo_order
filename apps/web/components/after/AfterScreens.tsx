@@ -203,7 +203,8 @@ function GoodsMaker({ v, lessonApi, onDone }: { v: StoryVars; lessonApi?: Lesson
     const a = art ?? arts[0];
     keep({ goods: { shape: realShape.current, art: a } });
     setClosing(true);
-    setTimeout(() => onDone({ f_m_uranus_template: shape ?? 'auto', goods_art: a.text.slice(0, 40) }), 600);
+    // client 2026-12-03: the shape and the art's picture too (the story's first goods becomes a real item and flies to Uranus)
+    setTimeout(() => onDone({ f_m_uranus_template: shape ?? 'auto', goods_art: a.text.slice(0, 40), goods_shape: realShape.current, ...(a.url ? { goods_art_url: a.url } : {}) }), 600);
   };
   return (
     <Workshop
@@ -494,7 +495,8 @@ function StoryWrite({ v, answers, lessonApi, onDone }: { v: StoryVars; answers: 
               {page < 0 ? '▶ 読む' : page + 1 < book.pages.length ? 'つぎのページ →' : '表紙にもどる'}
             </button>
             <p className="text-center text-[10px] text-sky-50/50">絵本にする（ページごとに絵をつけます。あとからでもできます）</p>
-            <button onClick={() => onDone({ story_title: book.title.slice(0, 40) })} className={btn}>
+            {/* client 2026-12-03: the real book's id too (the story's first one flies to Pluto, lib/onboarding/storyFlight.ts) */}
+            <button onClick={() => onDone({ story_title: book.title.slice(0, 40), ...(book.realId ? { story_book_id: book.realId } : {}) })} className={btn}>
               つぎへ
             </button>
           </>

@@ -147,7 +147,7 @@ export const DAY7_LIGHT: Step[] = [
 ];
 
 /** the making screens of the days after joining, used for the first book / game / goods in {bati}'s chat (M-R403) */
-const make = (what: Extract<Step, { t: 'l2' }>['what']): Step => ({ t: 'l2', what });
+const make = (what: Extract<Step, { t: 'l2' }>['what'], fly?: 'planet'): Step => ({ t: 'l2', what, ...(fly ? { fly } : {}) });
 /** 〔使う〕〔やめる〕 for the magics that use mana (book, game): its lines kept for the voices; no numbers */
 const manaAsk: Step[] = [say('バティ', 'マナを、少し使うけど、いい？')];
 
@@ -218,7 +218,7 @@ export const DAY8_LIGHT: Step[] = [
   { t: 'goto', id: 'm-pluto-skip' },
   { t: 'label', id: 'm-pluto-make' },
   say('バティ', '〈スペル〉——ここに、ものがたりを。'),
-  make('m-story-write'), // お話のカード〔このまま〕〔作り直す（1回だけ）〕
+  make('m-story-write', 'planet'), // お話のカード（はじめての1冊は、本当に冥王星へ飛ぶ：storyFlight.ts）〔このまま〕〔作り直す（1回だけ）〕
   // made (a title came back) / not made: 〔やる〕 once more or 〔あとで〕 (then on to the great hall without it)
   { t: 'branch', key: 'story_title', cases: { '*': 'm-pluto-ok' }, otherwise: 'm-pluto-fail' },
   { t: 'label', id: 'm-pluto-fail' },
@@ -335,7 +335,7 @@ export const DAY9_LIGHT: Step[] = [
   { t: 'goto', id: 'm-neptune-skip' },
   { t: 'label', id: 'm-neptune-make' },
   say('バティ', '〈スペル〉——ここに、あそびを。'),
-  make('m-game-play'), // ゲームのカード〔このまま〕〔作り直す（1回だけ）〕→〔遊ぶ〕
+  make('m-game-play', 'planet'), // ゲームのカード（はじめての1本は、本当に海王星へ飛ぶ）〔このまま〕〔作り直す（1回だけ）〕→〔遊ぶ〕
   { t: 'branch', key: 'game_title', cases: { '*': 'm-neptune-ok' }, otherwise: 'm-neptune-fail' },
   { t: 'label', id: 'm-neptune-fail' },
   say('バティ', '魔法陣、ちょっとぶれちゃった……。もう1回やる？'),
@@ -448,7 +448,7 @@ export const DAY10_LIGHT: Step[] = [
   say('バティ', 'あれ、うまくのらなかった……。もう1回やる？'),
   { t: 'label', id: 'm-uranus-make' },
   say('バティ', '〈スペル〉——ここに、かたちを。'),
-  make('m-goods'), // グッズの見本のカード（指でくるりと回せる）〔このまま〕〔作り直す〕
+  make('m-goods', 'planet'), // グッズの見本のカード（はじめての1つは、本当に天王星へ飛ぶ）（指でくるりと回せる）〔このまま〕〔作り直す〕
   say('OBOLON', '、、、最初に手に取るのは、作った者だ。'),
   { t: 'goto', id: 'm-uranus-turn' },
   say('バティ', '形と絵、どっちを変える？'),
