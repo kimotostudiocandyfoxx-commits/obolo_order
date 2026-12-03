@@ -28658,6 +28658,35 @@
       ],
       "prompt": "EDIT the reference picture: keep EVERYTHING exactly the same — same camera angle, same composition, same desks, same windows, same blackboard, same light, same anime style — and change only one thing: on the LEFT wall there are two wooden sliding doors side by side; remove the NEARER one (the one closer to the camera) and replace it with plain white wall continuing the same wall surface, so only ONE door remains on the left wall: the farther one, near the back wall. No people, no text.",
       "always": false
+    },
+    {
+      "id": "mikiemv/char-mob",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/char-girl-a.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CLASSMATES LINE-UP SHEET, landscape 16:9, plain very light grey studio background: SIX different ordinary Japanese high-school classmates (three boys, three girls, age 16-17) standing side by side in full body, front view, each clearly different (hair style, hair colour within natural black/dark brown, height, build, glasses or not), all background extras, plain and believable, not flashy. Same drawing style as the two reference sheets. School uniform of this story (keep identical in every picture): navy-blue blazer with gold buttons and a small gold emblem without letters, white shirt, grey-and-navy plaid trousers (boys) or plaid pleated skirt (girls), red tie (boys) or red ribbon bow (girls), navy socks, brown loafers or white sneakers. Below each one, a small face close-up of that same student with a totally deadpan, frozen straight face and wide eyes. No text, no letters.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg03b-lockers",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. The shoe-locker entrance hall (getabako) just inside the main entrance of the ORDINARY public school in the reference picture: plain grey steel shoe lockers with small numbered-looking doors (no real numbers or letters), a slightly raised floor step (sunoko), concrete floor at the entrance, glass doors behind letting in morning light, plain and realistic, nothing fancy, eye level.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg02b-gate.jpg"
+      ]
     }
   ],
   "redo": []
