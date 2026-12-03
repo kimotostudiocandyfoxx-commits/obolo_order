@@ -582,7 +582,8 @@ function StoryWrite({ v, answers, lessonApi, onDone }: { v: StoryVars; answers: 
   useEffect(() => {
     let off = false;
     const own = (): Book => {
-      const said = (answers.story_seed ?? '').split(/(?<=[。！？!?])/).map((x) => x.trim()).filter(Boolean);
+      // the words said, as pages (not the seed's own note to the writer: bookSeed.ts)
+      const said = (answers.story_seed ?? '').split(/(?<=[。！？!?])/).map((x) => x.trim()).filter((x) => x && !/^(この話から|この続きを)/.test(x));
       return { id: `${Date.now()}`, title: 'はじめての絵本', pages: (said.length ? said : [cards.join('、')]).slice(0, 4).map((text) => ({ text, scene: '' })), cards, made: Date.now() };
     };
     const live = lessonApi === realLessonApi;
@@ -643,24 +644,26 @@ function StoryWrite({ v, answers, lessonApi, onDone }: { v: StoryVars; answers: 
       <div className="relative z-[1] flex flex-1 items-center justify-center px-3" style={{ perspective: '1600px' }}>
         {!book || page < 0 ? (
           // the cover: the painted book, its title on the plate
-          <div className={`relative aspect-square w-[min(82vw,380px)] ${opening ? 'book-open' : 'book-in'}`}>
+          <div className={`relative aspect-[733/952] w-[min(70vw,330px)] ${opening ? 'book-open' : 'book-in'}`}>
             <img src={BOOK_ART.cover} alt="" className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)]" />
-            <div className="absolute inset-x-[27%] top-[41%] flex min-h-[18%] items-center justify-center px-1 text-center">
+            {/* the empty title plate of the painted cover (scripts/book/book-ui.py: 24–72% across, 26–45% down) */}
+            <div className="absolute left-[26%] right-[30%] top-[27%] flex h-[17%] items-center justify-center px-1 text-center">
               {book ? <p className="font-serif text-[clamp(12px,4vw,17px)] font-bold leading-snug text-[#1d2546]">{book.title}</p> : <span className="animate-[wobble_0.6s_ease-in-out_infinite] text-3xl">🪶</span>}
             </div>
           </div>
         ) : (
           // the open book: the text on the left page, the page number under it; the right page shows the next words to come
-          <div className="book-in relative aspect-[3/2] w-[min(96vw,560px)]">
+          // (the painted spread's pages, scripts/book/book-ui.py: left 10–48%, right 52–91% across, 7–84% down)
+          <div className="book-in relative aspect-[1436/956] w-[min(96vw,560px)]">
             <img src={BOOK_ART.spread} alt="" className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)]" />
-            <div className="absolute bottom-[14%] left-[10%] top-[13%] w-[36%] overflow-hidden">{leaf(page)}</div>
-            <div className="absolute bottom-[14%] right-[10%] top-[13%] flex w-[36%] items-center justify-center">
+            <div className="absolute bottom-[19%] left-[13%] top-[12%] w-[32%] overflow-hidden">{leaf(page)}</div>
+            <div className="absolute bottom-[19%] left-[55%] top-[12%] flex w-[33%] items-center justify-center">
               <span className="text-center font-serif text-[22px] text-[#c9a24a]/70">✦</span>
             </div>
             {turning !== null && (
               // the page turning over, from the right half to the left
-              <div className="book-leaf absolute bottom-[8%] left-1/2 top-[8%] w-[42%] rounded-r-md bg-gradient-to-l from-[#efe2c2] to-[#fbf4e2] shadow-[0_0_24px_rgba(0,0,0,0.35)]">
-                <div className="absolute inset-[12%] overflow-hidden opacity-60">{leaf(turning)}</div>
+              <div className="book-leaf absolute bottom-[14%] left-[50%] top-[6%] w-[43%] rounded-r-md bg-gradient-to-l from-[#efe2c2] to-[#fbf4e2] shadow-[0_0_24px_rgba(0,0,0,0.35)]">
+                <div className="absolute inset-y-[8%] left-[12%] right-[10%] overflow-hidden opacity-60">{leaf(turning)}</div>
               </div>
             )}
           </div>
