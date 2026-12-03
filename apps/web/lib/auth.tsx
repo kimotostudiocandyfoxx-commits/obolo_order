@@ -66,6 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/** the signed-in member when there is an AuthProvider above (the story's screens also play in previews without one) */
+export function useMaybeMe(): Me | null {
+  return useContext(AuthContext)?.me ?? null;
+}
+
 export function useAuth(): AuthValue {
   const v = useContext(AuthContext);
   if (!v) throw new Error('useAuth outside AuthProvider');

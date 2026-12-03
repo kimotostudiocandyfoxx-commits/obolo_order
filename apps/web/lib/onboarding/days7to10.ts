@@ -156,28 +156,36 @@ export const DAY8_LIGHT: Step[] = [
   say('KIMORIN', '……私も、書いてみたくなりました。自伝を。題は、もう決まっています。『天才の一生』。'),
   ...toMoon,
 
-  // M-PLUTO-S003 {bati}とのチャットで、はじめてのお話
+  // M-PLUTO-S003 {bati}とのチャットで、はじめての絵本（M-R405：「A＋B」— 食べ物の話から、または前の作品の続きから）
   ...chat('M-PLUTO-S003'),
   ...learnMagic('book', ['、、、言葉を、、、一冊の物語に、変える魔法だ。']),
-  say('バティ', '{name}のお話、書こう！　だれが、どこで、何をするお話にする？'),
-  // 答えの札：〔話してみる〕〔旅で作ったものから〕〔おまかせ〕
-  say('バティ', '話してみて！　くわしいほど、いいよ！'),
-  say('バティ', 'Bluenaから、一つ選んで！　そこから、お話を考えるね！'),
-  say('バティ', 'じゃあ、{name}の旅から、考えるね！'),
+  // 前の作品（Bluenaにあるもの）がある人だけ、答えの札〔食べ物の話から作る〕〔前の作品の続きにする〕。ない人は、すぐ食べ物の問いかけ
+  { t: 'label', id: 'm-pluto-start' },
+  make('m-book-from'), // f_m_pluto_from: food / continue
+  { t: 'branch', key: 'f_m_pluto_from', cases: { continue: 'm-pluto-cont' }, otherwise: 'm-pluto-food' },
+  { t: 'label', id: 'm-pluto-cont' },
+  say('バティ', 'どの作品の続きにする？　選んで！'),
+  make('m-book-continue'), // {name}が、前の作品から一つ選ぶ（選んだ作品へのつながりを残す）
+  { t: 'goto', id: 'm-pluto-ask' },
+  { t: 'label', id: 'm-pluto-food' },
+  say('バティ', '最近食べて美味しかった食べ物や、まずかった食べ物を教えて！'),
+  make('m-book-food'), // マイクで話す（タップで始めて、タップで止める）。言った言葉が、そのまま吹き出しになる
+  say('バティ', 'どんな感じで、誰と食べたの？　もっと詳しく教えて！'),
+  make('m-book-detail'), // 〔小さく：本当にいる人の顔や名前、ほかの人の作品のキャラクターは、絵本にしません〕。二つの答えから、絵本の種
   // M-R403: 〔使う〕〔やめる〕 for real — 〔やめる〕 says so and asks again
   { t: 'label', id: 'm-pluto-ask' },
   ...manaAsk,
   { t: 'choice', key: 'f_m_pluto_mana', options: [{ label: '使う', goto: 'm-pluto-make', short: 'm-pluto-gem' }, { label: 'やめる', goto: 'm-pluto-stop' }] },
   { t: 'label', id: 'm-pluto-stop' },
-  say('バティ', 'じゃあ、また決まったら、教えてね！'), // 〔やめる〕→ 答えの札に戻る
-  { t: 'goto', id: 'm-pluto-ask' },
+  say('バティ', 'じゃあ、また決まったら、教えてね！'), // 〔やめる〕→ はじめの問いかけ（前の作品がある人は答えの札）に戻る
+  { t: 'goto', id: 'm-pluto-start' },
   { t: 'label', id: 'm-pluto-gem' },
   say('バティ', 'マナジェムが、光らなくなっちゃった……。スペルは、とっておくね！'),
   set('f_mana_out', 'true'),
   { t: 'goto', id: 'm-pluto-skip' },
   { t: 'label', id: 'm-pluto-make' },
   say('バティ', '〈スペル〉——ここに、ものがたりを。'),
-  make('m-story-write', 'planet'), // お話のカード（はじめての1冊は、本当に冥王星へ飛ぶ：storyFlight.ts）〔このまま〕〔作り直す（1回だけ）〕
+  make('m-story-write', 'planet'), // 絵本のカード（はじめての1冊は、本当に冥王星へ飛ぶ：storyFlight.ts）〔このまま〕〔作り直す（1回だけ）〕
   // made (a title came back) / not made: 〔やる〕 once more or 〔あとで〕 (then on to the great hall without it)
   { t: 'branch', key: 'story_title', cases: { '*': 'm-pluto-ok' }, otherwise: 'm-pluto-fail' },
   { t: 'label', id: 'm-pluto-fail' },
@@ -188,10 +196,10 @@ export const DAY8_LIGHT: Step[] = [
   { t: 'goto', id: 'm-pluto-read' },
   say('バティ', 'どこを変える？　言ってみて！'), // 〔作り直す〕
   { t: 'label', id: 'm-pluto-read' },
-  ...secondOn('マイライブラリー', 'お話'),
+  ...secondOn('マイライブラリー', '絵本'),
   set('f_m_pluto_story', 'made'),
-  say('バティ', 'できたー！　{name}のお話だよ！'),
-  // はじめてのお話は、ひとりでに冥王星へ：氷の結晶の本を抱えたフクロウ（顔は小さな{name}）
+  say('バティ', 'できたー！　{name}の絵本だよ！'),
+  // はじめての絵本は、ひとりでに冥王星へ：絵本が閉じて、絵本を抱えた小さなフクロウ（顔は小さな{name}）
   say('バティ', '冥王星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
   { t: 'spark', image: 's/fly-owl' }, // the first work flying off to 冥王星 (client 2026-12-03)

@@ -1110,3 +1110,12 @@ body {
 .card-ring { animation: cardRing 60s linear infinite; }
 @keyframes cardRing { from { rotate: 0deg; } to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .card-ring { animation: none; } }
+
+/* client 2026-12-03 (M-R405): day 8's picture book — a page turns over from the right, the cover opens to the left */
+@keyframes bookLeaf { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes bookOpen { from { transform: perspective(1400px) rotateY(0deg); opacity: 1; } to { transform: perspective(1400px) rotateY(-100deg); opacity: 0; } }
+@keyframes bookIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+.book-leaf { transform-origin: left center; animation: bookLeaf 0.75s cubic-bezier(.45,.05,.35,1) both; backface-visibility: hidden; }
+.book-open { transform-origin: left center; animation: bookOpen 0.8s ease-in both; }
+.book-in { animation: bookIn 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .book-leaf, .book-open, .book-in { animation-duration: 1ms; } }

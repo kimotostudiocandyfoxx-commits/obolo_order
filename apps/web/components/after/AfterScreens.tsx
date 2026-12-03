@@ -12,6 +12,9 @@ import type { StoryVars } from '@/lib/onboarding/script';
 import { publishStoryGoods, storyGoodsNote, type StoryGoodsResult } from '@/lib/onboarding/storyGoods';
 import { sendScopeOf, type WorkScope } from '@obolo/shared';
 import { publishStoryBook, publishStoryGame, storyBookNote, storyGameNote, writeStoryBook, type StoryFlightResult } from '@/lib/onboarding/storyFirst';
+import { continueSeed, foodSeed, type BookFrom as BookSource, type SeedWork } from '@/lib/onboarding/bookSeed';
+import { loadBluenaWorks, WORK_WORD } from '@/lib/dachi/works';
+import { useMaybeMe } from '@/lib/auth';
 import { Glyph } from '@/components/bluena/glyphs';
 import { LineIcon } from '@/components/LineIcon';
 
@@ -33,6 +36,7 @@ import { LineIcon } from '@/components/LineIcon';
 export type AfterWhat =
   | 'm-goods' | 'm-publish-goods' | 'm-shop' | 'm-shop-locked'
   | 'm-story-seed' | 'm-story-cards' | 'm-story-write' | 'm-picturebook' | 'm-publish-book'
+  | 'm-book-from' | 'm-book-continue' | 'm-book-food' | 'm-book-detail'
   | 'm-nagare' | 'm-game-seed' | 'm-game-cards' | 'm-game-play' | 'm-publish-game';
 
 type Done = (a: Record<string, string>) => void;
@@ -449,17 +453,137 @@ function Cards({ v, kind, answers, onDone }: { v: StoryVars; kind: 'story' | 'ga
   );
 }
 
+// --- 冥王星：はじめての絵本（M-R405「A＋B」, client 2026-12-03） ---------------------------------------------------------
+
+/** the painted book (design/book-ui-art-queue.json → public/ui/book): its cover, its open spread, the ice library's desk */
+const BOOK_ART = { cover: '/ui/book/cover.webp', spread: '/ui/book/spread.webp', desk: '/ui/book/desk.jpg' };
+const FOOD_HINT = 'なんて話せばいいかわからなかったら、『わかんない』って話しちゃおう！';
+const BOOK_NOTE = '本当にいる人の顔や名前、ほかの人の作品のキャラクターは、絵本にしません';
+
+/** your earlier works for 〔前の作品の続きにする〕: anything kept in Bluena (the server's lists), else this device's books and the journey's works */
+function useBookWorks(v: StoryVars): SeedWork[] | null {
+  const me = useMaybeMe();
+  const [works, setWorks] = useState<SeedWork[] | null>(null);
+  useEffect(() => {
+    let off = false;
+    const books: SeedWork[] = loadDrawer().map((b) => ({ key: `b:${b.id}`, kind: 'book', title: b.title, text: b.pages.map((p) => p.text).join('').slice(0, 160), image: null }));
+    const journey: SeedWork[] = [
+      ...(v.made?.stickers ?? []).map((s, k) => ({ key: `st:${k}`, kind: 'art', title: s.text, text: '', image: s.url })),
+      ...(v.made?.kororins ?? []).map((t, k) => ({ key: `ko:${k}`, kind: 'kororin', title: '', text: t, image: null })),
+    ];
+    (me ? loadBluenaWorks(me.id).catch(() => []) : Promise.resolve([])).then((ws) => {
+      if (off) return;
+      const real: SeedWork[] = ws.map((w) => ({ key: w.key, kind: w.card.kind, title: w.card.title, text: w.card.text, image: w.image ?? w.card.posterUrl ?? null }));
+      setWorks([...books, ...(real.length ? real : journey)].slice(0, 24));
+    });
+    return () => {
+      off = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.id]);
+  return works;
+}
+
+const workWord = (kind: string) => WORK_WORD[kind as keyof typeof WORK_WORD] ?? '作品';
+
+/** the bottom sheet the book's questions are answered on: the chat with {bati}'s question stays in view above it */
+function BookSheet({ children }: { children: ReactNode }) {
+  return (
+    <div className="absolute inset-x-0 bottom-0 z-[12] flex justify-center">
+      <div className="book-in relative w-full max-w-md overflow-hidden rounded-t-3xl border-t border-amber-200/30 bg-[#0b1230]/95 p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-sky-50 shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
+        <img src={BOOK_ART.cover} alt="" className="pointer-events-none absolute -right-6 -top-4 h-24 w-24 rotate-12 object-contain opacity-30" />
+        <div className="relative space-y-2">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** (前の作品がある人) 〔食べ物の話から作る〕〔前の作品の続きにする〕; nobody else sees it: food at once */
+function BookFrom({ v, onDone }: { v: StoryVars; onDone: Done }) {
+  const works = useBookWorks(v);
+  const sent = useRef(false);
+  const go = (from: BookSource) => {
+    if (sent.current) return;
+    sent.current = true;
+    onDone({ f_m_pluto_from: from });
+  };
+  useEffect(() => {
+    if (works && !works.length) go('food');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [works]);
+  if (!works?.length) return null;
+  return (
+    <BookSheet>
+      <button onClick={() => go('food')} className={btn}>
+        食べ物の話から作る
+      </button>
+      <button onClick={() => go('continue')} className={btn}>
+        前の作品の続きにする
+      </button>
+    </BookSheet>
+  );
+}
+
+/** 〔前の作品の続きにする〕: any work in Bluena, its link kept (not a copy) */
+function BookContinue({ v, onDone }: { v: StoryVars; onDone: Done }) {
+  const works = useBookWorks(v);
+  const [pick, setPick] = useState<SeedWork | null>(null);
+  return (
+    <BookSheet>
+      {!works ? (
+        <p className="animate-pulse text-center text-[12px] text-sky-50/70">Bluenaを、開いています……</p>
+      ) : (
+        <div className="grid max-h-[38svh] grid-cols-3 gap-2 overflow-y-auto pb-1">
+          {works.map((w) => (
+            <button key={w.key} onClick={() => setPick(w)} className={`flex flex-col items-center gap-1 rounded-xl border-2 p-1.5 ${pick?.key === w.key ? 'border-amber-300 bg-amber-200/10' : 'border-white/10 bg-white/5'}`}>
+              {w.image ? <img src={w.image} alt="" className="h-14 w-14 rounded-lg object-cover" /> : <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-[#f7ecd0]/90 px-1 text-center font-serif text-[9px] leading-tight text-[#1d2546]">{(w.title || w.text || workWord(w.kind)).slice(0, 14)}</span>}
+              <span className="w-full truncate text-center text-[10px] text-sky-50/80">{w.title || workWord(w.kind)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <button onClick={() => pick && onDone({ f_m_pluto_from: 'continue', ...continueSeed(pick, workWord(pick.kind)) })} disabled={!pick} className={btn}>
+        これの続きにする
+      </button>
+    </BookSheet>
+  );
+}
+
+/** the two food questions: the usual tap-on / tap-off mic; 「わかんない」 is fine too (a gentle story is made anyway) */
+function BookTalk({ step, answers, onDone }: { step: 'food' | 'detail'; answers: Record<string, string>; onDone: Done }) {
+  const [said, setSaid] = useState('');
+  const send = (t: string) => {
+    const words = t.trim() || 'わかんない';
+    if (step === 'food') return onDone({ book_food: words.slice(0, 140) });
+    onDone({ book_detail: words.slice(0, 140), ...foodSeed(answers.book_food, words) });
+  };
+  return (
+    <BookSheet>
+      {step === 'detail' && answers.book_food && <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-sky-200/20 px-3 py-1.5 text-[12px]">{answers.book_food}</p>}
+      <VoiceField value={said} onChange={setSaid} placeholder={step === 'food' ? 'このあいだ食べた、お母さんのカレーが、すごく美味しかった' : 'お祭りの夜に、友だちと、熱々のたこ焼きを食べた'} maxLength={140} multiline steady />
+      <p className="text-center text-[11px] text-amber-100/80">{FOOD_HINT}</p>
+      {step === 'detail' && <p className="text-center text-[10px] text-sky-50/50">{BOOK_NOTE}</p>}
+      <button onClick={() => send(said)} className={btn}>
+        {said.trim() ? 'これで話す' : '『わかんない』で話す'}
+      </button>
+    </BookSheet>
+  );
+}
+
 /** the feather pen writes: members get the story writer's story; the review pages, the words said, as pages */
 function StoryWrite({ v, answers, lessonApi, onDone }: { v: StoryVars; answers: Record<string, string>; lessonApi?: LessonApi; onDone: Done }) {
   const cards = (answers.story_cards ?? '').split('|').filter(Boolean);
   const [book, setBook] = useState<Book | null>(null);
   const [page, setPage] = useState(-1);
+  const [turning, setTurning] = useState<number | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [read, setRead] = useState(false);
   const [note, setNote] = useState('');
   useEffect(() => {
     let off = false;
     const own = (): Book => {
       const said = (answers.story_seed ?? '').split(/(?<=[。！？!?])/).map((x) => x.trim()).filter(Boolean);
-      return { id: `${Date.now()}`, title: `${v.neo || v.name}のお話`, pages: (said.length ? said : [cards.join('、')]).slice(0, 4).map((text) => ({ text, scene: '' })), cards, made: Date.now() };
+      return { id: `${Date.now()}`, title: 'はじめての絵本', pages: (said.length ? said : [cards.join('、')]).slice(0, 4).map((text) => ({ text, scene: '' })), cards, made: Date.now() };
     };
     const live = lessonApi === realLessonApi;
     const t0 = Date.now();
@@ -480,35 +604,85 @@ function StoryWrite({ v, answers, lessonApi, onDone }: { v: StoryVars; answers: 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const pages = book?.pages ?? [];
+  // 〔読む〕: the cover opens; then a page turns over from the right, one by one; at the end, back to the cover
+  const turn = () => {
+    if (!book || opening || turning !== null) return;
+    if (page < 0) {
+      setOpening(true);
+      setTimeout(() => {
+        setPage(0);
+        setOpening(false);
+        if (pages.length === 1) setRead(true);
+      }, 700);
+      return;
+    }
+    if (page + 1 < pages.length) {
+      setTurning(page);
+      setPage(page + 1);
+      if (page + 2 >= pages.length) setRead(true);
+      setTimeout(() => setTurning(null), 760);
+      return;
+    }
+    setPage(-1);
+  };
+  const leaf = (k: number) => (
+    <>
+      <p className="whitespace-pre-wrap font-serif text-[12px] leading-[1.9] text-[#2b2140]">{pages[k]?.text}</p>
+      <span className="absolute inset-x-0 bottom-0 text-center font-serif text-[10px] text-[#8a6a2a]">― {k + 1} ―</span>
+    </>
+  );
   return (
-    <Workshop
-      v={v}
-      panel={
-        !book ? (
-          <p className="animate-pulse text-center text-[13px]">羽ペンが走りだす……</p>
+    <div className="absolute inset-0 z-[12] flex flex-col overflow-hidden bg-[#070b1e]">
+      <img src={BOOK_ART.desk} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70" />
+      <div className="relative z-[1] pt-[calc(14px+env(safe-area-inset-top))] text-center">
+        <p className="font-serif text-[13px] tracking-[0.3em] text-amber-100/90 drop-shadow">はじめての絵本</p>
+        {book && page < 0 && !opening && <p className="book-in mt-1 text-[12px] font-bold tracking-widest text-white drop-shadow">読んでみよう</p>}
+      </div>
+      <div className="relative z-[1] flex flex-1 items-center justify-center px-3" style={{ perspective: '1600px' }}>
+        {!book || page < 0 ? (
+          // the cover: the painted book, its title on the plate
+          <div className={`relative aspect-square w-[min(82vw,380px)] ${opening ? 'book-open' : 'book-in'}`}>
+            <img src={BOOK_ART.cover} alt="" className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)]" />
+            <div className="absolute inset-x-[27%] top-[41%] flex min-h-[18%] items-center justify-center px-1 text-center">
+              {book ? <p className="font-serif text-[clamp(12px,4vw,17px)] font-bold leading-snug text-[#1d2546]">{book.title}</p> : <span className="animate-[wobble_0.6s_ease-in-out_infinite] text-3xl">🪶</span>}
+            </div>
+          </div>
+        ) : (
+          // the open book: the text on the left page, the page number under it; the right page shows the next words to come
+          <div className="book-in relative aspect-[3/2] w-[min(96vw,560px)]">
+            <img src={BOOK_ART.spread} alt="" className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)]" />
+            <div className="absolute bottom-[14%] left-[10%] top-[13%] w-[36%] overflow-hidden">{leaf(page)}</div>
+            <div className="absolute bottom-[14%] right-[10%] top-[13%] flex w-[36%] items-center justify-center">
+              <span className="text-center font-serif text-[22px] text-[#c9a24a]/70">✦</span>
+            </div>
+            {turning !== null && (
+              // the page turning over, from the right half to the left
+              <div className="book-leaf absolute bottom-[8%] left-1/2 top-[8%] w-[42%] rounded-r-md bg-gradient-to-l from-[#efe2c2] to-[#fbf4e2] shadow-[0_0_24px_rgba(0,0,0,0.35)]">
+                <div className="absolute inset-[12%] overflow-hidden opacity-60">{leaf(turning)}</div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="relative z-[1] mx-auto w-full max-w-md space-y-2 px-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
+        {!book ? (
+          <p className="animate-pulse text-center text-[13px] text-amber-50">羽ペンが走りだす……</p>
         ) : (
           <>
-            <p className="text-center text-[11px] text-sky-50/60">お話ができました</p>
-            <p className="text-center font-serif text-[16px] font-bold">『{book.title}』</p>
-            {note && <p className="text-center text-[10px] text-sky-50/50">{note}</p>}
-            <button onClick={() => setPage((p) => (p + 1 < book.pages.length ? p + 1 : -1))} className="w-full rounded-full bg-white/10 py-2 text-[13px]">
-              {page < 0 ? '▶ 読む' : page + 1 < book.pages.length ? 'つぎのページ →' : '表紙にもどる'}
+            {note && <p className="text-center text-[10px] text-white/60">{note}</p>}
+            <button onClick={turn} className="w-full rounded-full border border-amber-200/70 bg-amber-100/20 py-3 text-[14px] font-bold tracking-wider text-amber-50 active:scale-[0.98]">
+              {page < 0 ? '読む' : page + 1 < pages.length ? 'ページをめくる' : '表紙にもどる'}
             </button>
-            <p className="text-center text-[10px] text-sky-50/50">絵本にする（ページごとに絵をつけます。あとからでもできます）</p>
             {/* client 2026-12-03: the real book's id too (the story's first one flies to Pluto, lib/onboarding/storyFlight.ts) */}
-            <button onClick={() => onDone({ story_title: book.title.slice(0, 40), ...(book.realId ? { story_book_id: book.realId } : {}) })} className={btn}>
-              つぎへ
+            <button onClick={() => onDone({ story_title: book.title.slice(0, 40), ...(book.realId ? { story_book_id: book.realId } : {}) })} className={read ? btn : sub}>
+              このまま
             </button>
           </>
-        )
-      }
-    >
-      <div className="relative flex h-[66%] w-[92%] rounded-md bg-[#fbf6ea] p-2 shadow-xl">
-        <div className="flex-1 overflow-hidden border-r border-amber-900/15 p-1 text-[10px] leading-relaxed text-amber-950/85">{book ? (page >= 0 ? book.pages[page]?.text : `『${book.title}』`) : ''}</div>
-        <div className="flex-1 p-1 text-center text-[10px] text-amber-950/60">{book && page >= 0 ? `― ${page + 1} ―` : ''}</div>
-        {!book && <span className="absolute left-[50%] top-[10%] animate-[wobble_0.6s_ease-in-out_infinite] text-4xl">🪶</span>}
+        )}
       </div>
-    </Workshop>
+    </div>
   );
 }
 
@@ -857,6 +1031,15 @@ export function AfterStep({ what, vars: v, answers, lessonApi, onDone }: { what:
       return <Cards v={v} kind="story" answers={answers} onDone={onDone} />;
     case 'm-story-write':
       return <StoryWrite v={v} answers={answers} lessonApi={lessonApi} onDone={onDone} />;
+    // M-R405 (client 2026-12-03): day 8's first picture book — the food talk (A) or the next of an earlier work (B)
+    case 'm-book-from':
+      return <BookFrom v={v} onDone={onDone} />;
+    case 'm-book-continue':
+      return <BookContinue v={v} onDone={onDone} />;
+    case 'm-book-food':
+      return <BookTalk step="food" answers={answers} onDone={onDone} />;
+    case 'm-book-detail':
+      return <BookTalk step="detail" answers={answers} onDone={onDone} />;
     case 'm-picturebook':
       return <PictureBookMini v={v} onDone={onDone} />;
     case 'm-publish-book':
