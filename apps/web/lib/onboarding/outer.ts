@@ -614,7 +614,7 @@ export const M_END: Step[] = [
   // （11日目、エクリプスのあと）ロケットが、太陽の神殿を離れて、星の海へ出る。窓の外に、八つの星が並ぶ（M-R403：本部の手紙・火星シアターはなし）
   { t: 'bgm', track: 'space' },
   { t: 'se', sound: 'rocket' },
-  { t: 'still', image: 's/rocket-space' },
+  { t: 'still', image: 's/mend-rocket-planets' }, // 窓の外に、八つの星（client 2026-12-03）
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……さて。次は、どの星から、行きましょうか。' },
   // サングラスを、指で押し上げる
@@ -626,7 +626,7 @@ export const M_END: Step[] = [
   { t: 'say', who: 'OBOLON', text: '、、、灯りが、増えるほど、、、obolo は、近くなる。' },
   { t: 'say', who: 'OBOLON', text: '、、、oboloとは、、、' },
   // 黒い球の後ろに、日食のような金の光の輪が、ちらりと広がる
-  { t: 'se', sound: 'gong' },
+  { t: 'spark', image: 's/mend-bluena-obolon', sound: 'gong' }, // スクリーンの黒い球と、金の光の輪（client 2026-12-03）
   { t: 'wait', s: 1.2 },
   // スクリーンが、ぷつり、と閉じる
   { t: 'sprite', image: null },
@@ -637,6 +637,7 @@ export const M_END: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '……いつか、この手で、聞き出してみせます。' },
   { t: 'sprite', image: null },
   // 窓の外。土星のコロリン、木星の蝶、水星の船、火星のUFO、金星の電波、天王星の店の窓、冥王星の空の灯り、海王星のネオン
+  { t: 'still', image: 's/mend-window-works', fade: 1.2 }, // 窓の外の、星ごとの作品の灯り（client 2026-12-03）
   { t: 'motes', count: 60 },
   // 〔テロップ：最初の旅、おわり〕 only for those who did not see it at D08-S005
   { t: 'branch', key: 'f_first_trip_end_seen', cases: { true: 'mend-free' }, otherwise: 'mend-telop' },

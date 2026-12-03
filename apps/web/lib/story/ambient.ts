@@ -268,6 +268,11 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   'arr-pluto': { planet: 'pluto' },
   'arr-neptune': { planet: 'neptune' },
   'arr-uranus': { planet: 'uranus' },
+  // client 2026-12-03: the pictures painted for days 6 and 11 (design/days4-11-art-queue.json)
+  'mend-rocket-planets': { planet: 'space' },
+  'mend-window-works': { planet: 'space' },
+  'eclipse-ring': { planet: 'sun' },
+  'mars-sand': { planet: 'mars' },
   // MIKIE⭐︎DRILL on the Moon (design/mikie-art-queue.json, 2026-11-30)
   'd6-mikie-rocket': { planet: 'moon' },
   'd6-mikie-reveal': { planet: 'moon' },

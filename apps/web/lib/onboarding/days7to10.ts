@@ -235,6 +235,7 @@ export const DAY8_LIGHT: Step[] = [
   // はじめてのお話は、ひとりでに冥王星へ：氷の結晶の本を抱えたフクロウ（顔は小さな{name}）
   say('バティ', '冥王星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
+  { t: 'spark', image: 's/fly-owl' }, // the first work flying off to 冥王星 (client 2026-12-03)
   say('OBOLON', '、、、無事に、冥王星へ、飛んだな。'),
   { t: 'goto', id: 'm-pluto-hall' },
   { t: 'label', id: 'm-pluto-skip' },
@@ -350,6 +351,7 @@ export const DAY9_LIGHT: Step[] = [
   // はじめてのゲームは、ひとりでに海王星へ：小さな潜水艇に乗って、画面の下へ（窓の中で、小さな{name}）
   say('バティ', '海王星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
+  { t: 'spark', image: 's/fly-sub' }, // the first work flying off to 海王星 (client 2026-12-03)
   say('OBOLON', '、、、無事に、海王星へ、飛んだな。'),
   { t: 'goto', id: 'm-neptune-hall' },
   { t: 'label', id: 'm-neptune-skip' },
@@ -457,6 +459,7 @@ export const DAY10_LIGHT: Step[] = [
   // はじめてのグッズは、ひとりでに天王星へ：小さな気球にぶら下がって、画面の上へ
   say('バティ', '天王星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
+  { t: 'spark', image: 's/fly-balloon' }, // the first work flying off to 天王星 (client 2026-12-03)
   say('OBOLON', '、、、無事に、天王星へ、飛んだな。'),
 
   // M-URANUS-S004 大広間で締める／星は、ぜんぶ

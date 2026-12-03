@@ -3,7 +3,9 @@
  "dir": "../../../design/cast/days4-11",
  "png": true,
  "always": "",
- "redo": [],
+ "redo": [
+  "fly-radio"
+ ],
  "items": [
   {
    "id": "mend-rocket-planets",

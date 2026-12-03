@@ -184,6 +184,7 @@ export const DAY4_LIGHT: Step[] = [
   { t: 'label', id: 'd5-flight' },
   say('バティ', 'じゃあ、木星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
+  { t: 'spark', image: 's/fly-butterfly' }, // the first work flying off to 木星 (client 2026-12-03)
   say('OBOLON', '、、、無事に、木星へ、飛んだな。'),
   { t: 'label', id: 'd5-noflight' },
 
@@ -299,6 +300,7 @@ export const DAY5_LIGHT: Step[] = [
   // はじめての曲は、ひとりでに水星へ：帆にアートをつけた船になり、へさきに船長姿の小さな{name}
   say('バティ', 'できた！　水星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
+  { t: 'spark', image: 's/fly-ship' }, // the first work flying off to 水星 (client 2026-12-03)
   say('OBOLON', '、、、無事に、水星へ、飛んだな。'),
   { t: 'label', id: 'd6-noflight' },
 
@@ -359,6 +361,7 @@ export const DAY6_LIGHT: Step[] = [
   say('？？？', 'あら、もう出たの。', { voice: 'MIKIE⭐︎DRILL' }),
   // ふり返る。赤い砂の上に、ひとりの女性。黒いボブ、丸いサングラス、ピンクのブラウス。腰に手を当てて、仁王立ち
   { t: 'se', sound: 'glint' },
+  { t: 'still', image: 's/mars-sand', fade: 0.4 }, // 赤い砂の上（client 2026-12-03）
   { t: 'sprite', image: ['mikie', 'kimorin-sun'] },
   say('KIMORIN', '……母さん？'),
   say('KIMORIN', 'いや、どう見ても、私の母じゃありませんか。'),
@@ -426,7 +429,7 @@ export const DAY6_LIGHT: Step[] = [
   say('OBOLON', '、、、あんなムービーを、どう唱えるか、、、知りたいか。'),
   say('OBOLON', '、、、{bati}。これを、渡しておく。'),
   // 光の柱から、金の羅針盤が、{bati}の手もとへ降りてくる
-  { t: 'se', sound: 'gem-hum' },
+  { t: 'spark', image: 's/bati-compass', sound: 'gem-hum' }, // 金の羅針盤が、光の柱から降りてくる
   say('OBOLON', '、、、コンパスだ。気に入った物の、スペルを、読める。'),
   say('OBOLON', '、、、絵でも、曲でも、映像でも、、、うまくいった物には、スペルがある。'),
   { t: 'caption', text: '{bati}が、コンパスを手に入れた' },
@@ -461,6 +464,7 @@ export const DAY6_LIGHT: Step[] = [
   // はじめてのムービーは、ひとりでに火星へ：UFOが一機、ムービーをぶら下げて、画面の上へ（窓の中で、小さな{name}が操縦かん）
   say('バティ', '火星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
+  { t: 'spark', image: 's/fly-ufo' }, // the first work flying off to 火星 (client 2026-12-03)
   say('OBOLON', '、、、無事に、火星へ、飛んだな。'),
   say('バティ', '好きな絵や曲や写真があったら、見せてね。いつでも、コンパスで読めるよ！'),
   { t: 'label', id: 'd7-noflight' },

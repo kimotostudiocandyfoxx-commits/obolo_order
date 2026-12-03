@@ -248,7 +248,7 @@ export const DAY11: Step[] = [
   { t: 'scene', id: 'D08-S011' },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null },
-  { t: 'still', image: 's/sun-inside' }, // OBOLONの黒い球が、遠くの光の玉に重なる。光が隠れて、まわりに金色の輪だけが残る
+  { t: 'still', image: 's/eclipse-ring' }, // OBOLONの黒い球が、遠くの光の玉に重なる。光が隠れて、まわりに金色の輪だけが残る
   { t: 'bgm', track: 'eclipse' }, // 音楽が、静かに始まる
   { t: 'se', sound: 'magic' }, // 金色の輪から、光の粒が、雪のように降ってくる。{neo}と{bati}に。となりで、KIMORINとピンポンくんにも
   { t: 'motes', count: 120 },
