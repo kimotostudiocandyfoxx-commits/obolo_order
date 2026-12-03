@@ -1,7 +1,5 @@
-# UI art — 2026-12-02T01:13:48.798Z
+# UI art — 2026-12-03T00:34:56.047Z
 
-Seedream 5.0 Pro / 3枚 / 約23円
+Seedream 5.0 Pro / 1枚 / 約9円
 
-- ✅ pp-show-coat
-- ✅ tk-kimorin-cough
-- ✅ tk-kimorin-cough-open
+- ✅ hatch-pinpon-sun
