@@ -253,7 +253,7 @@ export const DAY8_BEFORE: Step[] = [
 // 9日目 — 海王星（ゲームの星）
 // ---------------------------------------------------------------------------------------------------------------
 export const DAY9_BEFORE: Step[] = [
-  // M-NEPTUNE-S001 深海の都／『ナガレを越えて』
+  // M-NEPTUNE-S001 深海の都
   { t: 'scene', id: 'M-NEPTUNE-S001' },
   { t: 'bgm', track: 'morning' },
   { t: 'still', image: 's/moon-temple' }, // 〔背景 moon-temple（仮）〕
@@ -270,7 +270,7 @@ export const DAY9_BEFORE: Step[] = [
   ...rocket('海王星に着いた', 's/neptune-town'),
   // M-R352: the arrival stamp is pressed after the send, in the workshop
   { t: 'bgm', track: 'night' },
-  // 都のまん中に、巻き貝の形の建物。入口のまわりだけ、ネオンが灯っている。看板『ナガレを越えて』
+  // 灯りの入った貝の館が、いくつも並ぶ（館ごとにゲームがある）
   // 巻き貝の館の入口に、背の高い鬼のお坊さん。青いうろこの肌に、青く光る目。笠にまるいゴーグル。肩に、画面のついた古いラジカセ
   { t: 'sprite', image: 'onimonk' },
   { t: 'say', who: 'オニモンク', text: '海王星へ、ようこそ。わしは、オニモンク。この都の、遊びの番人じゃ。' },
@@ -282,22 +282,9 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……海の底に、遊ぶためだけの都、ですか。' },
   { t: 'sprite', image: null },
-  // 巻き貝の館の奥の丸い部屋。壁いっぱいの画面に、すごろくの地図。星のマスが並び、灰色の嵐がゆっくり回っている
-  { t: 'still', image: 's/neptune-islands', fade: 0.8 },
-  { t: 'notice', text: '『ナガレを越えて』｜結社が作った、遊べる見本です。主人公は、{neo}の小さな姿。1ステージ1〜2分。失敗しても、その場からやり直せます。結果は「クリア」だけが出ます。遊ぶのに、マナは使いません' },
-  { t: 'choice', key: 'neptune_pick', options: [{ label: '遊んでみる', goto: 'n-trial' }, { label: '今は、見るだけ', goto: 'n-none' }] },
-  { t: 'label', id: 'n-trial' },
-  // 地図の土星のマスに、小さな{neo}が乗る → 土星のステージ（〈次〉〈まだ見てるの？〉…）→ コロリンが歌う → 〔画面：クリア〕
-  { t: 'l2', what: 'm-nagare' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '……{neo}の声で、遊べた！' },
-  { t: 'goto', id: 'n-join' },
-  { t: 'label', id: 'n-none' },
-  { t: 'set', key: 'f_m_neptune_trial', value: 'none' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……では、また今度。館は、逃げませんね。' },
-  { t: 'label', id: 'n-join' },
-  { t: 'sprite', image: null },
+  // M-R405/M-R406 (client 2026-12-03): 『ナガレを越えて』 is gone — three games touched on the shell houses, then on
+  { t: 'homestage', planet: 'neptune', stage: 'pop', pops: 3 },
+  { t: 'set', key: 'f_m_neptune_touched', value: 'true' },
 
   // M-NEPTUNE-S002 {neo}のゲームを作る
   { t: 'scene', id: 'M-NEPTUNE-S002' },

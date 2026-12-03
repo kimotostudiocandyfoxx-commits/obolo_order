@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AtelierScreen } from '@/components/atelier/AtelierScreen';
-import { SaturnStage } from '@/components/neptune/NagareTrial';
 import { VoiceField } from '@/components/onboarding/StoryExtras';
 import { NeoOwl } from '@/components/uranus/NeoOwl';
 import { type Book, loadDrawer, putInDrawer } from '@/components/uranus/drawer';
@@ -33,7 +32,7 @@ import { LineIcon } from '@/components/LineIcon';
 export type AfterWhat =
   | 'm-goods' | 'm-publish-goods' | 'm-shop' | 'm-shop-locked'
   | 'm-story-seed' | 'm-story-cards' | 'm-story-write' | 'm-picturebook' | 'm-publish-book'
-  | 'm-nagare' | 'm-game-seed' | 'm-game-cards' | 'm-game-play' | 'm-publish-game';
+  | 'm-game-seed' | 'm-game-cards' | 'm-game-play' | 'm-publish-game';
 
 type Done = (a: Record<string, string>) => void;
 type Art = { text: string; url: string | null };
@@ -613,56 +612,6 @@ function PublishBook({ v, lessonApi, onDone, scope }: { v: StoryVars; lessonApi?
 
 // --- 海王星：ゲーム ----------------------------------------------------------------------------------------------
 
-/** 『ナガレを越えて』: little {neo} hops onto the Saturn square, the Saturn stage, 〔画面：クリア〕 */
-function Nagare({ v, onDone }: { v: StoryVars; onDone: Done }) {
-  const [phase, setPhase] = useState<'map' | 'stage' | 'clear'>('map');
-  useEffect(() => {
-    if (phase !== 'map') return;
-    const t = setTimeout(() => setPhase('stage'), 1800);
-    return () => clearTimeout(t);
-  }, [phase]);
-  const face = v.lookChibi || v.look;
-  return (
-    <div className="absolute inset-0 z-[12] bg-[#020b16] text-cyan-50">
-      {phase === 'map' && (
-        <div className="flex h-full items-center justify-center">
-          <div className="relative flex items-center gap-6">
-            {['土星', '…', '…'].map((sq, k) => (
-              <div key={k} className="flex flex-col items-center">
-                <span className={`flex h-12 w-12 items-center justify-center rounded-full text-xl ${k === 0 ? 'bg-amber-300 text-amber-950' : 'bg-stone-700/80 text-stone-400'}`}>{k === 0 ? '★' : '▦'}</span>
-                <span className="text-[10px] text-cyan-50/70">{sq}</span>
-              </div>
-            ))}
-            <span className="absolute -top-12 left-0 animate-bounce">
-              {face ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={face} alt="" className="h-10 w-10 rounded-full border-2 border-white object-cover object-top" />
-              ) : (
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-amber-200 text-amber-900">✦</span>
-              )}
-            </span>
-          </div>
-        </div>
-      )}
-      {phase === 'stage' && <SaturnStage face={face} onClear={() => setPhase('clear')} />}
-      {/* out of the stage without clearing (as in the trial on the island: NagareTrial), so nobody is kept in it */}
-      {phase === 'stage' && (
-        <button onClick={() => onDone({ f_m_neptune_trial: 'none' })} className="absolute right-3 top-[calc(52px+env(safe-area-inset-top))] z-10 rounded-full bg-black/40 px-3 py-1 text-[11px] text-white/70">
-          とじる
-        </button>
-      )}
-      {phase === 'clear' && (
-        <div className="flex h-full flex-col items-center justify-center gap-6 px-6">
-          <p className="animate-[fadeUp_0.5s_ease-out] text-4xl font-bold tracking-[0.3em] text-amber-200 drop-shadow-[0_0_20px_rgba(255,214,120,0.8)]">クリア</p>
-          <button onClick={() => onDone({ f_m_neptune_trial: 'saturn' })} className={`${btn} max-w-xs`}>
-            つぎへ
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 let actx: AudioContext | null = null;
 function jingle() {
   try {
@@ -861,8 +810,6 @@ export function AfterStep({ what, vars: v, answers, lessonApi, onDone }: { what:
       return <PictureBookMini v={v} onDone={onDone} />;
     case 'm-publish-book':
       return <PublishBook v={v} lessonApi={lessonApi} onDone={onDone} scope={sendScopeOf('pluto', answers, v.story) ?? 'planet'} />;
-    case 'm-nagare':
-      return <Nagare v={v} onDone={onDone} />;
     case 'm-game-seed':
       return <Seed v={v} kind="game" how={answers.f_m_neptune_game ?? 'talk'} onDone={onDone} />;
     case 'm-game-cards':
