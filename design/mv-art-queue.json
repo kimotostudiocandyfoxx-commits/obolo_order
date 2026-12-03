@@ -29899,21 +29899,6 @@
       "always": false
     },
     {
-      "id": "mikiemv/k5-s13b-bath",
-      "w": 1440,
-      "h": 2560,
-      "size": [
-        1080,
-        1920
-      ],
-      "refs": [
-        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
-        "design/mv-art/out/mikiemv/bg09c-bath.jpg"
-      ],
-      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. CLOSE-UP, warm flashback: the tip of MIKIE's chrome hook dipping into steaming bath water, ripples, thick steam, her satisfied face in soft focus in the background, round black sunglasses ON).",
-      "always": false
-    },
-    {
       "id": "mikiemv/k5-s14b-fes-face",
       "w": 1440,
       "h": 2560,
