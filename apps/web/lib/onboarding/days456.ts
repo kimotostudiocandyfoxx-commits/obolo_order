@@ -94,53 +94,27 @@ export const DAY4_LIGHT: Step[] = [
   // 到着カット：緑の縞の雲が切れると、見わたすかぎりの大森林。木漏れ日の中を、光の粒が舞う
   { t: 'arrive', image: 's/arr-jupiter-canopy', caption: '木星に着いた' },
   { t: 'clock', on: true }, // the day's 88 minutes from the arrival (SYS-S001)
-  { t: 'still', image: 's/jupiter-forest' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  say('KIMORIN', 'すごい、、、神秘的な森ですね。'),
-  say('？？？', 'おい。', { voice: '大根カイザー' }),
-  say('KIMORIN', 'ん？　どこですか？'),
-  say('？？？', 'ここダ。', { voice: '大根カイザー' }),
-  { t: 'still', image: 's/jupiter-daikon' }, // 並んだ木のうち、一本だけ、幹が白くて太い。てっぺんに、青い葉の冠。大根だった
-  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-  say('KIMORIN', '……木だと、思っていました。'),
-  say('大根カイザー', 'アートの星、木星へ、ようこそダ。'),
-  say('大根カイザー', '我は、大根カイザー。この森の、主ダ。'),
+  // client 2026-12-03: no talk on arrival or on each tap — straight to the home, to touch (大根カイザー's welcome and tap
+  // lines cut; docs/story-import/cut-2026-12-03.md)
 
   // D05-S005 木星のホーム／蝶の森（推しの蝶は、着いた時から舞っている）
   { t: 'scene', id: 'D05-S005' },
   { t: 'bgm', track: 'jupiter-play' },
   { t: 'homestage', planet: 'jupiter', stage: 'oshi' },
-  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-  say('KIMORIN', 'おや。あの蝶、、、サーぽんでは、ありませんか。'),
-  say('大根カイザー', '土星で推した者たちの、アートダ。推しは、どの星にも、飛んでくるダ。'),
-  // テロップ：タップしてみよう → 蝶をタップすると、羽のアートが大きく広がる（いかチョロの蝶は、プロテインの絵）
-  { t: 'sprite', image: null },
-  { t: 'homestage', planet: 'jupiter', stage: 'pop', pops: 1 },
-  set('f_d05_touched'),
-  { t: 'sprite', image: 'kimorin-sun' },
-  say('KIMORIN', '……いかチョロさんは、絵でも、プロテインですね。'),
-  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-  say('大根カイザー', '我の蝶も、飛ばしてやるダ。我を、推すがいいダ。'),
-  say('KIMORIN', 'なぜ、上から目線なんですか。'),
-  say('大根カイザー', 'カイザーだからダ。'),
-  { t: 'sprite', image: null },
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: '大根カイザーが、推しになった', bond: true },
-  // 森の奥から、大根カイザーの蝶が加わり、光って、タップをうながす（大根の油絵・水墨画・写真）
-  { t: 'homestage', planet: 'jupiter', stage: 'pop', pops: 1 },
-  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-  say('KIMORIN', '……全部、大根ですね。'),
-  say('大根カイザー', '我の推しは、我ダ。'),
-  say('大根カイザー', 'ほかのアートも見たければ、空に、上がるダ。'),
+  // テロップ：タップしてみよう → 蝶を6つタップ（土星と同じ）
+  { t: 'homestage', planet: 'jupiter', stage: 'pop', pops: 6 },
+  set('f_d05_touched'),
+  // client 2026-12-03: 再生ボタンだけが光る → 〔ショータイム〕が始まる（タップした蝶のアートが、次々に舞う）→ ホームに戻る
+  { t: 'homestage', planet: 'jupiter', stage: 'play', pops: 6 },
+  set('f_d05_showtime'),
   // テロップ：2本の指で、つまんでみよう → 上空 → テロップ：気になる広場をタップしよう → 広場に降りる
-  { t: 'sprite', image: null },
   { t: 'homestage', planet: 'jupiter', stage: 'pinch' },
   { t: 'homestage', planet: 'jupiter', stage: 'land' },
   set('f_d05_sky'),
-  { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
+  { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', '……いろんな絵が、ありますね。私も、アートを作ってみたいです。'),
-  say('大根カイザー', 'アートも、魔法で、作るダ。月へ、戻るダ。'),
-  say('KIMORIN', 'また、月ですか。'),
   ...toMoon,
 
   // D05-S007 {bati}とのチャットで、はじめてのアート
@@ -219,58 +193,34 @@ export const DAY5_LIGHT: Step[] = [
   // D06-S002 水星へ／冷蔵庫のフリージー
   ...liftOff('D06-S002'),
   { t: 'still', image: 's/rocket-over-sea' }, // 雲の下は、見わたすかぎりの青い海
-  { t: 'sprite', image: 'kimorin-sun' },
-  say('KIMORIN', '着陸しようにも、全部、海やん。'),
-  say('KIMORIN', '……失礼。'),
-  { t: 'sprite', image: null },
+  // client 2026-12-03: no talk on arrival or on each tap (KIMORIN's sea joke, フリージー's welcome and tap lines cut)
   { t: 'still', image: 's/mercury-ice' }, // 海の向こうに、白く光る氷の大陸。ロケットが着陸する
   { t: 'se', sound: 'arrive' },
   { t: 'clock', on: true },
   { t: 'bgm', track: 'mercury' },
   { t: 'caption', text: '水星に着いた' },
-  { t: 'sprite', image: 'kimorin-sun' },
-  say('KIMORIN', 'うー、寒い。……もしかして、近くに、冷蔵庫がいますか？'),
-  say('？？？', 'その通りだ。', { voice: 'フリージー' }),
-  { t: 'sprite', image: ['freezy', 'kimorin-sun'] }, // 氷の上に、白い冷蔵庫が一台。ぶーん、と鳴っている
-  say('フリージー', '音楽の星、水星へ、ようこそ。'),
-  say('フリージー', '俺は、フリージーだ。'),
 
   // D06-S005 水星のホーム／音楽の船の海（推しの船は、もう来ている）
   { t: 'scene', id: 'D06-S005' },
   { t: 'bgm', track: 'mercury-play' },
   { t: 'homestage', planet: 'mercury', stage: 'oshi' },
-  { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
-  say('フリージー', '水星では、曲が、船になって、やってくる。'),
-  say('KIMORIN', '推しの船ですね。もう、分かっています。'),
-  say('フリージー', '話が、早いな。なら、俺の船も、来させてやる。'),
-  { t: 'sprite', image: null },
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'フリージーが、推しになった', bond: true },
-  { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
-  say('フリージー', '言葉はな、音に乗せると、百倍、届く。'),
-  say('KIMORIN', '百倍。根拠は？'),
-  say('フリージー', '聴けば、わかる。'),
-  // テロップ：タップしてみよう → フリージーの船が光る。タップすると、ぶーんという低い音から始まる、しっとりした歌
-  { t: 'sprite', image: null },
+  // テロップ：タップしてみよう → 船が光る。タップすると、その船の歌
   { t: 'homestage', planet: 'mercury', stage: 'pop', pops: 1 },
   set('f_d06_touched'),
+  // 〔Bluenaにしまう〕：朝もらったBluenaに、気に入った曲をしまう（KIMORINの一言だけ残す）
   { t: 'sprite', image: 'kimorin-sun' },
-  say('KIMORIN', '……冷蔵庫の歌で、泣きそうです。'),
   say('KIMORIN', 'この曲、とっておきたいですね。……そうだ、朝もらった、Bluenaです。'),
-  // 〔Bluenaにしまう〕：船の帆のジャケットが光になって、Bluenaへ吸いこまれる
   { t: 'se', sound: 'sparkle' },
   set('f_d06_bluena_save'),
   say('KIMORIN', 'これで、いつでも聴けますね。'),
-  say('KIMORIN', '私も、しまっておきます。泣きたい夜のために。'),
-  { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
-  say('フリージー', 'ほかの曲は、空から探せ。'),
   { t: 'sprite', image: null },
   { t: 'homestage', planet: 'mercury', stage: 'pinch' },
   { t: 'homestage', planet: 'mercury', stage: 'land' },
   set('f_d06_sky'),
-  { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
+  { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', '……私も、自分の声で、歌ってみたくなりました。'),
-  say('フリージー', 'なら、月へ、戻れ。'),
   ...toMoon,
 
   // D06-S006 {bati}とのチャットで、はじめての曲
@@ -340,11 +290,7 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'caption', text: '火星に着いた' },
   { t: 'cam', move: 'out' },
   { t: 'still', image: 's/mars-screens', fade: 1 },
-  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] }, // 黒い大画面の陰から、カバがのっそり。頭に小さな冠、首からメガホン
-  say('ヒポキン', '映像の星、火星へ、ようこそ。俺は、ヒポキン。'),
-  say('ヒポキン', '……ちょうどいい時に、来たな。'),
-  say('ヒポキン', '今日は、MIKIE⭐︎DRILLの新曲が、公開される日だ！'),
-  say('KIMORIN', 'みきえ、、、どりる？'),
+  // client 2026-12-03: ヒポキン's welcome cut — straight to the town screens
   // 町じゅうの塔の画面が、いっせいにピンクに光る。どの画面にも、3、2、1 → 『MIKIE⭐︎ドリル』のMV（約108秒・ソロ）
   { t: 'sprite', image: null },
   { t: 'still', image: 's/d6-mars-pink', fade: 0.4 },
@@ -366,9 +312,6 @@ export const DAY6_LIGHT: Step[] = [
   say('KIMORIN', '……母さん？'),
   say('KIMORIN', 'いや、どう見ても、私の母じゃありませんか。'),
   say('MIKIE⭐︎DRILL', '母じゃない。MIKIE⭐︎DRILLよ。'),
-  { t: 'sprite', image: ['hipokin', 'mikie'] },
-  say('ヒポキン', 'ほ、本人！？'),
-  { t: 'sprite', image: ['mikie', 'kimorin-sun'] },
   say('KIMORIN', '母さん、なぜ、火星に、、、どういう仕組みで、、、'),
   say('MIKIE⭐︎DRILL', '仕組みなんて、どうでもいいの。大事なのは、ノリよ。'),
   say('MIKIE⭐︎DRILL', 'それから、あんた。名前に、星くらい、付けなさい。地味なのよ。'),
@@ -383,34 +326,20 @@ export const DAY6_LIGHT: Step[] = [
   // D07-S003 火星のホーム／「次は、あんたの番よ。」（推しのUFOは、もう飛んでいる）
   { t: 'scene', id: 'D07-S003' },
   { t: 'homestage', planet: 'mars', stage: 'oshi' },
-  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
-  say('ヒポキン', '火星では、映像が、UFOに乗って、飛んでくる。'),
-  say('KIMORIN', '……また、増えましたね。にぎやかです。'),
-  { t: 'sprite', image: ['mikie', 'hipokin'] },
-  say('MIKIE⭐︎DRILL', '推しなさい。私を。'),
-  say('ヒポキン', '……俺も、頼む。'),
-  { t: 'sprite', image: null },
+  // client 2026-12-03: the residents' home talk and tap lines cut (ヒポキン, MIKIE's 「推しなさい」)
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'ヒポキン、MIKIE⭐︎DRILLが、推しになった', bond: true },
   // テロップ：タップしてみよう → MIKIEのUFOが光る。タップすると、空いっぱいに、さっきのMV（2回目なので〔スキップ〕あり）
   { t: 'homestage', planet: 'mars', stage: 'pop', pops: 1 },
   set('f_d07_touched'),
-  { t: 'sprite', image: 'kimorin-sun' },
-  say('KIMORIN', '……もう一回、見てしまいました。'),
-  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
-  say('ヒポキン', 'ほかのやつの映像は、空から探せ。'),
-  { t: 'sprite', image: null },
   { t: 'homestage', planet: 'mars', stage: 'pinch' },
   { t: 'homestage', planet: 'mars', stage: 'land' },
   set('f_d07_sky'),
+  // the block's climax line stays (M-R401)
   { t: 'sprite', image: ['mikie', 'kimorin-sun'] },
-  say('MIKIE⭐︎DRILL', 'で、あんたたち。見てるだけ？'),
   say('MIKIE⭐︎DRILL', '次は、あんたの番よ。魔法で、ド派手なムービー、作ってきなさい。'),
   say('KIMORIN', '……私にも、あんなムービーが、作れるのでしょうか。'),
   say('MIKIE⭐︎DRILL', '作れるか、じゃないの。ノリで、唱えるのよ。'),
-  say('MIKIE⭐︎DRILL', '私は、ここに住むわ。派手でいいじゃない、火星。'),
-  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
-  say('ヒポキン', 'ムービーの魔法は、月で唱えるもんだ。行ってこい。'),
   ...toMoon,
 
   // D07-S004 {bati}とのチャットで、はじめてのムービー／コンパス

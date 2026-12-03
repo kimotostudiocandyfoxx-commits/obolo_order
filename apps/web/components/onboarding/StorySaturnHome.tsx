@@ -39,6 +39,9 @@ export function cypherHeardMs(pops: number): number {
  * (the sky is the sample's, as in the other story homes); {neo}'s own place and record stay hidden (M-R368: マイレコード
  * from the second visit), the sky is allowed from this first visit (M-R395).
  */
+/** client 2026-12-03: how long 「ショータイム！」 stays when Jupiter's ▶ is pressed */
+const SHOWTIME_TELOP_MS = 1800;
+
 export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet = 'saturn' }: { stage: HomeStage; waiting: boolean; pops?: number; neo: string; onDone: () => void; /** M-R401: Jupiter / Mercury / Mars the same way, at the resident's place */ planet?: StageHomePlanet }) {
   const firstHome = HOME_HAS_OSHI.has(stage) ? 'oshi' : 'empty';
   const view = useMemo(() => storyHome(planet, planet === 'saturn' ? 'takoyaki' : 'host', { neo, firstHome }), [planet, neo, firstHome]);
@@ -140,7 +143,29 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
     }
   };
   const story = useMemo<HomeStory>(() => ({ sky: HOME_SKY.has(stage), playOnly: waiting && stage === 'play' && !cypher, dropIn: true, command }), [stage, waiting, cypher, command]);
-  const hint = waiting && stage === 'pop' && popped === 0 ? 'タップしてみよう' : waiting && stage === 'land' ? (landed === 0 ? '気になる広場をタップしよう' : landed === 1 ? 'コロリンをタップしてみよう' : null) : null;
+  // client 2026-12-03: on Jupiter the ▶ after the six taps starts a 〔ショータイム〕 (Saturn's is the cypher, said by the sister)
+  const showtime = planet === 'jupiter' && waiting && stage === 'play';
+  const [showStart, setShowStart] = useState(false);
+  useEffect(() => {
+    if (!showtime || !cypher) return setShowStart(false);
+    setShowStart(true);
+    const t = setTimeout(() => setShowStart(false), SHOWTIME_TELOP_MS);
+    return () => clearTimeout(t);
+  }, [showtime, cypher]);
+  const hint =
+    waiting && stage === 'pop' && popped === 0
+      ? 'タップしてみよう'
+      : waiting && stage === 'pop' && planet !== 'saturn' && popped > 0 && popped < pops
+        ? `あと${pops - popped}つ、タップしてみよう`
+        : showtime && !cypher
+          ? '▶を押すと、ショータイムが始まるよ'
+          : waiting && stage === 'land'
+            ? landed === 0
+              ? '気になる広場をタップしよう'
+              : landed === 1
+                ? 'コロリンをタップしてみよう'
+                : null
+            : null;
   return (
     <div
       className={`absolute inset-0 overflow-hidden bg-[#04050d] ${waiting ? 'z-[40]' : 'pointer-events-none z-[3]'}`}
@@ -152,6 +177,12 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
       data-cypher={cypher ? '1' : '0'}
     >
       <PlanetTemplateHome planet={planet} view={view} me={me} hooks={hooks} onEvent={onEvent} firstVisit story={story} />
+      {showStart && (
+        <div className="pointer-events-none absolute inset-x-0 top-[38%] z-[210] text-center text-[34px] font-black tracking-[0.2em] text-amber-100 [text-shadow:0_0_18px_rgba(255,200,110,.9),0_2px_6px_#000]" style={{ animation: 'showIn .6s cubic-bezier(.2,1.6,.4,1) both' }} data-testid="story-home-showtime">
+          <style>{'@keyframes showIn{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}'}</style>
+          ショータイム！
+        </div>
+      )}
       {hint && (
         <div className="pb-safe pointer-events-none absolute bottom-6 left-1/2 z-[210] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-sm font-black text-white shadow" data-testid="story-home-telop">
           {hint}
