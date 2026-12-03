@@ -31196,6 +31196,501 @@
         "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
       ],
       "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet), pale and stiff, slowly pointing toward the back of the room (off-screen), avoiding eye contact. BACKGROUND: the FRONT of the classroom as in the classroom-front reference: the clean green blackboard, softly out of focus. "
+    },
+    {
+      "id": "mikiemv/kp-o01-silhouette",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. WIDE-ISH SHOT in a dark glossy studio: a single hard white spotlight from above on MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, standing still, mostly in silhouette, haze, her shadow long on the glossy black floor, the chrome edges catching the light."
+    },
+    {
+      "id": "mikiemv/kp-o02-hook",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MACRO CLOSE-UP: a polished chrome pirate hook (a woman's right forearm in a crystal jacket sleeve) slowly turning, a star-shaped glint of light sliding along its curve, magenta and cyan reflections, black background."
+    },
+    {
+      "id": "mikiemv/kp-o03-drillstep",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. LOW MACRO at floor level: a huge stepped conical gunmetal drill (a woman's right foot) stamping down on a glossy black stage floor, a burst of bright sparks and haze, a white high-top sneaker beside it, magenta rim light."
+    },
+    {
+      "id": "mikiemv/kp-o04-necklace",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MACRO CLOSE-UP: a big sparkling diamond necklace on a hot-pink silk blouse, diamonds catching white strobe light with star flares, shallow focus, black crystal jacket edges."
+    },
+    {
+      "id": "mikiemv/kp-o05-glasses",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. EXTREME CLOSE-UP of MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool: the round black sunglasses filling the frame, neon magenta and cyan lights reflected in the lenses, perfectly still face."
+    },
+    {
+      "id": "mikiemv/kp-o06-tunnel",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-tunnel.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. SLOW-MOTION MEDIUM-FULL SHOT, symmetrical: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, walking toward the camera down a tunnel of neon light lines, wind moving her hair and jacket, the gatling heavy on her arm, the drill foot striking the reflective floor."
+    },
+    {
+      "id": "mikiemv/kp-o07-pose1",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM CLOSE-UP: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, raising the chrome hook slowly beside her face, a strong white backlight and magenta fill, haze."
+    },
+    {
+      "id": "mikiemv/kp-o08-pose2",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. LOW-ANGLE MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, the hook crossed over the gatling in front of her chest, looking down at the camera, cyan strobe behind, lens flare."
+    },
+    {
+      "id": "mikiemv/kp-o09-pose3",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP in PROFILE: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, the hook resting under her chin, sharp rim light outlining her profile and the sunglasses, deep black background."
+    },
+    {
+      "id": "mikiemv/kp-o10-perform",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM SHOT, idol performance: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, rapping coolly into the camera with minimal movement, lips slightly parted mid-lyric, one hook gesture, coloured beams and haze behind."
+    },
+    {
+      "id": "mikiemv/kp-o11-perform-cu",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP, idol performance: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, head slightly tilted, rapping with a cool restrained attitude, magenta light on one side of her face, cyan on the other."
+    },
+    {
+      "id": "mikiemv/kp-o12-snow",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-snow.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, standing alone on a snowy Hokkaido road at blue hour, snowflakes falling around her, her breath visible, a hot-pink glow on the horizon behind her."
+    },
+    {
+      "id": "mikiemv/kp-o13-seoul",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-seoul.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM SHOT, slight low angle: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, walking through a rain-slick neon street at night, blurred neon colour shapes behind her (no readable letters), reflections at her feet."
+    },
+    {
+      "id": "mikiemv/kp-o14-diamonds",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM CLOSE-UP, slow motion: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, standing still while countless sparkling diamonds rain down around her and bounce off the glossy floor, white strobes, star flares."
+    },
+    {
+      "id": "mikiemv/kp-o15-laundry",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kr-bg-home.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. SLOW-MOTION shot, backlit by the golden late-afternoon sun: a polished chrome pirate hook (a woman's forearm in a pink sleeve) hanging a white bedsheet on a laundry pole in front of an old wooden Japanese house, the sheet billowing and glowing, lens flare."
+    },
+    {
+      "id": "mikiemv/kp-o16-daikon",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kp-bg-neonkitchen.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. SLOW-MOTION product-style shot in a dark neon-lit kitchen: thin translucent slices of white daikon radish floating in mid-air after being sliced by a polished chrome pirate hook, droplets glittering, magenta and cyan rim light, black background."
+    },
+    {
+      "id": "mikiemv/kp-o17-steam",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MOODY CLOSE-UP: a polished chrome pirate hook holding a white towel, wrapped in soft clouds of warm steam, magenta and cyan light glowing through the steam, deep black background. Only the hook and towel, no body visible."
+    },
+    {
+      "id": "mikiemv/kp-o18-fes",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-fes.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. SHOT FROM BEHIND on the stage: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, seen from behind and slightly to the side, standing at the edge of a gigantic EDM festival stage facing a sea of fans with raised hands, lasers and pyro sparks, confetti, the hook raised high."
+    },
+    {
+      "id": "mikiemv/kp-o19-bottles",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MACRO CLOSE-UP: four seasoning bottles without labels (soy sauce, mayonnaise, ketchup, oil) plugged into the feed of a gunmetal six-barrel gatling gun, rotating, magenta and cyan reflections, haze."
+    },
+    {
+      "id": "mikiemv/kp-o20-splash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kp-bg-neonkitchen.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. SLOW-MOTION product-style shot: streams of dark soy sauce and creamy white mayonnaise splashing into a hot black frying pan, crowns of droplets frozen in mid-air, magenta and cyan rim light, steam, black background."
+    },
+    {
+      "id": "mikiemv/kp-o21-kitchen",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-neonkitchen.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, in a dark neon-lit old kitchen, aiming the gatling at a frying pan on the stove, seasoning streaming from its barrels, light beams cutting through haze, a mirror ball glinting."
+    },
+    {
+      "id": "mikiemv/kp-o22-boy",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM CLOSE-UP, K-pop concept photo: the boy from the reference sheet in his navy school blazer and red tie, standing coolly with hands in pockets, serious gaze into the camera, magenta backlight, haze, glossy black studio."
+    },
+    {
+      "id": "mikiemv/kp-o23-girl",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM CLOSE-UP, K-pop concept photo: the girl from the reference sheet (brown ponytail, beige cardigan, navy blazer, red ribbon), arms crossed, cool serious gaze into the camera, cyan backlight, haze, glossy black studio."
+    },
+    {
+      "id": "mikiemv/kp-o24-teacher",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-teacher.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM CLOSE-UP, K-pop concept photo: the teacher from the reference sheet (salt-and-pepper hair, beige knit vest, white shirt, brown tie), adjusting his tie, cool serious gaze into the camera, white strobe backlight, haze, glossy black studio."
+    },
+    {
+      "id": "mikiemv/kp-o25-sparks",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MACRO CLOSE-UP: a huge stepped conical gunmetal drill spinning at full speed, a fountain of bright orange sparks spraying, motion blur on the spirals, dark background with magenta haze."
+    },
+    {
+      "id": "mikiemv/kp-o26-tomato",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-home.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM SHOT at golden sunset: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, NO sunglasses, her eyes visible, a calm piercing gaze, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, in a tomato garden in front of an old wooden house, her drill foot boring into the soil, a ripe tomato plant in her hand, warm backlight, lens flare, cool and calm."
+    },
+    {
+      "id": "mikiemv/kp-o27-reveal",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. EXTREME CLOSE-UP: MIKIE (face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair) slowly taking off her round black sunglasses with her chrome hook, revealing her eyes for the first time, a calm piercing gaze straight into the camera, magenta rim light. The defining moment."
+    },
+    {
+      "id": "mikiemv/kp-o28-clock",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP: a simple retro wall clock with no numerals, its hands pointing exactly at five o'clock, warm sunset light across it, a hard cyan accent light, shallow focus."
+    },
+    {
+      "id": "mikiemv/kp-o29-run",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-nightcity.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. DYNAMIC MEDIUM-FULL SHOT, low angle, motion blur: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, NO sunglasses, her eyes visible, a calm piercing gaze, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, sprinting at super speed down a neon-streaked night avenue, streaks of magenta and cyan light flowing past, her hair and jacket whipping back, sparks from the drill foot."
+    },
+    {
+      "id": "mikiemv/kp-o30-run-cu",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-nightcity.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP tracking shot: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, NO sunglasses, her eyes visible, a calm piercing gaze, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, running at high speed, wind in her hair, neon light streaks behind her, focused cool expression."
+    },
+    {
+      "id": "mikiemv/kp-o31-yoga",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-yoga.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM SHOT at golden hour: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, NO sunglasses, her eyes visible, a calm piercing gaze, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, standing with arms crossed (hook and gatling folded) in front of a small glass yoga studio, warm sunset backlight and lens flare, satisfied cool calm."
+    },
+    {
+      "id": "mikiemv/kp-o32-cast",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg",
+        "design/mv-art/out/mikiemv/kd-char-teacher.jpg",
+        "design/mv-art/out/mikiemv/kp-bg-studio.jpg"
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop idol music video, glossy high-fashion editorial cinematography, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks, luxurious textures, cool and confident, never comical, no exaggerated faces. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. GROUP SHOT, K-pop album cover: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, NO sunglasses, her eyes visible, a calm piercing gaze, black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun on her left forearm with four seasoning bottles in its feed, her right foot from the ankle down a huge stepped conical gunmetal drill, exactly as her reference sheet), expressionless and cool, in the centre front, behind her the boy (navy blazer, red tie), the girl (brown ponytail, beige cardigan, red ribbon) and the teacher (beige knit vest, brown tie) from their reference sheets, all striking cool poses facing the camera, magenta and cyan backlight, haze, glossy black studio."
     }
   ],
   "redo": [
