@@ -334,7 +334,7 @@ export const DAY10_LIGHT: Step[] = [
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'MONBANが、推しになった', bond: true },
   // テロップ：タップしてみよう → obolo商店の看板が光る。店の中：公式グッズ・住人のグッズの見本（『受注生産』）
-  { t: 'homestage', planet: 'uranus', stage: 'pop', pops: 1 },
+  { t: 'homestage', planet: 'uranus', stage: 'pop', pops: 4 }, // client 2026-12-03: 4 touched, then on
   set('f_m_uranus_touched'),
   // たこ焼き柄のトートの札（作った人・素材・大きさ）。〔購入〕の鍵は f_join=pay で外れる
   { t: 'branch', key: 'f_join', cases: { pay: 'm-uranus-member' }, otherwise: 'm-uranus-locked' },

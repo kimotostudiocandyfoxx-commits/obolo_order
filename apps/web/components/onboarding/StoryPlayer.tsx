@@ -80,7 +80,7 @@ import { SealGate, sealGateSeen } from './SealGate';
 import { SignalStart } from './SignalStart';
 import { VenusLesson } from '@/components/venus/VenusLesson';
 import { tapAction, TAP_FADE } from '@/lib/onboarding/tap';
-import { bgmAt, DAY_TITLE, fill, labelIndex, mediaAt, sayText, speakerName, type PictureFx, type Speaker, type Step, type StoryVars, type TimedCaption } from '@/lib/onboarding/script';
+import { bgmAt, branchTarget, DAY_TITLE, fill, labelIndex, mediaAt, sayText, speakerName, type PictureFx, type Speaker, type Step, type StoryVars, type TimedCaption } from '@/lib/onboarding/script';
 import { ChatLog, MessageBar, ReplyChips, SysLine, type Avatar, type ChatEntry, type ChatReveal } from '@/components/story/Chat';
 import { linesOf, stageOf } from '@/lib/onboarding/stage';
 import { plateFor, plateUrl, STILL_CLEAN } from '@/lib/onboarding/plates';
@@ -673,7 +673,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         else if (s.t === 'branch') {
           const val = s.key === 'f_media' ? (varsRef.current.mediaOk === false ? 'no' : 'yes') : s.key === INVITER_NOTE ? (varsRef.current.inviterMessage?.trim() ? 'yes' : 'no') : (stateRef.current.answers[s.key] ?? varsRef.current.story?.[s.key] ?? '');
           // M-R403: '*' takes any value that came back (a book's / a game's title: it was made)
-          n = labelIndex(steps, s.cases[val] ?? (val && s.cases['*']) ?? s.otherwise);
+          n = labelIndex(steps, branchTarget(s, val));
         }
         else if (s.t === 'ticket' && !s.stamp && !s.flip) {
           setTicketArt({ dest: s.dest });
