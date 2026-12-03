@@ -30726,6 +30726,38 @@
       ],
       "always": false,
       "prompt": "Photorealistic product photography for a film prop department, studio lighting, neutral grey background, sharp detail. Square 1:1 frame. No text, no letters, no logos, no watermark. PROP DESIGN SHEET of one arm-mounted weapon, shown from the side, from three-quarter front and from above: a big, realistic six-barrel rotary minigun worn on the forearm like a gauntlet, dark gunmetal and polished chrome, about 70 cm long, a motor housing with cooling vents and bolts, an inner hand grip, a forearm sleeve with straps, and a thick feed into which four seasoning bottles without labels are plugged like ammunition. Heavy, solid, highly detailed, like a real weapon prop from a big-budget film."
+    },
+    {
+      "id": "mikiemv/kd-char-mikie3",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. CHARACTER SHEET on a plain neutral studio background: the same person (same face, outfit and gatling as the SECOND reference; the drill foot as in the THIRD reference but much THICKER) as a full-body front view, a full-body three-quarter view and a bust close-up, side by side, consistent design, no other people. MIKIE: a 65-year-old Japanese woman whose FACE matches the woman in the FIRST reference photo exactly (shoulder-length softly wavy black hair, same face shape), slim, about 158 cm, realistic proportions. On her LEFT arm she wears a big, realistic gatling gun like a gauntlet: a heavy six-barrel rotary minigun in dark gunmetal and polished chrome, about as long as her whole arm, the barrels extending well past her hand, with a motor housing, cooling vents, bolts and a thick ammo feed; four seasoning bottles without labels are plugged into the feed like ammunition. It looks like a real heavy weapon, solid and detailed. Her right forearm is a sleek polished chrome pirate hook. Her legs are natural down to the ankle. From the ankle down, her RIGHT FOOT is a big, THICK polished chrome spiral drill bit pointing down to the floor: at the top it is as wide as her calf, with deep bold spiral flutes, tapering to a sharp point, heavy and powerful, a strong visual impact. The left foot wears a navy sock and a white high-top sneaker. Big diamond necklace. K-DRAMA LOOK (the transfer student): navy school blazer worn open over a hot-pink blouse, colourful floral knee-length skirt, round black sunglasses on in the full-body views, sunglasses off in the bust close-up. Completely serious, calm, unreadable expression in every view, like a mysterious lead of a prestige drama.",
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mikie2.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mikie.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kp-char-mikie3",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Ultra-stylish latest K-pop idol music video look: glossy high-fashion editorial rendering, semi-realistic and very cool, dramatic coloured stage lighting (magenta, cyan and white strobes), haze, lens flares, deep blacks, luxurious textures, confident cool attitude, never comical. Square 1:1 frame. No text, no letters, no logos, no watermark. CHARACTER SHEET on a plain neutral studio background: the same person (same face, outfit and gatling as the SECOND reference; the drill foot as in the THIRD reference but much THICKER) as a full-body front view, a full-body three-quarter view and a bust close-up, side by side, consistent design, no other people. MIKIE: a 65-year-old Japanese woman whose FACE matches the woman in the FIRST reference photo exactly (shoulder-length softly wavy black hair, same face shape), slim, about 158 cm, realistic proportions. On her LEFT arm she wears a big, realistic gatling gun like a gauntlet: a heavy six-barrel rotary minigun in dark gunmetal and polished chrome, about as long as her whole arm, the barrels extending well past her hand, with a motor housing, cooling vents, bolts and a thick ammo feed; four seasoning bottles without labels are plugged into the feed like ammunition. It looks like a real heavy weapon, solid and detailed. Her right forearm is a sleek polished chrome pirate hook. Her legs are natural down to the ankle. From the ankle down, her RIGHT FOOT is a big, THICK polished chrome spiral drill bit pointing down to the floor: at the top it is as wide as her calf, with deep bold spiral flutes, tapering to a sharp point, heavy and powerful, a strong visual impact. The left foot wears a navy sock and a white high-top sneaker. Big diamond necklace. K-POP STAGE LOOK: a tailored black cropped jacket embellished with crystals over a hot-pink silk blouse, a dark floral-print pleated skirt, round black sunglasses, the chrome hook and gatling polished like luxury jewellery, styled like a top K-pop star. Cool, confident, expressionless in every view; no smiling, no shouting.",
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie2.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie.jpg"
+      ]
     }
   ],
   "redo": []
