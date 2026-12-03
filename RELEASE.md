@@ -43,3 +43,4 @@
 - R39 2026-12-02T12:39Z 867874a0 — Day 3 Saturn per M-R395/396/398: the finished rocket MV with subtitles and pose overlays, the new home flow in the cinema, いかチョロ's new voice, the siblings' tips; bigger persona picks; day 2 bedtime line; dachi scene in the great hall
 - R40 2026-12-03T00:29Z aa4267e8 — R40: Day 2 pair staging (equal heights, the speaker steps in), MONBAN crossfade, glass bubbles in member chats (M-R399)
 - R41 2026-12-03T02:03Z d21695b0 — R41: Day 3 per the client (walk to the rocket, Saturn talk in the MV art, takoyaki mouths, protein, own backs, paged subtitles, tap mic, first kororin opened and flown by itself, the great hall end per M-R400), Bati's first question and name voices, MV v3
+- R42 2026-12-03T05:04Z 5ad95624 — R42: days 4–11 rebuilt (M-R401, M-R403, M-R402), new arrival cuts, background checks, safe resume across script changes, MV pompoms on the hands
