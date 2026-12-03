@@ -29716,6 +29716,98 @@
       ],
       "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. the homeroom teacher (mid-50s, beige knit vest, white shirt, brown tie) slides open the FRONT sliding door next to the blackboard and strides in cheerfully, one hand raised, holding a thin attendance book, big smile, seen from the students' seats. IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows. CAMERA DIRECTION: the camera is behind the seated students at the back half of the room, so we see the BACKS of their heads and shoulders, all facing the blackboard and the teacher; nobody faces the camera.",
       "always": false
+    },
+    {
+      "id": "mikiemv/k4-s02b-girl",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-s.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. Render in the SERIOUS semi-realistic version (like the serious reference sheet): realistic facial structure, dramatic cinematic lighting with strong contrast and rim light, cooler colour grade, tense atmosphere. EXTREME CLOSE-UP of the girl's face (serious version), totally deadpan, frozen, eyes wide, holding her breath, dramatic side light. CAMERA DIRECTION (very important): the camera is at the FRONT of the classroom on the blackboard side, so the seated student FACES THE CAMERA; behind the student is the BACK wall of the classroom like the background reference (plain wall, cork notice board, small wooden cubby lockers, windows on the RIGHT of the frame). NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-s07-front-boy",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mob.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. Render in the SERIOUS semi-realistic version (like the serious reference sheet): realistic facial structure, dramatic cinematic lighting with strong contrast and rim light, cooler colour grade, tense atmosphere. CLOSE-UP of a front-row classmate boy (black hair, from the classmates sheet) leaning back in his chair, terrified, sweating, eyes wide, MIKIE's blurred shoulder in the foreground. CAMERA DIRECTION (very important): the camera is at the FRONT of the classroom on the blackboard side, so the seated student FACES THE CAMERA; behind the student is the BACK wall of the classroom like the background reference (plain wall, cork notice board, small wooden cubby lockers, windows on the RIGHT of the frame). NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-s10-hook-girl",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-s.jpg",
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. Render in the SERIOUS semi-realistic version (like the serious reference sheet): realistic facial structure, dramatic cinematic lighting with strong contrast and rim light, cooler colour grade, tense atmosphere. CLOSE-UP of the girl (serious version) sitting at her own desk, frozen stiff, eyes wide, as MIKIE's gleaming chrome pirate hook enters the frame from the side and hovers right next to her cheek. CAMERA DIRECTION (very important): the camera is at the FRONT of the classroom on the blackboard side, so the seated student FACES THE CAMERA; behind the student is the BACK wall of the classroom like the background reference (plain wall, cork notice board, small wooden cubby lockers, windows on the RIGHT of the frame). NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-s18-mayo",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-s.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. Render in the SERIOUS semi-realistic version (like the serious reference sheet): realistic facial structure, dramatic cinematic lighting with strong contrast and rim light, cooler colour grade, tense atmosphere. CLOSE-UP of the hero boy (serious version) sitting at his desk, his face splattered with white mayonnaise and dark soy sauce dripping down, totally deadpan, eyes opened wide in silent shock, droplets frozen in the air. CAMERA DIRECTION (very important): the camera is at the FRONT of the classroom on the blackboard side, so the seated student FACES THE CAMERA; behind the student is the BACK wall of the classroom like the background reference (plain wall, cork notice board, small wooden cubby lockers, windows on the RIGHT of the frame). NO blackboard anywhere in the picture.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-s09-party",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. MEDIUM SHOT: MIKIE (exactly as her reference sheet: 65-year-old woman, shoulder-length wavy black hair, navy school blazer open over a hot-pink blouse, colourful floral knee-length skirt, big diamond necklace, chrome pirate hook as the RIGHT forearm, chrome gatling gun with four seasoning bottles as the LEFT forearm, chrome drill bit instead of the RIGHT foot below the ankle, white sneaker on the left foot, round black sunglasses ON) throws both arms up in a party pose (hook and gatling raised high) at the front of the classroom, a burst of colourful light and confetti behind her, joyful energy, low angle. CAMERA DIRECTION: MIKIE stands at the FRONT of the classroom facing the students, so the camera is among the students and BEHIND HER is the green blackboard and the podium. No desks behind her.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k4-s19-drill-desk",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-d.jpg",
+        "design/mv-art/out/mikiemv/char-boy-s.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image. No text. CLOSE-UP from the side at desk height: MIKIE's leg (bottom of her colourful floral skirt, bare shin) ending in a chrome spiral drill bit is planted firmly on top of the hero boy's school desk with a thud, a small crack in the desk top around the drill tip. The hero boy sits behind the desk, upright, his face (serious version, deadpan, eyes wide, cold sweat) and both hands frozen on the desk top on either side of the drill; his head is well clear of the drill. Behind him the back wall of the classroom, softly blurred.",
+      "always": false
     }
   ],
   "redo": []
