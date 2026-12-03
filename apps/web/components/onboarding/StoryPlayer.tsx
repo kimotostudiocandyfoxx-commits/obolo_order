@@ -70,6 +70,7 @@ import { fastTap, swallowClick } from '@/lib/story/fastTap';
 import { hasNames, LineVoice, loadMix, saveMix, setSceneBatiVoiceEgg, VOICE_DIP, type Mix } from '@/lib/story/lineVoice';
 import { useNameVoices } from '@/lib/story/useNameVoices';
 import { nameLineAfter, nameVoiceNow } from '@/lib/story/nameVoiceNow';
+import { voiceKey } from '@/lib/story/voice';
 import { FilmReel } from './FilmReel';
 import { SaturnLesson } from '@/components/saturn/SaturnLesson';
 import { SealGate, sealGateSeen } from './SealGate';
@@ -2605,6 +2606,21 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           onSend={async (n) => {
             await onBatiName?.(n);
             remember('batiName', n);
+            // client 2026-12-03 (「バティの名前が再生されてない」): the next lines of others with {bati} in them (OBOLON's
+            // 「{bati}は、旅をするごとに…」) are voiced now with the new name, while {bati} says its own and the card shows
+            const vc = voice.current;
+            if (vc) {
+              const names = Object.fromEntries(Object.entries({ name: v.name, neo: v.neo || v.name, bati: n, food: v.batiFood, inviter: v.inviter }).filter(([, x]) => typeof x === 'string' && x.trim()));
+              const ahead = steps.slice(iRef.current + 1, iRef.current + 60).flatMap((s) => (s.t === 'say' && s.who !== 'バティ' && s.text.includes('{bati}') ? [s] : [])).slice(0, 3);
+              for (const s of ahead) {
+                const who = s.voice ?? s.who;
+                void nameVoiceNow((b) => getApi().lineVoiceNow(b), { names, key: voiceKey(s.who, undefined, s.text) }, 20_000, (u) => vc.addQuick(who, s.text, u)).then((u) => {
+                  if (!u) return;
+                  vc.addQuick(who, s.text, u);
+                  void vc.prefetch(who, s.text).catch(() => undefined);
+                });
+              }
+            }
             addLine({ id: `n${i}`, kind: 'me', text: n });
             run(iRef.current + 1);
           }}

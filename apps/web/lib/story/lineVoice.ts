@@ -190,6 +190,11 @@ export class LineVoice {
     this.quick = url ? { [voiceKey(who, undefined, text)]: url } : {};
   }
 
+  /** one more line made at once kept beside the others (client 2026-12-03: the lines with {bati}'s new name) */
+  addQuick(who: string, text: string, url: string) {
+    this.quick = { ...this.quick, [voiceKey(who, undefined, text)]: url };
+  }
+
   private own(who: string, text: string, act?: string): string | undefined {
     return this.personal[voiceKey(who, act, text)] ?? this.personal[voiceKey(who, undefined, text)] ?? this.quick[voiceKey(who, undefined, text)];
   }

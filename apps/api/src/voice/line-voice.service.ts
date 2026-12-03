@@ -284,7 +284,8 @@ export class LineVoiceService implements OnModuleInit {
     const nl = await this.lines();
     if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY)) return done(null, 'no voice service');
     const listed = nl.lines[body.key];
-    if (!listed?.text.includes('{name}')) return done(null, 'not a name line');
+    // M-R350 the member's name; client 2026-12-03: {bati}'s too (OBOLON says it right after it is given)
+    if (!listed || !/\{(name|bati)\}/.test(listed.text)) return done(null, 'not a name line');
     const batiRef = this.cfg.FISH_API_KEY && this.batiVoice && listed.who === BATI ? await this.batiVoice.voiceOf(userId).catch(() => null) : null;
     const it = this.itemFor(nl, body.key, await this.spokenNames(userId, body.names), batiRef, userId, origin);
     if (!it) return done(null, 'names missing');
