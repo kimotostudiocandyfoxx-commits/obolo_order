@@ -11,7 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { realLessonApi } from '@/lib/onboarding/lessonApi';
 import { joinFlags } from '@/lib/onboarding/joinFlags';
 import { madeFrom } from '@/lib/onboarding/made';
-import { clearDay, loadDay, saveDay } from '@/lib/onboarding/progress';
+import { clearDay, loadDay, resumePlace, saveDay, withPlace } from '@/lib/onboarding/progress';
 import { useSpaceClock } from '@/lib/onboarding/spaceClock';
 import type { DayStory } from '@/lib/onboarding/stories';
 import { clearLookDraft } from './LookMaker';
@@ -57,7 +57,9 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
 
   useEffect(() => {
     if (!me) return;
-    setSaved(loadDay(day, me.id));
+    // client 2026-12-03: a save made in another version of the day's script resumes at its scene (or the day's start)
+    setSaved(resumePlace(loadDay(day, me.id), story.steps, day));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, me]);
 
   // client 2026-12-03: on day 3 (the Saturn MV), the hands of the cut-outs made before hands were looked for — found
@@ -105,7 +107,7 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
     void getApi().lookChibi().then(setMe).catch(() => undefined);
   }, [me, setMe]);
 
-  const onProgress = useCallback((p: StoryProgress) => me && saveDay(day, me.id, p), [day, me]);
+  const onProgress = useCallback((p: StoryProgress) => me && saveDay(day, me.id, withPlace(p, story.steps)), [day, me, story.steps]);
   const onEnd = useCallback(
     (answers: Record<string, string>) => {
       if (!me) return;
