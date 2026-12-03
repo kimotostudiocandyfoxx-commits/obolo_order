@@ -28984,6 +28984,22 @@
       ],
       "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. the hero boy (dark-brown messy hair, first reference sheet) has just slid open the BACK corridor-side sliding door of the classroom and peeks in, breathing hard, a huge relieved grin; seen from inside the classroom near the window side, so the door is at the BACK of the room: the blackboard is far away at the other end of the room, NOT next to the door; Classmates in the same uniform (from the classmates sheet) fill the other seats. Some classmates turn their heads to look at him. The teacher's podium at the front is EMPTY (no teacher). IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows.",
       "always": false
+    },
+    {
+      "id": "mikiemv/k-i04-backdoor-c",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/bg04f-class-back.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image. Characters match their reference sheets exactly. No text. OVER-THE-SHOULDER SHOT FROM THE CORRIDOR: the camera is in the school corridor right behind the hero boy (dark-brown messy hair, navy blazer, black backpack; we see his back, shoulder and the side of his relieved grinning face in the foreground). With one hand he has just slid open the classroom's BACK sliding door. Through the open door we look into the classroom FROM THE BACK, exactly like the second reference picture: rows of seated classmates seen from behind (from the classmates sheet), the window wall on the left with morning sun, and FAR AWAY at the front end of the room the green blackboard and an EMPTY teacher's podium (no teacher). The door frame frames the view.",
+      "always": false
     }
   ],
   "redo": []
