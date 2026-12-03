@@ -28,6 +28,7 @@ import { StarButton, useMarkRing } from '@/components/finds/MarkRing';
 import { openKinds } from '@/lib/atelier/unlock';
 import { useAtelierCtx } from './ctx';
 import type { RenderThread, ThreadInfo } from './threads';
+import { ownBack } from '@/lib/talk/ownBack';
 
 /** the Moon chat's three tabs (client 2026-11-24), kept in the URL as ?tab= (none = {bati}) */
 export type MoonTab = 'bati' | 'dachi' | 'bluena';
@@ -122,7 +123,8 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
   // the back stands as in the talk, only on a short screen a little lower, its head no higher than 72% down (so the
   // hall's middle row stays clear of it; the front row keeps out of its way, Strollers' `back`)
   // client 2026-11-25: your look's own back view when it is made (Me.lookBack), else the talk cast's
-  const own = me?.lookBack ?? null;
+  // client 2026-12-03: else their own look as a silhouette — never the cast's back (lib/talk/ownBack.ts)
+  const own = ownBack(me);
   const lift = hs.h ? -Math.max(0, hs.h * 0.72 - (selfBackRects(hs.w, hs.h, 0, own)[0]?.y ?? hs.h)) : 0;
   const back = hall.length || outside.length ? { rects: selfBackRects(hs.w, hs.h, lift, own), host } : undefined;
   return (

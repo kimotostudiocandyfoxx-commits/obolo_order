@@ -12,7 +12,7 @@ import { ownFigure, ownFigureOrLook, peopleOf } from '@/lib/planetTemplate/peopl
 import { emptyHome, liveHomeShows, SAMPLE_OWN_FIGURE, templateSample } from '@/lib/planetTemplate/sample';
 import { samplePast } from '@/lib/planetTemplate/saturn';
 import { apiSky, sampleSky, songOf } from '@/lib/planetTemplate/sky';
-import { viewsOf } from '@/lib/story/views';
+import { ownBack } from '@/lib/talk/ownBack';
 
 /** the sample's you, dancing out of your house on Mercury's ▶ (the prototype's picture) */
 const SAMPLE_DANCE = '/planets/sample/dance-user.webp';
@@ -29,7 +29,8 @@ const sampleGame = async (w: HomeWork): Promise<GameView> => {
 };
 
 /** your back in the view from your place: your look's own (GET /me lookBack), else the talk's stand-in */
-const backOf = (me: Me | null) => me?.lookBack ?? viewsOf('talk-user')?.back ?? '/planets/back.webp';
+// client 2026-12-03: their own back only — never the stand-in's (lib/talk/ownBack.ts)
+const backOf = (me: Me | null) => ownBack(me);
 
 /**
  * The new common planet home (handoff 01 3章) with real data: the feed is GET /planet-home/<planet> and you are GET /me;

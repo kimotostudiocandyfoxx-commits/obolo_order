@@ -8,6 +8,7 @@ import { soundScope } from '@/lib/planetTemplate/sfx';
 import { musicOf } from '@/lib/planetTemplate/sound';
 import { defaultOpener, type FigureSlot, type WorkOpener } from './WorkView';
 import s from './PlanetTemplate.module.css';
+import { backFilter } from '@/lib/talk/ownBack';
 
 type Phase = 'in' | 'open' | 'out';
 
@@ -190,7 +191,7 @@ export function PlayView({
         {stage?.({ cfg, people, heard, lead, onEnd: (f) => end.current(f), openProfile })}
         {back && (
           <div className={s.back} data-testid="play-back">
-            <img src={back} alt="" draggable={false} />
+            <img src={back} alt="" draggable={false} style={{ filter: backFilter(back) || undefined }} />
           </div>
         )}
         {p && fig && (

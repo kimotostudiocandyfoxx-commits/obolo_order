@@ -15,6 +15,7 @@ import { talkPlain, TALK_FIXED_FACE_KEY, type BatiView, type Me, type TalkBeat, 
 import { TalkComposer } from '@/components/talk/TalkComposer';
 import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
 import { BATI_COLOR, batiLook, PLACE_BG, SELF_COLOR, selfLook, selfTone } from '@/lib/talk/looks';
+import { withoutBack } from '@/lib/talk/ownBack';
 
 /**
  * 〔💬 バティに聞く〕 (D03-S008 「はじめての、おしゃべり」, M-R138〜140): a chat like any other — Bati's face on top
@@ -164,7 +165,7 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, opening, op
   // client 2026-11-29 (M-R362): the same talk as {bati}'s chat after day 2 (the Moon temple's AtelierChat) — face to face
   // over your shoulder, {bati} in the middle before the water bowl, every bubble in one column (log); no round faces above
   const people = talkPeople(bati, neo, changed?.imageUrl || image, changed ? changed.faces : faces, auth?.bati, me, auth).map((p) =>
-    p.id === 'me' ? { ...p, views: { ...viewsOf('talk-user'), ...(auth?.lookBack ? { back: auth.lookBack } : {}) } } : p,
+    p.id === 'me' ? { ...p, views: { ...withoutBack(viewsOf('talk-user')), ...(auth?.lookBack ? { back: auth.lookBack } : {}) } } : p,
   );
   const reducedMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const items: TalkItem[] = msgs.map((m) => ({

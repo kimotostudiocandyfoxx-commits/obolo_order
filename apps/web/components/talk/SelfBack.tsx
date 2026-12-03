@@ -4,6 +4,7 @@ import type { TalkLook } from '@obolo/shared';
 import { viewsOf } from '@/lib/story/views';
 import type { Rect } from '@/lib/talk/labels';
 import { Figure } from './Figure';
+import { backFilter } from '@/lib/talk/ownBack';
 
 /**
  * R9 (client): your own back in the over-the-shoulder framing — a soft presence in the lower right, bigger than the one
@@ -75,7 +76,7 @@ export function SelfBack({ w, h, lift = 0, reduced = false, className = '', styl
     <div
       aria-hidden
       className={`pointer-events-none absolute flex -translate-x-1/2 items-end justify-center ${className}`}
-      style={{ left: `${OTS_BACK.x * 100}%`, bottom: b.bottom, width: `${OTS_BACK.w * 100}%`, height: stageH * OTS_BACK.h, filter: OTS_BACK.filter, ...style }}
+      style={{ left: `${OTS_BACK.x * 100}%`, bottom: b.bottom, width: `${OTS_BACK.w * 100}%`, height: stageH * OTS_BACK.h, filter: `${OTS_BACK.filter} ${backFilter(own)}`, ...style }}
       data-testid="self-back"
     >
       <Figure look={look} named={null} state="idle" toward="left" height={stageH * OTS_BACK.h} breath={4.1} reduced={reduced} />

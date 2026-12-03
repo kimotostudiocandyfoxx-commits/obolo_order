@@ -12,8 +12,8 @@ import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
 import { samplePast } from '@/lib/planetTemplate/saturn';
 import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { storyHome, type StoryCastInput, type StoryPlace, type StoryPlanet } from '@/lib/planetTemplate/storyCast';
-import { viewsOf } from '@/lib/story/views';
 import { grooveRides, ridePopMs, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
+import { ownBack } from '@/lib/talk/ownBack';
 
 const KIND: Record<StoryPlanet, AtelierWork['kind']> = { saturn: 'voice', jupiter: 'art', mercury: 'song', mars: 'video', venus: 'radio', pluto: 'novel', neptune: 'game', uranus: 'goods' };
 
@@ -106,7 +106,7 @@ export function StoryNewHome({
     return {
       name: view.owner.name,
       figure: mine ? (ownFigure(who?.planetFigures, p) ?? SAMPLE_OWN_FIGURE(p)) : SAMPLE_OWN_FIGURE(p),
-      back: who?.lookBack ?? viewsOf('talk-user')?.back ?? '/planets/back.webp',
+      back: ownBack(who), // client 2026-12-03: their own back only (lib/talk/ownBack.ts)
       dance: who?.chibiPic ?? '/planets/sample/dance-user.webp',
       chibi: who?.chibiPic ?? '/planets/sample/chibi-user.webp',
     };

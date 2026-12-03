@@ -75,6 +75,7 @@ import { bookAt, bookKindOf, compassAt, saveToolMemory, toolMemory, toolStep, ty
 import { uploadClip } from '@/lib/clip/useClip';
 import { craftAnswer, craftBegin, craftConfirmLine, craftDoneLines, craftSpellKind, craftStartLine, isCraftKind, wantsNew, type CraftAsk } from './craft';
 import { fixVideoSpell, videoBegin, videoChange, videoPrice, videoQuestionVars } from './video';
+import { withoutBack } from '@/lib/talk/ownBack';
 
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 const TAUGHT_KEY = 'obolo.atelier.taught';
@@ -2393,7 +2394,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     { id: 'bati', name: partner.name, look: batiLook(me?.bati, partner.face), color: BATI_COLOR, ...(own.placeholder && !story ? { scale: 0.55, headAt: 0.5 } : {}) },
     // client 2026-11-24: face to face over your shoulder — your back in the front: your look's own back view (client
     // 2026-11-25, painted with the talk's pictures), the talk cast's back until it is made
-    { id: 'me', name: me?.displayName ?? '', look: selfLook(me), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, views: { ...viewsOf('talk-user'), ...(me?.lookBack ? { back: me.lookBack } : {}) } },
+    { id: 'me', name: me?.displayName ?? '', look: selfLook(me), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, views: { ...withoutBack(viewsOf('talk-user')), ...(me?.lookBack ? { back: me.lookBack } : {}) } },
   ];
   const itemsRaw: TalkItem[] = msgs.filter((m) => !hidden(m)).map((m) =>
     m.who === 'me'
