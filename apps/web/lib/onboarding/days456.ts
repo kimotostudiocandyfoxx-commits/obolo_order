@@ -1,7 +1,6 @@
 import { KIMORIN_STAR_FLAG } from '../story/kimorinStar';
 import { D3_COUNTDOWN } from './day3';
 import { learnMagic, SPELLBOOK_SHOWN } from './magics';
-import { MIKIE_MV_STEP } from './newHomeScenes';
 import type { ScriptLine, Step } from './script';
 import { TOLD } from './workshop';
 
@@ -149,6 +148,7 @@ export const DAY4_LIGHT: Step[] = [
   ...learnMagic('art', ['、、、言葉を、、、一枚の絵に、変える魔法だ。']),
   {
     t: 'atelier',
+    autoFirst: true,
     kind: 'art', // 答えの札：〔きのうのコロリン〕〔写真を見せる〕〔おまかせ〕（マイクで話してもいい）→ one card, 〔作り直す（1回だけ）〕
     lines: [
       { t: 'say', who: 'バティ', text: 'なにを、絵にする？　話してみて！' },
@@ -166,7 +166,6 @@ export const DAY4_LIGHT: Step[] = [
     ],
   },
   ...secondOn('木星', 'マイアトリエ', 'アート'),
-  set('f_d05_art'),
   // 唱えたスペルが光の文字で浮かんだまま → スペルブックが現れて、アート魔法のページに吸いこまれる（M-R389）
   say('バティ', 'このスペル、いいね！　とっておきたいな、、、'),
   { t: 'se', sound: 'magic' },
@@ -180,9 +179,13 @@ export const DAY4_LIGHT: Step[] = [
   set(SPELLBOOK_SHOWN),
   set('f_spellbook'),
   // はじめてのアートは、飛ばし先を選ばず、ひとりでに木星へ：アートの中から、{name}を小さくした蝶が生まれ、画面の上へ
+  // M-R401 / M-R403: made / none comes from the making itself (atelierReport); nothing made → no flight
+  { t: 'branch', key: 'f_d05_art', cases: { none: 'd5-noflight' }, otherwise: 'd5-flight' },
+  { t: 'label', id: 'd5-flight' },
   say('バティ', 'じゃあ、木星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
   say('OBOLON', '、、、無事に、木星へ、飛んだな。'),
+  { t: 'label', id: 'd5-noflight' },
 
   // D05-S009 明日は、水星
   ...toHall('D05-S009'),
@@ -274,6 +277,7 @@ export const DAY5_LIGHT: Step[] = [
   ...learnMagic('song', ['、、、言葉を、、、歌に、変える魔法だ。']),
   {
     t: 'atelier',
+    autoFirst: true,
     kind: 'song', // ジャケットは4日目のアート（〔ほかのアートにする〕）→ 話す → 曲の種類 → 歌詞の下書き → one card, 〔作り直す（1回だけ）〕
     lines: [
       { t: 'say', who: 'バティ', text: 'きのうのアート、Bluenaに入ってるよ！　あのアートを、曲のジャケットにしよう！' },
@@ -289,11 +293,14 @@ export const DAY5_LIGHT: Step[] = [
     ],
   },
   ...secondOn('水星', 'マイアイランド', '曲'),
-  set('f_d06_song', 'made'),
+  // M-R401 / M-R403: made / none comes from the making itself (atelierReport); nothing made → no flight
+  { t: 'branch', key: 'f_d06_song', cases: { none: 'd6-noflight' }, otherwise: 'd6-flight' },
+  { t: 'label', id: 'd6-flight' },
   // はじめての曲は、ひとりでに水星へ：帆にアートをつけた船になり、へさきに船長姿の小さな{name}
   say('バティ', 'できた！　水星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
   say('OBOLON', '、、、無事に、水星へ、飛んだな。'),
+  { t: 'label', id: 'd6-noflight' },
 
   // D06-S008 明日は、火星
   ...toHall('D06-S008'),
@@ -341,7 +348,8 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'still', image: 's/d6-mars-pink', fade: 0.4 },
   { t: 'se', sound: 'sparkle' },
   { t: 'bgm', track: null, fade: 1 },
-  MIKIE_MV_STEP,
+  // 初めて見る時は〔スキップ〕なし（M-R401。火星のホームでMIKIEのUFOをタップした2回目からは、スキップあり）
+  { t: 'song', id: 'mikie-drill', noSkip: true },
   set('f_d07_mikie_mv'),
   { t: 'bgm', track: 'mars-play' },
   { t: 'still', image: 's/mars-screens', fade: 0.6 },
@@ -429,6 +437,7 @@ export const DAY6_LIGHT: Step[] = [
   say('バティ', 'わかった！　こういう魔法の言葉で、できてるんだ！'),
   {
     t: 'atelier',
+    autoFirst: true,
     kind: 'video', // 答えの札：〔MIKIEのスペルで〕〔自分で話す〕〔おまかせ〕 → one card, 〔作り直す（1回だけ）〕
     lines: [
       { t: 'say', who: 'バティ', text: 'このスペルで、唱えてみる？' },
@@ -445,13 +454,16 @@ export const DAY6_LIGHT: Step[] = [
     ],
   },
   ...secondOn('火星', 'マイスタジオ', 'ムービー'),
-  set('f_d07_mv', 'made'),
+  // M-R401 / M-R403: made / none comes from the making itself (atelierReport); nothing made → no flight
+  { t: 'branch', key: 'f_d07_mv', cases: { none: 'd7-noflight' }, otherwise: 'd7-flight' },
+  { t: 'label', id: 'd7-flight' },
   say('バティ', 'できたー！　{name}が、主役だよ！'),
   // はじめてのムービーは、ひとりでに火星へ：UFOが一機、ムービーをぶら下げて、画面の上へ（窓の中で、小さな{name}が操縦かん）
   say('バティ', '火星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
   say('OBOLON', '、、、無事に、火星へ、飛んだな。'),
   say('バティ', '好きな絵や曲や写真があったら、見せてね。いつでも、コンパスで読めるよ！'),
+  { t: 'label', id: 'd7-noflight' },
 
   // D07-S007 一本のムービーに、なった／88円
   ...toHall('D07-S007'),

@@ -15,6 +15,7 @@ export function SongShow({
   lines,
   muted,
   onDone,
+  skip = true,
 }: {
   src: string;
   title: string;
@@ -22,6 +23,8 @@ export function SongShow({
   lines: { who: string; text: string }[];
   muted: boolean;
   onDone: () => void;
+  /** 〔スキップ〕 shown (M-R401: not on MIKIE's first viewing) */
+  skip?: boolean;
 }) {
   // on the story's already unlocked audio context (an <audio> started outside a tap is blocked on iOS)
   const [t, setT] = useState(0);
@@ -127,9 +130,11 @@ export function SongShow({
           <div className="h-full bg-pink-400" style={{ width: `${Math.min(100, (t / dur) * 100)}%` }} />
         </div>
       </div>
-      <button onClick={finish} className="absolute bottom-[calc(24px+env(safe-area-inset-bottom))] right-4 z-[2] rounded-full border border-white/30 px-4 py-1.5 text-xs tracking-widest text-white/70">
-        スキップ
-      </button>
+      {skip && (
+        <button onClick={finish} className="absolute bottom-[calc(24px+env(safe-area-inset-bottom))] right-4 z-[2] rounded-full border border-white/30 px-4 py-1.5 text-xs tracking-widest text-white/70">
+          スキップ
+        </button>
+      )}
       <style>{'@keyframes songBob{from{transform:translateY(0)}to{transform:translateY(-6px)}}'}</style>
     </div>
   );

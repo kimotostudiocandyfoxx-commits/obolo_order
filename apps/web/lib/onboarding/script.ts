@@ -127,7 +127,7 @@ export type Step =
   /** the second journey's screens (components/lap2/L2Screen.tsx); what they decide joins the answers */
   | { t: 'l2'; what: import('./lap2').L2What }
   /** a song played whole over a poster with its lines (L2-MARS-S001 『MIKIE⭐︎ドリル』, M-R134); 〔スキップ〕 at the corner */
-  | { t: 'song'; id: 'mikie-drill' }
+  | { t: 'song'; id: 'mikie-drill'; /** M-R401 (D07-S002): the first viewing on the town screens has no 〔スキップ〕 */ noSkip?: boolean }
   /**
    * An MV as painted still cuts on the song's clock (M-R358; lib/onboarding/mv/<id>.json, components/story/MvPlayer.tsx):
    * BGM stops, the MV covers the screen with 〔スキップ〕; at its `hold` cut the step ends and the story goes on over the
@@ -220,7 +220,7 @@ export type Step =
    * Several buttons. The answer is saved under `key`; `goto` jumps to a label. `prompt` is shown above
    * the buttons (a confirmation, e.g. "この姿と名前を…保存します").
    */
-  | { t: 'choice'; key: string; options: { label: string; goto?: string }[]; prompt?: string; /** answered by voice (big 〔🎙〕, ⌨ in the corner: M-R169) */ voice?: boolean; /** answered by tapping a picture of each option (the eggs: client 2026-10-29) */ pics?: string[] }
+  | { t: 'choice'; key: string; options: { label: string; goto?: string; /** M-R403 (〔使う〕 of a magic that uses mana): no mana left → this label instead */ short?: string }[]; prompt?: string; /** answered by voice (big 〔🎙〕, ⌨ in the corner: M-R169) */ voice?: boolean; /** answered by tapping a picture of each option (the eggs: client 2026-10-29) */ pics?: string[] }
   /** Name input (Day 1: creates the account from the invitation). */
   | { t: 'name'; placeholder: string; submit: string }
   /** Day 1: how many times you went round the Sun (age, optional). 「言わない」 jumps to `skip`. Saved as answers.age. */
@@ -304,7 +304,7 @@ export type Step =
    * Go to a label by an earlier day's answer (Me.story, e.g. "d1.f_d01_talk"): `cases` maps answers to
    * labels, `otherwise` is the label for anything else (or no answer).
    */
-  | { t: 'branch'; key: string; cases: Record<string, string>; otherwise: string }
+  | { t: 'branch'; key: string; /** value → label; '*' = any non-empty value (M-R403) */ cases: Record<string, string>; otherwise: string }
   | { t: 'label'; id: string }
   /**
    * 月で作る inside the day (M-R208/M-R210/M-R211, days 3–7): the Moon atelier's one {bati} chat
@@ -312,7 +312,16 @@ export type Step =
    * once. 〔次へ〕 goes on with the story. `lines`: the script's lines that are said inside that chat ({bati}'s questions,
    * the card singing …), word for word, in order, for the atelier to play (it does not take them yet: see the day files).
    */
-  | { t: 'atelier'; kind: 'voice' | 'art' | 'song' | 'video' | 'radio'; lines?: ScriptLine[] }
+  | {
+      t: 'atelier';
+      kind: 'voice' | 'art' | 'song' | 'video' | 'radio';
+      lines?: ScriptLine[];
+      /**
+       * M-R401 / M-R403: the day's first work of this kind flies to its planet by itself (published with planet scope);
+       * what was made is told to the story (lib/onboarding/atelierReport.ts: made / none and the branches' flags)
+       */
+      autoFirst?: boolean;
+    }
   /**
    * D04-S005c (M-R212): the first voice message — the inviter's ダチ thread full screen (components/dachi/DachiThread),
    * 〔あとで〕 at the top. Sending → f_d04_voice_reply = 'reply', 〔あとで〕 → 'later'. `fallback`: shown when there is

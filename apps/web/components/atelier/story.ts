@@ -24,6 +24,11 @@ export type StoryMode = {
   works?: Work[];
   /** make mode: 〔次へ〕 — the story goes on with the works made here (a kororin's words are in `text`) */
   onDone?: (works: Work[]) => void;
+  /**
+   * make mode, M-R401 (can't make): the mana gem does not glow (not enough mana for the yes) — {bati}'s line for it is
+   * said (cue 'noMana') and the story goes on without the work (song / movie: to the great hall)
+   */
+  onShort?: (works: Work[]) => void;
   /** fly mode: a card was sent (M-R352: with its scope — planet / dachi / mine) */
   onFly?: (planet: string, scope: import('@obolo/shared').WorkScope) => void;
   /** fly mode: 〔今は飛ばさない〕 (retired by M-R352: every work is sent; kept for old callers) */
@@ -31,7 +36,7 @@ export type StoryMode = {
 };
 
 /** the moments a script line is said at, inside the chat */
-export type Cue = 'open' | 'react' | 'spell' | 'fail' | 'saved' | 'sing' | 'after' | 'fix' | 'again' | 'refine' | 'compass' | 'book';
+export type Cue = 'open' | 'react' | 'spell' | 'fail' | 'noMana' | 'saved' | 'sing' | 'after' | 'fix' | 'again' | 'refine' | 'compass' | 'book';
 
 /**
  * Which moment a line belongs to. The step's lines are the script's lines for every way the scene can go (a picked
@@ -45,7 +50,9 @@ export function cueOf(l: ScriptLine): Cue | null {
   if (/コンパス/.test(t)) return 'compass';
   if (/スペルブック/.test(t)) return 'book';
   if (/——ここに/.test(t)) return 'spell';
-  if (/焦げ|凍っ|ぶれちゃ|光らなく|乱れちゃ|のらなかった/.test(t)) return 'fail'; // M-R403: the radio's and the goods' fails too
+  // M-R401: the mana gem not glowing has its own moment (said when the yes finds too little mana)
+  if (/光らなく/.test(t)) return 'noMana';
+  if (/焦げ|凍っ|ぶれちゃ|乱れちゃ|のらなかった/.test(t)) return 'fail'; // M-R403: the radio's and the goods' fails too
   if (/しまったよ/.test(t)) return 'saved';
   if (/何回でも/.test(t)) return 'again';
   if (/直してみるね/.test(t)) return 'refine';

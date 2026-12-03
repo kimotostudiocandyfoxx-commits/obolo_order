@@ -100,6 +100,7 @@ export const DAY7_LIGHT: Step[] = [
   say('バティ', 'じゃあ、マイクで、しゃべって！　しゃべり終わったら、曲をかけるよ！'),
   {
     t: 'atelier',
+    autoFirst: true,
     kind: 'radio', // 〔マイク〕で話す（〔曲だけにする〕〔文字で答える〕）→ 番組のカード〔このまま〕〔録り直す〕
     lines: [
       { t: 'say', who: 'バティ', text: '〈スペル〉——ここに、こえを。' },
@@ -109,7 +110,9 @@ export const DAY7_LIGHT: Step[] = [
     ],
   },
   ...secondOn('マイブース', '番組'),
-  set('f_d07v_show', 'made'),
+  // M-R401 / M-R403: made / none comes from the making itself (atelierReport); nothing made → no flight
+  { t: 'branch', key: 'f_d07v_show', cases: { none: 'd7v-noflight' }, otherwise: 'd7v-made' },
+  { t: 'label', id: 'd7v-made' },
   { t: 'branch', key: 'f_d07v_voice', cases: { songonly: 'd7v-made-plain', text: 'd7v-made-plain' }, otherwise: 'd7v-made-voice' },
   { t: 'label', id: 'd7v-made-voice' },
   say('バティ', 'できたー！　{name}の声、ラジオっぽい！'),
@@ -121,6 +124,7 @@ export const DAY7_LIGHT: Step[] = [
   say('バティ', '金星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
   say('OBOLON', '、、、無事に、金星へ、飛んだな。'),
+  { t: 'label', id: 'd7v-noflight' },
 
   // D07V-S004 大広間で締める
   ...toHall('D07V-S004'),
@@ -201,14 +205,26 @@ export const DAY8_LIGHT: Step[] = [
   say('バティ', '話してみて！　くわしいほど、いいよ！'),
   say('バティ', 'Bluenaから、一つ選んで！　そこから、お話を考えるね！'),
   say('バティ', 'じゃあ、{name}の旅から、考えるね！'),
+  // M-R403: 〔使う〕〔やめる〕 for real — 〔やめる〕 says so and asks again
+  { t: 'label', id: 'm-pluto-ask' },
   ...manaAsk,
-  { t: 'goto', id: 'm-pluto-make' },
+  { t: 'choice', key: 'f_m_pluto_mana', options: [{ label: '使う', goto: 'm-pluto-make', short: 'm-pluto-gem' }, { label: 'やめる', goto: 'm-pluto-stop' }] },
+  { t: 'label', id: 'm-pluto-stop' },
   say('バティ', 'じゃあ、また決まったら、教えてね！'), // 〔やめる〕→ 答えの札に戻る
+  { t: 'goto', id: 'm-pluto-ask' },
+  { t: 'label', id: 'm-pluto-gem' },
   say('バティ', 'マナジェムが、光らなくなっちゃった……。スペルは、とっておくね！'),
-  say('バティ', '魔法陣、ちょっとぶれちゃった……。もう1回やる？'),
+  set('f_mana_out', 'true'),
+  { t: 'goto', id: 'm-pluto-skip' },
   { t: 'label', id: 'm-pluto-make' },
   say('バティ', '〈スペル〉——ここに、ものがたりを。'),
   make('m-story-write'), // お話のカード〔このまま〕〔作り直す（1回だけ）〕
+  // made (a title came back) / not made: 〔やる〕 once more or 〔あとで〕 (then on to the great hall without it)
+  { t: 'branch', key: 'story_title', cases: { '*': 'm-pluto-ok' }, otherwise: 'm-pluto-fail' },
+  { t: 'label', id: 'm-pluto-fail' },
+  say('バティ', '魔法陣、ちょっとぶれちゃった……。もう1回やる？'),
+  { t: 'choice', key: 'f_m_pluto_retry', options: [{ label: 'やる', goto: 'm-pluto-make' }, { label: 'あとで', goto: 'm-pluto-skip' }] },
+  { t: 'label', id: 'm-pluto-ok' },
   say('OBOLON', '、、、最初に読むのは、書いた者だ。'),
   { t: 'goto', id: 'm-pluto-read' },
   say('バティ', 'どこを変える？　言ってみて！'), // 〔作り直す〕
@@ -220,6 +236,10 @@ export const DAY8_LIGHT: Step[] = [
   say('バティ', '冥王星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
   say('OBOLON', '、、、無事に、冥王星へ、飛んだな。'),
+  { t: 'goto', id: 'm-pluto-hall' },
+  { t: 'label', id: 'm-pluto-skip' },
+  set('f_m_pluto_story', 'none'),
+  { t: 'label', id: 'm-pluto-hall' },
 
   // M-PLUTO-S004 大広間で締める
   ...toHall('M-PLUTO-S004'),
@@ -301,14 +321,25 @@ export const DAY9_LIGHT: Step[] = [
   say('バティ', '話してみて！'),
   say('バティ', '使いたい絵と曲を、選んで！'),
   say('バティ', 'じゃあ、{name}の旅から、考えるね！'),
+  // M-R403: 〔使う〕〔やめる〕 for real — 〔やめる〕 says so and asks again
+  { t: 'label', id: 'm-neptune-ask' },
   ...manaAsk,
-  { t: 'goto', id: 'm-neptune-make' },
+  { t: 'choice', key: 'f_m_neptune_mana', options: [{ label: '使う', goto: 'm-neptune-make', short: 'm-neptune-gem' }, { label: 'やめる', goto: 'm-neptune-stop' }] },
+  { t: 'label', id: 'm-neptune-stop' },
   say('バティ', 'じゃあ、また決まったら、教えてね！'),
+  { t: 'goto', id: 'm-neptune-ask' },
+  { t: 'label', id: 'm-neptune-gem' },
   say('バティ', 'マナジェムが、光らなくなっちゃった……。スペルは、とっておくね！'),
-  say('バティ', '魔法陣、ちょっとぶれちゃった……。もう1回やる？'),
+  set('f_mana_out', 'true'),
+  { t: 'goto', id: 'm-neptune-skip' },
   { t: 'label', id: 'm-neptune-make' },
   say('バティ', '〈スペル〉——ここに、あそびを。'),
   make('m-game-play'), // ゲームのカード〔このまま〕〔作り直す（1回だけ）〕→〔遊ぶ〕
+  { t: 'branch', key: 'game_title', cases: { '*': 'm-neptune-ok' }, otherwise: 'm-neptune-fail' },
+  { t: 'label', id: 'm-neptune-fail' },
+  say('バティ', '魔法陣、ちょっとぶれちゃった……。もう1回やる？'),
+  { t: 'choice', key: 'f_m_neptune_retry', options: [{ label: 'やる', goto: 'm-neptune-make' }, { label: 'あとで', goto: 'm-neptune-skip' }] },
+  { t: 'label', id: 'm-neptune-ok' },
   say('OBOLON', '、、、最初に遊ぶのは、作った者だ。'),
   { t: 'goto', id: 'm-neptune-play' },
   say('バティ', 'どこを変える？　言ってみて！'),
@@ -320,6 +351,10 @@ export const DAY9_LIGHT: Step[] = [
   say('バティ', '海王星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
   say('OBOLON', '、、、無事に、海王星へ、飛んだな。'),
+  { t: 'goto', id: 'm-neptune-hall' },
+  { t: 'label', id: 'm-neptune-skip' },
+  set('f_m_neptune_game', 'none'),
+  { t: 'label', id: 'm-neptune-hall' },
 
   // M-NEPTUNE-S004 大広間で締める
   ...toHall('M-NEPTUNE-S004'),

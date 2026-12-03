@@ -51,6 +51,8 @@ import { JOURNEY_WAIT_MS, WAIT_FROM_KEY } from '@obolo/shared';
 import { Shell as AtelierShell } from '@/components/atelier/Shell';
 import type { StoryMode as AtelierStory } from '@/components/atelier/story';
 import type { Work as AtelierWork } from '@/components/atelier/work';
+import { fly as flyWork } from '@/components/atelier/makers';
+import { atelierReport, readyOf, type ReportKind } from '@/lib/onboarding/atelierReport';
 import { NeoChooser } from './NeoChooser';
 import { JupiterLesson } from '@/components/jupiter/JupiterLesson';
 import { saveAtelier } from '@/components/lap2/AtelierVisit';
@@ -667,7 +669,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           else return;
         }
         // an answer given earlier today first (the egg), else one from an earlier day
-        else if (s.t === 'branch') n = labelIndex(steps, s.cases[s.key === 'f_media' ? (varsRef.current.mediaOk === false ? 'no' : 'yes') : s.key === INVITER_NOTE ? (varsRef.current.inviterMessage?.trim() ? 'yes' : 'no') : (stateRef.current.answers[s.key] ?? varsRef.current.story?.[s.key] ?? '')] ?? s.otherwise);
+        else if (s.t === 'branch') {
+          const val = s.key === 'f_media' ? (varsRef.current.mediaOk === false ? 'no' : 'yes') : s.key === INVITER_NOTE ? (varsRef.current.inviterMessage?.trim() ? 'yes' : 'no') : (stateRef.current.answers[s.key] ?? varsRef.current.story?.[s.key] ?? '');
+          // M-R403: '*' takes any value that came back (a book's / a game's title: it was made)
+          n = labelIndex(steps, s.cases[val] ?? (val && s.cases['*']) ?? s.otherwise);
+        }
         else if (s.t === 'ticket' && !s.stamp && !s.flip) {
           setTicketArt({ dest: s.dest });
           setReady(true);
@@ -1545,6 +1551,14 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // what today's atelier steps made (the fly choice shows these cards)
   const atelierWorks = useRef<AtelierWork[]>([]);
   const flyable = atelierWorks.current.filter((w) => w.status === 'ready' && w.saved && !w.flown && ['voice', 'art', 'song', 'video', 'radio'].includes(w.kind));
+  /** M-R401 / M-R403: the making's flags remembered for the script (atelierReport); the first ready work of the kind */
+  const reportMade = (kind: ReportKind, works: AtelierWork[]) => {
+    const flags = atelierReport(kind, works, (k) => stateRef.current.answers[k] ?? varsRef.current.story?.[k], stateRef.current.answers);
+    for (const [k, val] of Object.entries(flags)) remember(k, val);
+    return readyOf(kind, works);
+  };
+  /** the fly of a story's first work (the atelier's makers.fly, outside its chat) */
+  const flyCtx = useMemo(() => ({ live: getApi().mode === 'live', me: null, partner: { name: '', isBati: true }, mercury: { bury: () => undefined, release: () => undefined } }), []);
   const atelierStory = (mode: AtelierStory['mode'], more: Partial<AtelierStory>): AtelierStory => ({
     mode,
     fill: (t) => fill(t, v),
@@ -1563,6 +1577,17 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     const a = { ...stateRef.current.answers, [key]: label };
     stateRef.current = { ...stateRef.current, answers: a };
     setAnswers(a);
+    // M-R403: 〔使う〕 with no mana left in the gem → the option's `short` label ({bati}「マナジェムが、光らなくなっちゃった……。」)
+    const opt = step?.t === 'choice' ? step.options.find((o) => o.label === label) : undefined;
+    if (opt?.short && !atelierTest) {
+      const at = iRef.current;
+      const short = opt.short;
+      void getApi()
+        .wallet()
+        .then((w) => (iRef.current === at ? run(labelIndex(steps, w.manaBalance > 0 ? (goto ?? '') : short)) : undefined))
+        .catch(() => iRef.current === at && run(goto ? labelIndex(steps, goto) : at + 1));
+      return;
+    }
     run(goto ? labelIndex(steps, goto) : iRef.current + 1);
   };
 
@@ -2192,7 +2217,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {started && step?.t === 'song' && (
-        <MikieDrillMv key={i} muted={muted} onDone={next} />
+        <MikieDrillMv key={i} muted={muted} onDone={next} skip={!step.noSkip} />
       )}
       {started && step?.t === 'made' && step.what === 'film' && <FilmReel made={v.made ?? {}} neo={v.neo || v.name} muted={muted} onDone={next} />}
       {started && step?.t === 'made' && step.what === 'mv' && (
@@ -2232,8 +2257,20 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
               first={step.kind}
               story={atelierStory('make', {
                 lines: step.lines,
+                // M-R401: no mana for the yes — {bati}'s line, then on without the work (its flag none, f_mana_out)
+                onShort: (works) => {
+                  atelierWorks.current = [...atelierWorks.current, ...works];
+                  if (step.autoFirst && step.kind !== 'voice') reportMade(step.kind, works);
+                  remember('f_mana_out', 'true');
+                  next();
+                },
                 onDone: (works) => {
                   atelierWorks.current = [...atelierWorks.current, ...works];
+                  // M-R401 / M-R403: what was made, for the script's branches; the first one flies to its planet itself
+                  if (step.autoFirst && step.kind !== 'voice') {
+                    const first = reportMade(step.kind, works);
+                    if (first && !atelierTest) void flyWork(first, flyCtx, 'planet').catch(() => undefined);
+                  }
                   const words = works.filter((w) => w.kind === 'voice' && w.text).map((w) => w.text!);
                   if (words.length) remember('kororinWords', words[words.length - 1].slice(0, 100));
                   // M-R389: a kororin's words kept quietly on the ボイス魔法 page

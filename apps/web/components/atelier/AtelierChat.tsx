@@ -615,6 +615,14 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     if (have != null && have < pa.price) {
       markPlan(pa.id, 'short');
       setFloating(null);
+      // M-R401 (a story's making): {bati}'s own line for it, and the story goes on without the work — no purchase offered
+      if (story?.onShort) {
+        if (!line('noMana')) sayT(MOON_LINES.noMana, { short: formatMana(pa.price - have) });
+        const done = story.onShort;
+        const made = msgs.flatMap((x) => (x.who === 'work' ? [x.work] : []));
+        setTimeout(() => done(made), 2600);
+        return;
+      }
       sayT(MOON_LINES.noMana, { short: formatMana(pa.price - have) });
       // no story here: only a member is offered the mana gems (NoManaNotice)
       window.dispatchEvent(new CustomEvent('obolo:nomana', { detail: { plain: true } }));
