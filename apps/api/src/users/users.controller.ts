@@ -9,6 +9,7 @@ import { parseBody } from '../common/validate';
 import { OrderPassService } from '../billing/order-pass.service';
 import { LookService } from '../look/look.service';
 import { LineVoiceService } from '../voice/line-voice.service';
+import { MvPosesService } from '../look/mv-poses.service';
 import { UsersService } from './users.service';
 
 /** SYS-S002's flags (short keys, short values) */
@@ -26,6 +27,8 @@ export class UsersController {
     @Optional() private readonly passes?: OrderPassService,
     /** M-R357: a new name or reading — all of the member's {name} lines are voiced again in the background */
     @Optional() private readonly lineVoices?: LineVoiceService,
+    /** client 2026-12-03: the hands of the MV's pose cut-outs (the pompoms) */
+    @Optional() private readonly mvPoses?: MvPosesService,
   ) {}
 
   @Get()
@@ -38,6 +41,20 @@ export class UsersController {
   @Get('inviter')
   inviter(@UserId() userId: string) {
     return this.users.inviter(userId);
+  }
+
+  /**
+   * client 2026-12-03 (the Saturn MV's pompoms): the hands of your pose cut-outs and your inviter's that were made before
+   * hands were looked for — found now (once each; nothing more is spent on a second call). Returns the counts looked at.
+   */
+  @Post('mv-hands')
+  @HttpCode(200)
+  async mvHands(@UserId() userId: string) {
+    if (!this.mvPoses) return { me: 0, inviter: 0 };
+    const me = await this.mvPoses.fillHands(userId).catch(() => 0);
+    const by = await this.users.inviterId(userId).catch(() => null);
+    const inviter = by ? await this.mvPoses.fillHands(by).catch(() => 0) : 0;
+    return { me, inviter };
   }
 
   @Patch()

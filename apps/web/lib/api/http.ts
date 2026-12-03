@@ -1069,6 +1069,9 @@ export class HttpApi implements Api {
   inviter() {
     return this.req<Awaited<ReturnType<Api['inviter']>>>('GET', '/me/inviter');
   }
+  mvHands() {
+    return this.req<Awaited<ReturnType<Api['mvHands']>>>('POST', '/me/mv-hands');
+  }
   setWorkScope(kind: PlanetWorkKind, id: string, scope: WorkScope) {
     return this.req<Awaited<ReturnType<Api['setWorkScope']>>>('PUT', `/planet-works/${kind}/${id}/scope`, { scope });
   }

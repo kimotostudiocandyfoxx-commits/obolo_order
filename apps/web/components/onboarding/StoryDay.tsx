@@ -4,6 +4,7 @@ import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { batiLineVoiceOf } from '@/lib/onboarding/batiLine';
 import { D02_SKIPPED_KEY, JOURNEY_PAYMENT, MAKE_COST, type MvPoseSet } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { StoryVars } from '@/lib/onboarding/script';
 import { StoryPlayer, type StoryProgress } from '@/components/onboarding/StoryPlayer';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -32,6 +33,9 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
   // M-R398: the inviter's own pose cut-outs, drawn in the Saturn MV of day 3
   const [inviterMvPoses, setInviterMvPoses] = useState<MvPoseSet | undefined>(undefined);
   const [inviterBack, setInviterBack] = useState<string | undefined>(undefined);
+  // client 2026-12-03: where the hands are in the MV's cut-outs (the pompoms of 「土星が大好き」)
+  const [inviterMvHands, setInviterMvHands] = useState<StoryVars['inviterMvHands']>(undefined);
+  const [myMvHands, setMyMvHands] = useState<StoryVars['mvHands']>(undefined);
   useEffect(() => {
     // M-R386: the inviter joins on day 2 and stands in the morning of day 3
     if ((day !== 2 && day !== 3) || !me?.invitedByName) return;
@@ -43,6 +47,7 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         setInviterLook(r?.look ?? undefined);
         setInviterMvPoses(r?.mvPoses ?? undefined);
         setInviterBack(r?.back ?? undefined);
+        setInviterMvHands(r?.mvHands ?? undefined);
       })
       .catch(() => undefined);
     return () => {
@@ -53,6 +58,36 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
   useEffect(() => {
     if (!me) return;
     setSaved(loadDay(day, me.id));
+  }, [day, me]);
+
+  // client 2026-12-03: on day 3 (the Saturn MV), the hands of the cut-outs made before hands were looked for — found
+  // once, then read back (yours and your inviter's); a member without cut-outs: nothing is asked
+  const handsAsked = useRef(false);
+  useEffect(() => {
+    if (day !== 3 || !me || handsAsked.current) return;
+    setMyMvHands(me.mvHands ?? undefined);
+    const mine = !!me.mvPoses && !me.mvHands?.smile;
+    const theirs = !!me.invitedByName;
+    if (!mine && !theirs) return;
+    handsAsked.current = true;
+    let live = true;
+    void getApi()
+      .mvHands()
+      .then(async (n) => {
+        if (!live) return;
+        if (n.me) {
+          const u = await getApi().me().catch(() => null);
+          if (live && u?.mvHands) setMyMvHands(u.mvHands);
+        }
+        if (n.inviter) {
+          const r = await getApi().inviter().catch(() => null);
+          if (live && r?.mvHands) setInviterMvHands(r.mvHands);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
   }, [day, me]);
 
   // a Bati hatched before the expressions existed gets them now (once)
@@ -110,6 +145,8 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         mvPoses: me.mvPoses ?? undefined,
         inviterMvPoses,
         inviterBack,
+        mvHands: myMvHands,
+        inviterMvHands,
         // {neo} is the display name, the name told on day 1 (M-R350: no NEO name is asked on the Moon any more)
         neo: me.displayName,
         // M-R351: 「KIMORIN⭐︎」 from day 6's caption (MIKIE⭐︎DRILL names him), 「KIMORIN」 before

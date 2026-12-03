@@ -615,6 +615,8 @@ export interface Api {
   planetPerson(planet: HomePlanet, id: string): Promise<PlanetPersonView>;
   /** M-R352 (D04-S007): the one who invited you — name, space look, note (null: nobody) */
   inviter(): Promise<import('@obolo/shared').InviterView | null>;
+  /** client 2026-12-03: find the hands of your and your inviter's MV pose cut-outs made before (the pompoms); counts looked at */
+  mvHands(): Promise<{ me: number; inviter: number }>;
   /** M-R352: the owner changes who may see a work (from the profile) */
   setWorkScope(kind: PlanetWorkKind, id: string, scope: WorkScope): Promise<{ kind: PlanetWorkKind; id: string; scope: WorkScope }>;
   /** opened now (the next visit sparkles what came after); answers the visit before */

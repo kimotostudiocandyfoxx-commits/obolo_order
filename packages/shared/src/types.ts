@@ -80,6 +80,8 @@ export interface Me {
   lookBack?: string | null;
   /** M-R398 (client 2026-12-02): the persona's pose cut-outs for the Saturn MV (mvPoses.ts), null until made */
   mvPoses?: import('./mvPoses').MvPoseSet | null;
+  /** client 2026-12-03: where the hands are in those cut-outs (the MV's pompoms), null until found */
+  mvHands?: Partial<Record<import('./mvPoses').MvPose, import('./mvPoses').MvHands>> | null;
   /**
    * client 2026-11-25: the own profile look can't be changed now (confirmed at the end of day 2, not an Obolo Order
    * member: membership.ts profileLookLocked) — the API refuses a change with LOOK_LOCKED
@@ -734,6 +736,8 @@ export interface InviterView {
   note: string | null;
   /** M-R398: their own pose cut-outs (made as a user), drawn in the invitee's Saturn MV; null = none (the MV without them) */
   mvPoses?: import('./mvPoses').MvPoseSet | null;
+  /** client 2026-12-03: where the hands are in their pose cut-outs (the MV's pompoms) */
+  mvHands?: Partial<Record<import('./mvPoses').MvPose, import('./mvPoses').MvHands>> | null;
   /** client 2026-12-03: their look seen from behind (their own back view, made with their look; null = none yet) — the
    *  three walking to the rocket on day 3 */
   back?: string | null;

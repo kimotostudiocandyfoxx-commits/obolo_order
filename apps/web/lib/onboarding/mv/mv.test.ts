@@ -118,6 +118,9 @@ describe('M-R398: the finished Saturn MV (video) plays to its end', () => {
     expect(new Set(sat.overlays!.filter((o) => o.who === 'inviter').map((o) => o.pose))).toEqual(new Set(['dance', 'run', 'cheer', 'jump']));
     for (const o of sat.overlays!) expect(MV_POSES).toContain(o.pose);
     expect(subtitleAt(sat, 20.7)?.text).toBe('土星が大好き！');
+    // client 2026-12-03: in 「土星が大好き」 the user (smile) and the inviter (dance) hold the pompoms in their hands
+    expect(sat.overlays!.filter((o) => o.hold === 'pompom').map((o) => `${o.who}:${o.pose}`)).toEqual(['user:smile', 'inviter:dance']);
+    for (const o of sat.overlays!.filter((x) => x.hold)) expect(sat.subtitles.some((s) => s.text === '土星が大好き！' && o.t0 < s.e + 0.6 && o.t1 > s.s - 0.6)).toBe(true);
     expect(subtitleAt(sat, 12)).toBeNull();
   });
   it('member cards slide in over 0.28 s and fade out over 0.12 s', () => {

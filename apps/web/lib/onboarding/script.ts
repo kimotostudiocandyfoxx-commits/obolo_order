@@ -478,6 +478,9 @@ export interface StoryVars {
   /** M-R398 (client 2026-12-02): the Saturn MV's cut-outs — the member's own poses and their inviter's (none: the MV alone) */
   mvPoses?: import('@obolo/shared').MvPoseSet;
   inviterMvPoses?: import('@obolo/shared').MvPoseSet;
+  /** client 2026-12-03: where the hands are in those cut-outs (the pompoms of 「土星が大好き」) */
+  mvHands?: Partial<Record<import('@obolo/shared').MvPose, import('@obolo/shared').MvHands>>;
+  inviterMvHands?: Partial<Record<import('@obolo/shared').MvPose, import('@obolo/shared').MvHands>>;
   /** Times round the Sun ({age}). */
   age?: string;
   /** the talk looks made for the side-by-side talk (Me.talk, BatiView.talk): yours and {bati}'s, with their faces */

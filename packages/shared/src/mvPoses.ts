@@ -27,6 +27,34 @@ export interface MvPoseRecord {
   tries?: Partial<Record<MvPose, number>>;
   /** poses given up on (every try failed) */
   failed?: MvPose[];
+  /** client 2026-12-03: where the hands are in the cut-out of a pose (MV_HAND_POSES), found once after it is made */
+  hands?: Partial<Record<MvPose, MvHands>>;
+}
+
+/**
+ * Client 2026-12-03 (the Saturn MV's 「土星が大好き」): the hands of a pose picture, as fractions (0..1) of its cut-out from
+ * the left and the top — the pink pompoms are drawn there. A hand not found (behind the body, out of sight) is left out.
+ */
+export interface MvHands {
+  l?: [number, number];
+  r?: [number, number];
+}
+/** the poses whose hands are found (the ones that hold the pompoms: the user's smile, the inviter's dance) */
+export const MV_HAND_POSES: readonly MvPose[] = ['smile', 'dance'];
+
+/** the hands found so far, by pose (null when none) */
+export function mvHandsOf(json: Record<string, unknown> | null | undefined): Partial<Record<MvPose, MvHands>> | null {
+  const r = mvPoseRecordOf(json);
+  const h = r?.hands;
+  if (!h) return null;
+  const ok = (p: unknown): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && v >= 0 && v <= 1);
+  const out: Partial<Record<MvPose, MvHands>> = {};
+  for (const pose of MV_HAND_POSES) {
+    const x = h[pose];
+    if (!x) continue;
+    out[pose] = { ...(ok(x.l) ? { l: x.l } : {}), ...(ok(x.r) ? { r: x.r } : {}) };
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /** the record kept in onboarding_json (null when none or unreadable) */

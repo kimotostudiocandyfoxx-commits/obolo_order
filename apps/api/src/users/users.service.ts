@@ -36,6 +36,7 @@ import {
   isMinorPayer,
   type InviterView,
   D02_SKIPPED_KEY,
+  mvHandsOf,
   mvPosesOf,
 } from '@obolo/shared';
 import { and, eq, isNull, ne } from 'drizzle-orm';
@@ -110,6 +111,7 @@ export function toMe(u: typeof users.$inferSelect): Me {
     lookBack: lookBackOf(u),
     // M-R398 (client 2026-12-02): the persona's pose cut-outs for the Saturn MV (made once when the look is confirmed)
     mvPoses: mvPosesOf(u.onboardingJson as Record<string, unknown> | null),
+    mvHands: mvHandsOf(u.onboardingJson as Record<string, unknown> | null),
     lookLocked: lookLockedOf(u),
     // M-R232〜M-R235: the look in the side-by-side talk (made in the background when the look was decided)
     talk: talkLookOf((u.onboardingJson ?? {}) as Record<string, string>, 'me', u.avatarUrl),
@@ -184,6 +186,14 @@ export class UsersService {
    * M-R352 (D04-S007): the inviter on the Moon plaza — their name, their space look (standing picture first, else the
    * look) and the note they wrote on the invitation. null when nobody invited (an operator invitation) or they are gone.
    */
+  /** the id of the member who invited this one (null: none, or gone) */
+  async inviterId(userId: string): Promise<string | null> {
+    const [me] = await this.db.read.select({ by: users.invitedByUserId }).from(users).where(eq(users.id, userId));
+    if (!me?.by) return null;
+    const [u] = await this.db.read.select({ deletedAt: users.deletedAt }).from(users).where(eq(users.id, me.by));
+    return u && !u.deletedAt ? me.by : null;
+  }
+
   async inviter(userId: string): Promise<InviterView | null> {
     const [me] = await this.db.read.select({ by: users.invitedByUserId, name: users.invitedByName, note: users.invitedByMessage }).from(users).where(eq(users.id, userId));
     if (!me?.by) return null;
@@ -194,7 +204,7 @@ export class UsersService {
     // client 2026-12-03: their own back view (of the look they wear now), for the walk to the rocket on day 3
     const j = (u.onboarding ?? {}) as Record<string, string>;
     const back = j['look.back'] && j['look.back.of'] === u.look ? j['look.back'] : null;
-    return { name: me.name ?? u.name ?? '', look: standee ?? u.look ?? null, note: me.note ?? null, mvPoses: mvPosesOf(u.onboarding as Record<string, unknown> | null), back };
+    return { name: me.name ?? u.name ?? '', look: standee ?? u.look ?? null, note: me.note ?? null, mvPoses: mvPosesOf(u.onboarding as Record<string, unknown> | null), mvHands: mvHandsOf(u.onboarding as Record<string, unknown> | null), back };
   }
 
   async grantMonth(userId: string, at = new Date()) {

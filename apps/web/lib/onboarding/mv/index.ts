@@ -91,6 +91,8 @@ export interface MvOverlay {
   bottom: number;
   height: number;
   motion: 'still' | 'pop' | 'hop' | 'climb' | 'shake' | 'toward' | 'away' | 'fly';
+  /** client 2026-12-03: holds this in each hand (where the pose's hands were found, MvHands) — 「土星が大好き」's pompoms */
+  hold?: 'pompom';
 }
 
 export const MVS = {

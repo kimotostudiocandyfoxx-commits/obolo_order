@@ -618,6 +618,10 @@ export class DemoApi implements Api {
     const u = this.s.users[this.uid()];
     return u?.invitedByName ? { name: u.invitedByName, look: null, note: null } : null;
   }
+  /** the demo has no pose cut-outs: nothing to look at */
+  async mvHands() {
+    return { me: 0, inviter: 0 };
+  }
   async setWorkScope(kind: PlanetWorkKind, id: string, scope: WorkScope) {
     this.keepScope(id, scope);
     this.save();

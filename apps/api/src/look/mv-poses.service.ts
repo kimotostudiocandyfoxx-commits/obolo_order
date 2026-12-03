@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { mvPosePrompt, type GeneratedImage, type ImageProvider } from '@obolo/ai';
-import { MV_POSE_TRIES, MV_POSES_KEY, mvPoseRecordOf, mvPosesToMake, type MvPose, type MvPoseRecord } from '@obolo/shared';
+import { MV_HAND_POSES, MV_POSE_TRIES, MV_POSES_KEY, mvPoseRecordOf, mvPosesToMake, type MvPose, type MvPoseRecord } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -10,6 +10,8 @@ import type { JobPayloads, JobQueue } from '../infra/queue';
 import { MV_POSE_IMAGES, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
+import { AppConfig, CONFIG } from '../config';
+import { findHands } from './mv-hands';
 import { greenKeyCut } from './mv-poses';
 
 const ASSETS = resolve(__dirname, '../../assets');
@@ -38,6 +40,7 @@ export class MvPosesService {
     private readonly media: MediaService,
     @Inject(QUEUE) private readonly queue: JobQueue,
     @Optional() @Inject(MV_POSE_IMAGES) private readonly painter?: ImageProvider,
+    @Optional() @Inject(CONFIG) private readonly cfg?: AppConfig,
   ) {
     this.queue.register('look.mvposes', (p) => this.make(p));
   }
@@ -131,10 +134,33 @@ export class MvPosesService {
           return;
         }
         await this.save(p.userId, of, (x) => ({ ...x, poses: { ...x.poses, [pose]: m.url } }));
+        // client 2026-12-03: the hands of the poses that hold the MV's pompoms
+        if (MV_HAND_POSES.includes(pose)) {
+          const hands = await findHands(cut.png, this.cfg?.GEMINI_API_KEY);
+          await this.save(p.userId, of, (x) => ({ ...x, hands: { ...(x.hands ?? {}), [pose]: hands } }));
+        }
         return;
       } catch (e) {
         this.log.warn(`mv pose ${pose} of ${p.userId} failed (${n + 1}/${MV_POSE_TRIES}): ${String(e)}`);
       }
     }
+  }
+
+  /**
+   * client 2026-12-03: the hands of poses made before they were looked for (the members of before) — found now, once
+   * each (a pose looked at once keeps its answer, even when no hand was found). Returns how many were looked at.
+   */
+  async fillHands(userId: string): Promise<number> {
+    const u = await this.row(userId);
+    const of = u?.avatarUrl;
+    if (!of || !this.cfg?.GEMINI_API_KEY) return 0;
+    const r = await this.record(userId, of);
+    const todo = MV_HAND_POSES.filter((pose) => r.poses[pose] && !r.hands?.[pose]);
+    for (const pose of todo) {
+      const png = await this.media.bytesByUrl(userId, r.poses[pose]!).catch(() => null);
+      const hands = png ? await findHands(png, this.cfg.GEMINI_API_KEY) : {};
+      await this.save(userId, of, (x) => ({ ...x, hands: { ...(x.hands ?? {}), [pose]: hands } }));
+    }
+    return todo.length;
   }
 }

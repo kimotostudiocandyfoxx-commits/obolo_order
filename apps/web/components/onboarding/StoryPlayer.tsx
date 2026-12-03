@@ -552,6 +552,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const step = steps[i];
   // M-R398: the Saturn MV's cut-outs of the member and of their inviter (one object while they stay the same)
   const mvPoses = useMemo(() => ({ user: vars.mvPoses ?? null, inviter: vars.inviterMvPoses ?? null }), [vars.mvPoses, vars.inviterMvPoses]);
+  const mvHands = useMemo(() => ({ user: vars.mvHands ?? null, inviter: vars.inviterMvHands ?? null }), [vars.mvHands, vars.inviterMvHands]);
   const v: StoryVars = {
     ...vars,
     name: name || vars.name,
@@ -1832,6 +1833,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           muted={muted}
           silent={mvShow.silent}
           poses={mvPoses}
+          hands={mvHands}
           onHold={() => {
             if (steps[iRef.current]?.t === 'mv') run(iRef.current + 1);
           }}

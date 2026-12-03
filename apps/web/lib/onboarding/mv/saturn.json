@@ -52,8 +52,8 @@
     {"s": 16.874, "e": 18.112, "num": "07", "name": "いかチョロ", "en": "IKA-CHORO", "color": [200, 210, 230]}
   ],
   "overlays": [
-    {"who": "user", "pose": "smile", "t0": 23.127, "t1": 24.381, "x": 0.32, "bottom": 0.92, "height": 0.5, "motion": "hop"},
-    {"who": "inviter", "pose": "dance", "t0": 28.143, "t1": 29.397, "x": 0.5, "bottom": 0.95, "height": 0.6, "motion": "hop"},
+    {"who": "user", "pose": "smile", "t0": 23.127, "t1": 24.381, "x": 0.32, "bottom": 0.92, "height": 0.5, "motion": "hop", "hold": "pompom"},
+    {"who": "inviter", "pose": "dance", "t0": 28.143, "t1": 29.397, "x": 0.5, "bottom": 0.95, "height": 0.6, "motion": "hop", "hold": "pompom"},
     {"who": "user", "pose": "run", "t0": 37.501, "t1": 38.755, "x": 0.32, "bottom": 0.97, "height": 0.56, "motion": "toward"},
     {"who": "inviter", "pose": "run", "t0": 37.501, "t1": 38.755, "x": 0.7, "bottom": 0.95, "height": 0.56, "motion": "toward"},
     {"who": "inviter", "pose": "cheer", "t0": 41.169, "t1": 42.609, "x": 0.5, "bottom": 0.78, "height": 0.34, "motion": "hop"},

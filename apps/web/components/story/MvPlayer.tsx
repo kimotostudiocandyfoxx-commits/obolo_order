@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { audioCtx, masterBus } from '@/lib/onboarding/audio';
+import type { MvHands, MvPose } from '@obolo/shared';
 import { cutLook, endAt, endFade, holdAt, mvFrame, mvImage, overlaysAt, rollCardAt, skipTo, subtitleAt, type MvData, type MvPoseSet } from '@/lib/onboarding/mv';
 
 /** the song's level under the story's lines once the last picture holds (KIMORIN talks over the outro) */
@@ -31,6 +32,7 @@ export function MvPlayer({
   onEnd,
   silent = false,
   poses,
+  hands,
 }: {
   mv: MvData;
   muted: boolean;
@@ -40,6 +42,8 @@ export function MvPlayer({
   silent?: boolean;
   /** M-R398: the cut-outs of the user and of the inviter (a video MV's overlays) */
   poses?: { user?: MvPoseSet | null; inviter?: MvPoseSet | null };
+  /** client 2026-12-03: where their hands are in those cut-outs (an overlay marked `hold` holds its pompoms there) */
+  hands?: MvHandSets;
 }) {
   const hold = holdAt(mv);
   const over = endAt(mv);
@@ -196,7 +200,7 @@ export function MvPlayer({
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        {!silent && <MvVideoFrame mv={mv} t={t} started={started} poses={poses} />}
+        {!silent && <MvVideoFrame mv={mv} t={t} started={started} poses={poses} hands={hands} />}
         {skipButton}
       </div>
     );
@@ -269,7 +273,13 @@ const DELA = '"Dela Gothic One", "M PLUS Rounded 1c", sans-serif';
  * One on a slanted navy bar sliding in from the left, the number on the card's colour). Positioned elements, not a
  * canvas: the cut-outs are plain <img>s, the type stays sharp at any size.
  */
-function MvVideoFrame({ mv, t, started, poses }: { mv: MvData; t: number; started: boolean; poses?: { user?: MvPoseSet | null; inviter?: MvPoseSet | null } }) {
+/** client 2026-12-03: the pink pompom held in the hands in 「土星が大好き」 (design/saturn-talk-art-queue.json 'pompom', cut out) */
+const MV_POMPOM = '/story/mv/pompom.webp';
+/** a pompom's height, as a share of the figure's (about a head) */
+const POMPOM_SIZE = 0.26;
+export type MvHandSets = { user?: Partial<Record<MvPose, MvHands>> | null; inviter?: Partial<Record<MvPose, MvHands>> | null };
+
+function MvVideoFrame({ mv, t, started, poses, hands }: { mv: MvData; t: number; started: boolean; poses?: { user?: MvPoseSet | null; inviter?: MvPoseSet | null }; hands?: MvHandSets }) {
   const wrap = useRef<HTMLDivElement | null>(null);
   const video = useRef<HTMLVideoElement | null>(null);
   const lastSeek = useRef(-10);
@@ -294,6 +304,7 @@ function MvVideoFrame({ mv, t, started, poses }: { mv: MvData; t: number; starte
   // the cut-outs into the cache before their cuts come
   useEffect(() => {
     for (const set of [poses?.user, poses?.inviter]) for (const src of Object.values(set ?? {})) if (src) new Image().src = src;
+    new Image().src = MV_POMPOM;
   }, [poses]);
   // the video follows the song's clock
   useEffect(() => {
@@ -324,21 +335,40 @@ function MvVideoFrame({ mv, t, started, poses }: { mv: MvData; t: number; starte
   const subSize = sub && box ? Math.min(box.w * 0.062, ((visW - 32) * 0.96) / Math.max(1, ...sub.text.split('\n').map((l) => l.length))) : 0;
   return (
     <div ref={wrap} className="pointer-events-none absolute inset-0">
+      <style>{'@keyframes mvPompom{from{rotate:-9deg;scale:1}to{rotate:9deg;scale:1.08}}'}</style>
       {box && (
         <div className="absolute" style={{ left: box.left, top: box.top, width: box.w, height: box.h }}>
           <video ref={video} src={mv.video} muted playsInline preload="auto" disablePictureInPicture className="absolute inset-0 h-full w-full object-fill" data-testid="mv-video" />
-          {cutouts.map((c, k) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={`${c.o.t0}-${c.o.who}-${k}`}
-              src={c.src}
-              alt=""
-              draggable={false}
-              className="absolute"
-              data-mv-overlay={`${c.o.who}-${c.o.pose}`}
-              style={{ left: `${c.x * 100}%`, top: `${(c.bottom - c.height) * 100}%`, height: `${c.height * 100}%`, width: 'auto', maxWidth: 'none', transform: 'translateX(-50%)' }}
-            />
-          ))}
+          {cutouts.map((c, k) => {
+            const held = c.o.hold === 'pompom' ? hands?.[c.o.who]?.[c.o.pose] : undefined;
+            return (
+              // the cut-out in a box its own size, so a hand found at (x, y) of the picture is at (x, y) of the box
+              <div
+                key={`${c.o.t0}-${c.o.who}-${k}`}
+                className="absolute"
+                data-mv-overlay={`${c.o.who}-${c.o.pose}`}
+                style={{ left: `${c.x * 100}%`, top: `${(c.bottom - c.height) * 100}%`, height: `${c.height * 100}%`, transform: 'translateX(-50%)' }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.src} alt="" draggable={false} className="block h-full w-auto max-w-none" />
+                {held &&
+                  (['l', 'r'] as const).map((side) =>
+                    held[side] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={side}
+                        src={MV_POMPOM}
+                        alt=""
+                        draggable={false}
+                        className="absolute"
+                        data-mv-pompom={side}
+                        style={{ left: `${held[side]![0] * 100}%`, top: `${held[side]![1] * 100}%`, height: `${POMPOM_SIZE * 100}%`, width: 'auto', maxWidth: 'none', transform: 'translate(-50%,-50%)', animation: `mvPompom .42s ease-in-out ${side === 'l' ? 0 : 0.21}s infinite alternate` }}
+                      />
+                    ) : null,
+                  )}
+              </div>
+            );
+          })}
         </div>
       )}
       <div className="absolute inset-0 bg-black" style={{ opacity: started ? 0 : 1 }} aria-hidden />
