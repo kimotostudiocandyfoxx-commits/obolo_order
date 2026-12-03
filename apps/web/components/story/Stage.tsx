@@ -248,7 +248,10 @@ export function Cast({
   className = '',
   cinema = false,
   shot,
+  together = false,
 }: {
+  /** client 2026-12-02: everyone stays on screen while one speaks (no bust-up of the speaker alone) */
+  together?: boolean;
   /** days 1–2: the speaker alone and close, the camera cutting to each new speaker (MOTION.cinema) */
   cinema?: boolean;
   /** the line's kind of shot (lib/talk/direction.ts lineKind): a shout punches in with a shake, a muse pushes in slowly */
@@ -274,7 +277,7 @@ export function Cast({
   // '' keeps a slot empty (someone in the video stands there); the one speaking may be off the cast
   // (OFFSTAGE: in the video) — then everyone on the cast steps back
   const real = names.filter(Boolean);
-  const bust = (real.length > 1 || (MOTION.soloBust && real.includes(speaking ?? ''))) && !!speaking && speaking !== OFFSTAGE;
+  const bust = !together && (real.length > 1 || (MOTION.soloBust && real.includes(speaking ?? ''))) && !!speaking && speaking !== OFFSTAGE;
   const tint = speaking ? charSpec(speaking).tint : '#000';
   // MONBAN comes and goes with black smoke
   const [smoke, setSmoke] = useState(0);

@@ -102,7 +102,7 @@ export type Step =
    * Show a character image (transparent PNG/WebP in public/onboarding, e.g. "kimorin-1") standing in
    * front of the background motion; it stays until the next sprite step, null, or a blocking video.
    */
-  | { t: 'sprite'; image: string | string[] | null }
+  | { t: 'sprite'; image: string | string[] | null; /** client 2026-12-02: two side by side, both kept on screen while one speaks (no close-up of the speaker alone; a 〔カメラ〕 step pushes in) */ together?: boolean }
   /** Still background image (public/onboarding/<image>.jpg) for scenes without a motion yet. */
   /** fade: seconds to cross-fade from the still before (it stays underneath meanwhile), e.g. OBOLON's eyes narrowing (QA 9 R23) */
   /** shot: a still-based cut (lib/onboarding/shots.ts SHOTS) — the camera moving on the picture, cut-outs on it, light effects */

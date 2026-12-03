@@ -330,6 +330,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   blackRef.current = blackout;
   /** Character image standing in front of the motion ('sprite' steps). */
   const [sprite, setSprite] = useState<string | string[] | null>(null);
+  // client 2026-12-02: a pair kept side by side while one of them speaks (the sprite step's `together`)
+  const [together, setTogether] = useState(false);
   /** Still background image ('still' steps), removed once the next motion is on screen. */
   const [blackFade, setBlackFade] = useState(0);
   const [still, setStillState] = useState<string | null>(null);
@@ -685,6 +687,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           n++;
         } else if (s.t === 'sprite') {
           setSprite(s.image);
+          setTogether(!!s.together);
           n++;
         } else if (s.t === 'se') {
           const snd = s.sound;
@@ -1420,7 +1423,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       });
     }
     const lastSprite = before.find((s) => s.t === 'sprite' || s.t === 'video');
-    if (lastSprite?.t === 'sprite') setSprite(lastSprite.image);
+    if (lastSprite?.t === 'sprite') {
+      setSprite(lastSprite.image);
+      setTogether(!!lastSprite.together);
+    }
     // the invitation card stays up after it opened (until the next motion)
     const lastCard = before.find((s) => s.t === 'invitation' || s.t === 'video' || s.t === 'arrive');
     if (lastCard?.t === 'invitation') setInvite(true);
@@ -1835,9 +1841,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           mirror={sayMirror(castNames.filter(Boolean))}
           level={voiceLevel}
           react={sayReact}
-          slot={spriteSlot}
+          slot={together ? pairSlot : spriteSlot}
           cinema={cinema}
-          shot={cineShot}
+          shot={together ? null : cineShot}
+          together={together}
         />
         </div>
       )}
@@ -2845,6 +2852,12 @@ function Cue() {
   );
 }
 
+
+/** client 2026-12-02: a pair side by side, well apart (the member's own look at the left, KIMORIN at the right) */
+function pairSlot(k: number, n: number) {
+  if (n !== 2) return spriteSlot(k, n);
+  return { left: `${[29, 69][k]}%`, maxWidth: '46%' };
+}
 
 /** Spread 1–3 standing characters across the screen (three get a wider spread and narrower slots). */
 function spriteSlot(k: number, n: number) {

@@ -482,27 +482,38 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/d2-kimorin-after-nowing' },
   { t: 'wait', s: 1.2 },
   { t: 'still', image: 's/moon-bowl', fade: 0.4 },
-  { t: 'sprite', image: ['@me', 'kimorin-sun'] },
+  // client 2026-12-02: {neo} and KIMORIN side by side (not over each other); OBOLON's lines past their backs (bowl-three),
+  // KIMORIN's with the camera pushed in on him beside {neo}, his face and pose with the words
+  { t: 'sprite', image: ['@me', 'kimorin-sun'], together: true },
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'ペルソナができた' },
   { t: 'set', key: 'f_neo_created', value: 'true' },
-  { t: 'sprite', image: ['obolon', '@me'] },
-  // client 2026-12-02: the closing words of the look
+  { t: 'cam', move: 'out' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-three', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: '、、、いい姿だ。Obolo Orderになれば、上級ペルソナ魔法を唱え、自分の姿を、変幻自在に操れるようになる。' },
   { t: 'say', who: 'OBOLON', text: '今は、、、この姿で、宇宙旅行に行くとしよう。' },
-  // KIMORIN in the robe at the bowl (s/bw-kimorin-robe, 2026-11-30), OBOLON over his robed shoulder (bowl-obolon-robe)
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/bw-kimorin-robe', shot: 'bw-kimorin-robe', fade: 0.3 },
+  { t: 'still', image: 's/moon-bowl', fade: 0.12 },
+  { t: 'sprite', image: ['@me', 'kimorin-sun'], together: true },
+  { t: 'face', who: 'kimorin-sun', expr: 'joy' },
+  { t: 'cam', move: 'in', focus: '72% 38%' },
   { t: 'say', who: 'KIMORIN', text: 'あなたの姿、とてもいいですね。、、、私も、この姿、とっても気に入っております。' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon-robe', fade: 0.12 },
-  // (client 2026-11-29: 「今のは、、、最初だけの、特別だ。」 and what followed it are cut — straight on to the Bati)
+  { t: 'cam', move: 'out' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-three', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'それでは、、、魔法の相方、バティを、誕生させよう。' },
-  { t: 'still', image: 's/bw-kimorin-robe', shot: 'bw-kimorin-robe', fade: 0.12 },
+  { t: 'still', image: 's/moon-bowl', fade: 0.12 },
+  { t: 'sprite', image: ['@me', 'kimorin-sun'], together: true },
+  { t: 'face', who: 'kimorin-sun', expr: 'shock' },
+  { t: 'cam', move: 'in', focus: '72% 38%' },
   { t: 'say', who: 'KIMORIN', text: 'バティ？' },
-  { t: 'still', image: 's/moon-bowl', shot: 'bowl-obolon-robe', fade: 0.12 },
+  { t: 'cam', move: 'out' },
+  { t: 'sprite', image: null },
+  { t: 'still', image: 's/moon-bowl', shot: 'bowl-three', fade: 0.12 },
   { t: 'say', who: 'OBOLON', text: 'ああ、さっき魔法を使えるようになると言ったが、正確には、一人では魔法は使えない。バティと共に、魔法を唱えるんだ。' }, // client 2026-11-29
+  { t: 'cam', move: 'out' },
+  { t: 'face', who: 'kimorin-sun', expr: '' }, // his plain face again for what follows
 
-  // M-R209 / M-R334: {bati} is born — the egg, the mana gem, KIMORIN's food (うんちピンポンくん), then {name}'s food and {bati}
   { t: 'scene', id: 'D03-S005' }, // 相方の誕生
   { t: 'sprite', image: null },
   // M-R215 / M-R334: the moon egg (♀) and the sun egg (♂) — never told before the birth. PROVISIONAL (docs/placeholders.md P-BATI-EGGS):

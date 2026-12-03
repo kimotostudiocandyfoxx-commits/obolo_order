@@ -399,6 +399,21 @@ export const SHOTS: Record<string, Shot> = {
   },
   // …in the robe after the look (s/bw-kimorin-robe): he stands further back, so no orb in the frame
   'bw-kimorin-robe': { from: C(1.12, 30, 50), to: C(1.12, 30, 50), dur: 7, cast: ['KIMORIN'] },
+  // client 2026-12-02: OBOLON over the bowl, past KIMORIN's back (left) and {neo}'s own back (right), both big and soft in
+  // front — after the persona is made, for OBOLON's lines while the two stand together (the day-3 morning's three-shot)
+  'bowl-three': {
+    from: C(1.08, 50, 52),
+    to: C(1.13, 50, 51),
+    dur: 8,
+    reframe: 0.05,
+    layers: [
+      { src: 'obolon', x: 50.5, y: 52, h: 10, float: true },
+      // high enough that their heads and shoulders show above the dialogue box
+      { src: 'kimorin-sun-back', x: 17, y: 108, h: 60, blur: 3.5, drift: [-2, 0], tone: 'brightness(0.85) contrast(1.05)', rim: 'rgba(190,215,255,.6)' },
+      { src: '@me-back', x: 83, y: 110, h: 64, blur: 3.5, drift: [2, 0], tone: 'brightness(0.92) contrast(1.05)', rim: 'rgba(200,220,255,.75)' },
+    ],
+    cast: ['OBOLON'],
+  },
   // OBOLON over KIMORIN's robed shoulder (kb-ots-robe: hood, sunglasses' earpiece, no wing) — as bowl-obolon
   'bowl-obolon-robe': {
     from: C(1.1, 42, 50),
