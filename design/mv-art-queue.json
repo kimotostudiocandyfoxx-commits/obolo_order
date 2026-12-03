@@ -29000,6 +29000,139 @@
       ],
       "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image. Characters match their reference sheets exactly. No text. OVER-THE-SHOULDER SHOT FROM THE CORRIDOR: the camera is in the school corridor right behind the hero boy (dark-brown messy hair, navy blazer, black backpack; we see his back, shoulder and the side of his relieved grinning face in the foreground). With one hand he has just slid open the classroom's BACK sliding door. Through the open door we look into the classroom FROM THE BACK, exactly like the second reference picture: rows of seated classmates seen from behind (from the classmates sheet), the window wall on the left with morning sun, and FAR AWAY at the front end of the room the green blackboard and an EMPTY teacher's podium (no teacher). The door frame frames the view.",
       "always": false
+    },
+    {
+      "id": "mikiemv/k2-i04a-door-hand",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/bg04m-class-master.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. EXTREME CLOSE-UP, object shot from the school corridor: a boy's hand (navy blazer sleeve, white shirt cuff) gripping the edge of a plain wooden classroom sliding door with a small frosted-glass window and sliding it open with a whoosh; motion blur on the door edge, a sliver of the bright classroom visible through the gap. No face.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k2-i04b-peek",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP on the hero boy (dark-brown messy hair, navy blazer, loose red tie) peeking in through the gap of the half-open sliding door, sweaty, breathing hard, then a huge relieved grin; the door edge in the foreground on one side; the classroom behind him is softly out of focus (bokeh), morning light.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k2-i04c-podium",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. INSERT SHOT, close-up of the EMPTY wooden teacher's podium at the front of the classroom with the green blackboard behind it out of focus, a piece of chalk and an attendance book lying on the podium, nobody there, quiet morning light.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k2-i05a-sit",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. MEDIUM CLOSE-UP of the hero boy (dark-brown messy hair, navy blazer, loose red tie) plopping down into his chair at his own desk, backpack sliding off his shoulder, exhaling with relief, desk top in the foreground, classmates blurred behind. Every student sits at their OWN separate single desk; desks stand apart with a gap, never shared.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k2-i05b-girl-point",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP of the girl (brown ponytail, beige cardigan under navy blazer, red ribbon) at her own desk, turning toward the right side of the frame (toward the boy sitting at the next desk, off screen) and pointing with a teasing grin, one eyebrow up; window light behind her, background softly blurred. Every student sits at their OWN separate single desk; desks stand apart with a gap, never shared.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k2-i09-whisper",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mob.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. MEDIUM CLOSE-UP of two classmates (a boy with glasses and a girl with a black bob from the classmates sheet) leaning toward each other ACROSS THE AISLE from their own separate desks, whispering excitedly with hands at their mouths; other classmates blurred behind, buzzing. Every student sits at their OWN separate single desk; desks stand apart with a gap, never shared.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k2-i10-girl-lean",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP of the girl (brown ponytail, beige cardigan under navy blazer, red ribbon) leaning out from her own desk toward the right side of the frame (toward the boy at the next desk, off screen), eyes sparkling with excitement, hands clasped, mouth open telling big news; window light, background softly blurred. Every student sits at their OWN separate single desk; desks stand apart with a gap, never shared.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k2-i11a-boy-dream",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP of the hero boy (dark-brown messy hair, navy blazer, loose red tie) at his desk, chin in hand, gazing up dreamily with a goofy hopeful smile and pink cheeks, a soft sparkly glow around him (no figures, no text), background softly blurred.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k2-i11b-girl-meh",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image (no panels). Characters match their reference sheet exactly. No text, no letters. CLOSE-UP of the girl (brown ponytail, beige cardigan under navy blazer, red ribbon) at her own desk looking toward the right side of the frame with half-lidded, unimpressed eyes and a little teasing pout, chin resting on her hand, background softly blurred, window light.",
+      "always": false
     }
   ],
   "redo": []
