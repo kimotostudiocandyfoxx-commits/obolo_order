@@ -1,8 +1,6 @@
-# UI art — 2026-12-03T04:34:26.828Z
+# UI art — 2026-12-03T05:01:53.565Z
 
-Seedream 5.0 Pro / 4枚 / 約58円
+Seedream 5.0 Pro / 2枚 / 約29円
 
-- ✅ mikiemv/bg04d-class-back
-- ✅ mikiemv/bg05d-class-front
-- ✅ mikiemv/bg06d-class-podium
-- ✅ mikiemv/bg09c-bath
+- ✅ mikiemv/bg04e-class-back
+- ✅ mikiemv/bg06e-class-podium
