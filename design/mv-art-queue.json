@@ -28546,6 +28546,62 @@
       "refs": [
         "design/mv-art/out/mikiemv/bg11-garden.jpg"
       ]
+    },
+    {
+      "id": "mikiemv/bg04d-class-back",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. LAYOUT OF THE CLASSROOM (keep exactly): an ordinary Japanese high-school classroom about 8 m wide and 9 m deep, plain and realistic, nothing fancy. FRONT wall: a wide green blackboard (clean, no writing) with a low wooden teacher's podium in front of it. BACK wall: a plain wall with a cork notice board and a row of small cubby lockers, NO door in the back wall. LEFT wall (when facing the blackboard): big aluminium windows to the outside along the whole wall, morning sunlight streaming in. RIGHT wall (when facing the blackboard): the corridor side, with exactly TWO sliding doors — one near the FRONT (by the blackboard) and one near the BACK — and small frosted windows high above. 36 standard student desks with steel legs and wooden tops, in 6 neat columns of 6, all facing the blackboard. Fluorescent lights on a white ceiling. The SAME classroom as the reference picture. Shot: ONE-POINT PERSPECTIVE, camera at standing eye level just inside the BACK corridor door, looking straight down the room toward the FRONT wall. The green blackboard is CENTERED at the far end of the frame with the podium in front of it. The window wall runs along the LEFT edge of the frame, the corridor wall with the front sliding door runs along the RIGHT edge. Rows of desks recede toward the blackboard. Single continuous image, not split into panels.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg04m-class-master.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/bg05d-class-front",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. LAYOUT OF THE CLASSROOM (keep exactly): an ordinary Japanese high-school classroom about 8 m wide and 9 m deep, plain and realistic, nothing fancy. FRONT wall: a wide green blackboard (clean, no writing) with a low wooden teacher's podium in front of it. BACK wall: a plain wall with a cork notice board and a row of small cubby lockers, NO door in the back wall. LEFT wall (when facing the blackboard): big aluminium windows to the outside along the whole wall, morning sunlight streaming in. RIGHT wall (when facing the blackboard): the corridor side, with exactly TWO sliding doors — one near the FRONT (by the blackboard) and one near the BACK — and small frosted windows high above. 36 standard student desks with steel legs and wooden tops, in 6 neat columns of 6, all facing the blackboard. Fluorescent lights on a white ceiling. The SAME classroom as the reference picture. Shot: ONE-POINT PERSPECTIVE, symmetric, camera at seated eye level in the CENTRE aisle about the second row, facing the FRONT wall squarely. The wide green blackboard is CENTERED horizontally and fills the middle of the frame, the podium centred in front of it, one or two desk tops in the near foreground. Only a slice of the window wall at the LEFT edge, and the FRONT sliding door on the RIGHT edge next to the blackboard. Single continuous image, not split into panels.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg04m-class-master.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/bg06d-class-podium",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. LAYOUT OF THE CLASSROOM (keep exactly): an ordinary Japanese high-school classroom about 8 m wide and 9 m deep, plain and realistic, nothing fancy. FRONT wall: a wide green blackboard (clean, no writing) with a low wooden teacher's podium in front of it. BACK wall: a plain wall with a cork notice board and a row of small cubby lockers, NO door in the back wall. LEFT wall (when facing the blackboard): big aluminium windows to the outside along the whole wall, morning sunlight streaming in. RIGHT wall (when facing the blackboard): the corridor side, with exactly TWO sliding doors — one near the FRONT (by the blackboard) and one near the BACK — and small frosted windows high above. 36 standard student desks with steel legs and wooden tops, in 6 neat columns of 6, all facing the blackboard. Fluorescent lights on a white ceiling. The SAME classroom as the reference picture. Reverse shot: ONE-POINT PERSPECTIVE, camera standing at the teacher's podium with its BACK to the blackboard (the blackboard is NOT visible at all), looking toward the BACK wall over all 36 desks, whose chairs face the camera. The BACK wall is centered at the far end: a cork notice board above a row of cubby lockers, no blackboard there. Because we face the back, the window wall runs along the RIGHT edge with sunlight, and the corridor wall with its two sliding doors runs along the LEFT edge. Wide and roomy. Single continuous image, not split into panels.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg04m-class-master.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/bg09c-bath",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. MIKIE's home: the SAME old wooden Japanese house as in the reference picture — dark grey tiled roof, weathered wooden walls and window frames, an old lived-in suburban home with a small yard and the tomato garden. Single continuous interior view, NOT split into panels, the whole frame is the bathroom interior. Inside that same old house: its old-fashioned home bathroom — a small square tiled bathtub full of hot water with thick rising steam, small square wall tiles, a wooden bath stool and a wooden bucket, an old wooden-framed frosted window slightly open showing green garden leaves, soft warm light. Old-fashioned, not modern.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg11-garden.jpg"
+      ]
     }
   ],
   "redo": []
