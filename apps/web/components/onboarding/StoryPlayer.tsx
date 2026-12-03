@@ -1681,6 +1681,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       test: atelierTest,
       // M-R386: several dachi chosen (story value f_dachi_count) → OBOLON's 「ダチのもとへ」, else 「{inviter}のもとへ」
       manyDachi: Number(answers.f_dachi_count ?? v.story?.f_dachi_count ?? 0) > 1,
+      autoFirst: !!b.autoFirst,
       lineOf: (w) => {
         const l = line(w);
         return { name: speakerName(l.who, v), text: sayText(l.who, l.text, v), face: face(l.who), bati: l.who === 'バティ' };

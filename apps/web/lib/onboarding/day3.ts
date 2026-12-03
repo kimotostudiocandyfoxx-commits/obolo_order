@@ -556,19 +556,21 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'scene', id: 'D04-S004' },
   { t: 'bgm', track: 'moon' },
   { t: 'chatroom', fade: 1 }, // ブラックフェードインすると、{bati}とのチャットの画面
-  { t: 'say', who: 'バティ', text: '{name}、どんなコロリンを作る？', live: true },
+  // 依頼主 2026-12-03：{bati}の会話を挟まずに、すぐ、OBOLONの「ボイス魔法を覚えた」のくだりへ
   // M-R387: {bati}の体が、ぽうっと光る — the kororin can be made from here, and {bati} learns the ボイス魔法
   TOLD,
   ...LEARN_VOICE_MAGIC,
-  { t: 'say', who: 'バティ', text: 'さっそく、コロリンを作ろう！' },
-  // client 2026-12-01: said with {name} in {bati}'s own voice and manner, made at once (live), as the making's lines
-  { t: 'say', who: 'バティ', text: '{name}、なんでもいいから、話してみて！', live: true },
+  // 依頼主 2026-12-03：そのあと{bati}から（{bati}の声と話し方で、その場で作る）
+  { t: 'say', who: 'バティ', text: 'なんでもいいから、つぶやいて！　それを、コロリンにするよ！', live: true },
+  { t: 'say', who: 'バティ', text: 'なんてつぶやけばいいか、わかんなかったら、「なんてつぶやけばいいかわかんない」って、つぶやいちゃおう！', live: true },
   {
     t: 'bowl',
     chat: true,
+    // 依頼主 2026-12-03：はじめてのコロリンは、飛ばし先を選ばない（土星へ、ひとりでに飛ぶ）。選べるのは2回目から
+    autoFirst: true,
     retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
     sing: { t: 'say', who: 'コロリン', text: '♪〈{name}が吹き込んだ言葉、そのまま〉♪' },
-    made: { t: 'say', who: 'バティ', text: 'できた！　土星に、飛ばしてみよう！' },
+    made: { t: 'say', who: 'バティ', text: 'できた！　土星に、飛ばすよ！' },
     flown: {
       planet: { t: 'say', who: 'OBOLON', text: '、、、無事に、土星へ、飛んだな。' },
       mine: { t: 'say', who: 'OBOLON', text: '、、、無事に、マイレコードへ、飛んだな。' },

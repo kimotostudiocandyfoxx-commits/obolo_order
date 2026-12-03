@@ -82,12 +82,12 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(off).toBeGreaterThan(st('land'));
     expect(off).toBeLessThan(at(d, (s) => s.t === 'scene' && s.id === 'D04-S004'));
   });
-  it('M-R395 D04-S004: from black into {bati}\'s chat — 「{name}、どんなコロリンを作る？」 first, the kororin made in the chat', () => {
+  it('M-R395 D04-S004: from black into {bati}\'s chat — straight to the ボイス魔法 (client 2026-12-03: no {bati} line first), the kororin made in the chat', () => {
     const scene = at(d, (s) => s.t === 'scene' && s.id === 'D04-S004');
     const chat = at(d, (s) => s.t === 'chatroom');
     expect(chat).toBeGreaterThan(scene);
     expect(d.slice(scene, chat).some((s) => s.t === 'still')).toBe(false);
-    expect(d.slice(chat).find((s) => s.t === 'say')).toMatchObject({ who: 'バティ', text: '{name}、どんなコロリンを作る？' });
+    expect(d.slice(chat).find((s) => s.t === 'say')).toMatchObject({ who: 'OBOLON', text: '、、、{bati}が、『ボイス魔法』を、覚えた。' });
     const b = d.find((s) => s.t === 'bowl');
     expect(b).toMatchObject({ chat: true });
     expect(d.indexOf(b!)).toBeGreaterThan(chat);
@@ -98,15 +98,18 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     const b = d.find((s) => s.t === 'bowl');
     expect(b).toBeTruthy();
     if (b?.t !== 'bowl') return;
-    expect(b.made.text).toBe('できた！　土星に、飛ばしてみよう！');
+    expect(b.made.text).toBe('できた！　土星に、飛ばすよ！');
+    // client 2026-12-03: the first one flies to Saturn by itself; the choice from the second on
+    expect(b.autoFirst).toBe(true);
     expect(b.flown.planet.text).toBe('、、、無事に、土星へ、飛んだな。');
     expect(b.flown.mine.text).toBe('、、、無事に、マイレコードへ、飛んだな。');
     // M-R386: 〔ダチに飛ばす〕 — to the inviter, or to several dachi
     expect(b.flown.dachi.text).toBe('、、、無事に、{inviter}のもとへ、飛んだな。');
     expect(b.flown.dachis.text).toBe('、、、無事に、ダチのもとへ、飛んだな。');
-    // the line just before it is {bati}'s, with {name}: made at once in its own voice (live), as the bowl's own lines
+    // client 2026-12-03: the two lines just before it are {bati}'s, made at once in its own voice (live)
     const k = d.indexOf(b);
-    expect(d[k - 1]).toMatchObject({ t: 'say', who: 'バティ', text: '{name}、なんでもいいから、話してみて！', live: true });
+    expect(d[k - 2]).toMatchObject({ t: 'say', who: 'バティ', text: 'なんでもいいから、つぶやいて！　それを、コロリンにするよ！', live: true });
+    expect(d[k - 1]).toMatchObject({ t: 'say', who: 'バティ', text: 'なんてつぶやけばいいか、わかんなかったら、「なんてつぶやけばいいかわかんない」って、つぶやいちゃおう！', live: true });
     expect(b.retry.who).toBe('バティ');
     expect(d.some((s) => s.t === 'atelier' || s.t === 'kororin' || s.t === 'recordcolour')).toBe(false);
   });

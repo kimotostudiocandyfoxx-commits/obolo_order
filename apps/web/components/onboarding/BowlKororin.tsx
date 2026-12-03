@@ -157,6 +157,9 @@ export function MagicButton({ label, kind, onClick, disabled }: { label: string;
 }
 
 /** what the making needs from the story (the 'bowl' step's lines and what is done with the kororin) */
+/** the first kororin flies by itself this long after it has sung (client 2026-12-03) */
+const AUTO_FLY_MS = 1800;
+
 export interface BowlMakingProps {
   test?: boolean;
   /** the step's line for that moment: its voice (the story's LineVoice) */
@@ -169,6 +172,11 @@ export interface BowlMakingProps {
   manyDachi?: boolean;
   onFlown: (scope: FlyTo) => void;
   onDone: () => void;
+  /**
+   * client 2026-12-03: the very first kororin flies to Saturn by itself — no 〔ダチに飛ばす〕〔土星に飛ばす〕〔マイレコードに
+   * 飛ばす〕 yet; the choice comes from the second one on
+   */
+  autoFirst?: boolean;
 }
 
 /**
@@ -178,7 +186,7 @@ export interface BowlMakingProps {
  * (lib/saturn/sing), and a fly button flies it for real (POST /saturn/posts/:id/publish). `onLine`: the line of the
  * moment to show (null: none now).
  */
-export function useBowlMaking({ test = false, manyDachi = false, say, lineOf, onWords, onFlown, onLine }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void }) {
+export function useBowlMaking({ test = false, manyDachi = false, autoFirst = false, say, lineOf, onWords, onFlown, onLine }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void }) {
   const setBubble = onLine;
   const { me } = useAuth();
   const r = useHoldRecorder(BOWL_MAX_SEC, 'kororin');
@@ -297,8 +305,17 @@ export function useBowlMaking({ test = false, manyDachi = false, say, lineOf, on
       sayRef.current(to === 'dachi' && manyDachi ? 'dachis' : to);
     }, 1300);
   };
+  // the first one: no choice — once it has sung (and {bati}'s 「できた！」 is said), it flies to Saturn by itself
+  const choose = !(autoFirst && made <= 1);
+  const flyRef = useRef(fly);
+  flyRef.current = fly;
+  useEffect(() => {
+    if (choose || phase !== 'ready') return;
+    const t = setTimeout(() => void flyRef.current('planet'), AUTO_FLY_MS);
+    return () => clearTimeout(t);
+  }, [choose, phase]);
 
-  return { r, loud, phase, made, words, scope, figure, fly };
+  return { r, loud, phase, made, words, scope, figure, fly, choose };
 }
 
 /**
@@ -318,6 +335,7 @@ export function BowlKororin({
   talking = false,
   voiceLoading = false,
   manyDachi = false,
+  autoFirst = false,
   say,
   lineOf,
   intro,
@@ -333,7 +351,7 @@ export function BowlKororin({
   intro?: BowlLine;
 }) {
   const [bubble, setBubble] = useState<BowlLine | null>(intro ?? null);
-  const { r, loud, phase, made, words, scope, figure, fly } = useBowlMaking({ test, manyDachi, say, lineOf, onWords, onFlown, onLine: setBubble });
+  const { r, loud, phase, made, words, scope, figure, fly, choose } = useBowlMaking({ test, manyDachi, autoFirst, say, lineOf, onWords, onFlown, onLine: setBubble });
   const stage = stageOf(phase);
   const ball = phase === 'forming' || phase === 'singing' || phase === 'ready' || phase === 'flying';
   const micOn = phase === 'idle' || phase === 'flown';
@@ -461,8 +479,8 @@ export function BowlKororin({
                   </div>
                 </div>
               )}
-              {/* the fly buttons, under the bowl */}
-              {(phase === 'ready' || phase === 'flying') && (
+              {/* the fly buttons, under the bowl (none for the first one: it flies to Saturn by itself) */}
+              {choose && (phase === 'ready' || phase === 'flying') && (
                 <div className="absolute inset-x-0 z-[12] flex items-end justify-center gap-1" style={{ top: Math.min(feet + 26, H - 200) }} data-testid="bowl-fly">
                   <MagicButton kind="planet" label="土星に飛ばす" onClick={() => void fly('planet')} disabled={phase !== 'ready'} />
                   <MagicButton kind="dachi" label="ダチに飛ばす" onClick={() => void fly('dachi')} disabled={phase !== 'ready'} />

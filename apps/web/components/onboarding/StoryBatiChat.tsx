@@ -48,7 +48,7 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
       if (l) setSaid((x) => [...x, { id: `m${x.length}-${l.text}`, bati: l.bati !== false && l.name !== 'OBOLON', name: l.name, text: l.text }]);
     },
   });
-  const { r, loud, phase, made, words, scope, figure, fly } = making;
+  const { r, loud, phase, made, words, scope, figure, fly, choose } = making;
   // client 2026-12-03: the mic is tapped on and tapped off, as every other mic of the app (no holding)
 
   const people: TalkPerson[] = [
@@ -151,7 +151,7 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
         </div>
       )}
       {/* where to fly it: under the floating kororin */}
-      {bowl && (phase === 'ready' || phase === 'flying') && (
+      {bowl && choose && (phase === 'ready' || phase === 'flying') && (
         <div className="absolute inset-x-0 top-[calc(27%+92px)] z-[26] flex items-end justify-center gap-1" data-testid="bowl-fly">
           <MagicButton kind="planet" label="土星に飛ばす" onClick={() => void fly('planet')} disabled={phase !== 'ready'} />
           <MagicButton kind="dachi" label="ダチに飛ばす" onClick={() => void fly('dachi')} disabled={phase !== 'ready'} />

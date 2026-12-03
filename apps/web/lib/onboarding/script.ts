@@ -360,6 +360,8 @@ export type Step =
       flown: { planet: ScriptLine; mine: ScriptLine; /** M-R386: to the one dachi / to several */ dachi: ScriptLine; dachis: ScriptLine };
       /** M-R395 (client 2026-12-02): made in {bati}'s chat screen (a 'chatroom' is up), not at the water bowl */
       chat?: boolean;
+      /** client 2026-12-03: the first kororin flies to Saturn by itself (no fly buttons); the choice from the second on */
+      autoFirst?: boolean;
     }
   /**
    * M-R395 (client 2026-12-02, D04-S003): {neo}'s first Saturn home, up behind the script's lines (lib/onboarding/
