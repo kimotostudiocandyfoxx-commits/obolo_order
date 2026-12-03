@@ -49,8 +49,8 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   // M-R360 addendum: the mana explanation and Obolo Neo (the only place the name is said)
   yes('{name}たちは、まだ、体からマナを生成できない。', 'まだ、体からマナを生成できない。'), // M-R385: the rest of the line cut
   no('そんな{name}たちのことを、、、Obolo Neo、と呼ぶ。'), // 「そんな、、、ことを」 loses whom
-  // M-R366 (D04-S007): the light day 3 — the オボロカード on the Moon plaza
-  yes('もし、、、{name}の周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。', 'もし、、、周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。'),
+  // M-R400 (D04-S007, the great hall): becoming Obolo Order lets the member invite too
+  yes('、、、Obolo Order になれば、、、{name}も、誰かを招待できるようになる。', '、、、Obolo Order になれば、、、誰かを招待できるようになる。'),
   // days 4–7
   yes('、、、{name}は、ついに、アートを、作れるようになる。', 'ついに、アートを、作れるようになる。'),
   yes('、、、{name}。土星の言葉のなかで、形にしたくなったものは、あるか。', '土星の言葉のなかで、形にしたくなったものは、あるか。'),

@@ -113,7 +113,7 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(b.retry.who).toBe('バティ');
     expect(d.some((s) => s.t === 'atelier' || s.t === 'kororin' || s.t === 'recordcolour')).toBe(false);
   });
-  it('D04-S007 (client 2026-12-03): black after the first kororin, the great hall, OBOLON and KIMORIN on the card and invitations, then the countdown — and the day ends there (no night)', () => {
+  it('D04-S007 (client 2026-12-03, M-R400): black after the first kororin, the great hall, OBOLON and KIMORIN on the card and invitations, then the countdown — and the day ends there (no night)', () => {
     const c = at(d, (s) => s.t === 'countdown');
     expect(d[c]).toEqual({ t: 'countdown', text: D3_COUNTDOWN });
     expect(D3_COUNTDOWN).toBe(NEW_PLANET_TEXT);
@@ -122,11 +122,11 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(d[scene + 1]).toMatchObject({ t: 'black' });
     expect(d.slice(scene, c).find((s) => s.t === 'still')).toMatchObject({ image: 's/moon-hall' });
     expect(d.slice(scene).some((s) => s.t === 'still' && s.image === 's/moon-surface')).toBe(false);
-    expect(d.slice(0, c).reverse().find((s) => s.t === 'say')).toMatchObject({ who: 'OBOLON', text: 'それでは、、、また明日、別の惑星に、行こう。' });
+    expect(d.slice(0, c).reverse().find((s) => s.t === 'say')).toMatchObject({ who: 'OBOLON', text: '、、、それでは、また明日。別の惑星へ、行こう。' });
     const card = at(d, (s) => s.t === 'obolocard');
     expect(d[card]).toEqual({ t: 'obolocard', small: true });
-    expect(d[card - 1]).toMatchObject({ who: 'OBOLON', text: 'もし、、、周りに、Obolo NeoやObolo Orderがいるなら、、、Oboloカードで、ダチになれる。' });
-    expect(d.slice(scene, c).filter((s) => s.t === 'say').map((s) => (s.t === 'say' ? s.who : ''))).toEqual(['OBOLON', 'OBOLON', 'KIMORIN', 'OBOLON', 'KIMORIN', 'OBOLON', 'OBOLON', 'KIMORIN', 'OBOLON']);
+    expect(d[card - 1]).toMatchObject({ who: 'OBOLON', text: '、、、周りに Obolo Neo や Obolo Order がいるなら、Obolo カードで、ダチになれる。' });
+    expect(d.slice(scene, c).filter((s) => s.t === 'say').map((s) => (s.t === 'say' ? s.who : ''))).toEqual(['OBOLON', 'KIMORIN', 'OBOLON', 'KIMORIN', 'OBOLON', 'KIMORIN', 'OBOLON']);
     expect(sets(d)).toEqual(expect.arrayContaining(['f_obolo_card_seen=true']));
     expect(d.some((s) => s.t === 'caption' && s.text === 'その夜')).toBe(false);
     expect(d[d.length - 1]).toEqual({ t: 'end' });

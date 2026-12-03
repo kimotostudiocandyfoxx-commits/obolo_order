@@ -588,18 +588,18 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'wait', s: 0.6 },
   { t: 'still', image: 's/moon-hall', fade: 0.8 }, // 月の神殿の大広間（古い月の広場の絵は使わない）
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '今、飛ばしたコロリンを、見に行きたかったら、、、いつでも、土星に、行ってこい。' },
-  { t: 'say', who: 'OBOLON', text: '一度行った惑星は、、、いつでも、自由に、行けるようになる。' },
-  { t: 'say', who: 'KIMORIN', text: 'これって、ダチを増やしたい時は、どうすればいいんですか？' },
-  { t: 'say', who: 'OBOLON', text: 'もし、、、周りに、Obolo NeoやObolo Orderがいるなら、、、Oboloカードで、ダチになれる。' },
+  // M-R400（依頼主 2026-12-03 に決めた言い方。招待は「Orderになればできる」）
+  { t: 'say', who: 'OBOLON', text: '、、、飛ばしたコロリンを見たくなったら、いつでも土星に行け。一度行った惑星には、自由に行ける。' },
+  { t: 'say', who: 'KIMORIN', text: 'ところで、ダチを増やしたい時は、どうすればいいんですか？' },
+  { t: 'say', who: 'OBOLON', text: '、、、周りに Obolo Neo や Obolo Order がいるなら、Obolo カードで、ダチになれる。' },
   // {name}のOboloカードが、ふわりと出る（小さくて、シンプルな、魔法のカード）。タップすると、すっとしまわれる
   { t: 'obolocard', small: true },
   { t: 'set', key: 'f_obolo_card_seen', value: 'true' },
-  { t: 'say', who: 'KIMORIN', text: 'なるほど。でも、Obolo NeoやObolo Orderは、私の周りには、招待してきた母以外、おそらく、いないです。' },
-  { t: 'say', who: 'OBOLON', text: '招待したい人がいれば、、、招待すればいい。' },
-  { t: 'say', who: 'OBOLON', text: 'ただ、、、招待ができるのは、Obolo Orderだけだ。今は、Neoには、できない。' },
-  { t: 'say', who: 'KIMORIN', text: 'そうですか、わかりました。' },
-  { t: 'say', who: 'OBOLON', text: 'それでは、、、また明日、別の惑星に、行こう。' },
+  // 「招待してきた母」：KIMORINをアプリに招待した、KIMORINの母（{inviter}ではない）
+  { t: 'say', who: 'KIMORIN', text: 'なるほど。でも、私の周りには、招待してきた母くらいしか、いないと思います。' },
+  { t: 'say', who: 'OBOLON', text: '、、、Obolo Order になれば、、、{name}も、誰かを招待できるようになる。' },
+  { t: 'say', who: 'KIMORIN', text: 'そうですか。では、早く Order にならないといけませんね。' },
+  { t: 'say', who: 'OBOLON', text: '、、、それでは、また明日。別の惑星へ、行こう。' },
   // 画面のまん中に、文字だけが、ふわっと浮かぶ → すうっと右上へ動いて小さくなり、24時間のカウントダウン
   { t: 'sprite', image: null },
   { t: 'countdown', text: D3_COUNTDOWN },
