@@ -30487,6 +30487,193 @@
       ],
       "prompt": "Ultra-stylish latest K-pop idol music video look: glossy high-fashion editorial rendering, semi-realistic and very cool, dramatic coloured stage lighting (magenta, cyan and white strobes), haze, lens flares, deep blacks, luxurious textures, confident cool attitude, never comical. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND ONLY, no people: a city rooftop at night with the glittering skyline behind, strong magenta rim lights, wind, haze, a helipad-like stage.",
       "always": false
+    },
+    {
+      "id": "mikiemv/kr-bg-aerial",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field, subtle film grain, teal-and-warm colour grade, realistic textures. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND PLATE ONLY, no people. Drone shot at sunrise over an ordinary Japanese public high school exactly like the reference layout: plain boxy four-storey concrete building, the front gate on the street in the foreground, a dirt sports ground, residential houses, low golden sun, long shadows, mist.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg01b-aerial.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kr-bg-gate",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field, subtle film grain, teal-and-warm colour grade, realistic textures. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND PLATE ONLY, no people. The same ordinary school gate and building as the reference, early morning, low golden sun flaring, long shadows, eye level from the street.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-bg-gate.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kr-bg-lockers",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field, subtle film grain, teal-and-warm colour grade, realistic textures. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND PLATE ONLY, no people. The shoe-locker entrance hall of the same ordinary school: plain grey steel shoe lockers, a raised floor step, glass doors with morning light streaming in, dust in the air.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg03b-lockers.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kr-bg-corridor",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field, subtle film grain, teal-and-warm colour grade, realistic textures. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND PLATE ONLY, no people. The same school corridor as the reference: windows on the left with sunlight falling across the floor, classroom sliding doors on the right, quiet morning.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-bg-corridor.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kr-bg-class-front",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field, subtle film grain, teal-and-warm colour grade, realistic textures. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND PLATE ONLY, no people. The same classroom as the reference, front view: clean green blackboard, wooden podium, windows on the left with soft morning light, the front sliding door on the right, empty desks in the foreground, eye level from the students' seats.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-bg-class-front.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kr-bg-class-back",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field, subtle film grain, teal-and-warm colour grade, realistic textures. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND PLATE ONLY, no people. The same classroom as the reference seen from the podium toward the back: rows of separate empty desks, the back wall with a cork notice board and cubby lockers, windows on the right, the corridor wall with one door on the left, morning light with dust.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-bg-class-back.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kr-bg-home",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field, subtle film grain, teal-and-warm colour grade, realistic textures. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND PLATE ONLY, no people. An old wooden Japanese house like the reference: dark grey tiled roof, weathered wooden walls, a small wooden veranda, a laundry pole, and a tomato garden on bamboo stakes, golden late-afternoon light.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg11-garden.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kr-bg-kitchen",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field, subtle film grain, teal-and-warm colour grade, realistic textures. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND PLATE ONLY, no people. Inside the same old house: its warm old Japanese kitchen, a gas stove with a frying pan, a wooden cutting board, shelves of seasoning bottles without labels, a wooden-framed window onto the tomato garden, warm light.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg07b-kitchen.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kp-bg-snow",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop music video location, glossy high-fashion editorial look, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks. Square 1:1 frame. No text, no letters, no logos. BACKGROUND PLATE ONLY, no people. A vast snowy Hokkaido landscape at blue hour, snow falling, a lone road through white fields, a cold cyan light with a hot-pink sky glow on the horizon, cinematic.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/kp-bg-seoul",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop music video location, glossy high-fashion editorial look, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks. Square 1:1 frame. No text, no letters, no logos. BACKGROUND PLATE ONLY, no people. A rain-slick Seoul street at night, glowing neon signs blurred into colour shapes (no readable letters), reflections on the asphalt, magenta and cyan.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/kp-bg-fes",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop music video set, glossy high-fashion editorial look, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks. Square 1:1 frame. No text, no letters, no logos. BACKGROUND PLATE ONLY, no people. A gigantic outdoor EDM festival main stage at dusk seen from the stage looking out at a sea of fans with raised hands, lasers, pyro sparks, confetti.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg10-fes.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kp-bg-neonkitchen",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop music video set, glossy high-fashion editorial look, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks. Square 1:1 frame. No text, no letters, no logos. BACKGROUND PLATE ONLY, no people. The same old Japanese kitchen turned into a K-pop music-video set: dark, with magenta and cyan light beams cutting through haze, a mirror ball, the stove and frying pan glowing.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg07b-kitchen.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kp-bg-nightcity",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop music video location, glossy high-fashion editorial look, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks. Square 1:1 frame. No text, no letters, no logos. BACKGROUND PLATE ONLY, no people. A long empty city avenue at night with streaks of neon light, wet asphalt reflecting magenta and cyan, perfect for a high-speed run, strong perspective.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/kp-bg-yoga",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Photorealistic, ultra-stylish latest K-pop music video location, glossy high-fashion editorial look, dramatic coloured lighting (magenta, cyan, white), haze, lens flares, deep blacks. Square 1:1 frame. No text, no letters, no logos. BACKGROUND PLATE ONLY, no people. The front of a small glass yoga studio on a city street at golden hour, warm sunset backlight, lens flare, cinematic and stylish.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg13-yoga.jpg"
+      ]
     }
   ],
   "redo": []
