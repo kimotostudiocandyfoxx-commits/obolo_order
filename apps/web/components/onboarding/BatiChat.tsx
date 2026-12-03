@@ -39,7 +39,7 @@ function loadTalks(): Talk[] {
 type Msg = { id: number; who: 'me' | 'bati'; text: string; q?: string; picture?: BuddyPicture | null; picLoading?: boolean; noPic?: boolean; drawn?: string; sources?: BuddySource[]; face?: TalkFace; motion?: TalkMotion; faces?: TalkBeat[] };
 const EXAMPLES = ['ビッグバンって、いつ起きたの？', 'ブラックホールの正体って、なに？', '宇宙の果てって、あるの？'];
 
-export function BatiChat(props: Parameters<typeof BatiChatFull>[0] & { muted?: boolean; opening?: string }) {
+export function BatiChat(props: Parameters<typeof BatiChatFull>[0] & { muted?: boolean; opening?: string; openingVoice?: Promise<string | null> }) {
   return props.first ? <BatiFirstTalk {...props} /> : <BatiChatFull {...props} />;
 }
 
@@ -58,7 +58,7 @@ const sentences = (t: string) => (t.match(/[^。！？!?\n]+[。！？!?]*/g) ??
  * (none looked for, none drawn, no map) — words and the pages they were looked up on only. One small line at the
  * bottom says the answers can be wrong. Nothing is kept, no numbers.
  */
-function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, opening, onDone }: { bati: string; neo: string; image?: string; faces?: Partial<Record<string, string>>; me?: string; muted?: boolean; opening?: string; onDone: () => void }) {
+function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, opening, openingVoice, onDone }: { bati: string; neo: string; image?: string; faces?: Partial<Record<string, string>>; me?: string; muted?: boolean; opening?: string; openingVoice?: Promise<string | null>; onDone: () => void }) {
   // client 2026-12-02: {bati}'s question (「{food}で、聞きたいこと、ある？」) is its first bubble here, said aloud
   const [msgs, setMsgs] = useState<Msg[]>(() => (opening ? [{ id: 0, who: 'bati', text: opening }] : []));
   const [, setFace] = useState<string>('sparkle');
@@ -88,12 +88,13 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, opening, on
   const playing = useRef<Clip | null>(null);
   const gen = useRef(0);
   useEffect(() => () => void (gen.current++, playing.current?.stop()), []);
-  const sayAloud = async (text: string) => {
+  const sayAloud = async (text: string, made?: Promise<string | null>) => {
     const g = ++gen.current;
     if (muted) return;
     // the marks (M-R243) are not read out
     const parts = sentences(talkPlain(text)).slice(0, 4);
-    const urls = parts.map((t) => getApi().batiSays(t).then((r) => r.url).catch(() => null));
+    // the opening's voice made ahead by the story (whole, as one clip): heard as the chat opens
+    const urls = made ? [made] : parts.map((t) => getApi().batiSays(t).then((r) => r.url).catch(() => null));
     for (const u of urls) {
       const url = await u;
       if (g !== gen.current) return;
@@ -108,7 +109,7 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, opening, on
     }
   };
   useEffect(() => {
-    if (opening) void sayAloud(opening);
+    if (opening) void sayAloud(opening, openingVoice);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   /** inside the tap: let the AudioContext out, so the later plays are allowed */

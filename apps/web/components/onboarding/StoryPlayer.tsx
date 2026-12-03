@@ -12,7 +12,7 @@ import { viewsOf } from '@/lib/story/views';
 import { Bgm } from '@/lib/onboarding/bgm';
 import { MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
 import { DualVideo, LOOP_XFADE, type LoopMode } from '@/lib/onboarding/dualVideo';
-import { hasKanji, nameCharsOk, nameWithReadingOk, neoForm } from '@obolo/shared';
+import { hasKanji, nameCharsOk, nameWithReadingOk, neoForm, talkPlain } from '@obolo/shared';
 import { eggSvg } from '@/lib/look';
 import { EggStep, HatchStep, type HatchResult } from './BatiSteps';
 import { EclipsePay, type OrderApi } from './EclipsePay';
@@ -1231,6 +1231,15 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         break;
       }
     }
+    // client 2026-12-03: {bati}'s first question in its chat (「{food}で、聞きたいこと、ある？」) is made ahead too, so it is
+    // heard the moment the chat opens, with its words
+    for (let k = i + 1; k < Math.min(steps.length, i + 16); k++) {
+      const s = steps[k];
+      if (s.t === 'batitalk') {
+        if (s.opening && !(s.opening.includes('{bati}') && !v.bati)) void liveVoice(talkPlain(sayText('バティ', s.opening, v)));
+        break;
+      }
+    }
   }, [i, steps]);
   // the next motion loads behind the one on screen
   useEffect(() => {
@@ -2164,6 +2173,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           faces={v.batiFaces}
           first={!!step.first}
           opening={step.opening ? sayText('バティ', step.opening, v) : undefined}
+          openingVoice={step.opening ? liveVoice(talkPlain(sayText('バティ', step.opening, v))) : undefined}
           spell={!!step.spell}
           me={v.look}
           muted={muted || mix.voice === 0}
