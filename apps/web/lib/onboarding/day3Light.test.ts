@@ -33,7 +33,7 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     // M-R398: the video (muted) on its music's clock; no still cuts, no `end` at the old song's outro
     expect(MVS.saturn.video).toBe(SATURN_MV_VIDEO_URL);
     expect(MVS.saturn.src).toBe(SATURN_MV_AUDIO_URL);
-    expect(SATURN_MV_VIDEO_URL).toBe('https://media.obolo.life/story/saturn-mv/saturn-mv-base-v2.mp4');
+    expect(SATURN_MV_VIDEO_URL).toBe('https://media.obolo.life/story/saturn-mv/saturn-mv-base-v3.mp4');
     expect(MVS.saturn.end).toBeUndefined();
     expect(MVS.saturn.duration).toBe(81.3);
     expect(MVS.saturn.cuts).toHaveLength(0);
@@ -113,19 +113,21 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(b.retry.who).toBe('バティ');
     expect(d.some((s) => s.t === 'atelier' || s.t === 'kororin' || s.t === 'recordcolour')).toBe(false);
   });
-  it('the Moon plaza: the countdown, the inviter, KIMORIN, the small card, its button — and the day ends there (no night)', () => {
+  it('D04-S007 (client 2026-12-03): black after the first kororin, the great hall, OBOLON and KIMORIN on the card and invitations, then the countdown — and the day ends there (no night)', () => {
     const c = at(d, (s) => s.t === 'countdown');
     expect(d[c]).toEqual({ t: 'countdown', text: D3_COUNTDOWN });
     expect(D3_COUNTDOWN).toBe(NEW_PLANET_TEXT);
-    expect(d.slice(0, c).reverse().find((s) => s.t === 'say')).toMatchObject({ who: 'OBOLON', text: '、、、明日は、、、別の惑星に、行くぞ。' });
-    // M-R386: the inviter and KIMORIN became dachi on day 2; on the plaza they are there for the card talk
-    expect(d.some((s) => s.t === 'say' && (s.text === 'やぁ！' || s.text.startsWith('私も、うんぽん以外の')))).toBe(false);
-    const order = ['もし、、、{name}の周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。', 'その時は、、、このOboloカードを、見せるんだ。', 'ここのボタンで、、、読み込める。'].map((t) => at(d, (s) => s.t === 'say' && s.text === t));
-    expect(order.every((k, j) => k > c && (j === 0 || k > order[j - 1]))).toBe(true);
-    expect(d.find((s) => s.t === 'obolocard')).toEqual({ t: 'obolocard', small: true });
-    expect(d[order[2] - 1]).toEqual({ t: 'fx', fx: 'card-button' });
+    const scene = at(d, (s) => s.t === 'scene' && s.id === 'D04-S007');
+    expect(d[at(d, (s) => s.t === 'bowl') + 1]).toEqual({ t: 'scene', id: 'D04-S007' });
+    expect(d[scene + 1]).toMatchObject({ t: 'black' });
+    expect(d.slice(scene, c).find((s) => s.t === 'still')).toMatchObject({ image: 's/moon-hall' });
+    expect(d.slice(scene).some((s) => s.t === 'still' && s.image === 's/moon-surface')).toBe(false);
+    expect(d.slice(0, c).reverse().find((s) => s.t === 'say')).toMatchObject({ who: 'OBOLON', text: 'それでは、、、また明日、別の惑星に、行こう。' });
+    const card = at(d, (s) => s.t === 'obolocard');
+    expect(d[card]).toEqual({ t: 'obolocard', small: true });
+    expect(d[card - 1]).toMatchObject({ who: 'OBOLON', text: 'もし、、、周りに、Obolo NeoやObolo Orderがいるなら、、、Oboloカードで、ダチになれる。' });
+    expect(d.slice(scene, c).filter((s) => s.t === 'say').map((s) => (s.t === 'say' ? s.who : ''))).toEqual(['OBOLON', 'OBOLON', 'KIMORIN', 'OBOLON', 'KIMORIN', 'OBOLON', 'OBOLON', 'KIMORIN', 'OBOLON']);
     expect(sets(d)).toEqual(expect.arrayContaining(['f_obolo_card_seen=true']));
-    expect(d.some((s) => s.t === 'sprite' && Array.isArray(s.image) && s.image.includes('@inviter') && s.image.includes('kimorin-sun'))).toBe(true);
     expect(d.some((s) => s.t === 'caption' && s.text === 'その夜')).toBe(false);
     expect(d[d.length - 1]).toEqual({ t: 'end' });
     // invite-only (M-R386): no branch for nobody having invited

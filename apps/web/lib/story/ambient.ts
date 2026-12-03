@@ -258,6 +258,8 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   'moon-surface': { planet: 'moon', skyMask: { y: 0.55, keep: 'dark', t: 0.2 } },
   // M-R366 (D04-S004): the water bowl in the Moon temple, before the first kororin (no sky in the picture)
   'moon-bowl': { planet: 'moon' },
+  // client 2026-12-03 (D04-S007): the Moon temple's great hall, where day 3 ends (no sky in the picture)
+  'moon-hall': { planet: 'moon' },
   // MIKIE⭐︎DRILL on the Moon (design/mikie-art-queue.json, 2026-11-30)
   'd6-mikie-rocket': { planet: 'moon' },
   'd6-mikie-reveal': { planet: 'moon' },

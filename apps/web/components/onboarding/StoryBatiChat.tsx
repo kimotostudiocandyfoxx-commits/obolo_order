@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { batiTalkPlace, BowlFx } from '@/components/atelier/BowlFx';
 import { MicGlyph } from '@/components/dachi/HoldMic';
 import { MicNotice } from '@/components/mic/MicCheck';
@@ -9,6 +9,7 @@ import { Shades } from '@/components/planetTemplate/saturn/Shades';
 import { MIC_PHASE_WORDS } from '@/components/talk/TalkComposer';
 import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
 import { useAuth } from '@/lib/auth';
+import { figureFor } from '@obolo/shared';
 import { viewsOf } from '@/lib/story/views';
 import { bargeIn } from '@/lib/voice/barge';
 import { BOWL_CSS, MagicButton, useBowlMaking, type BowlLine, type BowlMakingProps } from './BowlKororin';
@@ -28,6 +29,11 @@ export interface StoryChatLine {
 
 const NOOP = () => undefined;
 const NO_LINE: BowlLine = { name: '', text: '' };
+/** after the first kororin has flown: the story goes on this long after (OBOLON's line said) */
+const FIRST_DONE_MS = 3600;
+/** the mini out of the kororin: pops up, then nods with the words */
+const MINI_CSS = `@keyframes mini-out{0%{opacity:0;transform:translateY(60px) scale(.3)}100%{opacity:1;transform:none}}@keyframes mini-nod{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-3deg)}70%{transform:translateY(-2px) rotate(3deg)}}.mini-talk{animation:mini-out .55s cubic-bezier(.2,1.5,.4,1) both,mini-nod .45s ease-in-out .55s infinite!important}`;
+
 const IDLE: BowlMakingProps = { say: NOOP, lineOf: () => NO_LINE, onWords: NOOP, onFlown: NOOP, onDone: NOOP };
 
 /**
@@ -44,12 +50,27 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
   const [said, setSaid] = useState<StoryChatLine[]>([]);
   const making = useBowlMaking({
     ...(bowl ?? IDLE),
+    // client 2026-12-03: made → 〔タップしてみよう〕; a tap opens it and your mini comes out and says the words
+    tapToOpen: true,
     onLine: (l) => {
       if (l) setSaid((x) => [...x, { id: `m${x.length}-${l.text}`, bati: l.bati !== false && l.name !== 'OBOLON', name: l.name, text: l.text }]);
     },
   });
-  const { r, loud, phase, made, words, scope, figure, fly, choose } = making;
+  const { r, loud, phase, made, words, scope, figure, fly, choose, open } = making;
   // client 2026-12-03: the mic is tapped on and tapped off, as every other mic of the app (no holding)
+  // your own mini (the Saturn mini of your look; else your chibi / standing look) — out of the opened kororin
+  const mini = figureFor(auth?.planetFigures, 'saturn').url ?? auth?.lookChibi ?? auth?.lookStandee ?? null;
+  const opened = phase === 'singing' || phase === 'ready';
+  // client 2026-12-03: after the first one has flown (it goes by itself), no mic and no 〔次へ〕 — the story goes on
+  // (into black) once OBOLON's 「無事に、土星へ、飛んだな」 has been said
+  const firstOnly = !!bowl?.autoFirst && made <= 1;
+  const doneRef = useRef(bowl?.onDone);
+  doneRef.current = bowl?.onDone;
+  useEffect(() => {
+    if (!firstOnly || phase !== 'flown') return;
+    const t = setTimeout(() => doneRef.current?.(), FIRST_DONE_MS);
+    return () => clearTimeout(t);
+  }, [firstOnly, phase]);
 
   const people: TalkPerson[] = [
     ...talkPeople(bati, neo, image, faces, auth?.bati, me, auth).map((p) => (p.id === 'me' ? { ...p, views: { ...withoutBack(viewsOf('talk-user')), ...(auth?.lookBack ? { back: auth.lookBack } : {}) } } : p)),
@@ -59,11 +80,11 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
   const items: TalkItem[] = all.map((l) => ({ id: l.id, who: l.bati ? 'bati' : 'obolon', name: l.name, text: l.text }));
   if (phase === 'singing' && words) items.push({ id: `sing${made}`, who: 'me', text: `♪ ${words} ♪` });
   const reducedMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const ball = phase === 'forming' || phase === 'singing' || phase === 'ready' || phase === 'flying';
-  const micOn = !!bowl && (phase === 'idle' || phase === 'flown');
+  const ball = phase === 'forming' || phase === 'closed' || phase === 'singing' || phase === 'ready' || phase === 'flying';
+  const micOn = !!bowl && (phase === 'idle' || (phase === 'flown' && !firstOnly));
   return (
     <div className={`absolute inset-0 overflow-hidden bg-[radial-gradient(130%_70%_at_50%_0%,#1d2a52_0%,#0b1027_55%,#05060f_100%)] text-amber-50 ${bowl ? 'z-[30]' : 'pointer-events-none z-[5]'}`} style={{ fontFamily: SERIF }} data-testid="story-bati-chat" data-phase={bowl ? phase : undefined}>
-      <style>{BOWL_CSS}</style>
+      <style>{BOWL_CSS + MINI_CSS}</style>
       <div className="pt-safe flex h-full min-h-0 flex-col">
         <div className="h-12 shrink-0" />
         <TalkScene
@@ -81,7 +102,7 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
           composer={
             bowl ? (
               <div className="pb-safe flex flex-col items-center gap-2 pb-5" data-testid="chat-kororin-composer">
-                {phase === 'flown' && (
+                {phase === 'flown' && !firstOnly && (
                   <button type="button" onClick={bowl.onDone} className="mb-1 rounded-full border border-amber-200/70 bg-amber-200/15 px-10 py-2.5 text-[15px] tracking-[0.25em] text-amber-50 shadow-[0_0_18px_rgba(255,210,130,.35)]" data-testid="bowl-next">
                     次へ
                   </button>
@@ -130,17 +151,20 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
       </div>
       {/* the kororin floats up in the chat like a hologram (day 2's look), sings, and flies */}
       {ball && (
-        <div className="pointer-events-none absolute left-1/2 top-[27%] z-[25] h-0 w-0">
+        <div className={`${phase === 'closed' ? 'pointer-events-auto' : 'pointer-events-none'} absolute left-1/2 top-[27%] z-[25] h-0 w-0`}>
           <div
             key={`k${made}`}
             className={phase === 'flying' ? 'bk-fly absolute' : 'bk-bob absolute'}
             style={{ left: 0, top: 0, width: 150, height: 150, ['--dx' as string]: scope === 'planet' ? '130px' : scope === 'dachi' ? '-130px' : '0px', ['--dy' as string]: '-220px' } as CSSProperties}
             data-testid="bowl-ball"
+            onClick={phase === 'closed' ? open : undefined}
+            role={phase === 'closed' ? 'button' : undefined}
+            aria-label={phase === 'closed' ? 'コロリンを開く' : undefined}
           >
             <span aria-hidden className="holo-beam absolute left-[18%] right-[18%]" style={{ bottom: -80, height: 210 }} />
             <span className={`relative block h-full w-full ${phase === 'singing' ? 'bk-sing' : ''}`} style={{ transformOrigin: '50% 90%' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={figure} alt="コロリン" className="holo-pic look-arrive relative h-full w-full object-contain" />
+              <img src={figure} alt="コロリン" className={`holo-pic look-arrive relative h-full w-full object-contain transition-opacity duration-500 ${opened && mini ? 'opacity-45' : ''}`} />
               {(phase === 'singing' || phase === 'ready') && (
                 <span className="shades-drop absolute left-[22%] right-[22%] top-[30%]" style={{ aspectRatio: '1 / 1' }}>
                   <Shades kind="round" className="h-full w-full" />
@@ -148,6 +172,19 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
               )}
             </span>
           </div>
+        </div>
+      )}
+      {/* client 2026-12-03: the closed kororin waits for a tap */}
+      {bowl && phase === 'closed' && (
+        <div className="pointer-events-none absolute left-1/2 top-[calc(27%+118px)] z-[26] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-sm font-black text-white shadow" data-testid="bowl-tap-telop">
+          タップしてみよう
+        </div>
+      )}
+      {/* …opened: your mini pops out of it and says your words (the song in your voice) */}
+      {bowl && opened && mini && (
+        <div className="pointer-events-none absolute left-1/2 top-[27%] z-[27] h-0 w-0" data-testid="bowl-mini">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={mini} alt="" className={`absolute object-contain ${phase === 'singing' ? 'mini-talk' : ''}`} style={{ left: 18, top: -120, width: 132, height: 170, animation: 'mini-out .55s cubic-bezier(.2,1.5,.4,1) both' }} />
         </div>
       )}
       {/* where to fly it: under the floating kororin */}

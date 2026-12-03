@@ -24,7 +24,8 @@ const FORM_MS = 1900;
  * idle: waiting for words · making: the words heard into the water (being read) · forming: they sink in and the kororin
  * comes up out of the water · singing · ready: 〔飛ばす〕 · flying · flown
  */
-export type BowlPhase = 'idle' | 'making' | 'forming' | 'singing' | 'ready' | 'flying' | 'flown';
+/** closed: made, waiting for a tap to open it (client 2026-12-03, {bati}'s chat: 〔タップしてみよう〕 → your mini comes out and says it) */
+export type BowlPhase = 'idle' | 'making' | 'forming' | 'closed' | 'singing' | 'ready' | 'flying' | 'flown';
 /** what the step says at each moment (the script's lines, kept in the 'bowl' step) */
 /** M-R386: 'dachi' to the one dachi (the inviter), 'dachis' when several dachi were chosen */
 export type BowlSay = 'retry' | 'sing' | 'made' | 'planet' | 'mine' | 'dachi' | 'dachis';
@@ -186,7 +187,7 @@ export interface BowlMakingProps {
  * (lib/saturn/sing), and a fly button flies it for real (POST /saturn/posts/:id/publish). `onLine`: the line of the
  * moment to show (null: none now).
  */
-export function useBowlMaking({ test = false, manyDachi = false, autoFirst = false, say, lineOf, onWords, onFlown, onLine }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void }) {
+export function useBowlMaking({ test = false, manyDachi = false, autoFirst = false, tapToOpen = false, say, lineOf, onWords, onFlown, onLine }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void; /** made → 'closed' until open() (the chat's 〔タップしてみよう〕) */ tapToOpen?: boolean }) {
   const setBubble = onLine;
   const { me } = useAuth();
   const r = useHoldRecorder(BOWL_MAX_SEC, 'kororin');
@@ -196,6 +197,8 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
   const [words, setWords] = useState('');
   const [scope, setScope] = useState<FlyTo>('planet');
   const post = useRef<Promise<SaturnPostView | null> | null>(null);
+  /** the closed kororin's song, started by open() */
+  const opener = useRef<(() => void) | null>(null);
   const song = useRef<HTMLAudioElement | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
@@ -262,7 +265,7 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
       onWords(text);
       setMade((n) => n + 1);
       setPhase('forming');
-      later(() => {
+      const sing = () =>
         void sung.then((url) => {
           setPhase('singing');
           sayRef.current('sing');
@@ -281,6 +284,10 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
           // never stuck: a song longer than the take allows has ended by now
           later(() => (a.paused || a.ended) && done(), (seconds + 6) * 1000);
         });
+      later(() => {
+        if (!tapToOpen) return sing();
+        opener.current = sing;
+        setPhase('closed');
       }, FORM_MS);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -315,7 +322,14 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
     return () => clearTimeout(t);
   }, [choose, phase]);
 
-  return { r, loud, phase, made, words, scope, figure, fly, choose };
+  /** a tap on the closed kororin: it opens, your mini comes out and says the words (in your voice, as the song) */
+  const open = () => {
+    if (phase !== 'closed' || !opener.current) return;
+    const go = opener.current;
+    opener.current = null;
+    go();
+  };
+  return { r, loud, phase, made, words, scope, figure, fly, choose, open };
 }
 
 /**

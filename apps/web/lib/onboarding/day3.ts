@@ -580,29 +580,29 @@ export const DAY3_LIGHT: Step[] = [
       dachis: { t: 'say', who: 'OBOLON', text: '、、、無事に、ダチのもとへ、飛んだな。' },
     },
   },
-  // the chat stays up for OBOLON's line and the countdown; the Moon plaza's still takes it away
+  // 依頼主 2026-12-03：コロリンが飛んだら、画面が黒くフェードアウトし、自動で次へ（マイクも〔次へ〕も出さない）
 
-  // D04-S007 明日は、別の惑星へ／月の広場の招待者
+  // D04-S007 明日は、別の惑星へ（依頼主 2026-12-03：月の神殿の大広間で。オボロカード、招待のこと → カウントダウン）
   { t: 'scene', id: 'D04-S007' },
-  { t: 'sprite', image: 'obolon' },
-  { t: 'say', who: 'OBOLON', text: '、、、明日は、、、別の惑星に、行くぞ。' },
-  // 画面のまん中に、文字だけが、ふわっと浮かぶ → すうっと右上へ動いて小さくなり、24時間のカウントダウン
-  { t: 'sprite', image: null },
-  { t: 'countdown', text: D3_COUNTDOWN },
-  { t: 'still', image: 's/moon-surface', fade: 0.8 }, // 月の神殿の外の、月の広場。白い砂の上に、ロケットの発射台。空に、青い地球
-  // M-R386 (client 2026-12-01): the inviter and KIMORIN became dachi on day 2 — they are on the plaza for the card talk
-  { t: 'sprite', image: ['@inviter', 'kimorin-sun'] },
-  { t: 'wait', s: 0.8 },
-  { t: 'sprite', image: ['@inviter', 'obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: 'もし、、、{name}の周りに、Obolo Orderがいるなら、、、ダチになって、チャットできる。' },
-  { t: 'say', who: 'OBOLON', text: 'その時は、、、このOboloカードを、見せるんだ。' },
+  { t: 'black', fade: 1 },
+  { t: 'wait', s: 0.6 },
+  { t: 'still', image: 's/moon-hall', fade: 0.8 }, // 月の神殿の大広間（古い月の広場の絵は使わない）
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'OBOLON', text: '今、飛ばしたコロリンを、見に行きたかったら、、、いつでも、土星に、行ってこい。' },
+  { t: 'say', who: 'OBOLON', text: '一度行った惑星は、、、いつでも、自由に、行けるようになる。' },
+  { t: 'say', who: 'KIMORIN', text: 'これって、ダチを増やしたい時は、どうすればいいんですか？' },
+  { t: 'say', who: 'OBOLON', text: 'もし、、、周りに、Obolo NeoやObolo Orderがいるなら、、、Oboloカードで、ダチになれる。' },
   // {name}のOboloカードが、ふわりと出る（小さくて、シンプルな、魔法のカード）。タップすると、すっとしまわれる
   { t: 'obolocard', small: true },
   { t: 'set', key: 'f_obolo_card_seen', value: 'true' },
-  { t: 'say', who: 'OBOLON', text: 'それか、、、相手のOboloカードを、読み込め。' },
-  // 画面の上の、{bati}・ダチのバナーの右に、小さなOboloカードの形のボタンが、きらっと光る
-  { t: 'fx', fx: 'card-button' },
-  { t: 'say', who: 'OBOLON', text: 'ここのボタンで、、、読み込める。' },
+  { t: 'say', who: 'KIMORIN', text: 'なるほど。でも、Obolo NeoやObolo Orderは、私の周りには、招待してきた母以外、おそらく、いないです。' },
+  { t: 'say', who: 'OBOLON', text: '招待したい人がいれば、、、招待すればいい。' },
+  { t: 'say', who: 'OBOLON', text: 'ただ、、、招待ができるのは、Obolo Orderだけだ。今は、Neoには、できない。' },
+  { t: 'say', who: 'KIMORIN', text: 'そうですか、わかりました。' },
+  { t: 'say', who: 'OBOLON', text: 'それでは、、、また明日、別の惑星に、行こう。' },
+  // 画面のまん中に、文字だけが、ふわっと浮かぶ → すうっと右上へ動いて小さくなり、24時間のカウントダウン
+  { t: 'sprite', image: null },
+  { t: 'countdown', text: D3_COUNTDOWN },
   // ここから、月のホーム（{bati}とのチャット／大広間）で、自由に過ごせる（右上に、新しい惑星までのカウントダウン）
   { t: 'end' },
 ];
