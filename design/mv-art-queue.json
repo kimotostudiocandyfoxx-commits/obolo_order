@@ -30799,6 +30799,403 @@
       ],
       "always": false,
       "prompt": "Photorealistic product photography for a film prop department, studio lighting, neutral grey background, sharp detail. Square 1:1 frame. No text, no letters, no logos, no watermark. PROP DESIGN SHEET, side view, three-quarter view and top view of one object: a HUGE conical drill like the drill of a big boring machine, a big cone made of stacked stepped tiers (rings stepping down in size, each tier with a bold spiral edge), steel blue-grey gunmetal with polished highlights, about 35 cm wide at the top and 40 cm long, tapering to a blunt point, with a round mechanical joint collar at the top. Chunky, heavy, powerful."
+    },
+    {
+      "id": "mikiemv/kr-d02-gate",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-gate.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. SLOW-MOTION MEDIUM SHOT: the boy (17, dark-brown messy hair, navy blazer, white shirt, red tie, exactly as his reference sheet) sprinting through the ordinary school gate toward the building in the early morning, school bag swinging, desperate face, low golden sun flaring behind him, long shadows, dust in the light."
+    },
+    {
+      "id": "mikiemv/kr-d03-shoes",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-lockers.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP object shot: a boy's hands in navy blazer sleeves hurriedly shoving a pair of brown loafers into a grey steel shoe-locker cubby, motion blur, morning light from the glass doors."
+    },
+    {
+      "id": "mikiemv/kr-d04-feet",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kr-bg-corridor.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. LOW-ANGLE CLOSE-UP at floor level: a high-school boy's feet in white indoor school shoes and plaid trousers running down the school corridor toward the camera, sunlight from the windows falling across the polished floor, motion blur."
+    },
+    {
+      "id": "mikiemv/kr-d05-doorhand",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kr-bg-corridor.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. EXTREME CLOSE-UP object shot: a boy's hand in a navy blazer sleeve gripping the recessed handle of a wooden classroom sliding door, about to slide it open, morning light."
+    },
+    {
+      "id": "mikiemv/kr-d06-peek",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-corridor.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP from inside the classroom: the boy (17, dark-brown messy hair, navy blazer, white shirt, red tie, exactly as his reference sheet) peeking in through the half-open wooden back sliding door, breathless, eyes scanning the room, relieved; behind him the bright school corridor with windows."
+    },
+    {
+      "id": "mikiemv/kr-d07-podium",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE SHOT, no people: the empty wooden teacher's podium with a closed attendance book on it, the clean green blackboard behind, morning sunlight from the windows on the left, chalk dust floating. Quiet."
+    },
+    {
+      "id": "mikiemv/kr-d08-sit",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM CLOSE-UP from the front: the boy (17, dark-brown messy hair, navy blazer, white shirt, red tie, exactly as his reference sheet) slumped at his own single desk, exhaling in relief, school bag on the desk. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. "
+    },
+    {
+      "id": "mikiemv/kr-d09-girl",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP from the front: the girl (16, brown ponytail, beige cardigan under the navy blazer, red ribbon, exactly as her reference sheet) at her own desk, turning her head to her right toward the boy at the next desk, pointing at him and teasing him with a sly smile. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. "
+    },
+    {
+      "id": "mikiemv/kr-d10-peace",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP from the front: the boy (17, dark-brown messy hair, navy blazer, white shirt, red tie, exactly as his reference sheet) at his desk, grinning and making a peace sign at the girl beside him (off-screen left). BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. "
+    },
+    {
+      "id": "mikiemv/kr-d11-teacher-in",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-teacher.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM SHOT from the students' seats: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet) sliding open the wooden FRONT door beside the green blackboard and stepping in with a cheerful wave, attendance book under his arm; in the blurred foreground the backs of students' heads in navy blazers, all facing the front. Windows on the left."
+    },
+    {
+      "id": "mikiemv/kr-d12-teacher",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-teacher.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP, slightly low angle: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet) at the podium, pausing, then turning serious, eyes heavy with meaning, as if delivering grave news. BACKGROUND: the FRONT of the classroom as in the classroom-front reference: the clean green blackboard, softly out of focus. "
+    },
+    {
+      "id": "mikiemv/kr-d13-whisper",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP from the front: two classmates (a boy and a girl, each at their own desk) leaning toward each other whispering, rack focus, the rest of the class blurred. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. "
+    },
+    {
+      "id": "mikiemv/kr-d14-lean",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP from the front: the girl (16, brown ponytail, beige cardigan under the navy blazer, red ribbon, exactly as her reference sheet) leaning out over the gap between the desks toward the boy at the next desk (off-screen left), eyes wide with excitement, whispering. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. "
+    },
+    {
+      "id": "mikiemv/kr-d15-dream",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP in three-quarter profile: the boy (17, dark-brown messy hair, navy blazer, white shirt, red tie, exactly as his reference sheet) gazing dreamily into the distance, his face bathed in soft golden window light, dust motes glowing, background a soft warm blur, romantic hopeful mood."
+    },
+    {
+      "id": "mikiemv/kr-d16-meh",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP from the front: the girl (16, brown ponytail, beige cardigan under the navy blazer, red ribbon, exactly as her reference sheet) with a deadpan, exasperated look at the boy beside her, one eyebrow raised. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. "
+    },
+    {
+      "id": "mikiemv/kr-d17-teacher-turn",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-teacher.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP in PROFILE: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet) turning his head toward the front door (off-screen right) and calling out quietly, tense. BACKGROUND: the FRONT of the classroom as in the classroom-front reference: the clean green blackboard, softly out of focus. "
+    },
+    {
+      "id": "mikiemv/kr-d18-door",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP object shot from inside the classroom: the wooden FRONT sliding door slowly sliding open, a blinding strip of bright corridor light spilling in through the widening gap, dust in the air, ominous silence. No people visible."
+    },
+    {
+      "id": "mikiemv/kr-d19-drill",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mikie4.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. LOW-ANGLE CLOSE-UP at floor level, slow motion: stepping over the threshold of a wooden classroom door onto the floor: a HUGE stepped conical gunmetal drill as her right foot (natural leg above the ankle, exactly as her reference sheet) landing heavily, a tiny crack and dust bursting from the floor, and beside it a white high-top sneaker with a navy sock; the hem of a floral skirt at the top of the frame; strong backlight from the corridor."
+    },
+    {
+      "id": "mikiemv/kr-d20-faces",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE SHOT from the front, shallow focus: a row of classmates at their separate desks frozen in shock, staring at the front door, mouths slightly open; the girl (16, brown ponytail, beige cardigan under the navy blazer, red ribbon, exactly as her reference sheet) sharp in the foreground, the others blurred behind. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. "
+    },
+    {
+      "id": "mikiemv/kr-d21-doorway",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM SHOT, knees up, slow push-in: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, navy school blazer open over a hot-pink blouse, colourful floral skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun worn on her left forearm with four seasoning bottles plugged into its feed, exactly as her reference sheet) standing perfectly still in the open wooden front doorway, expressionless, backlit by the bright corridor so light rims her hair and the chrome, the sunglasses glinting. Silent, powerful, like the entrance of a mysterious drama lead."
+    },
+    {
+      "id": "mikiemv/kr-d22a-eye",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. EXTREME CLOSE-UP of the girl's eye (brown ponytail visible at the edge) widening in shock, the reflection of a figure standing in a bright doorway in her pupil."
+    },
+    {
+      "id": "mikiemv/kr-d22b-boy",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mob.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP from the front: the boy (17, dark-brown messy hair, navy blazer, white shirt, red tie, exactly as his reference sheet), his hopeful smile freezing and slowly collapsing into disbelief. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. "
+    },
+    {
+      "id": "mikiemv/kr-d23-walk",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. MEDIUM CLOSE-UP in PROFILE, waist-up, tracking: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, navy school blazer open over a hot-pink blouse, colourful floral skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun worn on her left forearm with four seasoning bottles plugged into its feed, exactly as her reference sheet) walking slowly toward the teacher's podium, facing left, expressionless, the gatling heavy on her arm, the green blackboard blurred behind her, rim light."
+    },
+    {
+      "id": "mikiemv/kr-d24-gulp",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-teacher.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. EXTREME CLOSE-UP: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet) swallowing hard, a bead of sweat at his temple, eyes fixed on someone beside him, trying to stay composed. BACKGROUND: the FRONT of the classroom as in the classroom-front reference: the clean green blackboard, softly out of focus. "
+    },
+    {
+      "id": "mikiemv/kr-d25-glasses",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. EXTREME CLOSE-UP: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, navy school blazer open over a hot-pink blouse, colourful floral skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun worn on her left forearm with four seasoning bottles plugged into its feed, exactly as her reference sheet), her face behind the round black sunglasses, slowly lifting her chin, the classroom windows reflected in the lenses, a single sharp glint, the green blackboard blurred behind. Cool, unreadable."
+    },
+    {
+      "id": "mikiemv/kr-t02-seat",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-teacher.jpg",
+        "design/mv-art/out/mikiemv/kr-bg-class-front.jpg"
+      ],
+      "prompt": "Photorealistic cinematic film still from a high-budget Korean drama, shot on ARRI Alexa with anamorphic lenses, natural light, shallow depth of field with creamy bokeh, subtle film grain, teal-and-warm colour grade, realistic skin and textures, serious dramatic tone, never comical. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets exactly. CLOSE-UP: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet), pale and stiff, slowly pointing toward the back of the room (off-screen), avoiding eye contact. BACKGROUND: the FRONT of the classroom as in the classroom-front reference: the clean green blackboard, softly out of focus. "
     }
   ],
   "redo": []
