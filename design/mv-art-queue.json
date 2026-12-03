@@ -30312,6 +30312,181 @@
       ],
       "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image. Characters match their reference sheets exactly. No text, no letters. NO students in the frame, NO desks in the frame. CLOSE-UP object shot: MIKIE's chrome hook slowly coming down and tapping on the top of the wooden teacher's podium, the green blackboard blurred behind, chalk dust floating in the light.",
       "always": false
+    },
+    {
+      "id": "mikiemv/kd-char-mikie",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. CHARACTER SHEET on a plain neutral studio background: the same person as a full-body front view, a full-body three-quarter view and a bust close-up, side by side, consistent design, no other people. MIKIE: a 65-year-old Japanese woman whose FACE matches the woman in the FIRST reference photo exactly (shoulder-length softly wavy black hair, same face shape), slim, about 158 cm, realistic proportions. Her right forearm is a sleek polished chrome pirate hook, her left forearm a compact polished chrome gatling gun holding four small seasoning bottles (no labels), and from the ankle down her right foot is a polished chrome spiral drill bit; the left foot wears a shoe. Big diamond necklace. K-DRAMA LOOK (the transfer student): navy school blazer worn open over a hot-pink blouse, colourful floral knee-length skirt, round black sunglasses on in the full-body views, sunglasses off in the bust close-up. Completely serious, calm, unreadable expression in every view, like a mysterious lead of a prestige drama.",
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kp-char-mikie",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Ultra-stylish latest K-pop idol music video look: glossy high-fashion editorial rendering, semi-realistic and very cool, dramatic coloured stage lighting (magenta, cyan and white strobes), haze, lens flares, deep blacks, luxurious textures, confident cool attitude, never comical. Square 1:1 frame. No text, no letters, no logos, no watermark. CHARACTER SHEET on a plain neutral studio background: the same person as a full-body front view, a full-body three-quarter view and a bust close-up, side by side, consistent design, no other people. MIKIE: a 65-year-old Japanese woman whose FACE matches the woman in the FIRST reference photo exactly (shoulder-length softly wavy black hair, same face shape), slim, about 158 cm, realistic proportions. Her right forearm is a sleek polished chrome pirate hook, her left forearm a compact polished chrome gatling gun holding four small seasoning bottles (no labels), and from the ankle down her right foot is a polished chrome spiral drill bit; the left foot wears a shoe. Big diamond necklace. K-POP STAGE LOOK: a tailored black cropped jacket embellished with crystals over a hot-pink silk blouse, a dark floral-print pleated skirt, round black sunglasses, the chrome prosthetics polished like luxury jewellery, styled like a top K-pop star. Cool, confident, expressionless in every view; no smiling, no shouting.",
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kd-char-boy",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. CHARACTER SHEET on a plain neutral studio background: the same person as a full-body front view, a full-body three-quarter view and a bust close-up, side by side, consistent design, no other people. The SAME boy as the reference sheet (same face, dark-brown messy hair), now drawn as a real 17-year-old actor in a K-drama, slim. Uniform: navy blazer with gold buttons and a small emblem without letters, white shirt, grey-and-navy plaid trousers or pleated skirt, red tie (boys) or red ribbon (girls). Calm natural expression in the full-body views, a tense wide-eyed look in the close-up.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kd-char-girl",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. CHARACTER SHEET on a plain neutral studio background: the same person as a full-body front view, a full-body three-quarter view and a bust close-up, side by side, consistent design, no other people. The SAME girl as the reference sheet (same face, brown ponytail, beige cardigan under the blazer), now drawn as a real 16-year-old actress in a K-drama. Uniform: navy blazer with gold buttons and a small emblem without letters, white shirt, grey-and-navy plaid trousers or pleated skirt, red tie (boys) or red ribbon (girls). Bright natural expression in the full-body views, a shocked frozen look in the close-up.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kd-char-teacher",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. CHARACTER SHEET on a plain neutral studio background: the same person as a full-body front view, a full-body three-quarter view and a bust close-up, side by side, consistent design, no other people. The SAME teacher as the reference sheet (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, grey slacks), now drawn as a real veteran actor in a K-drama. Warm in the full-body views, grave and tense in the close-up.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/char-teacher-a.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kd-char-mob",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. LINE-UP of six ordinary high-school classmates (three boys, three girls) standing side by side, waist-up, all different, natural, drawn as real young actors in a K-drama. Uniform: navy blazer with gold buttons and a small emblem without letters, white shirt, grey-and-navy plaid trousers or pleated skirt, red tie (boys) or red ribbon (girls). ",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kd-bg-class-front",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND ONLY, no people: the front of the same ordinary classroom as the reference — a clean green blackboard, a wooden podium, the window wall on the left with soft morning light, the front sliding door on the right, eye level from the students' seats, shallow depth of field.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kd-bg-class-back",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND ONLY, no people: the same classroom seen from the podium toward the back — rows of separate empty desks, the back wall with a cork notice board and cubby lockers, windows on the right, the corridor wall with one door on the left, soft morning light, dust in the light.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kd-bg-corridor",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND ONLY, no people: the long corridor of an ordinary Japanese public high school in the morning, windows on one side with sunlight falling across the floor, classroom sliding doors on the other side, quiet, cinematic.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg02b-gate.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kd-bg-gate",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Cinematic semi-realistic digital painting in the look of a high-budget Korean drama (K-drama): realistic proportions and faces, refined painterly rendering close to live-action film, soft natural window light, shallow depth of field with creamy bokeh, subtle film grain, muted teal-and-warm colour grade, anamorphic lens feel. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND ONLY, no people: the same ordinary school gate and building as the reference, early morning, low golden sun, long shadows, cinematic.",
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/bg02b-gate.jpg"
+      ]
+    },
+    {
+      "id": "mikiemv/kp-bg-studio",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Ultra-stylish latest K-pop idol music video look: glossy high-fashion editorial rendering, semi-realistic and very cool, dramatic coloured stage lighting (magenta, cyan and white strobes), haze, lens flares, deep blacks, luxurious textures, confident cool attitude, never comical. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND ONLY, no people: a huge dark music-video studio set, a glossy black floor reflecting magenta and cyan light beams, rows of vertical LED light bars, haze, a single spotlight circle in the centre waiting for the star.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/kp-bg-tunnel",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Ultra-stylish latest K-pop idol music video look: glossy high-fashion editorial rendering, semi-realistic and very cool, dramatic coloured stage lighting (magenta, cyan and white strobes), haze, lens flares, deep blacks, luxurious textures, confident cool attitude, never comical. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND ONLY, no people: an infinite tunnel of white and hot-pink neon light frames receding into the distance, mirrored floor, haze, symmetric, futuristic.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/kp-bg-rooftop",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "prompt": "Ultra-stylish latest K-pop idol music video look: glossy high-fashion editorial rendering, semi-realistic and very cool, dramatic coloured stage lighting (magenta, cyan and white strobes), haze, lens flares, deep blacks, luxurious textures, confident cool attitude, never comical. Square 1:1 frame. No text, no letters, no logos, no watermark. BACKGROUND ONLY, no people: a city rooftop at night with the glittering skyline behind, strong magenta rim lights, wind, haze, a helipad-like stage.",
+      "always": false
     }
   ],
   "redo": []
