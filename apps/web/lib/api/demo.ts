@@ -217,6 +217,7 @@ import {
   type ClipFile,
   type LinkPreview,
   wordsAndLinks,
+  onFirstTrip,
 } from '@obolo/shared';
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
@@ -2092,7 +2093,7 @@ export class DemoApi implements Api {
   private charge(kind: MakeKind, paid?: Paid, repeatOk = false, spellKind: SpellKind = 'art'): string | null {
     const w = this.s.wallets[this.uid()];
     const key = paid?.confirm ? confirmKey(this.uid(), kind, paid.confirm) : null;
-    const d = decideCharge({ kind, confirm: paid?.confirm, required: false, spell: paid?.spell ? (spellKind === 'song' && paid.lyrics ? songSpellKey(paid.spell, paid.lyrics) : spellKey(spellKind, paid.spell)) : null, balance: w?.mana ?? 0, applied: !!key && key in (this.s.paidYes ?? {}) });
+    const d = decideCharge({ kind, confirm: paid?.confirm, required: false, spell: paid?.spell ? (spellKind === 'song' && paid.lyrics ? songSpellKey(paid.spell, paid.lyrics) : spellKey(spellKind, paid.spell)) : null, balance: w?.mana ?? 0, applied: !!key && key in (this.s.paidYes ?? {}), defer: onFirstTrip(this.s.users[this.uid()]) });
     if ('error' in d) {
       if (d.error === 'NO_MANA') window.dispatchEvent(new Event('obolo:nomana'));
       throw new ApiError(d.error === 'NO_MANA' ? 402 : 409, d.error, CHARGE_ERROR_WORDS[d.error]);
@@ -2104,10 +2105,12 @@ export class DemoApi implements Api {
     const amount = d.amount;
     // R17: like the API — the whole mana now, the tenths wait and are taken a whole mana at a time
     const part = splitMana(amount);
-    w.mana -= part.whole;
+    // client 2026-12-03 (the first trip, short): what the gem holds now, the rest waits with the tenths
+    const now1 = d.short ? Math.max(0, Math.min(part.whole, w.mana)) : part.whole;
+    w.mana -= now1;
     w.lastActivity = now();
-    if (part.whole) w.entries.push({ id: uid(), delta: -part.whole, reason: 'generation', createdAt: now() });
-    this.addTenths(w, kind, part.tenths);
+    if (now1) w.entries.push({ id: uid(), delta: -now1, reason: 'generation', createdAt: now() });
+    this.addTenths(w, kind, part.tenths + (part.whole - now1) * 10);
     if (key) this.s.paidYes = { ...(this.s.paidYes ?? {}), [key]: '' };
     this.save();
     return key;

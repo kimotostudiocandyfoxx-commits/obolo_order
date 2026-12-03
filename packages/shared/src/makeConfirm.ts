@@ -47,7 +47,8 @@ export function confirmKey(userId: string, kind: MakeKind, confirm: MakeConfirm)
 }
 
 export type ChargeError = 'CONFIRM_REQUIRED' | 'PRICE_CHANGED' | 'SPELL_CHANGED' | 'NO_MANA';
-export type ChargeDecision = { do: 'charge'; amount: number } | { do: 'repeat' } | { error: ChargeError };
+/** `short`: the balance does not hold the price and the rest is deferred (the first trip, client 2026-12-03) */
+export type ChargeDecision = { do: 'charge'; amount: number; short?: boolean } | { do: 'repeat' } | { error: ChargeError };
 
 /**
  * The one rule both ledgers follow (the API's LedgerService and the browser demo): no confirm where one is required →
@@ -62,6 +63,11 @@ export function decideCharge(o: {
   applied: boolean;
   /** spellKey of the spell the request carries (none: null) */ spell?: string | null;
   /** the kind's price now (the API's live price list); the fallback price when not given */ price?: number;
+  /**
+   * client 2026-12-03 (「最初のオーダーになるまでの間でマナが足りなくなるという事態は良くない」): on the first trip a
+   * making is never refused for lack of mana — what the balance cannot cover waits and is taken from the next mana
+   */
+  defer?: boolean;
 }): ChargeDecision {
   const amount = o.price ?? MAKE_COST[o.kind];
   if (o.required && !o.confirm) return { error: 'CONFIRM_REQUIRED' };
@@ -69,7 +75,7 @@ export function decideCharge(o: {
   // the spell carried must be the one said yes to (and one said yes to must be carried)
   if (o.confirm && (o.confirm.spell ?? null) !== (o.spell ?? null)) return { error: 'SPELL_CHANGED' };
   if (o.confirm && o.applied) return { do: 'repeat' };
-  if (o.balance < amount) return { error: 'NO_MANA' };
+  if (o.balance < amount) return o.defer ? { do: 'charge', amount, short: true } : { error: 'NO_MANA' };
   return { do: 'charge', amount };
 }
 

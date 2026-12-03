@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { applyDelta, assertInteger, LedgerError, ManaReason } from '@obolo/ledger';
-import { CHARGE_ERROR_WORDS, confirmKey, decideCharge, splitMana, type ChargeError, type MakeConfirm, type MakeKind } from '@obolo/shared';
+import { CHARGE_ERROR_WORDS, confirmKey, decideCharge, onFirstTrip, splitMana, type ChargeError, type MakeConfirm, type MakeKind } from '@obolo/shared';
 import { randomUUID } from 'node:crypto';
 import { apiError } from '../common/errors';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
@@ -158,6 +158,17 @@ export class LedgerService {
     return wallet.manaBalance;
   }
 
+  /** client 2026-12-03: the member is on the first trip (not Obolo Order, the Sun day not finished) — never refused for mana */
+  protected async firstTrip(tx: Tx, userId: string): Promise<boolean> {
+    try {
+      const [u] = await tx.select({ orderedAt: users.orderedAt, journeyDay: users.journeyDay }).from(users).where(eq(users.id, userId)).limit(1);
+      return onFirstTrip(u);
+    } catch {
+      // no member row to read (a ledger without users): the usual rule
+      return false;
+    }
+  }
+
   /** a making's price now (the live price list; its fallback without one) */
   protected async priceOf(kind: MakeKind): Promise<number> {
     return livePrice(kind);
@@ -186,10 +197,15 @@ export class LedgerService {
     const key = opts.confirm ? confirmKey(userId, kind, opts.confirm) : `make:${kind}:${userId}:${randomUUID()}`;
     let repeat = false;
     let amount = 0;
+    /** the whole mana taken now, and the tenths left waiting (a short first-trip charge leaves more waiting) */
+    let takenNow = 0;
+    let waitingTenths = 0;
     try {
       await db.write.transaction(async (tx) => {
         const balance = await this.lockedBalance(tx, userId);
-        const d = decideCharge({ kind, price, confirm: opts.confirm, required: !!opts.required, spell: opts.spell ?? null, balance, applied: !!opts.confirm && (await this.applied(tx, key)) });
+        // client 2026-12-03: the first trip is never stopped for lack of mana (the rest waits for the next mana)
+        const defer = await this.firstTrip(tx, userId);
+        const d = decideCharge({ kind, price, confirm: opts.confirm, required: !!opts.required, spell: opts.spell ?? null, balance, applied: !!opts.confirm && (await this.applied(tx, key)), defer });
         if ('error' in d) throw chargeRefused(d.error);
         if (d.do === 'repeat') {
           repeat = true;
@@ -198,8 +214,11 @@ export class LedgerService {
         amount = d.amount;
         // R17: the whole mana now (a 0 row for a price below 1: it marks the yes), the tenths with the waiting ones
         const { whole, tenths } = splitMana(d.amount);
-        await this.applyMana(tx, { userId, delta: -whole, reason: 'generation', idempotencyKey: key, refType: kind, refId });
-        await this.addTenths(tx, userId, kind, tenths);
+        // short (the first trip): what the balance holds now, the rest waits with the tenths — as chargeWhole
+        takenNow = d.short ? Math.max(0, Math.min(whole, balance)) : whole;
+        waitingTenths = tenths + (whole - takenNow) * 10;
+        await this.applyMana(tx, { userId, delta: -takenNow, reason: 'generation', idempotencyKey: key, refType: kind, refId });
+        await this.addTenths(tx, userId, kind, waitingTenths);
       });
     } catch (e) {
       if (e instanceof LedgerError) throw chargeRefused('NO_MANA');
@@ -211,11 +230,10 @@ export class LedgerService {
       repeat,
       refund: async () => {
         if (repeat || !amount) return;
-        const { whole, tenths } = splitMana(amount);
         await db.write.transaction(async (tx) => {
           if ((await this.deltaOf(tx, `${key}:refund`)) != null) return;
-          await this.applyMana(tx, { userId, delta: whole, reason: 'refund', idempotencyKey: `${key}:refund`, refType: kind, refId });
-          await this.addTenths(tx, userId, kind, -tenths);
+          await this.applyMana(tx, { userId, delta: takenNow, reason: 'refund', idempotencyKey: `${key}:refund`, refType: kind, refId });
+          await this.addTenths(tx, userId, kind, -waitingTenths);
         });
       },
     };

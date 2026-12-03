@@ -262,3 +262,47 @@ describe('client 2026-11-25: the first profile look, taken whole at the end of d
     expect(l.balance).toBe(88 - Math.floor((waiting + 1) / 10));
   });
 });
+
+describe('client 2026-12-03: the first trip is never stopped for lack of mana (the rest waits for the next mana)', () => {
+  class TripLedger extends MemLedger {
+    trip = true;
+    protected override async firstTrip() {
+      return this.trip;
+    }
+  }
+  it('a first-trip member with 0 mana makes it: nothing taken now, the whole price waits with the tenths', async () => {
+    const l = new TripLedger();
+    l.balance = 0;
+    const fee = await l.charge(db, 'u1', 'song');
+    expect(fee.repeat).toBe(false);
+    expect(l.balance).toBe(0);
+    expect(l.tenths.pendingTenths).toBe(Math.round(MAKE_COST.song * 10));
+  });
+  it('short but not empty: the balance now, the rest waits; the next mana pays it', async () => {
+    const l = new TripLedger();
+    l.balance = 2;
+    await l.charge(db, 'u1', 'song');
+    expect(l.balance).toBe(0);
+    const waiting = Math.round(MAKE_COST.song * 10) - 20;
+    expect(l.tenths.pendingTenths).toBe(waiting);
+    // the next mana (here: a grant of 88, then the next small cost) takes the waiting whole mana
+    l.balance = 88;
+    await l.addTenths({} as Tx, 'u1', 'story', 1);
+    expect(l.balance).toBe(88 - Math.floor((waiting + 1) / 10));
+  });
+  it('a refund gives back what was taken and clears what was waiting', async () => {
+    const l = new TripLedger();
+    l.balance = 2;
+    const fee = await l.charge(db, 'u1', 'song');
+    await fee.refund();
+    expect(l.balance).toBe(2);
+    expect(l.tenths.pendingTenths).toBe(0);
+  });
+  it('an Obolo Order (not on the first trip) with 0 mana is still refused (402 NO_MANA)', async () => {
+    const l = new TripLedger();
+    l.trip = false;
+    l.balance = 0;
+    expect(await code(l.charge(db, 'u1', 'song'))).toBe('402 NO_MANA');
+  });
+});
+

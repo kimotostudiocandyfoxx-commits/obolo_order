@@ -43,3 +43,18 @@ describe('the wait between days (client 2026-11-28)', () => {
     expect(journeyWaitSkippable(0)).toBe(false);
   });
 });
+
+
+describe('client 2026-12-03: the first trip (never refused for lack of mana)', () => {
+  it('from day 1 until Obolo Order or the Sun day finished', async () => {
+    const { onFirstTrip } = await import('./journey');
+    const { decideCharge } = await import('./makeConfirm');
+    expect(onFirstTrip({ orderedAt: null, journeyDay: 4 })).toBe(true);
+    expect(onFirstTrip({ orderedAt: null, journeyDay: 11 })).toBe(true);
+    expect(onFirstTrip({ orderedAt: null, journeyDay: 12 })).toBe(false);
+    expect(onFirstTrip({ orderedAt: '2026-12-03T00:00:00Z', journeyDay: 6 })).toBe(false);
+    expect(onFirstTrip(null)).toBe(false);
+    expect(decideCharge({ kind: 'song', required: false, balance: 0, applied: false, price: 5, defer: true })).toEqual({ do: 'charge', amount: 5, short: true });
+    expect(decideCharge({ kind: 'song', required: false, balance: 0, applied: false, price: 5 })).toEqual({ error: 'NO_MANA' });
+  });
+});

@@ -45,6 +45,14 @@ export function planetIsOpen(planet: string, journeyDay: number | null | undefin
 export const JOURNEY_PAYMENT = 11;
 export const JOURNEY_DONE = 12;
 /**
+ * Client 2026-12-03: the first trip — from day 1 until the member becomes Obolo Order (orderedAt) or finishes the Sun day
+ * as a resident (journeyDay 12). On it, a making is never refused for lack of mana (decideCharge `defer`: the rest waits
+ * and is taken from the next mana). An account without a journey day counts as not on it.
+ */
+export function onFirstTrip(u: { orderedAt?: string | Date | null; journeyDay?: number | null } | null | undefined): boolean {
+  return !!u && !u.orderedAt && typeof u.journeyDay === 'number' && u.journeyDay < JOURNEY_DONE;
+}
+/**
  * The journey of before (eight days: the Sun on day 8, done = 9). Accounts that had reached its day 8 when migration
  * 0064 ran carry `story[JOURNEY_EIGHT_KEY] = '1'`: they never played days 8–10 of now (the outer planets) on the first
  * journey, so the three days after joining (shared LAP2, as before) stay theirs.

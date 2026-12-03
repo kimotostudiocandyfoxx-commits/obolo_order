@@ -13,7 +13,7 @@ import { BATI_COLOR, batiLook, characterLook, SELF_COLOR, selfLook, selfTone } f
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { batiLine, batiLineVoiceOf } from '@/lib/onboarding/batiLine';
-import { atelierMakeCost, CRAFT_LINES, VIDEO_LINES, KIND_HOME_PLANET, spellFrom, spellKey, type SpellTag, type SpellView, HOME_OF_WORK, PLANET_HOMES, TALK_BUBBLE_COLOUR, TALK_COLOR_KEY, type ChangeResult, type Me, changeableById, changeLines, changeRequest, etaMinutes, fillLine, homecomingSay, MOON_LINES, type RefineTarget, type WorkMaterial, MARK_GLYPH, STAR_TIP_AT, STAR_TIP_KEY, STAR_TIP_LINE, TALK_FIXED_FACE_KEY, type BluenaPlanet, type ItemMarkId, SPELL_TOOL_LINES, bookMatch, findSpell, shouldSuggestBook, spellScore, spellBookName, type CompassSpell, type SavedSpell, type SpellBookKind } from '@obolo/shared';
+import { atelierMakeCost, CRAFT_LINES, VIDEO_LINES, KIND_HOME_PLANET, spellFrom, spellKey, type SpellTag, type SpellView, HOME_OF_WORK, PLANET_HOMES, TALK_BUBBLE_COLOUR, TALK_COLOR_KEY, type ChangeResult, type Me, changeableById, changeLines, changeRequest, etaMinutes, fillLine, homecomingSay, MOON_LINES, type RefineTarget, type WorkMaterial, MARK_GLYPH, STAR_TIP_AT, STAR_TIP_KEY, STAR_TIP_LINE, TALK_FIXED_FACE_KEY, type BluenaPlanet, type ItemMarkId, SPELL_TOOL_LINES, bookMatch, findSpell, shouldSuggestBook, spellScore, spellBookName, type CompassSpell, type SavedSpell, type SpellBookKind, onFirstTrip } from '@obolo/shared';
 import { useMarkRing } from '@/components/finds/MarkRing';
 import { viewsOf } from '@/lib/story/views';
 import { markNames } from '@/lib/finds/marks';
@@ -612,7 +612,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     setPending(null);
     markPlan(pa.id, 'yes');
     const have = await manaNow();
-    if (have != null && have < pa.price) {
+    // client 2026-12-03: on the first trip a making is never stopped for lack of mana (the server lets the rest wait)
+    if (have != null && have < pa.price && !onFirstTrip(me)) {
       markPlan(pa.id, 'short');
       setFloating(null);
       // M-R401 (a story's making): {bati}'s own line for it, and the story goes on without the work — no purchase offered
@@ -939,7 +940,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const castVoice = async (v: VoiceAsk) => {
     setPending(null);
     const have = await manaNow();
-    if (have != null && have < v.price) {
+    if (have != null && have < v.price && !onFirstTrip(me)) {
       sayT(MOON_LINES.noMana, { short: v.price - have });
       window.dispatchEvent(new CustomEvent('obolo:nomana', { detail: { plain: true } }));
       return;
