@@ -28602,6 +28602,34 @@
       "refs": [
         "design/mv-art/out/mikiemv/bg11-garden.jpg"
       ]
+    },
+    {
+      "id": "mikiemv/bg04e-class-back",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. LAYOUT OF THE CLASSROOM (keep exactly, same room as the reference picture): an ordinary Japanese high-school classroom. FRONT wall: wide green blackboard (clean) with a low wooden podium. BACK wall: a SOLID plain wall with a cork notice board and a row of small cubby lockers — there is NO door and NO doorway in the back wall. LEFT wall (facing the blackboard): big windows along the whole wall. RIGHT wall (facing the blackboard): the corridor wall with exactly two sliding doors, one near the front and one near the back, small frosted windows high above. Desks: exactly FIVE evenly spaced columns of desks across the room, six desks deep, every desk in neat straight rows facing the blackboard, each chair tucked on the BACK side of its desk (the side away from the blackboard), straight aisles between the columns — exactly like the reference picture. Shot: ONE-POINT PERSPECTIVE, camera at standing eye level with its back against the BACK wall near the right-hand back corner (just inside the back corridor door, which is on the right wall and NOT visible in frame), looking straight toward the FRONT. NO door frame, NO doorway around the edges of the frame. The green blackboard centred at the far end, the window wall along the LEFT edge, the corridor wall along the RIGHT edge with the front sliding door near the blackboard. All five columns of desks visible, evenly spaced. Single continuous image.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg06e-class-podium",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. LAYOUT OF THE CLASSROOM (keep exactly, same room as the reference picture): an ordinary Japanese high-school classroom. FRONT wall: wide green blackboard (clean) with a low wooden podium. BACK wall: a SOLID plain wall with a cork notice board and a row of small cubby lockers — there is NO door and NO doorway in the back wall. LEFT wall (facing the blackboard): big windows along the whole wall. RIGHT wall (facing the blackboard): the corridor wall with exactly two sliding doors, one near the front and one near the back, small frosted windows high above. Desks: exactly FIVE evenly spaced columns of desks across the room, six desks deep, every desk in neat straight rows facing the blackboard, each chair tucked on the BACK side of its desk (the side away from the blackboard), straight aisles between the columns — exactly like the reference picture. Reverse shot: ONE-POINT PERSPECTIVE, camera standing at the podium with its back to the blackboard (blackboard NOT visible), looking toward the BACK wall over the five columns of desks. Since students face the blackboard, from here we see the FRONT edge of every desk nearest the camera and the CHAIRS are on the FAR side of each desk (behind the desks, away from the camera). The solid BACK wall centred at the far end with the notice board and cubby lockers, NO door in it. The window wall along the RIGHT edge with sunlight, the corridor wall with its two sliding doors along the LEFT edge. Single continuous image.",
+      "always": false
     }
   ],
   "redo": []
