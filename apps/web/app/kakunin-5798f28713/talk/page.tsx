@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { TalkComposer } from '@/components/talk/TalkComposer';
+import { usePersonaColor } from '@/lib/talk/personaColor';
 import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
 import { BATI_COLOR, colorOf, DACHI_COLOR, PLACE_BG, SELF_COLOR, characterLook } from '@/lib/talk/looks';
 import { castLook, DEMO_GROUP_SEEDS } from '@/lib/talk/demoLooks';
@@ -16,9 +17,9 @@ import { spriteUrl } from '@/lib/onboarding/media';
  * (1, 2, 3+, 9+ messages, a long reply, a card, the keyboard, a ダチ voice message, groups of 3 and 7).
  * ?s=<scene> opens one; ?bare=1 hides the panel (screenshots).
  */
-const SCENES = ['live', 'pop', 'slam', 'slow', 'whisper', '1', '2', '3', '9', 'past', 'long', 'card', 'kb', 'dachi', 'g3', 'g7', 'fp1', 'fp2', 'switch'] as const;
+const SCENES = ['live', 'pop', 'slam', 'slow', 'whisper', '1', '2', '3', '9', 'past', 'long', 'card', 'kb', 'dachi', 'glass', 'g3', 'g7', 'fp1', 'fp2', 'switch'] as const;
 type Scene = (typeof SCENES)[number];
-const LABEL: Record<Scene, string> = { live: '話してみる', pop: 'ふつう', slam: 'ドーン', slow: 'もこもこ', whisper: '小声', '1': '1つ', '2': '2つ', '3': '3つ', '9': '9つ以上', long: '長い返事', card: 'カード', kb: 'キーボード', past: '過去に戻る', dachi: 'ダチの声', g3: '3人', g7: '7人', fp1: '1日目（目線・1人）', fp2: '1日目（目線・2人）', switch: '姿ができた瞬間' };
+const LABEL: Record<Scene, string> = { live: '話してみる', pop: 'ふつう', slam: 'ドーン', slow: 'もこもこ', whisper: '小声', '1': '1つ', '2': '2つ', '3': '3つ', '9': '9つ以上', long: '長い返事', card: 'カード', kb: 'キーボード', past: '過去に戻る', dachi: 'ダチの声', glass: 'ダチ（ガラス）', g3: '3人', g7: '7人', fp1: '1日目（目線・1人）', fp2: '1日目（目線・2人）', switch: '姿ができた瞬間' };
 
 /** the prototype's talk (design/talk/proto.html): what was said before (on the ring), then the lines played in a row */
 type Said = [string, [string, TalkFace, TalkMotion | '', { in?: TalkIn; shape?: TalkShape }?][]];
@@ -123,10 +124,15 @@ function Play({ scene, bare }: { scene: Scene; bare?: boolean }) {
   const kimorin: TalkPerson = useMemo(() => (day1 ? { id: 'kimorin', name: 'KIMORIN', look: characterLook('kimorin'), color: DACHI_COLOR } : { id: 'kimorin', name: 'アポロ', look: castLook('friend'), color: DACHI_COLOR }), [day1]);
   const monban: TalkPerson = useMemo(() => ({ id: 'monban', name: 'MONBAN', look: { of: 'monban', stand: spriteUrl('monban') }, color: '#87a3c2' }), []);
   const group = scene === 'g3' || scene === 'g7';
+  // M-R399: member-to-member chat — glass bubbles in each one's persona colour (from their picture)
+  const glassMe = usePersonaColor(scene === 'glass' ? me.look?.stand : null, 'me');
+  const glassThem = usePersonaColor(scene === 'glass' ? kimorin.look?.stand : null, 'them');
   const people: TalkPerson[] = group
     ? [...DEMO_GROUP_SEEDS.slice(0, scene === 'g3' ? 2 : 6).map((s, k) => ({ id: `p${k}`, name: ['アポロ', 'ウニュ', 'ミナ', 'ポコ', 'ソラ', 'テト'][k], look: castLook((['friend', 'bati', 'user'] as const)[k % 3], `g${k}`), color: colorOf(s, k) })), me]
     : scene === 'fp2'
       ? [monban, kimorin, me]
+      : scene === 'glass'
+        ? [{ ...kimorin, glass: glassThem }, { ...me, glass: glassMe }]
       : scene === 'dachi' || scene === 'fp1'
       ? [kimorin, me]
       : [bati, me];
@@ -140,6 +146,7 @@ function Play({ scene, bare }: { scene: Scene; bare?: boolean }) {
     if (scene === '1') return pick(1);
     if (scene === '2') return pick(2);
     if (scene === '3') return pick(3);
+    if (scene === 'glass') return pick(4).map((l) => (l.who === 'bati' ? { ...l, who: 'kimorin' } : l));
     if (scene === '9' || scene === 'past' || scene === 'kb') return pick(11);
     if (scene === 'long') return [...pick(5), { id: 'long', who: 'bati', text: LONG_TEXT, face: 'smile' }];
     if (scene === 'card')

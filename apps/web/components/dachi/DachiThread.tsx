@@ -27,6 +27,7 @@ import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/Tal
 import { useMarkRing } from '@/components/finds/MarkRing';
 import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
+import { usePersonaColor } from '@/lib/talk/personaColor';
 import { characterLook, colorOf, DACHI_COLOR, PLACE_BG, SELF_COLOR, selfLook, selfTone } from '@/lib/talk/looks';
 
 
@@ -299,12 +300,16 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const name = (thread?.kind ?? id) === 'kimorin' ? charName('kimorin') : (thread?.name ?? CHAR_NAME[id] ?? '');
   const pic = thread?.pic ?? CHARACTER_AVATAR[thread?.kind ?? id];
   const kind = thread?.kind ?? (id === 'kimorin' || id === 'mikie' ? id : 'dachi');
+  // M-R399: between members the bubbles are glowing glass, the line in each one's persona colour (from their picture)
+  const glassThem = usePersonaColor(kind === 'dachi' ? (pic ?? thread?.talk?.stand) : null, `them:${id}`);
+  const glassMe = usePersonaColor(kind === 'dachi' ? (me?.lookIcon ?? selfLook(me)?.stand) : null, `me:${me?.id ?? ''}`);
+  const glass = kind === 'dachi';
   // the people: the dachi (their own look, or a character's story art), a character speaking in their thread, you
   const people: TalkPerson[] = [
-    { id: 'them', name, look: thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined },
+    { id: 'them', name, look: thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
     ...[...new Set((msgs ?? []).filter((m) => m.character && m.character !== kind).map((m) => m.character!))].map((c) => ({ id: c, name: charName(c), look: characterLook(c), color: colorOf(c, 3) })),
     // client 2026-11-24: you stand beside them, side by side, as in the story (no look yet: the talk cast's stand-in)
-    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon },
+    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, ...(glass ? { glass: glassMe } : {}) },
   ];
   // R12: what was sent floats as relics — a 📎 file, a work, the portal of each URL in the words (the words stay in the
   // bubble); relics sent together by the same one float as one cluster (one item: the unread line counts in items)

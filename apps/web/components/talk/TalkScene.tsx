@@ -49,6 +49,11 @@ export type TalkPerson = {
   avatar?: string | null;
   /** M-R245: the bubble colour (fixed per person); none = from `color` (you: 月光パール, {bati}: はちみつ, a dachi: セージ) */
   tone?: TalkTone;
+  /**
+   * M-R399 (a chat between members): their bubbles are a glowing pane of glass — faintly see-through frosted white
+   * with a thin line glowing in this colour (their persona's); the words white
+   */
+  glass?: string;
   /** heard, not standing in the row (a voice from off the screen, 「？？？」): their bubbles only */
   offstage?: boolean;
   /** the figure's size in the row (a small round character stands smaller); 1 = the row's height */
@@ -1615,8 +1620,14 @@ export function SmallFace({ who, size }: { who?: TalkPerson; size: number }) {
   );
 }
 
+/** M-R399: the glass bubble's fill (white, about 7.5% — the background shows through, blurred) */
+const GLASS_FILL = 'rgba(255,255,255,.075)';
+/** M-R399: a glass bubble's tone: the line (and the name over it) in the person's colour, the words white */
+const glassTone = (c: string): TalkTone => ({ id: 'glass', name: 'glass', a: c, b: GLASS_FILL, line: c, ink: '#f6f4ff' });
+
 /** a person's bubble colour (M-R245) */
 export function toneFor(who?: TalkPerson): TalkTone {
+  if (who?.glass) return glassTone(who.glass);
   if (who?.tone) return who.tone;
   const c = who?.color?.toLowerCase();
   const known = Object.values(TONES).find((t) => t.line === c);
@@ -1663,7 +1674,7 @@ function Ghost({ item, who }: { item: TalkItem; who?: TalkPerson }) {
   const story = useContext(SkinCtx) === 'story';
   const t = story ? (who?.self ? STORY_ME : STORY_THEM) : toneFor(who);
   return (
-    <div className={`relative max-w-full rounded-[20px] px-4 pb-3 pt-[11px] text-[15px] font-bold leading-[1.55] ${who?.self ? 'self-end' : 'self-start'}`} style={{ background: `linear-gradient(170deg,${t.a},${t.b})`, color: t.ink, border: `1.5px solid ${t.line}`, fontFamily: story ? STORY_SERIF : undefined, animation: 'talk-fly .6s cubic-bezier(.4,.1,.2,1) forwards', transformOrigin: '50% 0' }}>
+    <div className={`relative max-w-full rounded-[20px] px-4 pb-3 pt-[11px] text-[15px] font-bold leading-[1.55] ${who?.self ? 'self-end' : 'self-start'}`} style={{ background: who?.glass && !story ? GLASS_FILL : `linear-gradient(170deg,${t.a},${t.b})`, color: t.ink, border: `${who?.glass && !story ? 1 : 1.5}px solid ${t.line}`, ...(who?.glass && !story ? { backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', boxShadow: `0 0 10px ${t.line}59` } : {}), fontFamily: story ? STORY_SERIF : undefined, animation: 'talk-fly .6s cubic-bezier(.4,.1,.2,1) forwards', transformOrigin: '50% 0' }}>
       <p className="line-clamp-2">{talkPlain(item.text)}</p>
     </div>
   );
@@ -1729,8 +1740,9 @@ function Bubble({
   // the side it leans to and its tail points to: yours at the right; a partner standing at the right (first person with two) too
   const mine = !!who?.self || right;
   const story = useContext(SkinCtx) === 'story';
+  const glass = !story ? who?.glass : undefined;
   const tone = story ? (who?.self ? STORY_ME : STORY_THEM) : toneFor(who);
-  const bg = tone.b;
+  const bg = glass ? GLASS_FILL : tone.b;
   const ink = tone.ink;
   const line = tone.line;
   const shape = beat?.shape ?? 'round';
@@ -1744,6 +1756,16 @@ function Bubble({
       border: `1.5px solid ${line}`,
       borderRadius: '24px 20px 26px 19px / 20px 25px 19px 24px',
       boxShadow: story ? (who?.self ? '0 6px 22px rgba(230,170,70,.35)' : '0 8px 26px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07)') : '0 1px 0 rgba(255,255,255,.7) inset,0 8px 22px rgba(4,8,30,.32)',
+      ...(glass
+        ? {
+            background: GLASS_FILL,
+            border: `1px solid ${glass}`,
+            boxShadow: `0 0 10px ${glass}59, 0 0 2px ${glass}8c, inset 0 0 12px ${glass}1f, 0 8px 22px rgba(4,8,30,.28)`,
+            backdropFilter: 'blur(14px) saturate(1.15)',
+            WebkitBackdropFilter: 'blur(14px) saturate(1.15)',
+            textShadow: '0 1px 3px rgba(4,8,30,.55)',
+          }
+        : {}),
       ...(story ? { borderWidth: 1, borderRadius: who?.self ? '20px 6px 20px 20px' : '6px 20px 20px 20px', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', fontFamily: STORY_SERIF } : {}),
     },
     shape === 'burst'
@@ -1826,7 +1848,7 @@ function Bubble({
           <span
             aria-hidden
             className="absolute bottom-[-11px] h-4 w-4"
-            style={{ background: bg, borderRight: `1.5px ${shape === 'whisper' ? 'dashed' : 'solid'} ${line}`, borderBottom: `1.5px ${shape === 'whisper' ? 'dashed' : 'solid'} ${line}`, borderRadius: '0 0 14px 0', [mine ? 'right' : 'left']: out ? '6%' : center && !mine ? 'calc(50% - 12px)' : '20%', transform: out ? 'rotate(20deg) skewX(-34deg) translate(4px,2px)' : mine ? 'rotate(30deg) skewX(-12deg)' : 'rotate(60deg) skewY(12deg)' }}
+            style={{ background: bg, ...(glass ? { backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', filter: `drop-shadow(0 0 3px ${glass}66)` } : {}), borderRight: `${glass ? 1 : 1.5}px ${shape === 'whisper' ? 'dashed' : 'solid'} ${line}`, borderBottom: `${glass ? 1 : 1.5}px ${shape === 'whisper' ? 'dashed' : 'solid'} ${line}`, borderRadius: '0 0 14px 0', [mine ? 'right' : 'left']: out ? '6%' : center && !mine ? 'calc(50% - 12px)' : '20%', transform: out ? 'rotate(20deg) skewX(-34deg) translate(4px,2px)' : mine ? 'rotate(30deg) skewX(-12deg)' : 'rotate(60deg) skewY(12deg)' }}
           />
         )}
       </div>
