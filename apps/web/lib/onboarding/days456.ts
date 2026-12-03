@@ -18,11 +18,11 @@ import { TOLD } from './workshop';
  * stamps, no rocket food guesses, no mana numbers.
  */
 
-const say = (who: ScriptLine['who'], text: string, extra: Partial<Extract<Step, { t: 'say' }>> = {}): Step => ({ t: 'say', who, text, ...extra }) as Step;
-const set = (key: string, value = 'true'): Step => ({ t: 'set', key, value });
+export const say = (who: ScriptLine['who'], text: string, extra: Partial<Extract<Step, { t: 'say' }>> = {}): Step => ({ t: 'say', who, text, ...extra }) as Step;
+export const set = (key: string, value = 'true'): Step => ({ t: 'set', key, value });
 
 /** the morning in the Moon temple's great hall (OBOLON and KIMORIN; the {inviter} is not there, M-R401) */
-const morning = (sceneId: string, day: number): Step[] => [
+export const morning = (sceneId: string, day: number): Step[] => [
   { t: 'scene', id: sceneId },
   { t: 'bgm', track: 'moon' },
   { t: 'caption', text: `${day}日目` },
@@ -30,7 +30,7 @@ const morning = (sceneId: string, day: number): Step[] => [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
 ];
 /** the rocket leaves the Moon (the arrival cut follows) */
-const liftOff = (sceneId: string): Step[] => [
+export const liftOff = (sceneId: string): Step[] => [
   { t: 'scene', id: sceneId },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 0.6 },
@@ -40,7 +40,7 @@ const liftOff = (sceneId: string): Step[] => [
   { t: 'wait', s: 1.2 },
 ];
 /** back to the Moon from the planet: the day's 88 minutes stop, black */
-const toMoon: Step[] = [
+export const toMoon: Step[] = [
   { t: 'clock', on: false },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 1 },
@@ -48,9 +48,9 @@ const toMoon: Step[] = [
   { t: 'wait', s: 0.6 },
 ];
 /** {bati}'s chat screen from black (the day's magic is learned there) */
-const chat = (sceneId: string): Step[] => [{ t: 'scene', id: sceneId }, { t: 'bgm', track: 'moon' }, { t: 'chatroom', fade: 1 }, TOLD];
+export const chat = (sceneId: string): Step[] => [{ t: 'scene', id: sceneId }, { t: 'bgm', track: 'moon' }, { t: 'chatroom', fade: 1 }, TOLD];
 /** after the first work has flown: black, then the great hall */
-const toHall = (sceneId: string): Step[] => [
+export const toHall = (sceneId: string): Step[] => [
   { t: 'scene', id: sceneId },
   { t: 'black', fade: 1 },
   { t: 'wait', s: 0.6 },
@@ -59,7 +59,7 @@ const toHall = (sceneId: string): Step[] => [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
 ];
 /** the countdown (day 3's mysterious way) and the day's end */
-const countdown: Step[] = [{ t: 'sprite', image: null }, { t: 'countdown', text: D3_COUNTDOWN }, { t: 'end' }];
+export const countdown: Step[] = [{ t: 'sprite', image: null }, { t: 'countdown', text: D3_COUNTDOWN }, { t: 'end' }];
 /**
  * the second work on: the three fly buttons (〔〇〇に飛ばす〕〔ダチに飛ばす〕〔マイ〇〇に飛ばす〕) and their lines — the first
  * one flies by itself, so these are passed over in the day (kept as its lines: the script, their voices); the Moon atelier

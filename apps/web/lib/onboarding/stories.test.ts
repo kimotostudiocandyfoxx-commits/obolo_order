@@ -9,6 +9,7 @@ import { SYS002_ALONE } from './sys002';
 import { DEFAULT_SKIP_LABEL, PREVIEW_ONLY, STORIES, STORIES_NEW_HOMES } from './stories';
 import { MAKE_TOLD } from './workshop';
 import { DAY3_BEFORE } from './day3';
+import { DAY7_BEFORE_MR403 } from './day7';
 import { TIME_UP_WORDS } from '@/components/onboarding/StoryExtras';
 
 const all = { ...STORIES, ...PREVIEW_ONLY };
@@ -324,7 +325,8 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     for (const s of all) {
       if (s.t === 'caption' && /\d+日目/.test(s.text)) expect(s.text).toMatch(DAY_TITLE);
       if (s.t === 'notice') expect(s.text).not.toMatch(/\d+日目/);
-      if (s.t === 'choice') for (const o of s.options) expect(o.label).not.toMatch(/\d+日目/);
+      // M-R403: SYS-S002's 〔11日目に決める〕 names the Eclipse day, as the script has it (P02/c03)
+      if (s.t === 'choice') for (const o of s.options) if (o.label !== '11日目に決める') expect(o.label).not.toMatch(/\d+日目/);
     }
   });
   it('no day starts with the email check 〔扉の合言葉〕 (client 2026-11-28: day 2, then days 3–11)', () => {
@@ -415,12 +417,13 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
 describe('days 3–7: the planet first, then made in the Moon workshop, sent with a scope, the day ends on the Moon (M-R208, M-R349, M-R352)', () => {
   const plan: [number, string, string, string][] = [
     [3, 'voice', 'f_send_scope_d04', 'マイレコード'],
-    // (days 4–6 are one block in day 3's shape since M-R401: lib/onboarding/days456.test.ts)
+    // (days 4–6 are one block in day 3's shape since M-R401: lib/onboarding/days456.test.ts; days 7–10 since M-R403:
+    // lib/onboarding/days7to10.test.ts — day 7 of before is DAY7_BEFORE_MR403)
     [7, 'radio', 'f_send_scope_d07v', 'マイブース'],
   ];
   for (const [day, kind, flag, own] of plan) {
     it(`day ${day}: the rocket in the morning, {bati}「工房に行こう！」, OBOLON teaches in the workshop, the ${kind} is made in {bati}'s chat, ${flag} = planet / dachi / mine, ${own} on the wall, the night on the Moon`, () => {
-      const steps = day === 3 ? DAY3_BEFORE : STORIES[day].steps;
+      const steps = day === 3 ? DAY3_BEFORE : DAY7_BEFORE_MR403;
       const t = kinds(steps);
       const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /\{name\}は、ついに、.+を、作れるようになる。/.test(s.text));
       expect(teach).toBeGreaterThan(-1);
@@ -463,8 +466,8 @@ describe('days 3–7: the planet first, then made in the Moon workshop, sent wit
   });
 });
 
-describe('Venus (day 7)', () => {
-  const steps = STORIES[7].steps;
+describe('Venus (day 7, before M-R403)', () => {
+  const steps = DAY7_BEFORE_MR403;
   it('the show made in the Moon workshop (D07V-S001b), then the booth and the fifth stamp on its wall; the night on the Moon (M-R352)', () => {
     const scenes = steps.flatMap((s) => (s.t === 'scene' ? [s.id] : []));
     expect(scenes).toEqual(['D07V-S001', 'D07V-S003', 'D07V-S001b', 'D07V-S002', 'D07V-S004']);
@@ -490,6 +493,7 @@ describe('the Sun day (11 since M-R341; 8 in draft 21)', () => {
   it('no riddles or records any more; members who joined early take the short way (f_join_early)', () => {
     expect(steps.some((s) => s.t === 'seal' || s.t === 'film')).toBe(false);
     expect(steps.some((s) => s.t === 'branch' && s.key === 'f_join_early')).toBe(true);
-    expect(steps.some((s) => s.t === 'caption' && s.text === '通信：火星シアターの扉が、開いた')).toBe(true);
+    // M-R403: no Mars theatre message any more
+    expect(steps.some((s) => s.t === 'caption' && s.text.includes('火星シアター'))).toBe(false);
   });
 });

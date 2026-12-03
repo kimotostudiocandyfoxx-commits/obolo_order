@@ -21,7 +21,7 @@ describe('M-R357: OBOLON calls the member by name', () => {
 
   it('every OBOLON {name} line as played is in the table and in name-lines.json (voiced per member)', () => {
     const lines = played.filter((l) => l.who === 'OBOLON' && l.text.includes('{name}'));
-    expect(lines.length).toBeGreaterThan(30);
+    expect(lines.length).toBeGreaterThan(25); // M-R403: days 7–10 learn in {bati}'s chat (no 「、、、{name}は、ついに、…」)
     for (const l of lines) {
       expect(obolonNameLine(l.text), l.text).toBeTruthy();
       expect(nameLines[voiceKey('OBOLON', undefined, l.text)]?.text, l.text).toBe(l.text);

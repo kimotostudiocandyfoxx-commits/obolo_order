@@ -58,6 +58,6 @@ export function homeStageAt(steps: readonly Step[], i: number): { from: number; 
 /** the stages from which the oshi's kororins are on the home */
 export const HOME_HAS_OSHI: ReadonlySet<HomeStage> = new Set(['oshi', 'drop', 'pop', 'play', 'pinch', 'land']);
 /** M-R401: the planets whose story home is put up the same way (Saturn on day 3, then Jupiter, Mercury, Mars) */
-export type StageHomePlanet = 'saturn' | 'jupiter' | 'mercury' | 'mars';
+export type StageHomePlanet = 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'pluto' | 'neptune' | 'uranus';
 /** the stages that may fly up to the sky (and stay there) */
 export const HOME_SKY: ReadonlySet<HomeStage> = new Set(['pinch', 'land']);

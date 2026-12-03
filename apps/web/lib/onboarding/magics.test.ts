@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAGICS, type SavedSpell } from '@obolo/shared';
 import { STORIES_NEW_HOMES } from './stories';
+import { DAY7_BEFORE_MR403 } from './day7';
+import { DAY10_BEFORE_MR403, DAY8_BEFORE_MR403, DAY9_BEFORE_MR403 } from './outer';
 import { MAKE_TOLD } from './workshop';
 import { SPELLBOOK_APPEARS, SPELLBOOK_LINES, SPELLBOOK_SHOWN } from './magics';
 import { pageSpells } from '@/components/bati/SpellBook';
@@ -10,9 +12,11 @@ const at = (steps: Step[], text: string) => steps.findIndex((s) => s.t === 'say'
 
 describe('M-R387: {bati} learns one magic on each planet', () => {
   // M-R401 (client 2026-12-03): days 4–6 learn in {bati}'s chat, the magic's words said by OBOLON after the line
-  const WHAT: Record<number, string> = { 4: '、、、言葉を、、、一枚の絵に、変える魔法だ。', 5: '、、、言葉を、、、歌に、変える魔法だ。', 6: '、、、言葉を、、、動く画に、変える魔法だ。' };
-  for (const m of MAGICS.filter((x) => x.day >= 4 && x.day <= 6)) {
-    it(`day ${m.day} (M-R401): 『${m.name}』 in {bati}'s chat, right after it opens`, () => {
+  const WHAT: Record<number, string> = { 4: '、、、言葉を、、、一枚の絵に、変える魔法だ。', 5: '、、、言葉を、、、歌に、変える魔法だ。', 6: '、、、言葉を、、、動く画に、変える魔法だ。',
+    // M-R403: days 7–10 the same way
+    7: '、、、声と、曲を、混ぜて、届ける魔法だ。', 8: '、、、言葉を、、、一冊の物語に、変える魔法だ。', 9: '、、、絵と、曲と、声を、、、遊べる物に、変える魔法だ。', 10: '、、、絵を、、、手に取れる物の形に、変える魔法だ。' };
+  for (const m of MAGICS.filter((x) => x.day >= 4 && x.day <= 10)) {
+    it(`day ${m.day} (M-R401 / M-R403): 『${m.name}』 in {bati}'s chat, right after it opens`, () => {
       const steps = STORIES_NEW_HOMES[m.day].steps;
       const room = steps.findIndex((s) => s.t === 'chatroom');
       expect(room).toBeGreaterThan(0);
@@ -26,10 +30,11 @@ describe('M-R387: {bati} learns one magic on each planet', () => {
       ]);
     });
   }
-  for (const m of MAGICS.filter((x) => x.day >= 7)) {
+  const BEFORE: Record<number, Step[]> = { 7: DAY7_BEFORE_MR403, 8: DAY8_BEFORE_MR403, 9: DAY9_BEFORE_MR403, 10: DAY10_BEFORE_MR403 };
+  for (const m of MAGICS.filter((x) => x.day >= 7 && x.day <= 10)) {
     // M-R389: the book appears on day 4 after the learning (D05-S007), so day 4's own learning only glows
-    it(`day ${m.day}: 『${m.name}』 right after OBOLON's 「ついに、${m.makes}を、作れるようになる。」`, () => {
-      const steps = STORIES_NEW_HOMES[m.day].steps;
+    it(`day ${m.day} (before M-R403): 『${m.name}』 right after OBOLON's 「ついに、${m.makes}を、作れるようになる。」`, () => {
+      const steps = BEFORE[m.day];
       const teach = at(steps, `、、、{name}は、ついに、${m.makes}を、作れるようになる。`);
       expect(teach).toBeGreaterThan(0);
       expect(steps.slice(teach + 1, teach + 6)).toEqual([

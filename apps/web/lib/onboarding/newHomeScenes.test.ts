@@ -5,7 +5,7 @@ import { DAY3, DAY3_BEFORE, DAY3_NEW_HOME } from './day3';
 import { DAY4, DAY4_BEFORE, DAY4_NEW_HOME } from './day4';
 import { DAY5, DAY5_BEFORE, DAY5_NEW_HOME } from './day5';
 import { DAY6, DAY6_BEFORE, DAY6_NEW_HOME } from './day6';
-import { DAY7, DAY7_BEFORE, DAY7_NEW_HOME } from './day7';
+import { DAY7, DAY7_BEFORE, DAY7_BEFORE_MR403, DAY7_NEW_HOME } from './day7';
 import { D3_GROOVE_BEFORE, D3_GROOVE_NOTE, D3_GROOVE_NOW, D3_PLAY_ALL_NOTE, D3_SATURN_MV_PLACEHOLDER, D3_SUSHIMON, D6_MIKIE_MARS, MIKIE_OSHI_NOTE, OSHI_NOTES, oshiNote } from './newHomeScenes';
 import { HOME_CAST, oshiOn } from '../planetTemplate/roster';
 import type { Step } from './script';
@@ -47,10 +47,10 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       expect(homes(d)).toEqual([]);
       expect(d.some((s) => s.t === 'homestage' && s.planet === planet && s.stage === 'oshi')).toBe(true);
     }
-    expect(homes(DAY7_NEW_HOME)).toEqual(['venus:host:next', 'venus:neo:door']);
+    expect(homes(DAY7_BEFORE_MR403)).toEqual(['venus:host:next', 'venus:neo:door']);
     expect(STORIES_NEW_HOMES[6].steps).toBe(DAY6_NEW_HOME);
     // 〔推す〕 → ♡ and the two-finger pinch are told; no 〔…をタップする〕 button of before is left on the planet
-    for (const d of [DAY7_NEW_HOME]) {
+    for (const d of [DAY7_BEFORE_MR403]) {
       const notes = d.flatMap((s) => (s.t === 'notice' ? [s.text] : []));
       expect(notes.some((t) => t.includes('2本の指でつまむと') && t.includes('♡を押すと'))).toBe(true);
       expect(d.some((s) => s.t === 'action' && /自分の(蝶|船|UFO|ラジオ)/.test(s.label))).toBe(false);
@@ -64,7 +64,7 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       [DAY4_BEFORE, DAY4_NEW_HOME],
       [DAY5_BEFORE, DAY5_NEW_HOME],
       [DAY6_BEFORE, DAY6_NEW_HOME],
-      [DAY7_BEFORE, DAY7_NEW_HOME],
+      [DAY7_BEFORE, DAY7_BEFORE_MR403],
     ] as const) {
       const ls = labels(now);
       expect(new Set(ls).size).toBe(ls.length);
@@ -129,7 +129,7 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
 
   it('M-R341 / M-R343: each resident becomes {neo}’s oshi at the end of the scene they first appear in — on both versions of the day', () => {
     const notes = (d: Step[]) => d.flatMap((s) => (s.t === 'notice' ? [s.text] : []));
-    const days: [3 | 4 | 5 | 6 | 7, Step[], Step[]][] = [[3, DAY3_BEFORE, DAY3_NEW_HOME], [4, DAY4_BEFORE, DAY4_NEW_HOME], [5, DAY5_BEFORE, DAY5_NEW_HOME], [6, DAY6_BEFORE, DAY6_NEW_HOME], [7, DAY7_BEFORE, DAY7_NEW_HOME]];
+    const days: [3 | 4 | 5 | 6 | 7, Step[], Step[]][] = [[3, DAY3_BEFORE, DAY3_NEW_HOME], [4, DAY4_BEFORE, DAY4_NEW_HOME], [5, DAY5_BEFORE, DAY5_NEW_HOME], [6, DAY6_BEFORE, DAY6_NEW_HOME], [7, DAY7_BEFORE, DAY7_BEFORE_MR403]];
     for (const [day, before, now] of days) {
       const note = oshiNote(OSHI_NOTES[day].who);
       expect(note).toContain('が、{neo}の推しになった｜推しは、どの星でも、{neo}の島に遊びに来ます');
@@ -189,7 +189,7 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
   });
 
   it('M-R341: the order of the days is not the switch — Venus ends with 「明日は、冥王星だ。」 on both versions', () => {
-    for (const d of [DAY7_BEFORE, DAY7_NEW_HOME]) {
+    for (const d of [DAY7_BEFORE, DAY7_BEFORE_MR403]) {
       expect(says(d)).toContain('明日は、冥王星だ。いちばん遠くて、暗い星だ。');
       expect(says(d)).toContain('……まだ、星めぐりは続くのですね。');
       expect(says(d)).not.toContain('明日は、地球だ。その先に、太陽がある。');

@@ -9,7 +9,7 @@ import { VenusDj } from '@/components/dj/VenusDj';
 import { MercuryWorld } from '@/components/mercury/MercuryWorld';
 import { KororinWorld } from '@/components/saturn/KororinWorld';
 import { DemoDay, previewMade } from '@/components/onboarding/DemoDay';
-import { neoForm, JOURNEY_PAYMENT } from '@obolo/shared';
+import { neoForm, JOURNEY_PAYMENT, NO_INVITER_NAME } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { demoBati } from '@/lib/look';
@@ -203,7 +203,7 @@ function PreviewPlay() {
         onScene={setScene}
         vars={{
           name,
-          inviter: live && me?.invitedByName ? me.invitedByName : 'MIKIE⭐︎DRILL',
+          inviter: live && me?.invitedByName ? me.invitedByName : NO_INVITER_NAME,
           inviterMessage: q.get('msg') === '0' ? undefined : '宇宙で待ってる✌️ウヒョヒョ',
           // logged in: the member's own NEO and Bati (made for real on the Moon), like the members' journey
           neo: live && me && day >= 3 ? me.displayName : (neoForm(neo)?.name ?? (day >= 3 ? 'ミナト⭐︎' : undefined)),

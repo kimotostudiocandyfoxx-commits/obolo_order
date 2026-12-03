@@ -8,10 +8,10 @@ import { NO_SKIP_WAIT_WORDS, noSkipWaitWords, WAIT_DACHI_HREF, WAIT_SKIP_LABEL, 
 const shown = (day: number) => waitButtons({ canSkip: journeyWaitSkippable(day), noSkip: !!noSkipWaitWords(day, 'ポポ'), bati: true });
 
 describe('the wait screen between days (client 2026-11-28)', () => {
-  it('M-R401 review: the skip button only after days 1, 2, 4 and 5 (and the Sun day); after 3, 6 and 7 〔{bati}と話す〕〔ダチのホームへ〕 instead', () => {
+  it('M-R403: the skip button after every day but 3, 6 and 7; after those 〔{bati}と話す〕〔ダチのホームへ〕 instead', () => {
     const days = Array.from({ length: JOURNEY_PAYMENT }, (_, i) => i + 1);
     const withSkip = days.filter((d) => shown(d).includes('skip'));
-    expect(withSkip).toEqual([1, 2, 4, 5, 11]);
+    expect(withSkip).toEqual([1, 2, 4, 5, 8, 9, 10, 11]);
     for (const d of [3, 6, 7]) expect(shown(d)).toEqual(['bati', 'dachi']);
     expect(shown(4)).toEqual(['bati', 'skip']);
     // no Bati yet (day 1): the skip only

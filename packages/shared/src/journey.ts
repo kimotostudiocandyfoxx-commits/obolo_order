@@ -62,7 +62,18 @@ export const D02_SKIPPED_KEY = 'd2.f_d02_skipped';
  * 4–7, wait, 8–11. One rule for the wait screen (web) and the server (advanceJourney); testers jump past it as before.
  */
 // M-R401 review (client 2026-12-03): the waits may be skipped only at the end of days 1, 2, 4 and 5 (the blocks 1–3 and 4–6)
-export const NO_SKIP_INTO_DAYS: readonly number[] = [4, 7, 8, 9, 10, 11];
+// M-R403 (client 2026-12-03, supersedes M-R401): not skippable only at the end of days 3, 6 and 7 — after days 8, 9, 10 again
+/**
+ * M-R402 (client 2026-12-03): {inviter} when nobody invited the member (M-R207) or they came in with an ad's invitation
+ * code (M-R256) — before, MIKIE⭐︎DRILL, who is KIMORIN's mother on Mars (day 6) and stays a character of her own.
+ * The voice reads it as written.
+ */
+export const NO_INVITER_NAME = 'ミサコ・ハードトランス';
+/** whether an inviter's name is a real member's (not empty, '…', the no-inviter name or the old stand-in MIKIE⭐︎DRILL) */
+export function isRealInviterName(n: string | null | undefined): n is string {
+  return !!n && n !== '…' && n !== NO_INVITER_NAME && n !== 'MIKIE⭐︎DRILL';
+}
+export const NO_SKIP_INTO_DAYS: readonly number[] = [4, 7, 8];
 
 /**
  * M-R366 (client 2026-11-30): day 3 shows its 24-hour countdown 「新しい惑星まで」 in the story itself (D04-S007, after

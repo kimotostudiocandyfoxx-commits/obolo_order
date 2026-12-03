@@ -21,10 +21,11 @@ describe('atelier story lines', () => {
     expect(c.saved).toBeUndefined();
     expect(c.fail?.[0].text).toBe('魔法陣、ちょっと焦げちゃった……。もう1回やる？');
   });
-  it('day 7: the song question, the mic, again', () => {
+  it('day 7 (M-R403): the song question and the mic are {bati}\'s chat lines before it; the spell, again, the fail', () => {
     const c = cues(atelier(DAY7)[0].lines);
-    expect(c.open?.[0].text).toContain('どの曲、かける？');
-    expect(c.react?.[0].text).toContain('マイクで話して');
+    expect(c.spell?.[0].text).toBe('〈スペル〉——ここに、こえを。');
     expect(c.again?.[0].text).toBe('何回でも、いいよ！');
+    expect(c.fail?.[0].text).toBe('電波が、ちょっと乱れちゃった……。もう1回やる？');
+    expect(DAY7.some((s) => s.t === 'say' && s.text.includes('どの曲、かける？'))).toBe(true);
   });
 });

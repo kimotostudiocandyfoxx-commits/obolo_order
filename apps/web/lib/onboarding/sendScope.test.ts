@@ -27,7 +27,7 @@ describe('M-R352: days 3–10 end on the Moon after the send', () => {
         // M-R366: the light day 3 sends from the water bowl (its own magic-light buttons set the flag: StoryPlayer 'bowl')
         const bowl = day === 3 && steps.some((s) => s.t === 'bowl');
         // M-R401 (client 2026-12-03): on days 4–6 the first work flies to the planet by itself (the fly buttons from the second on)
-        const auto = day >= 4 && day <= 6;
+        const auto = day >= 4 && day <= 10; // M-R403: days 7–10 too
         if (!bowl && !auto) {
           expect(steps.some((s) => s.t === 'choice' && s.key === key)).toBe(true);
           expect(steps.some((s) => s.t === 'say' && s.who === 'バティ' && s.text === mineLine(planet))).toBe(true);
@@ -39,7 +39,8 @@ describe('M-R352: days 3–10 end on the Moon after the send', () => {
       });
     }
   it('the old flags are not set any more (their answers are read through sendScopeOf)', () => {
-    const old = ['f_d04_fly', 'f_d05_sent_jacket', 'f_d06_sent_song', 'f_d07_sent_mv', 'f_d07v_show', 'f_m_pluto_publish', 'f_m_neptune_publish'];
+    // M-R403: the script sets f_d07v_show again, as 'made' — sendScopeOf reads only its old send / keep
+    const old = ['f_d04_fly', 'f_d05_sent_jacket', 'f_d06_sent_song', 'f_d07_sent_mv', 'f_m_pluto_publish', 'f_m_neptune_publish'];
     for (let day = 3; day <= 10; day++)
       for (const s of [...STORIES[day].steps, ...STORIES_NEW_HOMES[day].steps]) if (s.t === 'set' || s.t === 'choice' || s.t === 'branch') expect(old).not.toContain(s.key);
   });

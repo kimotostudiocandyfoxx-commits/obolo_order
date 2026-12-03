@@ -55,26 +55,19 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   no('、、、飛ばしたアートを見たくなったら、いつでも木星に行け。{name}の木も、もう、生えている。'), // 「木も」 alone loses whose
   yes('、、、{name}が作った物も、もう、入っている。', '、、、作った物も、もう、入っている。'),
   no('、、、飛ばした曲を聴きたくなったら、いつでも水星に行け。{name}の島も、もう、浮かんでいる。'), // 「島も」 alone loses whose
-  // day 7 (Venus — not yet rewritten for M-R401)
-  yes('、、、{name}は、ついに、ラジオを、作れるようになる。', 'ついに、ラジオを、作れるようになる。'),
-  yes('、、、作った番組は、飛ばせる。誰に聴かせるかは、{name}が、選べ。', '作った番組は、飛ばせる。誰に聴かせるかは、選べ。'),
-  // days 8–10 (Pluto, Neptune, Uranus)
-  yes('、、、{name}は、ついに、物語を、作れるようになる。', 'ついに、物語を、作れるようになる。'),
-  yes('、、、{name}は、ついに、ゲームを、作れるようになる。', 'ついに、ゲームを、作れるようになる。'),
-  yes('、、、{name}は、ついに、グッズを、作れるようになる。', 'ついに、グッズを、作れるようになる。'),
   // day 11 (D08-S002 … D08-S007) — 「、、、消えない。…」 also in SYS-S002 (Obolo Order early, from the settings)
   yes('、、、消えない。{name}たちは、もう、住人だ。作ったものも、届けたものも、そのままだ。', '消えない。もう、住人だ。作ったものも、届けたものも、そのままだ。'),
   no('、、、決めるのは、{name}だ。'),
-  yes('{name}。1日目、宇宙に行きたいか、\n聞いたな。', '1日目、宇宙に行きたいか、\n聞いたな。'),
+  yes('、、、{name}。1日目、宇宙に行きたいか、\n聞いたな。', '、、、1日目、宇宙に行きたいか、\n聞いたな。'), // M-R403
   yes('、、、{name}は、もう、八つの星を、渡ってきた。', 'もう、八つの星を、渡ってきた。'),
   // Obolo Order early, from the settings (SYS-S002; M-R360: OBOLON says what MONBAN said on Bluena's screen)
   yes('、、、{name}。旅の途中で、Obolo Orderに、なりたいのか。', '旅の途中で、Obolo Orderに、なりたいのか。'),
-  no('Obolo Orderになると、、、{name}の体から、マナが湧くようになる。{bati}のマナも、切れなくなる。'), // {bati}'s name is in it too
+  yes('、、、Obolo Orderになると、{name}の体から、マナが湧くようになる。毎月、また、作れる。', '、、、Obolo Orderになると、体から、マナが湧くようになる。毎月、また、作れる。'), // M-R403
   yes('、、、決めるのは、{name}だ。11日目まで、待っても、いい。', '11日目まで、待っても、いい。'),
   // the invitation (SYS-S004)
-  no('{name}のマナジェムも、、、誰かが、贈ったものだ。'), // 「マナジェムも、、、」: whose gem is lost
+  no('、、、{name}のマナジェムも、、、誰かが、贈ったものだ。'), // 「マナジェムも、、、」: whose gem is lost
   // after the journey (M-END-S001)
-  yes('{name}。、、、星が、灯ってきたな。', '星が、灯ってきたな。'),
+  yes('、、、{name}。星が、灯ってきたな。', '、、、星が、灯ってきたな。'), // M-R403
 ];
 
 const byText = new Map(OBOLON_NAME_LINES.map((l) => [l.text, l]));

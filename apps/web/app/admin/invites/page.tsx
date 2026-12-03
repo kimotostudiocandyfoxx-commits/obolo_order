@@ -1,6 +1,6 @@
 'use client';
 
-import { externalLink } from '@obolo/shared';
+import { externalLink, NO_INVITER_NAME } from '@obolo/shared';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { DEMO_INVITE_CODE } from '@/lib/api/demo';
@@ -13,7 +13,7 @@ export default function AdminInvitesPage() {
   const base = (process.env.NEXT_PUBLIC_API_URL ?? '').trim().replace(/\/$/, '');
   const [token, setToken] = useState('');
   const [email, setEmail] = useState('');
-  const [inviterName, setInviterName] = useState('MIKIE⭐︎DRILL');
+  const [inviterName, setInviterName] = useState(NO_INVITER_NAME);
   const [links, setLinks] = useState<{ email: string; url: string }[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

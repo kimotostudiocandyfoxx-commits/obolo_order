@@ -1,4 +1,5 @@
 import type { Step } from './script';
+import { DAY7_LIGHT } from './days7to10';
 import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D7_BOOTHS, D7_BOOTHS_FROM, d7Booth, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
@@ -139,7 +140,10 @@ export const DAY7_BEFORE: Step[] = journeyNotes(7, DAY7_OLD);
  * story 2026-11-27 (M-R330): the day on the planet's NEW home — the script of now, word for word (story-sync checks
  * this one). Played only when the planet's switch is on (lib/planetHomes.ts, off by default).
  */
-export const DAY7_NEW_HOME: Step[] = journeyNotes(7, withNewHomes(replaceStretch(DAY7_OLD, 'D07V-S003', D7_BOOTHS, { from: D7_BOOTHS_FROM }), { 'D07V-S004': d7Booth(true) }));
+/** the day before M-R403 (the Moon workshop, KIMORIN⭐︎'s sample show, the stamp) */
+export const DAY7_BEFORE_MR403: Step[] = journeyNotes(7, withNewHomes(replaceStretch(DAY7_OLD, 'D07V-S003', D7_BOOTHS, { from: D7_BOOTHS_FROM }), { 'D07V-S004': d7Booth(true) }));
 
 /** the day as played: its steps of before, unchanged, until venus's switch is on */
+/** M-R403 (client 2026-12-03): day 7 in M-R401's shape — lib/onboarding/days7to10.ts */
+export const DAY7_NEW_HOME: Step[] = DAY7_LIGHT;
 export const DAY7: Step[] = planetHomeIsNew('venus', PLANET_HOMES_ENV) ? DAY7_NEW_HOME : DAY7_BEFORE;

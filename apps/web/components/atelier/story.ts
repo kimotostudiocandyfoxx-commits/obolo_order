@@ -45,7 +45,7 @@ export function cueOf(l: ScriptLine): Cue | null {
   if (/コンパス/.test(t)) return 'compass';
   if (/スペルブック/.test(t)) return 'book';
   if (/——ここに/.test(t)) return 'spell';
-  if (/焦げ|凍っ|ぶれちゃ|光らなく/.test(t)) return 'fail';
+  if (/焦げ|凍っ|ぶれちゃ|光らなく|乱れちゃ|のらなかった/.test(t)) return 'fail'; // M-R403: the radio's and the goods' fails too
   if (/しまったよ/.test(t)) return 'saved';
   if (/何回でも/.test(t)) return 'again';
   if (/直してみるね/.test(t)) return 'refine';

@@ -218,7 +218,7 @@ import {
   type LinkPreview,
   wordsAndLinks,
 } from '@obolo/shared';
-import { findOrderPass, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
+import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
@@ -382,7 +382,7 @@ function seedRadioLives(): NonNullable<DemoState['radioLives']> {
   return [{ id: crypto.randomUUID(), title: 'ハットGのスプレー相談室', thumbUrl: '/onboarding/hatg.webp', loop: 'stars', status: 'live', now: { songId: 'sample-kimorin-1', title: 'KIMORIN⭐︎の水星の歌', by: 'KIMORIN⭐︎', byId: null }, startedAt: new Date(Date.now() - 18 * 60_000).toISOString(), transport: 'test', owner: 'seed-hatg', beat: Date.now() }];
 }
 
-/** Demo invitation that always works: /invite/demo (inviter = MIKIE⭐︎DRILL, the very first inviter). */
+/** Demo invitation that always works: /invite/demo (inviter = ミサコ・ハードトランス, M-R402). */
 export const DEMO_INVITE_CODE = 'demo';
 
 // v2: the 8-day journey. Data from older demo builds is discarded so everyone starts at the entry screen.
@@ -804,7 +804,7 @@ export class DemoApi implements Api {
     const member = Object.values(this.s.users).some((u) => u.email === e);
     if (!member && !Object.values(this.invites()).some((i) => i.email === e && i.status === 'pending')) {
       const code = Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, '0')).join('');
-      this.invites()[code] = { code, inviterName: 'MIKIE⭐︎DRILL', email: e, status: 'pending', createdAt: now(), inviterId: null };
+      this.invites()[code] = { code, inviterName: NO_INVITER_NAME, email: e, status: 'pending', createdAt: now(), inviterId: null };
     }
     const code = String(Math.floor(100000 + Math.random() * 900000));
     this.s.pendingCodes[e] = code;
@@ -1921,7 +1921,7 @@ export class DemoApi implements Api {
   async getInvite(code: string): Promise<InviteView> {
     await sleep(200);
     if (code === DEMO_INVITE_CODE) {
-      return { code, inviterName: 'MIKIE⭐︎DRILL', status: 'pending', expiresAt: new Date(Date.now() + 14 * 86400_000).toISOString() };
+      return { code, inviterName: NO_INVITER_NAME, status: 'pending', expiresAt: new Date(Date.now() + 14 * 86400_000).toISOString() };
     }
     const inv = this.invites()[code];
     if (!inv) throw new ApiError(404, 'INVITE_NOT_FOUND', 'not found');
@@ -1957,7 +1957,7 @@ export class DemoApi implements Api {
       look: null,
       puniPic: null,
       butterfly: null,
-      invitedByName: inv?.inviterName ?? 'MIKIE⭐︎DRILL',
+      invitedByName: inv?.inviterName ?? NO_INVITER_NAME,
       invitedByMessage: inv?.message ?? null,
       birthYear,
       child: isChild(birthYear),

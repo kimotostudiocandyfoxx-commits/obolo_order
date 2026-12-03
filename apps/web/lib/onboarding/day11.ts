@@ -1,4 +1,3 @@
-import { formatMana, MAKE_COST } from '@obolo/shared';
 import type { Step } from './script';
 import { kimorinBack } from './kimorinBack';
 import { M_END } from './outer';
@@ -20,32 +19,35 @@ import { M_END } from './outer';
  * No riddle book, no records I〜III, no FilmReel recap in the simple version (M-R198).
  */
 export const DAY11: Step[] = [
-  // D08-S001 地球へ帰る
+  // D08-S001 地球へ帰る（M-R403：11日目の朝も、月の神殿の大広間から。{bati}は話さない）
   { t: 'scene', id: 'D08-S001' },
-  { t: 'bgm', track: 'morning' },
+  { t: 'bgm', track: 'moon' },
   { t: 'caption', text: '11日目' },
-  { t: 'still', image: 's/uranus-field' }, // 天王星の朝。雲の上の町の、横倒しの輪が、ゆっくり回っている。ロケットが待っている。切符は八つのスタンプで金色
-  { t: 'sprite', image: ['monban', 'kimorin-sun'] },
-  { t: 'say', who: 'MONBAN', text: '起きたか…。星めぐりは…ひと巡りだ…。' },
-  { t: 'branch', key: 'f_join_early', cases: { true: 'morning-early' }, otherwise: 'morning-weak' },
+  { t: 'still', image: 's/moon-hall' },
+  { t: 'branch', key: 'f_join_early', cases: { true: 'morning-early', early: 'morning-early' }, otherwise: 'morning-weak' },
   { t: 'label', id: 'morning-weak' },
-  { t: 'sprite', image: ['monban', '@bati-weak'] }, // Bluenaの光から、{bati}が出てくる。光が、うすい。体が、きのうより、透けている
-  { t: 'say', who: 'バティ', text: '……{neo}、おはよ……。なんだか、力が、出ないや……。' },
-  // {neo}の手もとで、マナジェムが、光らなくなっている
-  { t: 'say', who: 'MONBAN', text: '……マナジェムの中身が…空だ…。旅で…使いきった…。' },
+  // {name}のそばで、{bati}の光が、うすい。体が、前より、透けている。{bati}は、何も言わずに、{name}の肩にとまっている
+  // {name}の手もとで、マナジェムの光が、弱くなっている（もう光らない人は、光っていない）
+  { t: 'sprite', image: ['obolon', '@bati-weak', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: '……{bati}さんの光が、うすいです。' },
+  { t: 'branch', key: 'f_mana_out', cases: { true: 'morning-out' }, otherwise: 'morning-low' },
+  { t: 'label', id: 'morning-low' },
+  { t: 'say', who: 'OBOLON', text: '、、、マナジェムの光が、弱くなっている。旅で、使ったからだ。' },
+  { t: 'goto', id: 'morning-both' },
+  { t: 'label', id: 'morning-out' },
+  { t: 'say', who: 'OBOLON', text: '、、、マナジェムが、光っていない。旅で、使いきったからだ。' },
   { t: 'goto', id: 'morning-both' },
   { t: 'label', id: 'morning-early' },
-  { t: 'sprite', image: ['monban', '@bati'] }, // {bati}の光は、明るい
-  { t: 'say', who: 'バティ', text: 'おはよ、{neo}！　きょうも、元気！' },
-  { t: 'say', who: 'MONBAN', text: '……マナが…湧いているな…。もう、結社の一員か。' },
+  { t: 'sprite', image: ['obolon', '@bati', 'kimorin-sun'] }, // {bati}の光は、明るい
+  { t: 'say', who: 'OBOLON', text: '、、、マナが、湧いているな。' },
   { t: 'label', id: 'morning-both' },
-  { t: 'sprite', image: ['monban', 'kimorin-sun'] },
-  { t: 'say', who: 'MONBAN', text: '地球の結社に…帰れ…。' },
-  ...kimorinBack(11), // SYS-S002: once, if he walked out
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'say', who: 'OBOLON', text: '、、、今日は、地球の神殿へ、帰れ。MONBANが、待っている。' },
+  ...kimorinBack(11), // SYS-S002: once, if he walked out and no great-hall close came since
   { t: 'say', who: 'KIMORIN', text: '……では、問いただしに参りましょう。この結社の、本当の狙いを。' },
   { t: 'action', label: 'ロケットで地球に帰る' },
   { t: 'sprite', image: null },
-  { t: 'se', sound: 'whoosh' }, // ロケットが、天王星から飛び立つ
+  { t: 'se', sound: 'whoosh' }, // ロケットが、月から飛び立つ
   { t: 'still', image: 's/rocket-space' },
   { t: 'clock', on: true },
   { t: 'bgm', track: 'space' },
@@ -59,7 +61,10 @@ export const DAY11: Step[] = [
   { t: 'loop', motion: 13 }, // 天球儀の大広間。光の柱の中に、黒い球のOBOLON
   { t: 'caption', text: '地球の神殿に戻った' },
   { t: 'say', who: 'OBOLON', text: '、、、おかえり。' },
-  { t: 'say', who: 'OBOLON', text: '八つの星は、、、どうだった？' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '……先回り、ですか。' },
+  { t: 'sprite', image: null },
+  { t: 'say', who: 'OBOLON', text: '、、、八つの星は、どうだった？' },
   { t: 'choice', key: 'f_d08_how', options: [{ label: '楽しかった', goto: 'how-fun' }, { label: '疲れた', goto: 'how-tired' }, { label: 'まだ、わからない', goto: 'how-unsure' }] },
   { t: 'label', id: 'how-fun' },
   { t: 'say', who: 'OBOLON', text: '、、、そうか。' }, // 黒い球が、少しだけ、にっこりする
@@ -73,38 +78,44 @@ export const DAY11: Step[] = [
   { t: 'bgm', track: 'monban' },
   { t: 'video', motion: '27-c' }, // 黒い煙が湧き、MONBANが現れる（字幕を消した版）
   { t: 'loop', motion: '28-l' },
-  { t: 'branch', key: 'f_join_early', cases: { true: 'home-member' }, otherwise: 'home-heard?' },
+  // 黒い煙が湧き、MONBANが現れる（M-R403：KIMORIN⭐︎「この前は、天王星に…」）
+  { t: 'sprite', image: ['', 'kimorin-sun'] },
+  { t: 'say', who: 'KIMORIN', text: '……この前は、天王星に、いらっしゃいましたよね。' },
+  { t: 'sprite', image: null },
+  { t: 'say', who: 'MONBAN', text: '……どっちも…俺の受け持ちだ…。' },
+  { t: 'branch', key: 'f_join_early', cases: { true: 'home-member', early: 'home-member' }, otherwise: 'home-heard?' },
   { t: 'label', id: 'home-heard?' },
   { t: 'branch', key: 'f_ej_heard', cases: { true: 'home-heard' }, otherwise: 'home-first' },
   // 先に結社で説明を聞いた人（f_ej_heard）：Obolo Orderになった人
   { t: 'label', id: 'home-member' },
-  { t: 'say', who: 'MONBAN', text: '……{neo}。お前は、もう、Obolo Orderだったな…。……おかえり…。' },
+  { t: 'say', who: 'MONBAN', text: '……{name}。お前は…もう…Obolo Orderだったな…。' },
   { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、母と話してきます。今度こそ、目を覚まさせます。' },
+  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、火星の母と話してきます。' },
   { t: 'sprite', image: null }, // KIMORINが、門の外へ出ていく。扇の尾が、ぴん、と立っている
-  { t: 'say', who: 'MONBAN', text: '……あとは、儀式だけだ…。太陽へ、送る…。' },
-  { t: 'goto', id: 'rocket' }, // → D08-S006 の「……よし、分かった…。」から（支払いの画面は出さない）
+  { t: 'say', who: 'MONBAN', text: '……あとは…儀式だけだ…。' },
+  { t: 'goto', id: 'rocket-early' }, // → D08-S006 の「……それでは…エクリプス用の…ロケットに…案内する…。」から（支払いの画面は出さない）
   // 先に結社で説明を聞いた人（f_ej_heard）：ならなかった人
   { t: 'label', id: 'home-heard' },
-  { t: 'say', who: 'MONBAN', text: '……マナジェムが、空になったか…。話は、前に、したな…。' },
+  { t: 'say', who: 'MONBAN', text: '……マナジェムの光が…弱いな…。話は…OBOLONから…聞いたな…。' },
   { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、母と話してきます。今度こそ、目を覚まさせます。' },
+  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、火星の母と話してきます。' },
   { t: 'sprite', image: null }, // KIMORINが、門の外へ出ていく。扇の尾が、ぴん、と立っている
   { t: 'goto', id: 'decide' },
   // 初めて説明を聞く人（金色の目が、{bati}のうすい光を見る）
   { t: 'label', id: 'home-first' },
-  { t: 'say', who: 'MONBAN', text: '……マナジェムが、空になったか…。' },
-  { t: 'say', who: 'MONBAN', text: '……お前は、もう、この宇宙の住人だ…。いつでも、帰ってきていい…。' },
-  { t: 'say', who: 'MONBAN', text: '……太陽の神殿で、『エクリプス』を受けることもできる…。太陽と、お前の魂をつなぐ儀式だ…。\n成功すれば、お前は、Obolo Orderになる…。' },
-  { t: 'say', who: 'MONBAN', text: '……エクリプスを受ければ…お前の体から、マナが湧くようになる…。{bati}も、また、魔法が唱えられる…。' }, // {neo}の胸のあたりに、小さな泉の絵。数字は出ない
-  { t: 'say', who: 'MONBAN', text: '……それに、旅は、まだ続く…。切符の裏の、天王星、海王星、いちばん外の冥王星…。そこからは、Obolo Orderの旅だ…。' },
-  { t: 'say', who: 'MONBAN', text: '……ここには、勝手に流れてくる広告もない…。知らない誰かの『おすすめ』も、流れてこない…。あるのは、誰かが自分の言葉で作ったものだけだ…。灯りは、みんなの88円で、ともしている…。' },
+  { t: 'say', who: 'MONBAN', text: '……マナジェムの光が…弱いな…。' },
+  { t: 'say', who: 'MONBAN', text: '……お前は…もう…この宇宙の住人だ…。いつでも…帰ってきていい…。' },
+  { t: 'say', who: 'MONBAN', text: '……太陽の神殿で…『エクリプス』を…受けることもできる…。太陽と…お前の魂を…つなぐ儀式だ…。\n成功すれば…お前は…Obolo Orderになる…。' },
+  { t: 'say', who: 'MONBAN', text: '……エクリプスを受ければ…お前の体から…マナが湧く…。{bati}も…また…魔法が唱えられる…。' }, // {name}の胸のあたりに、小さな泉の絵。数字は出ない
+  { t: 'say', who: 'MONBAN', text: '……星には…これからも…ずっと…通える…。' },
+  { t: 'say', who: 'MONBAN', text: '……ここには…勝手に流れてくる広告も…『おすすめ』もない…。' },
+  { t: 'say', who: 'MONBAN', text: '……灯りは…みんなの88円で…ともしている…。' },
   { t: 'sprite', image: ['', 'kimorin-sun'] },
-  // M-R274: the price was first heard on Jupiter (D05-S006) — KIMORIN looks back on it
-  { t: 'say', who: 'KIMORIN', text: '……88円の話ですね。火星の夜に、聞きました。超高額入会費です。' },
+  // M-R403: the price was first heard on Mars' day (D07-S007) in the great hall — KIMORIN looks back on it
+  { t: 'say', who: 'KIMORIN', text: '……88円の話ですね。火星から戻った日に、聞きました。安すぎて、逆に怪しい話です。' },
   { t: 'say', who: 'OBOLON', text: '、、、88円だ。' },
-  { t: 'say', who: 'OBOLON', text: 'エクリプスを受けると、、、毎月、体から、88マナが湧く。その分が、、、月に、88円だ。' },
-  { t: 'say', who: 'OBOLON', text: 'マナが湧けば、、、{bati}と、何度でも、作れる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、毎月、湧くマナの、代金が、、、月に、88円だ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、マナが湧けば、、、{bati}と、また、作れる。' },
   { t: 'say', who: 'KIMORIN', text: '月に88円、と言って、あとから、値上がりしていくのでしょう？' },
   { t: 'say', who: 'OBOLON', text: '、、、値上げは、しない。' },
   { t: 'say', who: 'KIMORIN', text: 'やめたくなったら？　どうせ、やめさせてくれない仕組みでしょう？' },
@@ -114,39 +125,44 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'うんちピンポンくん', text: '……ピンポン♪' },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
   { t: 'say', who: 'KIMORIN', text: 'バカバカしい。私は、帰ります。' },
-  { t: 'say', who: 'KIMORIN', text: 'そして、お母さんに、言ってやります。' },
+  { t: 'say', who: 'KIMORIN', text: 'そして、火星の母に、言ってやります。' },
   { t: 'say', who: 'KIMORIN', text: 'さようなら。' },
   { t: 'sprite', image: null }, // ローブの裾をひるがえして、門の外へ。扇の尾が、ぴん、と立っている
-  { t: 'notice', text: '月額88円（毎月88マナの代金）。値上げはしません。いつでもやめられます。やめ方は、支払いの画面に書いてあります' },
-  // client 2026-11-25: the numbers are the price rule's (MAKE_COST), never fixed ones
-  { t: 'notice', text: `旅で使ったマナのめやす｜曲 ${formatMana(MAKE_COST.song)}マナ／アートの絵（{bati}が描く時） ${formatMana(MAKE_COST.jacketArt)}マナ／MV ${formatMana(MAKE_COST.mv)}マナ／姿を変える ${formatMana(MAKE_COST.profileLook)}マナ（8つの星の姿も描き直します）。声のコロリン、月で{bati}に聞くこと（ふだんの分）、写真や字だけのアート、届けること、DJで回すことは、マナを使いません` },
-  { t: 'notice', text: 'Obolo Orderの旅｜毎月88マナで、{bati}と作り続けられます。切符の裏の天王星・海王星・冥王星へも行けます（旅の続き）。いつでもやめられて、やめても作ったものは残ります' },
-  { t: 'notice', text: 'エクリプスを受けなくても、住人のまま、星に戻って、作ったものを見て、届けて、回せます。マナジェムのマナを使い切ったあと、新しく作る時は、エクリプスが必要です' },
+  { t: 'notice', text: '月額88円（毎月のマナの代金）。値上げはしません。いつでもやめられます。やめ方は、支払いの画面に書いてあります' },
+  { t: 'notice', text: 'Obolo Orderになると｜毎月湧くマナで、{bati}と作り続けられます。いつでもやめられて、やめても作ったものは残ります' },
+  { t: 'notice', text: 'エクリプスを受けなくても、住人のまま、星に戻って、作ったものを見て、届けて、回せます。マナジェムのマナを使い切ったあと、マナを使う魔法（ムービー・お話・ゲームなど）で作る時は、エクリプスが必要です' },
 
   // D08-S003 エクリプスを受けるか（地球の神殿）
   { t: 'scene', id: 'D08-S003' },
   { t: 'label', id: 'decide' },
   { t: 'bgm', track: 'earth-decide' },
-  { t: 'ticket', flip: true, unlock: 'all' }, // 金色の切符の裏の星図。金の線は、土星、木星、水星、火星、金星、冥王星、海王星、天王星を通って、太陽の印まで
+  // 大広間の天球儀に、旅でめぐった八つの星が、金の線でつながって光る。線の先に、太陽の印（M-R403：切符の裏の星図はなし）
+  { t: 'se', sound: 'glint' },
   { t: 'say', who: 'OBOLON', text: '、、、決めるのは、{name}だ。' },
-  { t: 'say', who: 'MONBAN', text: '……エクリプスを受けなくても、お前は、住人のままだ…。それも、道だ…。' },
-  { t: 'say', who: 'MONBAN', text: '……払えるなら、今から、エクリプスを始める…。太陽へは、俺が送る…。' },
+  { t: 'say', who: 'MONBAN', text: '……エクリプスを受けなくても…お前は…住人のままだ…。それも…道だ…。' },
+  { t: 'say', who: 'MONBAN', text: '……払えるなら…今から…エクリプスを始める…。太陽へは…俺が送る…。' },
   { t: 'label', id: 'decide-choice' },
   { t: 'choice', key: 'f_d08_decide', options: [{ label: 'エクリプスを受ける', goto: 'pay' }, { label: '今は、住人のままでいる' }] },
+  { t: 'set', key: 'f_join', value: 'stay' },
   { t: 'say', who: 'MONBAN', text: '……そうか…。' },
 
   // D08-S005 住人のままでいる
   { t: 'scene', id: 'D08-S005' },
-  { t: 'say', who: 'MONBAN', text: '……いつでも、来い…。気が変わったら、俺に言え…。' },
+  { t: 'say', who: 'MONBAN', text: '……いつでも…来い…。気が変わったら…俺に言え…。' },
+  { t: 'say', who: 'MONBAN', text: '……{bati}は…消えない…。月で…お前を…待っている…。' },
+  // {name}の肩で、{bati}が、うすい光のまま、静かに丸くなる
   { t: 'sprite', image: ['', 'kimorin-sun'] }, // 門のすき間から、白い顔が、ちらりとのぞく
   { t: 'say', who: 'KIMORIN', text: '……では、私も、もう少しだけ、考えます。決して、怖気づいたわけでは、ありません。' },
   { t: 'say', who: 'うんちピンポンくん', text: 'ピンポン♪' },
   { t: 'sprite', image: null },
   { t: 'bgm', track: 'farewell' },
-  { t: 'notice', text: '住人のまま、いつでも星に戻れます。作ったもの・届けたもの・my場所・金星の番組・声のコロリンは、ずっとそのままです' },
-  { t: 'notice', text: 'Obolo Order（会員）には、いつでもなれます。地球の神殿でMONBANに話しかけると、エクリプスを受けられます。なると、{bati}にまたマナが湧き、本物のグッズの注文などもできるようになります' },
+  { t: 'notice', text: '住人のまま、いつでも星に戻れます。作ったもの・届けたもの・マイ〇〇（星ごとの{name}の場所）・金星の番組・声のコロリンは、ずっとそのままです' },
+  { t: 'notice', text: 'Obolo Order（会員）には、いつでもなれます。〔設定〕→〔毎月のマナ〕から、または、マナを使う魔法で作ろうとした時に、地球の神殿のMONBANのところへ行けて、エクリプスを受けられます。なると、体からマナが湧き、{bati}とまた作れて、本物のグッズの注文などもできるようになります' },
+  // 〔テロップ：最初の旅、おわり〕 once (f_first_trip_end_seen; M-END-S001 shows it only to those without it)
   { t: 'caption', text: '最初の旅、おわり' },
-  { t: 'action', label: '宇宙の地図へ' },
+  { t: 'set', key: 'f_first_trip_end_seen', value: 'true' },
+  { t: 'notice', text: '住人のまま、どの星にも遊びに行けます' },
+  { t: 'action', label: '月のホームへ' },
   { t: 'end' },
   // D08-S003 再開した人（地球の神殿に戻ってきた住人）：「、、、来たか。」→ 星図 → 同じ二択
   { t: 'label', id: 'resume' },
@@ -154,25 +170,26 @@ export const DAY11: Step[] = [
   { t: 'bgm', track: 'earth-decide' },
   { t: 'loop', motion: '28-l' }, // 地球の神殿。光の柱の中に、OBOLON。そばに、MONBAN
   { t: 'say', who: 'OBOLON', text: '、、、来たか。' },
-  { t: 'ticket', flip: true, unlock: 'all' },
-  { t: 'goto', id: 'decide-choice' },
+  { t: 'se', sound: 'glint' }, // 天球儀の八つの星が、金の線でつながって光る
+  { t: 'goto', id: 'decide' },
 
   // D08-S003 (pay) → D08-S006 エクリプスを始める（支払いは本人の手で）
   { t: 'label', id: 'pay' },
   { t: 'say', who: 'MONBAN', text: '……分かった…。' },
   { t: 'scene', id: 'D08-S006' },
-  { t: 'say', who: 'MONBAN', text: '……この先は、お前の手で、押せ…。' },
+  { t: 'say', who: 'MONBAN', text: '……この先は…お前の手で…押せ…。' },
   // 〔画面：エクリプスの支払い（最終確認）〕［支払う／戻る］。完了しなかった時の〔画面：支払いは完了していません〕〔もう一度ためす／戻る〕と
   // MONBANの一言は EclipsePay の中（failLine）
   {
     t: 'order',
     cancel: 'back',
-    failLine: { t: 'say', who: 'MONBAN', text: '……まだ、終わっていない…。決めたら、また来い…。' },
+    failLine: { t: 'say', who: 'MONBAN', text: '……まだ…終わっていない…。決めたら…また来い…。' },
   },
-  { t: 'caption', text: '通信：火星シアターの扉が、開いた' },
-  { t: 'label', id: 'rocket' },
-  { t: 'say', who: 'MONBAN', text: '……よし、分かった…。' },
-  { t: 'say', who: 'MONBAN', text: '……それでは、エクリプス用のロケットに、案内する…。' },
+  { t: 'set', key: 'f_join', value: 'pay' },
+  { t: 'set', key: 'f_order', value: 'Obolo Order' },
+  { t: 'say', who: 'MONBAN', text: '……よし…分かった…。' },
+  { t: 'label', id: 'rocket-early' },
+  { t: 'say', who: 'MONBAN', text: '……それでは…エクリプス用の…ロケットに…案内する…。' },
   { t: 'action', label: 'ロケットに乗る' },
   { t: 'still', image: 's/launch-pit' }, // ロケットの扉が、ゆっくり閉まっていく
   { t: 'say', who: 'KIMORIN', text: '待ちなさい。' }, // 外から
@@ -189,8 +206,8 @@ export const DAY11: Step[] = [
   { t: 'goto', id: 'sun' },
   // the payment screen's 「戻る」 → D08-S003
   { t: 'label', id: 'back' },
-  { t: 'say', who: 'MONBAN', text: '戻るか…。' },
-  { t: 'goto', id: 'decide-choice' },
+  { t: 'say', who: 'MONBAN', text: '……戻るか…。' },
+  { t: 'goto', id: 'decide' },
 
   // D08-S007 太陽の中へ（映画の場面）
   { t: 'label', id: 'sun' },
@@ -204,28 +221,28 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'ここは……ええ、知っていますとも。太陽の、中です。……たぶん。' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] }, // 光の玉の手前に、光の柱が立ちのぼり、黒い球が浮かぶ
   { t: 'caption', text: 'OBOLONが現れた' },
-  { t: 'say', who: 'OBOLON', text: '{name}。1日目、宇宙に行きたいか、\n聞いたな。' },
-  { t: 'say', who: 'OBOLON', text: '『{choice1}』と、\n言った。' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}。1日目、宇宙に行きたいか、\n聞いたな。' },
+  { t: 'say', who: 'OBOLON', text: '、、、『{choice1}』と、\n言った。' },
   { t: 'say', who: 'OBOLON', text: '、、、今は、もう、\n答えは、いらないな。' },
   { t: 'say', who: 'OBOLON', text: '、、、{name}は、もう、八つの星を、渡ってきた。' },
 
   // D08-S009 「わかりやすく、言う。」（映画の場面）
   { t: 'scene', id: 'D08-S009' },
   { t: 'bgm', track: 'sun' },
-  { t: 'say', who: 'KIMORIN', text: 'OBOLON。そろそろ、教えていただけますか。……Obolo Orderは全員、、、何なのです？' },
-  { t: 'say', who: 'OBOLON', text: 'わかりやすく、言う。' },
-  { t: 'say', who: 'OBOLON', text: 'Obolo Orderは、全員、、、DJ、なんだ。' },
+  { t: 'say', who: 'KIMORIN', text: 'OBOLONさん。そろそろ、教えていただけますか。……Obolo Orderとは、結局、何なのです？' },
+  { t: 'say', who: 'OBOLON', text: '、、、わかりやすく、言う。' },
+  { t: 'say', who: 'OBOLON', text: '、、、Obolo Orderは、全員、、、DJ、なんだ。' },
   { t: 'say', who: 'KIMORIN', text: '……DJ？　レコードを、きゅっきゅっと回す、あのDJですか？' },
-  { t: 'say', who: 'OBOLON', text: '皿を回すだけが、、、DJじゃない。' },
-  { t: 'say', who: 'OBOLON', text: '声、言葉、曲、絵、映像。、、、混ぜて、誰かに、届ける。それが、DJだ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、皿を回すだけが、、、DJじゃない。' },
+  { t: 'say', who: 'OBOLON', text: '、、、声、言葉、曲、絵、映像、物語、遊び。、、、混ぜて、誰かに、届ける。それが、DJだ。' },
   // 光の玉に、五つの景色が順に映る：コロリンの声が舞う空の輪／アートを抱えて飛ぶ蝶／曲を積んで港を出る船／スタジオの1枠に映るMV／きのう金星の放送ブースの卓で{neo}が自分の曲を回した瞬間
-  { t: 'say', who: 'OBOLON', text: '浴びる、だけの側から、、、混ぜて、届ける、側へ。' },
-  { t: 'say', who: 'KIMORIN', text: '……台所にあるもの、では、なかったのですね。' },
+  { t: 'say', who: 'OBOLON', text: '、、、浴びる、だけの側から、、、混ぜて、届ける、側へ。' },
+  { t: 'say', who: 'KIMORIN', text: '……作って、混ぜて、届ける。……思えば、毎日、それでしたね。' },
   { t: 'say', who: 'KIMORIN', text: 'では、もう一つ。……そもそも、oboloとは、何なのです？' },
   // 光の玉の奥に、星図のかけらのような細い線が走る。その端で、小さな灯りがいくつか寄り集まって、瞬く。すぐに、ほどけて消える
   { t: 'say', who: 'OBOLON', text: '、、、それは、、、まだ、言わない。' },
-  { t: 'say', who: 'OBOLON', text: '星を、めぐっていれば、、、いつか、わかる。' },
-  { t: 'say', who: 'KIMORIN', text: '……また、それですか。' },
+  { t: 'say', who: 'OBOLON', text: '、、、星を、めぐっていれば、、、いつか、わかる。' },
+  { t: 'say', who: 'KIMORIN', text: '……ずるいですね。' },
 
   // D08-S011 エクリプス（映画の場面・いちばんの山場）
   { t: 'scene', id: 'D08-S011' },
@@ -242,7 +259,7 @@ export const DAY11: Step[] = [
   { t: 'still', image: 's/rec3-space', fade: 2 }, // 灯りが、ふわりと空へのぼって、星になる
   { t: 'still', image: 's/sun-inside', fade: 2 }, // 金色の輪が、いちばん強く光る
   { t: 'motes', count: 0 },
-  { t: 'branch', key: 'f_join_early', cases: { true: 'eclipse-early' }, otherwise: 'eclipse-new' },
+  { t: 'branch', key: 'f_join_early', cases: { true: 'eclipse-early', early: 'eclipse-early' }, otherwise: 'eclipse-new' },
   { t: 'label', id: 'eclipse-new' },
   { t: 'caption', text: 'Obolo Orderになった' },
   { t: 'goto', id: 'eclipse-both' },
@@ -253,23 +270,22 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '……エクリプス成功だケン！' },
   // こほん
   { t: 'say', who: 'KIMORIN', text: '……失礼。成功です。' },
-  { t: 'say', who: 'KIMORIN', text: 'これで、{neo}も私も、Obolo Order……ということで、よろしいのですね？' },
+  { t: 'say', who: 'KIMORIN', text: 'これで、私も、Obolo Order……ということで、よろしいのですね？' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、そうだ。' },
-  { t: 'ticket', flip: true, unlock: 'all' }, // {neo}の金色の切符が、ひとりでに裏返る。星図の八つの星が、いっせいに、金色に光る
-  { t: 'say', who: 'OBOLON', text: 'これで、、、どの星へも、好きな順で、行ける。' },
-  { t: 'say', who: 'KIMORIN', text: '……明日から、新しい星へ、、、ですね。' },
+  // {name}のBluenaが光る。惑星のセレクターの八つの星が、いっせいに、金色に光る（M-R403：切符の裏返しはなし）
+  { t: 'se', sound: 'sparkle' },
+  { t: 'branch', key: 'f_join_early', cases: { true: 'eclipse-done-early', early: 'eclipse-done-early' }, otherwise: 'eclipse-done-new' },
+  { t: 'label', id: 'eclipse-done-new' },
+  { t: 'say', who: 'OBOLON', text: '、、、これで、どの星でも、、、毎月、また、作れる。' },
+  { t: 'goto', id: 'eclipse-done' },
+  { t: 'label', id: 'eclipse-done-early' },
+  { t: 'say', who: 'OBOLON', text: '、、、これで、儀式も、すんだ。' },
+  { t: 'label', id: 'eclipse-done' },
+  { t: 'say', who: 'KIMORIN', text: '……では、また、忙しくなりますね。' },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 4 }, // 音楽が、ゆっくり消えていく。白い光の中に、金色の輪だけが残る
-  // 〔テロップ：最初の旅、おわり〕 only once (M-R205): someone who stayed a resident saw it then
-  // (the answer is kept under the day it was given on: d11 now, d8 for the accounts of the eight-day journey)
-  { t: 'branch', key: 'd11.f_d08_decide', cases: { '今は、住人のままでいる': 'fin-seen' }, otherwise: 'fin?' },
-  { t: 'label', id: 'fin?' },
-  { t: 'branch', key: 'd8.f_d08_decide', cases: { '今は、住人のままでいる': 'fin-seen' }, otherwise: 'fin' },
-  { t: 'label', id: 'fin' },
-  { t: 'caption', text: '最初の旅、おわり' },
-  { t: 'label', id: 'fin-seen' },
-  // M-END-S001 どこへでも — （11日目、エクリプスのあと）: every planet is open, in any order
+  // M-END-S001 どこへでも — （11日目、エクリプスのあと）: every planet is open, in any order (〔最初の旅、おわり〕 there, once)
   ...M_END,
   { t: 'end' },
 ];

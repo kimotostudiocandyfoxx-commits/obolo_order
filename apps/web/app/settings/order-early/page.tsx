@@ -10,6 +10,7 @@ import { canJoinEarly, joinFlags } from '@/lib/onboarding/joinFlags';
 import { useEffect, useState } from 'react';
 import { SYS002_ALONE } from '@/lib/onboarding/sys002';
 import { kimorinStarOfMe } from '@/lib/story/kimorinStar';
+import { NO_INVITER_NAME } from '@obolo/shared';
 
 /**
  * 〔設定〕→〔毎月のマナ〕→〔先にObolo Orderになる〕: SYS-S002 always plays first (M-R202 — no way to pay that skips the
@@ -38,7 +39,7 @@ function OrderEarly() {
       steps={SYS002_ALONE}
       vars={{
         name: me.displayName,
-        inviter: me.invitedByName ?? 'MIKIE⭐︎DRILL',
+        inviter: me.invitedByName ?? NO_INVITER_NAME,
         neo: me.displayName,
         // days 4–7 (M-R274): starred only once day 6's caption is behind (M-R351)
         kimorinStar: kimorinStarOfMe(me),

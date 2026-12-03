@@ -7,6 +7,7 @@
  */
 import type { MotionId } from './media';
 import { batiLine } from './batiLine';
+import { NO_INVITER_NAME } from '@obolo/shared';
 
 export type Speaker =
   | 'MONBAN'
@@ -526,7 +527,7 @@ export interface StoryVars {
 
 /**
  * The inviter's letter of day 2 when they wrote no note on the invitation (client playtest 2026-11-30: a letter always
- * comes with the mana gem — also from the default inviter MIKIE⭐︎DRILL). In the voice of a member of the Order welcoming
+ * comes with the mana gem — also from the no-inviter name ミサコ・ハードトランス, M-R402). In the voice of a member of the Order welcoming
  * the one they invited; signed by the letter card itself (差出人 {inviter}).
  */
 export const INVITER_LETTER_DEFAULT =
@@ -542,7 +543,7 @@ export function fill(text: string, v: StoryVars): string {
     .replaceAll('〈{neo}が吹き込んだ言葉、そのまま〉', v.story?.['d3.kororinWords'] || '……')
     .replaceAll('{name}', v.name || '…')
     .replaceAll('{inviter_message}', v.inviterMessage || '')
-    .replaceAll('{inviter}', v.inviter || '…')
+    .replaceAll('{inviter}', v.inviter || NO_INVITER_NAME)
     // the visitor before the NEO name is chosen (the profile notice of D03-S004): the NEO name, else the name told on day 1
     .replaceAll('{me}', v.neo || v.name || '…')
     // M-R350 (client 2026-11-29): no NEO name is asked any more — {neo} is the name told on day 1 unless one was set
@@ -566,7 +567,7 @@ export function sayText(who: Speaker, text: string, v: StoryVars): string {
 export function speakerName(who: Speaker, v: StoryVars): string {
   if (who === 'バティ') return v.bati || 'バティ';
   if (who === 'KIMORIN' && v.kimorinStar) return 'KIMORIN⭐︎';
-  if (who === '{inviter}') return v.inviter || '…';
+  if (who === '{inviter}') return v.inviter || NO_INVITER_NAME; // M-R402
   return who;
 }
 

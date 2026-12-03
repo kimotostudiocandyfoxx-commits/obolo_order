@@ -1,4 +1,5 @@
 import type { HomeWork, PlanetHomeView } from '@obolo/shared';
+import { isRealInviterName } from '@obolo/shared';
 
 /**
  * 星のホーム inside the story (D04-S005 / D04-S005c, M-R257 / M-R259): the scripted places — nothing is loaded or written
@@ -44,7 +45,7 @@ export function takoyakiRecord(now = Date.now()): PlanetHomeView {
 
 export function neoRecord(o: { neo: string; inviter: string; fly: boolean; words?: string; now?: number }): PlanetHomeView {
   const now = o.now ?? Date.now();
-  const inviter = o.inviter && o.inviter !== '…' && o.inviter !== 'MIKIE⭐︎DRILL' ? o.inviter : null;
+  const inviter = isRealInviterName(o.inviter) ? o.inviter : null;
   return {
     planet: 'saturn',
     live: true,

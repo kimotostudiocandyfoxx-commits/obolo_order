@@ -5,6 +5,7 @@ import { oshiNote } from './newHomeScenes';
 import { SEND_SCOPE_FLAGS } from '@obolo/shared';
 import { moonNight, onlyPlanet, projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from './workshop';
 import type { Speaker, Step } from './script';
+import { DAY8_LIGHT, DAY9_LIGHT, DAY10_LIGHT } from './days7to10';
 
 /**
  * The first journey's days 8–10 (story M-R341, 2026-11-27; handoff planets-08; script wip/P05m/c01.md, reordered as
@@ -573,7 +574,8 @@ export const HOME_NOTES: Record<'pluto' | 'neptune' | 'uranus', [around: string,
 const homeNotes = (planet: 'pluto' | 'neptune' | 'uranus'): Step[] => HOME_NOTES[planet].map((text): Step => ({ t: 'notice', text }));
 
 /** 冥王星：空の灯りを一つ読む（クロコパトラの書庫）→「こちらが、{neo}の図書館。」→ {neo}の図書館（扉） */
-export const DAY8_NEW_HOME: Step[] = afterSay(
+/** days 8–10 before M-R403 (the Moon workshop, the stamps) */
+export const DAY8_BEFORE_MR403: Step[] = afterSay(
   afterSay(
     DAY8_BEFORE.filter((s) => !(s.t === 'notice' && s.text === PLUTO_OLD_NOTE)),
     PLUTO_SKY_NOTE,
@@ -583,19 +585,23 @@ export const DAY8_NEW_HOME: Step[] = afterSay(
   [...homeNotes('pluto'), { t: 'home', planet: 'pluto', place: 'neo', until: 'door' }, { t: 'sprite', image: 'crocopatra' }],
 );
 /** 海王星：オニモンクの館 → … 作って公開したあと → {neo}の館（扉。公開していれば、そこにある）→「よう遊んだのう。」 */
-export const DAY9_NEW_HOME: Step[] = beforeSay(
+export const DAY9_BEFORE_MR403: Step[] = beforeSay(
   afterSay(DAY9_BEFORE, '海王星は、ゲームの星。月の工房で作った遊びが、ここで館になって、灯りがともるのじゃ。', [{ t: 'home', planet: 'neptune', place: 'host' }, { t: 'sprite', image: 'onimonk' }]),
   NEPTUNE_BYE,
   [{ t: 'sprite', image: null }, ...homeNotes('neptune'), { t: 'home', planet: 'neptune', place: 'neo', until: 'door', sent: true }, { t: 'sprite', image: 'onimonk' }],
 );
 /** 天王星：MONBANの店 →「お前の店だ…。」→ {neo}の店（扉） */
-export const DAY10_NEW_HOME: Step[] = afterSay(
+export const DAY10_BEFORE_MR403: Step[] = afterSay(
   afterSay(DAY10_BEFORE, '天王星は…グッズの星だ…。月の工房で作ったグッズが…この町で…品物になって並ぶ…。', [{ t: 'home', planet: 'uranus', place: 'host' }, { t: 'sprite', image: ['monban', 'kimorin-sun'] }]),
   'お前の店だ…。形を選んで…絵をのせて…ハンドルを回すだけだ…。作るのは…月の工房だ…。',
   [...homeNotes('uranus'), { t: 'home', planet: 'uranus', place: 'neo', until: 'door' }],
 );
 
 /** the days as played: the stills-version until the planet's switch is on */
+/** M-R403 (client 2026-12-03): days 8–10 in M-R401's shape — lib/onboarding/days7to10.ts */
+export const DAY8_NEW_HOME: Step[] = DAY8_LIGHT;
+export const DAY9_NEW_HOME: Step[] = DAY9_LIGHT;
+export const DAY10_NEW_HOME: Step[] = DAY10_LIGHT;
 export const DAY8: Step[] = planetHomeIsNew('pluto', PLANET_HOMES_ENV) ? DAY8_NEW_HOME : DAY8_BEFORE;
 export const DAY9: Step[] = planetHomeIsNew('neptune', PLANET_HOMES_ENV) ? DAY9_NEW_HOME : DAY9_BEFORE;
 export const DAY10: Step[] = planetHomeIsNew('uranus', PLANET_HOMES_ENV) ? DAY10_NEW_HOME : DAY10_BEFORE;
@@ -605,42 +611,40 @@ export const DAY10: Step[] = planetHomeIsNew('uranus', PLANET_HOMES_ENV) ? DAY10
 // ---------------------------------------------------------------------------------------------------------------
 export const M_END: Step[] = [
   { t: 'scene', id: 'M-END-S001' },
-  // （11日目、エクリプスのあと）ロケットが、地球を離れて、星の海へ出る
+  // （11日目、エクリプスのあと）ロケットが、太陽の神殿を離れて、星の海へ出る。窓の外に、八つの星が並ぶ（M-R403：本部の手紙・火星シアターはなし）
   { t: 'bgm', track: 'space' },
   { t: 'se', sound: 'rocket' },
   { t: 'still', image: 's/rocket-space' },
-  // 窓の外に、九つの星が並んで見える。どの星にも、錠の印は、もうない
-  { t: 'ticket', flip: true, unlock: 'all' },
-  // {neo}のBluenaが光る。正方形のスクリーンに、金色の封蝋の手紙が一通
-  { t: 'se', sound: 'paper' },
   { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……本部から、ですね。読みます。' },
-  { t: 'say', who: 'KIMORIN', text: '『Obolo Orderへ。星への門は、すべて開いた。ここから先は、どの星へ、どの順で行ってもよい。』' },
-  { t: 'say', who: 'KIMORIN', text: '『新しい星の物語は、季節ごとに、火星シアターにかける。』……だ、そうです。' },
-  { t: 'say', who: 'KIMORIN', text: '……どこへでも、ですか。' },
+  { t: 'say', who: 'KIMORIN', text: '……さて。次は、どの星から、行きましょうか。' },
   // サングラスを、指で押し上げる
-  { t: 'say', who: 'KIMORIN', text: '……では、私は、まず、天王星の空き棚から。' },
-  // 手紙が閉じる。スクリーンの中に、黒い球。OBOLON
+  { t: 'say', who: 'KIMORIN', text: '……私は、まず、天王星の空き棚から。' },
+  // {name}のBluenaが光る。正方形のスクリーンに、黒い球。OBOLON
   { t: 'bgm', track: 'obolon' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  { t: 'say', who: 'OBOLON', text: '{name}。、、、星が、灯ってきたな。' },
-  { t: 'say', who: 'OBOLON', text: '灯りが、増えるほど、、、obolo は、近くなる。' },
-  { t: 'say', who: 'OBOLON', text: 'oboloとは、、、' },
+  { t: 'say', who: 'OBOLON', text: '、、、{name}。星が、灯ってきたな。' },
+  { t: 'say', who: 'OBOLON', text: '、、、灯りが、増えるほど、、、obolo は、近くなる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、oboloとは、、、' },
   // 黒い球の後ろに、日食のような金の光の輪が、ちらりと広がる
   { t: 'se', sound: 'gong' },
   { t: 'wait', s: 1.2 },
-  // M-R360: no MONBAN on the screen any more — スクリーンが、ぷつり、と閉じる
+  // スクリーンが、ぷつり、と閉じる
   { t: 'sprite', image: null },
   { t: 'se', sound: 'blip' },
   { t: 'bgm', track: 'ending' },
-  { t: 'sprite', image: ['@bati', 'kimorin-sun'] },
+  { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……また、そこまで、でしたね。' },
-  { t: 'say', who: 'バティ', text: 'いつか、聞けるよ。' },
+  { t: 'say', who: 'KIMORIN', text: '……いつか、この手で、聞き出してみせます。' },
   { t: 'sprite', image: null },
   // 窓の外。土星のコロリン、木星の蝶、水星の船、火星のUFO、金星の電波、天王星の店の窓、冥王星の空の灯り、海王星のネオン
   { t: 'motes', count: 60 },
-  { t: 'caption', text: 'ここから先は、自由に' },
+  // 〔テロップ：最初の旅、おわり〕 only for those who did not see it at D08-S005
+  { t: 'branch', key: 'f_first_trip_end_seen', cases: { true: 'mend-free' }, otherwise: 'mend-telop' },
+  { t: 'label', id: 'mend-telop' },
+  { t: 'caption', text: '最初の旅、おわり' },
+  { t: 'set', key: 'f_first_trip_end_seen', value: 'true' },
+  { t: 'label', id: 'mend-free' },
   { t: 'motes', count: 0 },
-  { t: 'notice', text: 'どの星へも、好きな順で行けます（星への門は1日88分。月の工房・Bluena・ダチとの通信は、いつでも）。新しい星の物語（特別なアニメ）は、季節ごとに火星シアターに届きます' },
+  { t: 'notice', text: 'ここから先は、自由に。どの星でも、{bati}と、また何度でも作れます（星にいられるのは1日88分。月の神殿・{bati}とのチャット・Bluena・ダチとの通信は、いつでも）' },
   { t: 'set', key: 'f_m_end_seen', value: 'true' },
 ];

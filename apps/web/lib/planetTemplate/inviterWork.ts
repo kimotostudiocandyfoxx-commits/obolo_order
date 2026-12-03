@@ -1,4 +1,5 @@
 import type { DachiView, HomePlanet, HomeWork, PlanetPersonView } from '@obolo/shared';
+import { isRealInviterName } from '@obolo/shared';
 
 /**
  * Inside the story, {neo}'s own place shows the inviter's REAL work of that planet (story session 2026-11-28) — the
@@ -14,7 +15,7 @@ export interface InviterApi {
 
 export const invitedBy = (name: string | null | undefined): string | null => {
   const n = (name ?? '').trim();
-  return n && n !== '…' && n !== 'MIKIE⭐︎DRILL' ? n : null;
+  return isRealInviterName(n) ? n : null;
 };
 
 export async function inviterWorkOn(api: InviterApi, planet: HomePlanet, inviter: string | null | undefined): Promise<HomeWork | null> {
