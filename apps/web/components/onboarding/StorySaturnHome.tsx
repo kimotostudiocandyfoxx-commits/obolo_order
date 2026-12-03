@@ -152,11 +152,15 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
     const t = setTimeout(() => setShowStart(false), SHOWTIME_TELOP_MS);
     return () => clearTimeout(t);
   }, [showtime, cypher]);
+  // client 2026-12-03 (M-R405): on Neptune the works are games — 〔ゲームを3つ、さわってみよう〕
+  const games = planet === 'neptune';
   const hint =
     waiting && stage === 'pop' && popped === 0
-      ? 'タップしてみよう'
+      ? games
+        ? `ゲームを${pops}つ、さわってみよう`
+        : 'タップしてみよう'
       : waiting && stage === 'pop' && planet !== 'saturn' && popped > 0 && popped < pops
-        ? `あと${pops - popped}つ、タップしてみよう`
+        ? `あと${pops - popped}つ、${games ? 'さわってみよう' : 'タップしてみよう'}`
         : showtime && !cypher
           ? '▶を押すと、ショータイムが始まるよ'
           : waiting && stage === 'land'
