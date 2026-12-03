@@ -28113,6 +28113,245 @@
         "design/mv-art/out/mvs14/c-ika-full.jpg"
       ],
       "prompt": "Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, gorgeous painterly background art, luminous glowing light, dreamy lens flares and light particles, rich emotional colour gradients. EXAGGERATED CINEMATOGRAPHY: an extreme camera angle (ground-level worm's-eye, fisheye, or a strong dutch tilt as described), heavy perspective, and an over-the-top exaggerated pose and facial expression full of energy. Vertical 9:16 frame. No text, no letters, no numbers, no logo, no watermark, no border. (The LAST reference picture is only the STYLE example - never copy its character.) CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body with margin around it, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no other objects. The light only shows ON the character's surface: do NOT draw any beam, halo, glow, aura or sparkles outside its outline. The character keeps EXACTLY the shape, colours and face of its character reference, drawn in the anime film style of the STYLE reference (the last reference), crisp detail, over-the-top expression. The character: the GAG Ika-choro of the reference: a TALL (about 4 heads) white squid in 1970s gekiga manga style with heavy ink hatching, an ultra-serious square-jawed face, a long muscular white torso with an eight-pack and exactly TWO huge muscular WHITE arms, long tentacles reaching the ground, no legs. Pose: holding a HUGE fluffy cheerleader pom-pom in each huge muscular hand (each pom-pom as big as its whole head, bright pink and cyan metallic streamers, clearly visible) with a dead-serious face, shaking them stiffly. LIGHTING: pink and cyan stage light. Keep the SAME pose, face, body and framing as the first reference picture; only the pom-poms become much bigger. FRAMING RULE: the whole character AND both pom-poms are fully inside the picture with a wide empty green margin on every side; nothing touches the picture edge."
+    },
+    {
+      "id": "mikiemv/char-mikie-a",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/home/chibi-ref/mikie.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. The character: MIKIE, a cheerful, stylish 65-year-old Japanese woman. Her FACE must match the woman in the FIRST reference photo exactly (same face shape, warm gentle eyes, smile lines, same shoulder-length softly wavy black hair with light volume), drawn in the anime style above. Signature cyborg-grandma details taken from the SECOND reference picture: round black sunglasses; her RIGHT forearm is a gleaming chrome pirate hook; her LEFT forearm is a compact chrome gatling gun whose drum holds four small seasoning bottles (salt, pepper, soy sauce, mayonnaise — no labels, no letters); her RIGHT leg below the knee is a chrome spiral power-drill bit pointing down like a peg leg (the left foot wears a normal shoe). A big glittering layered diamond necklace sparkles at her collarbone. Outfit: a loose hot-pink blouse with a gathered round neckline and wide sleeves, a colourful floral knee-length skirt, white flat shoe on the left foot. Expressions: (1) a cool straight face, totally deadpan, sunglasses on; (2) shouting a rap line with attitude, mouth wide open; (3) sunglasses pushed up on her head, a big warm smile like in the photo.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-mikie-b",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/home/chibi-ref/mikie.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. The character: MIKIE, a cheerful, stylish 65-year-old Japanese woman. Her FACE must match the woman in the FIRST reference photo exactly (same face shape, warm gentle eyes, smile lines, same shoulder-length softly wavy black hair with light volume), drawn in the anime style above. Signature cyborg-grandma details taken from the SECOND reference picture: round black sunglasses; her RIGHT forearm is a gleaming chrome pirate hook; her LEFT forearm is a compact chrome gatling gun whose drum holds four small seasoning bottles (salt, pepper, soy sauce, mayonnaise — no labels, no letters); her RIGHT leg below the knee is a chrome spiral power-drill bit pointing down like a peg leg (the left foot wears a normal shoe). A big glittering layered diamond necklace sparkles at her collarbone. Outfit for her entrance as a TRANSFER STUDENT: she wears the girls' version of the school uniform — School uniform of this story (keep identical in every picture): navy-blue blazer with gold buttons and a small gold emblem without letters, white shirt, grey-and-navy plaid trousers (boys) or plaid pleated skirt (girls), red tie (boys) or red ribbon bow (girls), navy socks, brown loafers or white sneakers. — with the hot-pink blouse collar peeking out, the huge diamond necklace worn proudly over the blazer, one white sneaker on the left foot. Funny but cool, not ridiculous. Expressions: (1) a cool straight face, totally deadpan, sunglasses on; (2) shouting a rap line with attitude, mouth wide open; (3) a sly confident smirk.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-boy-a",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. The character: 17-year-old Japanese high-school boy, the hero: slightly messy dark-brown bedhead hair, big lively eyes, slim build, everyman charm. Blazer open, tie loose, shirt half untucked, white sneakers, a black backpack on one shoulder. School uniform of this story (keep identical in every picture): navy-blue blazer with gold buttons and a small gold emblem without letters, white shirt, grey-and-navy plaid trousers (boys) or plaid pleated skirt (girls), red tie (boys) or red ribbon bow (girls), navy socks, brown loafers or white sneakers. Expressions: (1) panicking while running late, sweating; (2) a relieved cheeky grin flashing a peace sign; (3) a totally straight face with eyes opened wide in silent shock.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-boy-b",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. The character: 17-year-old Japanese high-school boy, the hero: short black hair with a cowlick sticking up, round friendly face, bright brown eyes, average build. Blazer buttoned wrong by one button, tie a bit crooked, white sneakers, a navy school bag held in one hand. School uniform of this story (keep identical in every picture): navy-blue blazer with gold buttons and a small gold emblem without letters, white shirt, grey-and-navy plaid trousers (boys) or plaid pleated skirt (girls), red tie (boys) or red ribbon bow (girls), navy socks, brown loafers or white sneakers. Expressions: (1) panicking while running late, sweating; (2) a relieved cheeky grin flashing a peace sign; (3) a totally straight face with eyes opened wide in silent shock.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-girl-a",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. The character: 17-year-old Japanese high-school girl, the hero's deskmate: chestnut-brown high ponytail, bright teasing eyes, slim, energetic. Neat uniform with a cream knit cardigan under the open blazer, red ribbon bow, plaid pleated skirt, navy socks, brown loafers. School uniform of this story (keep identical in every picture): navy-blue blazer with gold buttons and a small gold emblem without letters, white shirt, grey-and-navy plaid trousers (boys) or plaid pleated skirt (girls), red tie (boys) or red ribbon bow (girls), navy socks, brown loafers or white sneakers. Expressions: (1) teasing him with a grin, pointing; (2) excited and curious, leaning in; (3) a totally straight deadpan face.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-girl-b",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. The character: 17-year-old Japanese high-school girl, the hero's deskmate: glossy black bob with straight bangs, sharp but kind eyes, small hair clip, petite. Neat uniform, blazer buttoned, red ribbon bow, plaid pleated skirt, navy socks, brown loafers. School uniform of this story (keep identical in every picture): navy-blue blazer with gold buttons and a small gold emblem without letters, white shirt, grey-and-navy plaid trousers (boys) or plaid pleated skirt (girls), red tie (boys) or red ribbon bow (girls), navy socks, brown loafers or white sneakers. Expressions: (1) teasing him with a grin, pointing; (2) excited and curious, leaning in; (3) a totally straight deadpan face.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-teacher-a",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. The character: Japanese male homeroom teacher in his mid-50s: short salt-and-pepper hair, slightly receding, kind tired eyes, small paunch, white shirt with rolled-up sleeves, plain brown tie, beige knit vest, grey slacks, brown shoes, holding a thin attendance book. Expressions: (1) cheerful, calling out to the class; (2) proudly announcing news, one finger up; (3) a totally straight deadpan face.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-teacher-b",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. The character: Japanese male homeroom teacher in his mid-50s: grey hair neatly combed back, thin rimless glasses, tall and lanky, a slightly wrinkled dark-grey suit, navy tie, a pen in the breast pocket, holding a thin attendance book. Expressions: (1) cheerful, calling out to the class; (2) proudly announcing news, one finger up; (3) a totally straight deadpan face.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg01-aerial",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. A high school seen from the air on a clear morning: drone shot over a Japanese suburban town, a white four-storey school building, a sports ground, trees, morning sun casting long shadows, a bell tower feeling of the morning chime.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg02-gate",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. The front gate of the Japanese high school on a bright morning, seen from the street side, gate wide open, a straight path to the school building, trees along the wall, dynamic low angle.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg03-lockers",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. The school's shoe-locker entrance hall (getabako): rows of small wooden/metal shoe lockers, a few doors half open, morning light from the glass doors, low angle down the aisle.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg04-class-back",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. A Japanese high-school classroom seen from the BACK sliding door looking toward the front: rows of empty wooden desks and chairs, the green blackboard and teacher's podium at the far end, big windows on the left with morning sunlight streaming in.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg05-class-front",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. The FRONT of the same classroom: the green blackboard (clean, no writing), the teacher's podium in the centre, the front sliding door on the right, morning light from the windows on the left.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg06-class-podium",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. The same classroom seen from the teacher's podium looking toward the students' seats: rows of empty desks, windows on the right, back lockers and the back door in the distance, morning light.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg07-kitchen",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. A warm, lived-in Japanese home kitchen: a gas stove with a frying pan, a cutting board with a daikon radish, shelves of seasoning bottles (no labels), a small window, warm afternoon light; feels like a memory.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg08-laundry",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. A sunny backyard of a Japanese house: a laundry pole with white sheets and colourful clothes flapping in the wind, blue sky, small flower pots.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg09-bath",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. A cosy Japanese home bathroom: a square bathtub full of hot water with thick rising steam, small tiles, a wooden bath stool, soft warm light.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg10-fes",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. A huge outdoor EDM music festival at dusk: a gigantic stage with LED walls, lasers and pyrotechnic sparks, a sea of fans' raised hands in silhouette, confetti in the air; the stage centre is empty, waiting for the star.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg11-garden",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. A small home vegetable garden behind a Japanese house: tomato plants on bamboo stakes with ripe red tomatoes, freshly dug soil, a watering can, late afternoon golden light.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg12-street",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. A busy Japanese city street in the late afternoon: a long straight shopping street with shops, bicycles and crosswalks, strong perspective down the street, ideal for a high-speed dash with motion.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/bg13-yoga",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. The front of a small yoga studio on a city street at about 5 p.m.: a bright glass storefront showing yoga mats inside, potted plants by the door, a sign shape without any letters, warm evening light.",
+      "always": false
     }
   ],
   "redo": []
