@@ -4,7 +4,7 @@
  */
 export const MIKIE_DRILL = {
   src: '/onboarding/mikie-drill.m4a',
-  title: 'MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）',
+  title: 'MIKIE⭐︎ドリル', // M-R401: no 「feat. KIMORIN⭐︎」 (he is not in the MV)
   // the lines as the MV goes (review/L2_火星.md); the scenes of the film are drawn as stills until the MV is made
   lines: [
     { who: 'MIKIE⭐︎', text: 'Ayy! Ayy! Ayy!　MIKIE⭐︎ドリル are you ready?' },

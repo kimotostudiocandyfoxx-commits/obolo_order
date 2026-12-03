@@ -318,7 +318,7 @@ export const D5_STAMP: Step[] = [
  */
 export const MIKIE_MV_STEP: Step = { t: 'song', id: 'mikie-drill' };
 /** her oshi screen (the script's 〔画面：…〕; tapping her on the Mars home plays the MV — lib/planetTemplate/castWorks.ts) */
-export const MIKIE_OSHI_NOTE = 'MIKIE⭐︎DRILLも、{neo}の推しになった｜火星のホームで、MIKIE⭐︎DRILLをタップすると、『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』が観られます｜ダチになれるのは、Obolo Orderになってから';
+export const MIKIE_OSHI_NOTE = 'MIKIE⭐︎DRILLも、{neo}の推しになった｜火星のホームで、MIKIE⭐︎DRILLをタップすると、『MIKIE⭐︎ドリル』が観られます｜ダチになれるのは、Obolo Orderになってから';
 /**
  * D07-S001 after OBOLON 「、、、火星へ、遊びに行け。」: at the rocket, 「待ちなさい。」 from behind — MIKIE⭐︎DRILL. She names
  * him KIMORIN⭐︎; the caption sets the flag (from here his name plate, dachi thread and name tags carry the star). OBOLON

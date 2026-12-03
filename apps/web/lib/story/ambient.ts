@@ -260,6 +260,9 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   'moon-bowl': { planet: 'moon' },
   // client 2026-12-03 (D04-S007): the Moon temple's great hall, where day 3 ends (no sky in the picture)
   'moon-hall': { planet: 'moon' },
+  // client 2026-12-03: the walk to the Saturn rocket on the Moon (day 3), the brother's silent protein on Saturn
+  'moon-rocket-walk': { planet: 'moon' },
+  'tako-protein': { planet: 'saturn' },
   // MIKIE⭐︎DRILL on the Moon (design/mikie-art-queue.json, 2026-11-30)
   'd6-mikie-rocket': { planet: 'moon' },
   'd6-mikie-reveal': { planet: 'moon' },
