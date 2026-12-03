@@ -44,3 +44,4 @@
 - R40 2026-12-03T00:29Z aa4267e8 — R40: Day 2 pair staging (equal heights, the speaker steps in), MONBAN crossfade, glass bubbles in member chats (M-R399)
 - R41 2026-12-03T02:03Z d21695b0 — R41: Day 3 per the client (walk to the rocket, Saturn talk in the MV art, takoyaki mouths, protein, own backs, paged subtitles, tap mic, first kororin opened and flown by itself, the great hall end per M-R400), Bati's first question and name voices, MV v3
 - R42 2026-12-03T05:04Z 5ad95624 — R42: days 4–11 rebuilt (M-R401, M-R403, M-R402), new arrival cuts, background checks, safe resume across script changes, MV pompoms on the hands
+- R43 2026-12-03T07:40Z a57198ff — R43: first trip never stopped for lack of mana, Jupiter showtime, residents' talk cut (M-R404), first book/game/goods/art/song/movie/radio really fly, making reports, Mars MV no skip first time, new pictures for days 4–11
