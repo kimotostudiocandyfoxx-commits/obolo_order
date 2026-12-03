@@ -586,6 +586,15 @@ export function labelIndex(steps: Step[], id: string): number {
   return i;
 }
 
+/**
+ * The label a branch goes to for an answer: its own case, '*' for any non-empty answer (M-R403), else `otherwise`.
+ * An answer never given is '' — it goes to `otherwise` (client 2026-12-03: `'' && cases['*']` gave '' and the Uranus
+ * shop stopped on 「unknown label」 for everyone not yet a member).
+ */
+export function branchTarget(s: Extract<Step, { t: 'branch' }>, val: string): string {
+  return s.cases[val] ?? (val ? s.cases['*'] : undefined) ?? s.otherwise;
+}
+
 /** The media that should be on screen at step i (for resuming mid-story). null = black screen. */
 export function mediaAt(steps: Step[], i: number): { motion: MotionId; loop: boolean; mode?: 'cut' | 'mirror-xfade'; rate?: number; xfade?: number } | null {
   for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
