@@ -242,20 +242,16 @@ export const DAY9_LIGHT: Step[] = [
   { t: 'clock', on: true },
   { t: 'bgm', track: 'night' },
 
-  // M-NEPTUNE-S002 海王星のホーム／『ナガレを越えて』（貝の館の窓に、これまでの推したち）
+  // M-NEPTUNE-S002 海王星のホーム（貝の館の窓に、これまでの推したち）
+  // M-R405 (client 2026-12-03): no 『ナガレを越えて』 and no sky on Neptune — オニモンク becomes an oshi, three games are
+  // touched on the home, then on to the Moon
   { t: 'scene', id: 'M-NEPTUNE-S002' },
   { t: 'homestage', planet: 'neptune', stage: 'oshi' },
-  // client 2026-12-03: オニモンク's welcome and tap talk (and KIMORIN's replays) cut — the trial itself stays
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'オニモンクが、推しになった', bond: true },
-  // テロップ：タップしてみよう → オニモンクの巻き貝の館が光る。タップすると『ナガレを越えて』
-  { t: 'homestage', planet: 'neptune', stage: 'pop', pops: 1 },
-  // 土星のステージ：灰色の嵐の中を、字だけの言葉が石のように飛んでくる → テロップ：コロリンをタップしよう → クリア
-  make('m-nagare'),
-  set('f_m_neptune_trial', 'clear'),
-  { t: 'homestage', planet: 'neptune', stage: 'pinch' },
-  { t: 'homestage', planet: 'neptune', stage: 'land' },
-  set('f_m_neptune_sky'),
+  // テロップ：ゲームを3つ、さわってみよう → 3つ、遊ぶ（開く）と——
+  { t: 'homestage', planet: 'neptune', stage: 'pop', pops: 3 },
+  set('f_m_neptune_touched'),
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', '……遊ぶより、作る側のほうが、きっと、勝てますね。'),
   ...toMoon,
@@ -342,7 +338,7 @@ export const DAY10_LIGHT: Step[] = [
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'MONBANが、推しになった', bond: true },
   // テロップ：タップしてみよう → obolo商店の看板が光る。店の中：公式グッズ・住人のグッズの見本（『受注生産』）
-  { t: 'homestage', planet: 'uranus', stage: 'pop', pops: 1 },
+  { t: 'homestage', planet: 'uranus', stage: 'pop', pops: 4 }, // client 2026-12-03: 4 touched, then on
   set('f_m_uranus_touched'),
   // たこ焼き柄のトートの札（作った人・素材・大きさ）。〔購入〕の鍵は f_join=pay で外れる
   { t: 'branch', key: 'f_join', cases: { pay: 'm-uranus-member' }, otherwise: 'm-uranus-locked' },
