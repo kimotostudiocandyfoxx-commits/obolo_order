@@ -28352,6 +28352,80 @@
       ],
       "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. BACKGROUND ART only, vertical 9:16, no people, no characters, no text or signs with letters. The front of a small yoga studio on a city street at about 5 p.m.: a bright glass storefront showing yoga mats inside, potted plants by the door, a sign shape without any letters, warm evening light.",
       "always": false
+    },
+    {
+      "id": "mikiemv/char-mikie-c",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/home/chibi-ref/mikie.jpg",
+        "design/mv-art/out/mikiemv/char-boy-a.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. School uniform of this story (keep identical in every picture): navy-blue blazer with gold buttons and a small gold emblem without letters, white shirt, grey-and-navy plaid trousers (boys) or plaid pleated skirt (girls), red tie (boys) or red ribbon bow (girls), navy socks, brown loafers or white sneakers. The character: MIKIE, a cheerful, stylish 65-year-old Japanese woman. Her FACE must match the woman in the FIRST reference photo exactly (same face shape, warm gentle eyes, smile lines, same shoulder-length softly wavy black hair with light volume). DRAWING STYLE: match the THIRD reference picture (the hero boy's sheet) exactly — the same anime line art, the same cel shading, the same level of realism; she must look like she belongs in the same anime as him, NOT more photographic. PROPORTIONS: a slim adult with realistic proportions, about 7 heads tall, roughly the same height as a 16-year-old high-school girl (around 158 cm) — NOT short, NOT chibi, NOT stubby; long legs like the boy in the third reference. OUTFIT: underneath, the loose hot-pink blouse with a gathered round neckline and the colourful floral knee-length skirt from the SECOND reference picture; over the blouse she wears the navy school blazer of this story, unbuttoned and open, so the hot-pink blouse shows clearly in front and its pink cuffs peek out of the blazer sleeves (no tie, no ribbon). A big glittering layered diamond necklace sparkles over the pink blouse. CYBORG DETAILS: her RIGHT forearm is a gleaming chrome pirate hook; her LEFT forearm is a compact chrome gatling gun whose drum holds four small seasoning bottles (salt, pepper, soy sauce, mayonnaise — no labels, no letters). LEGS: BOTH legs are normal human legs from the knee down through the whole calf. Only from the ankle down (exactly where a short sock would start) her RIGHT foot is replaced by a chrome spiral power-drill bit about the length of a shin, pointing straight down, which she stands on like a peg; her LEFT foot wears a navy short sock and a white sneaker. In this sheet she WEARS round black sunglasses in every view. Expressions: (1) cool straight deadpan face, sunglasses on; (2) shouting a rap line with attitude, mouth wide open, sunglasses on; (3) lowering the sunglasses with the tip of her hook, peeking over them with a sharp look.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-mikie-d",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/home/chibi-ref/mikie.jpg",
+        "design/mv-art/out/mikiemv/char-boy-a.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER DESIGN SHEET, landscape 16:9, plain very light grey studio background: the same character shown as a full-body FRONT view, a full-body three-quarter view and a full-body BACK view standing side by side, plus three face close-ups along the right edge showing three expressions described below. Consistent design across all views, clean even lighting, no props other than those described, no other people. School uniform of this story (keep identical in every picture): navy-blue blazer with gold buttons and a small gold emblem without letters, white shirt, grey-and-navy plaid trousers (boys) or plaid pleated skirt (girls), red tie (boys) or red ribbon bow (girls), navy socks, brown loafers or white sneakers. The character: MIKIE, a cheerful, stylish 65-year-old Japanese woman. Her FACE must match the woman in the FIRST reference photo exactly (same face shape, warm gentle eyes, smile lines, same shoulder-length softly wavy black hair with light volume). DRAWING STYLE: match the THIRD reference picture (the hero boy's sheet) exactly — the same anime line art, the same cel shading, the same level of realism; she must look like she belongs in the same anime as him, NOT more photographic. PROPORTIONS: a slim adult with realistic proportions, about 7 heads tall, roughly the same height as a 16-year-old high-school girl (around 158 cm) — NOT short, NOT chibi, NOT stubby; long legs like the boy in the third reference. OUTFIT: underneath, the loose hot-pink blouse with a gathered round neckline and the colourful floral knee-length skirt from the SECOND reference picture; over the blouse she wears the navy school blazer of this story, unbuttoned and open, so the hot-pink blouse shows clearly in front and its pink cuffs peek out of the blazer sleeves (no tie, no ribbon). A big glittering layered diamond necklace sparkles over the pink blouse. CYBORG DETAILS: her RIGHT forearm is a gleaming chrome pirate hook; her LEFT forearm is a compact chrome gatling gun whose drum holds four small seasoning bottles (salt, pepper, soy sauce, mayonnaise — no labels, no letters). LEGS: BOTH legs are normal human legs from the knee down through the whole calf. Only from the ankle down (exactly where a short sock would start) her RIGHT foot is replaced by a chrome spiral power-drill bit about the length of a shin, pointing straight down, which she stands on like a peg; her LEFT foot wears a navy short sock and a white sneaker. In this sheet she has TAKEN OFF her sunglasses (no sunglasses on the face; in the three-quarter view she holds them folded in her hook). Her eyes are visible and match the photo. Expressions: (1) eyes revealed, an intense serious stare; (2) rapping fiercely, mouth wide open, eyes blazing; (3) a big warm smile like in the photo.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-boy-s",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER SHEET, landscape 16:9, plain dark grey studio background: a full-body FRONT view and a full-body three-quarter view on the left, plus three large face close-ups on the right showing the expressions described below. Same design in all views, no other people. SERIOUS SEMI-REALISTIC VERSION of the character in the FIRST reference picture: keep exactly the same person — same face shape, same eyes, same hairstyle and hair colour, same outfit and colours — but render more realistically, like a high-end semi-realistic anime film's serious climax: more realistic facial structure and anatomy, finer detail in eyes, skin and hair strands, dramatic cinematic lighting with strong contrast and rim light, cooler colour grade, tense atmosphere. The character: 17-year-old high-school boy, the hero. Expressions: (1) staring straight ahead totally deadpan, eyes opened wide; (2) cold sweat, frozen in silent shock; (3) a tense side glance, jaw clenched.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-girl-s",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER SHEET, landscape 16:9, plain dark grey studio background: a full-body FRONT view and a full-body three-quarter view on the left, plus three large face close-ups on the right showing the expressions described below. Same design in all views, no other people. SERIOUS SEMI-REALISTIC VERSION of the character in the FIRST reference picture: keep exactly the same person — same face shape, same eyes, same hairstyle and hair colour, same outfit and colours — but render more realistically, like a high-end semi-realistic anime film's serious climax: more realistic facial structure and anatomy, finer detail in eyes, skin and hair strands, dramatic cinematic lighting with strong contrast and rim light, cooler colour grade, tense atmosphere. The character: 16-year-old high-school girl sitting next to the hero. Expressions: (1) deadpan, silent, eyes wide; (2) holding her breath, tense; (3) a determined sharp look.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/char-teacher-s",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-teacher-a.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. CHARACTER SHEET, landscape 16:9, plain dark grey studio background: a full-body FRONT view and a full-body three-quarter view on the left, plus three large face close-ups on the right showing the expressions described below. Same design in all views, no other people. SERIOUS SEMI-REALISTIC VERSION of the character in the FIRST reference picture: keep exactly the same person — same face shape, same eyes, same hairstyle and hair colour, same outfit and colours — but render more realistically, like a high-end semi-realistic anime film's serious climax: more realistic facial structure and anatomy, finer detail in eyes, skin and hair strands, dramatic cinematic lighting with strong contrast and rim light, cooler colour grade, tense atmosphere. The character: the homeroom teacher in his mid-50s. Expressions: (1) a stern deadpan stare; (2) gulping, a bead of sweat; (3) eyes narrowed, grave.",
+      "always": false
     }
   ],
   "redo": []
