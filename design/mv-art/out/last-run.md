@@ -1,7 +1,5 @@
-# UI art — 2026-12-02T10:24:00.205Z
+# UI art — 2026-12-03T01:00:21.838Z
 
-Seedream 5.0 Pro / 3枚 / 約45円
+Seedream 5.0 Pro / 1枚 / 約15円
 
-- ✅ mvs17/c3-gari-back
-- ✅ mvs17/c3-sapon-back
-- ✅ mvs17/c3-shari-back
+- ✅ mvs18/c-pp-ika
