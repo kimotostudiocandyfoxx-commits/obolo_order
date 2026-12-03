@@ -1,0 +1,33 @@
+{
+ "note": "依頼主 2026-12-03：8日目（冥王星）の絵本の見た目を、かっこいい本の絵に（表紙・開いた本・読む場所）。apps/web/public/ui/book/ に置く。",
+ "dir": "../../../design/cast/book-ui",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "items": [
+  {
+   "id": "book-cover",
+   "refs": ["design/cast/spellbook/book-closed.jpg", "design/cast/spellbook/book-open.jpg", "apps/web/public/onboarding/s/arr-pluto.jpg"],
+   "w": 1024,
+   "h": 1024,
+   "size": [1024, 1024],
+   "prompt": "ONE closed fairy-tale STORYBOOK alone, seen straight from the front (not tilted), in exactly the painterly anime-film look of the reference pictures: deep midnight-blue leather cover with fine gold filigree corners, a small gold owl and tiny stars embossed at the top, an EMPTY smooth cream-and-gold title plate in the middle (nothing written on it), gilded page edges visible on the right, a soft warm glow. Centred, filling about 75% of the picture, on a perfectly FLAT PURE GREEN (#00FF00) background. No hands, no characters, no text, no letters, no sparkles outside the book."
+  },
+  {
+   "id": "book-spread",
+   "refs": ["design/cast/spellbook/book-closed.jpg", "design/cast/spellbook/book-open.jpg", "apps/web/public/onboarding/s/arr-pluto.jpg"],
+   "w": 1536,
+   "h": 1024,
+   "size": [1536, 1024],
+   "prompt": "ONE OPEN STORYBOOK seen straight from above and front (flat, symmetric, not tilted), two large BLANK cream pages with a gentle paper grain, a soft gold ornamental frame line around each page and small gold star-and-owl ornaments in the corners, a slim midnight-blue leather cover showing around the pages, a soft shadow in the gutter; in exactly the painterly anime-film look of the reference pictures. The pages are completely empty: no writing, no letters, no pictures on them. Centred, filling about 90% of the picture, on a perfectly FLAT PURE GREEN (#00FF00) background."
+  },
+  {
+   "id": "book-desk",
+   "refs": ["design/cast/spellbook/book-closed.jpg", "design/cast/spellbook/book-open.jpg", "apps/web/public/onboarding/s/arr-pluto.jpg"],
+   "w": 1152,
+   "h": 2048,
+   "size": [1080, 1920],
+   "prompt": "A quiet reading nook in Pluto's ice library at night, vertical: a wide wooden desk in the lower half with nothing on it, warm lantern light, tall shelves of glowing books, an arched window showing the dark starry sky and the white ice plain with tiny lights, small ice crystals sparkling, deep blue and warm gold, in exactly the painterly anime-film look of the reference pictures. Nobody in the picture, no text."
+  }
+ ]
+}
