@@ -1,12 +1,17 @@
-# UI art — 2026-12-03T08:19:46.555Z
+# UI art — 2026-12-03T08:36:53.249Z
 
-Seedream 5.0 Pro / 8枚 / 約119円
+Seedream 5.0 Pro / 13枚 / 約189円
 
-- ✅ mikiemv/k7-i07-teacher-door
-- ✅ mikiemv/k7-i08-teacher-announce
-- ✅ mikiemv/k7-i08b-teacher-turn
-- ✅ mikiemv/k7-i12-door-feet
-- ✅ mikiemv/k7-i12b-door-mikie
-- ✅ mikiemv/k7-i13-podium
-- ✅ mikiemv/k7-s04b-hand-podium
-- ✅ mikiemv/k7-s05-profile
+- ✅ mikiemv/kd-bg-class-back
+- ✅ mikiemv/kd-bg-class-front
+- ✅ mikiemv/kd-bg-corridor
+- ✅ mikiemv/kd-bg-gate
+- ✅ mikiemv/kd-char-boy
+- ✅ mikiemv/kd-char-girl
+- ✅ mikiemv/kd-char-mikie
+- ✅ mikiemv/kd-char-mob
+- ✅ mikiemv/kd-char-teacher
+- ✅ mikiemv/kp-bg-rooftop
+- ✅ mikiemv/kp-bg-studio
+- ✅ mikiemv/kp-bg-tunnel
+- ✅ mikiemv/kp-char-mikie
