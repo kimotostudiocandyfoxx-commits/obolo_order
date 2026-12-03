@@ -1,8 +1,6 @@
-# UI art — 2026-12-03T08:51:01.387Z
+# UI art — 2026-12-03T09:09:22.927Z
 
-Seedream 5.0 Pro / 4枚 / 約59円
+Seedream 5.0 Pro / 2枚 / 約31円
 
-- ✅ mikiemv/kd-char-mikie2
-- ✅ mikiemv/kp-char-mikie2
-- ✅ mikiemv/prop-drillshoe
-- ✅ mikiemv/prop-gatling
+- ✅ mikiemv/kd-char-mikie3
+- ✅ mikiemv/kp-char-mikie3
