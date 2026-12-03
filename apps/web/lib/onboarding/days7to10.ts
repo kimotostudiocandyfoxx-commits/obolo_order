@@ -39,7 +39,7 @@ export const DAY7_LIGHT: Step[] = [
   { t: 'still', image: 's/rocket-venus' },
   { t: 'se', sound: 'whoosh' },
   // 到着カット：金色にかすむ金星。星ぜんたいが大きなスピーカーのように脈打つ。金色の雲に、まるいガラスの放送ブース
-  { t: 'arrive', image: 's/venus-stage', caption: '金星に着いた' },
+  { t: 'arrive', image: 's/arr-venus', caption: '金星に着いた' },
   { t: 'clock', on: true }, // the day's 88 minutes from the arrival (SYS-S001)
   { t: 'bgm', track: 'venus' },
   // 金星のホーム：金色の雲の上を、光る電波の輪が漂う。輪の真ん中に、これまでの推したち
@@ -156,7 +156,7 @@ export const DAY8_LIGHT: Step[] = [
   { t: 'action', label: 'ロケットで冥王星へ' },
   ...liftOff('M-PLUTO-S001'),
   // 到着カット：太陽からいちばん遠い、小さな冥王星 → 白い氷の平原。暗い空に、小さな灯り
-  { t: 'arrive', image: 's/pluto-plain', caption: '冥王星に着いた' },
+  { t: 'arrive', image: 's/arr-pluto', caption: '冥王星に着いた' },
   { t: 'clock', on: true },
   { t: 'bgm', track: 'night' },
 
@@ -250,7 +250,7 @@ export const DAY9_LIGHT: Step[] = [
   { t: 'action', label: 'ロケットで海王星へ' },
   ...liftOff('M-NEPTUNE-S001'),
   // 到着カット：深い青の海王星 → 潜水艇が沈んでいく → 海の底の、巻き貝の都
-  { t: 'arrive', image: 's/neptune-town', caption: '海王星に着いた' },
+  { t: 'arrive', image: 's/arr-neptune', caption: '海王星に着いた' },
   { t: 'clock', on: true },
   { t: 'bgm', track: 'night' },
 
@@ -348,7 +348,7 @@ export const DAY10_LIGHT: Step[] = [
   { t: 'action', label: 'ロケットで天王星へ' },
   ...liftOff('M-URANUS-S001'),
   // 到着カット：青緑にかすむ天王星。横倒しの輪 → 雲の上の野原。小さな店が並ぶ町
-  { t: 'arrive', image: 's/uranus-field', caption: '天王星に着いた' },
+  { t: 'arrive', image: 's/arr-uranus', caption: '天王星に着いた' },
   { t: 'clock', on: true },
   { t: 'bgm', track: 'monban' },
 

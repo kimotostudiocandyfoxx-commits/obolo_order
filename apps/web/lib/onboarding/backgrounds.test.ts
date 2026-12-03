@@ -20,7 +20,15 @@ const PLANET_OF_DAY: Record<number, string[]> = {
   11: ['earth', 'sun'],
 };
 /** backgrounds no longer used (an old Moon, pictures that did not fit their scene) */
-const RETIRED = new Set(['s/moon-surface', 's/moon-temple']);
+const RETIRED = new Set([
+  's/moon-surface',
+  's/moon-temple',
+  // the arrivals of before that did not fit (Venus a Saturn-like record, Neptune a floating island…): s/arr-* now
+  's/venus-stage',
+  's/pluto-plain',
+  's/neptune-town',
+  's/uranus-field',
+]);
 
 const stillsOf = (day: number) => {
   const out: { image: string; scene: string }[] = [];

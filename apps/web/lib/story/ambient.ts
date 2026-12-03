@@ -263,6 +263,11 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   // client 2026-12-03: the walk to the Saturn rocket on the Moon (day 3), the brother's silent protein on Saturn
   'moon-rocket-walk': { planet: 'moon' },
   'tako-protein': { planet: 'saturn' },
+  // client 2026-12-03: the arrival cuts of days 7–10, painted as the scripts describe them (design/arrival-art-queue.json)
+  'arr-venus': { planet: 'venus' },
+  'arr-pluto': { planet: 'pluto' },
+  'arr-neptune': { planet: 'neptune' },
+  'arr-uranus': { planet: 'uranus' },
   // MIKIE⭐︎DRILL on the Moon (design/mikie-art-queue.json, 2026-11-30)
   'd6-mikie-rocket': { planet: 'moon' },
   'd6-mikie-reveal': { planet: 'moon' },
