@@ -29808,6 +29808,215 @@
       ],
       "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, one single continuous image. No text. CLOSE-UP from the side at desk height: MIKIE's leg (bottom of her colourful floral skirt, bare shin) ending in a chrome spiral drill bit is planted firmly on top of the hero boy's school desk with a thud, a small crack in the desk top around the drill tip. The hero boy sits behind the desk, upright, his face (serious version, deadpan, eyes wide, cold sweat) and both hands frozen on the desk top on either side of the drill; his head is well clear of the drill. Behind him the back wall of the classroom, softly blurred.",
       "always": false
+    },
+    {
+      "id": "mikiemv/k5-s04-lowbust",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. EXTREME LOW ANGLE, chest-up: MIKIE (65-year-old woman, shoulder-length wavy black hair, navy blazer open over a hot-pink blouse, big diamond necklace, chrome hook right forearm, chrome gatling left forearm, round black sunglasses ON) looming over the podium, deadpan, the fluorescent ceiling lights behind her head forming a halo, the classroom reflected in her sunglasses, strong rim light. Wide lens, dramatic.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s04b-eyes",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. MACRO CLOSE-UP of MIKIE's round black sunglasses filling the frame, the reflection of a classroom full of frozen students curved in each lens, a slow star glint crossing the lens.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s05b-top",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg06f-class-podium.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. TOP-DOWN OVERHEAD SHOT from the ceiling: the rows of separate desks with frozen students (seen from above), and MIKIE, round black sunglasses ON) walking slowly down the centre aisle, her shadow long, geometric composition.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s06b-dutch",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. DUTCH ANGLE (tilted 20 degrees) MEDIUM CLOSE-UP: MIKIE (65-year-old woman, shoulder-length wavy black hair, navy blazer open over a hot-pink blouse, big diamond necklace, chrome hook right forearm, chrome gatling left forearm, round black sunglasses ON) rapping, pointing her gatling arm toward the camera, mouth open mid-verse, hair swinging, motion, stage-like back light.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s09b-waist",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. WAIST-UP LOW ANGLE, tilted: MIKIE (65-year-old woman, shoulder-length wavy black hair, navy blazer open over a hot-pink blouse, big diamond necklace, chrome hook right forearm, chrome gatling left forearm, round black sunglasses ON) throwing both arms up in a party pose, hook and gatling high, confetti and light bursts exploding behind her, euphoric grin, the green blackboard far behind out of focus.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s11b-laundry",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg08b-laundry.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. CLOSE-UP, warm memory flashback: MIKIE's chrome hook hanging a white sheet on the laundry pole, the sheet billowing toward the camera in the sun, her smiling face in soft profile behind it, round black sunglasses ON), lens flare, nostalgic film grain.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s13b-bath",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg09c-bath.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. CLOSE-UP, warm flashback: the tip of MIKIE's chrome hook dipping into steaming bath water, ripples, thick steam, her satisfied face in soft focus in the background, round black sunglasses ON).",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s14b-fes-face",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg10-fes.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. CLOSE-UP from below of MIKIE (65-year-old woman, shoulder-length wavy black hair, navy blazer open over a hot-pink blouse, big diamond necklace, chrome hook right forearm, chrome gatling left forearm, round black sunglasses ON) on the festival stage, lasers and confetti behind her, coloured stage light on her face, mouth open rapping into the crowd, euphoric, sweat sparkles.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s16b-bottles",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg07b-kitchen.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. MACRO object shot: the four seasoning bottles (salt, pepper, soy sauce, mayonnaise; no labels) in the drum of MIKIE's chrome gatling arm, the drum rotating with motion blur, droplets and grains flying, warm kitchen light.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s17b-kitchen",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg07b-kitchen.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. MEDIUM CLOSE-UP DUTCH ANGLE: MIKIE (65-year-old woman, shoulder-length wavy black hair, navy blazer open over a hot-pink blouse, big diamond necklace, chrome hook right forearm, chrome gatling left forearm, round black sunglasses ON) in her old kitchen turned into a stage, purple and pink stage lights, a mirror ball sparkle, she raps holding a frying pan up with her hook like a trophy.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s21b-tea",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-d.jpg",
+        "design/mv-art/out/mikiemv/bg08b-laundry.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. CLOSE-UP, warm flashback: MIKIE's chrome hook holding a small tea cup with steam rising, in the background out of focus her blissful profile, no sunglasses) and the red tomatoes in the garden, golden hour.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s24b-runface",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-d.jpg",
+        "design/mv-art/out/mikiemv/bg12-street.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. TRACKING CLOSE-UP from the front: MIKIE (65-year-old woman, shoulder-length wavy black hair, navy blazer open over a hot-pink blouse, big diamond necklace, chrome hook right forearm, chrome gatling left forearm, no sunglasses) running at superhuman speed, face determined, hair and blazer streaming back, city street smeared into speed lines behind her, wind streaks.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s27b-back",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-d.jpg",
+        "design/mv-art/out/mikiemv/bg13-yoga.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. LOW ANGLE FROM BEHIND, waist-up: MIKIE, no sunglasses) skidding to a stop in front of the glass yoga studio at sunset, her hair and blazer still flying, dust swirling, the studio glowing ahead.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k5-s27c-arms",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-d.jpg",
+        "design/mv-art/out/mikiemv/bg13-yoga.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, professional music-video cinematography, vertical 9:16, one single continuous image (no panels). Characters match their reference sheets exactly. No text, no letters, no logos. NOT a full-body shot unless stated. CHEST-UP LOW ANGLE: MIKIE (65-year-old woman, shoulder-length wavy black hair, navy blazer open over a hot-pink blouse, big diamond necklace, chrome hook right forearm, chrome gatling left forearm, no sunglasses) arms crossed (hook and gatling crossed over her chest), proud confident smirk, sunset backlight, diamond necklace blazing, the yoga studio glowing behind her.",
+      "always": false
     }
   ],
   "redo": []
