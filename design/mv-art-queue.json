@@ -28872,6 +28872,118 @@
       ],
       "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. MIKIE, a stylish 65-year-old woman (exactly as her reference sheet: shoulder-length wavy black hair, round black sunglasses, navy school blazer worn open over a hot-pink blouse, colourful floral knee-length skirt, big diamond necklace, chrome pirate hook for the RIGHT forearm, chrome gatling gun with four seasoning bottles for the LEFT forearm, normal legs down to the ankle and a chrome spiral drill bit instead of the RIGHT foot, navy sock and white sneaker on the left foot) stands at the teacher's podium in front of the green blackboard, deadpan, facing the class, the drill foot visible beside the podium; the homeroom teacher (mid-50s, beige knit vest, white shirt, brown tie) stands beside her, gesturing politely toward her with an open palm, slightly nervous smile. Seen from the students' seats, the backs of a few classmates' heads in the foreground.",
       "always": false
+    },
+    {
+      "id": "mikiemv/k-i07-teacher-in-b",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-teacher-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. the homeroom teacher (mid-50s, beige knit vest, white shirt, brown tie) slides open the FRONT sliding door next to the blackboard and strides in cheerfully, one hand raised, holding a thin attendance book, big smile, seen from the students' seats. IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k-i08-announce-b",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-teacher-a.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. the homeroom teacher (mid-50s, beige knit vest, white shirt, brown tie) stands behind the teacher's podium in front of the clean green blackboard, one finger raised, eyes sparkling, proudly announcing big news, seen from the students' seats, medium shot. IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k-i10-girl-tell-b",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-girl-a.jpg",
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. the girl who sits next to him (brown ponytail, beige cardigan under the blazer) leans toward the hero boy (dark-brown messy hair, first reference sheet) excitedly, eyes shining, hands together, telling him the news; the boy looks at her. Two-shot from the front at their desks, classroom windows behind. IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k-i11-daydream-b",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/char-girl-a.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. the hero boy (dark-brown messy hair, first reference sheet) gazes up dreamily with a goofy hopeful smile, cheeks a little pink, a soft sparkly daydream glow around his head (no figure, no text); the girl who sits next to him (brown ponytail, beige cardigan under the blazer) next to him gives him a half-lidded, unimpressed teasing look. Two-shot at their desks. IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k-i12-door-mikie-b",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/bg05d-class-front.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. The FRONT sliding door next to the blackboard slides open and MIKIE, a stylish 65-year-old woman (exactly as her reference sheet: shoulder-length wavy black hair, round black sunglasses, navy school blazer worn open over a hot-pink blouse, colourful floral knee-length skirt, big diamond necklace, chrome pirate hook for the RIGHT forearm, chrome gatling gun with four seasoning bottles for the LEFT forearm, normal legs down to the ankle and a chrome spiral drill bit instead of the RIGHT foot, navy sock and white sneaker on the left foot) stands in the doorway, perfectly still and cool, deadpan, sunglasses glinting, backlit by the corridor light, seen from the students' seats; dramatic hush. IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k-i13-mikie-podium-b",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-mikie-c.jpg",
+        "design/mv-art/out/mikiemv/char-teacher-a.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. MIKIE, a stylish 65-year-old woman (exactly as her reference sheet: shoulder-length wavy black hair, round black sunglasses, navy school blazer worn open over a hot-pink blouse, colourful floral knee-length skirt, big diamond necklace, chrome pirate hook for the RIGHT forearm, chrome gatling gun with four seasoning bottles for the LEFT forearm, normal legs down to the ankle and a chrome spiral drill bit instead of the RIGHT foot, navy sock and white sneaker on the left foot) stands at the teacher's podium in front of the green blackboard, deadpan, facing the class, the drill foot visible beside the podium; the homeroom teacher (mid-50s, beige knit vest, white shirt, brown tie) stands beside her, gesturing politely toward her with an open palm, slightly nervous smile. Seen from the students' seats, the backs of a few classmates' heads in the foreground. IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows.",
+      "always": false
+    },
+    {
+      "id": "mikiemv/k-i04-backdoor-b",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        1080,
+        1920
+      ],
+      "refs": [
+        "design/mv-art/out/mikiemv/char-boy-a.jpg",
+        "design/mv-art/out/mikiemv/bg04f-class-back.jpg",
+        "design/mv-art/out/mikiemv/char-mob.jpg"
+      ],
+      "prompt": "Semi-realistic premium Japanese youth (seishun) anime feature-film style, god-tier animation quality: realistic body proportions, delicate fine line art, soft cel shading blended with painterly gradients, luminous natural light, subtle bloom and sparkling light particles, highly detailed, emotionally vivid. No text, no letters, no numbers, no logo, no watermark, no border. ANIME FILM KEYFRAME, vertical 9:16, cinematic composition with depth, one single continuous image (no panels, no split screen). Every character must match their reference design sheet exactly (face, hair, uniform, colours). The place must match its reference background exactly. No text, no speech bubbles, no subtitles, no letters. the hero boy (dark-brown messy hair, first reference sheet) has just slid open the BACK corridor-side sliding door of the classroom and peeks in, breathing hard, a huge relieved grin; seen from inside the classroom near the window side, so the door is at the BACK of the room: the blackboard is far away at the other end of the room, NOT next to the door; Classmates in the same uniform (from the classmates sheet) fill the other seats. Some classmates turn their heads to look at him. The teacher's podium at the front is EMPTY (no teacher). IMPORTANT: the classroom is FULL — every desk is occupied by a seated classmate in uniform (from the classmates sheet, which is the last reference), no empty seats; the classmates' heads and shoulders fill the rows.",
+      "always": false
     }
   ],
   "redo": []
