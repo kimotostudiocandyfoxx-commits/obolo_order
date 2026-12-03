@@ -14,12 +14,12 @@ describe('atelier story lines', () => {
     expect(c.react?.[0].text).toBe('じゃあ、コロリンにするね！');
     expect(withWords(c.sing![0].text, 'たこ焼き')).toBe('♪たこ焼き♪');
   });
-  it('day 4: asks, casts, saves, fails', () => {
+  it('day 4 (M-R401): asks, casts, fails — the first art flies by itself (no 「しまったよ」 at its saving)', () => {
     const c = cues(atelier(DAY4)[0].lines);
-    expect(c.open?.[0].text).toBe('じゃあ、話してみて！');
-    expect(c.spell?.[0].text).toContain('——ここに、かたちを。');
-    expect(c.saved?.[0].text).toBe('Bluenaに、しまったよ！');
-    expect(c.fail?.length).toBe(1);
+    expect(c.open?.[0].text).toBe('なにを、絵にする？　話してみて！');
+    expect(c.spell?.[0].text).toBe('〈スペル〉——ここに、かたちを。');
+    expect(c.saved).toBeUndefined();
+    expect(c.fail?.[0].text).toBe('魔法陣、ちょっと焦げちゃった……。もう1回やる？');
   });
   it('day 7: the song question, the mic, again', () => {
     const c = cues(atelier(DAY7)[0].lines);

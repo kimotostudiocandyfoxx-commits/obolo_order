@@ -51,15 +51,11 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   no('そんな{name}たちのことを、、、Obolo Neo、と呼ぶ。'), // 「そんな、、、ことを」 loses whom
   // M-R400 (D04-S007, the great hall): becoming Obolo Order lets the member invite too
   yes('、、、Obolo Order になれば、、、{name}も、誰かを招待できるようになる。', '、、、Obolo Order になれば、、、誰かを招待できるようになる。'),
-  // days 4–7
-  yes('、、、{name}は、ついに、アートを、作れるようになる。', 'ついに、アートを、作れるようになる。'),
-  yes('、、、{name}。土星の言葉のなかで、形にしたくなったものは、あるか。', '土星の言葉のなかで、形にしたくなったものは、あるか。'),
-  yes('、、、作ったアートは、飛ばせる。誰に見せるかは、{name}が、選べ。', '作ったアートは、飛ばせる。誰に見せるかは、選べ。'),
-  yes('、、、{name}は、ついに、曲を、作れるようになる。', 'ついに、曲を、作れるようになる。'),
-  no('、、、習うより、慣れろ、だ。次は、{name}だ。'), // 「次は、だ。」 does not stand
-  yes('、、、作った曲は、飛ばせる。誰に聴かせるかは、{name}が、選べ。', '作った曲は、飛ばせる。誰に聴かせるかは、選べ。'),
-  yes('、、、{name}は、ついに、映像を、作れるようになる。', 'ついに、映像を、作れるようになる。'),
-  yes('、、、作った映像は、飛ばせる。誰に見せるかは、{name}が、選べ。', '作った映像は、飛ばせる。誰に見せるかは、選べ。'),
+  // days 4–6 (M-R401, client 2026-12-03: one block — the planet first, made in {bati}'s chat, the great hall at night)
+  no('、、、飛ばしたアートを見たくなったら、いつでも木星に行け。{name}の木も、もう、生えている。'), // 「木も」 alone loses whose
+  yes('、、、{name}が作った物も、もう、入っている。', '、、、作った物も、もう、入っている。'),
+  no('、、、飛ばした曲を聴きたくなったら、いつでも水星に行け。{name}の島も、もう、浮かんでいる。'), // 「島も」 alone loses whose
+  // day 7 (Venus — not yet rewritten for M-R401)
   yes('、、、{name}は、ついに、ラジオを、作れるようになる。', 'ついに、ラジオを、作れるようになる。'),
   yes('、、、作った番組は、飛ばせる。誰に聴かせるかは、{name}が、選べ。', '作った番組は、飛ばせる。誰に聴かせるかは、選べ。'),
   // days 8–10 (Pluto, Neptune, Uranus)

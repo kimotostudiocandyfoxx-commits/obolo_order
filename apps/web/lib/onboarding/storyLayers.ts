@@ -16,7 +16,8 @@ import type { Step } from './script';
  * A layer lasts until a step that puts another picture up (a still, a motion, black — a black that is fading keeps it
  * under the fade).
  */
-export type HomeStage = 'empty' | 'drop' | 'pop' | 'play' | 'pinch' | 'land';
+/** oshi (M-R401, days 4–6): the home with the oshi already on it (they cross the planets), behind the lines, never waiting */
+export type HomeStage = 'empty' | 'oshi' | 'drop' | 'pop' | 'play' | 'pinch' | 'land';
 
 /** the steps that take a layer away (another picture over the whole screen) */
 const ENDS = new Set<Step['t']>(['still', 'video', 'film', 'bgvideo', 'loop', 'black', 'arrive', 'whiteout', 'mv', 'home', 'invitation', 'ticket', 'pause']);
@@ -46,15 +47,17 @@ export function layerAt(steps: readonly Step[], i: number, kind: 'homestage' | '
 }
 
 /** the Saturn home's stage at step `i` (null: the home is not up), and whether the story waits on it now */
-export function homeStageAt(steps: readonly Step[], i: number): { from: number; stage: HomeStage; waiting: boolean; pops?: number } | null {
+export function homeStageAt(steps: readonly Step[], i: number): { from: number; stage: HomeStage; waiting: boolean; pops?: number; planet?: StageHomePlanet } | null {
   const l = layerAt(steps, i, 'homestage');
   if (!l) return null;
   const s = steps[l.at];
   const stage = s.t === 'homestage' ? s.stage : 'empty';
-  return { from: l.from, stage, waiting: l.at === i && stage !== 'empty', pops: s.t === 'homestage' ? s.pops : undefined };
+  return { from: l.from, stage, waiting: l.at === i && stage !== 'empty' && stage !== 'oshi', pops: s.t === 'homestage' ? s.pops : undefined, planet: s.t === 'homestage' ? s.planet : undefined };
 }
 
 /** the stages from which the oshi's kororins are on the home */
-export const HOME_HAS_OSHI: ReadonlySet<HomeStage> = new Set(['drop', 'pop', 'play', 'pinch', 'land']);
+export const HOME_HAS_OSHI: ReadonlySet<HomeStage> = new Set(['oshi', 'drop', 'pop', 'play', 'pinch', 'land']);
+/** M-R401: the planets whose story home is put up the same way (Saturn on day 3, then Jupiter, Mercury, Mars) */
+export type StageHomePlanet = 'saturn' | 'jupiter' | 'mercury' | 'mars';
 /** the stages that may fly up to the sky (and stay there) */
 export const HOME_SKY: ReadonlySet<HomeStage> = new Set(['pinch', 'land']);

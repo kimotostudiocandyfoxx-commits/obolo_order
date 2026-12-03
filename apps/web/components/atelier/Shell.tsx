@@ -18,7 +18,8 @@ import { EDIT_EVENT } from '@/lib/bluena/edit';
  * Bluena is handed over on the morning of day 3 (D04-S002 sets d3.f_d04_bluena); before that there is no Bluena device at
  * all (M-R212). Day 4 on is a fallback in case the flag was not kept.
  */
-export const hasBluena = (me: Me | null) => !me || me.story?.['d3.f_d04_bluena'] === 'true' || me.journeyDay >= 4;
+// M-R401 (client 2026-12-03): Bluena is handed over on day 5's morning (D06-S001, d5.f_bluena); the flags of before still count
+export const hasBluena = (me: Me | null) => !me || me.story?.['d5.f_bluena'] === 'true' || me.story?.['d3.f_d04_bluena'] === 'true' || me.journeyDay >= 6;
 
 /**
  * 月で作る's frame (M-R211/M-R212): the chat in the centre, {bati}'s past talks on the left (R15: {bati}'s only — the ダチ

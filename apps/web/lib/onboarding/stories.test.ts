@@ -382,7 +382,8 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
     // ⑥ (31e9f357): the 88 minutes' screen on day 3 and the one after the 88 minutes both say the day's new work waits
     const rule = '月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日';
     expect(steps.some((s) => s.t === 'notice' && s.text.endsWith(rule))).toBe(true);
-    expect(TIME_UP_WORDS[2]).toBe(rule);
+    // M-R401 review: the words after the 88 minutes no longer mention the workshop or Bluena
+    expect(TIME_UP_WORDS.some((w) => w.includes('工房') || w.includes('Bluena'))).toBe(false);
     expect(steps.filter((s) => s.t === 'set' && s.key === 'f_send_scope_d04').map((s) => s.t === 'set' && s.value)).toEqual(['planet', 'dachi', 'mine']);
     // D04-S007: the inviter's 「やぁ！」 (text only), the telop, then the dachi talk — the オボロカード unlock point
     const dv = t.indexOf('dachivoice');
@@ -414,9 +415,7 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
 describe('days 3–7: the planet first, then made in the Moon workshop, sent with a scope, the day ends on the Moon (M-R208, M-R349, M-R352)', () => {
   const plan: [number, string, string, string][] = [
     [3, 'voice', 'f_send_scope_d04', 'マイレコード'],
-    [4, 'art', 'f_send_scope_d05', 'マイアトリエ'],
-    [5, 'song', 'f_send_scope_d06', 'マイアイランド'],
-    [6, 'video', 'f_send_scope_d07', 'マイスタジオ'],
+    // (days 4–6 are one block in day 3's shape since M-R401: lib/onboarding/days456.test.ts)
     [7, 'radio', 'f_send_scope_d07v', 'マイブース'],
   ];
   for (const [day, kind, flag, own] of plan) {

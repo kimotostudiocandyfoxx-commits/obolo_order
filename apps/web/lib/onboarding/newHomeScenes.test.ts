@@ -42,13 +42,15 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
     // M-R395: day 3's Saturn home stays up behind the lines ('homestage', day3Light.test.ts), no 'home' step
     expect(homes(DAY3_NEW_HOME)).toEqual([]);
     void D3_GROOVE_NOTE;
-    expect(homes(DAY4_NEW_HOME)).toEqual(['jupiter:host:next', 'jupiter:neo:door']);
-    expect(homes(DAY5_NEW_HOME)).toEqual(['mercury:host:next', 'mercury:neo:door']);
-    expect(homes(DAY6_NEW_HOME)).toEqual(['mars:host:next', 'mars:neo:door']);
+    // M-R401 (client 2026-12-03): days 4–6 keep the planet's home up behind the lines ('homestage' with its planet), like day 3
+    for (const [d, planet] of [[DAY4_NEW_HOME, 'jupiter'], [DAY5_NEW_HOME, 'mercury'], [DAY6_NEW_HOME, 'mars']] as const) {
+      expect(homes(d)).toEqual([]);
+      expect(d.some((s) => s.t === 'homestage' && s.planet === planet && s.stage === 'oshi')).toBe(true);
+    }
     expect(homes(DAY7_NEW_HOME)).toEqual(['venus:host:next', 'venus:neo:door']);
     expect(STORIES_NEW_HOMES[6].steps).toBe(DAY6_NEW_HOME);
     // 〔推す〕 → ♡ and the two-finger pinch are told; no 〔…をタップする〕 button of before is left on the planet
-    for (const d of [DAY4_NEW_HOME, DAY5_NEW_HOME, DAY6_NEW_HOME, DAY7_NEW_HOME]) {
+    for (const d of [DAY7_NEW_HOME]) {
       const notes = d.flatMap((s) => (s.t === 'notice' ? [s.text] : []));
       expect(notes.some((t) => t.includes('2本の指でつまむと') && t.includes('♡を押すと'))).toBe(true);
       expect(d.some((s) => s.t === 'action' && /自分の(蝶|船|UFO|ラジオ)/.test(s.label))).toBe(false);
@@ -69,7 +71,8 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       for (const t of targets(now)) expect(ls).toContain(t);
       expect(now[now.length - 1]).toEqual({ t: 'end' });
       // M-R366: the light day 3 is a day of its own (day3Light.test.ts), not the long day with new homes
-      if (now === DAY3_NEW_HOME) continue;
+      // M-R401: days 4–6 are one block of their own (days456.test.ts)
+      if (now === DAY3_NEW_HOME || now === DAY4_NEW_HOME || now === DAY5_NEW_HOME || now === DAY6_NEW_HOME) continue;
       expect(scenes(now)).toEqual(scenes(before));
       expect(now.filter((s) => s.t === 'ticket')).toEqual(before.filter((s) => s.t === 'ticket'));
       expect(now.filter((s) => s.t === 'set')).toEqual(before.filter((s) => s.t === 'set'));
@@ -132,7 +135,8 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       expect(note).toContain('が、{neo}の推しになった｜推しは、どの星でも、{neo}の島に遊びに来ます');
       expect(note).not.toContain('M-R341');
       // M-R366: the light day 3 shows no oshi screen (the Sushimon join silently)
-      for (const d of day === 3 ? [before] : [before, now]) {
+      // M-R401: days 4–6 tell the oshi with a bond telop instead (days456.test.ts)
+      for (const d of day === 7 ? [before, now] : [before]) {
         expect(notes(d).filter((t) => t === note)).toHaveLength(1);
         // the last thing of its scene: the next step starts another scene — or, M-R349, {bati}'s 「工房に行こう！」 closes it
         const at = d.findIndex((s) => s.t === 'notice' && s.text === note);

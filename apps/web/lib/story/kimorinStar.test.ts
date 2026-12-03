@@ -23,13 +23,32 @@ describe('M-R351: KIMORIN gets his star from MIKIE⭐︎DRILL on day 6', () => {
     expect(D6_MIKIE_MOON[cap + 1]).toEqual({ t: 'set', key: KIMORIN_STAR_FLAG, value: 'true' });
     expect(D6_MIKIE_MARS).toContainEqual(MIKIE_MV_STEP);
     expect(D6_MIKIE_MARS[D6_MIKIE_MARS.length - 1]).toEqual({ t: 'notice', text: MIKIE_OSHI_NOTE });
-    for (const day of [DAY6_BEFORE, DAY6_NEW_HOME]) {
+    // the day of before: the Moon scene before the rocket
+    {
+      const day = DAY6_BEFORE;
       const go = day.findIndex((s) => s.t === 'action' && s.label === 'ロケットで火星へ');
       const set = day.findIndex((s) => s.t === 'set' && s.key === KIMORIN_STAR_FLAG);
       expect(set).toBeGreaterThan(0);
       expect(set).toBeLessThan(go);
-      expect(day.filter((s) => s.t === 'song')).toHaveLength(1);
-      expect(day.filter((s) => s.t === 'notice' && s.text === MIKIE_OSHI_NOTE)).toHaveLength(1);
     }
+  });
+
+  it('M-R401 (client 2026-12-03): on Mars — her MV on the town screens, then she names him at the end of D07-S002 (both flags)', () => {
+    const day = DAY6_NEW_HOME;
+    const go = day.findIndex((s) => s.t === 'action' && s.label === 'ロケットで火星へ');
+    const mv = day.findIndex((s) => s.t === 'song');
+    const cap = day.findIndex((s) => s.t === 'caption' && s.text === 'KIMORINが、KIMORIN⭐︎になった');
+    const home = day.findIndex((s) => s.t === 'scene' && s.id === 'D07-S003');
+    expect(go).toBeLessThan(mv);
+    expect(mv).toBeLessThan(cap);
+    expect(day.slice(cap + 1, cap + 3)).toEqual([
+      { t: 'set', key: KIMORIN_STAR_FLAG, value: 'true' },
+      { t: 'set', key: 'f_d07_kimorin_star', value: 'true' },
+    ]);
+    expect(cap).toBeLessThan(home);
+    expect(day.filter((s) => s.t === 'song')).toHaveLength(1);
+    // MIKIE does not ride from the Moon (no Moon scene with her), and the MV has no 「feat. KIMORIN⭐︎」 notice
+    expect(day.slice(0, go).some((s) => s.t === 'say' && s.who === 'MIKIE⭐︎DRILL')).toBe(false);
+    expect(day.some((s) => s.t === 'notice' && s.text === MIKIE_OSHI_NOTE)).toBe(false);
   });
 });

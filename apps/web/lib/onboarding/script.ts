@@ -368,7 +368,7 @@ export type Step =
    * storyLayers.ts): the first puts it up from black; each sets what it shows or waits for (`pops`: how many kororins
    * to pop on the home, then to hear in the cypher — the script's 6)
    */
-  | { t: 'homestage'; stage: import('./storyLayers').HomeStage; pops?: number }
+  | { t: 'homestage'; stage: import('./storyLayers').HomeStage; pops?: number; /** M-R401: Jupiter / Mercury / Mars the same way (default Saturn) */ planet?: import('./storyLayers').StageHomePlanet }
   /** M-R395 (D04-S004): {bati}'s chat screen from black, up behind the scene's lines (they are its bubbles) */
   | { t: 'chatroom'; fade?: number }
   /**

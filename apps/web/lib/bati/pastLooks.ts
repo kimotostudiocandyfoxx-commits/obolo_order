@@ -2,7 +2,8 @@ import { isActiveMember, JOURNEY_DONE, type Me } from '@obolo/shared';
 
 /** M-R223: from day 3 (Bluena received), the first shelf also lists the looks worn before — your own and {bati}'s */
 export function showPastLooks(me: Me): boolean {
-  return !!me.story?.['d3.f_d04_bluena'] || me.journeyDay >= JOURNEY_DONE;
+  // M-R401: Bluena now comes on day 5's morning (d5.f_bluena); the flag of before still counts
+  return !!me.story?.['d5.f_bluena'] || !!me.story?.['d3.f_d04_bluena'] || me.journeyDay >= JOURNEY_DONE;
 }
 
 /**

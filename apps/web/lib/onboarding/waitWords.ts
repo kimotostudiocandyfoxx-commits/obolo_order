@@ -19,6 +19,11 @@ export const NO_SKIP_WAIT_WORDS: Readonly<Record<number, NoSkipWaitWords>> = {
     text: '今夜は、ここでひと休み。{bati}は、月の工房で、明日の星の準備をしているよ。そのあいだに、ダチと話してみよう。',
     until: '次の星の門は、{残り時間}後に開きます',
   },
+  // day 6 (Mars) → day 7: the end of the block of days 4–6 (M-R401), waited out
+  6: {
+    text: '木星、水星、火星。3つの星で、一本のムービーができた。今夜は、ここでひと休み。そのあいだに、ダチと話してみよう。',
+    until: '次の星の門は、{残り時間}後に開きます',
+  },
   // day 7 (Venus) → day 8
   7: {
     text: '5つの星をめぐった。今夜は、切符を眺めて、旅をふり返ろう。明日から、切符の裏の星へ。{bati}も、楽しみにしているよ。',

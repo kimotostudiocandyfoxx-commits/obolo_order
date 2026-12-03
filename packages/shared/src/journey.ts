@@ -61,7 +61,8 @@ export const D02_SKIPPED_KEY = 'd2.f_d02_skipped';
  * ones that lead INTO these days — day 3 → 4 and day 7 → 8 are waited out. The fastest path is days 1–3, wait,
  * 4–7, wait, 8–11. One rule for the wait screen (web) and the server (advanceJourney); testers jump past it as before.
  */
-export const NO_SKIP_INTO_DAYS: readonly number[] = [4, 8];
+// M-R401 review (client 2026-12-03): the waits may be skipped only at the end of days 1, 2, 4 and 5 (the blocks 1–3 and 4–6)
+export const NO_SKIP_INTO_DAYS: readonly number[] = [4, 7, 8, 9, 10, 11];
 
 /**
  * M-R366 (client 2026-11-30): day 3 shows its 24-hour countdown 「新しい惑星まで」 in the story itself (D04-S007, after

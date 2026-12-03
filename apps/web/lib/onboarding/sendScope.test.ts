@@ -26,11 +26,13 @@ describe('M-R352: days 3–10 end on the Moon after the send', () => {
         const key = SEND_SCOPE_FLAGS[planet].key;
         // M-R366: the light day 3 sends from the water bowl (its own magic-light buttons set the flag: StoryPlayer 'bowl')
         const bowl = day === 3 && steps.some((s) => s.t === 'bowl');
-        if (!bowl) {
+        // M-R401 (client 2026-12-03): on days 4–6 the first work flies to the planet by itself (the fly buttons from the second on)
+        const auto = day >= 4 && day <= 6;
+        if (!bowl && !auto) {
           expect(steps.some((s) => s.t === 'choice' && s.key === key)).toBe(true);
           expect(steps.some((s) => s.t === 'say' && s.who === 'バティ' && s.text === mineLine(planet))).toBe(true);
         }
-        const send = steps.findIndex((s) => (bowl ? s.t === 'bowl' : s.t === 'choice' && s.key === key));
+        const send = steps.findIndex((s) => (bowl ? s.t === 'bowl' : auto ? s.t === 'atelier' : s.t === 'choice' && s.key === key));
         expect(steps.slice(send).some((s) => s.t === 'se' && s.sound === 'rocket')).toBe(false);
         expect(steps.slice(send).some((s) => s.t === 'clock' && s.on)).toBe(false);
         expect(steps[steps.length - 1]).toEqual({ t: 'end' });

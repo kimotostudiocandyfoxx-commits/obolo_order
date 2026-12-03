@@ -877,7 +877,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }
           setBlackout(false);
           setReady(true);
-          if (s.t === 'homestage' && s.stage !== 'empty') {
+          if (s.t === 'homestage' && s.stage !== 'empty' && s.stage !== 'oshi') {
             setI(n);
             return;
           }
@@ -2272,6 +2272,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           stage={homeNow.stage}
           waiting={homeNow.waiting}
           pops={homeNow.pops}
+          planet={homeNow.planet}
           neo={v.neo || v.name || ''}
           onDone={() => {
             if (steps[iRef.current]?.t === 'homestage') run(iRef.current + 1);
@@ -2704,7 +2705,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {timeUpShown && (
         <TimeUpOverlay
           muted={muted}
-          batiName={speakerName('バティ', v)}
+          speaker={speakerName('KIMORIN', v)}
           onDone={() => {
             setScreen(false);
             onTimeUp?.();

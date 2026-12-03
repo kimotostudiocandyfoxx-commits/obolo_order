@@ -40,7 +40,7 @@ export const SYS002: Step[] = [
   { t: 'bgm', track: 'suspect' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   // M-R274: the price was first heard on Jupiter (D05-S006) — KIMORIN looks back on it
-  { t: 'say', who: 'KIMORIN', text: '……88円の話ですね。火星の夜に、聞きました。超高額入会費です。' },
+  { t: 'say', who: 'KIMORIN', text: '……88円の話ですね。火星から戻った日に、聞きました。超高額入会費です。' },
   { t: 'say', who: 'OBOLON', text: '、、、88円だ。' },
   { t: 'say', who: 'OBOLON', text: 'Obolo Orderになると、、、毎月、体から、88マナが湧く。その分が、、、月に、88円だ。' },
   { t: 'say', who: 'OBOLON', text: 'マナが湧けば、、、{bati}と、何度でも、作れる。' },
@@ -75,7 +75,6 @@ export const SYS002: Step[] = [
   { t: 'order', cancel: 'sys-back' },
   { t: 'set', key: 'f_join_early_now', value: 'early' },
   { t: 'caption', text: 'Obolo Orderになった' },
-  { t: 'caption', text: '通信：火星シアターの扉が、開いた' },
   { t: 'say', who: 'OBOLON', text: '、、、儀式は、11日目に、太陽でやる。それまで、旅を、楽しめ。' },
   { t: 'goto', id: 'sys-out' },
   { t: 'label', id: 'sys-back' },

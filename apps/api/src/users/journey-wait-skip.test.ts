@@ -49,14 +49,14 @@ const notYet = { response: { error: { code: 'NOT_YET' } } };
 
 describe('skipping the wait between days (client 2026-11-28)', () => {
   it('a skip right after the day opens the next one, for every day but 3 and 7', async () => {
-    expect(NO_SKIP_INTO_DAYS).toEqual([4, 8]);
-    for (const day of [1, 2, 4, 5, 6, 8, 9, 10]) expect((await service(row(day, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(day + 1);
+    expect(NO_SKIP_INTO_DAYS).toEqual([4, 7, 8, 9, 10, 11]);
+    for (const day of [1, 2, 4, 5]) expect((await service(row(day, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(day + 1);
     // after the Sun day too (the journey is then done)
     expect((await service(row(JOURNEY_PAYMENT, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(JOURNEY_DONE);
   });
 
   it('into day 4 and day 8 the 24 hours are waited out, skip or not', async () => {
-    for (const day of [3, 7]) {
+    for (const day of [3, 6, 7, 8, 9, 10]) {
       await expect(service(row(day, 0.1)).advanceJourney('u1', true)).rejects.toMatchObject(notYet);
       await expect(service(row(day, 23.5)).advanceJourney('u1', true)).rejects.toMatchObject(notYet);
       await expect(service(row(day, 23.5)).advanceJourney('u1', false)).rejects.toMatchObject(notYet);
@@ -78,8 +78,8 @@ describe('skipping the wait between days (client 2026-11-28)', () => {
     for (const day of [1, 2, 5, 9]) await expect(service(row(day, 1)).advanceJourney('u1', false)).rejects.toMatchObject(notYet);
   });
 
-  it('nobody is moved back: someone already past day 4 or 8 goes on, a day not finished yet does not move', async () => {
-    expect((await service(row(9, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(10);
+  it('nobody is moved back: someone already past day 4 goes on (M-R401: from 5 into 6), a day not finished yet does not move', async () => {
+    expect((await service(row(5, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(6);
     expect((await service(row(4, 0, { journeyCompletedAt: null })).advanceJourney('u1', true)).journeyDay).toBe(4);
     expect((await service(row(JOURNEY_DONE, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(JOURNEY_DONE);
   });

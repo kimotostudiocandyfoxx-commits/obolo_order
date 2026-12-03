@@ -146,11 +146,9 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(clockText(3_723_400)).toBe('01:02:04');
     expect(clockText(-5)).toBe('00:00:00');
   });
-  it('day 4 opens with OBOLON 「よし、、、それでは、新しい惑星に、行くぞ。」 and Bluena', () => {
+  it('M-R401: day 4 opens in the great hall with KIMORIN and OBOLON (no Bluena: it comes on day 5)', () => {
     const s = says(DAY4_NEW_HOME);
-    expect(s.indexOf('よし、、、それでは、新しい惑星に、行くぞ。')).toBe(0);
-    expect(s.indexOf('これを、持っていけ。、、、Bluenaだ。使い方は、あとで、教える。')).toBe(1);
-    expect(s.indexOf('、、、木星へ、遊びに行け。')).toBeGreaterThan(1);
-    expect(sets(DAY4_NEW_HOME)).toContain('f_d04_bluena=true');
+    expect(s.slice(0, 3)).toEqual(['おはようございます、{name}さん。', '、、、来たな。今日から、また、新しい星へ行く。', '、、、木星へ、遊びに行け。']);
+    expect(sets(DAY4_NEW_HOME).some((x) => x.includes('bluena'))).toBe(false);
   });
 });

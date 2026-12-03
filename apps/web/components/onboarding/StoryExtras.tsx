@@ -850,19 +850,19 @@ export function PauseScreen() {
   );
 }
 
-/** SYS-S001 (M-R360): {bati}'s line when the day's 88 minutes are over (no MONBAN on Bluena's screen any more) */
-export const TIME_UP_LINE = '今日は、ここまでだね。また明日！';
+/** SYS-S001 (M-R401 review, client 2026-12-03): KIMORIN's line when the day's 88 minutes are over ({bati} talks only in its chat) */
+export const TIME_UP_LINE = '……門の時間ですね。今日は、ここまでです。';
 /**
  * SYS-S001's 〔画面〕 after the 88 minutes (the script's words, 31e9f357): the day's time is over, tomorrow goes on from
  * this scene; the Moon workshop and Bluena stay open — but the day's new kind of work waits until tomorrow (⑥, M-R349)
  */
-export const TIME_UP_WORDS = ['今日の星への門の時間は終わりです', '次の日は、この場面の続きから', '月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日'] as const;
+// M-R401 review: no word of the workshop or Bluena here any more
+export const TIME_UP_WORDS = ['今日の星への門の時間は終わりです', '次の日は、この場面の続きから'] as const;
 export function TimeUpWords() {
   return (
     <>
       <p className="text-lg tracking-[0.2em] text-amber-100">{TIME_UP_WORDS[0]}</p>
       <p className="text-sm text-white/60">{TIME_UP_WORDS[1]}</p>
-      <p className="max-w-xs text-xs leading-relaxed text-white/50">{TIME_UP_WORDS[2]}</p>
     </>
   );
 }
@@ -872,7 +872,7 @@ export function TimeUpWords() {
  * goes back into the blue light over Bluena (through the gate, to the Moon); the scene dissolves into motes and {neo} is
  * back in the Moon temple; then the screen's words (tomorrow continues from here).
  */
-export function TimeUpOverlay({ muted, onDone, batiName = 'バティ' }: { muted: boolean; onDone: () => void; batiName?: string }) {
+export function TimeUpOverlay({ muted, onDone, speaker = 'KIMORIN' }: { muted: boolean; onDone: () => void; /** KIMORIN's name as shown now (KIMORIN⭐︎ from Mars on) */ speaker?: string }) {
   const [stage, setStage] = useState<'beep' | 'line' | 'closed'>('beep');
   useEffect(() => {
     playSfx('sparkle', muted);
@@ -884,7 +884,7 @@ export function TimeUpOverlay({ muted, onDone, batiName = 'バティ' }: { muted
     <div className="absolute inset-0 z-[80] bg-black/60">
       {stage === 'line' && (
         <button className="absolute inset-0 flex items-end justify-center" onClick={() => setStage('closed')}>
-          <Line who={batiName}>{TIME_UP_LINE}</Line>
+          <Line who={speaker}>{TIME_UP_LINE}</Line>
         </button>
       )}
       {stage === 'closed' && (

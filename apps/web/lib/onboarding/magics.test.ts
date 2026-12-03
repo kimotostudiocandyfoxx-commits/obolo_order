@@ -9,7 +9,24 @@ import type { Step } from './script';
 const at = (steps: Step[], text: string) => steps.findIndex((s) => s.t === 'say' && s.text === text);
 
 describe('M-R387: {bati} learns one magic on each planet', () => {
-  for (const m of MAGICS.filter((x) => x.day >= 4)) {
+  // M-R401 (client 2026-12-03): days 4–6 learn in {bati}'s chat, the magic's words said by OBOLON after the line
+  const WHAT: Record<number, string> = { 4: '、、、言葉を、、、一枚の絵に、変える魔法だ。', 5: '、、、言葉を、、、歌に、変える魔法だ。', 6: '、、、言葉を、、、動く画に、変える魔法だ。' };
+  for (const m of MAGICS.filter((x) => x.day >= 4 && x.day <= 6)) {
+    it(`day ${m.day} (M-R401): 『${m.name}』 in {bati}'s chat, right after it opens`, () => {
+      const steps = STORIES_NEW_HOMES[m.day].steps;
+      const room = steps.findIndex((s) => s.t === 'chatroom');
+      expect(room).toBeGreaterThan(0);
+      expect(steps.slice(room + 1, room + 7)).toEqual([
+        { t: 'set', key: MAKE_TOLD, value: 'true' },
+        { t: 'se', sound: 'sparkle' },
+        m.day > 4 ? { t: 'spellbook', learn: m.id } : { t: 'spellbook', learn: m.id, glow: true },
+        { t: 'say', who: 'OBOLON', text: `、、、{bati}が、『${m.name}』を、覚えた。` },
+        { t: 'say', who: 'OBOLON', text: WHAT[m.day] },
+        { t: 'caption', text: `{bati}が『${m.name}』を覚えた` },
+      ]);
+    });
+  }
+  for (const m of MAGICS.filter((x) => x.day >= 7)) {
     // M-R389: the book appears on day 4 after the learning (D05-S007), so day 4's own learning only glows
     it(`day ${m.day}: 『${m.name}』 right after OBOLON's 「ついに、${m.makes}を、作れるようになる。」`, () => {
       const steps = STORIES_NEW_HOMES[m.day].steps;
@@ -40,18 +57,18 @@ describe('M-R387: {bati} learns one magic on each planet', () => {
     expect(STORIES_NEW_HOMES[2].steps.some((s) => s.t === 'spellbook')).toBe(false);
     expect(STORIES_NEW_HOMES[3].steps.filter((s) => s.t === 'spellbook').every((s) => 'glow' in s && s.glow)).toBe(true);
   });
-  it('M-R389: day 4 (D05-S007) — the book appears after the first art is in Bluena, once, and is remembered', () => {
+  it('M-R389 / M-R401: day 4 (D05-S007) — the book appears after the first art, once, its telop, and is remembered', () => {
     const steps = STORIES_NEW_HOMES[4].steps;
     const scene = steps.findIndex((s) => s.t === 'scene' && s.id === 'D05-S007');
     const art = steps.findIndex((s, k) => k > scene && s.t === 'atelier');
     const want = at(steps, SPELLBOOK_LINES.want);
-    expect(want).toBe(art + 1);
-    expect(steps.slice(want, want + SPELLBOOK_APPEARS.length)).toEqual(SPELLBOOK_APPEARS);
+    expect(want).toBeGreaterThan(art);
+    expect(at(steps, SPELLBOOK_LINES.what)).toBeGreaterThan(want);
     expect(steps.filter((s) => s.t === 'spellbook' && 'intro' in s && s.intro === 'appear').length).toBe(1);
+    expect(steps.some((s) => s.t === 'caption' && s.text === 'スペルブックを手に入れた')).toBe(true);
     expect(steps.some((s) => s.t === 'set' && s.key === SPELLBOOK_SHOWN)).toBe(true);
-    // the keep line is said once, after the book (not inside the art's talk any more)
-    const atelier = steps[art];
-    expect(atelier.t === 'atelier' && atelier.lines?.some((l) => l.t === 'say' && l.text === SPELLBOOK_LINES.keep)).toBe(false);
+    expect(steps.some((s) => s.t === 'set' && s.key === 'f_spellbook')).toBe(true);
+    expect(SPELLBOOK_APPEARS.length).toBeGreaterThan(0);
   });
 });
 

@@ -1,6 +1,7 @@
 import { kimorinBack } from './kimorinBack';
 import { learnMagic, SPELLBOOK_APPEARS } from './magics';
 import type { Step } from './script';
+import { DAY4_LIGHT } from './days456';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D4_NEW, D4_STAMP, d4Atelier, journeyNotes, withNewHomes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
@@ -205,7 +206,10 @@ export const DAY4_BEFORE: Step[] = journeyNotes(4, DAY4_OLD);
  * story 2026-11-27 (M-R330): the day on the planet's NEW home — the script of now, word for word (story-sync checks
  * this one). Played only when the planet's switch is on (lib/planetHomes.ts, off by default).
  */
-export const DAY4_NEW_HOME: Step[] = journeyNotes(4, withNewHomes(DAY4_OLD, D4_NEW));
+/** M-R401 (client 2026-12-03): days 4–6 as one block, in day 3's shape (lib/onboarding/days456.ts) */
+export const DAY4_NEW_HOME: Step[] = DAY4_LIGHT;
+/** the day as written before M-R401 (kept for reference; not played) */
+export const DAY4_BEFORE_MR401: Step[] = journeyNotes(4, withNewHomes(DAY4_OLD, D4_NEW));
 
 /** the day as played: its steps of before, unchanged, until jupiter's switch is on */
 export const DAY4: Step[] = planetHomeIsNew('jupiter', PLANET_HOMES_ENV) ? DAY4_NEW_HOME : DAY4_BEFORE;

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlanetTemplateHome, type HomeEvent, type HomeStory, type TemplateMe } from '@/components/planetTemplate/PlanetTemplateHome';
 import { planetHooks } from '@/components/planetTemplate/planetHooks';
 import { getApi } from '@/lib/api';
-import { HOME_HAS_OSHI, HOME_SKY, type HomeStage } from '@/lib/onboarding/storyLayers';
+import { HOME_HAS_OSHI, HOME_SKY, type HomeStage, type StageHomePlanet } from '@/lib/onboarding/storyLayers';
 import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
 import { grooveRide, ridePopMs, samplePast, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
 import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
@@ -39,9 +39,9 @@ export function cypherHeardMs(pops: number): number {
  * (the sky is the sample's, as in the other story homes); {neo}'s own place and record stay hidden (M-R368: マイレコード
  * from the second visit), the sky is allowed from this first visit (M-R395).
  */
-export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { stage: HomeStage; waiting: boolean; pops?: number; neo: string; onDone: () => void }) {
+export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet = 'saturn' }: { stage: HomeStage; waiting: boolean; pops?: number; neo: string; onDone: () => void; /** M-R401: Jupiter / Mercury / Mars the same way, at the resident's place */ planet?: StageHomePlanet }) {
   const firstHome = HOME_HAS_OSHI.has(stage) ? 'oshi' : 'empty';
-  const view = useMemo(() => storyHome('saturn', 'takoyaki', { neo, firstHome }), [neo, firstHome]);
+  const view = useMemo(() => storyHome(planet, planet === 'saturn' ? 'takoyaki' : 'host', { neo, firstHome }), [planet, neo, firstHome]);
   const [who, setWho] = useState<Me | null>(null);
   useEffect(() => {
     let live = true;
@@ -56,14 +56,14 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { sta
   const me = useMemo<TemplateMe>(
     () => ({
       name: view.owner.name,
-      figure: SAMPLE_OWN_FIGURE('saturn'),
+      figure: SAMPLE_OWN_FIGURE(planet),
       back: ownBack(who), // client 2026-12-03: their own back only (lib/talk/ownBack.ts)
       dance: who?.chibiPic ?? '/planets/sample/dance-user.webp',
       chibi: who?.chibiPic ?? '/planets/sample/chibi-user.webp',
     }),
-    [view.owner.name, who],
+    [view.owner.name, who, planet],
   );
-  const hooks = useMemo(() => planetHooks('saturn', { load: (w) => songOf(null, w), sky: sampleSky('saturn'), me, past: async (x) => (x.works.length || x.mine ? x.works : samplePast(x)) }), [me]);
+  const hooks = useMemo(() => planetHooks(planet, { load: (w) => songOf(null, w), sky: sampleSky(planet), me, past: async (x) => (x.works.length || x.mine ? x.works : samplePast(x)) }), [me, planet]);
 
   // what the visitor did during this stage (counted afresh when a waiting stage starts)
   const [popped, setPopped] = useState(0);
@@ -134,7 +134,10 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { sta
     if (e === 'play' && stage === 'play') setCypher(true);
     if (e === 'played' && stage === 'play' && cypher) go();
     if (e === 'sky' && stage === 'pinch') go();
-    if (e === 'land' && stage === 'land') setLanded((n) => Math.max(n, 1));
+    if (e === 'land' && stage === 'land') {
+      if (planet === 'saturn') setLanded((n) => Math.max(n, 1));
+      else go();
+    }
   };
   const story = useMemo<HomeStory>(() => ({ sky: HOME_SKY.has(stage), playOnly: waiting && stage === 'play' && !cypher, dropIn: true, command }), [stage, waiting, cypher, command]);
   const hint = waiting && stage === 'pop' && popped === 0 ? 'タップしてみよう' : waiting && stage === 'land' ? (landed === 0 ? '気になる広場をタップしよう' : landed === 1 ? 'コロリンをタップしてみよう' : null) : null;
@@ -148,7 +151,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone }: { sta
       data-popped={popped}
       data-cypher={cypher ? '1' : '0'}
     >
-      <PlanetTemplateHome planet="saturn" view={view} me={me} hooks={hooks} onEvent={onEvent} firstVisit story={story} />
+      <PlanetTemplateHome planet={planet} view={view} me={me} hooks={hooks} onEvent={onEvent} firstVisit story={story} />
       {hint && (
         <div className="pb-safe pointer-events-none absolute bottom-6 left-1/2 z-[210] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-sm font-black text-white shadow" data-testid="story-home-telop">
           {hint}

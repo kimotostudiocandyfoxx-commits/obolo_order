@@ -77,5 +77,6 @@ export function unplayed(lines: ScriptLine[] = []): ScriptLine[] {
 
 /** the made words in a line: 〈{neo}が吹き込んだ言葉、そのまま〉〈{neo}の言葉〉〈{neo}の場面〉 */
 export function withWords(text: string, words: string): string {
-  return text.replace(/〈\{neo\}(が吹き込んだ言葉、そのまま|の言葉|の場面)〉/g, words || '……');
+  // M-R401: 〈スペル〉 (days 4–6) is the words cast, as 〈{neo}の言葉〉 was
+  return text.replace(/〈\{neo\}(が吹き込んだ言葉、そのまま|の言葉|の場面)〉|〈スペル〉/g, words || '……');
 }
