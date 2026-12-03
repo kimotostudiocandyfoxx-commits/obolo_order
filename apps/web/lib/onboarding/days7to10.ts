@@ -123,6 +123,7 @@ export const DAY7_LIGHT: Step[] = [
   // はじめての番組は、ひとりでに金星へ：カードが小さなラジオになって画面の上へ。まわりに電波の輪
   say('バティ', '金星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
+  { t: 'spark', image: 's/fly-radio' }, // the first work flying off to 金星 (client 2026-12-03)
   say('OBOLON', '、、、無事に、金星へ、飛んだな。'),
   { t: 'label', id: 'd7v-noflight' },
 
