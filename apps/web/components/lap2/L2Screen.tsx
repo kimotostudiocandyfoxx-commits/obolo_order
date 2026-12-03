@@ -127,15 +127,6 @@ const PANELS: Record<Exclude<L2What, `m-${string}`>, Panel> = {
   library: { title: 'my図書館', options: [OK('この図書館にする', { library: 'true', has_book: 'no' }), OK('今はここで止める', { library: 'hold' })] },
   'owl-send': { title: '届ける', options: [OK('飛ばす', { sent_book: 'send' }), OK('今は、棚に置いておく', { sent_book: 'keep' })] },
   'kimorin-owl': { caption: '『天才の一生』', body: ['KIMORIN⭐︎は、生まれた。', '天才だった。', '今も、天才である。'], options: [OK('本を閉じる')] },
-  game: {
-    title: '『キモリンの帰り道』',
-    body: ['じいちゃんに、土産話を届けよう', '分かれ道。立て札：『←坂の道』『川の道→』『まっすぐ：たこ焼き屋の前』'],
-    options: [
-      { label: '坂の道', answers: { road: 'slope' }, then: { caption: '細い坂のまん中に、猫が寝ている。しゃがんで待つ。猫があくびして、どく', options: [OK('じいちゃんの家へ')], body: ['じいちゃん「おかえり。で、どこから話す？」', 'KIMORIN「坂の猫の話から！」'] } },
-      { label: '川の道', answers: { road: 'river' }, then: { caption: '橋のまん中で、川面に夕日がゆれている', options: [OK('じいちゃんの家へ')], body: ['じいちゃん「おかえり。で、どこから話す？」', 'KIMORIN「川の夕日の話から！」'] } },
-      { label: 'たこ焼き屋の前', answers: { road: 'tako' }, then: { caption: '店主が、一個おまけしてくれる', options: [OK('じいちゃんの家へ')], body: ['じいちゃん「おかえり。で、どこから話す？」', 'KIMORIN「おまけのたこ焼きの話から！」'] } },
-    ],
-  },
   'round-cards': { title: 'ひと巡り', body: ['月・土星・木星・水星・火星・金星・天王星・海王星。作ったものだけが、カードになって並ぶ。'], options: [OK()] },
   route: { title: '地図', body: ['地球→月→土星→木星→水星→火星→金星→天王星→海王星→地球'], options: [OK()] },
   switchboard: { title: '連絡室', body: ['壁一面の古い交換台。まん中に{neo}の名札。隣に『ダチ　KIMORIN⭐︎』『ダチ　{inviter}』。'], options: [OK()] },

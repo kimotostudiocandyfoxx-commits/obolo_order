@@ -142,7 +142,7 @@ export const JOURNEY: readonly JourneyDayMeta[] = [
   { day: 7, planet: 'venus', guides: ['KIMORIN', 'ボスG', 'ハットG', 'ロングG'], title: '金星へ', beats: ['金星に行く', 'ボスGたちに出会う', 'かんたんDJで自分の曲を回す', '〔🎤 見せる〕でダチに届ける'] },
   // M-R341: the three outer planets, before becoming Obolo Order
   { day: 8, planet: 'pluto', guides: ['KIMORIN', 'クロコパトラ'], title: '冥王星へ', beats: ['冥王星に行く', 'クロコパトラに出会う', '月の工房でお話を書く', '〔公開する〕で空に灯す'] },
-  { day: 9, planet: 'neptune', guides: ['KIMORIN', 'オニモンク'], title: '海王星へ', beats: ['海王星に行く', 'オニモンクに出会う', '『ナガレを越えて』で遊ぶ', '月の工房でゲームを作る'] },
+  { day: 9, planet: 'neptune', guides: ['KIMORIN', 'オニモンク'], title: '海王星へ', beats: ['海王星に行く', 'オニモンクに出会う', '貝の館のゲームを3つさわる', '月の工房でゲームを作る'] },
   { day: 10, planet: 'uranus', guides: ['KIMORIN', 'MONBAN'], title: '天王星へ', beats: ['天王星に行く', 'MONBANに出会う', '月の工房でグッズを作ってお店に並べる', 'obolo商店を見る（本物の注文はObolo Orderになってから）'] },
 ];
 

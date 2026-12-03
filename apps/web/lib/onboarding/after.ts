@@ -288,7 +288,7 @@ export const M_PLUTO: Step[] = [
 // 会員になって、3日目 — 海王星（ゲームの星）
 // ---------------------------------------------------------------------------------------------------------------
 export const M_NEPTUNE: Step[] = [
-  // M-NEPTUNE-S001 深海の都／『ナガレを越えて』
+  // M-NEPTUNE-S001 深海の都（L2-NEPTUNE-S001）
   { t: 'scene', id: 'M-NEPTUNE-S001' },
   { t: 'bgm', track: 'morning' },
   { t: 'still', image: 's/pluto-plain' }, // 〔背景 pluto-plain〕 (the ice plain of the day before)
@@ -301,26 +301,17 @@ export const M_NEPTUNE: Step[] = [
   // 深い青の海王星、白い嵐の渦→潜水艇が沈んでいく→海の底のネオン→沈んだ都（s/neptune-town stands in: no deep-sea picture yet）
   ...rocket('海王星に着いた', 's/neptune-town'),
   { t: 'bgm', track: 'night' },
-  // 都のまん中に、巻き貝の形の建物。入口のまわりだけ、ネオンが灯っている。看板『ナガレを越えて』／潜水艇の中の札
+  // 灯りの入った貝の館が、いくつも並ぶ（館ごとにゲームがある）／潜水艇の中の札
   { t: 'notice', text: '『ようこそ、Obolo Order。ここは、ゲームの星。深海の都の、結社のゲームセンター。建物の一つ一つが、遊びの館。何度でも、潜りに来ていい。』' },
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……海の底に、遊ぶためだけの都、ですか。' },
   { t: 'sprite', image: null },
-  // 巻き貝の館の奥の丸い部屋。壁いっぱいの画面に、すごろくの地図。星のマスが並び、灰色の嵐がゆっくり回っている
-  { t: 'still', image: 's/neptune-islands', fade: 0.8 },
-  { t: 'notice', text: '『ナガレを越えて』｜結社が作った、遊べる見本です。主人公は、{neo}の小さな姿。1ステージ1〜2分。失敗しても、その場からやり直せます。結果は「クリア」だけが出ます。遊ぶのに、マナは使いません' },
-  { t: 'choice', key: 'neptune_pick', options: [{ label: '遊んでみる', goto: 'n-trial' }, { label: '今は、見るだけ', goto: 'n-none' }] },
-  { t: 'label', id: 'n-trial' },
-  // 地図の土星のマスに、小さな{neo}が乗る → 土星のステージ（〈次〉〈まだ見てるの？〉…）→ コロリンが歌う → 〔画面：クリア〕
-  { t: 'l2', what: 'm-nagare' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '……{neo}の声で、遊べた！' },
-  { t: 'goto', id: 'n-join' },
-  { t: 'label', id: 'n-none' },
-  { t: 'set', key: 'f_m_neptune_trial', value: 'none' },
+  // M-R406 (client 2026-12-03, L2-NEPTUNE-S002): 『ナガレを越えて』 is gone — ゲームを3つ、さわってみよう on the shell houses
+  // (as day 9's M-NEPTUNE-S002): a house tapped plays its game; three touched → on. No mana, no scores kept
+  { t: 'homestage', planet: 'neptune', stage: 'pop', pops: 3 },
+  { t: 'set', key: 'f_l2_neptune_touched', value: 'true' },
   { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……では、また今度。館は、逃げませんね。' },
-  { t: 'label', id: 'n-join' },
+  { t: 'say', who: 'KIMORIN', text: '……館ごとに、遊びが、違うのですね。' },
   { t: 'sprite', image: null },
 
   // M-NEPTUNE-S002 {neo}のゲームを作る

@@ -26,7 +26,7 @@ export type L2What =
   | 'm-goods' | 'm-publish-goods' | 'm-shop' | 'm-shop-locked'
   | 'm-story-seed' | 'm-story-cards' | 'm-story-write' | 'm-picturebook' | 'm-publish-book'
   | 'm-book-from' | 'm-book-continue' | 'm-book-food' | 'm-book-detail'
-  | 'm-nagare' | 'm-game-seed' | 'm-game-cards' | 'm-game-play' | 'm-publish-game'
+  | 'm-game-seed' | 'm-game-cards' | 'm-game-play' | 'm-publish-game'
   // the old second journey's screens
   | 'ask' | 'relook'
   | 'dachi-rules' | 'invite' | 'plaza' | 'relay' | 'compass-kimorin' | 'compass-song'
@@ -35,5 +35,4 @@ export type L2What =
   | 'kimorin-ten' | 'theater'
   | 'booth' | 'kimorin-mix'
   | 'novel' | 'kimorin-life' | 'picturebook' | 'library' | 'owl-send' | 'kimorin-owl'
-  | 'game'
   | 'round-cards' | 'route' | 'switchboard' | 'comms';

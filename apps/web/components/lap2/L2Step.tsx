@@ -7,7 +7,6 @@ import type { LessonApi } from '@/lib/onboarding/lessonApi';
 import type { StoryVars } from '@/lib/onboarding/script';
 import { BatiAsk } from './BatiAsk';
 import { DaydreamJacket } from './DaydreamJacket';
-import { NagareTrial } from '@/components/neptune/NagareTrial';
 import { L2Screen } from './L2Screen';
 import { PlaceSong } from './PlaceSong';
 import { PlazaMaker } from './PlazaMaker';
@@ -86,8 +85,6 @@ export function L2Step({
       return <OwlSend neo={v.neo || v.name} face={v.lookChibi || v.look} onDone={onDone} />;
     case 'kimorin-owl':
       return <KimorinOwl face={spriteUrl('kimorin-face')} onDone={onDone} />;
-    case 'game':
-      return <NagareTrial neo={v.neo || v.name} face={v.lookChibi || v.look} art={v.made?.stickers?.find((x) => x.url)?.url ?? null} onDone={onDone} />;
     case 'booth':
       return (
         <VenusLesson
