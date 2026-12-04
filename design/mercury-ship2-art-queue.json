@@ -1,0 +1,149 @@
+{
+ "note": "依頼主 2026-12-04：水星の船（家のホームの小さい船と再生画面の大きい船が同じ）。2日目に選んだ好きな星ごとに1つずつ、豪華で不思議でおしゃれな船（星はさりげない印だけ）。船体は真珠白（アプリが好きな色で染める）、飾りは金。緑背景で描いて切り抜く（scripts/planet-home/mercury-ships.py）。それと水星のホームの夜の海（切り絵の背景）。実行：Actions の「UI art」を queue=design/mercury-ship2-art-queue.json。",
+ "dir": "../../../design/cast/mercury-ship2",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "items": [
+  {
+   "id": "ship-mercury",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a starlight clipper: a slender elegant sailing ship with tall curved bows and a small tiered cabin, strings of tiny star lamps along its rigging; a small sun emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-venus",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a royal gold yacht with a domed glass lounge cabin and sweeping art-deco curves, rose-gold glow; a small heart-shaped emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-earth",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a mystic lantern galleon: an ornate wooden-and-gold galleon with a small pagoda-roofed cabin, rows of round paper lanterns and glowing speaker portholes; a small blue-green globe emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-mars",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a sakura pagoda junk: an elegant oriental junk ship with a two-tiered pagoda cabin, sakura blossom garlands and red silk tassels; a small red star emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-jupiter",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a grand palace ship: a wide majestic ship with a palace cabin with columns and a dome, banners and many warm windows; a small striped orb emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-saturn",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: an aurora sailship: a graceful ship whose hull curves like a crescent, with a gentle glowing halo ring floating above its cabin and aurora-coloured lamp light; a small ringed-planet emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-uranus",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a crystal sail ship: a fantasy ship with faceted crystal ornaments and glass lanterns that sparkle, a gazebo-like crystal cabin; a small pale-teal gem emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-pluto",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a moonlit gondola-DJ barge: a long elegant gondola-like barge with a curled prow and stern, a canopy cabin hung with moon-shaped lanterns; a small crescent emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-neptune",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a coral palace ship: a ship with flowing shell-shaped curves, pearl and coral ornaments and a small seashell cabin roof, soft aqua lamp glow; a small trident emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 45% of the picture's width. The ship's main paintwork (the hull and the cabin walls) is a smooth PEARL-WHITE lacquer (light, almost white, softly shaded), so it can be tinted later; all trims, railings, carvings and ornaments are polished GOLD; warm glowing lanterns and glowing round speaker portholes along the hull. On the front deck, below the sail, an empty open stage area lit by warm spotlights where a DJ could stand (keep it empty: no table, no turntable, no people). Seen from the front and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn (the ship alone). Mysterious, fantastical, stylish and luxurious, like a ship from a premium Japanese anime feature film, rich detail, glowing magical lights, in exactly the painterly look of the reference picture. Plain solid pure green background (#00FF00) all around the ship, no sea, no sky, no shadow on the background, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "bg-mercury-night",
+   "refs": [
+    "apps/web/public/planets/bg-mercury.webp"
+   ],
+   "prompt": "A night sea in a layered PAPER-CUT (kirie / felt paper craft) style: many layers of cut paper with soft shadows between them giving depth, a big round pale moon, ribbons of aurora in purple and teal flowing across a deep navy sky full of small paper stars, far away on the horizon delicate silhouettes of paper castles and towers, and in front layered paper waves in navy, teal and violet with soft glowing edges. The middle of the picture is calm open water (where ships will sail later), the details stay at the top and the bottom edges. Dreamy, elegant and magical, rich but calm colours, a premium illustration. Vertical 9:16 picture. No ships, no boats, no people, no characters, no animals, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false
+  }
+ ]
+}
