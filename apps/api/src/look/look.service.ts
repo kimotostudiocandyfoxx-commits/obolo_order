@@ -20,6 +20,7 @@ import type { JobQueue } from '../infra/queue';
 import { BATI_BIRTH_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, QUEUE } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
 import { activeBati, batiList, columnsOf, keepLook, lookHistory, type BatiRecord } from './batis';
+import { countTry, keepSet, keptOf, keptSet, keptUses, mayPaintSet, pruneKept, restoreSlots, seedFromSlots, SET_TRIES, urlsOf, type LookSet } from './kept';
 import { MediaService } from '../media/media.service';
 import { findPart, storedTalk, talkBlinkPrompt, talkMouthPrompt, TALK_PART_FACES, talkFacePrompt, type TalkWho } from './talk';
 import { day9At, toMe } from '../users/users.service';
@@ -259,6 +260,36 @@ export class LookService {
     const s = costScope.get();
     if (!s?.paid || s.kind !== 'profileLook' || !s.job) return;
     for (const url of urls) await this.kv.set(`look:paid:${url}`, s.job, LookService.PAID_TTL).catch(() => undefined);
+  }
+
+  /** the member's story changed by `fn` from its newest state (one write) */
+  private async editStory(userId: string, fn: (j: Record<string, string>) => Record<string, string>) {
+    const cur = await this.user(userId);
+    const [nu] = await this.db.write
+      .update(users)
+      .set({ onboardingJson: fn({ ...((cur.onboardingJson ?? {}) as Record<string, string>) }), updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return nu;
+  }
+
+  /**
+   * client 2026-12-04 (kept.ts): before a set of the worn look is painted — its kept pictures go back into the worn slots
+   * instead ('kept'), or its tries are spent ('spent'), or one more painting is counted now ('paint')
+   */
+  private async gateSet(userId: string, look: string, set: LookSet, slots: (kept: string) => Record<string, string>): Promise<'kept' | 'spent' | 'paint'> {
+    const j = ((await this.user(userId)).onboardingJson ?? {}) as Record<string, string>;
+    const kept = keptSet(j, look, set);
+    if (kept) {
+      await this.editStory(userId, (x) => ({ ...x, ...slots(kept) }));
+      return 'kept';
+    }
+    if (!mayPaintSet(j, look, set)) {
+      this.log.warn(`look ${set} of ${userId}: ${SET_TRIES} paintings for this look already — not painted again`);
+      return 'spent';
+    }
+    await this.editStory(userId, (x) => countTry(x, look, set));
+    return 'paint';
   }
 
   private async user(userId: string) {
@@ -520,6 +551,9 @@ export class LookService {
     if (!u.avatarUrl) throw apiError(HttpStatus.CONFLICT, 'NO_LOOK', 'No look yet');
     const j = (u.onboardingJson ?? {}) as Record<string, string>;
     if (j[`look.${kind}`] && j[`look.${kind}.of`] === u.avatarUrl) return toMe(u);
+    // client 2026-12-04: once per look (kept.ts) — a look worn again gets its kept picture back, nothing is painted
+    const gate = await this.gateSet(userId, u.avatarUrl, kind, (kept) => ({ [`look.${kind}`]: kept, [`look.${kind}.of`]: u.avatarUrl! }));
+    if (gate !== 'paint') return toMe(await this.user(userId));
     const src = await this.current(userId, u.avatarUrl);
     if (!src) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Look not found');
     // client 2026-11-25: part of the look's profileLook making (its price covers the standee and the chibi)
@@ -531,7 +565,7 @@ export class LookService {
     const cur = ((await this.user(userId)).onboardingJson ?? {}) as Record<string, string>;
     const [nu] = await this.db.write
       .update(users)
-      .set({ onboardingJson: { ...cur, [`look.${kind}`]: m.url, [`look.${kind}.of`]: u.avatarUrl }, updatedAt: new Date() })
+      .set({ onboardingJson: keepSet({ ...cur, [`look.${kind}`]: m.url, [`look.${kind}.of`]: u.avatarUrl }, u.avatarUrl, kind, m.url), updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
     return toMe(nu);
@@ -568,7 +602,10 @@ export class LookService {
     const icon = kept?.icon ?? (origin ? await this.roundIcon(userId, url, origin).catch(() => null) : null);
     if (icon) hist = hist.map((h) => (h.url === url ? { ...h, icon } : h));
     const now = await this.user(userId);
-    const j = { ...(now.onboardingJson ?? {}) } as Record<string, string>;
+    // client 2026-12-04 (kept.ts): the sets of the look taken off are kept for it, those of looks that left the history
+    // go, and the sets kept for the look put on go back into the worn slots (nothing of them is painted again)
+    const pruned = pruneKept(seedFromSlots({ ...(now.onboardingJson ?? {}) } as Record<string, string>, now.avatarUrl), new Set(hist.map((h) => h.url)));
+    const j = { ...pruned.story, ...restoreSlots(pruned.story, url) } as Record<string, string>;
     j['look.history'] = JSON.stringify(hist);
     if (icon) j['look.icon'] = icon;
     else delete j['look.icon'];
@@ -587,7 +624,7 @@ export class LookService {
       .set({ avatarUrl: url, onboardingJson: j, ...(dropped.length ? { planetFigures: store } : {}), ...(chibi ? { chibiPicUrl: chibi } : {}), updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
-    for (const d of dropped) await this.media.removeByUrl(userId, d).catch(() => undefined);
+    for (const d of [...dropped, ...pruned.dropped]) await this.media.removeByUrl(userId, d).catch(() => undefined);
     // client 2026-11-25: a look chosen before the first look is confirmed: its pictures are the first look's making
     const confirmed = lookConfirmedOf(nu);
     if (!confirmed && isNew) await this.kv.set(`look:paid:${url}`, firstLookKey(userId), LookService.PAID_TTL).catch(() => undefined);
@@ -615,6 +652,7 @@ export class LookService {
     } catch {
       /* an unreadable talk look: just dropped */
     }
+    for (const e of Object.values(keptOf(j))) for (const x of urlsOf(e)) urls.add(x);
     // (the first look's confirmation stays: it was paid for; a new look after it is a change)
     for (const k of Object.keys(j)) if ((k.startsWith('look.') && !k.startsWith(LOOK_CONFIRMED_KEY)) || k === 'talk.me' || /^d\d+\.look$/.test(k)) delete j[k];
     // client 2026-11-25: the planet figures (and the Saturn mini figure) were made from the look: they go too
@@ -1289,6 +1327,11 @@ export class LookService {
       u = await this.user(userId);
     }
     const j1 = (u.onboardingJson ?? {}) as Record<string, string>;
+    // client 2026-12-04: your own look's talk pictures once per look (kept.ts) — a look worn again gets them back
+    if (who === 'me') {
+      const gate = await this.gateSet(userId, of, 'talk', (kept) => ({ 'talk.me': kept }));
+      if (gate !== 'paint') return;
+    }
     const stand = who === 'me' ? (j1['look.standee.of'] === of ? j1['look.standee'] : null) || of : of;
     const png = await this.media.bytesByUrl(userId, stand);
     if (!png) return;
@@ -1354,7 +1397,10 @@ export class LookService {
     if ((who === 'me' ? cur.avatarUrl : cur.batiImageUrl) !== of) return;
     await this.db.write
       .update(users)
-      .set({ onboardingJson: { ...((cur.onboardingJson ?? {}) as Record<string, string>), [`talk.${who}`]: JSON.stringify(look) }, updatedAt: new Date() })
+      .set({
+        onboardingJson: ((x: Record<string, string>) => (who === 'me' ? keepSet(x, of, 'talk', x['talk.me']) : x))({ ...((cur.onboardingJson ?? {}) as Record<string, string>), [`talk.${who}`]: JSON.stringify(look) }),
+        updatedAt: new Date(),
+      })
       .where(eq(users.id, userId));
   }
 
@@ -1370,6 +1416,9 @@ export class LookService {
     if (j['look.back'] && j['look.back.of'] === u.avatarUrl) return toMe(u);
     // client 2026-11-27: a back view whose cut-out failed every retry for this look is not painted again and again
     if (cutFailsOf(j[LOOK_BACK_CUTFAIL], u.avatarUrl).back) return toMe(u);
+    // client 2026-12-04: once per look (kept.ts)
+    const gate = await this.gateSet(userId, u.avatarUrl, 'back', (kept) => ({ 'look.back': kept, 'look.back.of': u.avatarUrl! }));
+    if (gate !== 'paint') return toMe(await this.user(userId));
     const standee = j['look.standee.of'] === u.avatarUrl ? j['look.standee'] : null;
     const png = await this.media.bytesByUrl(userId, standee ?? u.avatarUrl);
     if (!png) return toMe(u);
@@ -1397,12 +1446,10 @@ export class LookService {
       return toMe(cur);
     }
     const old = (cur.onboardingJson as Record<string, string> | null)?.['look.back'];
-    const [nu] = await this.db.write
-      .update(users)
-      .set({ onboardingJson: { ...((cur.onboardingJson ?? {}) as Record<string, string>), 'look.back': m.url, 'look.back.of': u.avatarUrl }, updatedAt: new Date() })
-      .where(eq(users.id, userId))
-      .returning();
-    if (old && old !== m.url) await this.media.removeByUrl(userId, old).catch(() => undefined);
+    const next = keepSet({ ...((cur.onboardingJson ?? {}) as Record<string, string>), 'look.back': m.url, 'look.back.of': u.avatarUrl }, u.avatarUrl, 'back', m.url);
+    const [nu] = await this.db.write.update(users).set({ onboardingJson: next, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    // (the back of another look kept for it stays)
+    if (old && old !== m.url && !keptUses(next, old)) await this.media.removeByUrl(userId, old).catch(() => undefined);
     return toMe(nu);
   }
 

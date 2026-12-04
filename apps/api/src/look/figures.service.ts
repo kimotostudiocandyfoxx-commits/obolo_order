@@ -69,6 +69,9 @@ export class PlanetFiguresService {
   /** the job of one look's figures (`again`: the backfill, a new key so a finished job of the same look does not swallow it) */
   async enqueue(userId: string, origin: string, look: string, paid?: JobPayloads['look.figures']['paid'], again = false): Promise<void> {
     const key = `figures-${userId}-${look}${again ? `-${Date.now()}` : ''}`;
+    // client 2026-12-04: `again` is the operators' backfill only (admin token) — logged; the job still paints only the
+    // figures of this look not made yet and within their tries (figuresToMake / FIGURE_TRIES), never a made one again
+    if (again) this.log.log(`figures again (admin backfill) for ${userId}: only the missing ones, within their tries`);
     await this.queue.enqueue('look.figures', { userId, origin, look, ...(paid ? { paid } : {}) }, { dedupeKey: key }).catch(() => undefined);
   }
 
