@@ -330,22 +330,21 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'cam', move: 'out' },
   { t: 'still', image: 's/mars-screens', fade: 1 },
   // client 2026-12-03: ヒポキン's welcome cut — straight to the town screens
-  // 町じゅうの塔の画面が、いっせいに白く光る。どの画面にも、3、2、1 → MISAKO⭐︎の新曲のMV（はじまりの物語 約10秒→曲
-  // 約1分→おわりの物語 約10秒。ミサコ・ハードトランスのソロ）. Neither the song nor the MV is made yet: MISAKO_MV is a
-  // placeholder (her poster for a few seconds), and the white screens are the pink still of before (design/misako-art-queue.json)
+  // 町じゅうの塔の画面が、いっせいに白く光る → M-R411 (client 2026-12-04): MISAKO⭐︎の新曲のサビだけ（5〜10秒、カウントも
+  // 〔スキップ〕もなし。動画を強制して見せない — MV ぜんぶは D07-S003、彼女のシアターで）. Neither the song nor the MV is made
+  // yet: MISAKO_MV is a placeholder (her poster), and the white screens are the pink still of before (design/misako-art-queue.json)
   { t: 'sprite', image: null },
   { t: 'still', image: 's/d6-mars-pink', fade: 0.4 },
   { t: 'se', sound: 'sparkle' },
   { t: 'bgm', track: null, fade: 1 },
-  // 初めて見る時は〔スキップ〕なし（M-R401。火星のホームでMISAKOのUFOをタップした2回目からは、スキップあり）
-  { t: 'song', id: 'misako', noSkip: true },
-  set('f_d07_misako_mv'),
+  { t: 'song', id: 'misako', noSkip: true, sabi: true },
+  set('f_d07_misako_sabi'),
   { t: 'bgm', track: 'mars-play' },
   { t: 'still', image: 's/mars-screens', fade: 0.6 },
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', '……すごい。'),
   say('KIMORIN', 'でも、あの人、、、どこかで、、、'),
-  say('？？？', 'あら、もう観たの。', { voice: 'MISAKO⭐︎' }),
+  say('？？？', 'あら、サビだけで、もう、しびれたの？', { voice: 'MISAKO⭐︎' }),
   // ふり返る。赤い砂の上に、小柄なおばあさんが、ふわりと浮いている。白い光の衣、うっすらと後光、手のひらに小さな水晶、丸いサングラス
   { t: 'se', sound: 'glint' },
   { t: 'still', image: 's/mars-sand', fade: 0.4 }, // 赤い砂の上（client 2026-12-03）
@@ -370,8 +369,12 @@ export const DAY6_LIGHT: Step[] = [
   // client 2026-12-03: the residents' home talk and tap lines cut (ヒポキン, the resident's 「推しなさい」)
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'ヒポキン、MISAKO⭐︎が、推しになった', bond: true },
-  // テロップ：タップしてみよう → MISAKOのUFOが光る。タップすると、空いっぱいに、さっきのMV（2回目なので〔スキップ〕あり）
-  { t: 'homestage', planet: 'mars', stage: 'pop', pops: 1 },
+  // M-R411 / M-R412 (client 2026-12-04) 「はじめてのシアター」: テロップ：タップしてみよう → MISAKOのUFOが光る。タップすると、
+  // 今までどおり作品（MISAKOの新曲のMV。空いっぱいには流さない）と〔シアターで観る〕〔とじる〕 → テロップ：〔シアターで観る〕を
+  // 押してみよう（押すまで先へ進まない）→ ワープ →「MISAKO⭐︎のシアター」で、着いた瞬間に MV が流れる → 〔もどる〕でホームへ
+  // (最後まで観ても途中でもいい。最後まで観た時は f_d07_misako_mv — StorySaturnHome / Theater)
+  { t: 'homestage', planet: 'mars', stage: 'theater' },
+  set('f_d07_theater'),
   set('f_d07_touched'),
   { t: 'homestage', planet: 'mars', stage: 'pinch' },
   { t: 'homestage', planet: 'mars', stage: 'land' },

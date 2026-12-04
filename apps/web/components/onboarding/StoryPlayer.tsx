@@ -2254,7 +2254,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {started && step?.t === 'song' && (
-        <MikieDrillMv key={i} id={step.id} muted={muted} onDone={next} skip={!step.noSkip} />
+        <MikieDrillMv key={i} id={step.id} muted={muted} onDone={next} skip={!step.noSkip && !step.sabi} sabi={step.sabi} />
       )}
       {started && step?.t === 'made' && step.what === 'film' && <FilmReel made={v.made ?? {}} neo={v.neo || v.name} muted={muted} onDone={next} />}
       {started && step?.t === 'made' && step.what === 'mv' && (
@@ -2375,6 +2375,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           pops={homeNow.pops}
           planet={homeNow.planet}
           neo={v.neo || v.name || ''}
+          onFlag={(key) => remember(key, 'true')}
           onDone={() => {
             if (steps[iRef.current]?.t === 'homestage') run(iRef.current + 1);
           }}

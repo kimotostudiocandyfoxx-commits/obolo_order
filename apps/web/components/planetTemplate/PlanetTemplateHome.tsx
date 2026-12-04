@@ -39,6 +39,7 @@ import {
   peopleOf,
   type HomePerson,
 } from "@/lib/planetTemplate/people";
+import { hasPlayShow } from "@/lib/planetTemplate/playShow";
 import { SAMPLE_OWN_FIGURE } from "@/lib/planetTemplate/sample";
 import { nameFont, shadesOf } from "@/lib/planetTemplate/saturn";
 import {
@@ -48,6 +49,8 @@ import {
 } from "@/lib/planetTemplate/pinch";
 import { armPlanetSound, clubBeat, setHomeMusic, soundScope } from "@/lib/planetTemplate/sfx";
 import { homeMusicOf } from "@/lib/planetTemplate/sound";
+import { GoodsShow } from "./GoodsShow";
+import { goodsShowItems } from "@/lib/planetTemplate/goodsShow";
 import { PlayView, type PlayStage } from "./PlayView";
 import { Profile, type ProfileMiddleSlot, type ProfilePerson } from "./Profile";
 import {
@@ -821,6 +824,8 @@ export function PlanetTemplateHome({
       <TopBar planet={planet} onSwitch={onSwitchPlanet} />
       {/* M-R395: only ▶ can be pressed (a clear sheet over the rest; ▶ above it glows) */}
       {story?.playOnly && !playing && <div className={s.storyBlock} data-testid="story-block" onPointerDown={(e) => e.stopPropagation()} />}
+      {/* client 2026-12-04 (M-R412): ▶ only on Saturn, Jupiter and Uranus (lib/planetTemplate/playShow.ts) */}
+      {hasPlayShow(planet) && (
       <button
         type="button"
         className={`${s.play} ${playing ? s.on : ""} ${story?.playOnly && !playing ? s.beckon : ""}`}
@@ -836,8 +841,24 @@ export function PlanetTemplateHome({
           )}
         </svg>
       </button>
+      )}
 
-      {playing && (
+      {/* client 2026-12-04 (M-R412): Uranus's ▶ is a goods show — one item at a time from the shelf; a tap opens it */}
+      {playing && planet === "uranus" && (
+        <GoodsShow
+          items={goodsShowItems(playing)}
+          onPick={({ person, work }) => {
+            setPlaying(null);
+            snd.current.cue(planet, "profileWork");
+            setOpened({ person, work, seatN: null, from: null });
+          }}
+          onEnd={(finished) => {
+            setPlaying(null);
+            if (finished && cfg.play.doneLine) toast(cfg.play.doneLine);
+          }}
+        />
+      )}
+      {playing && planet !== "uranus" && (
         <PlayView
           cfg={cfg}
           people={playing}

@@ -2,6 +2,26 @@ import type { HomePlanet, HomeWork, PlanetHomeView } from '@obolo/shared';
 import { castAround, castByKey, castWork, withKimorinName } from './castWorks';
 import { KIMORIN, MIKIE, rosterDayOf } from './roster';
 import { templateSample } from './sample';
+import { MISAKO_MV } from '../onboarding/lap2/mars';
+import { MISAKO_WORK_ID } from '../player/theater';
+
+/** M-R411 (D07-S003): MISAKO⭐︎'s UFO and her new MV — her stand-in figure until her art is made (design/misako-art-queue.json) */
+export const MISAKO_FIGURE = '/planets/sample/fig-mars-misako.webp';
+export function misakoStoryWork(now: number): HomeWork {
+  return {
+    id: MISAKO_WORK_ID,
+    kind: 'planet_post',
+    author: { id: 'story-MISAKO⭐︎', name: 'MISAKO⭐︎', pic: null, figure: MISAKO_FIGURE },
+    rel: 'oshi',
+    text: '',
+    title: MISAKO_MV.title,
+    url: MISAKO_MV.video ?? MISAKO_MV.src,
+    thumbUrl: MISAKO_MV.poster,
+    seconds: MISAKO_MV.video || MISAKO_MV.src ? null : MISAKO_MV.holdSeconds,
+    flownAt: new Date(now - 30_000).toISOString(),
+    demo: true,
+  };
+}
 
 /**
  * The new planet homes inside the story (days 3–7, story session M-R330): the people the script names, on the sample
@@ -87,7 +107,8 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
   const kimorin = (rel: HomeWork['rel'], n = '') => withKimorinName(scripted(planet, KIMORIN.pic, `st-${planet}-kimorin${n}`, rel, k, now), day);
   /** one work each of the day's oshi, in the roster's order (their own) */
   const oshi = (skip: string[] = []) => castAround(planet as HomePlanet, { day, ordered: false }, now - 2 * 3600_000).filter((w) => w.rel === 'oshi' && !skip.includes(w.author.name));
-  if (o.firstHome) return { ...sample, owner: { id: 'story-neo', name: o.neo || 'あなた' }, own: [], around: o.firstHome === 'empty' ? [] : oshi(), far: [] };
+  // M-R411: on Mars MISAKO⭐︎ comes first with her new MV (D07-S003, her UFO glows; she is not in the roster until her art is made)
+  if (o.firstHome) return { ...sample, owner: { id: 'story-neo', name: o.neo || 'あなた' }, own: [], around: o.firstHome === 'empty' ? [] : [...(planet === 'mars' ? [misakoStoryWork(now)] : []), ...oshi()], far: [] };
   if (place !== 'neo') {
     // the resident's place: KIMORIN⭐︎ (pushed), and the story's cast met so far (never the hosts themselves).
     // M-R386 (client 2026-12-01): on the first Saturn visit the inviter's own kororin comes first when they have flown one

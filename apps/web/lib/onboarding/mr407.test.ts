@@ -52,7 +52,13 @@ describe('M-R407 (client 2026-12-04)', () => {
     const d6 = STORIES[6].steps;
     expect(says(d6, 'MISAKO⭐︎')).toContain('KIMORIN⭐︎。ほら、売れそうになった。');
     expect(says(d6, 'MIKIE⭐︎DRILL')).toEqual([]);
-    expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_misako_mv')).toBe(true);
+    // M-R411: the town screens show only the chorus; the whole MV is watched in her theater (f_d07_misako_mv is set by the
+    // theater when it is watched to its end — StorySaturnHome / Theater)
+    expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_misako_sabi')).toBe(true);
+    expect(d6.some((s) => s.t === 'song' && s.id === 'misako' && s.sabi)).toBe(true);
+    expect(d6.some((s) => s.t === 'homestage' && s.planet === 'mars' && s.stage === 'theater')).toBe(true);
+    expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_theater')).toBe(true);
+    expect(says(d6, '？？？')).toEqual(['あら、サビだけで、もう、しびれたの？']);
     expect(d6.some((s) => s.t === 'set' && /mikie/.test(s.key))).toBe(false);
   });
 

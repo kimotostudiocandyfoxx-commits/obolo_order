@@ -40,11 +40,25 @@ export const MIKIE_DRILL_MV: { video: string | null; poster: string; src: string
  * the MV is made yet (the story session makes them): until then a placeholder — her poster (a stand-in picture, see
  * design/misako-art-queue.json) for a few seconds, no sound. Put the URLs here when they are made.
  */
-export const MISAKO_MV: { video: string | null; poster: string; src: string | null; title: string; lines: { who: string; text: string }[]; /** the placeholder's length (no MV, no song) */ holdSeconds: number } = {
+export const MISAKO_MV: {
+  video: string | null;
+  poster: string;
+  src: string | null;
+  title: string;
+  lines: { who: string; text: string }[];
+  /** the placeholder's length (no MV, no song) */
+  holdSeconds: number;
+  /** M-R411: where the chorus starts in the MV / song (seconds; null until it is made: the town screens show the poster) */
+  sabiAt: number | null;
+} = {
   video: null,
   poster: '/onboarding/misako-mv-thumb.webp',
   src: null,
   title: 'MISAKO⭐︎の新曲',
   lines: [],
   holdSeconds: 6,
+  sabiAt: null,
 };
+
+/** M-R411 (client 2026-12-04, D07-S002): the town screens show only the chorus — this long (5–10 s in the script) */
+export const MISAKO_SABI_SECONDS = 8;

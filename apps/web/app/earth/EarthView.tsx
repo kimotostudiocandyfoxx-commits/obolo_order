@@ -11,6 +11,7 @@ import { PlanetShell } from '@/components/PlanetShell';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { InviteCard } from './InviteCard';
+import { MyTheaterButton } from '@/components/player/MyTheaterButton';
 import { OboloCardPanel } from '@/components/dachi/OboloCardPanel';
 import { useI18n } from '@/lib/i18n/client';
 import { LineIcon } from '@/components/LineIcon';
@@ -247,6 +248,12 @@ function ProfileCard({ me }: { me: Me }) {
         )}
       </div>
       {!editing && me.bio && <p className="mt-3 whitespace-pre-wrap text-sm text-white/80">{me.bio}</p>}
+      {/* M-R412 (client 2026-12-04): one's own theater — one's films, one after another */}
+      {!editing && (
+        <div className="mt-3">
+          <MyTheaterButton personId={me.id} name={me.displayName} mine />
+        </div>
+      )}
       {editing && (
         <form onSubmit={save} className="mt-4 space-y-3">
           <label className="block text-xs text-white/60">

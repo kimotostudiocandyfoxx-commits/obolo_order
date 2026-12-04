@@ -1,5 +1,6 @@
 'use client';
 
+import { MyTheaterButton } from '@/components/player/MyTheaterButton';
 import type { HomePlanet, HomeWork } from '@obolo/shared';
 import type { ReactNode } from 'react';
 import { templateConfig } from '@/lib/planetTemplate/config';
@@ -118,6 +119,8 @@ export function Profile({
       <div className={s.profWho}>
         {who.figure ? <img src={who.figure} alt="" draggable={false} /> : null}
         <span>{who.name}</span>
+        {/* M-R412 (client 2026-12-04): everyone's own theater, on their profile (Mars: their films) */}
+        {planet === 'mars' && who.works.length > 0 && <MyTheaterButton personId={who.id} name={who.name} mine={!!who.mine} works={who.works} />}
         {hearted && (
           <button
             type="button"

@@ -3,7 +3,7 @@
 import type { HomeWork } from '@obolo/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { markWarpSeen, signalTheater, theaterOf, warpMs } from '@/lib/player/theater';
+import { markWarpSeen, signalTheater, theaterList, theaterOf, warpMs } from '@/lib/player/theater';
 import { WorkPlayer } from './WorkPlayer';
 
 /** how long 「〇〇のシアター」 stays when the theater opens */
@@ -15,9 +15,34 @@ const SIGN_MS = 1600;
  * 「〇〇のシアター」 and the work playing with its sound in the M-R409 player. 〔もどる〕 goes back to the home.
  * Drawn over the whole page (a portal), so no planet's layer can clip it.
  */
-export function Theater({ work, maker, ufo, onBack }: { work: HomeWork; maker: string; /** the UFO's picture as it flies off */ ufo?: string | null; onBack: () => void }) {
+/** the small telop under the first play ever (D07-S003): 「再生中にタップすると、止める・もどるが出ます」 */
+const TAP_HINT_KEY = 'obolo.theaterTapHint';
+const TAP_HINT_MS = 3600;
+
+export function Theater({
+  work,
+  maker,
+  ufo,
+  onBack,
+  more = [],
+  warp = true,
+}: {
+  /** the work tapped (null: from a profile — the first of `more` plays) */
+  work: HomeWork | null;
+  maker: string;
+  /** the UFO's picture as it flies off */
+  ufo?: string | null;
+  onBack: () => void;
+  /** M-R412: the maker's other films, played on after it (each once) */
+  more?: readonly HomeWork[];
+  /** the warp in (from a profile: none) */
+  warp?: boolean;
+}) {
+  const list = useMemo(() => theaterList(work, more), [work, more]);
+  const [at, setAt] = useState(0);
+  const now = list[Math.min(at, list.length - 1)] ?? null;
   const [ms] = useState(() => warpMs());
-  const [phase, setPhase] = useState<'warp' | 'play'>('warp');
+  const [phase, setPhase] = useState<'warp' | 'play'>(warp ? 'warp' : 'play');
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const land = useRef(() => setPhase('play'));
@@ -40,9 +65,22 @@ export function Theater({ work, maker, ufo, onBack }: { work: HomeWork; maker: s
     const t = setTimeout(() => setSign(false), SIGN_MS);
     return () => clearTimeout(t);
   }, [phase]);
-  const src = useMemo(() => theaterOf(work, maker), [work, maker]);
+  const src = useMemo(() => (now ? theaterOf(now, maker) : null), [now, maker]);
+  const [tapHint, setTapHint] = useState(false);
+  useEffect(() => {
+    if (phase !== 'play') return;
+    try {
+      if (window.localStorage.getItem(TAP_HINT_KEY)) return;
+      window.localStorage.setItem(TAP_HINT_KEY, '1');
+    } catch {
+      // no storage: shown this time
+    }
+    setTapHint(true);
+    const t = setTimeout(() => setTapHint(false), TAP_HINT_MS);
+    return () => clearTimeout(t);
+  }, [phase]);
   const name = `${maker}のシアター`;
-  if (!mounted) return null;
+  if (!mounted || !src) return null;
   return createPortal(
     <div className="fixed inset-0 z-[1000] bg-black" data-testid="theater" data-phase={phase} onClick={(e) => e.stopPropagation()}>
       <style>{`
@@ -71,7 +109,29 @@ export function Theater({ work, maker, ufo, onBack }: { work: HomeWork; maker: s
         </div>
       ) : (
         <>
-          <WorkPlayer video={src.video} loopVideo={src.loopVideo} audio={src.audio} pic={src.pic} title={src.title} maker={src.maker} lyrics={src.lyrics} seconds={src.seconds} heading={name} onBack={onBack} />
+          <WorkPlayer
+            key={now?.id}
+            video={src.video}
+            loopVideo={src.loopVideo}
+            audio={src.audio}
+            pic={src.pic}
+            title={src.title}
+            maker={src.maker}
+            lyrics={src.lyrics}
+            seconds={src.seconds}
+            heading={name}
+            onBack={onBack}
+            onEnded={() => {
+              if (now) signalTheater(true, now.id);
+              // M-R412: then the maker's next film, if there is one
+              if (at + 1 < list.length) setAt(at + 1);
+            }}
+          />
+          {tapHint && (
+            <div className="pointer-events-none absolute inset-x-0 top-[calc(18%+env(safe-area-inset-top))] z-[5] text-center" data-testid="theater-tap-hint">
+              <span className="rounded-full bg-black/65 px-4 py-2 text-xs font-bold text-white">再生中にタップすると、止める・もどるが出ます</span>
+            </div>
+          )}
           {sign && (
             <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 bg-black/55 py-4 text-center text-[22px] font-black text-white [text-shadow:0_0_16px_rgba(255,95,210,.9),0_2px_6px_#000]" style={{ animation: 'signIn .6s ease-out both' }} data-testid="theater-sign">
               {name}

@@ -17,7 +17,8 @@ import type { Step } from './script';
  * under the fade).
  */
 /** oshi (M-R401, days 4–6): the home with the oshi already on it (they cross the planets), behind the lines, never waiting */
-export type HomeStage = 'empty' | 'oshi' | 'drop' | 'pop' | 'play' | 'pinch' | 'land';
+// M-R411 (client 2026-12-04): 'theater' — a work opened and watched in its maker's theater (Mars, D07-S003)
+export type HomeStage = 'empty' | 'oshi' | 'drop' | 'pop' | 'play' | 'pinch' | 'land' | 'theater';
 
 /** the steps that take a layer away (another picture over the whole screen) */
 const ENDS = new Set<Step['t']>(['still', 'video', 'film', 'bgvideo', 'loop', 'black', 'arrive', 'whiteout', 'mv', 'home', 'invitation', 'ticket', 'pause']);
@@ -56,7 +57,7 @@ export function homeStageAt(steps: readonly Step[], i: number): { from: number; 
 }
 
 /** the stages from which the oshi's kororins are on the home */
-export const HOME_HAS_OSHI: ReadonlySet<HomeStage> = new Set(['oshi', 'drop', 'pop', 'play', 'pinch', 'land']);
+export const HOME_HAS_OSHI: ReadonlySet<HomeStage> = new Set(['oshi', 'drop', 'pop', 'play', 'pinch', 'land', 'theater']);
 /** M-R401: the planets whose story home is put up the same way (Saturn on day 3, then Jupiter, Mercury, Mars) */
 export type StageHomePlanet = 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'pluto' | 'neptune' | 'uranus';
 /** the stages that may fly up to the sky (and stay there) */

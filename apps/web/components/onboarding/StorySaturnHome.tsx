@@ -11,7 +11,7 @@ import { grooveRide, ridePopMs, samplePast, VOICE_AFTER_POP_MS } from '@/lib/pla
 import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { storyHome } from '@/lib/planetTemplate/storyCast';
 import { ownBack } from '@/lib/talk/ownBack';
-import { THEATER_EVENT } from '@/lib/player/theater';
+import { MISAKO_WORK_ID, THEATER_EVENT, type TheaterSignal } from '@/lib/player/theater';
 
 /** the oshi's kororins have fallen onto the home (the last one's drop and bounce, CSS .dropIn) */
 const DROP_MS = 9 * 160 + 1300;
@@ -43,7 +43,7 @@ export function cypherHeardMs(pops: number): number {
 /** client 2026-12-03: how long 「ショータイム！」 stays when Jupiter's ▶ is pressed */
 const SHOWTIME_TELOP_MS = 1800;
 
-export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet = 'saturn' }: { stage: HomeStage; waiting: boolean; pops?: number; neo: string; onDone: () => void; /** M-R401: Jupiter / Mercury / Mars the same way, at the resident's place */ planet?: StageHomePlanet }) {
+export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag, planet = 'saturn' }: { stage: HomeStage; waiting: boolean; pops?: number; neo: string; onDone: () => void; /** M-R411: a flag the home sets (f_d07_misako_mv: MISAKO's MV watched to its end in her theater) */ onFlag?: (key: string) => void; /** M-R401: Jupiter / Mercury / Mars the same way, at the resident's place */ planet?: StageHomePlanet }) {
   const firstHome = HOME_HAS_OSHI.has(stage) ? 'oshi' : 'empty';
   const view = useMemo(() => storyHome(planet, planet === 'saturn' ? 'takoyaki' : 'host', { neo, firstHome }), [planet, neo, firstHome]);
   const [who, setWho] = useState<Me | null>(null);
@@ -78,8 +78,18 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
   const [skyButton, setSkyButton] = useState(false);
   // client 2026-12-04: a work watched in its maker's theater (Mars) — the story waits until it is closed
   const [inTheater, setInTheater] = useState(false);
+  /** M-R411 (D07-S003, stage 'theater'): the theater was opened during this stage */
+  const [theaterSeen, setTheaterSeen] = useState(false);
+  const flagRef = useRef(onFlag);
+  flagRef.current = onFlag;
   useEffect(() => {
-    const on = (e: Event) => setInTheater(!!(e as CustomEvent<{ open: boolean }>).detail?.open);
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<TheaterSignal>).detail;
+      setInTheater(!!d?.open);
+      if (d?.open) setTheaterSeen(true);
+      // MISAKO⭐︎'s MV watched to its end in her theater (M-R411: f_d07_misako_mv moved here from the town screens)
+      if (d?.ended === MISAKO_WORK_ID) flagRef.current?.('f_d07_misako_mv');
+    };
     window.addEventListener(THEATER_EVENT, on);
     return () => window.removeEventListener(THEATER_EVENT, on);
   }, []);
@@ -95,6 +105,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
   useEffect(() => {
     said.current = false;
     setPopped(0);
+    setTheaterSeen(false);
     setCypher(false);
     setSkyButton(false);
     setLanded(0);
@@ -120,6 +131,14 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [waiting, stage, popped, open, pops, inTheater]);
+  // theater (M-R411, D07-S003 「はじめてのシアター」): a work opened, 〔シアターで観る〕 pressed (the story does not go on
+  // before), and the theater left again by 〔もどる〕 (watched to its end or not)
+  useEffect(() => {
+    if (!waiting || stage !== 'theater' || !theaterSeen || inTheater) return;
+    const t = setTimeout(go, 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, stage, theaterSeen, inTheater]);
   // land: once landed, one kororin of the plaza touched → on (client 2026-12-03: the brother's line comes after it)
   useEffect(() => {
     if (!waiting || stage !== 'land' || landed < 2 || inTheater) return;
@@ -137,7 +156,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
   const onEvent = (e: HomeEvent) => {
     if (e === 'open') {
       setOpen(true);
-      if (waiting && stage === 'pop') setPopped((n) => n + 1);
+      if (waiting && (stage === 'pop' || stage === 'theater')) setPopped((n) => n + 1);
       if (waiting && stage === 'land') setLanded((n) => (n === 1 ? 2 : n));
     }
     if (e === 'shut') setOpen(false);
@@ -171,7 +190,11 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
         ? `あと${pops - popped}つ、${games ? 'さわってみよう' : 'タップしてみよう'}`
         : showtime && !cypher
           ? '▶を押すと、ショータイムが始まるよ'
-          : waiting && stage === 'land'
+          : waiting && stage === 'theater' && !theaterSeen
+            ? open
+              ? '〔シアターで観る〕を押してみよう'
+              : 'タップしてみよう'
+            : waiting && stage === 'land'
             ? landed === 0
               ? '気になる広場をタップしよう'
               : landed === 1

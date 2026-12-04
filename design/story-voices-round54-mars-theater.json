@@ -1,0 +1,10 @@
+{
+ "note": "M-R411（依頼主 2026-12-04）：D07-S002 の町じゅうの画面はサビだけになり、？？？（MISAKO⭐︎）の台詞が「あら、もう観たの。」→「あら、サビだけで、もう、しびれたの？」に変わった。MISAKO⭐︎ の声は design/story-voices-round52-mr407.json の提案（陽気なシニア女性）のまま、依頼主の OK のあと story-voices.json に足してから回す。Actions の「Story voices」を only=design/story-voices-round54-mars-theater.json で回すと、これだけを作る。まだ回していない。",
+ "chosen": {
+  "MISAKO⭐︎": { "fish": "fixed", "model": "a9b1d760c740482cbee9ff294ef1bdad", "label": "陽気なシニア女性（提案）" }
+ },
+ "special": [
+  { "who": "？？？", "text": "あら、サビだけで、もう、しびれたの？", "as": "MISAKO⭐︎", "spec": {} }
+ ],
+ "lines": []
+}

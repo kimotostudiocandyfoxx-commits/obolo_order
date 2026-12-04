@@ -95,6 +95,8 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
   const [blockedIn, setBlocked] = useState(false);
   const [secIn, setSec] = useState(0);
   const [endedIn, setEnded] = useState(false);
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
   const playing = outer ? outer.playing : playingIn;
   const blocked = outer ? outer.blocked : blockedIn;
   const sec = outer ? outer.sec : secIn;
@@ -111,6 +113,17 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
       els.forEach((e) => e.pause());
     };
   }, [video, audio]);
+  // a work with no sound and no film (a placeholder picture): it plays for its seconds, then it has ended
+  useEffect(() => {
+    if (outer || video || ownAudio || !seconds) return;
+    setPlaying(true);
+    const t = setTimeout(() => {
+      setPlaying(false);
+      setEnded(true);
+      onEndedRef.current?.();
+    }, seconds * 1000);
+    return () => clearTimeout(t);
+  }, [outer, video, ownAudio, seconds]);
   const toggleIn = () => {
     const els = [vid.current, aud.current].filter(Boolean) as HTMLMediaElement[];
     if (!els.length) return;

@@ -129,7 +129,7 @@ export type Step =
   /** the days-after-joining makers and KIMORIN's three lines (components/lap2/L2Step.tsx; M-R408 removed the second journey's screens); what they decide joins the answers */
   | { t: 'l2'; what: import('./lap2').L2What; /** client 2026-12-03: days 8–10's first book / game / goods flies to its planet for real (lib/onboarding/storyFlight.ts) */ fly?: 'planet' }
   /** a song played whole over a poster with its lines (L2-MARS-S001 『MIKIE⭐︎ドリル』, M-R134); 〔スキップ〕 at the corner */
-  | { t: 'song'; /** M-R407: 'misako' — MISAKO⭐︎'s new MV on Mars (D07-S002; a placeholder until it is made: MISAKO_MV) */ id: 'mikie-drill' | 'misako'; /** M-R401 (D07-S002): the first viewing on the town screens has no 〔スキップ〕 */ noSkip?: boolean }
+  | { t: 'song'; /** M-R407: 'misako' — MISAKO⭐︎'s new MV on Mars (D07-S002; a placeholder until it is made: MISAKO_MV) */ id: 'mikie-drill' | 'misako'; /** M-R401 (D07-S002): the first viewing on the town screens has no 〔スキップ〕 */ noSkip?: boolean; /** M-R411 (D07-S002): only the chorus (MISAKO_SABI_SECONDS) — the whole MV is watched in her theater (D07-S003) */ sabi?: boolean }
   /**
    * An MV as painted still cuts on the song's clock (M-R358; lib/onboarding/mv/<id>.json, components/story/MvPlayer.tsx):
    * BGM stops, the MV covers the screen with 〔スキップ〕; at its `hold` cut the step ends and the story goes on over the

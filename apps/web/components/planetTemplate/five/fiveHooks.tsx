@@ -285,7 +285,8 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
           </button>
         </div>
       )}
-      {theater && <Theater work={o.work} maker={o.person.name} ufo={o.figure} onBack={o.close} />}
+      {/* M-R412: that person's own theater — the work tapped, then their other films */}
+      {theater && <Theater work={o.work} maker={o.person.name} ufo={o.figure} more={o.person.works} onBack={o.close} />}
       {o.figure && !theater && (
         <div className={`${f.fly} ${c.closing ? f.gone : ''}`} style={{ transform: pos }} data-testid="front-figure">
           <img src={o.figure} alt="" draggable={false} />

@@ -675,15 +675,7 @@ export function TicketCard({ stamps, fresh, flip, member = false, unlock, onDone
                   金星
                 </text>
               </g>
-              {/* the Mars Theater (M-R203): a small gold curtain by Mars, locked until Obolo Order */}
-              <g opacity={member ? 1 : 0.8}>
-                <path d="M232 168 h22 v18 h-22z" fill="#7f1d1d" stroke="#fcd34d" strokeWidth="1" />
-                <path d="M232 168 q5 9 0 18 M254 168 q-5 9 0 18" fill="none" stroke="#fcd34d" strokeWidth="1" />
-                <LineIcon id={member ? 'unlock' : 'lock'} x="238" y="172" width="10" height="10" className="text-amber-200" strokeWidth={2} />
-                <text x="243" y="200" textAnchor="middle" fontSize="9" fill="#fde68a">
-                  火星シアター
-                </text>
-              </g>
+              {/* M-R412 (client 2026-12-04): the Mars Theater curtain (M-R203, X-8) is gone — everyone has their own theater */}
               {/* M-R341: the gold line runs on through the outer planets that are open (Venus → Pluto → Neptune → Uranus) */}
               {outer.open.length > 0 && (
                 <polyline

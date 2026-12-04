@@ -1,5 +1,5 @@
 import type { HomeWork } from '@obolo/shared';
-import { MIKIE_DRILL_MV } from '../onboarding/lap2/mars';
+import { MIKIE_DRILL_MV, MISAKO_MV } from '../onboarding/lap2/mars';
 import { castAsset, castMv, castOfWork } from '../planetTemplate/castWorks';
 import { isAudioUrl } from '../planetTemplate/five';
 import { untimedLyrics, type LyricLine } from './bands';
@@ -27,6 +27,11 @@ export interface TheaterSource {
 export function theaterOf(work: HomeWork, maker: string): TheaterSource {
   const cast = castOfWork(work)?.cast;
   const title = work.title || work.text || '';
+  // M-R411 (D07-S003): MISAKO⭐︎'s new MV — her placeholder poster until it is made (MISAKO_MV)
+  if (work.id === MISAKO_WORK_ID) {
+    const mv = MISAKO_MV;
+    return { video: mv.video, loopVideo: false, audio: mv.video ? null : mv.src, pic: mv.poster, title: mv.title, maker, lyrics: mv.lines.map((l) => ({ text: l.text })), seconds: mv.video || mv.src ? (work.seconds ?? null) : mv.holdSeconds };
+  }
   if (cast?.key === 'mikie') {
     const mv = MIKIE_DRILL_MV;
     return { video: mv.video, loopVideo: false, audio: mv.video ? null : mv.src, pic: mv.poster, title: mv.title || title, maker, lyrics: mv.lines.map((l) => ({ text: l.text })), seconds: work.seconds ?? null };
@@ -49,14 +54,31 @@ export function theaterOf(work: HomeWork, maker: string): TheaterSource {
   };
 }
 
+/** M-R411 (D07-S003): MISAKO⭐︎'s UFO on the story's Mars home — her new MV (a placeholder until it is made) */
+export const MISAKO_WORK_ID = 'story-misako-mars';
+
 /**
  * The theater tells the page it is open (a window event): the story's home must not go on by itself while a work is
- * being watched there (StorySaturnHome waits for it to close).
+ * being watched there (StorySaturnHome waits for it to close). `ended`: a work was watched to its end (its id).
  */
 export const THEATER_EVENT = 'obolo:theater';
-export function signalTheater(open: boolean): void {
+export interface TheaterSignal {
+  open: boolean;
+  ended?: string;
+}
+export function signalTheater(open: boolean, ended?: string): void {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(THEATER_EVENT, { detail: { open } }));
+  window.dispatchEvent(new CustomEvent<TheaterSignal>(THEATER_EVENT, { detail: { open, ...(ended ? { ended } : {}) } }));
+}
+
+/**
+ * M-R412 (client 2026-12-04): everyone has one theater — 「〇〇のシアター」. What it plays: the work that was tapped first,
+ * then that person's other films (their Mars works), each once, in the order given (newest first).
+ */
+export function theaterList(first: HomeWork | null, others: readonly HomeWork[]): HomeWork[] {
+  const out: HomeWork[] = first ? [first] : [];
+  for (const w of others) if (!out.some((x) => x.id === w.id)) out.push(w);
+  return out;
 }
 
 /** the warp is long the first time, short after (this visit, and remembered on this device when it can be) */
