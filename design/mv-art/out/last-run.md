@@ -1,7 +1,9 @@
-# UI art — 2026-12-04T11:44:24.335Z
+# UI art — 2026-12-04T11:47:22.377Z
 
-bytedance:seedream@5.0-flash / 3枚 / 約9円
+bytedance:seedream@5.0-flash / 5枚 / 約14円
 
-- ✅ mikiemv/d/op-70b-intro-xwide
-- ✅ mikiemv/d/op-70c-intro-aerialfront
-- ✅ mikiemv/d/op-70d-intro-aerialback
+- ✅ mikiemv/d/op-gs-stand-back
+- ✅ mikiemv/d/op-gs-stand-front
+- ✅ mikiemv/d/op-pl-aerialback
+- ✅ mikiemv/d/op-pl-aerialfront
+- ✅ mikiemv/d/op-pl-xwide

@@ -37434,13 +37434,7 @@
       "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL-BODY CUT-OUT FIGURE: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands and NO fingers at all: her RIGHT forearm ends in one single polished chrome hook, her LEFT forearm is one single six-barrel gunmetal gatling gauntlet with four seasoning bottles; her RIGHT foot is one single huge stepped conical gunmetal drill, her LEFT foot is a white high-top sneaker) stands still, feet apart, arms relaxed down at her sides, seen from directly BEHIND: we see her back, the back of her hair and the back of her jacket, not her face. Because we see her from behind, the chrome hook and the drill foot are on the picture's RIGHT, the gatling and the white sneaker on the picture's LEFT. BACKGROUND: one perfectly flat, evenly lit, solid pure chroma-key green (#00FF00) backdrop filling the whole picture, no floor line, no horizon, no shadow, no props, no stage, no light beams, nothing else at all. She is lit by a soft white key light plus a thin magenta rim light on one edge and a cyan rim light on the other, like a concert stage. Her whole body from head to both feet is fully inside the frame with green space around her. She is the only thing in the picture. No text, no logos. Exactly one hook, one gatling, one drill and one sneaker on her, never duplicated, never floating; NO human hands and NO fingers anywhere on her. Her expression: calm, effortless, composed, the cool self-assurance of a top star."
     }
   ],
-  "redo": [
-    "mikiemv/d/op-pl-xwide",
-    "mikiemv/d/op-pl-aerialfront",
-    "mikiemv/d/op-pl-aerialback",
-    "mikiemv/d/op-gs-stand-front",
-    "mikiemv/d/op-gs-stand-back"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/op-pl-xwide",
     "mikiemv/d/op-pl-aerialfront",
