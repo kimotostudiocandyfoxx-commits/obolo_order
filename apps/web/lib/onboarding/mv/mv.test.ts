@@ -77,7 +77,7 @@ describe('the rocket MV as still cuts (M-R358)', () => {
   });
   it('day 2: 「…宇宙へ！」 → 〔ロケットに乗る〕 → the MV → KIMORIN over the outro → 「おや…」 (no wait for its end: it fades under the landing, client 2026-11-30) → 〔月に着いた〕', () => {
     const at = (f: (s: (typeof DAY2)[number]) => boolean) => DAY2.findIndex(f);
-    const go = at((s) => s.t === 'say' && s.text === 'それでは、{name}とKIMORINも行ってこい。');
+    const go = at((s) => s.t === 'say' && s.text === '月だ');
     const act = at((s) => s.t === 'action' && s.label === 'ロケットに乗る');
     const m = at((s) => s.t === 'mv');
     const end = at((s) => s.t === 'say' && s.text === 'おや、もう月についたみたいですね');

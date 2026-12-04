@@ -328,6 +328,15 @@ export const DAY2: Step[] = [
   { t: 'say', who: 'MONBAN', text: '使い方は…そのうち、わかる…。' },
   { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.2 },
   { t: 'say', who: 'KIMORIN', text: 'いや今教えてくださいよ。' },
+  // client 2026-12-04: the legend comes back here — MONBAN's 「コスモスを見つけよ」, and KIMORIN takes it up as the goal
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban', fade: 0.2 },
+  { t: 'say', who: 'MONBAN', text: 'コスモスを見つけよ。そこに、お前の宝がある。' },
+  { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.2 },
+  { t: 'say', who: 'KIMORIN', text: 'え！？宝があるんですか？' },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban', fade: 0.2 },
+  { t: 'say', who: 'MONBAN', text: 'そうだ。' },
+  { t: 'still', image: 's/gh-reverse', shot: 'reverse', fade: 0.2 },
+  { t: 'say', who: 'KIMORIN', text: 'よし、コスモスいっぱい見つけよ！' },
   { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-obolon', fade: 0.2 },
   { t: 'say', who: 'OBOLON', text: 'それでは、先に月に行ってる' },
   // C17 OBOLONが消える: 神秘的に、光の粒になって薄れていく（client 2026-10-29）
@@ -337,10 +346,13 @@ export const DAY2: Step[] = [
   // C18 he says it from behind, looking up at the rocket
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.4 },
   { t: 'say', who: 'KIMORIN', text: 'すごい、、全然どういう仕組みかわからん、、、。' },
-  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban-alone', fade: 0.25 },
   // M-R358: MONBAN sends them off (client 2026-11-29; was KIMORIN's 「…宇宙へ！」). Client playtest 2026-11-30: tight, no
   // 「、、、」 and no 「宇宙へ…」
-  { t: 'say', who: 'MONBAN', text: 'それでは、{name}とKIMORINも行ってこい。' },
+  // client 2026-12-04: KIMORIN sends them off (「コスモスへ！」), MONBAN answers 「月だ」 (was MONBAN's 「…行ってこい。」)
+  { t: 'say', who: 'KIMORIN', text: 'それでは{name}さん、私たちも行きましょう。' },
+  { t: 'say', who: 'KIMORIN', text: 'コスモスへ！' },
+  { t: 'still', image: 's/gh-ots-base-kb', shot: 'ots-monban-alone', fade: 0.25 },
+  { t: 'say', who: 'MONBAN', text: '月だ' },
   // C20 the plaza held under the button: the song film (the story session's) starts from this same rocket
   { t: 'still', image: 's/gh-hall-wide', shot: 'plaza-after', fade: 0.5 },
   { t: 'action', label: 'ロケットに乗る' },

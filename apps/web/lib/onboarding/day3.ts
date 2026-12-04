@@ -93,8 +93,9 @@ const D3_MORNING: Step[] = [
   { t: 'wait', s: 1.4 },
   // M-R385 (client 2026-12-01): one morning for everyone (no greeting by skipped / waited)
   D3M_KIMORIN('smug'),
-  { t: 'say', who: 'KIMORIN', text: 'おはようございます！' },
-  { t: 'say', who: 'KIMORIN', text: '早く準備をしてください！次の惑星にいきますよ！' },
+  // client 2026-12-04: the cosmos and the treasure as the goal of the trip
+  { t: 'say', who: 'KIMORIN', text: 'おはようございます。いつまで寝てるんですか？' },
+  { t: 'say', who: 'KIMORIN', text: '準備をしてください。さっさとコスモスを見つけて、宝を手に入れますよ。' },
   ...D3M_THREE_CUT(),
   { t: 'say', who: 'OBOLON', text: 'そう焦らずに、じっくり宇宙旅行を楽しもう' },
   D3M_KIMORIN('smug'),

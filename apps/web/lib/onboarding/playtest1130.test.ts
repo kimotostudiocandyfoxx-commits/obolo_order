@@ -55,7 +55,7 @@ describe('client playtest 2026-11-30 — days 1–2', () => {
   });
 
   it('the changed and added lines', () => {
-    expect(sayAt(DAY2, 'それでは、{name}とKIMORINも行ってこい。')).toBeGreaterThan(-1);
+    expect(sayAt(DAY2, '月だ')).toBeGreaterThan(-1);
     expect(sayAt(DAY2, 'それでは、腕が80本の、パーティーが大好きなドラゴンにしてください。')).toBeGreaterThan(-1);
     const ai = sayAt(DAY2, '愛といっても、そんなに構えなくていい。');
     expect(ai).toBe(sayAt(DAY2, 'ア、、、アイ//？') + 1);

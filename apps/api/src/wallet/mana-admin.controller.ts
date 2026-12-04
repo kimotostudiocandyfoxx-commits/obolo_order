@@ -1,11 +1,13 @@
 import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Inject, Ip, Post, Put, Query } from '@nestjs/common';
 import { fxMonth, type ManaPrices } from '@obolo/shared';
+import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
 import { outstandingMana } from '../billing/outstanding';
 import { AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
+import { genCosts } from '../db/schema';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
 import { CostService } from './cost.service';
@@ -68,6 +70,52 @@ export class ManaAdminController {
     await this.admin(token, ip);
     const d = Math.min(90, Math.max(1, Number(days) || 1));
     return this.costs.report(d);
+  }
+
+  /**
+   * what one kind's makings were spent on (client 2026-12-04: 「内訳を教えて」): per making (job), each provider and model
+   * with how many calls and their yen, the dearest makings first — read-only, no member ids in it
+   */
+  @Get('breakdown')
+  async breakdown(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Query('kind') kind?: string, @Query('days') days?: string) {
+    await this.admin(token, ip);
+    if (!kind || !/^[A-Za-z]{2,40}$/.test(kind)) throw new BadRequestException('kind is needed');
+    const d = Math.min(90, Math.max(1, Number(days) || 1));
+    const since = new Date(Date.now() - d * 86_400_000);
+    const rows = await this.db.read
+      .select({
+        job: genCosts.job,
+        provider: genCosts.provider,
+        model: genCosts.model,
+        calls: sql<number>`count(*)`,
+        jpy: sql<number>`sum(${genCosts.costJpy})`,
+        first: sql<string>`min(${genCosts.createdAt})`,
+        last: sql<string>`max(${genCosts.createdAt})`,
+      })
+      .from(genCosts)
+      .where(and(eq(genCosts.kind, kind), gte(genCosts.createdAt, since)))
+      .groupBy(genCosts.job, genCosts.provider, genCosts.model)
+      .orderBy(desc(sql`sum(${genCosts.costJpy})`))
+      .limit(500);
+    const jobs = new Map<string, { jpy: number; first: string; last: string; parts: { provider: string; model: string; calls: number; jpy: number }[] }>();
+    rows.forEach((r, i) => {
+      // the job key holds the member's id: shown only as its order
+      const key = r.job ?? `(no job ${i})`;
+      const j = jobs.get(key) ?? { jpy: 0, first: r.first, last: r.last, parts: [] };
+      j.jpy += Number(r.jpy);
+      if (r.first < j.first) j.first = r.first;
+      if (r.last > j.last) j.last = r.last;
+      j.parts.push({ provider: r.provider, model: r.model, calls: Number(r.calls), jpy: Math.round(Number(r.jpy) * 100) / 100 });
+      jobs.set(key, j);
+    });
+    return {
+      kind,
+      days: d,
+      jobs: [...jobs.values()]
+        .sort((a, b) => b.jpy - a.jpy)
+        .slice(0, 20)
+        .map((j, n) => ({ making: n + 1, jpy: Math.round(j.jpy * 100) / 100, first: j.first, last: j.last, parts: j.parts.sort((a, b) => b.jpy - a.jpy) })),
+    };
   }
 
   /** refine the prices from the recorded costs now (the daily check does it too) */

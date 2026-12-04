@@ -157,12 +157,21 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
       if (s.who === 'KIMORIN') expect(shot, s.text).toMatch(/^(reverse|gem-kimorin|plaza-after)$/);
     }
   });
-  it('the launch pit (M-R334): 「キモリンのもある」, 「…宇宙へ！」 (M-R358), and MONBAN no longer says 「月だ」', () => {
+  it('the launch pit (M-R334): 「キモリンのもある」, the cosmos legend, KIMORIN 「コスモスへ！」 and MONBAN 「月だ」 (client 2026-12-04)', () => {
     const says = steps.filter((s): s is Extract<Step, { t: 'say' }> => s.t === 'say');
     expect(says.some((s) => s.who === 'MONBAN' && s.text === 'キモリンのもある')).toBe(true);
     expect(says.some((s) => s.text === 'お前のもある')).toBe(false);
-    expect(says.some((s) => s.who === 'MONBAN' && s.text === 'それでは、{name}とKIMORINも行ってこい。')).toBe(true); // client playtest 2026-11-30
-    expect(says.some((s) => s.text === '月だ')).toBe(false);
+    const seq = says.map((s) => `${s.who}:${s.text}`);
+    const k = seq.indexOf('KIMORIN:いや今教えてくださいよ。');
+    expect(seq.slice(k + 1, k + 5)).toEqual([
+      'MONBAN:コスモスを見つけよ。そこに、お前の宝がある。',
+      'KIMORIN:え！？宝があるんですか？',
+      'MONBAN:そうだ。',
+      'KIMORIN:よし、コスモスいっぱい見つけよ！',
+    ]);
+    const g = seq.indexOf('KIMORIN:それでは{name}さん、私たちも行きましょう。');
+    expect(seq.slice(g, g + 3)).toEqual(['KIMORIN:それでは{name}さん、私たちも行きましょう。', 'KIMORIN:コスモスへ！', 'MONBAN:月だ']);
+    expect(seq.some((s) => s.includes('行ってこい'))).toBe(false);
   });
   it('the Moon temple is the short one (M-R348 / M-R350, client 2026-11-29): 魔法の星、月へようこそ, the joke, the magic of a new look, KIMORIN to the water', () => {
     const k = steps.findIndex((s) => s.t === 'say' && s.text === '、、、きたか。魔法の星、月へ、ようこそ。');
