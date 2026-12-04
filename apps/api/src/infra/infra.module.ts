@@ -55,7 +55,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
     { provide: LOOK_STEP_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('look step', LOOK_STEP_MODEL, c) },
     { provide: BATI_BIRTH_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('bati birth', BATI_BIRTH_MODEL, c) },
     { provide: LOOK_GACHA_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('look gacha', LOOK_GACHA_MODEL, c, LOOK_GACHA_SIZE) },
-    // M-R398: the Saturn MV's pose pictures of a member's persona (Seedream 5.0 Flash, 9:16)
+    // M-R398: the Saturn MV's pose pictures of a member's persona (FLUX.2 klein 4B since client 2026-12-04, 9:16)
     { provide: MV_POSE_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('mv pose', MV_POSE_MODEL, c, MV_POSE_SIZE) },
     { provide: KORORIN_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('kororin', makeSetupOf(c).kororinModel, c) },
     { provide: SATURN_CHIBI_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('saturn chibi', makeSetupOf(c).saturnChibiModel, c) },

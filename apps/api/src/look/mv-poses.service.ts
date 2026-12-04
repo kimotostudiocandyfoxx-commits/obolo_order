@@ -25,12 +25,12 @@ const AT_ONCE = 3;
 /**
  * M-R398 (client 2026-12-02): a member's pose pictures for the Saturn MV, made once in the background when their look is
  * confirmed on day 2 (LookService.confirmFirstLook, next to the planet figures): the look (first reference) and the
- * style example (last) painted on Seedream 5.0 Flash (MV_POSE_MODEL) in each of the seven poses on flat green, cut out
+ * style example (last) painted on FLUX.2 klein 4B (MV_POSE_MODEL, client 2026-12-04; was Seedream 5.0 Flash) in each of the seven poses on flat green, cut out
  * by the green key (mv-poses.ts greenKeyCut), stored through MediaService (they count to the member's storage) and
  * recorded in users.onboarding_json 'look.mvposes' (Me.mvPoses; their invitee's GET /me/inviter gives them too). Each
  * pose is painted at most MV_POSE_TRIES times in all, counted before the painting (a queue retry never paints more); a
  * pose that failed every try is given up (the MV draws the others, or none — never an error). Seven pictures a member,
- * fourteen at worst: about $0.135 (≈ 20 yen) — fourteen ≈ $0.27 — at Seedream 5.0 Flash's $0.0193 a picture.
+ * fourteen at worst: about ¥2.7 — fourteen ≈ ¥5.4 — at klein's ~$0.0024 a picture at MV_POSE_SIZE (Seedream was ≈ ¥22).
  */
 @Injectable()
 export class MvPosesService {

@@ -10,10 +10,16 @@ export type MvPose = (typeof MV_POSES)[number];
 /** a member's cut-outs by pose (missing ones are simply not drawn) */
 export type MvPoseSet = Partial<Record<MvPose, string>>;
 
-/** the painter: Seedream 5.0 Flash on Runware (the production notes; ~3 yen a picture) */
-export const MV_POSE_MODEL = 'bytedance:seedream@5.0-flash';
-/** painted 9:16 (the samples were 1080x1920) */
-export const MV_POSE_SIZE: readonly [number, number] = [1080, 1920];
+/**
+ * the painter: FLUX.2 [klein] 4B on Runware, the look pictures' cheap model (client 2026-12-04: the profile look's whole
+ * making must stay within ¥30 — Seedream 5.0 Flash at ~¥3.1 a picture made the seven poses alone ~¥22; this one is ~¥0.4)
+ */
+export const MV_POSE_MODEL = 'runware:400@4';
+/**
+ * painted 9:16 at 864×1536 (both sides multiples of 16, as FLUX.2 wants; ~1.3 megapixels — the MV shows a pose at most
+ * ~44% of the screen's height, and klein's price grows with the pixels). Seedream painted them at 1080×1920.
+ */
+export const MV_POSE_SIZE: readonly [number, number] = [864, 1536];
 /** how many times one pose may be painted in all (a failed cut-out or a provider error paints it again once) */
 export const MV_POSE_TRIES = 2;
 /** where they are kept: users.onboarding_json under this key, a JSON {of, poses, tries, failed} */

@@ -15,6 +15,7 @@
 import { BATI_BIRTH_MODEL, LOOK_STEP_MODEL } from './lookSteps';
 import { LOOK_GACHA_MODEL, LOOK_GACHA_PULL } from './lookGacha';
 import { BATI_BIRTH_FORMS } from './batiForms';
+import { MV_HAND_POSES, MV_POSE_MODEL, MV_POSE_SIZE, MV_POSES } from './mvPoses';
 /** client 2026-12-01: the one call that picks and names the four forms of a {bati}'s birth (packages/ai decideBatiForms) */
 export const BATI_FORMS_PICK_TOKENS = { in: 1_200, out: 500 } as const;
 
@@ -453,7 +454,7 @@ export function makeCostEstimates(s: MakeSetup = DEFAULT_MAKE_SETUP): Record<Mak
         .map((p) => `${p.label} ${p.model} ×${p.count}`)
         .join('＋')
         .concat('（どれも姿を参照）＋言葉の確認＋保存12か月'),
-      storedBytes: (n(s.paidLookCandidates) + LOOK_SET_STORED.pictures + PLANET_FIGURE_COUNT) * PICTURE_STORED_BYTES + LOOK_SET_STORED.patches * LOOK_PART_STORED_BYTES + PLANET_FIGURE_COUNT * FIGURE_SOURCE_STORED_BYTES,
+      storedBytes: (n(s.paidLookCandidates) + LOOK_SET_STORED.pictures + PLANET_FIGURE_COUNT + MV_POSES.length) * PICTURE_STORED_BYTES + LOOK_SET_STORED.patches * LOOK_PART_STORED_BYTES + PLANET_FIGURE_COUNT * FIGURE_SOURCE_STORED_BYTES,
     },
     kororinDesign: { usd: pics(s.kororinModel, s.kororinCandidates, true) + WORDS_USD, cpuSeconds: 10, note: `${s.kororinModel} ×${n(s.kororinCandidates)} 枚（見本の絵つき）＋切り抜き CPU＋保存12か月`, storedBytes: n(s.kororinCandidates) * PICTURE_STORED_BYTES },
     jacketArt: { usd: pics(s.artModel, 1, false) + WORDS_USD, note: `${s.artModel} ×1 枚＋言葉の確認＋保存12か月`, storedBytes: PICTURE_STORED_BYTES },
@@ -536,6 +537,11 @@ export interface ProfileLookPart {
   count: number;
   usd: number;
 }
+/** a pose picture's pixels against the 1024×1024 a Runware price is quoted at */
+const mvPosePixels = (MV_POSE_SIZE[0] * MV_POSE_SIZE[1]) / (1024 * 1024);
+/** the model that finds a pose's hands (apps/api look/mv-hands.ts MV_HANDS_MODEL) and one look at a 512 px picture */
+export const MV_HANDS_PRICE_MODEL = 'gemini-2.5-flash';
+const MV_HANDS_TOKENS = { in: 400, out: 800 };
 /** client 2026-11-25 (decision 1): the pictures of one profile look, line by line (makeCostEstimates' profileLook) */
 export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLookPart[] {
   const t = LOOK_TALK_PICTURES;
@@ -550,6 +556,11 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     { label: '土星のちびキャラ', model: s.saturnChibiModel, count: 1, usd: pictureUsd(s.saturnChibiModel, true) },
     { label: '土星のボール', model: s.saturnBallModel, count: 1, usd: pictureUsd(s.saturnBallModel, true) },
     { label: '7つの星のちびキャラ', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
+    // client 2026-12-04: the Saturn MV's poses are painted with the look too (MvPosesService, recorded under profileLook) —
+    // on the cheap klein (MV_POSE_MODEL), its price grown with the pixels of MV_POSE_SIZE; cut out by the green key (no
+    // check model), the pompom poses' hands found by Gemini. A pose painted again after a failure is not counted.
+    { label: 'MVのポーズ', model: MV_POSE_MODEL, count: MV_POSES.length, usd: pictureUsd(MV_POSE_MODEL, true) * mvPosePixels },
+    { label: 'ポンポンの手の位置', model: MV_HANDS_PRICE_MODEL, count: MV_HAND_POSES.length, usd: textUsd(MV_HANDS_PRICE_MODEL, MV_HANDS_TOKENS) },
     // M-R326: every cut-out picture is checked — always: the background-removal model cuts it too (the shapes are
     // compared) and the cheap vision model looks at it on dark and on light. The retries (the model's cut used, a
     // repaint on the key colour, one more) are not counted, like the figures' second try: they are in the daily p90.
@@ -573,7 +584,7 @@ export const lookGachaPullEstimate = (): CostEstimate => ({
 /** the pictures of a profile look, without the checks' lines (what is painted) */
 export const profileLookPictures = (s: MakeSetup = DEFAULT_MAKE_SETUP): number =>
   profileLookParts(s)
-    .filter((p) => p.model !== CUTOUT_CHECK_MODEL && p.model !== CUTOUT_VISION_MODEL)
+    .filter((p) => p.model !== CUTOUT_CHECK_MODEL && p.model !== CUTOUT_VISION_MODEL && p.model !== MV_HANDS_PRICE_MODEL)
     .reduce((a, p) => a + p.count, 0);
 
 /** client 2026-11-25: the figures of one look — the Saturn chibi, the Saturn ball and the seven other planets' chibis */

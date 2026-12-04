@@ -1,0 +1,52 @@
+name: MV poses lab
+
+# Client 2026-12-04: the Saturn MV's seven pose pictures on the new cheap model (FLUX.2 klein 4B) next to the model of
+# before (Seedream 5.0 Flash), painted exactly as the app paints them, from two sample looks already in the repository
+# (made by the app from test photos; never a member's photo). ~28 pictures: about $0.33. Nothing is deployed. The
+# paintings, cut-outs, contact sheets and costs.json are saved to art/lab/mv-poses-cheap on this branch.
+on:
+  workflow_dispatch:
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build shared and ai
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @obolo/shared build
+          pnpm --filter @obolo/ai build
+      - name: Paint the poses
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          cd apps/api && npx --yes tsx@4.19.2 scripts/mv-poses-lab.ts
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "mv-poses-lab"
+          git config user.email "mv-poses-lab@users.noreply.github.com"
+          git add -f art/lab/mv-poses-cheap || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "MV poses lab: klein 4B vs Seedream Flash [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
