@@ -1,0 +1,39 @@
+{
+ "note": "依頼主 2026-12-04：水星のホームの背景（幻想的な夜の海：オーロラ・満月・きらめく海・両岸の遠いお城、まん中は船が通る静かな海）と、上空（大陸）の海の絵（夜の海を上から、光る島々と光の道、上にオーロラ。絵だけ：島の名前やボタンは描かない）。再生画面と同じアニメ映画の絵柄。実行：Actions の「UI art」を queue=design/mercury-night-art-queue.json。scripts/planet-home/mercury-ships.py --night で入れる。",
+ "dir": "../../../design/cast/mercury-night",
+ "png": false,
+ "always": "",
+ "redo": [],
+ "items": [
+  {
+   "id": "bg-mercury-fantasy",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg",
+    "design/cast/mercury-ship2/ship-earth.jpg"
+   ],
+   "prompt": "A fantasy NIGHT SEA seen from a low viewpoint: a big glowing full moon high in the sky, flowing ribbons of aurora in green, teal and purple, countless stars; a deep-blue sea glittering with moonlight and soft light reflections that fill the middle of the picture as calm open water (an empty stretch of sea where ships will sail later, nothing in it); far away on both shores at the left and right edges, softly lit fairy-tale castles with warm windows and slender towers on cliffs, small and distant. Magical, elegant and calm. A rich, painterly fantasy illustration in the style of a premium Japanese anime feature film, in exactly the look of the reference pictures (the same light, detail and colour richness). Vertical 9:16 picture. No people, no characters, no animals, no ships, no boats, no text, no letters, no logos, no buttons, no labels.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false
+  },
+  {
+   "id": "sky-mercury-sea",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg",
+    "design/cast/mercury-ship2/ship-earth.jpg"
+   ],
+   "prompt": "A fantasy NIGHT SEA seen from high above (a bird's-eye view of a map-like world): a deep-blue sea with soft moonlight sparkles; scattered over it, glowing ornate fantasy islands of different kinds — an island of tall crystal spires, a palace island wrapped in floating bubbles, a moonlit hill with a temple, an island of dark volcanic peaks with a soft orange glow, an island with a red torii gate and pink sakura trees, and many small lit islets with tiny warm lights — all linked by gently glowing blue paths of light across the water; ribbons of aurora in green, teal and purple along the top of the picture. Calm water around each island, the islands not touching the edges. A rich, painterly fantasy illustration in the style of a premium Japanese anime feature film, in exactly the look of the reference pictures (the same light, detail and colour richness). Vertical 9:16 picture. No people, no characters, no animals, no ships, no boats, no text, no letters, no logos, no buttons, no labels.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "always": false
+  }
+ ]
+}
