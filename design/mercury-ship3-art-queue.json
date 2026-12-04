@@ -1,0 +1,94 @@
+{
+ "note": "依頼主 2026-12-04：水星の船（最終）。いちばんよいモデル（Seedream 5.0 Pro）で、自然な木と金の豪華な船（白い船体に色を染めるのはやめた）。地球・火星・海王星はラボの pro-galleon・pro-junk・pro-crystal を使う。好きな色は、スピーカーの丸窓と灯りにだけアプリでのせる。実行：Actions の「UI art」を queue=design/mercury-ship3-art-queue.json。",
+ "dir": "../../../design/cast/mercury-ship3",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/mercury-ship3/costs.md",
+ "items": [
+  {
+   "id": "ship-mercury",
+   "refs": [
+    "design/cast/ship-lab/ref-client-ship.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a starlight clipper, slender and elegant with tall curved bows, a dark rosewood hull, gold star-shaped filigree, strings of tiny star lamps along its rigging, a small tiered cabin with glowing windows; a tiny winged-sun emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer almost straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 42% of the picture's width. The hull is rich natural dark lacquered wood (not white, not pastel) with polished gold filigree carvings and gold railings; a row of glowing round speaker portholes along the hull, each lit warm amber and rimmed in gold; warm lanterns. On the front deck, below the sail, an empty open DJ stage lit by warm spotlights (keep it empty: no table, no people). Seen from the front-left at a slight three-quarter angle and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with warm lantern glow and magical light, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank. In the painterly look of the reference picture (its ship only; ignore any person in it).",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-venus",
+   "refs": [
+    "design/cast/ship-lab/ref-client-ship.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a royal yacht of dark cherry wood with sweeping art-deco gold curves and a domed glass lounge cabin glowing rose-gold inside, crystal lamps; a tiny rose emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer almost straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 42% of the picture's width. The hull is rich natural dark lacquered wood (not white, not pastel) with polished gold filigree carvings and gold railings; a row of glowing round speaker portholes along the hull, each lit warm amber and rimmed in gold; warm lanterns. On the front deck, below the sail, an empty open DJ stage lit by warm spotlights (keep it empty: no table, no people). Seen from the front-left at a slight three-quarter angle and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with warm lantern glow and magical light, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank. In the painterly look of the reference picture (its ship only; ignore any person in it).",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-jupiter",
+   "refs": [
+    "design/cast/ship-lab/ref-client-ship.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a grand galleon of deep mahogany with three tiers of carved gold balconies at the stern, big ornate lanterns, banners of silk; a tiny striped-orb emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer almost straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 42% of the picture's width. The hull is rich natural dark lacquered wood (not white, not pastel) with polished gold filigree carvings and gold railings; a row of glowing round speaker portholes along the hull, each lit warm amber and rimmed in gold; warm lanterns. On the front deck, below the sail, an empty open DJ stage lit by warm spotlights (keep it empty: no table, no people). Seen from the front-left at a slight three-quarter angle and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with warm lantern glow and magical light, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank. In the painterly look of the reference picture (its ship only; ignore any person in it).",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-saturn",
+   "refs": [
+    "design/cast/ship-lab/ref-client-ship.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: an art-nouveau DJ barge of black lacquer and brass, two graceful gold ring-shaped arches over its deck strung with lights, a long elegant curved prow; a tiny ringed-planet emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer almost straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 42% of the picture's width. The hull is rich natural dark lacquered wood (not white, not pastel) with polished gold filigree carvings and gold railings; a row of glowing round speaker portholes along the hull, each lit warm amber and rimmed in gold; warm lanterns. On the front deck, below the sail, an empty open DJ stage lit by warm spotlights (keep it empty: no table, no people). Seen from the front-left at a slight three-quarter angle and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with warm lantern glow and magical light, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank. In the painterly look of the reference picture (its ship only; ignore any person in it).",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-uranus",
+   "refs": [
+    "design/cast/ship-lab/ref-client-ship.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: an aurora sailship of dark teal-stained wood inlaid with mother-of-pearl swirls, slender glass lanterns, a small observatory cabin with a glowing dome; a tiny tilted-ring emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer almost straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 42% of the picture's width. The hull is rich natural dark lacquered wood (not white, not pastel) with polished gold filigree carvings and gold railings; a row of glowing round speaker portholes along the hull, each lit warm amber and rimmed in gold; warm lanterns. On the front deck, below the sail, an empty open DJ stage lit by warm spotlights (keep it empty: no table, no people). Seen from the front-left at a slight three-quarter angle and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with warm lantern glow and magical light, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank. In the painterly look of the reference picture (its ship only; ignore any person in it).",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-pluto",
+   "refs": [
+    "design/cast/ship-lab/ref-client-ship.jpg"
+   ],
+   "prompt": "A gorgeous DJ music ship: a moonlit frost clipper of dark ebony wood with silver-and-gold snowflake filigree, pale ice-crystal lanterns, a small cabin with frosted glass windows; a tiny heart emblem on the bow. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer almost straight on, upright and unbent, high above the deck in the middle of the ship: its square takes about 42% of the picture's width. The hull is rich natural dark lacquered wood (not white, not pastel) with polished gold filigree carvings and gold railings; a row of glowing round speaker portholes along the hull, each lit warm amber and rimmed in gold; warm lanterns. On the front deck, below the sail, an empty open DJ stage lit by warm spotlights (keep it empty: no table, no people). Seen from the front-left at a slight three-quarter angle and slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with warm lantern glow and magical light, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the sail stays blank. In the painterly look of the reference picture (its ship only; ignore any person in it).",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  }
+ ]
+}
