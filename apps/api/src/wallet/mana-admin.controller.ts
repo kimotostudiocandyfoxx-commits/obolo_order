@@ -11,6 +11,7 @@ import { genCosts } from '../db/schema';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
 import { CostService } from './cost.service';
+import { notTester, testerUserIds } from './testers';
 import { ManaCheckService } from './mana-check.service';
 
 const FxBody = z.object({
@@ -77,11 +78,13 @@ export class ManaAdminController {
    * with how many calls and their yen, the dearest makings first — read-only, no member ids in it
    */
   @Get('breakdown')
-  async breakdown(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Query('kind') kind?: string, @Query('days') days?: string) {
+  async breakdown(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Query('kind') kind?: string, @Query('days') days?: string, @Query('testers') testers?: string) {
     await this.admin(token, ip);
     if (!kind || !/^[A-Za-z]{2,40}$/.test(kind)) throw new BadRequestException('kind is needed');
     const d = Math.min(90, Math.max(1, Number(days) || 1));
     const since = new Date(Date.now() - d * 86_400_000);
+    // client 2026-12-04: testers left out unless asked for (?testers=1)
+    const t = testers === '1' ? [] : await testerUserIds(this.db).catch(() => []);
     const rows = await this.db.read
       .select({
         job: genCosts.job,
@@ -93,7 +96,7 @@ export class ManaAdminController {
         last: sql<string>`max(${genCosts.createdAt})`,
       })
       .from(genCosts)
-      .where(and(eq(genCosts.kind, kind), gte(genCosts.createdAt, since)))
+      .where(and(eq(genCosts.kind, kind), gte(genCosts.createdAt, since), notTester(genCosts.userId, t)))
       .groupBy(genCosts.job, genCosts.provider, genCosts.model)
       .orderBy(desc(sql`sum(${genCosts.costJpy})`))
       .limit(500);

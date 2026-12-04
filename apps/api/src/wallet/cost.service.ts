@@ -29,6 +29,7 @@ import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
 import { costScope, type CostCtx } from './cost-scope';
 import { LedgerService } from './ledger.service';
+import { notTester, testerUserIds } from './testers';
 import { setPriceSource } from './price-book';
 
 const DAY = 86400_000;
@@ -411,10 +412,11 @@ export class PgCostStore implements CostStore {
   }
 
   async jobCosts(kind: MakeKind, since: Date) {
+    const t = await testerUserIds(this.db).catch(() => []);
     const rows = await this.db.read
       .select({ c: sql<number>`sum(${genCosts.costJpy})` })
       .from(genCosts)
-      .where(and(eq(genCosts.kind, kind), eq(genCosts.paid, true), isNotNull(genCosts.job), gte(genCosts.createdAt, since)))
+      .where(and(eq(genCosts.kind, kind), eq(genCosts.paid, true), isNotNull(genCosts.job), gte(genCosts.createdAt, since), notTester(genCosts.userId, t)))
       .groupBy(genCosts.job);
     return rows.map((r) => Number(r.c));
   }
@@ -449,6 +451,7 @@ export class PgCostStore implements CostStore {
 
   async report(since: Date): Promise<ReportData> {
     const kinds = [...MAKE_KINDS] as string[];
+    const t = await testerUserIds(this.db).catch(() => []);
     const charged = await this.db.read
       .select({
         kind: manaLedger.refType,
@@ -457,22 +460,22 @@ export class PgCostStore implements CostStore {
       })
       .from(manaLedger)
       // R17: the tenths of a price are taken later as 'usage' rows labelled with the making (counted with it here)
-      .where(and(inArray(manaLedger.reason, ['generation', 'refund', 'usage']), inArray(manaLedger.refType, kinds), gte(manaLedger.createdAt, since)))
+      .where(and(inArray(manaLedger.reason, ['generation', 'refund', 'usage']), inArray(manaLedger.refType, kinds), gte(manaLedger.createdAt, since), notTester(manaLedger.userId, t)))
       .groupBy(manaLedger.refType);
     const costs = await this.db.read
       .select({ kind: genCosts.kind, paid: genCosts.paid, costJpy: sql<number>`sum(${genCosts.costJpy})` })
       .from(genCosts)
-      .where(gte(genCosts.createdAt, since))
+      .where(and(gte(genCosts.createdAt, since), notTester(genCosts.userId, t)))
       .groupBy(genCosts.kind, genCosts.paid);
     const jobs = await this.db.read
       .select({ kind: genCosts.kind, costJpy: sql<number>`sum(${genCosts.costJpy})` })
       .from(genCosts)
-      .where(and(eq(genCosts.paid, true), isNotNull(genCosts.job), gte(genCosts.createdAt, since)))
+      .where(and(eq(genCosts.paid, true), isNotNull(genCosts.job), gte(genCosts.createdAt, since), notTester(genCosts.userId, t)))
       .groupBy(genCosts.kind, genCosts.job);
     const [usage] = await this.db.read
       .select({ mana: sql<number>`coalesce(sum(-${manaLedger.delta}), 0)` })
       .from(manaLedger)
-      .where(and(eq(manaLedger.reason, 'usage'), sql`${manaLedger.refType} is null or not (${inArray(manaLedger.refType, kinds)})`, gte(manaLedger.createdAt, since)));
+      .where(and(eq(manaLedger.reason, 'usage'), sql`(${manaLedger.refType} is null or not (${inArray(manaLedger.refType, kinds)}))`, gte(manaLedger.createdAt, since), notTester(manaLedger.userId, t)));
     const [abs] = await this.db.read.select({ mana: sql<number>`coalesce(sum(${usageAccruals.absorbedMana}), 0)`, jpy: sql<number>`coalesce(sum(${usageAccruals.absorbedJpy}), 0)` }).from(usageAccruals);
     return {
       charged: charged.map((c) => ({ kind: c.kind ?? 'other', count: Number(c.count), mana: Number(c.mana) })),
