@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import { currentLine, scrollFor, type QueueSong } from "@/lib/player/mercury";
 import { radio, useRadio } from "@/lib/player/radio";
 import { usePersonaColor } from "@/lib/talk/personaColor";
-import { djOf, shipLookOf, shipsAround } from "@/lib/player/ship";
+import { shipOfSong, shipsAround } from "@/lib/player/ship";
 import { ShipArt, SHIP_KEYFRAMES } from "./ShipArt";
 
 /**
@@ -223,7 +223,7 @@ export function SpinningRecord({ pic, color, playing, size }: { pic: string | nu
 
 /** one ship in the fleet: the person's ship with the song's jacket; the middle one with its DJ and the turning record */
 function Ship({ q, song, middle, playing, chorus, color, onTap }: { q: QueueSong; song: PlanetSongView | null; middle: boolean; playing: boolean; chorus: boolean; color: string; onTap?: () => void }) {
-  const look = shipLookOf(q.maker.id, q.work.author);
+  const look = shipOfSong(q);
   const pic = (middle ? song?.art : null) ?? q.work.thumbUrl ?? null;
   return (
     <div className="relative h-full w-full" onClick={onTap} data-testid={middle ? "mercury-ship" : "mercury-ship-side"}>
@@ -233,10 +233,8 @@ function Ship({ q, song, middle, playing, chorus, color, onTap }: { q: QueueSong
         <ShipArt
           look={look}
           jacket={pic}
-          dj={djOf(q)}
-          record={middle ? <SpinningRecord pic={pic} color={color} playing={playing} size="100%" /> : undefined}
           rocking={middle && playing ? (chorus ? "big" : "soft") : null}
-          onDj={middle && radio.canOpenProfile() ? () => radio.profile(q.maker.id) : undefined}
+          onPerson={middle && radio.canOpenProfile() ? () => radio.profile(q.maker.id) : undefined}
           className="h-full w-full"
           testid={middle ? "mercury-ship-art" : undefined}
         />

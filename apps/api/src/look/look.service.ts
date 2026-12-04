@@ -28,6 +28,7 @@ import { canUseMedia } from '../voice/media-consent';
 import { costScope } from '../wallet/cost-scope';
 import { PlanetFiguresService } from './figures.service';
 import { MvPosesService } from './mv-poses.service';
+import { MercuryShipService } from './mercury-ship.service';
 import type { FigureStore } from './figures';
 import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
 
@@ -175,6 +176,8 @@ export class LookService {
     @Optional() @Inject(BATI_BIRTH_IMAGES) private readonly birthPainter?: ImageProvider,
     /** M-R398 (client 2026-12-02): the Saturn MV's pose pictures, made once for the look confirmed on day 2 */
     @Optional() private readonly mvPoses?: MvPosesService,
+    /** client 2026-12-04 (水星の船): the member's own Mercury ship, painted once for the look confirmed on day 2 */
+    @Optional() private readonly ships?: MercuryShipService,
   ) {
     this.queue.register('bati.lines', ({ userId, batiId }) => this.writeLines(userId, batiId));
     this.queue.register('bati.paint', ({ userId, origin }) => this.paintBati(userId, origin).then(() => undefined));
@@ -633,6 +636,12 @@ export class LookService {
     // client 2026-11-25 (M-R262): the look's figures on every home planet — a paid profile look change's as that making;
     // the first journey's are painted once, for the look confirmed at the end of day 2 (confirmFirstLook)
     if (origin && confirmed) await this.enqueueFigures(userId, origin, url, isNew);
+    // client 2026-12-04 (水星の船): a new paid look sails a new ship of its own (a look worn again paints none — the
+    // record keeps the newest look's; an older look worn again shows its assigned catalog ship empty)
+    if (origin && confirmed && isNew && this.ships) {
+      const job = await this.kv.get(`look:paid:${url}`).catch(() => null);
+      await this.ships.enqueue(userId, origin, url, job ? { kind: 'profileLook', job } : undefined);
+    }
     return toMe(nu);
   }
 
@@ -1486,6 +1495,8 @@ export class LookService {
       await this.enqueueFigures(userId, origin, look, true);
       // M-R398: the persona's pose pictures for the Saturn MV of day 3 (and of the people they invite), as that making
       await this.mvPoses?.enqueue(userId, origin, look, { kind: 'profileLook', job: firstLookKey(userId) });
+      // client 2026-12-04: their own Mercury ship (them DJing on a catalog ship), as that making too
+      await this.ships?.enqueue(userId, origin, look, { kind: 'profileLook', job: firstLookKey(userId) });
     }
     return { me: toMe(nu), mana };
   }

@@ -27,7 +27,7 @@ export interface HomeWork {
   /** M-R275: the maker's chosen kororin picture (1–24; none: not chosen yet) */
   /** client 2026-11-25: figure = the maker's own figure on this planet (Saturn: the chibi out of the ball); ball = their Saturn kororin ball in their own pattern */
   /** wings (Jupiter): where that figure is cut into wings and body (measured when it was painted; none = the default cut) */
-  author: { id: string; name: string; pic?: string | null; chibi?: string | null; kororin?: KororinChoice | null; figure?: string | null; ball?: string | null; wings?: FigureWings | null; /** Mercury (client 2026-12-04): their DJ figure in the song player — the 'dj' MV pose, else 'dance' / 'cheer', else their standee */ dj?: string | null; /** Mercury: their ship — the favourite planet and colour answered on day 2 (lookGacha ids; none: not answered) */ shipPlanet?: string | null; shipColour?: string | null };
+  author: { id: string; name: string; pic?: string | null; chibi?: string | null; kororin?: KororinChoice | null; figure?: string | null; ball?: string | null; wings?: FigureWings | null; /** Mercury (client 2026-12-04): their own ship — the catalog ship of their look, and their painted picture on it (them DJing) when made (mercuryShip.ts) */ ship?: { ship: string; url: string | null } | null; /** Mercury: their favourite colour answered on day 2 (a lookGacha colour id; none: not answered) — a faint light of it on the water */ shipColour?: string | null };
   rel: HomeRel;
   /** the words (Saturn: what was blown in, shown while it sings) */
   text: string;

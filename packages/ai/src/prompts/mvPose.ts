@@ -17,8 +17,6 @@ export const MV_POSE_WORDS: Record<MvPose, string> = {
   wave: 'seen from the side and slightly behind, waving goodbye with one hand raised, a gentle emotional smile',
   // client 2026-12-04: it came out sitting cross-legged — a standing cheer
   cheer: 'STANDING upright on both feet (not sitting, not kneeling, not crouching), both fists raised high above the head, cheering loudly with a wide open smile',
-  // client 2026-12-04: Mercury's song player puts them at a turntable on their ship (the turntable is drawn by the app)
-  dj: 'performing as a DJ, standing facing the camera, one hand reaching forward and down at waist height as if scratching a record on a turntable in front of them (do NOT draw the turntable or any table), the other hand raised high in the air, big headphones around the neck, a happy excited face',
 };
 
 export function mvPosePrompt(pose: MvPose): string {

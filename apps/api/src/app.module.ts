@@ -105,6 +105,7 @@ import { LookService } from './look/look.service';
 import { LookStepsService } from './look/steps.service';
 import { PlanetFiguresService } from './look/figures.service';
 import { MvPosesService } from './look/mv-poses.service';
+import { MercuryShipService } from './look/mercury-ship.service';
 import { BatiMemoryService } from './look/memory.service';
 import { UsersController } from './users/users.controller';
 import { TesterController } from './users/tester.controller';
@@ -223,6 +224,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     LookStepsService,
     PlanetFiguresService,
     MvPosesService,
+    MercuryShipService,
     BatiMemoryService,
     BillingService,
     PayService,

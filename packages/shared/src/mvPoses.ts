@@ -5,8 +5,8 @@
  * their inviter's four (the inviter's own pictures as a user: `cheer` is painted for that too). No pictures (not made
  * yet, or failed): the MV plays without them.
  */
-// client 2026-12-04: 'dj' — the member at a turntable on their ship in Mercury's song player (components/player/MercuryPlayer)
-export const MV_POSES = ['dance', 'jump', 'run', 'smile', 'surprised', 'wave', 'cheer', 'dj'] as const;
+// client 2026-12-04: the 'dj' pose of before is gone — a member's Mercury ship is painted with them on it (mercuryShip.ts)
+export const MV_POSES = ['dance', 'jump', 'run', 'smile', 'surprised', 'wave', 'cheer'] as const;
 export type MvPose = (typeof MV_POSES)[number];
 /** a member's cut-outs by pose (missing ones are simply not drawn) */
 export type MvPoseSet = Partial<Record<MvPose, string>>;

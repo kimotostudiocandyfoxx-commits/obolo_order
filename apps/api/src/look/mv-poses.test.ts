@@ -69,7 +69,7 @@ describe('M-R398: the pose record', () => {
   it('paints what is missing, within the tries, never a pose given up; a record of another look starts over', () => {
     expect(mvPosesToMake(null, 'L')).toEqual([...MV_POSES]);
     const r = { of: 'L', poses: { smile: 'a' }, tries: { run: MV_POSE_TRIES, dance: 1 }, failed: ['wave' as const] };
-    expect(mvPosesToMake(r, 'L')).toEqual(['dance', 'jump', 'surprised', 'cheer', 'dj']);
+    expect(mvPosesToMake(r, 'L')).toEqual(['dance', 'jump', 'surprised', 'cheer']);
     expect(mvPosesToMake(r, 'other')).toEqual([...MV_POSES]);
   });
   it('the prompt keeps the production rules: the first reference is the look, flat green, eye level, margins, bare hands', () => {

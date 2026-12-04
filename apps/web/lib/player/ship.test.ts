@@ -1,6 +1,6 @@
-import type { HomeWork } from "@obolo/shared";
+import { SHIP_CATALOG, SHIP_SAILS, shipOfLook, type HomeWork } from "@obolo/shared";
 import { describe, expect, it } from "vitest";
-import { djBox, djOf, nightTint, sailBottom, SHIP_LAYOUTS, shipLayout, shipLightsMask, shipLookOf, shipPicture, shipsAround, squareToQuad, SHIP_PLANETS } from "./ship";
+import { CAST_SHIPS, castShipPicture, catalogPicture, nightTint, shipLookOf, shipOfSong, shipsAround, squareToQuad } from "./ship";
 
 const work = (id: string, author: Partial<HomeWork["author"]> = {}): HomeWork =>
   ({ id, kind: "planet_post", author: { id: author.id ?? "u1", name: "x", ...author }, rel: "stranger", text: "", url: null, flownAt: "2026-12-04T00:00:00Z" }) as HomeWork;
@@ -14,22 +14,25 @@ const hslOf = (hex: string) => {
   return { s, l };
 };
 
-describe("Mercury ships (client 2026-12-04, design 2): the ship of one's day-2 planet, tinted with one's colour", () => {
-  it("a member's day-2 answers choose the ship and its colour", () => {
-    const a = shipLookOf("u1", { shipPlanet: "saturn", shipColour: "pink" });
-    expect(a.planet).toBe("saturn");
+describe("Mercury ships (client 2026-12-04, 水星の船): each person's own painted ship", () => {
+  it("a member's own painted picture of their look (the feed's author.ship), its catalog ship's sail patch, their colour", () => {
+    const a = shipLookOf("u1", { ship: { ship: "03", url: "https://m/ship.webp" }, shipColour: "pink" });
+    expect(a).toMatchObject({ ship: "03", src: "https://m/ship.webp", painted: true, sail: SHIP_SAILS["03"] });
     expect(a.colour).toMatch(/^#[0-9a-f]{6}$/);
-    expect(shipPicture(a.planet)).toBe("/planets/mercury-ship/ship-saturn.webp");
-    expect(shipLightsMask(a.planet)).toBe("/planets/mercury-ship/ship-saturn-lights.webp");
-    expect(shipLayout(a.planet).sail).toHaveLength(4);
   });
-  it("not answered (or おまかせ): a stable ship, the colour from the look when known; a resident has a fixed one", () => {
-    const x = shipLookOf("u9", null);
-    expect(SHIP_PLANETS).toContain(x.planet);
-    expect(shipLookOf("u9", null)).toEqual(x);
-    expect(shipLookOf("u9", { shipPlanet: "pluto", shipColour: "omakase" }, 120).planet).toBe("pluto");
-    expect(shipLookOf("cast-gari", null)).toEqual(shipLookOf("cast-gari", { shipPlanet: "mars", shipColour: "red" }));
-    expect(shipLookOf("cast-gari", null).planet).toBe("venus");
+  it("not painted yet: the assigned catalog ship, empty (never a pasted figure, never someone else)", () => {
+    const b = shipLookOf("u2", { ship: { ship: "11", url: null } });
+    expect(b).toMatchObject({ ship: "11", src: catalogPicture("11"), painted: false });
+    const c = shipLookOf("u9", null);
+    expect(SHIP_CATALOG).toContain(c.ship);
+    expect(c.ship).toBe(shipOfLook("u9", null));
+    expect(c.src).toBe(catalogPicture(c.ship));
+    expect(shipLookOf("u9", null)).toEqual(c);
+  });
+  it("a resident's / KIMORIN's / MIKIE's own painted ship, on a kept catalog ship", () => {
+    for (const [k, v] of Object.entries(CAST_SHIPS)) expect(SHIP_CATALOG, k).toContain(v.ship);
+    expect(shipLookOf("cast-gari", null)).toMatchObject({ ship: "11", src: castShipPicture("gari"), painted: true });
+    expect(shipOfSong({ work: work("cast-gari-mercury", { id: "cast-gari" }), maker: { id: "cast-gari", name: "ガリみ♡", rel: "oshi" } }).src).toBe(castShipPicture("gari"));
   });
   it("a colour stays rich and readable at night; white and black stay neutral", () => {
     for (const c of ["#F2C94C", "#6CC6EE", "#2F5BD3", "#ffeeff"]) {
@@ -39,11 +42,6 @@ describe("Mercury ships (client 2026-12-04, design 2): the ship of one's day-2 p
       expect(l).toBeLessThanOrEqual(0.87);
     }
     expect(hslOf(nightTint("#000000")).l).toBeGreaterThanOrEqual(0.29);
-  });
-  it("the DJ: a resident's own painted figure, a member's dj pose from the feed, never someone else's", () => {
-    expect(djOf({ work: work("cast-gari-mercury", { id: "cast-gari" }), maker: { id: "cast-gari", name: "ガリみ♡", rel: "oshi" } })).toBe("/planets/mercury-ship/dj-gari.webp");
-    expect(djOf({ work: work("w1", { dj: "https://m/pose-dj.png" }), maker: { id: "u1", name: "x", rel: "dachi" } })).toBe("https://m/pose-dj.png");
-    expect(djOf({ work: work("w2"), maker: { id: "u2", name: "y", rel: "stranger" } })).toBeNull();
   });
   it("the jacket is warped onto the sail: the square's corners land on the sail patch's four corners", () => {
     const quad: [number, number][] = [[30, 40], [210, 55], [200, 240], [25, 215]];
@@ -60,13 +58,6 @@ describe("Mercury ships (client 2026-12-04, design 2): the ship of one's day-2 p
       expect(x).toBeCloseTo(quad[i][0], 2);
       expect(y).toBeCloseTo(quad[i][1], 2);
     });
-  });
-  it("every ship is measured, and its DJ never covers the jacket on its sail", () => {
-    for (const p of SHIP_PLANETS) {
-      const L = SHIP_LAYOUTS[p];
-      expect(L, p).toBeDefined();
-      expect(sailBottom(L.sail), p).toBeLessThanOrEqual(djBox(L.deck).top);
-    }
   });
   it("the middle ship and its neighbours peeking (the queue goes round)", () => {
     expect(shipsAround(0, 1)).toEqual([{ k: 0, at: 0 }]);

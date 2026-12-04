@@ -1,6 +1,6 @@
-import { Controller, Get, Headers, HttpCode, Inject, Ip, Post, Query, Req } from '@nestjs/common';
+import { Controller, Get, Headers, HttpCode, Inject, Ip, Logger, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
+import { MERCURY_SHIP_KEY, MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { and, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -15,6 +15,7 @@ import { PLANET_FIGURE_PROMPT_VERSION } from '@obolo/ai';
 import { costScope } from '../wallet/cost-scope';
 import { LookService } from './look.service';
 import { MvPosesService } from './mv-poses.service';
+import { MercuryShipService } from './mercury-ship.service';
 
 /** a figure of the look worn now that is not made and still has tries left */
 const missing = (f: PlanetFigure) => {
@@ -44,6 +45,7 @@ export class ChibiBackfillController {
     @Inject(KV) private readonly kv: KvStore,
     private readonly figures: PlanetFiguresService,
     private readonly mvPoses: MvPosesService,
+    private readonly ships: MercuryShipService,
   ) {}
 
   @Post(['chibi-backfill', 'figures-backfill'])
@@ -84,6 +86,31 @@ export class ChibiBackfillController {
       .limit(n);
     const origin = `${req.protocol}://${req.get('host')}`;
     for (const r of rows) if (r.look) await this.mvPoses.enqueue(r.id, origin, r.look, undefined, true);
+    return { queued: rows.length };
+  }
+
+  /**
+   * Client 2026-12-04 (水星の船) backfill (admin token only; never run on its own): the own Mercury ship of members whose
+   * look was confirmed before ships were painted — `limit` at a time (default 10, at most 100), oldest first, only those
+   * with no ship record yet (a look's ship is painted at most MERCURY_SHIP_TRIES times; then the empty catalog ship).
+   * Absorbed ('figures'): about ¥2.9 a member (¥5.8 at worst). Until then the app shows their catalog ship empty.
+   *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/mercury-ships-backfill?limit=10"
+   */
+  @Post('mercury-ships-backfill')
+  @HttpCode(200)
+  async shipsBackfill(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Req() req: Request, @Query('limit') limit?: string) {
+    await rateLimit(this.kv, `admin:${ip}`, 120, 600);
+    assertAdmin(this.cfg, token);
+    const n = Math.max(1, Math.min(100, Number(limit) || 10));
+    const rows = await this.db.read
+      .select({ id: users.id, look: users.avatarUrl })
+      .from(users)
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NULL`))
+      .orderBy(users.createdAt)
+      .limit(n);
+    const origin = `${req.protocol}://${req.get('host')}`;
+    for (const r of rows) if (r.look) await this.ships.enqueue(r.id, origin, r.look, undefined, true);
+    new Logger('MercuryShip').log(`backfill: ${rows.length} queued (limit ${n})`);
     return { queued: rows.length };
   }
 

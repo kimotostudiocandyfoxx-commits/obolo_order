@@ -16,6 +16,7 @@ import { BATI_BIRTH_MODEL, LOOK_STEP_MODEL } from './lookSteps';
 import { LOOK_GACHA_MODEL, LOOK_GACHA_PULL } from './lookGacha';
 import { BATI_BIRTH_FORMS } from './batiForms';
 import { MV_HAND_POSES, MV_POSE_MODEL, MV_POSE_SIZE, MV_POSES } from './mvPoses';
+import { MERCURY_SHIP_MODEL } from './mercuryShip';
 /** client 2026-12-01: the one call that picks and names the four forms of a {bati}'s birth (packages/ai decideBatiForms) */
 export const BATI_FORMS_PICK_TOKENS = { in: 1_200, out: 500 } as const;
 
@@ -454,7 +455,7 @@ export function makeCostEstimates(s: MakeSetup = DEFAULT_MAKE_SETUP): Record<Mak
         .map((p) => `${p.label} ${p.model} ×${p.count}`)
         .join('＋')
         .concat('（どれも姿を参照）＋言葉の確認＋保存12か月'),
-      storedBytes: (n(s.paidLookCandidates) + LOOK_SET_STORED.pictures + PLANET_FIGURE_COUNT + MV_POSES.length) * PICTURE_STORED_BYTES + LOOK_SET_STORED.patches * LOOK_PART_STORED_BYTES + PLANET_FIGURE_COUNT * FIGURE_SOURCE_STORED_BYTES,
+      storedBytes: (n(s.paidLookCandidates) + LOOK_SET_STORED.pictures + PLANET_FIGURE_COUNT + MV_POSES.length + 1) * PICTURE_STORED_BYTES + LOOK_SET_STORED.patches * LOOK_PART_STORED_BYTES + PLANET_FIGURE_COUNT * FIGURE_SOURCE_STORED_BYTES,
     },
     kororinDesign: { usd: pics(s.kororinModel, s.kororinCandidates, true) + WORDS_USD, cpuSeconds: 10, note: `${s.kororinModel} ×${n(s.kororinCandidates)} 枚（見本の絵つき）＋切り抜き CPU＋保存12か月`, storedBytes: n(s.kororinCandidates) * PICTURE_STORED_BYTES },
     jacketArt: { usd: pics(s.artModel, 1, false) + WORDS_USD, note: `${s.artModel} ×1 枚＋言葉の確認＋保存12か月`, storedBytes: PICTURE_STORED_BYTES },
@@ -555,7 +556,12 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     look('後ろ姿', LOOK_BACK_PICTURES),
     { label: '土星のちびキャラ', model: s.saturnChibiModel, count: 1, usd: pictureUsd(s.saturnChibiModel, true) },
     { label: '土星のボール', model: s.saturnBallModel, count: 1, usd: pictureUsd(s.saturnBallModel, true) },
-    { label: '6つの星のちびキャラ（水星は船のDJ姿：MVのポーズ）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
+    { label: '6つの星のちびキャラ（水星は自分の船：下の行）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
+    // client 2026-12-04 (水星の船): the member's own ship — a catalog ship with them painted in as a DJ, one picture per
+    // look on Seedream Flash (MercuryShipService); the blank sail checked by the cheap vision model once. A repaint after
+    // a failed check is not counted (in the daily p90).
+    { label: '水星の自分の船（船でDJをする姿）', model: MERCURY_SHIP_MODEL, count: 1, usd: pictureUsd(MERCURY_SHIP_MODEL, true) },
+    { label: '水星の船の確かめ（帆が空いているか・DJがいるか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
     // client 2026-12-04: the Saturn MV's poses are painted with the look too (MvPosesService, recorded under profileLook) —
     // on the cheap klein (MV_POSE_MODEL), its price grown with the pixels of MV_POSE_SIZE; cut out by the green key (no
     // check model), the pompom poses' hands found by Gemini. A pose painted again after a failure is not counted.
@@ -588,7 +594,7 @@ export const profileLookPictures = (s: MakeSetup = DEFAULT_MAKE_SETUP): number =
     .reduce((a, p) => a + p.count, 0);
 
 /** client 2026-11-25: the figures of one look — the Saturn chibi, the Saturn ball and the seven other planets' chibis */
-/** client 2026-12-04: 8 — Mercury's figure is no longer painted (its ship carries the 'dj' MV pose, PAINTED_PLANET_FIGURES) */
+/** client 2026-12-04: 8 — Mercury's figure is no longer painted (the member's own ship instead: mercuryShip.ts) */
 export const PLANET_FIGURE_COUNT = 8;
 /** what the figures of one look cost (USD), each painted with the look as reference */
 export function planetFiguresUsd(s: Pick<MakeSetup, 'saturnChibiModel' | 'saturnBallModel' | 'planetChibiModel'> = DEFAULT_MAKE_SETUP): number {

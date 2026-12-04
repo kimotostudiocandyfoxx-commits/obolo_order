@@ -4,7 +4,7 @@ import type { HomeWork, PlanetSongView } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MercuryRadioLayer } from '@/components/player/MercuryPlayer';
 import { ShipArt, SHIP_KEYFRAMES } from '@/components/player/ShipArt';
-import { djOf, shipLookOf } from '@/lib/player/ship';
+import { shipLookOf } from '@/lib/player/ship';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { songQueue } from '@/lib/player/mercury';
 import { radio, useRadio } from '@/lib/player/radio';
@@ -159,11 +159,10 @@ export const HOME_SHIP_SCALE = 1.4;
 
 export function mercuryShip(p: HomePerson): ReactNode {
   const w = p.works[0];
-  const dj = w ? djOf({ work: w, maker: { id: p.id, name: p.name, rel: p.rel } }) : djOf({ work: { id: '', author: { id: p.id, name: p.name } } as HomeWork, maker: { id: p.id, name: p.name, rel: p.rel } });
   // client 2026-12-04: bigger than the home's figure slot (a few ships readable on a phone; the lanes' sizes keep the depth)
   return (
     <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2" style={{ width: `${HOME_SHIP_SCALE * 100}%` }}>
-      <ShipArt look={shipLookOf(p.id, w?.author)} jacket={w?.thumbUrl ?? null} dj={dj} className="w-full" testid="home-ship" />
+      <ShipArt look={shipLookOf(p.id, w?.author, null, w)} jacket={w?.thumbUrl ?? null} className="w-full" testid="home-ship" />
     </div>
   );
 }
