@@ -561,3 +561,41 @@
     animation: none;
   }
 }
+
+/* client 2026-12-04 (Mars): 〔シアターで観る〕〔とじる〕 under the work, right of the maker in the corner */
+.theaterActs {
+  position: absolute;
+  z-index: 17;
+  left: 30%;
+  right: 4%;
+  bottom: 7%;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  animation: theaterActsIn 0.35s 0.35s ease-out both;
+}
+.theaterActs button {
+  pointer-events: auto;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(10, 6, 20, 0.6);
+  color: #fff;
+  font: 900 14px var(--font-sans);
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+.theaterActs .theaterGo {
+  border-color: #ff5fd2;
+  background: linear-gradient(180deg, #ff5fd2, #b02a8c);
+  box-shadow: 0 0 16px rgba(255, 95, 210, 0.6);
+}
+@keyframes theaterActsIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

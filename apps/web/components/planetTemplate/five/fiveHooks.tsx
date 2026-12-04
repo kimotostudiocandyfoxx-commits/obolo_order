@@ -3,6 +3,7 @@
 import type { GameView, HomeWork, WorkTags } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GameFull } from '@/components/atelier/GamePlay';
+import { Theater } from '@/components/player/Theater';
 import { castOfWork } from '@/lib/planetTemplate/castWorks';
 import { templateConfig } from '@/lib/planetTemplate/config';
 import {
@@ -250,12 +251,42 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
     return () => clearTimeout(id);
   }, []);
   const g = useGame(planet, deps, o.work);
+  // client 2026-12-04 (Mars): under the work, 〔シアターで観る〕〔とじる〕; the theater (a warp, then the maker's theater)
+  const theaterOk = planet === 'mars';
+  const [theater, setTheater] = useState(false);
   const from = o.from ? `translate3d(${o.from.x}px, ${o.from.y}px, 0) scale(${o.from.size})` : `${at(WHO_CORNER)} scale(${WHO_CORNER.size})`;
   const pos = c.closing ? `${at(place)} scale(0.25)` : moved ? `${at(WHO_CORNER)} scale(${WHO_CORNER.size})` : from;
   return (
     <div className={f.open} onClick={c.close} data-testid="work-view" data-planet={planet} data-closing={c.closing ? '1' : '0'}>
-      <FiveViewer planet={planet} work={o.work} closing={c.closing} onStart={g.start} onFinish={c.close} />
-      {o.figure && (
+      {/* the work as before; gone while the theater plays (its sound is the theater's then) */}
+      {!theater && <FiveViewer planet={planet} work={o.work} closing={c.closing} onStart={g.start} onFinish={c.close} />}
+      {theaterOk && !c.closing && !theater && (
+        <div className={f.theaterActs} data-testid="theater-acts">
+          <button
+            type="button"
+            className={f.theaterGo}
+            onClick={(e) => {
+              e.stopPropagation();
+              setTheater(true);
+            }}
+            data-testid="theater-go"
+          >
+            シアターで観る
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              c.close();
+            }}
+            data-testid="theater-close"
+          >
+            とじる
+          </button>
+        </div>
+      )}
+      {theater && <Theater work={o.work} maker={o.person.name} ufo={o.figure} onBack={o.close} />}
+      {o.figure && !theater && (
         <div className={`${f.fly} ${c.closing ? f.gone : ''}`} style={{ transform: pos }} data-testid="front-figure">
           <img src={o.figure} alt="" draggable={false} />
         </div>

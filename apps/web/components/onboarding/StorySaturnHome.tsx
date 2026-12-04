@@ -11,6 +11,7 @@ import { grooveRide, ridePopMs, samplePast, VOICE_AFTER_POP_MS } from '@/lib/pla
 import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { storyHome } from '@/lib/planetTemplate/storyCast';
 import { ownBack } from '@/lib/talk/ownBack';
+import { THEATER_EVENT } from '@/lib/player/theater';
 
 /** the oshi's kororins have fallen onto the home (the last one's drop and bounce, CSS .dropIn) */
 const DROP_MS = 9 * 160 + 1300;
@@ -75,6 +76,13 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
   /** land: 0 = in the sky, 1 = landed on a plaza, 2 = a kororin there touched */
   const [landed, setLanded] = useState(0);
   const [skyButton, setSkyButton] = useState(false);
+  // client 2026-12-04: a work watched in its maker's theater (Mars) — the story waits until it is closed
+  const [inTheater, setInTheater] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => setInTheater(!!(e as CustomEvent<{ open: boolean }>).detail?.open);
+    window.addEventListener(THEATER_EVENT, on);
+    return () => window.removeEventListener(THEATER_EVENT, on);
+  }, []);
   const [command, setCommand] = useState<HomeStory['command']>(undefined);
   const said = useRef(false);
   const doneRef = useRef(onDone);
@@ -103,7 +111,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
   }, [stage, waiting]);
   // pop: once `pops` were popped and the last one has closed (or has stayed open a while)
   useEffect(() => {
-    if (!waiting || stage !== 'pop' || popped < pops) return;
+    if (!waiting || stage !== 'pop' || popped < pops || inTheater) return;
     if (!open) {
       const t = setTimeout(go, 500);
       return () => clearTimeout(t);
@@ -111,14 +119,14 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, planet 
     const t = setTimeout(go, POP_SETTLE_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [waiting, stage, popped, open, pops]);
+  }, [waiting, stage, popped, open, pops, inTheater]);
   // land: once landed, one kororin of the plaza touched → on (client 2026-12-03: the brother's line comes after it)
   useEffect(() => {
-    if (!waiting || stage !== 'land' || landed < 2) return;
+    if (!waiting || stage !== 'land' || landed < 2 || inTheater) return;
     const t = setTimeout(go, open ? POP_SETTLE_MS : 500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [waiting, stage, landed, open]);
+  }, [waiting, stage, landed, open, inTheater]);
   // play: ▶ → once `pops` have sung in the cypher, its view closes (the story goes on when it has closed)
   useEffect(() => {
     if (!waiting || stage !== 'play' || !cypher) return;
