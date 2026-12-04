@@ -2775,7 +2775,7 @@ export class DemoApi implements Api {
 
   // Earth mail & phone need the server (members, between ダチ): closed in the browser-only demo
   async commsStatus() {
-    return { open: false, mail: 'poll' as const, call: 'demo' as const, firebaseProjectId: null, firebaseWeb: null };
+    return { open: false, mail: 'poll' as const, firebaseProjectId: null, firebaseWeb: null };
   }
   async commsContacts(): Promise<never[]> {
     return [];
@@ -2816,24 +2816,6 @@ export class DemoApi implements Api {
   }
   async unsubscribePush() {}
   async firebaseToken(): Promise<never> {
-    return this.noComms();
-  }
-  async startCall(): Promise<never> {
-    return this.noComms();
-  }
-  async incomingCalls(): Promise<never[]> {
-    return [];
-  }
-  async getCall(): Promise<never> {
-    return this.noComms();
-  }
-  async answerCall(): Promise<never> {
-    return this.noComms();
-  }
-  async declineCall(): Promise<never> {
-    return this.noComms();
-  }
-  async endCall(): Promise<never> {
     return this.noComms();
   }
 

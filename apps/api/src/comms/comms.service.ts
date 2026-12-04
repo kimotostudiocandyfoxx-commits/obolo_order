@@ -1,32 +1,27 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { LlmProvider, moderateText } from '@obolo/ai';
-import { CALL_RING_SECONDS, type CallJoin, type CallView, type CommsContact, type CommsFound, type CommsPerson, type CommsStatus, type DmMessage, type ReportBody, type SendDmBody } from '@obolo/shared';
-import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { type CommsContact, type CommsFound, type CommsPerson, type CommsStatus, type DmMessage, type ReportBody, type SendDmBody } from '@obolo/shared';
+import { and, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
-import { callSessions, dmMessages, follows, userBlocks, userReports, users } from '../db/schema';
+import { dmMessages, follows, userBlocks, userReports, users } from '../db/schema';
 import { LLM } from '../infra/tokens';
 import { PushService } from '../push/push.service';
 import { activeMember } from '../users/tester';
-import { makeCallProvider, makeMailRealtime, pairKey, type CallProvider, type MailRealtime } from './providers';
+import { makeMailRealtime, pairKey, type MailRealtime } from './providers';
 
 const personCols = { id: users.id, handle: users.handle, displayName: users.displayName, neoForm: users.neoForm, pic: users.puniPicUrl };
-type CallRow = typeof callSessions.$inferSelect;
-
-/** Agora wants a 32-bit number per person: taken from the user id (two people per channel). */
-const agoraUid = (userId: string) => (parseInt(userId.replace(/-/g, '').slice(0, 8), 16) % 0x7fffffff) || 1;
 
 /**
- * Earth mail & phone (client decision 2026-10-08): for members (after the ¥88 ORDER), between
- * ダチ only (people who follow each other — PLACEHOLDER P-COMMS-2). Every message is moderated and
- * kept here; Firebase (when set up) only delivers it in real time. Calls ring and are answered
- * here; Agora (when set up) carries the audio. No counts are ever sent.
+ * Mail between ダチ (client decision 2026-10-08; Bluena 〔通信〕 since M-R194): for members (after the ¥88 ORDER),
+ * between ダチ only (people who follow each other — PLACEHOLDER P-COMMS-2). Every message is moderated and kept here;
+ * Firebase (when set up) only delivers it in real time. No counts are ever sent. M-R408 (client 2026-12-04): the Earth
+ * contact room went, and with it the phone (the call_sessions table stays, unused).
  */
 @Injectable()
 export class CommsService {
   private readonly log = new Logger('Comms');
-  private readonly calls: CallProvider;
   private readonly mail: MailRealtime;
 
   constructor(
@@ -35,7 +30,6 @@ export class CommsService {
     @Inject(LLM) private readonly llm: LlmProvider,
     private readonly push: PushService,
   ) {
-    this.calls = makeCallProvider(cfg);
     this.mail = makeMailRealtime(cfg);
   }
 
@@ -123,16 +117,6 @@ export class CommsService {
       await this.db.write.transaction(async (tx) => {
         await tx.insert(userBlocks).values({ blockerId: userId, blockedId: otherId }).onConflictDoNothing();
         await tx.delete(follows).where(or(and(eq(follows.followerId, userId), eq(follows.followeeId, otherId)), and(eq(follows.followerId, otherId), eq(follows.followeeId, userId))));
-        // a call ringing between them stops
-        await tx
-          .update(callSessions)
-          .set({ status: 'ended', endedAt: new Date() })
-          .where(
-            and(
-              inArray(callSessions.status, ['ringing', 'active']),
-              or(and(eq(callSessions.callerId, userId), eq(callSessions.calleeId, otherId)), and(eq(callSessions.callerId, otherId), eq(callSessions.calleeId, userId))),
-            ),
-          );
       });
     } else {
       await this.db.write.delete(userBlocks).where(and(eq(userBlocks.blockerId, userId), eq(userBlocks.blockedId, otherId)));
@@ -161,7 +145,7 @@ export class CommsService {
   async status(userId: string): Promise<CommsStatus> {
     const pid = this.mail.projectId;
     const web = pid && this.cfg.FIREBASE_WEB_API_KEY && this.cfg.FIREBASE_WEB_APP_ID ? { apiKey: this.cfg.FIREBASE_WEB_API_KEY, appId: this.cfg.FIREBASE_WEB_APP_ID, projectId: pid, authDomain: `${pid}.firebaseapp.com` } : null;
-    return { open: await this.isMember(userId), mail: this.mail.kind, call: this.calls.kind, firebaseProjectId: pid, firebaseWeb: web };
+    return { open: await this.isMember(userId), mail: this.mail.kind, firebaseProjectId: pid, firebaseWeb: web };
   }
 
   /** Your ダチ, the latest conversations first. */
@@ -251,82 +235,5 @@ export class CommsService {
     await this.mustBeMember(userId);
     if (this.mail.kind !== 'firebase') throw apiError(HttpStatus.NOT_IMPLEMENTED, 'NOT_CONFIGURED', 'Firebase is not set up yet');
     return { token: await this.mail.customToken(userId), projectId: this.mail.projectId };
-  }
-
-  // ── phone ──
-
-  private async view(row: CallRow): Promise<CallView> {
-    const people = await this.db.read.select(personCols).from(users).where(inArray(users.id, [row.callerId, row.calleeId]));
-    const by = new Map(people.map((p) => [p.id, p as CommsPerson]));
-    return { id: row.id, status: row.status as CallView['status'], caller: by.get(row.callerId)!, callee: by.get(row.calleeId)!, createdAt: row.createdAt.toISOString(), answeredAt: row.answeredAt?.toISOString() ?? null };
-  }
-
-  /** Calls that rang too long count as missed. */
-  private async expireRinging() {
-    await this.db.write
-      .update(callSessions)
-      .set({ status: 'missed', endedAt: new Date() })
-      .where(and(eq(callSessions.status, 'ringing'), lt(callSessions.createdAt, new Date(Date.now() - CALL_RING_SECONDS * 1000))));
-  }
-
-  private async mine(userId: string, id: string) {
-    const [row] = await this.db.write.select().from(callSessions).where(eq(callSessions.id, id));
-    if (!row || (row.callerId !== userId && row.calleeId !== userId)) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Call not found');
-    return row;
-  }
-
-  async startCall(userId: string, to: string): Promise<{ call: CallView; join: CallJoin }> {
-    await this.mustReach(userId, to);
-    await this.expireRinging();
-    const channel = `obolo-${crypto.randomUUID()}`;
-    const [row] = await this.db.write.insert(callSessions).values({ callerId: userId, calleeId: to, channel }).returning();
-    // ring their devices even when the app is closed
-    void this.nameOf(userId).then((name) => this.push.notify(to, { title: `📞 ${name}から電話`, body: 'タップして出る', url: '/earth', tag: `call-${row.id}` }));
-    return { call: await this.view(row), join: this.calls.join(channel, agoraUid(userId)) };
-  }
-
-  /** Calls ringing for you now (the Earth app checks this every few seconds). */
-  async incoming(userId: string): Promise<CallView[]> {
-    if (!(await this.isMember(userId))) return [];
-    await this.expireRinging();
-    const rows = await this.db.read
-      .select()
-      .from(callSessions)
-      .where(and(eq(callSessions.calleeId, userId), eq(callSessions.status, 'ringing')))
-      .orderBy(desc(callSessions.createdAt))
-      .limit(3);
-    return Promise.all(rows.map((r) => this.view(r)));
-  }
-
-  async getCall(userId: string, id: string): Promise<CallView> {
-    await this.expireRinging();
-    return this.view(await this.mine(userId, id));
-  }
-
-  async answer(userId: string, id: string): Promise<{ call: CallView; join: CallJoin }> {
-    await this.expireRinging();
-    const row = await this.mine(userId, id);
-    if (row.calleeId !== userId || row.status !== 'ringing') throw apiError(HttpStatus.CONFLICT, 'CALL_GONE', 'This call is no longer ringing');
-    const [up] = await this.db.write.update(callSessions).set({ status: 'active', answeredAt: new Date() }).where(eq(callSessions.id, id)).returning();
-    return { call: await this.view(up), join: this.calls.join(row.channel, agoraUid(userId)) };
-  }
-
-  async decline(userId: string, id: string): Promise<CallView> {
-    const row = await this.mine(userId, id);
-    if (row.status !== 'ringing') return this.view(row);
-    const [up] = await this.db.write.update(callSessions).set({ status: 'declined', endedAt: new Date() }).where(eq(callSessions.id, id)).returning();
-    return this.view(up);
-  }
-
-  async end(userId: string, id: string): Promise<CallView> {
-    const row = await this.mine(userId, id);
-    if (row.status === 'ended' || row.status === 'declined' || row.status === 'missed') return this.view(row);
-    // hanging up before it was answered: the other side sees a missed call
-    const [up] = await this.db.write
-      .update(callSessions)
-      .set({ status: row.status === 'ringing' ? 'missed' : 'ended', endedAt: new Date() })
-      .where(eq(callSessions.id, id))
-      .returning();
-    return this.view(up);
   }
 }

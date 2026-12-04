@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
-import { FollowBody, ReportBody, SendDmBody, StartCallBody } from '@obolo/shared';
+import { FollowBody, ReportBody, SendDmBody } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
@@ -7,7 +7,7 @@ import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
 import { CommsService } from './comms.service';
 
-/** Earth mail & phone (members, between ダチ). See docs/earth-comms.md. */
+/** Mail between ダチ (members; Bluena 〔通信〕). The phone went with the Earth contact room (M-R408). See docs/earth-comms.md. */
 @Controller('comms')
 @UseGuards(AuthGuard)
 export class CommsController {
@@ -77,39 +77,5 @@ export class CommsController {
   @HttpCode(200)
   firebaseToken(@UserId() userId: string) {
     return this.comms.firebaseToken(userId);
-  }
-
-  @Post('calls')
-  async startCall(@UserId() userId: string, @Body() body: unknown) {
-    await rateLimit(this.kv, `call:${userId}`, 20, 600);
-    return this.comms.startCall(userId, parseBody(StartCallBody, body).to);
-  }
-
-  @Get('calls/incoming')
-  incoming(@UserId() userId: string) {
-    return this.comms.incoming(userId);
-  }
-
-  @Get('calls/:id')
-  getCall(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.comms.getCall(userId, id);
-  }
-
-  @Post('calls/:id/answer')
-  @HttpCode(200)
-  answer(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.comms.answer(userId, id);
-  }
-
-  @Post('calls/:id/decline')
-  @HttpCode(200)
-  decline(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.comms.decline(userId, id);
-  }
-
-  @Post('calls/:id/end')
-  @HttpCode(200)
-  end(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.comms.end(userId, id);
   }
 }

@@ -687,24 +687,6 @@ export class HttpApi implements Api {
   firebaseToken() {
     return this.req<Awaited<ReturnType<Api['firebaseToken']>>>('POST', '/comms/firebase-token');
   }
-  startCall(to: string) {
-    return this.req<Awaited<ReturnType<Api['startCall']>>>('POST', '/comms/calls', { to });
-  }
-  incomingCalls() {
-    return this.req<Awaited<ReturnType<Api['incomingCalls']>>>('GET', '/comms/calls/incoming');
-  }
-  getCall(id: string) {
-    return this.req<Awaited<ReturnType<Api['getCall']>>>('GET', `/comms/calls/${id}`);
-  }
-  answerCall(id: string) {
-    return this.req<Awaited<ReturnType<Api['answerCall']>>>('POST', `/comms/calls/${id}/answer`);
-  }
-  declineCall(id: string) {
-    return this.req<Awaited<ReturnType<Api['declineCall']>>>('POST', `/comms/calls/${id}/decline`);
-  }
-  endCall(id: string) {
-    return this.req<Awaited<ReturnType<Api['endCall']>>>('POST', `/comms/calls/${id}/end`);
-  }
   atelier() {
     return this.req<Awaited<ReturnType<Api['atelier']>>>('GET', '/me/atelier');
   }

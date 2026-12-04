@@ -10,7 +10,6 @@ import { Avatar } from '@/components/Avatar';
 import { PlanetShell } from '@/components/PlanetShell';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { CommsTiles } from '@/components/earth/Comms';
 import { InviteCard } from './InviteCard';
 import { OboloCardPanel } from '@/components/dachi/OboloCardPanel';
 import { useI18n } from '@/lib/i18n/client';
@@ -146,7 +145,8 @@ function Home() {
     <div className="space-y-4">
       <ProfileCard me={me} />
       <WalletCard wallet={wallet} failed={walletErr} member={isActiveMember(me)} />
-      {/* 〔お財布〕 opens with the first distribution income (client 2026-10-28); until then it is not shown */}
+      {/* 〔お財布〕 opens with the first distribution income (client 2026-10-28); until then it is not shown. M-R408: agents only
+          (EX-SCOUT) — nothing else, obolo商店 included, pays earnings, so the first income is an agent's */}
       {wallet && (wallet.earningsBalanceJpy > 0 || wallet.recent.some((e) => e.ledger === 'earnings')) && (
         <section className="card p-5">
           <h3 className="text-sm font-bold text-white/70">{m.earth.bank}</h3>
@@ -160,7 +160,6 @@ function Home() {
       <InviteCard />
       {/* M-R175 → client 2026-11-29: dachi only with people one really knows — the オボロカード (name card) */}
       <OboloCardPanel />
-      <CommsTiles phoneOnly />
       <div className="grid grid-cols-2 gap-3">
         <FeatureTile icon={<LineIcon id="mic" />} title={m.earth.voice} hint={m.earth.voiceHint} />
       </div>

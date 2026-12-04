@@ -1,45 +1,9 @@
-import type { CallJoin } from '@obolo/shared';
 import type { AppConfig } from '../config';
 
 /**
- * Earth phone & mail providers (client decision 2026-10-08): Agora carries the call audio,
- * Firebase delivers mail in real time. Each one switches itself on when its keys are set
- * (see docs/earth-comms.md); until then a demo stand-in keeps the whole flow testable.
+ * Mail delivery (client decision 2026-10-08): Firebase delivers mail in real time once its keys are set (see
+ * docs/earth-comms.md); until then the app checks every few seconds. M-R408: the phone (Agora) was removed.
  */
-
-/** The call audio: who may join which channel. */
-export interface CallProvider {
-  kind: 'agora' | 'demo';
-  join(channel: string, uid: number): CallJoin;
-}
-
-/** A call pass lasts this long (seconds). PLACEHOLDER (P-COMMS-4): calls longer than this need a renewed token. */
-const CALL_TOKEN_SECONDS = 60 * 60;
-
-class AgoraCalls implements CallProvider {
-  kind = 'agora' as const;
-  constructor(
-    private readonly appId: string,
-    private readonly cert: string,
-  ) {}
-  join(channel: string, uid: number): CallJoin {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { RtcTokenBuilder, RtcRole } = require('agora-token') as typeof import('agora-token');
-    const token = RtcTokenBuilder.buildTokenWithUid(this.appId, this.cert, channel, uid, RtcRole.PUBLISHER, CALL_TOKEN_SECONDS, CALL_TOKEN_SECONDS);
-    return { provider: 'agora', appId: this.appId, channel, token, uid, expiresAt: new Date(Date.now() + CALL_TOKEN_SECONDS * 1000).toISOString() };
-  }
-}
-
-class DemoCalls implements CallProvider {
-  kind = 'demo' as const;
-  join(channel: string): CallJoin {
-    return { provider: 'demo', channel };
-  }
-}
-
-export function makeCallProvider(cfg: AppConfig): CallProvider {
-  return cfg.AGORA_APP_ID && cfg.AGORA_APP_CERTIFICATE ? new AgoraCalls(cfg.AGORA_APP_ID, cfg.AGORA_APP_CERTIFICATE) : new DemoCalls();
-}
 
 /** A message as Firebase stores it (Firestore: dm/{pairKey}/messages/{id}). */
 export type RealtimeMessage = { id: string; senderId: string; recipientId: string; kind: string; text: string; audioUrl: string | null; createdAt: string };

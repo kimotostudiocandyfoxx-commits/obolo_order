@@ -19,7 +19,8 @@ export function lap2Steps(chapter: number): Step[] {
 
 /**
  * The screens the story asks for ({ t: 'l2', what }; components/lap2/L2Step.tsx). The `m-…` ones are the days after
- * joining (components/after); the others are the old second journey's, kept while their components stay.
+ * joining (components/after); 'kimorin-life' is KIMORIN⭐︎'s three lines (L2Screen). M-R408: the old second journey's
+ * screens went with it.
  */
 export type L2What =
   // after joining (P05m)
@@ -27,12 +28,4 @@ export type L2What =
   | 'm-story-seed' | 'm-story-cards' | 'm-story-write' | 'm-picturebook' | 'm-publish-book'
   | 'm-book-from' | 'm-book-continue' | 'm-book-food' | 'm-book-detail'
   | 'm-game-seed' | 'm-game-cards' | 'm-game-play' | 'm-publish-game'
-  // the old second journey's screens
-  | 'ask' | 'relook'
-  | 'dachi-rules' | 'invite' | 'plaza' | 'relay' | 'compass-kimorin' | 'compass-song'
-  | 'jacket' | 'kimorin-jacket' | 'kimorin-tree' | 'my-tree' | 'tree-deco'
-  | 'my-island' | 'kimorin-song2' | 'place-song' | 'theme-island' | 'island-deco' | 'kimorin-island'
-  | 'kimorin-ten' | 'theater'
-  | 'booth' | 'kimorin-mix'
-  | 'novel' | 'kimorin-life' | 'picturebook' | 'library' | 'owl-send' | 'kimorin-owl'
-  | 'round-cards' | 'route' | 'switchboard' | 'comms';
+  | 'kimorin-life';
