@@ -35264,6 +35264,736 @@
         "design/mv-art/out/mikiemv/d/bg-yui-room.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP at night: YUI (17-year-old girl, brown hair let down, wearing soft pastel pajamas at home; same face as her reference sheet) holding an opened silver envelope from which brilliant silver-white light pours out, lighting her face from below, her eyes wide with wonder, sparkles in the air. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op-bg-studio",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, a vast dark glossy black music-video studio, a reflective black floor, haze, a single hard white spotlight cone from above, faint magenta and cyan rim lights at the edges. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-bg-tunnel",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, a long symmetrical tunnel made of glowing neon light lines in magenta, cyan and white, converging to a vanishing point, a mirror-like floor, haze. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-bg-snow",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, a snowy northern Japanese country road at blue hour, snow falling, utility poles, a faint hot-pink glow on the horizon. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-bg-neonstreet",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, a rain-slick city street at night with blurred abstract neon colour shapes (no readable signs, no letters), puddles reflecting magenta and cyan. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-bg-fes",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, a gigantic EDM festival stage seen from the stage edge at night, a sea of tiny raised hands far below, lasers, pyro sparks and confetti. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-bg-neonkitchen",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, an old Japanese home kitchen restyled as a music-video set: a gas stove with a black frying pan, magenta and cyan neon tubes, haze, a mirror ball. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-bg-nightcity",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, a wide night avenue with long streaks of magenta and cyan light flowing past (light trails), wet asphalt, a low dramatic camera angle. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-bg-yoga",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, a small modern glass-walled yoga studio at golden hour, warm sunset backlight and lens flare, plants, a quiet street. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-bg-house",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, the exterior of an old wooden Japanese house at golden late afternoon: a laundry pole with white sheets, a small vegetable garden with ripe tomato plants, warm backlight. Absolutely nobody in the frame."
+    },
+    {
+      "id": "mikiemv/d/op-01-silhouette",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE-ISH SHOT in a dark glossy studio: a single hard white spotlight from above on MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker), standing perfectly still, mostly in silhouette, haze, her long shadow on the glossy black floor, the chrome edges catching the light. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-02-hook",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MACRO CLOSE-UP: a polished chrome hook prosthesis (from a black crystal jacket sleeve) slowly turning, a star-shaped glint sliding along its curve, magenta and cyan reflections, black background. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-03-drillstep",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW MACRO at floor level: a huge stepped conical gunmetal drill (a woman's right foot) stamping down on a glossy black stage floor, a burst of bright sparks and haze, a white high-top sneaker beside it, magenta rim light. Nothing above the knees. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-04-necklace",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MACRO CLOSE-UP: a big sparkling diamond necklace on a hot-pink silk blouse, diamonds catching white strobe light with star flares, shallow focus, black crystal jacket edges. No face. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-05-glasses",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP of MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker): the round black sunglasses filling the frame, neon magenta and cyan lights reflected in the lenses, perfectly still face. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-06-tunnel",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-tunnel.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLOW-MOTION MEDIUM-FULL SHOT, symmetrical: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) walking toward the camera down a tunnel of neon light lines, unhurried, wind moving her hair and jacket, the drill foot striking the reflective floor. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-07-pose1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) raising the chrome hook slowly beside her face, a strong white backlight and magenta fill, haze. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-08-pose2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) with the hook crossed over the gatling in front of her chest, looking down at the camera, cyan strobe behind, lens flare. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-09-pose3",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP in PROFILE: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) with the hook resting lightly under her chin, sharp rim light outlining her profile and the sunglasses, deep black background. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-10-perform",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT, idol performance: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) rapping into the camera with minimal, controlled movement, lips slightly parted mid-lyric, one relaxed hook gesture, coloured beams and haze behind. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-11-perform-cu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, idol performance: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker), head slightly tilted, rapping with a restrained, unbothered attitude, magenta light on one side of her face, cyan on the other. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-12-snow",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-snow.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) standing alone on a snowy country road at blue hour, snowflakes falling around her, her breath visible, a hot-pink glow on the horizon behind her. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-13-street",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-neonstreet.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT, slight low angle: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) walking through a rain-slick neon street at night, blurred neon colour shapes behind her (no readable letters), reflections at her feet. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-14-diamonds",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP, slow motion: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) standing still while countless sparkling diamonds rain down around her and bounce off the glossy floor, white strobes, star flares. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-15-laundry",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-house.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLOW-MOTION shot, backlit by golden late-afternoon sun: a polished chrome hook (from a pink sleeve) hanging a white bedsheet on a laundry pole in front of an old wooden Japanese house, the sheet billowing and glowing, lens flare. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-16-daikon",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op-bg-neonkitchen.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLOW-MOTION product-style shot in a dark neon-lit kitchen: thin translucent slices of white daikon radish floating in mid-air after being sliced by a polished chrome hook, droplets glittering, magenta and cyan rim light. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-17-steam",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MOODY CLOSE-UP: a polished chrome hook holding a white towel, wrapped in soft clouds of warm steam, magenta and cyan light glowing through the steam, deep black background. Only the hook and towel. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-18-fes",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-fes.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SHOT FROM BEHIND on the stage: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) seen from behind and slightly to the side, standing at the edge of a gigantic festival stage facing a sea of fans with raised hands, lasers and pyro sparks, confetti, the hook raised high. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-19-bottles",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MACRO CLOSE-UP: four seasoning bottles without labels (soy sauce, mayonnaise, ketchup, oil) plugged into the feed of a gunmetal six-barrel gatling gun, rotating, magenta and cyan reflections, haze. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-20-splash",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op-bg-neonkitchen.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLOW-MOTION product-style shot: streams of dark soy sauce and creamy white mayonnaise splashing into a hot black frying pan, crowns of droplets frozen in mid-air, magenta and cyan rim light, steam, black background. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-21-kitchen",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-neonkitchen.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) in a dark neon-lit old kitchen, casually aiming the gatling at a frying pan on the stove, seasoning streaming from its barrels, light beams cutting through haze, a mirror ball glinting. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-22-boy",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP, K-pop concept photo: SOUTA (17-year-old boy, messy black hair, navy school blazer and red tie, exactly as his reference sheet) standing coolly with hands in pockets, serious gaze into the camera, magenta backlight, haze, glossy black studio. Only one person, normal hands."
+    },
+    {
+      "id": "mikiemv/d/op-23-girl",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP, K-pop concept photo: YUI (17-year-old girl, brown ponytail, beige cardigan, navy blazer, red ribbon, exactly as her reference sheet), arms crossed, cool serious gaze into the camera, cyan backlight, haze, glossy black studio. Only one person, normal hands."
+    },
+    {
+      "id": "mikiemv/d/op-24-teacher",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-teacher.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP, K-pop concept photo: the TEACHER (middle-aged man, salt-and-pepper hair, beige knit vest, white shirt, brown tie, exactly as his reference sheet) adjusting his tie, cool serious gaze into the camera, white strobe backlight, haze, glossy black studio. Only one person, normal hands."
+    },
+    {
+      "id": "mikiemv/d/op-25-sparks",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MACRO CLOSE-UP: a huge stepped conical gunmetal drill spinning at full speed, a fountain of bright orange sparks spraying, motion blur on the spirals, dark background with magenta haze. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-26-tomato",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-house.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at golden sunset: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) in a tomato garden in front of an old wooden house, her drill foot boring neatly into the soil, the hook holding a ripe tomato vine, warm backlight, lens flare. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-27-turn",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP, slow motion: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) slowly turning her head toward the camera; a brilliant white star glint flares across her sunglasses lenses, magenta rim light. The defining moment. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-28-clock",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: a simple retro wall clock with no numerals, its hands pointing at five o'clock, warm sunset light across it, a hard cyan accent light, shallow focus. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-29-run",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-nightcity.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. DYNAMIC MEDIUM-FULL SHOT, low angle, motion blur: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) sprinting at super speed down a neon-streaked night avenue with a composed face, streaks of magenta and cyan light flowing past, her hair and jacket whipping back, sparks from the drill foot. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-30-run-cu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-nightcity.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP tracking shot: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) running at high speed yet perfectly composed, wind in her hair, neon light streaks behind her. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-31-yoga",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-yoga.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at golden hour: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) standing with arms crossed (hook and gatling folded) in front of a small glass yoga studio, warm sunset backlight and lens flare, satisfied, calm. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-32-cast",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-teacher.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. GROUP SHOT, K-pop album cover: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) in the centre front; behind her SOUTA (boy, messy black hair, navy blazer, red tie), YUI (girl, brown ponytail, beige cardigan, red ribbon) and the TEACHER (salt-and-pepper hair, beige knit vest, brown tie), each exactly once, all striking cool poses facing the camera, magenta and cyan backlight, haze, glossy black studio. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. Exactly four people. Only MIKIE has the hook, gatling and drill; the others have normal hands and feet."
+    },
+    {
+      "id": "mikiemv/d/op-33-hair",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLOW-MOTION CLOSE-UP: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) in front of a wind machine, her wavy black hair flowing sideways in the wind, white strobe flash, magenta haze, utterly composed. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-34-barrels",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MACRO HEAD-ON: the six gunmetal barrels of a gatling gun spinning, motion blur rings, a hard magenta strobe, smoke curling, black background. Absolutely no people, no faces, no hands except what is described."
+    },
+    {
+      "id": "mikiemv/d/op-35-throne",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT, symmetrical: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) seated on a tall chrome chair in the centre of the dark studio, legs crossed with the drill foot forward, the gatling resting on the armrest, spotlight from above, haze, total ease. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
+    },
+    {
+      "id": "mikiemv/d/op-36-smile",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/op-bg-studio.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim refined feminine face, firm defined jawline, lifted smooth cheeks, no sagging jowls, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit as in the THIRD reference: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands: her RIGHT forearm ends in one polished chrome hook, her LEFT forearm is one big six-barrel gunmetal gatling gauntlet with four unlabeled seasoning bottles in its feed; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker) with a tiny, knowing half-smile at the corner of her lips, lasers reflected in her sunglasses, magenta and cyan rim light. Elegant, effortless. Her expression: calm, effortless, composed and confident, the cool self-assurance of a top star with nothing to prove; never comical, never shouting, never grimacing or straining, never an exaggerated face. There is only ONE woman in the picture; only she has the hook, gatling and drill."
     }
   ],
   "redo": [
@@ -35272,8 +36002,8 @@
     "mikiemv/d/s10-01-door"
   ],
   "only": [
-    "mikiemv/d/ch-mikie-face",
     "mikiemv/d/ch-mikie",
-    "mikiemv/d/s10-01-door"
+    "mikiemv/d/s10-01-door",
+    "mikiemv/d/op-bg-"
   ]
 }
