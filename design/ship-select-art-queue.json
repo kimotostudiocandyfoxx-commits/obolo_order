@@ -1,0 +1,650 @@
+{
+ "note": "依頼主 2026-12-04：Flash で一人1枚の船（船＋その人のミニキャラが DJ）。24隻のうち残り20隻を、見本の姿（キツネ・ウサギ、会員の写真は使わない）2人で試して、使える船を選ぶ。アプリにはつながない。実行：Actions の「UI art」を queue=design/ship-select-art-queue.json。",
+ "dir": "../../../design/cast/ship-select",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/ship-select/costs.md",
+ "items": [
+  {
+   "id": "flash-02-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-02.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-02-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-02.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-03-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-03.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-03-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-03.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-05-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-05.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-05-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-05.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-06-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-06.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-06-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-06.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-07-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-07.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-07-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-07.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-08-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-08.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-08-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-08.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-09-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-09.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-09-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-09.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-10-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-10.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-10-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-10.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-12-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-12.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-12-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-12.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-13-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-13.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-13-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-13.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-14-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-14.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-14-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-14.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-15-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-15.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-15-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-15.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-16-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-16.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-16-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-16.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-17-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-17.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-17-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-17.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-18-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-18.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-18-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-18.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-20-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-20.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-20-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-20.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-21-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-21.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-21-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-21.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-22-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-22.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-22-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-22.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-23-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-23.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-23-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-23.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-24-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-24.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-24-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, stands behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship's own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. Keep the character at a natural scale for the ship: the character stands on the deck, below the big square sail/panel, and must NOT cover or touch the square. The big flat square sail/panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing). No other people, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-24.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  }
+ ]
+}
