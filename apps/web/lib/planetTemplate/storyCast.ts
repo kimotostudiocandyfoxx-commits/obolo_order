@@ -69,6 +69,13 @@ export interface StoryCastInput {
   dachiWorks?: readonly HomeWork[];
   /** {neo}'s work of this morning flew */
   sent?: boolean;
+  /**
+   * {neo}'s own figure on this planet (lookOfMe: their planet figure, else their look; null: none yet) — drawn on their
+   * own flown work in place of the sample's person (client 2026-12-04)
+   */
+  ownFigure?: string | null;
+  /** Saturn: {neo}'s kororin ball (their own pattern; null: none yet) — `ownFigure` is then the chibi out of it */
+  ownBall?: string | null;
   /** {neo}'s own work: its words (Saturn), title and picture (the others) */
   own?: { text?: string; title?: string; image?: string | null };
   /**
@@ -140,7 +147,7 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
           {
             ...mine,
             id: `st-${planet}-own`,
-            author: { ...mine.author, id: 'story-neo', name: o.neo || 'あなた' },
+            author: { ...mine.author, id: 'story-neo', name: o.neo || 'あなた', pic: null, figure: o.ownFigure ?? null, ball: o.ownBall ?? null, chibi: null },
             ...(o.own?.text ? { text: o.own.text } : {}),
             ...(o.own?.title ? { title: o.own.title } : {}),
             ...(o.own?.image ? (planet === 'jupiter' ? { url: o.own.image, thumbUrl: o.own.image } : { thumbUrl: o.own.image }) : {}),

@@ -6,7 +6,7 @@ import { PlanetTemplateHome, type HomeEvent, type HomeStory, type TemplateMe } f
 import { planetHooks } from '@/components/planetTemplate/planetHooks';
 import { getApi } from '@/lib/api';
 import { HOME_HAS_OSHI, HOME_SKY, type HomeStage, type StageHomePlanet } from '@/lib/onboarding/storyLayers';
-import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
+import { lookOfMe } from '@/lib/planetTemplate/people';
 import { grooveRide, ridePopMs, samplePast, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
 import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { storyHome } from '@/lib/planetTemplate/storyCast';
@@ -60,12 +60,14 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
   const me = useMemo<TemplateMe>(
     () => ({
       name: view.owner.name,
-      figure: SAMPLE_OWN_FIGURE(planet),
+      // client 2026-12-04: {neo}'s own look only — never the sample person (lookOfMe). At a resident's place the place is
+      // theirs, so no figure of {neo}'s stands there; {neo}'s first Saturn home (story-neo) is their own
+      ...lookOfMe(who, planet),
+      ...(view.owner.id === 'story-neo' ? {} : { figure: null }),
       back: ownBack(who), // client 2026-12-03: their own back only (lib/talk/ownBack.ts)
-      dance: who?.chibiPic ?? '/planets/sample/dance-user.webp',
-      chibi: who?.chibiPic ?? '/planets/sample/chibi-user.webp',
+      standIn: null,
     }),
-    [view.owner.name, who, planet],
+    [view.owner.name, view.owner.id, who, planet],
   );
   const hooks = useMemo(() => planetHooks(planet, { load: (w) => songOf(null, w), sky: sampleSky(planet), me, past: async (x) => (x.works.length || x.mine ? x.works : samplePast(x)) }), [me, planet]);
 
