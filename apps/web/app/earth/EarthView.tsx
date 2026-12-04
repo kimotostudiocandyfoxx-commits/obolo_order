@@ -11,6 +11,7 @@ import { PlanetShell } from '@/components/PlanetShell';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { InviteCard } from './InviteCard';
+import { MyPlaceButton } from '@/components/player/MyPlaceButton';
 import { MyTheaterButton } from '@/components/player/MyTheaterButton';
 import { OboloCardPanel } from '@/components/dachi/OboloCardPanel';
 import { useI18n } from '@/lib/i18n/client';
@@ -250,8 +251,12 @@ function ProfileCard({ me }: { me: Me }) {
       {!editing && me.bio && <p className="mt-3 whitespace-pre-wrap text-sm text-white/80">{me.bio}</p>}
       {/* M-R412 (client 2026-12-04): one's own theater — one's films, one after another */}
       {!editing && (
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap gap-2">
           <MyTheaterButton personId={me.id} name={me.displayName} mine />
+          {/* client 2026-12-04: one's own radio station, game center and library */}
+          <MyPlaceButton planet="venus" personId={me.id} name={me.displayName} mine />
+          <MyPlaceButton planet="neptune" personId={me.id} name={me.displayName} mine />
+          <MyPlaceButton planet="pluto" personId={me.id} name={me.displayName} mine />
         </div>
       )}
       {editing && (

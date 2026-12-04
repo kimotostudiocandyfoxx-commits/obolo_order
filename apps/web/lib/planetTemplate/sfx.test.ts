@@ -226,6 +226,42 @@ describe('the planet sound player', () => {
     expect(back.stopped).toBe(true);
     expect(storyDuck).toEqual([0, 1]);
   });
+  it('the story’s music steps aside for a work with its own sound and comes back when it closes (client 2026-12-04)', async () => {
+    const s = await load();
+    // the rule: silent under a film / song / game, low under a short voice, a place's own level, silent under a planet's music
+    expect(s.storyLevelOf({ planetMusic: false, works: [], holds: [] })).toBe(1);
+    expect(s.storyLevelOf({ planetMusic: false, works: ['long'], holds: [] })).toBe(0);
+    expect(s.storyLevelOf({ planetMusic: false, works: ['voice'], holds: [] })).toBeCloseTo(0.32);
+    expect(s.storyLevelOf({ planetMusic: false, works: [], holds: [0.5] })).toBe(0.5);
+    expect(s.storyLevelOf({ planetMusic: false, works: ['voice'], holds: [0] })).toBe(0);
+    expect(s.storyLevelOf({ planetMusic: true, works: [], holds: [] })).toBe(0);
+    // a game in its frame (the page cannot hear it): held silent until it closes, then back
+    s.armPlanetSound();
+    tap();
+    const release = s.holdMusic(0);
+    expect(storyDuck).toEqual([0]);
+    release();
+    expect(storyDuck).toEqual([0, 1]);
+    release(); // twice is once
+    expect(storyDuck).toEqual([0, 1]);
+    // Pluto's library: only lowered
+    const lib = s.holdMusic(0.5);
+    expect(storyDuck).toEqual([0, 1, 0.5]);
+    lib();
+    expect(storyDuck).toEqual([0, 1, 0.5, 1]);
+  });
+  it('the home’s music is ducked by a hold too (and back after)', async () => {
+    const s = await load();
+    s.armPlanetSound();
+    tap();
+    s.setHomeMusic('saturn-home');
+    await vi.advanceTimersByTimeAsync(0);
+    const out = ctx.gains.at(-1)!;
+    const release = s.holdMusic(0);
+    expect(out.gain.value).toBe(0);
+    release();
+    expect(out.gain.value).toBeCloseTo(4 / 3); // its level again (the file's fade-in target)
+  });
   it('the home’s music is silent while a mic take is open', async () => {
     const s = await load();
     const audio = await import('@/lib/onboarding/audio');

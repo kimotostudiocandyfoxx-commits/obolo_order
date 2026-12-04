@@ -3,7 +3,9 @@
 import type { GameView, HomeWork, WorkTags } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GameFull } from '@/components/atelier/GamePlay';
+import { Place } from '@/components/player/Place';
 import { Theater } from '@/components/player/Theater';
+import { isPlacePlanet, PLACES } from '@/lib/player/places';
 import { castOfWork } from '@/lib/planetTemplate/castWorks';
 import { templateConfig } from '@/lib/planetTemplate/config';
 import {
@@ -91,6 +93,7 @@ export function FiveViewer({
   onStart,
   onFinish,
   top,
+  quiet = false,
 }: {
   planet: FivePlanet;
   work: HomeWork;
@@ -103,6 +106,8 @@ export function FiveViewer({
   onFinish?: () => void;
   /** where it opens instead of the planet's own place (the sky: lower, under the maker's name, 07 §3) */
   top?: number;
+  /** client 2026-12-04: shown, not started (Venus's show waits for its radio station) */
+  quiet?: boolean;
 }) {
   const def = FIVE[planet];
   const on = useNextFrame();
@@ -113,15 +118,16 @@ export function FiveViewer({
   // Venus: the show starts a moment after the viewer (in its maker's voice)
   const [voice, setVoice] = useState(false);
   useEffect(() => {
-    if (def.kind !== 'radio' || !work.url) return;
+    if (def.kind !== 'radio' || !work.url || quiet) return;
     const id = setTimeout(() => setVoice(true), RADIO_VOICE_MS);
     return () => clearTimeout(id);
-  }, [def.kind, work.url]);
+  }, [def.kind, work.url, quiet]);
   const style = { top: `${(top ?? def.top) * 100}%`, ['--glow' as string]: def.glow } as CSSProperties;
   const cls = `${f.vw} ${f[def.kind]} ${on && !closing ? f.on : ''}`;
   // the cast's own works (handoff 08 §3 / §6): the film under the song, the goods' picture, the picture book, the tap game
   const cast = castOfWork(work)?.cast;
-  if (cast && planet !== 'venus')
+  // quiet (client 2026-12-04): a cast member's book / game is only shown on the home — it is read / played in their place
+  if (cast && planet !== 'venus' && !quiet)
     return <CastViewer planet={planet} cast={cast} className={`${f.vw} ${on && !closing ? f.on : ''}`} screenClass={f.scr} style={style} playing={playing} onDone={() => done.current?.()} onFinish={onFinish} title={<FiveTitle kind={def.kind} title={title} tags={work.tags} />} />;
   if (def.kind === 'mv') {
     const audio = isAudioUrl(work.url);
@@ -254,24 +260,29 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
   // client 2026-12-04 (Mars): under the work, 〔シアターで観る〕〔とじる〕; the theater (a warp, then the maker's theater)
   const theaterOk = planet === 'mars';
   const [theater, setTheater] = useState(false);
+  // client 2026-12-04: Venus / Neptune / Pluto the same way — the work shown (not started), 〔<place>へ行く〕〔とじる〕
+  const spot = isPlacePlanet(planet) ? planet : null;
+  const [visit, setVisit] = useState(false);
+  const acts = (theaterOk || !!spot) && !c.closing && !theater && !visit;
   const from = o.from ? `translate3d(${o.from.x}px, ${o.from.y}px, 0) scale(${o.from.size})` : `${at(WHO_CORNER)} scale(${WHO_CORNER.size})`;
   const pos = c.closing ? `${at(place)} scale(0.25)` : moved ? `${at(WHO_CORNER)} scale(${WHO_CORNER.size})` : from;
   return (
     <div className={f.open} onClick={c.close} data-testid="work-view" data-planet={planet} data-closing={c.closing ? '1' : '0'}>
       {/* the work as before; gone while the theater plays (its sound is the theater's then) */}
-      {!theater && <FiveViewer planet={planet} work={o.work} closing={c.closing} onStart={g.start} onFinish={c.close} />}
-      {theaterOk && !c.closing && !theater && (
+      {!theater && !visit && <FiveViewer planet={planet} work={o.work} closing={c.closing} onStart={spot ? undefined : g.start} onFinish={c.close} quiet={!!spot} />}
+      {acts && (
         <div className={f.theaterActs} data-testid="theater-acts">
           <button
             type="button"
             className={f.theaterGo}
             onClick={(e) => {
               e.stopPropagation();
-              setTheater(true);
+              if (spot) setVisit(true);
+              else setTheater(true);
             }}
-            data-testid="theater-go"
+            data-testid={spot ? 'place-go' : 'theater-go'}
           >
-            シアターで観る
+            {spot ? PLACES[spot].go : 'シアターで観る'}
           </button>
           <button
             type="button"
@@ -287,7 +298,9 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
       )}
       {/* M-R412: that person's own theater — the work tapped, then their other films */}
       {theater && <Theater work={o.work} maker={o.person.name} ufo={o.figure} more={o.person.works} onBack={o.close} />}
-      {o.figure && !theater && (
+      {/* client 2026-12-04: that person's own radio station / game center / library */}
+      {visit && spot && <Place planet={spot} work={o.work} maker={o.person.name} figure={o.figure} more={o.person.works} game={deps.game} onBack={o.close} />}
+      {o.figure && !theater && !visit && (
         <div className={`${f.fly} ${c.closing ? f.gone : ''}`} style={{ transform: pos }} data-testid="front-figure">
           <img src={o.figure} alt="" draggable={false} />
         </div>

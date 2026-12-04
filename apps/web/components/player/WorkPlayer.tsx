@@ -63,6 +63,8 @@ export interface WorkPlayerProps {
   bandB?: (o: { rect: Rect; orient: 'portrait' | 'landscape'; sec: number }) => ReactNode;
   /** a swipe left (1: next) or right (-1: previous) over the player */
   onSwipe?: (dir: 1 | -1) => void;
+  /** the place's own picture behind the bands instead of the work blurred (Venus's radio booth, client 2026-12-04) */
+  ground?: string | null;
 }
 
 /** the buttons hide again this long after a tap */
@@ -70,7 +72,7 @@ const UI_HIDE_MS = 3200;
 
 const box = (r: Rect): CSSProperties => ({ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h });
 
-export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, title, maker, lyrics = [], seconds, tint = '#1b1030', heading, onBack, onEnded, controls = marsControls, className = '', style, clock: outer, bandB, onSwipe }: WorkPlayerProps) {
+export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, title, maker, lyrics = [], seconds, tint = '#1b1030', heading, onBack, onEnded, controls = marsControls, className = '', style, clock: outer, bandB, onSwipe, ground }: WorkPlayerProps) {
   // with the sound kept outside, the player plays no song of its own (a film still loops under it)
   const audio = outer ? null : ownAudio;
   const root = useRef<HTMLDivElement>(null);
@@ -211,7 +213,11 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
       data-playing={playing ? '1' : '0'}
     >
       {/* the bands' ground: the work blurred */}
-      {pic && bands && <div aria-hidden className="pointer-events-none absolute inset-[-10%]" style={{ backgroundImage: `url(${pic})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(28px) brightness(0.5) saturate(1.3)' }} />}
+      {ground && bands ? (
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: `url(${ground})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.8)' }} data-testid="player-ground" />
+      ) : (
+        pic && bands && <div aria-hidden className="pointer-events-none absolute inset-[-10%]" style={{ backgroundImage: `url(${pic})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(28px) brightness(0.5) saturate(1.3)' }} />
+      )}
       {!bands && <div aria-hidden className="pointer-events-none absolute inset-0 bg-black" />}
 
       {/* the square: never cropped */}
