@@ -169,7 +169,7 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       expect(morning.some((s) => s.t === 'screen')).toBe(false);
       // M-R385: one morning for everyone — no greeting by f_d02_skipped
       expect(d.some((s) => s.t === 'branch' && s.key === 'f_d02_skipped')).toBe(false);
-      expect(d.some((s) => s.t === 'say' && s.text === 'おはようございます！')).toBe(true);
+      expect(d.some((s) => s.t === 'say' && s.text === 'おはようございます。いつまで寝てるんですか？')).toBe(true);
     }
     expect(D3_SUSHIMON[D3_SUSHIMON.length - 1]).toEqual({ t: 'notice', text: `${oshiNote('スシモンの7体')}｜推しは、プロフィールの〔推し〕で外せます` });
   });

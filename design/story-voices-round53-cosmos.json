@@ -1,0 +1,41 @@
+{
+ "note": "依頼主 2026-12-04：コスモスの言い伝え（2日目 D02-S009、マナジェムのあと）と、旅立ちの「コスモスへ！」「月だ」、3日目の朝（D04-S002）の KIMORIN。名前の入る KIMORIN「それでは{name}さん、私たちも行きましょう。」は会員ごとの声（name-lines.json）で、ここで作るのは名前のあとの決まった言葉。Actions の「Story voices」を only=design/story-voices-round53-cosmos.json で回すと、これだけを作る。",
+ "lines": [
+  {
+   "who": "MONBAN",
+   "text": "コスモスを見つけよ。そこに、お前の宝がある。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "え！？宝があるんですか？"
+  },
+  {
+   "who": "MONBAN",
+   "text": "そうだ。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "よし、コスモスいっぱい見つけよ！"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "それでは{name}さん、私たちも行きましょう。"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "コスモスへ！"
+  },
+  {
+   "who": "MONBAN",
+   "text": "月だ"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "おはようございます。いつまで寝てるんですか？"
+  },
+  {
+   "who": "KIMORIN",
+   "text": "準備をしてください。さっさとコスモスを見つけて、宝を手に入れますよ。"
+  }
+ ]
+}
