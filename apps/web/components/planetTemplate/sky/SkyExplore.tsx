@@ -8,7 +8,7 @@ import { clamp, isDrag } from '@/lib/planetTemplate/layout';
 import type { Body } from '@/lib/planetTemplate/motion';
 import { PinchTracker, WheelPinch, type Pinch } from '@/lib/planetTemplate/pinch';
 import { soundScope, type SoundScope } from '@/lib/planetTemplate/sfx';
-import { countLine, SEARCH_PLACEHOLDER, SKY_ME, SKY_SLOTS, TRIP_SLOTS, type LandWork, type SkySource } from '@/lib/planetTemplate/sky';
+import { countLine, SEARCH_PLACEHOLDER, SKY_ART_ONLY, SKY_ME, SKY_SLOTS, TRIP_SLOTS, type LandWork, type SkySource } from '@/lib/planetTemplate/sky';
 import { hitSlot, LAND_MAX, landMotionOf, landNameSize, SKY_PLANETS, type ShorePoint } from '@/lib/planetTemplate/skyPlanets';
 import type { SkyKit } from './skyKits';
 import x from './Sky.module.css';
@@ -53,6 +53,9 @@ function once(key: string): boolean {
  * time in a random order until stopped. Pinch in / ← go back up; pinch out on the sky (or your island) goes home.
  */
 export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: { planet: HomePlanet; source: SkySource; kit: SkyKit; me: SkyMe; onClose: () => void; toast: (t: string) => void; /** M-R395: a continent was landed on (the story waits for it) */ onLand?: (key: string) => void }) {
+  // client 2026-12-04: Mercury's sky is the night sea of glowing islands as a picture only — no continents, no search,
+  // no 〔旅〕 on it (← still goes back)
+  const artOnly = SKY_ART_ONLY.includes(planet);
   const cfg = templateConfig(planet);
   const [on, setOn] = useState(false);
   const [scene, setScene] = useState<Scene>({ kind: 'map' });
@@ -204,10 +207,11 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
     >
       {scene.kind !== 'land' && (
         <div
+          data-artonly={artOnly ? '1' : undefined}
           className={`${x.emap} ${dive ? x.dive : ''} ${busy ? x.tripout : ''}`}
           style={{ backgroundImage: cfg.sky ? `url(${cfg.sky.sea})` : undefined, transformOrigin: dive ? `${dive.x * 100}% ${dive.y * 100}%` : undefined }}
         >
-          {islands.map(({ c, S, i }) => (
+          {!artOnly && islands.map(({ c, S, i }) => (
             <button
               key={`${scene.kind}-${i}-${c?.key ?? 'empty'}`}
               ref={(el) => {
@@ -234,7 +238,7 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
               </b>
             </button>
           ))}
-          {scene.kind === 'map' && cfg.sky && (
+          {!artOnly && scene.kind === 'map' && cfg.sky && (
             <button type="button" className={`${x.isl} ${x.me}`} style={{ left: `${SKY_ME[0] * 100}%`, top: `${SKY_ME[1] * 100}%`, width: `${SKY_ME[2] * 100}%` }} onClick={() => !swap && onClose()} data-testid="my-island">
               <img src={cfg.sky.me} alt="" draggable={false} />
               <b>じぶんの島</b>
@@ -251,7 +255,7 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
         <button type="button" className={x.eback} onClick={back} aria-label="もどる" data-testid="sky-back">
           ←
         </button>
-        {scene.kind !== 'land' && (
+        {!artOnly && scene.kind !== 'land' && (
           <>
             <button type="button" className={x.esearch} onClick={() => setSearch(true)} data-testid="sky-search">
               <svg viewBox="0 0 24 24" aria-hidden>

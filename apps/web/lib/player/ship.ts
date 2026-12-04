@@ -6,38 +6,91 @@ import type { QueueSong } from "./mercury";
 /**
  * Client 2026-12-04 (水星, design 2): the songs as big ships side by side in the song player, and the same ships, small,
  * on the Mercury home. Each person sails their own ship: its design follows the favourite planet they answered on day 2
- * (one luxurious ship per planet — the planet only a small emblem on it, design/mercury-ship2-art-queue.json) and its
- * pearl hull is tinted with their favourite colour (the day-2 answer; else a colour from their look; residents fixed).
- * On the big square sail: the song's jacket, whole and square (M-R409); on the deck: the maker as a DJ (a detailed figure,
- * not the home's chibi) at a DJ booth whose record spins while the song plays. The pictures carry no person; the app
- * lays the jacket, the DJ, the booth and the record over them, and tints the hull through its mask (-tint.webp).
+ * (one luxurious ship per planet, natural wood and gold, painted once on the best model — the planet only a small
+ * emblem on it, design/mercury-ship3-art-queue.json) and its lights glow in their favourite colour (the day-2 answer;
+ * else a colour from their look; residents fixed) — client 2026-12-04: tinting the whole hull looked cheap, so only the
+ * speaker portholes and lanterns take the colour (through -lights.webp), with a faint light of it on the water.
+ * On the sail: the song's jacket, whole and square (M-R409), warped onto the sail's plane; on the deck: the maker as a DJ
+ * (a detailed figure, not the home's chibi) at a DJ booth whose record spins while the song plays.
  */
 
 export const SHIP_DIR = "/planets/mercury-ship";
 /** the ship designs: one per day-2 planet (lookGacha GACHA_PLANET_IDS) */
 export const SHIP_PLANETS: readonly string[] = GACHA_PLANET_IDS;
 
+/** a point on a ship's picture, as fractions of its width / height */
+export type Pt = readonly [number, number];
+/** a four-cornered patch on a ship's picture: top-left, top-right, bottom-right, bottom-left */
+export type Quad = readonly [Pt, Pt, Pt, Pt];
+
 /** where things go on a ship's picture, as fractions of its width / height (measured on the painted ships) */
 export interface ShipLayout {
-  /** the square sail: its left, top and side (as a fraction of the picture's width) */
-  sail: { x: number; y: number; w: number };
-  /** the deck where the DJ stands: the middle of the booth's front edge (x, y) and the booth's width */
-  deck: { x: number; y: number; w: number };
+  /**
+   * the patch of the sail the square jacket is laid on, in the sail's plane: four corners measured on the painted sail
+   * (scripts/planet-home/mercury-sails.py), already narrowed to a square on the sail when the sail is not square (the
+   * rest of the sail shows around it) — the jacket is warped onto it, whole (never cropped, M-R409)
+   */
+  sail: Quad;
+  /**
+   * where the DJ stands: the middle of the booth's front edge (x, y), the booth's width, and the DJ figure's height —
+   * set by hand per ship on its open stage beside the sail, so the figure is big and never covers the jacket
+   */
+  deck: { x: number; y: number; w: number; h: number };
 }
 
-const DEFAULT_LAYOUT: ShipLayout = { sail: { x: 0.29, y: 0.12, w: 0.42 }, deck: { x: 0.5, y: 0.72, w: 0.46 } };
-/** measured per ship (scripts/planet-home/mercury-sails.py prints them; Neptune's deck moved up by hand) */
+const DEFAULT_LAYOUT: ShipLayout = { sail: [[0.3, 0.14], [0.7, 0.14], [0.7, 0.44], [0.3, 0.44]], deck: { x: 0.3, y: 0.66, w: 0.24, h: 0.28 } };
+/** measured per ship (scripts/planet-home/mercury-sails.py prints them and draws them on a check picture) */
 export const SHIP_LAYOUTS: Readonly<Record<string, ShipLayout>> = {
-  earth: { sail: { x: 0.318, y: 0.28, w: 0.344 }, deck: { x: 0.49, y: 0.725, w: 0.3 } },
-  jupiter: { sail: { x: 0.382, y: 0.269, w: 0.277 }, deck: { x: 0.521, y: 0.691, w: 0.3 } },
-  mars: { sail: { x: 0.31, y: 0.285, w: 0.309 }, deck: { x: 0.465, y: 0.735, w: 0.3 } },
-  mercury: { sail: { x: 0.33, y: 0.37, w: 0.276 }, deck: { x: 0.468, y: 0.786, w: 0.3 } },
-  neptune: { sail: { x: 0.356, y: 0.267, w: 0.367 }, deck: { x: 0.54, y: 0.688, w: 0.3 } },
-  pluto: { sail: { x: 0.356, y: 0.218, w: 0.427 }, deck: { x: 0.57, y: 0.748, w: 0.3 } },
-  saturn: { sail: { x: 0.426, y: 0.257, w: 0.364 }, deck: { x: 0.608, y: 0.727, w: 0.3 } },
-  uranus: { sail: { x: 0.325, y: 0.258, w: 0.281 }, deck: { x: 0.465, y: 0.676, w: 0.3 } },
-  venus: { sail: { x: 0.343, y: 0.218, w: 0.336 }, deck: { x: 0.512, y: 0.656, w: 0.3 } },
+  earth: { sail: [[0.4514, 0.2939], [0.693, 0.2807], [0.6852, 0.4634], [0.4679, 0.4519]], deck: { x: 0.53, y: 0.665, w: 0.18, h: 0.17 } },
+  mars: { sail: [[0.442, 0.2428], [0.7113, 0.2077], [0.6908, 0.4219], [0.4315, 0.4258]], deck: { x: 0.5, y: 0.66, w: 0.2, h: 0.2 } },
+  neptune: { sail: [[0.4693, 0.2534], [0.7324, 0.2322], [0.7059, 0.4512], [0.4108, 0.4558]], deck: { x: 0.47, y: 0.69, w: 0.2, h: 0.2 } },
+  mercury: { sail: [[0.3279, 0.2403], [0.5995, 0.268], [0.6064, 0.4458], [0.3842, 0.4213]], deck: { x: 0.5, y: 0.68, w: 0.2, h: 0.2 } },
+  venus: { sail: [[0.3341, 0.1856], [0.6779, 0.1871], [0.6553, 0.4458], [0.3301, 0.4276]], deck: { x: 0.5, y: 0.68, w: 0.2, h: 0.2 } },
+  jupiter: { sail: [[0.3751, 0.2537], [0.5912, 0.2869], [0.5898, 0.4458], [0.3785, 0.4181]], deck: { x: 0.5, y: 0.68, w: 0.2, h: 0.2 } },
+  saturn: { sail: [[0.4216, 0.2269], [0.6886, 0.1992], [0.7177, 0.4258], [0.4248, 0.4216]], deck: { x: 0.5, y: 0.68, w: 0.2, h: 0.2 } },
+  uranus: { sail: [[0.4125, 0.2286], [0.6875, 0.2136], [0.6591, 0.4258], [0.3941, 0.4186]], deck: { x: 0.5, y: 0.66, w: 0.2, h: 0.2 } },
+  pluto: { sail: [[0.4222, 0.2971], [0.6757, 0.2726], [0.661, 0.4758], [0.4183, 0.4664]], deck: { x: 0.5, y: 0.71, w: 0.2, h: 0.2 } },
 };
+
+/** the sail patch's lowest point (a fraction of the picture's height): the DJ stays below it */
+export const sailBottom = (q: Quad) => Math.max(q[2][1], q[3][1]);
+/** the booth picture's height / width, and how much of the booth hides the DJ's lower body (from its top edge) */
+export const BOOTH_ASPECT = 190 / 489;
+export const BOOTH_HIDES = 0.55;
+/** the booth's height and the DJ's top on a ship's picture (fractions of its height; the picture is 3:4) */
+export function djBox(deck: ShipLayout["deck"]): { boothH: number; top: number } {
+  const boothH = deck.w * BOOTH_ASPECT * 0.75;
+  return { boothH, top: deck.y - boothH + boothH * BOOTH_HIDES - deck.h };
+}
+
+/**
+ * the CSS matrix3d that lays a `size`×`size` px element (its top-left at the origin) onto `quad` (px): the projective
+ * map of the unit square onto four points (Heckbert's square-to-quad), scaled for the element
+ */
+export function squareToQuad(quad: readonly (readonly [number, number])[], size = 1000): string {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = quad;
+  const dx1 = x1 - x2;
+  const dx2 = x3 - x2;
+  const dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2;
+  const dy2 = y3 - y2;
+  const dy3 = y0 - y1 + y2 - y3;
+  let g = 0;
+  let h = 0;
+  if (Math.abs(dx3) > 1e-9 || Math.abs(dy3) > 1e-9) {
+    const den = dx1 * dy2 - dx2 * dy1;
+    g = (dx3 * dy2 - dx2 * dy3) / den;
+    h = (dx1 * dy3 - dx3 * dy1) / den;
+  }
+  const a = x1 - x0 + g * x1;
+  const b = x3 - x0 + h * x3;
+  const d = y1 - y0 + g * y1;
+  const e = y3 - y0 + h * y3;
+  const k = 1 / size;
+  // column-major 4×4: the element's (u, v) in px → (x, y)
+  const m = [a * k, d * k, 0, g * k, b * k, e * k, 0, h * k, 0, 0, 1, 0, x0, y0, 0, 1];
+  return `matrix3d(${m.map((x) => +x.toFixed(9)).join(",")})`;
+}
 
 /** a number from a string, the same every time */
 const hash = (s: string) => [...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -107,8 +160,11 @@ export function shipLookOf(personId: string, author: Pick<HomeWork["author"], "s
 }
 
 export const shipPicture = (planet: string) => `${SHIP_DIR}/ship-${planet}.webp`;
-/** the hull's mask (white where the pearl paintwork is): the tint is laid through it */
-export const shipTintMask = (planet: string) => `${SHIP_DIR}/ship-${planet}-tint.webp`;
+/**
+ * the ship's lights (its glowing speaker portholes and lanterns, not the sail): the person's colour is laid on them
+ * through this mask (client 2026-12-04: the hull stays natural wood and gold — a tinted hull looked cheap)
+ */
+export const shipLightsMask = (planet: string) => `${SHIP_DIR}/ship-${planet}-lights.webp`;
 export const shipLayout = (planet: string): ShipLayout => SHIP_LAYOUTS[planet] ?? DEFAULT_LAYOUT;
 export const DJ_BOOTH = `${SHIP_DIR}/dj-booth.webp`;
 

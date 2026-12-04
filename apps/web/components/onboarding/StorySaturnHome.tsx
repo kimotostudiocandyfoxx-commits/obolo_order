@@ -8,7 +8,10 @@ import { getApi } from '@/lib/api';
 import { HOME_HAS_OSHI, HOME_SKY, type HomeStage, type StageHomePlanet } from '@/lib/onboarding/storyLayers';
 import { lookOfMe } from '@/lib/planetTemplate/people';
 import { grooveRide, ridePopMs, samplePast, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
-import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
+import { SKY_ART_ONLY, sampleSky, songOf } from '@/lib/planetTemplate/sky';
+
+/** how long the story shows a picture-only sky before it goes on (ms) */
+const ART_SKY_MS = 3500;
 import { storyHome } from '@/lib/planetTemplate/storyCast';
 import { ownBack } from '@/lib/talk/ownBack';
 import { MISAKO_WORK_ID, THEATER_EVENT, type TheaterSignal } from '@/lib/player/theater';
@@ -171,6 +174,15 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
       else go();
     }
   };
+  // client 2026-12-04: Mercury's sky is a picture only (no continents to land on): its 'land' stage is the view of the
+  // night sea of islands for a few seconds, then the story goes on
+  const artSky = SKY_ART_ONLY.includes(planet);
+  useEffect(() => {
+    if (!waiting || stage !== 'land' || !artSky) return;
+    const t = setTimeout(go, ART_SKY_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, stage, artSky]);
   const story = useMemo<HomeStory>(() => ({ sky: HOME_SKY.has(stage), playOnly: waiting && stage === 'play' && !cypher, dropIn: true, command }), [stage, waiting, cypher, command]);
   // client 2026-12-03: on Jupiter the ▶ after the six taps starts a 〔ショータイム〕 (Saturn's is the cypher, said by the sister)
   const showtime = planet === 'jupiter' && waiting && stage === 'play';
@@ -196,7 +208,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
             ? open
               ? '〔シアターで観る〕を押してみよう'
               : 'タップしてみよう'
-            : waiting && stage === 'land'
+            : waiting && stage === 'land' && !artSky
             ? landed === 0
               ? '気になる広場をタップしよう'
               : landed === 1

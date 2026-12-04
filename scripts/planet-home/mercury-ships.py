@@ -87,20 +87,44 @@ def tint_mask(ship: Image.Image) -> Image.Image:
     return m
 
 
+def lights_mask(ship: Image.Image) -> Image.Image:
+    """client 2026-12-04: the ship's lights — its glowing speaker portholes and lanterns (bright, warm, fairly saturated
+    pixels; not the sail, which the jacket covers) — the person's colour is laid on these only; the hull stays natural"""
+    arr = np.asarray(ship).astype(float) / 255.0
+    rgb, a = arr[..., :3], arr[..., 3]
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    mx, mn = rgb.max(axis=2), rgb.min(axis=2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    lit = (mx > 0.72) & (sat > 0.3) & (r >= g) & (g >= b - 0.02) & (a > 0.5) & ~sail_blob(np.asarray(ship)[..., :3])
+    return Image.fromarray((lit * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.6))
+
+
 def main() -> None:
     for f in sorted(glob.glob("design/cast/mercury-ship/dj-*.jpg")):
         name = os.path.basename(f)[:-4]
         cut(f, trim=True).save(f"{OUT}/{name}.webp", "WEBP", quality=88, method=6)
         print("dj", name)
-    for f in sorted(glob.glob("design/cast/mercury-ship2/ship-*.jpg")):
-        name = os.path.basename(f)[:-4]
+    # the final ships (best model, natural wood and gold): mercury-sails.py SOURCES
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("sails", os.path.join(os.path.dirname(__file__), "mercury-sails.py"))
+    sails = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sails)
+    for planet, f in sails.SOURCES.items():
+        if not os.path.exists(f):
+            print("missing", f)
+            continue
+        name = f"ship-{planet}"
         ship = cut(f, trim=False)
         ship.save(f"{OUT}/{name}.webp", "WEBP", quality=88, method=6)
         # a CSS mask reads the alpha: white, its alpha the mask
-        m = tint_mask(ship).convert("L")
+        m = lights_mask(ship).convert("L")
         rgba = Image.new("RGBA", m.size, (255, 255, 255, 0))
         rgba.putalpha(m)
-        rgba.save(f"{OUT}/{name}-tint.webp", "WEBP", quality=80)
+        rgba.save(f"{OUT}/{name}-lights.webp", "WEBP", quality=80)
+        old = f"{OUT}/{name}-tint.webp"
+        if os.path.exists(old):
+            os.remove(old)
         print("ship", name)
     # the home's fantasy night sea and the sky view's sea of glowing islands (client 2026-12-04; --night)
     night = "design/cast/mercury-night"

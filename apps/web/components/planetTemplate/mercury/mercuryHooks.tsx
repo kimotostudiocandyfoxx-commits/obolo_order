@@ -154,8 +154,16 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
  * ship in their colour), small, with their DJ figure at the booth and their newest song's jacket on the sail; costs
  * nothing per song (no picture is painted for it)
  */
+/** a home ship's width against the home's figure slot (104 px): ×1.4 ≈ 145 px at the middle lane on a phone */
+export const HOME_SHIP_SCALE = 1.4;
+
 export function mercuryShip(p: HomePerson): ReactNode {
   const w = p.works[0];
   const dj = w ? djOf({ work: w, maker: { id: p.id, name: p.name, rel: p.rel } }) : djOf({ work: { id: '', author: { id: p.id, name: p.name } } as HomeWork, maker: { id: p.id, name: p.name, rel: p.rel } });
-  return <ShipArt look={shipLookOf(p.id, w?.author)} jacket={w?.thumbUrl ?? null} dj={dj} className="h-full w-full" testid="home-ship" />;
+  // client 2026-12-04: bigger than the home's figure slot (a few ships readable on a phone; the lanes' sizes keep the depth)
+  return (
+    <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2" style={{ width: `${HOME_SHIP_SCALE * 100}%` }}>
+      <ShipArt look={shipLookOf(p.id, w?.author)} jacket={w?.thumbUrl ?? null} dj={dj} className="w-full" testid="home-ship" />
+    </div>
+  );
 }

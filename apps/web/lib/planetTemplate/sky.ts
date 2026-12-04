@@ -33,6 +33,9 @@ import { SAMPLE_LYRICS, SAMPLE_SONGS, sampleSongOf, sampleSongUrl, shipStandIn }
  * words alone (no 「#」), and under each continent only how many works drifted there, counted the planet's way.
  */
 export const SEARCH_PLACEHOLDER = '大陸の名前・ジャンル';
+/** the planets whose sky view is a picture only — no continents, no search, no 〔旅〕 (client 2026-12-04: Mercury) */
+export const SKY_ART_ONLY: readonly string[] = ['mercury'];
+
 export const SKY_COUNT_UNIT: Record<HomePlanet, string> = { mercury: '曲', jupiter: '作品', saturn: '人', mars: '本', venus: '番組', uranus: '個', pluto: '冊', neptune: 'こ' };
 export const countLine = (planet: HomePlanet, n: number | null | undefined) => `🌊 ${n ?? 0}${SKY_COUNT_UNIT[planet]}`;
 
