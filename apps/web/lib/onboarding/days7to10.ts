@@ -30,7 +30,7 @@ export const DAY7_LIGHT: Step[] = [
   ...morning('D07V-S001', 7),
   say('KIMORIN', 'おはようございます、{name}さん。……ゆうべは、ムービーの夢を見ました。主役は、私でした。'),
   say('OBOLON', '、、、今日は、金星だ。'),
-  say('KIMORIN', '金星。……大根の皇帝に、冠のカバに、母。次は、きっと、女王様です。'),
+  say('KIMORIN', '金星。……大根の皇帝に、冠のカバに、祖母。次は、きっと、女王様です。'),
   say('OBOLON', '、、、金星へ、遊びに行け。'),
   { t: 'action', label: 'ロケットで金星へ' },
 
@@ -50,7 +50,9 @@ export const DAY7_LIGHT: Step[] = [
   // テロップ：タップしてみよう → MIKIE⭐︎DRILLの電波の輪が光る。タップすると、輪から番組の声が流れだす（作品そのもの）
   { t: 'homestage', planet: 'venus', stage: 'pop', pops: 1 },
   set('f_d07v_touched'),
-  say('MIKIE⭐︎DRILL', 'こんばんは。MIKIE⭐︎DRILLよ。今夜も、ドリルで、いくわよ。'),
+  // M-R407: MIKIE⭐︎DRILL is a ダチ (her show stays as a ダチ's work); her voice short and deadpan, as in the drama
+  say('MIKIE⭐︎DRILL', '……こんばんは。MIKIE⭐︎DRILL。'),
+  say('MIKIE⭐︎DRILL', '……今夜も、ドリル。'),
   // テロップ：2本の指で、つまんでみよう → 雲の海の放送局 → 放送局に降りると、知らない誰かの番組
   { t: 'homestage', planet: 'venus', stage: 'pinch' },
   { t: 'homestage', planet: 'venus', stage: 'land' },
@@ -161,8 +163,8 @@ export const DAY8_LIGHT: Step[] = [
   ...learnMagic('book', ['、、、言葉を、、、一冊の物語に、変える魔法だ。']),
   // 前の作品（Bluenaにあるもの）がある人だけ、答えの札〔食べ物の話から作る〕〔前の作品の続きにする〕。ない人は、すぐ食べ物の問いかけ
   { t: 'label', id: 'm-pluto-start' },
-  make('m-book-from'), // f_m_pluto_from: food / continue
-  { t: 'branch', key: 'f_m_pluto_from', cases: { continue: 'm-pluto-cont' }, otherwise: 'm-pluto-food' },
+  make('m-book-from'), // f_m_pluto_from: food / continue (M-R407: movie / lyrics — the seed is made from the Mars movie's story or the Mercury lyrics at once)
+  { t: 'branch', key: 'f_m_pluto_from', cases: { continue: 'm-pluto-cont', movie: 'm-pluto-ask', lyrics: 'm-pluto-ask' }, otherwise: 'm-pluto-food' },
   { t: 'label', id: 'm-pluto-cont' },
   say('バティ', 'どの作品の続きにする？　選んで！'),
   make('m-book-continue'), // {name}が、前の作品から一つ選ぶ（選んだ作品へのつながりを残す）

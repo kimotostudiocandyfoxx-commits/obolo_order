@@ -216,10 +216,15 @@ export const AdminCreateInviteBody = CreateInviteBody.extend({
 });
 export type AdminCreateInviteBody = z.infer<typeof AdminCreateInviteBody>;
 
+/**
+ * the longest answer kept with a day (M-R407: 600 — the Mars movie's story plan and the Mercury lyrics the book and the
+ * movie are made from; before, 100)
+ */
+export const JOURNEY_ANSWER_MAX = 600;
 export const CompleteJourneyDayBody = z.object({
   day: z.number().int().min(1).max(JOURNEY_DONE),
   /** Answers given in the story (e.g. "want to go to space?"). */
-  answers: z.record(z.string().max(40), z.string().max(100)).optional(),
+  answers: z.record(z.string().max(40), z.string().max(JOURNEY_ANSWER_MAX)).optional(),
 });
 export type CompleteJourneyDayBody = z.infer<typeof CompleteJourneyDayBody>;
 

@@ -15,9 +15,9 @@ import { kimorinName, KIMORIN_STAR_DAY } from '../story/kimorinStar';
  *
  * The cast are characters, not members: their works are not rows of any store. A home shows them as HomeWork items
  * (`demo`: no 〔推す〕〔外す〕〔通報〕, nothing is asked of the API) whose id says whose and where: `cast-<key>-<planet>`.
- * MIKIE⭐︎DRILL's works came with the story's f66e3a1e (res.json `mikie`): she is a ダチ ONLY once the member is an Obolo
- * Order (M-R342 / M-R343 — `orderedAt` set, the same rule as the server's MIKIE ダチ thread). M-R351: she lives on Mars
- * from day 6 and is one of the oshi until then; her Mars work is 『MIKIE⭐︎ドリル（feat. KIMORIN⭐︎）』 (MIKIE_DRILL_MV).
+ * MIKIE⭐︎DRILL's works came with the story's f66e3a1e (res.json `mikie`). M-R407 (client 2026-12-04): she is a ダチ from
+ * day 2 (D03-S008), alongside KIMORIN⭐︎ — no longer one of the oshi, nor a ダチ only once an Obolo Order (M-R342 / M-R351);
+ * her Mars work is still 『MIKIE⭐︎ドリル』 (MIKIE_DRILL_MV), a ダチ's work. Mars's resident is MISAKO⭐︎ (no works yet).
  */
 export type CastGameKind = 'wobble' | 'puff' | 'jump' | 'spin' | 'ink' | 'scatter' | 'snap';
 export interface CastWorks {
@@ -208,7 +208,7 @@ export function castSong(w: Pick<HomeWork, 'id'>): PlanetSongView | null {
 export interface CastDay {
   /** the first journey's day whose roster comes (3–10; ≥ 10: all eighteen; < 3: nobody) */
   day: number;
-  /** an Obolo Order (MIKIE⭐︎DRILL is a ダチ then, alongside KIMORIN⭐︎; never before) */
+  /** an Obolo Order (M-R407: nothing depends on it any more — MIKIE⭐︎DRILL is a ダチ from day 2) */
   ordered: boolean;
 }
 
@@ -239,7 +239,7 @@ export function castDayOfMember(me: { journeyDay: number; journeyCompletedAt: st
 export function castOn(o: CastDay): { person: RosterPerson; rel: HomeRel; cast: CastWorks }[] {
   if (o.day < ROSTER_FIRST_DAY) return [];
   const dachi = dachiOf(o.ordered).map((p) => ({ person: p, rel: 'dachi' as HomeRel }));
-  // M-R351: MIKIE⭐︎DRILL is one of the oshi from Mars on — a ダチ instead once an Obolo Order (never both)
+  // M-R407: the ダチ are KIMORIN⭐︎ and MIKIE⭐︎DRILL; MISAKO⭐︎ (Mars) has no works yet, so she is skipped below
   const oshi = oshiOn(o.day, o.ordered).map((p) => ({ person: p, rel: 'oshi' as HomeRel }));
   return [...dachi, ...oshi].flatMap((x) => {
     const cast = BY_KEY.get(x.person.pic);

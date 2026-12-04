@@ -16,7 +16,7 @@ import { getApi } from '@/lib/api';
  * Works in the demo too (lib/api/demo.ts keeps the threads in this browser). `test` (the review page with no account):
  * no thread can be read, so the fallback gets the mic and the take is sent nowhere.
  */
-export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt, words = false, inviter }: { fallback?: { name: string; text: string }; onDone: (answer: 'reply' | 'later') => void; /** M-R352: the talk is open (the オボロカード unlock point) */ onOpen?: () => void; test?: boolean; /** client 2026-12-02: a telop as the talk opens (「一言送ろう」) */ prompt?: string; /** the usual mic: words, not a recorded voice */ words?: boolean; /** client 2026-12-02: the inviter as the story knows them — the stand-in talk when they have no account to talk with (an invitation issued by name only) */ inviter?: { name: string; look?: string } }) {
+export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt, words = false, inviter }: { fallback?: { name: string; text: string }; onDone: (answer: 'reply' | 'later') => void; /** M-R352: the talk is open (the オボロカード unlock point) */ onOpen?: () => void; test?: boolean; /** client 2026-12-02: a telop as the talk opens (「一言送ろう」) */ prompt?: string; /** the usual mic: words, not a recorded voice */ words?: boolean; /** client 2026-12-02: the inviter as the story knows them — the stand-in talk when they have no account to talk with (an invitation issued by name only) */ inviter?: { name: string; look?: string; /** M-R407: MIKIE⭐︎DRILL's 「……来た。」 when she is the {inviter} */ hello?: string } }) {
   const [thread, setThread] = useState<DachiThreadView | null | undefined>(undefined);
   const [telop, setTelop] = useState(!!prompt);
   useEffect(() => {
@@ -89,7 +89,7 @@ export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt,
  * testers: no inviter account behind it) has no thread to open — the talk is drawn all the same: the inviter at the top,
  * their 「やぁ」, and the usual mic; the word is shown as sent (it reaches nobody: there is nobody to reach).
  */
-function StandInTalk({ inviter, onSent }: { inviter: { name: string; look?: string }; onSent: () => void }) {
+function StandInTalk({ inviter, onSent }: { inviter: { name: string; look?: string; hello?: string }; onSent: () => void }) {
   const [sent, setSent] = useState<string | null>(null);
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="dachi-standin">
@@ -106,7 +106,7 @@ function StandInTalk({ inviter, onSent }: { inviter: { name: string; look?: stri
       </div>
       <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
         <div className="flex items-end gap-2">
-          <p className="max-w-[75%] rounded-2xl rounded-bl-sm bg-white/10 px-3.5 py-2 text-[15px]">やぁ</p>
+          <p className="max-w-[75%] rounded-2xl rounded-bl-sm bg-white/10 px-3.5 py-2 text-[15px]">{inviter.hello ?? 'やぁ'}</p>
         </div>
         {sent && (
           <div className="flex justify-end">

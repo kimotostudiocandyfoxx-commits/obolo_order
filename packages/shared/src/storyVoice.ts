@@ -109,7 +109,7 @@ export const STORY_READINGS: [RegExp, string][] = [
   // names the voice misread (client 2026-10-29: 「木元 駿之介」 is きもと しゅんのすけ)
   [/木元/g, 'きもと'],
   [/駿之介/g, 'しゅんのすけ'],
-  // client 2026-11-22: 「ロケット場」 is ロケットじょう; MIKIE⭐︎DRILL is ミキエ ドリル (M-R402: the no-inviter name ミサコ・ハードトランス is read as written)
+  // client 2026-11-22: 「ロケット場」 is ロケットじょう; MIKIE⭐︎DRILL is ミキエ ドリル (also as the no-inviter name again, M-R407); MISAKO⭐︎ (ミサコ・ハードトランス) is read as written
   [/ロケット場/g, 'ロケットじょう'],
   // client 2026-12-01: 「陰と陽」 is いんとよう (the voice said かげとよう)
   [/陰と陽/g, 'いんとよう'],

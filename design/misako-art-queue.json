@@ -1,0 +1,33 @@
+{
+  "note": "M-R407（依頼主 2026-12-04）：火星（6日目）の住人と山場の MV は MISAKO⭐︎（ミサコ・ハードトランス。MIKIE の母・KIMORIN の祖母・ハードトランスのアーティスト）。今は仮の絵（apps/web/public/onboarding/misako.webp の光の人影、misako-mv-thumb.webp）で代用している。見た目（台本 P03/c01.md の素材）：小柄なおばあさん・白い光の衣・うっすらと後光・手のひらの小さな水晶・丸いサングラス・宙に浮く。描いた絵は design/cast/misako/<id>.jpg に置く。misako-stand は緑の背景の立ち絵（切り抜いて apps/web/public/onboarding/misako.webp に。Stage.tsx CHAR misako の位置を合わせる）、misako-mv-thumb は MV のサムネ（720×1280 に書き出して apps/web/public/onboarding/misako-mv-thumb.webp）、d6-mars-white は町じゅうの塔の画面がいっせいに白く光る所（今は前の s/d6-mars-pink を使っている。720×1280 で apps/web/public/onboarding/s/d6-mars-white.jpg に書き出し、days456.ts の still を差し替える）。MISAKO の曲・MV（はじまり約10秒→曲 約1分→おわり約10秒）・声（「ミサコ・ハードトランス」と読む）は、これから作る（物語セッション）。実行：Actions の「UI art」を queue=design/misako-art-queue.json で（まだ回していない）。",
+  "dir": "../../../design/cast/misako",
+  "png": true,
+  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
+  "redo": [],
+  "items": [
+    {
+      "id": "misako-stand",
+      "w": 1152,
+      "h": 2048,
+      "size": [1080, 1920],
+      "refs": ["apps/web/public/onboarding/mikie.webp", "apps/web/public/onboarding/misako.webp"],
+      "prompt": "A full-length standing picture on a flat pure green background (#00ff00), the whole figure in frame with space around it: MISAKO, a small, round, cheerful old lady (KIMORIN's grandmother, the mother of the woman in the first picture — a family likeness in the face), floating a little above the ground. Long soft robe made of white light, a faint halo of light behind her head, white hair in a neat bun, round black sunglasses, a small clear crystal glowing in her open right palm. Proud, a little bossy smile, chin up. The second picture is only a rough placeholder of the pose: paint her properly in the film's look. No shadow on the green."
+    },
+    {
+      "id": "misako-mv-thumb",
+      "w": 1152,
+      "h": 2048,
+      "size": [1080, 1920],
+      "refs": ["apps/web/public/onboarding/mikie-drill-thumb.webp"],
+      "prompt": "The thumbnail of a hard-trance music video, in the same film look as the reference: a small old lady of white light (white robe of light, faint halo, round black sunglasses, a glowing crystal in her palm) floats high above a red Martian future city of towers whose walls are all screens, white strobe light and shafts of light around her, particles of light, a huge glow behind her like a stage. Seen from below, powerful and fun. No text."
+    },
+    {
+      "id": "d6-mars-white",
+      "w": 1152,
+      "h": 2048,
+      "size": [1080, 1920],
+      "refs": ["apps/web/public/onboarding/s/d6-mars-pink.jpg"],
+      "prompt": "The same place and composition as the reference picture: the Martian city of towers whose walls and bridges are all screens — but every screen is lighting up at once in pure white (not pink), showing a big countdown 3, 2, 1 as simple glowing shapes without readable numbers, the red sand below glowing white in their light. No people."
+    }
+  ]
+}

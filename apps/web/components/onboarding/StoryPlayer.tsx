@@ -52,7 +52,9 @@ import { Shell as AtelierShell } from '@/components/atelier/Shell';
 import type { StoryMode as AtelierStory } from '@/components/atelier/story';
 import type { Work as AtelierWork } from '@/components/atelier/work';
 import { fly as flyWork } from '@/components/atelier/makers';
-import { atelierReport, readyOf, type ReportKind } from '@/lib/onboarding/atelierReport';
+import { atelierReport, FEAT_READY_KEY, FEAT_SONG_KEY, readyOf, type ReportKind } from '@/lib/onboarding/atelierReport';
+import { ART_TITLE_KEY, keepPlan, LYRICS_KEY, MOVIE_STORY_KEY, readPlan } from '@/lib/onboarding/movieStory';
+import { MovieStoryStep } from '@/components/onboarding/MovieStoryStep';
 import { FLY_WHATS, flyStoryFirst, type FlyWhat } from '@/lib/onboarding/storyFlight';
 import { NeoChooser } from './NeoChooser';
 import { JupiterLesson } from '@/components/jupiter/JupiterLesson';
@@ -80,7 +82,7 @@ import { SealGate, sealGateSeen } from './SealGate';
 import { SignalStart } from './SignalStart';
 import { VenusLesson } from '@/components/venus/VenusLesson';
 import { tapAction, TAP_FADE } from '@/lib/onboarding/tap';
-import { bgmAt, branchTarget, DAY_TITLE, fill, labelIndex, mediaAt, sayText, speakerName, type PictureFx, type Speaker, type Step, type StoryVars, type TimedCaption } from '@/lib/onboarding/script';
+import { bgmAt, branchTarget, DAY_TITLE, fill, inviterIsMikie, inviterShown, labelIndex, mediaAt, sayText, speakerName, type PictureFx, type Speaker, type Step, type StoryVars, type TimedCaption } from '@/lib/onboarding/script';
 import { ChatLog, MessageBar, ReplyChips, SysLine, type Avatar, type ChatEntry, type ChatReveal } from '@/components/story/Chat';
 import { linesOf, stageOf } from '@/lib/onboarding/stage';
 import { plateFor, plateUrl, STILL_CLEAN } from '@/lib/onboarding/plates';
@@ -643,6 +645,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         else if (s.t === 'set') {
           remember(s.key, s.value);
           n++;
+        } else if (s.t === 'feat') {
+          startFeat();
+          n++;
         } else if (s.t === 'scene') {
           onSceneRef.current?.(s.id);
           setBookIntro(null);
@@ -671,7 +676,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         }
         // an answer given earlier today first (the egg), else one from an earlier day
         else if (s.t === 'branch') {
-          const val = s.key === 'f_media' ? (varsRef.current.mediaOk === false ? 'no' : 'yes') : s.key === INVITER_NOTE ? (varsRef.current.inviterMessage?.trim() ? 'yes' : 'no') : (stateRef.current.answers[s.key] ?? varsRef.current.story?.[s.key] ?? '');
+          const val = s.key === 'f_media' ? (varsRef.current.mediaOk === false ? 'no' : 'yes') : s.key === 'f_inviter_mikie' ? (inviterIsMikie(varsRef.current) ? 'true' : 'false') : s.key === INVITER_NOTE ? (varsRef.current.inviterMessage?.trim() ? 'yes' : 'no') : (stateRef.current.answers[s.key] ?? varsRef.current.story?.[s.key] ?? '');
           // M-R403: '*' takes any value that came back (a book's / a game's title: it was made)
           n = labelIndex(steps, branchTarget(s, val));
         }
@@ -1556,7 +1561,37 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const reportMade = (kind: ReportKind, works: AtelierWork[]) => {
     const flags = atelierReport(kind, works, (k) => stateRef.current.answers[k] ?? varsRef.current.story?.[k], stateRef.current.answers);
     for (const [k, val] of Object.entries(flags)) remember(k, val);
-    return readyOf(kind, works);
+    const made = readyOf(kind, works);
+    // M-R407: the day-5 song's id — what KIMORIN⭐︎ sings again when asked (the 'feat' step); the art's title and the
+    // song's lyrics — what {bati}'s movie story plans (D07-S004) and the book are made from
+    if (kind === 'song' && made?.ref?.songId) remember(FEAT_SONG_KEY, made.ref.songId);
+    if (kind === 'song' && (made?.text || made?.prompt)) remember(LYRICS_KEY, (made.text || made.prompt).slice(0, 300));
+    if (kind === 'art' && made?.title) remember(ART_TITLE_KEY, made.title.slice(0, 60));
+    return made;
+  };
+  /**
+   * M-R407 (D06-S006 〔歌ってもらう〕): the KIMORIN⭐︎ version made in the background — the job is asked for and polled
+   * while the story goes on; once it is done, f_d06_feat_ready (D06-S008 hands it over then; otherwise the next
+   * morning, D07-S001). The review page (no account) only waits a little. TODO(mana): free for now
+   */
+  const startFeat = () => {
+    const songId = stateRef.current.answers[FEAT_SONG_KEY] ?? varsRef.current.story?.[`d5.${FEAT_SONG_KEY}`];
+    const ready = () => remember(FEAT_READY_KEY, 'true');
+    if (atelierTest || !songId) {
+      if (atelierTest) setTimeout(ready, 8000);
+      return;
+    }
+    const api = getApi();
+    void api
+      .songFeatKimorin(songId)
+      .then(async (job) => {
+        for (let k = 0; k < 120 && job.status !== 'done' && job.status !== 'failed'; k++) {
+          await new Promise((r) => setTimeout(r, 5000));
+          job = await api.getJob(job.id).catch(() => job);
+        }
+        if (job.status === 'done') ready();
+      })
+      .catch(() => undefined);
   };
   /** the fly of a story's first work (the atelier's makers.fly, outside its chat) */
   const flyCtx = useMemo(() => ({ live: getApi().mode === 'live', me: null, partner: { name: '', isBati: true }, mercury: { bury: () => undefined, release: () => undefined } }), []);
@@ -2223,7 +2258,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {started && step?.t === 'song' && (
-        <MikieDrillMv key={i} muted={muted} onDone={next} skip={!step.noSkip} />
+        <MikieDrillMv key={i} id={step.id} muted={muted} onDone={next} skip={!step.noSkip} />
       )}
       {started && step?.t === 'made' && step.what === 'film' && <FilmReel made={v.made ?? {}} neo={v.neo || v.name} muted={muted} onDone={next} />}
       {started && step?.t === 'made' && step.what === 'mv' && (
@@ -2288,6 +2323,33 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           </div>
         </div>
       )}
+      {/* M-R407 (D07-S004): {bati}'s story plans for the movie 「はじまり → 曲 → おわり」, and a plan changed by words */}
+      {started && step?.t === 'moviestory' && (
+        <MovieStoryStep
+          key={i}
+          edit={step.edit}
+          kept={readPlan(stateRef.current.answers[MOVIE_STORY_KEY])}
+          material={{
+            mutter: v.story?.['d3.kororinWords'] ?? null,
+            art: v.story?.[`d4.${ART_TITLE_KEY}`] ?? null,
+            lyrics: v.story?.[`d5.${LYRICS_KEY}`] ?? null,
+            songTitle: null,
+            neo: v.neo || v.name || '',
+          }}
+          onChoose={(choice, plan) => {
+            remember('f_d07_story', choice);
+            remember(MOVIE_STORY_KEY, plan ? keepPlan(plan) : '');
+            next();
+          }}
+          onEdited={(plan, words) => {
+            if (words) {
+              remember(MOVIE_STORY_KEY, keepPlan(plan));
+              remember('f_d07_story_edited', 'true');
+            }
+            next();
+          }}
+        />
+      )}
       {/* D04-S005c: the first voice message, in the inviter's dachi thread (M-R212) */}
       {started && step?.t === 'dachivoice' && (
         <DachiVoiceStep
@@ -2295,7 +2357,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           test={atelierTest}
           prompt={step.prompt}
           words={step.words}
-          inviter={v.inviter ? { name: v.inviter, look: v.inviterLook } : undefined}
+          inviter={inviterIsMikie(v) ? { name: inviterShown(v), look: '/onboarding/mikie.webp', hello: '……来た。' } /* M-R407 */ : { name: inviterShown(v), look: v.inviterLook }}
           fallback={step.fallback ? { name: speakerName(step.fallback.who, v), text: fill(step.fallback.text, v) } : undefined}
           onOpen={() => {
             // M-R352 / オボロカード: the dachi talk is open — the unlock point (dachiAt is set by befriendInviter just before);

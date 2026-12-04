@@ -32,13 +32,15 @@ type Inputs = {
   'song-split': { songId: string; origin: string; voice?: boolean };
   /** R18: 君の声にする魔法 — charged with `confirm` (its own quote); split first when never split; the mana back on a failure */
   'song-voice': { songId: string; origin: string; confirm: MakeConfirm };
+  /** M-R407: the day-5 song sung again by KIMORIN⭐︎ (feat. KIMORIN⭐︎) — a song of its own; TODO(mana): not charged yet */
+  'song-feat': { songId: string; origin: string };
 };
 
 /** what a job's free costs are filed under (its paid making comes from the charge's scope) */
-const FEATURE_OF: Record<JobKind, CostCtx['feature']> = { song: 'songEdit', 'mv-story': 'videoEdit', 'mv-edit': 'videoEdit', 'mv-lyrics': 'videoEdit', demo: 'other', game: 'other', 'song-split': 'songEdit', 'song-voice': 'songEdit' };
+const FEATURE_OF: Record<JobKind, CostCtx['feature']> = { song: 'songEdit', 'mv-story': 'videoEdit', 'mv-edit': 'videoEdit', 'mv-lyrics': 'videoEdit', demo: 'other', game: 'other', 'song-split': 'songEdit', 'song-voice': 'songEdit', 'song-feat': 'songEdit' };
 
 /** what each job is timed as (M-R253 §4) */
-export const ETA_OF: Record<JobKind, EtaKind> = { song: 'song', 'mv-story': 'mv', 'mv-lyrics': 'mv', demo: 'demo', game: 'game', 'mv-edit': 'mvEdit', 'song-split': 'mvEdit', 'song-voice': 'mvEdit' };
+export const ETA_OF: Record<JobKind, EtaKind> = { song: 'song', 'mv-story': 'mv', 'mv-lyrics': 'mv', demo: 'demo', game: 'game', 'mv-edit': 'mvEdit', 'song-split': 'mvEdit', 'song-voice': 'mvEdit', 'song-feat': 'mvEdit' };
 type Patch = Partial<typeof jobs.$inferInsert>;
 
 /** A job running longer than this was lost (its instance went away): the member may try again. */
@@ -268,6 +270,21 @@ export class JobsService implements OnModuleInit {
           if (cold > 0) meterSeconds('gpu', 'music:cold', cold);
         }
       }
+      case 'song-feat': {
+        // M-R407: KIMORIN⭐︎ sings the member's song (split first when never split); our GPU may be waking up
+        const input = row.inputJson as unknown as Inputs['song-feat'];
+        const until = Date.now() + WARM_WAIT_MS;
+        for (;;) {
+          try {
+            await this.stage(row.id, 'voicing');
+            return { song: await this.songs.featKimorin(row.userId, input.songId, input.origin) };
+          } catch (e) {
+            if (errorOf(e).code !== 'MUSIC_WARMING' || Date.now() > until) throw e;
+            await this.stage(row.id, 'warming');
+            await this.warmWait();
+          }
+        }
+      }
       case 'mv-story': {
         const input = row.inputJson as unknown as Inputs['mv-story'];
         await this.stage(row.id, 'painting');
@@ -357,7 +374,8 @@ export class JobsService implements OnModuleInit {
    */
   private async notify(row: Row, ok: boolean, result?: Record<string, unknown> | null) {
     // R17: a split is a short wait in the talk (the change follows it), not a work of its own
-    if (row.kind === 'song-split' || row.kind === 'song-voice') return;
+    // M-R407: a feat. KIMORIN⭐︎ version is handed over by the story (KIMORIN「……できました。」), not by a push
+    if (row.kind === 'song-split' || row.kind === 'song-voice' || row.kind === 'song-feat') return;
     const input = row.inputJson as { from?: string; body?: { from?: string; title?: string } };
     const atelier = input.from === 'atelier' || input.body?.from === 'atelier' || row.kind === 'demo';
     const url = atelier ? `/moon/atelier?job=${row.id}` : row.kind === 'song' ? '/mercury' : '/mars';

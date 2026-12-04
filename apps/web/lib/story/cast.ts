@@ -26,6 +26,8 @@ export const CAST: CastMember[] = [
   { name: 'ボスG', sprite: 'bossg' },
   { name: 'うんちピンポンくん' },
   { name: 'MIKIE⭐︎DRILL', sprite: 'mikie' },
+  /** M-R407: Mars's resident (a placeholder picture until her art is painted) */
+  { name: 'MISAKO⭐︎', sprite: 'misako' },
   { name: '小箱' },
   /** a voice not seen yet (？？？「おい。」): the line is voiced by whoever appears next */
   { name: '？？？' },

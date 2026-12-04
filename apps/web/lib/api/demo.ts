@@ -321,7 +321,7 @@ interface DemoState {
   /** M-R253 §4: the review's stand-in jobs (they only take their time; `lateBy` s more than said, the first `failTimes` fail) */
   /** R11: the yeses already charged (MakeConfirm's ledger key → the stand-in job it started, '' for none) */
   paidYes?: Record<string, string>;
-  djobs?: Record<string, { owner: string; seconds: number; lateBy: number; failTimes: number; start: number; attempts: number; eta: number; late: boolean; retrying: boolean; createdAt: string; done?: boolean; /** a game being built (its result is the game) */ game?: { gameId?: string; tags: SpellTag[]; madeId?: string; kind?: MakeKind; price?: number; template?: GameTemplateId }; /** R18: 君の声にする魔法 for this song */ voiceSong?: string }>;
+  djobs?: Record<string, { owner: string; seconds: number; lateBy: number; failTimes: number; start: number; attempts: number; eta: number; late: boolean; retrying: boolean; createdAt: string; done?: boolean; /** a game being built (its result is the game) */ game?: { gameId?: string; tags: SpellTag[]; madeId?: string; kind?: MakeKind; price?: number; template?: GameTemplateId }; /** R18: 君の声にする魔法 for this song */ voiceSong?: string; /** M-R407: the feat. KIMORIN⭐︎ version of this song */ featSong?: string }>;
   /** R18: the demo's songs sung in the member's voice (the version in use) */
   songVoices?: Record<string, { using: SongVoiceVersion }>;
   /** client 2026-11-25: the demo's books and games (canned chapters / the canned game, no model) */
@@ -383,7 +383,7 @@ function seedRadioLives(): NonNullable<DemoState['radioLives']> {
   return [{ id: crypto.randomUUID(), title: 'ハットGのスプレー相談室', thumbUrl: '/onboarding/hatg.webp', loop: 'stars', status: 'live', now: { songId: 'sample-kimorin-1', title: 'KIMORIN⭐︎の水星の歌', by: 'KIMORIN⭐︎', byId: null }, startedAt: new Date(Date.now() - 18 * 60_000).toISOString(), transport: 'test', owner: 'seed-hatg', beat: Date.now() }];
 }
 
-/** Demo invitation that always works: /invite/demo (inviter = ミサコ・ハードトランス, M-R402). */
+/** Demo invitation that always works: /invite/demo (inviter = MIKIE⭐︎DRILL, the no-inviter name again: M-R407). */
 export const DEMO_INVITE_CODE = 'demo';
 
 // v2: the 8-day journey. Data from older demo builds is discarded so everyone starts at the entry screen.
@@ -1105,7 +1105,7 @@ export class DemoApi implements Api {
     const j = this.s.djobs?.[id];
     if (!j || j.owner !== this.uid()) throw new ApiError(404, 'NOT_FOUND', 'Job not found');
     const now = Date.now();
-    const view = (status: JobView['status']): JobView => ({ id, kind: j.game ? 'game' : j.voiceSong ? 'song-voice' : 'demo', status, stage: j.retrying ? 'retrying' : 'waiting', result: status === 'done' ? (j.game ? { game: this.gameOf(j.game.madeId!) } : { demo: { seconds: j.seconds } }) : null, errorCode: null, error: null, createdAt: j.createdAt, etaAt: new Date(j.eta).toISOString(), startedAt: new Date(j.start).toISOString(), attempts: j.attempts, late: j.late, retrying: j.retrying });
+    const view = (status: JobView['status']): JobView => ({ id, kind: j.game ? 'game' : j.voiceSong ? 'song-voice' : j.featSong ? 'song-feat' : 'demo', status, stage: j.retrying ? 'retrying' : 'waiting', result: status === 'done' ? (j.game ? { game: this.gameOf(j.game.madeId!) } : { demo: { seconds: j.seconds } }) : null, errorCode: null, error: null, createdAt: j.createdAt, etaAt: new Date(j.eta).toISOString(), startedAt: new Date(j.start).toISOString(), attempts: j.attempts, late: j.late, retrying: j.retrying });
     if (j.done) return view('done');
     if (now - j.start < (j.seconds + j.lateBy) * 1000) {
       const l = lateEta(j.eta, now);
@@ -1239,6 +1239,14 @@ export class DemoApi implements Api {
     const t = Date.now();
     this.s.paidYes = { ...(this.s.paidYes ?? {}), [key]: jid };
     this.s.djobs = { ...(this.s.djobs ?? {}), [jid]: { owner: this.uid(), seconds: 8, lateBy: 0, failTimes: 0, start: t, attempts: 1, eta: t + 8000, late: false, retrying: false, createdAt: new Date(t).toISOString(), voiceSong: id } };
+    this.save();
+    return this.getJob(jid);
+  }
+  /** M-R407: the feat. KIMORIN⭐︎ version — the demo only waits (no song is made in this browser) */
+  async songFeatKimorin(id: string): Promise<JobView> {
+    const jid = uid();
+    const t = Date.now();
+    this.s.djobs = { ...(this.s.djobs ?? {}), [jid]: { owner: this.uid(), seconds: 8, lateBy: 0, failTimes: 0, start: t, attempts: 1, eta: t + 8000, late: false, retrying: false, createdAt: new Date(t).toISOString(), featSong: id } };
     this.save();
     return this.getJob(jid);
   }

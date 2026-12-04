@@ -3,6 +3,20 @@ import { D3_COUNTDOWN } from './day3';
 import { learnMagic, SPELLBOOK_SHOWN } from './magics';
 import type { ScriptLine, Step } from './script';
 import { TOLD } from './workshop';
+import { FEAT_READY_KEY } from './atelierReport';
+
+/**
+ * M-R407: KIMORIN⭐︎'s version of the day-5 song handed over — 「……できました。」, Bluena glows: the same jacket, one more
+ * song, 「feat. KIMORIN⭐︎」 by its title (D06-S008 when ready by then, else D07-S001)
+ */
+const featArrives: Step[] = [
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '……できました。' },
+  { t: 'se', sound: 'sparkle' },
+  { t: 'caption', text: 'Bluenaに、「feat. KIMORIN⭐︎」の曲が届いた' },
+  { t: 'set', key: 'f_d06_feat_arrived', value: 'true' },
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+];
 
 /**
  * M-R401 (client 2026-12-03, reviewed three times — the story session's 96e8c381): days 4–6 (Jupiter, Mercury, Mars)
@@ -252,6 +266,19 @@ export const DAY5_LIGHT: Step[] = [
   { t: 'se', sound: 'whoosh' },
   { t: 'spark', image: 's/fly-ship' }, // the first work flying off to 水星 (client 2026-12-03)
   say('OBOLON', '、、、無事に、水星へ、飛んだな。'),
+  // M-R407 (client 2026-12-04): チャットの画面のはしから、KIMORINが、ひょいと顔を出す — the feat. KIMORIN⭐︎ version
+  // (only for a song made: f_d06_song = made). It is made in the background; it comes at D06-S008 or the next morning
+  say('KIMORIN', '……その曲、私に、歌わせてもらえませんか。'),
+  { t: 'choice', key: 'f_d06_feat_ask', options: [{ label: '歌ってもらう', goto: 'd6-feat-yes' }, { label: 'このままでいい', goto: 'd6-feat-no' }] },
+  { t: 'label', id: 'd6-feat-yes' },
+  set('f_d06_feat_kimorin', 'asked'),
+  { t: 'feat', who: 'kimorin' }, // TODO(mana): no mana for it yet (undecided; the story session proposes none)
+  say('KIMORIN', '作詞作曲が、あなた。歌が、私。……フィーチャリング、ですね。'),
+  say('バティ', 'KIMORINの歌は、できるまで、ちょっと時間がかかるよ。できたら、届けるね！'),
+  { t: 'goto', id: 'd6-noflight' },
+  { t: 'label', id: 'd6-feat-no' },
+  set('f_d06_feat_kimorin', 'declined'),
+  say('KIMORIN', '……そうですか。では、また、いつか。'),
   { t: 'label', id: 'd6-noflight' },
 
   // D06-S008 明日は、火星
@@ -264,6 +291,11 @@ export const DAY5_LIGHT: Step[] = [
   { t: 'label', id: 'd6-nosong' },
   say('OBOLON', '、、、歌詞は、残っている。また、唱えればいい。'),
   { t: 'label', id: 'd6-tomorrow' },
+  // M-R407: KIMORIN⭐︎'s version, when it is ready by now (f_d06_feat_ready); otherwise tomorrow morning (D07-S001)
+  { t: 'branch', key: FEAT_READY_KEY, cases: { true: 'd6-feat-arrive' }, otherwise: 'd6-feat-later' },
+  { t: 'label', id: 'd6-feat-arrive' },
+  ...featArrives,
+  { t: 'label', id: 'd6-feat-later' },
   say('OBOLON', '、、、明日は、火星だ。'),
   set('f_d06_done'),
   ...countdown,
@@ -274,10 +306,17 @@ export const DAY6_LIGHT: Step[] = [
   // D07-S001 月の朝
   ...morning('D07-S001', 6),
   say('KIMORIN', 'おはようございます。……火星。赤い星ですね。'),
+  // M-R407: KIMORIN⭐︎'s version of yesterday's song, when asked for and not handed over at D06-S008
+  { t: 'branch', key: 'd5.f_d06_feat_arrived', cases: { true: 'd7-feat-done' }, otherwise: 'd7-feat-asked?' },
+  { t: 'label', id: 'd7-feat-asked?' },
+  { t: 'branch', key: 'd5.f_d06_feat_kimorin', cases: { asked: 'd7-feat-arrive' }, otherwise: 'd7-feat-done' },
+  { t: 'label', id: 'd7-feat-arrive' },
+  ...featArrives,
+  { t: 'label', id: 'd7-feat-done' },
   say('OBOLON', '、、、火星へ、遊びに行け。'),
   { t: 'action', label: 'ロケットで火星へ' },
 
-  // D07-S002 火星へ／MIKIE⭐︎DRILLの新曲
+  // D07-S002 火星へ／MISAKO⭐︎の新曲（M-R407：前は MIKIE⭐︎DRILL）
   ...liftOff('D07-S002'),
   { t: 'still', image: 's/rocket-mars' },
   { t: 'se', sound: 'whoosh' },
@@ -291,31 +330,33 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'cam', move: 'out' },
   { t: 'still', image: 's/mars-screens', fade: 1 },
   // client 2026-12-03: ヒポキン's welcome cut — straight to the town screens
-  // 町じゅうの塔の画面が、いっせいにピンクに光る。どの画面にも、3、2、1 → 『MIKIE⭐︎ドリル』のMV（約108秒・ソロ）
+  // 町じゅうの塔の画面が、いっせいに白く光る。どの画面にも、3、2、1 → MISAKO⭐︎の新曲のMV（はじまりの物語 約10秒→曲
+  // 約1分→おわりの物語 約10秒。ミサコ・ハードトランスのソロ）. Neither the song nor the MV is made yet: MISAKO_MV is a
+  // placeholder (her poster for a few seconds), and the white screens are the pink still of before (design/misako-art-queue.json)
   { t: 'sprite', image: null },
   { t: 'still', image: 's/d6-mars-pink', fade: 0.4 },
   { t: 'se', sound: 'sparkle' },
   { t: 'bgm', track: null, fade: 1 },
-  // 初めて見る時は〔スキップ〕なし（M-R401。火星のホームでMIKIEのUFOをタップした2回目からは、スキップあり）
-  { t: 'song', id: 'mikie-drill', noSkip: true },
-  set('f_d07_mikie_mv'),
+  // 初めて見る時は〔スキップ〕なし（M-R401。火星のホームでMISAKOのUFOをタップした2回目からは、スキップあり）
+  { t: 'song', id: 'misako', noSkip: true },
+  set('f_d07_misako_mv'),
   { t: 'bgm', track: 'mars-play' },
   { t: 'still', image: 's/mars-screens', fade: 0.6 },
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', '……すごい。'),
   say('KIMORIN', 'でも、あの人、、、どこかで、、、'),
-  say('？？？', 'あら、もう出たの。', { voice: 'MIKIE⭐︎DRILL' }),
-  // ふり返る。赤い砂の上に、ひとりの女性。黒いボブ、丸いサングラス、ピンクのブラウス。腰に手を当てて、仁王立ち
+  say('？？？', 'あら、もう観たの。', { voice: 'MISAKO⭐︎' }),
+  // ふり返る。赤い砂の上に、小柄なおばあさんが、ふわりと浮いている。白い光の衣、うっすらと後光、手のひらに小さな水晶、丸いサングラス
   { t: 'se', sound: 'glint' },
   { t: 'still', image: 's/mars-sand', fade: 0.4 }, // 赤い砂の上（client 2026-12-03）
-  { t: 'sprite', image: ['mikie', 'kimorin-sun'] },
-  say('KIMORIN', '……母さん？'),
-  say('KIMORIN', 'いや、どう見ても、私の母じゃありませんか。'),
-  say('MIKIE⭐︎DRILL', '母じゃない。MIKIE⭐︎DRILLよ。'),
-  say('KIMORIN', '母さん、なぜ、火星に、、、どういう仕組みで、、、'),
-  say('MIKIE⭐︎DRILL', '仕組みなんて、どうでもいいの。大事なのは、ノリよ。'),
-  say('MIKIE⭐︎DRILL', 'それから、あんた。名前に、星くらい、付けなさい。地味なのよ。'),
-  say('MIKIE⭐︎DRILL', 'KIMORIN⭐︎。ほら、売れそうになった。'),
+  { t: 'sprite', image: ['misako', 'kimorin-sun'] },
+  say('KIMORIN', '……おばあさま？'),
+  say('KIMORIN', 'いや、どう見ても、私の祖母じゃありませんか。'),
+  say('MISAKO⭐︎', '祖母じゃない。ミサコ・ハードトランスよ。'),
+  say('KIMORIN', 'おばあさま、なぜ、火星に、、、どういう仕組みで、、、'),
+  say('MISAKO⭐︎', '仕組みなんて、どうでもいいの。大事なのは、ノリよ。'),
+  say('MISAKO⭐︎', 'それから、あんた。名前に、星くらい、付けなさい。地味なのよ。'),
+  say('MISAKO⭐︎', 'KIMORIN⭐︎。ほら、売れそうになった。'),
   say('KIMORIN', '……悪くありませんね。今日から、私は、KIMORIN⭐︎です。'),
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'KIMORINが、KIMORIN⭐︎になった' },
@@ -326,20 +367,20 @@ export const DAY6_LIGHT: Step[] = [
   // D07-S003 火星のホーム／「次は、あんたの番よ。」（推しのUFOは、もう飛んでいる）
   { t: 'scene', id: 'D07-S003' },
   { t: 'homestage', planet: 'mars', stage: 'oshi' },
-  // client 2026-12-03: the residents' home talk and tap lines cut (ヒポキン, MIKIE's 「推しなさい」)
+  // client 2026-12-03: the residents' home talk and tap lines cut (ヒポキン, the resident's 「推しなさい」)
   { t: 'se', sound: 'sparkle' },
-  { t: 'caption', text: 'ヒポキン、MIKIE⭐︎DRILLが、推しになった', bond: true },
-  // テロップ：タップしてみよう → MIKIEのUFOが光る。タップすると、空いっぱいに、さっきのMV（2回目なので〔スキップ〕あり）
+  { t: 'caption', text: 'ヒポキン、MISAKO⭐︎が、推しになった', bond: true },
+  // テロップ：タップしてみよう → MISAKOのUFOが光る。タップすると、空いっぱいに、さっきのMV（2回目なので〔スキップ〕あり）
   { t: 'homestage', planet: 'mars', stage: 'pop', pops: 1 },
   set('f_d07_touched'),
   { t: 'homestage', planet: 'mars', stage: 'pinch' },
   { t: 'homestage', planet: 'mars', stage: 'land' },
   set('f_d07_sky'),
   // the block's climax line stays (M-R401)
-  { t: 'sprite', image: ['mikie', 'kimorin-sun'] },
-  say('MIKIE⭐︎DRILL', '次は、あんたの番よ。魔法で、ド派手なムービー、作ってきなさい。'),
+  { t: 'sprite', image: ['misako', 'kimorin-sun'] },
+  say('MISAKO⭐︎', '次は、あんたの番よ。魔法で、ド派手なムービー、作ってきなさい。'),
   say('KIMORIN', '……私にも、あんなムービーが、作れるのでしょうか。'),
-  say('MIKIE⭐︎DRILL', '作れるか、じゃないの。ノリで、唱えるのよ。'),
+  say('MISAKO⭐︎', '作れるか、じゃないの。ノリで、唱えるのよ。'),
   ...toMoon,
 
   // D07-S004 {bati}とのチャットで、はじめてのムービー／コンパス
@@ -354,7 +395,7 @@ export const DAY6_LIGHT: Step[] = [
   say('バティ', '曲は、ボクが選んでおくね！'), // {bati}がおまかせで選んだ短い曲のカード（この曲のためのマナは使わない）
   set('f_d07_song', 'auto'),
   { t: 'label', id: 'd7-compass' },
-  say('バティ', 'MIKIEみたいな、ド派手なのに、したいな！'),
+  say('バティ', 'MISAKOみたいな、ド派手なのに、したいな！'),
   say('OBOLON', '、、、あんなムービーを、どう唱えるか、、、知りたいか。'),
   say('OBOLON', '、、、{bati}。これを、渡しておく。'),
   // 光の柱から、金の羅針盤が、{bati}の手もとへ降りてくる
@@ -363,18 +404,36 @@ export const DAY6_LIGHT: Step[] = [
   say('OBOLON', '、、、絵でも、曲でも、映像でも、、、うまくいった物には、スペルがある。'),
   { t: 'caption', text: '{bati}が、コンパスを手に入れた' },
   set('f_compass'),
-  say('バティ', 'じゃあ、MIKIEのMVを、読んでみるね！'),
-  // コンパスの針が、くるくる回って、ぴたりと止まる → 読んだスペルが光の文字で：極端なアップ／拍で切りかわる／白いフラッシュ／紙吹雪
+  say('バティ', 'じゃあ、MISAKOのMVを、読んでみるね！'),
+  // チャットに、MISAKOのMVのカード。コンパスの針が、くるくる回って、ぴたりと止まる → 読んだスペルが光の文字で：
+  // はじまりの物語（10秒）／曲／おわりの物語（10秒）／極端なアップ／拍で切りかわる／白いフラッシュ／光の粒
   { t: 'se', sound: 'sparkle' },
-  say('バティ', 'わかった！　こういう魔法の言葉で、できてるんだ！'),
+  say('バティ', 'わかった！　MISAKOのMVは、曲の前と後ろに、短い物語があるんだ！'),
+  say('バティ', '{name}のムービーも、『はじまり』→『曲』→『おわり』で、唱えよう！'),
+  // M-R407: the story around the song — {bati}'s 2–3 plans from the Saturn mutter, the Jupiter art and the Mercury
+  // lyrics (lib/onboarding/movieStory.ts), or 〔おまかせ〕 / 〔物語なしで作る〕 (f_d07_story plan1/plan2/plan3/auto/none)
+  say('バティ', '土星のつぶやきと、木星の絵と、水星の歌詞から、物語を考えてみたよ！'),
+  { t: 'moviestory' },
+  { t: 'branch', key: 'f_d07_story', cases: { auto: 'd7-story-auto', none: 'd7-story-none' }, otherwise: 'd7-story-plan' },
+  { t: 'label', id: 'd7-story-plan' },
+  say('バティ', 'ちょっと直したい所があったら、言ってね！'),
+  { t: 'moviestory', edit: true }, // {name}が話すと、{bati}が案を少し書き直す（f_d07_story_edited）。そのままでもいい
+  { t: 'goto', id: 'd7-story-done' },
+  { t: 'label', id: 'd7-story-auto' },
+  say('バティ', 'じゃあ、いちばん合うのにするね！'),
+  { t: 'goto', id: 'd7-story-done' },
+  { t: 'label', id: 'd7-story-none' },
+  say('バティ', '曲だけの、ムービーにするね！'),
+  { t: 'label', id: 'd7-story-done' },
+  { t: 'notice', text: '台詞は、字幕で出ます' },
+  say('バティ', '絵の感じは、どうする？'),
   {
     t: 'atelier',
     autoFirst: true,
-    kind: 'video', // 答えの札：〔MIKIEのスペルで〕〔自分で話す〕〔おまかせ〕 → one card, 〔作り直す（1回だけ）〕
+    kind: 'video', // 答えの札：〔MISAKOのスペルで〕〔自分で話す〕〔おまかせ〕 → one card, 〔作り直す（1回だけ）〕
     lines: [
-      { t: 'say', who: 'バティ', text: 'このスペルで、唱えてみる？' },
       { t: 'say', who: 'バティ', text: '主役は、{name}だよ！' },
-      { t: 'say', who: 'バティ', text: 'どんな場面を、見たい？　話してみて！' },
+      { t: 'say', who: 'バティ', text: 'どんな感じの絵に、したい？　話してみて！' },
       { t: 'say', who: 'バティ', text: 'じゃあ、曲から考えるね！' },
       { t: 'say', who: 'バティ', text: 'マナを、少し多めに使うけど、いい？' },
       { t: 'say', who: 'バティ', text: 'じゃあ、また決まったら、教えてね！' },
@@ -413,7 +472,7 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'label', id: 'd7-other' },
   say('OBOLON', '、、、絵も、歌も、ムービーも、、、もう、唱えられるな。'),
   { t: 'label', id: 'd7-made' },
-  say('KIMORIN', '3日で、ムービーまで。……母に、追いつきそうです。'),
+  say('KIMORIN', '3日で、ムービーまで。……祖母に、追いつきそうです。'),
   say('OBOLON', '、、、見たくなったら、いつでも火星に行け。'),
   { t: 'goto', id: 'd7-mana' },
   { t: 'label', id: 'd7-nomv' },
