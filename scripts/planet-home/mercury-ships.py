@@ -7,12 +7,13 @@ design/cast/mercury-ship2) into apps/web/public/planets/mercury-ship:
   - ship-<planet>.webp: the ship cut on the green key, kept on its 3:4 canvas (the app lays the jacket and the DJ by
     fractions of it), and ship-<planet>-tint.webp: the mask of its pearl-white paintwork (white where the app tints it
     with the person's colour; gold, lamps and the sail are left out);
-  - bg-mercury.webp: the night paper-cut sea for the Mercury home (from bg-mercury-night).
+  - bg-mercury.webp: the night paper-cut sea for the Mercury home (from bg-mercury-night) — only with --background.
 
   python3 scripts/planet-home/mercury-ships.py
 """
 import glob
 import os
+import sys
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -55,13 +56,32 @@ def cut(path: str, trim: bool) -> Image.Image:
     return out
 
 
+def sail_blob(rgb: np.ndarray) -> np.ndarray:
+    """the sail cloth: the biggest blob of cream cloth in the upper three quarters (as mercury-sails.py measures it)"""
+    from scipy import ndimage
+
+    a = rgb.astype(float) / 255.0
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    cloth = (mx > 0.62) & (sat < 0.38) & (r >= g - 0.02) & (g >= b - 0.02) & ~((g > r + 0.05) & (g > b + 0.05))
+    cloth[int(cloth.shape[0] * 0.75):, :] = False
+    lab, n = ndimage.label(cloth)
+    if not n:
+        return np.zeros_like(cloth)
+    k = int(np.argmax(ndimage.sum(cloth, lab, range(1, n + 1)))) + 1
+    blob = ndimage.binary_fill_holes(lab == k)
+    return ndimage.binary_dilation(blob, iterations=6)
+
+
 def tint_mask(ship: Image.Image) -> Image.Image:
-    """the pearl paintwork: light, low-saturation pixels of the ship (not the gold, not the warm lamps), blurred a little"""
+    """the pearl paintwork: light, low-saturation pixels of the ship (not the gold, not the warm lamps, not the sail —
+    the jacket covers it), blurred a little"""
     arr = np.asarray(ship).astype(float) / 255.0
     rgb, a = arr[..., :3], arr[..., 3]
     mx, mn = rgb.max(axis=2), rgb.min(axis=2)
     sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
-    pearl = (mx > 0.55) & (sat < 0.22) & (a > 0.5)
+    pearl = (mx > 0.5) & (sat < 0.3) & (a > 0.5) & ~sail_blob(np.asarray(ship)[..., :3])
     m = Image.fromarray((pearl * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
     return m
 
@@ -75,10 +95,15 @@ def main() -> None:
         name = os.path.basename(f)[:-4]
         ship = cut(f, trim=False)
         ship.save(f"{OUT}/{name}.webp", "WEBP", quality=88, method=6)
-        tint_mask(ship).convert("L").save(f"{OUT}/{name}-tint.webp", "WEBP", quality=80, lossless=False)
+        # a CSS mask reads the alpha: white, its alpha the mask
+        m = tint_mask(ship).convert("L")
+        rgba = Image.new("RGBA", m.size, (255, 255, 255, 0))
+        rgba.putalpha(m)
+        rgba.save(f"{OUT}/{name}-tint.webp", "WEBP", quality=80)
         print("ship", name)
+    # the home's background only when asked (client 2026-12-04: the paper-cut sea is on hold)
     bg = "design/cast/mercury-ship2/bg-mercury-night.jpg"
-    if os.path.exists(bg):
+    if "--background" in sys.argv and os.path.exists(bg):
         Image.open(bg).convert("RGB").save("apps/web/public/planets/bg-mercury.webp", "WEBP", quality=86, method=6)
         print("bg-mercury")
 

@@ -26,8 +26,18 @@ export interface ShipLayout {
 }
 
 const DEFAULT_LAYOUT: ShipLayout = { sail: { x: 0.29, y: 0.12, w: 0.42 }, deck: { x: 0.5, y: 0.72, w: 0.46 } };
-/** measured per ship (scripts/planet-home/mercury-ships.py prints them) */
-export const SHIP_LAYOUTS: Readonly<Record<string, ShipLayout>> = {};
+/** measured per ship (scripts/planet-home/mercury-sails.py prints them; Neptune's deck moved up by hand) */
+export const SHIP_LAYOUTS: Readonly<Record<string, ShipLayout>> = {
+  earth: { sail: { x: 0.318, y: 0.28, w: 0.344 }, deck: { x: 0.49, y: 0.725, w: 0.3 } },
+  jupiter: { sail: { x: 0.382, y: 0.269, w: 0.277 }, deck: { x: 0.521, y: 0.691, w: 0.3 } },
+  mars: { sail: { x: 0.31, y: 0.285, w: 0.309 }, deck: { x: 0.465, y: 0.735, w: 0.3 } },
+  mercury: { sail: { x: 0.33, y: 0.37, w: 0.276 }, deck: { x: 0.468, y: 0.786, w: 0.3 } },
+  neptune: { sail: { x: 0.356, y: 0.267, w: 0.367 }, deck: { x: 0.54, y: 0.688, w: 0.3 } },
+  pluto: { sail: { x: 0.356, y: 0.218, w: 0.427 }, deck: { x: 0.57, y: 0.748, w: 0.3 } },
+  saturn: { sail: { x: 0.426, y: 0.257, w: 0.364 }, deck: { x: 0.608, y: 0.727, w: 0.3 } },
+  uranus: { sail: { x: 0.325, y: 0.258, w: 0.281 }, deck: { x: 0.465, y: 0.676, w: 0.3 } },
+  venus: { sail: { x: 0.343, y: 0.218, w: 0.336 }, deck: { x: 0.512, y: 0.656, w: 0.3 } },
+};
 
 /** a number from a string, the same every time */
 const hash = (s: string) => [...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);

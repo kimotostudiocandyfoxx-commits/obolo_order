@@ -64,13 +64,13 @@ export function ShipArt({
       >
         {dj &&
           (onDj ? (
-            <button type="button" className="absolute bottom-[52%] left-1/2 w-[92%] -translate-x-1/2" onClick={(e) => (e.stopPropagation(), onDj())} aria-label="プロフィール" data-testid="mercury-dj">
+            <button type="button" className="absolute bottom-[50%] left-1/2 w-[64%] -translate-x-1/2" onClick={(e) => (e.stopPropagation(), onDj())} aria-label="プロフィール" data-testid="mercury-dj">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={dj} alt="" className="w-full drop-shadow-[0_6px_10px_rgba(0,0,0,.5)]" draggable={false} />
             </button>
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={dj} alt="" className="pointer-events-none absolute bottom-[52%] left-1/2 w-[92%] -translate-x-1/2" draggable={false} />
+            <img src={dj} alt="" className="pointer-events-none absolute bottom-[50%] left-1/2 w-[64%] -translate-x-1/2" draggable={false} />
           ))}
         <div className="relative w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
