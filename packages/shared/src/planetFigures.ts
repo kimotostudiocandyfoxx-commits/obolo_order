@@ -13,6 +13,12 @@ import type { HomePlanet } from './planetHomeConfig';
 export const PLANET_FIGURES = ['saturnChibi', 'saturnBall', 'jupiter', 'mercury', 'mars', 'venus', 'uranus', 'pluto', 'neptune'] as const;
 export type PlanetFigure = (typeof PLANET_FIGURES)[number];
 export const isPlanetFigure = (v: string): v is PlanetFigure => (PLANET_FIGURES as readonly string[]).includes(v);
+/**
+ * Client 2026-12-04: the figures painted for a look. Mercury's music-note boat is no longer painted — Mercury's ships are
+ * the song player's ship bases with the member's DJ pose (the 'dj' MV pose) on them (lib/player/ship.ts); a Mercury
+ * figure painted before stays readable (PLANET_FIGURES keeps the key).
+ */
+export const PAINTED_PLANET_FIGURES = PLANET_FIGURES.filter((f) => f !== 'mercury') as readonly PlanetFigure[];
 
 /** the figure each home planet shows of a member (Saturn: the chibi out of the ball; its ball is `saturnBall`) */
 export const PLANET_FIGURE_OF: Record<HomePlanet, PlanetFigure> = {

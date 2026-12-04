@@ -40,6 +40,8 @@ let state: RadioState = EMPTY;
 const subs = new Set<() => void>();
 let audio: HTMLAudioElement | null = null;
 let load: Load | null = null;
+/** the home's way to open a maker's profile (a tap on the DJ or the name, client 2026-12-04) */
+let profile: ((personId: string) => void) | null = null;
 let token = 0;
 const cache = new Map<string, Promise<PlanetSongView | null>>();
 
@@ -94,12 +96,22 @@ async function playAt(i: number) {
 
 export const radio = {
   /** play `queue` from its first song, the full player showing (the tap that opened it lets the sound play) */
-  start(queue: QueueSong[], loader: Load) {
+  start(queue: QueueSong[], loader: Load, openProfile?: (personId: string) => void) {
     load = loader;
+    profile = openProfile ?? null;
     set({ queue, open: true });
     void playAt(0);
   },
   next: () => void playAt(nextIndex(state.i, state.queue.length)),
+  /** a ship next to the middle one tapped: that song */
+  goTo: (i: number) => void playAt(i),
+  /** the maker's profile: the player closes (the song goes on under the mini-bar) and the profile opens */
+  profile(personId: string) {
+    if (!profile) return;
+    set({ open: false });
+    profile(personId);
+  },
+  canOpenProfile: () => !!profile,
   prev() {
     if (!prevGoesBack(state.sec)) return radio.seek(0);
     void playAt(prevIndex(state.i, state.queue.length));

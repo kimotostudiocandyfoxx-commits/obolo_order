@@ -1,6 +1,6 @@
 import { Controller, Get, Headers, HttpCode, Inject, Ip, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { MV_POSES_KEY, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
+import { MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { and, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -17,7 +17,7 @@ import { LookService } from './look.service';
 import { MvPosesService } from './mv-poses.service';
 
 /** a figure of the look worn now that is not made and still has tries left */
-const missing = (f: (typeof PLANET_FIGURES)[number]) => {
+const missing = (f: PlanetFigure) => {
   const e = sql`(${users.planetFigures} -> ${users.avatarUrl})`;
   return sql`((${e} ->> ${f}) IS NULL AND COALESCE((${e} ->> ${triesKey(f)})::int, 0) < ${FIGURE_TRIES})`;
 };
@@ -55,7 +55,7 @@ export class ChibiBackfillController {
     const rows = await this.db.read
       .select({ id: users.id, look: users.avatarUrl })
       .from(users)
-      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, or(...PLANET_FIGURES.map(missing))))
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, or(...PAINTED_PLANET_FIGURES.map(missing))))
       .orderBy(users.createdAt)
       .limit(n);
     const origin = `${req.protocol}://${req.get('host')}`;
@@ -196,7 +196,7 @@ export class ChibiBackfillController {
     const one = async (q: ReturnType<typeof sql>) => Number(((await this.db.read.execute(q)) as unknown as { rows: { n: string | number }[] }).rows[0]?.n ?? 0);
     const untagged = (kind: string, table: string, extra = '') =>
       one(sql`SELECT count(*) AS n FROM ${sql.raw(table)} t WHERE t.deleted_at IS NULL ${sql.raw(extra)} AND NOT EXISTS (SELECT 1 FROM planet_work_meta pm WHERE pm.kind = ${kind} AND pm.work_id = t.id)`);
-    const anyFigure = (cond: (f: string) => string) => sql.raw(PLANET_FIGURES.map((f) => `(${cond(f)})`).join(' OR '));
+    const anyFigure = (cond: (f: string) => string) => sql.raw(PAINTED_PLANET_FIGURES.map((f) => `(${cond(f)})`).join(' OR '));
     const looks = sql`jsonb_each(u.planet_figures) e`;
     const worksWithoutTags = {
       saturn_post: await untagged('saturn_post', 'saturn_posts', 'AND t.reply_to_id IS NULL'),
@@ -217,7 +217,7 @@ export class ChibiBackfillController {
       membersWithNone: await one(sql`SELECT count(*) AS n FROM users u WHERE u.deleted_at IS NULL AND u.avatar_url IS NOT NULL AND (u.planet_figures -> u.avatar_url) IS NULL`),
       /** client 2026-11-29: the figures missing in all (of the look worn now) — what `figures` would paint */
       figuresMissing: await one(
-        sql`SELECT coalesce(sum(${sql.raw(PLANET_FIGURES.map((f) => `(CASE WHEN (u.planet_figures -> u.avatar_url ->> '${f}') IS NULL THEN 1 ELSE 0 END)`).join(' + '))}), 0) AS n FROM users u WHERE u.deleted_at IS NULL AND u.avatar_url IS NOT NULL`,
+        sql`SELECT coalesce(sum(${sql.raw(PAINTED_PLANET_FIGURES.map((f) => `(CASE WHEN (u.planet_figures -> u.avatar_url ->> '${f}') IS NULL THEN 1 ELSE 0 END)`).join(' + '))}), 0) AS n FROM users u WHERE u.deleted_at IS NULL AND u.avatar_url IS NOT NULL`,
       ),
       /**
        * … members missing a figure who have no face to come with either (no puni picture, no icon of the look): the new
@@ -267,7 +267,7 @@ export class ChibiBackfillController {
     const left = Object.values(worksWithoutTags).reduce((a, b) => a + b, 0) + figures.membersMissing + figures.membersToRecut + figures.oldPrompt + figures.wingsNotMeasured + songsWithoutTitleVoice;
     // client 2026-11-29: what painting the missing figures would cost (an estimate, docs/planets.md: a member with none
     // ≈ ¥19, one more figure of a member with some ≈ ¥2.4; up to about 3× with the repaints) — nothing is painted here
-    const partial = Math.max(0, figures.figuresMissing - figures.membersWithNone * PLANET_FIGURES.length);
+    const partial = Math.max(0, figures.figuresMissing - figures.membersWithNone * PAINTED_PLANET_FIGURES.length);
     const paintEstimateYen = Math.round(figures.membersWithNone * FIGURES_ALL_YEN + partial * FIGURE_ONE_YEN);
     return { ready: left === 0, membersWithLook: members, worksWithoutTags, figures: { ...figures, paintEstimateYen, paintEstimateYenMax: paintEstimateYen * 3 }, songsWithoutTitleVoice, whoMissing };
   }

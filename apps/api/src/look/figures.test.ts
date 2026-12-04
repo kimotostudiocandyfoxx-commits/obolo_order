@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
-import { PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
+import { PAINTED_PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { costScope, type CostCtx } from '../wallet/cost-scope';
 import { featureOfJob } from '../wallet/cost-scope';
 import { FIGURE_RUN_TRIES, FIGURE_TRIES, PlanetFiguresService, figuresOf, figuresToMake, triesKey, type FigureStore } from './figures.service';
@@ -73,19 +73,20 @@ function make(row: { avatarUrl: string | null; chibiPicUrl: string | null; plane
   return { s, painted, removed };
 }
 
-describe('client 2026-11-25: the planet figures of a look (one job, all nine)', () => {
-  it('paints all nine from the look: the Saturn chibi on klein 4B, the ball and the 7 planets on Qwen; the Saturn chibi becomes the mini figure', async () => {
+describe('client 2026-11-25: the planet figures of a look (one job; client 2026-12-04: eight — no Mercury boat)', () => {
+  it('paints all eight from the look (client 2026-12-04: no Mercury boat): the Saturn chibi on klein 4B, the ball and the 6 planets on Qwen; the Saturn chibi becomes the mini figure', async () => {
     const row = { avatarUrl: LOOK, chibiPicUrl: 'https://x/old-3d.png', planetFigures: null as FigureStore | null };
     const { s, painted, removed } = make(row);
     await s.make({ userId: 'u1', origin: 'https://api' });
-    expect(new Set(painted.map((p) => p.f))).toEqual(new Set(PLANET_FIGURES));
-    expect(painted).toHaveLength(9);
+    expect(new Set(painted.map((p) => p.f))).toEqual(new Set(PAINTED_PLANET_FIGURES));
+    expect(painted.some((p) => p.f === 'mercury')).toBe(false);
+    expect(painted).toHaveLength(8);
     for (const p of painted) expect(p.model).toBe(p.f === 'saturnChibi' ? 'runware:400@4' : 'alibaba:qwen-image@2.1-turbo');
     // the look first, then the style references (the lab's): none for the chibi, the dot ball, three butterfly cells
     const refs = Object.fromEntries(painted.map((p) => [p.f, p.refs]));
     expect(refs).toMatchObject({ saturnChibi: 1, saturnBall: 2, jupiter: 4, mars: 4, neptune: 4 });
     const figs = figuresOf(row.planetFigures, LOOK);
-    expect(Object.keys(figs).sort()).toEqual([...PLANET_FIGURES].sort());
+    expect(Object.keys(figs).sort()).toEqual([...PAINTED_PLANET_FIGURES].sort());
     expect(row.chibiPicUrl).toBe(figs.saturnChibi);
     expect(removed).toEqual(['https://x/old-3d.png']);
     // the 2D anime chibi2 (M-R275), not the 3D vinyl figure of before
@@ -94,7 +95,7 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     expect(chibi).not.toMatch(/vinyl/);
     // made: a second job paints nothing
     await s.make({ userId: 'u1', origin: 'https://api' });
-    expect(painted).toHaveLength(9);
+    expect(painted).toHaveLength(8);
   });
 
   it('a partial failure keeps what was made; a figure that failed is retried once in the job, once more by the backfill, then never', async () => {
@@ -102,7 +103,7 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     const { s, painted } = make(row, (f) => f === 'mars');
     await s.make({ userId: 'u1', origin: 'https://api', look: LOOK });
     const figs = figuresOf(row.planetFigures, LOOK);
-    expect(Object.keys(figs)).toHaveLength(8);
+    expect(Object.keys(figs)).toHaveLength(7);
     expect(figs.mars).toBeUndefined();
     expect(painted.filter((p) => p.f === 'mars')).toHaveLength(FIGURE_RUN_TRIES);
     expect(row.planetFigures![LOOK][triesKey('mars')]).toBe(String(FIGURE_RUN_TRIES));
@@ -113,7 +114,7 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     expect(figuresToMake(row.planetFigures, LOOK)).toEqual([]);
     await s.make({ userId: 'u1', origin: 'https://api', look: LOOK });
     expect(painted.filter((p) => p.f === 'mars')).toHaveLength(FIGURE_TRIES);
-    expect(painted.filter((p) => p.f !== 'mars')).toHaveLength(8);
+    expect(painted.filter((p) => p.f !== 'mars')).toHaveLength(7);
   });
 
   it('a painting that fails once is painted again in the same job', async () => {
@@ -211,17 +212,17 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     expect(e.mars).toMatch(/\.png$/);
     expect(e[srcKey('mars')]).toMatch(/\.jpg$/);
     expect(e[cutKey('mars')]).toBe('4:colour');
-    expect(Object.keys(figuresOf(row.planetFigures, LOOK))).toHaveLength(8);
+    expect(Object.keys(figuresOf(row.planetFigures, LOOK))).toHaveLength(7);
     // never painted again (its tries are spent)
     await s.make({ userId: 'u1', origin: 'https://api' });
     expect(painted.filter((p) => p.f === 'saturnChibi')).toHaveLength(FIGURE_TRIES);
   });
 
-  it('M-R370: the boat (once painted on white) is painted on its key colour, and so is its repaint', async () => {
+  it('M-R370: a figure (the balloons; the boat is no longer painted) is painted on its key colour, and so is its repaint', async () => {
     const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null as FigureStore | null };
     const { s, painted } = make(row);
     ladder.run = async (a) => {
-      const again = a.kind === 'mercury' ? await a.repaint!(1) : null;
+      const again = a.kind === 'uranus' ? await a.repaint!(1) : null;
       return { ok: true, png: Buffer.from('cut'), how: 'key', step: again ? 'repaint' : 'colour', source: again ?? a.first, tries: [], painted: again ? 2 : 1 };
     };
     try {
@@ -229,15 +230,15 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     } finally {
       ladder.run = null;
     }
-    const boat = painted.filter((p) => p.f === 'mercury').map((p) => p.prompt);
+    const boat = painted.filter((p) => p.f === 'uranus').map((p) => p.prompt);
     expect(boat).toHaveLength(2);
     for (const b of boat) {
       expect(b).not.toContain('white background');
       expect(b).toContain('pure chroma-key green (#00FF00)');
       expect(b).toContain('no gradient');
     }
-    expect(row.planetFigures![LOOK][cutKey('mercury')]).toBe('4:repaint');
-    expect(row.planetFigures![LOOK][triesKey('mercury')]).toBe('2');
+    expect(row.planetFigures![LOOK][cutKey('uranus')]).toBe('4:repaint');
+    expect(row.planetFigures![LOOK][triesKey('uranus')]).toBe('2');
   });
 
   it('M-R325 backfill: a figure of before is cut again without painting — its gap goes; one that fails the checks stays as it is, marked', async () => {
@@ -290,8 +291,9 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     expect((await b.s.recut('u1', 'https://api')).checked).toBe(0);
   });
 
-  it('client 2026-11-29: the boat and the balloons are cut with the paper-gap check; theirs cut before it are cut again, the others are not', async () => {
-    // a new look: Mercury and Uranus go into the ladder with `gaps`, the others without (Neptune keeps its big holes)
+  it('client 2026-11-29: the balloons (and a boat painted before) are cut with the paper-gap check; theirs cut before it are cut again, the others are not', async () => {
+    // a new look: Uranus goes into the ladder with `gaps`, the others without (Neptune keeps its big holes); client
+    // 2026-12-04: no Mercury boat is painted any more
     const seen: Record<string, { gaps?: boolean; bigHoles?: boolean } | undefined> = {};
     ladder.run = async (a) => {
       seen[a.kind] = (a as { opt?: { gaps?: boolean; bigHoles?: boolean } }).opt;
@@ -303,7 +305,7 @@ describe('client 2026-11-25: the planet figures of a look (one job, all nine)', 
     } finally {
       ladder.run = null;
     }
-    expect(seen.mercury).toEqual({ bigHoles: false, gaps: true });
+    expect(seen.mercury).toBeUndefined();
     expect(seen.uranus).toEqual({ bigHoles: false, gaps: true });
     expect(seen.mars).toEqual({ bigHoles: false, gaps: false });
     expect(seen.neptune).toEqual({ bigHoles: true, gaps: false });

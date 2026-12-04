@@ -110,6 +110,8 @@ export interface TemplateHooks {
   warm?: (w: HomeWork) => void;
   /** drawn over the home while it is open (Mercury: the song player and its mini-bar, client 2026-12-04) */
   overlay?: ReactNode;
+  /** a person's own drawing on the home in place of their figure picture (Mercury: their ship with their DJ, client 2026-12-04); null: the usual figure */
+  personFigure?: (p: HomePerson, i: number) => ReactNode | null;
 }
 
 // M-R395: "shut" (the work opened closed again), "played" (▶'s view closed), "land" (a continent landed on in the sky)
@@ -778,7 +780,7 @@ export function PlanetTemplateHome({
               {...figureHandlers(st.n, st.person)}
             >
               {motion.kind === "sail" && <i className={s.wake} />}
-              {hooks.figure && (st.person.figure || cfg.standIn) ? (
+              {hooks.personFigure?.(st.person, st.n) ?? (hooks.figure && (st.person.figure || cfg.standIn) ? (
                 hooks.figure({
                   src: picOf(st.person),
                   i: st.n,
@@ -791,8 +793,8 @@ export function PlanetTemplateHome({
                   alt=""
                   draggable={false}
                 />
-              )}
-              {!st.person.figure && !cfg.standIn && st.person.face && (
+              ))}
+              {!hooks.personFigure && !st.person.figure && !cfg.standIn && st.person.face && (
                 <img
                   className={s.face}
                   src={st.person.face}

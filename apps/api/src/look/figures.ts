@@ -1,4 +1,4 @@
-import { PLANET_FIGURES, type FigureWings, type PlanetFigure, type PlanetFigures } from '@obolo/shared';
+import { PAINTED_PLANET_FIGURES, PLANET_FIGURES, type FigureWings, type PlanetFigure, type PlanetFigures } from '@obolo/shared';
 
 /** paintings per figure per look in one job (one + one retry, like the Saturn mini figure M-R262) */
 export const FIGURE_RUN_TRIES = 2;
@@ -73,7 +73,8 @@ export function figuresOf(store: FigureStore | null | undefined, look: string | 
 /** the figures of `look` still to paint (not made, tries left) */
 export function figuresToMake(store: FigureStore | null | undefined, look: string): PlanetFigure[] {
   const e = store?.[look] ?? {};
-  return PLANET_FIGURES.filter((f) => !e[f] && Number(e[triesKey(f)] ?? 0) < FIGURE_TRIES);
+  // client 2026-12-04: Mercury's figure is no longer painted (PAINTED_PLANET_FIGURES)
+  return PAINTED_PLANET_FIGURES.filter((f) => !e[f] && Number(e[triesKey(f)] ?? 0) < FIGURE_TRIES);
 }
 /** 03 §1: the measured wing cut of the look's Jupiter figure (null: not measured, could not be, or no figure) */
 export function wingsOf(store: FigureStore | null | undefined, look: string | null | undefined): FigureWings | null {

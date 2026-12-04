@@ -76,12 +76,12 @@ describe('the mana of the steps', () => {
     // client 2026-12-01: the birth is the food gacha — four Flash pictures, each cut out and checked, and the shape pick
     expect(MAKE_COST.batiBirth).toBe(14.6);
     expect(MAKE_COST_ESTIMATE.batiBirth.usd).toBeCloseTo(4 * (pictureUsd('bytedance:seedream@5.0-flash') + CUT_CHECK_USD) + textUsd('gemini-flash-lite-latest', { in: 1200, out: 500 }), 9);
-    expect(MAKE_COST.profileLook).toBe(32.2);
+    expect(MAKE_COST.profileLook).toBe(30);
   });
   it('the whole of day 2 fits the 88-mana gem', () => {
     // {bati}'s birth and 4 evolve steps, the gacha (free: no re-roll any more), the confirmed look
     const all = MAKE_COST.batiBirth + 4 * MAKE_COST.lookStep + MAKE_COST.profileLook;
-    expect(Math.round(all * 10) / 10).toBe(49.2);
+    expect(Math.round(all * 10) / 10).toBe(47);
     expect(all).toBeLessThan(88);
   });
 });

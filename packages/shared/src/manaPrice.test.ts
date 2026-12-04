@@ -153,33 +153,33 @@ describe('the quoted mana', () => {
     expect(pictureUsd('civitai:123@456')).toBeLessThan(0.01);
     expect(pictureUsd('someone:new@1')).toBeGreaterThanOrEqual(0.05);
   });
-  it('client 2026-11-25: the profile look covers everything painted for a look, and (M-R326) the checks of every cut-out, and (client 2026-12-04) the MV poses ≈ 32.2 mana (≈ ¥28.7, within ¥30)', () => {
+  it('client 2026-11-25: the profile look covers everything painted for a look, and (M-R326) the checks of every cut-out, and (client 2026-12-04) the MV poses, and (client 2026-12-04) no Mercury boat but a DJ pose ≈ 30 mana (≈ ¥26.7, within ¥30)', () => {
     const e = MAKE_COST_ESTIMATE.profileLook;
     // 13 × FLUX.2 klein 4B with a reference (2 candidates, the standee, the chibi, 3 expressions, 4 blink / mouth parts,
-    // the back view, the Saturn chibi) + 8 × Qwen-Image 2.1 Turbo (costs.json: $0.01413) + the words check
+    // the back view, the Saturn chibi) + 7 × Qwen-Image 2.1 Turbo (costs.json: $0.01413; client 2026-12-04: no Mercury boat) + the words check
     expect(pictureUsd('alibaba:qwen-image@2.1-turbo', true)).toBe(0.01413);
-    // client 2026-12-04: + the Saturn MV's 7 poses on klein (at 864×1536: its price × the pixels against 1024²)
+    // client 2026-12-04: + the MV's 8 poses on klein (the Saturn MV's 7 and the Mercury ship's DJ; at 864×1536: its price × the pixels against 1024²)
     expect(MV_POSE_MODEL).toBe('runware:400@4');
     expect(MV_POSE_SIZE).toEqual([864, 1536]);
     expect(profileLookPictures()).toBe(28);
     // M-R326: every cut-out picture is checked, always — the background-removal model's cut (shapes compared) and one look by
-    // the cheap vision model: 19 cut pictures (the standee, the chibi, 3 expressions, 4 parts, the back view, 9 figures)
-    expect(LOOK_CUT_PICTURES).toBe(19);
+    // the cheap vision model: 18 cut pictures (the standee, the chibi, 3 expressions, 4 parts, the back view, 8 figures)
+    expect(LOOK_CUT_PICTURES).toBe(18);
     const checks = profileLookParts().filter((p) => p.model === CUTOUT_CHECK_MODEL || p.model === CUTOUT_VISION_MODEL);
-    expect(checks.map((p) => p.count)).toEqual([19, 19]);
-    const checksUsd = 19 * (0.0006 + CUTOUT_VISION_USD);
+    expect(checks.map((p) => p.count)).toEqual([18, 18]);
+    const checksUsd = 18 * (0.0006 + CUTOUT_VISION_USD);
     expect(CUTOUT_VISION_USD).toBeCloseTo(0.000078, 6);
-    const poses = 7 * pictureUsd('runware:400@4', true) * ((864 * 1536) / 1024 ** 2);
+    const poses = 8 * pictureUsd('runware:400@4', true) * ((864 * 1536) / 1024 ** 2);
     const hands = 2 * textUsd('gemini-2.5-flash', { in: 400, out: 800 });
-    expect(e.usd).toBeCloseTo(13 * pictureUsd('runware:400@4', true) + 8 * 0.01413 + 0.0005 + checksUsd + poses + hands, 6);
-    // 18 pictures (2 candidates, 7 of the look's own set with the round icon, 9 figures), 4 small patches and — M-R325 — the
-    // nine figures' paintings (kept so a later cut-out needs no painting), kept 12 months
-    expect(e.storedBytes).toBe(25 * 1.5 * 1024 ** 2 + 4 * 0.125 * 1024 ** 2 + 9 * 0.25 * 1024 ** 2);
+    expect(e.usd).toBeCloseTo(13 * pictureUsd('runware:400@4', true) + 7 * 0.01413 + 0.0005 + checksUsd + poses + hands, 6);
+    // 25 pictures (2 candidates, 7 of the look's own set with the round icon, 8 figures, 8 MV poses), 4 small patches and —
+    // M-R325 — the eight figures' paintings (kept so a later cut-out needs no painting), kept 12 months
+    expect(e.storedBytes).toBe(25 * 1.5 * 1024 ** 2 + 4 * 0.125 * 1024 ** 2 + 8 * 0.25 * 1024 ** 2);
     const yen = estimateJpy(e, DEFAULT_COST_RATES);
-    expect(yen).toBeGreaterThan(28);
+    expect(yen).toBeGreaterThan(25);
     expect(yen).toBeLessThan(30);
     expect(MAKE_COST.profileLook).toBe(manaFor10(yen));
-    expect(MAKE_COST.profileLook).toBe(32.2);
+    expect(MAKE_COST.profileLook).toBe(30);
     // {bati}'s dress-up keeps its own price
     expect(MAKE_COST.look).toBeLessThan(MAKE_COST.profileLook);
     // the figures follow their models (SATURN_CHIBI_MODEL / SATURN_BALL_MODEL / PLANET_CHIBI_MODEL)

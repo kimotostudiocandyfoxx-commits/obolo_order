@@ -1,8 +1,11 @@
 'use client';
 
 import type { HomeWork, PlanetSongView } from '@obolo/shared';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MercuryRadioLayer } from '@/components/player/MercuryPlayer';
+import { ShipArt, SHIP_KEYFRAMES } from '@/components/player/ShipArt';
+import { djOf, shipLookOf } from '@/lib/player/ship';
+import type { HomePerson } from '@/lib/planetTemplate/people';
 import { songQueue } from '@/lib/player/mercury';
 import { radio, useRadio } from '@/lib/player/radio';
 import { PIER_PATH, SHIP_FRONT } from '@/lib/planetTemplate/mercury';
@@ -29,7 +32,7 @@ function ShipPlayer({ o, load }: { o: OpenWork; load: (w: HomeWork) => Promise<P
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    radio.start(songQueue(o.people ?? [o.person], { work: o.work, maker: { id: o.person.id, name: o.person.name, rel: o.person.rel } }), load);
+    radio.start(songQueue(o.people ?? [o.person], { work: o.work, maker: { id: o.person.id, name: o.person.name, rel: o.person.rel } }), load, o.openProfile);
   }, [o, load]);
   const shut = useRef(o.close);
   shut.current = o.close;
@@ -133,5 +136,26 @@ export const mercuryBeach: ProfileMiddleSlot = ({ person, open, current }) =>
  * the pier at night) are lib/planetTemplate/config.ts.
  */
 export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView | null> }): TemplateHooks {
-  return { opener: mercuryOpener(o.load), profileMiddle: mercuryBeach, overlay: <MercuryRadioLayer /> };
+  return {
+    opener: mercuryOpener(o.load),
+    profileMiddle: mercuryBeach,
+    overlay: (
+      <>
+        <style>{SHIP_KEYFRAMES}</style>
+        <MercuryRadioLayer />
+      </>
+    ),
+    personFigure: mercuryShip,
+  };
+}
+
+/**
+ * client 2026-12-04: a person on the Mercury home is their ship — the same as in the song player (their day-2 planet's
+ * ship in their colour), small, with their DJ figure at the booth and their newest song's jacket on the sail; costs
+ * nothing per song (no picture is painted for it)
+ */
+export function mercuryShip(p: HomePerson): ReactNode {
+  const w = p.works[0];
+  const dj = w ? djOf({ work: w, maker: { id: p.id, name: p.name, rel: p.rel } }) : djOf({ work: { id: '', author: { id: p.id, name: p.name } } as HomeWork, maker: { id: p.id, name: p.name, rel: p.rel } });
+  return <ShipArt look={shipLookOf(p.id, w?.author)} jacket={w?.thumbUrl ?? null} dj={dj} className="h-full w-full" testid="home-ship" />;
 }

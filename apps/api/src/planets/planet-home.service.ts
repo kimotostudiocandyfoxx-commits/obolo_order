@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   CHILD_AGE,
   HOME_FAR_MAX,
+  MV_POSES_KEY,
   PLANET_FIGURE_OF,
   PLANET_HOMES,
   flyingSince,
@@ -211,13 +212,13 @@ export const personWhere = (s: Store, viewerId: string, kind: PlanetWorkKind, pe
 export const farWhere = (s: Store, viewerId: string, kind: PlanetWorkKind, since: Date): SQL =>
   sql`(${s.live} AND ${s.flownAt} > ${since} AND ${s.userId} <> ${viewerId} AND ${s.userId} NOT IN (${followsOf(viewerId)}) AND NOT ${viewerIsYoung(viewerId)} AND NOT ${authorIsYoung(s.userId)} AND ${notHidden(viewerId, kind, s.id)} AND ${notPersonHidden(viewerId, s.userId)} AND NOT ${blockedWith(viewerId, s.userId)} AND ${isPublicWork(kind, s.id)} AND ${scopePlanet(s.scope)})`;
 
-type Row = { id: string; userId: string; scope?: string | null; flownAt: Date | string; text: string | null; title: string | null; url: string | null; thumb: string | null; seconds: number | null; name: string; pic: string | null; chibi?: string | null; kPic?: number | null; figure?: string | null; ball?: string | null; wings?: string | null };
+type Row = { id: string; userId: string; scope?: string | null; flownAt: Date | string; text: string | null; title: string | null; url: string | null; thumb: string | null; seconds: number | null; name: string; pic: string | null; chibi?: string | null; kPic?: number | null; figure?: string | null; ball?: string | null; wings?: string | null; dj?: string | null; shipPlanet?: string | null; shipColour?: string | null };
 
 export function toWork(r: Row, kind: PlanetWorkKind, rel: HomeRel): HomeWork {
   return {
     id: r.id,
     kind,
-    author: { id: r.userId, name: r.name, pic: r.pic, chibi: r.chibi ?? null, kororin: kororinOf({ pic: r.kPic }), figure: r.figure ?? null, ball: r.ball ?? null, ...(r.wings !== undefined ? { wings: r.figure ? decodeWings(r.wings) : null } : {}) },
+    author: { id: r.userId, name: r.name, pic: r.pic, chibi: r.chibi ?? null, kororin: kororinOf({ pic: r.kPic }), figure: r.figure ?? null, ball: r.ball ?? null, ...(r.wings !== undefined ? { wings: r.figure ? decodeWings(r.wings) : null } : {}), ...(r.dj !== undefined ? { dj: r.dj ?? null, shipPlanet: r.shipPlanet ?? null, shipColour: r.shipColour ?? null } : {}) },
     rel,
     ...(r.scope && (WORK_SCOPES as readonly string[]).includes(r.scope) ? { scope: r.scope as WorkScope } : {}),
     text: r.text ?? '',
@@ -237,7 +238,11 @@ export class PlanetHomeService {
   private async rows(s: Store, where: SQL, order: SQL, limit: number, planet?: HomePlanet): Promise<Row[]> {
     const fig = (f: string) => sql<string | null>`(${users.planetFigures} -> ${users.avatarUrl} ->> ${f})`;
     // Jupiter (03 §1): also where that figure is cut into wings and body
-    const extra = planet ? { figure: fig(PLANET_FIGURE_OF[planet]), ...(planet === 'saturn' ? { ball: fig('saturnBall') } : {}), ...(planet === 'jupiter' ? { wings: fig(WINGS_KEY) } : {}) } : {};
+    // Mercury (client 2026-12-04): the maker's ship (their day-2 favourite planet and colour: the day's answers d2.*) and DJ figure for the song player — the 'dj' MV pose, else 'dance' / 'cheer',
+    // else their standee (look.mvposes is kept as a JSON string: read only when it is one)
+    const poses = sql`(case when left(${users.onboardingJson} ->> ${MV_POSES_KEY}, 1) = '{' then (${users.onboardingJson} ->> ${MV_POSES_KEY})::jsonb -> 'poses' end)`;
+    const dj = sql<string | null>`coalesce(${poses} ->> 'dj', ${poses} ->> 'dance', ${poses} ->> 'cheer', ${users.onboardingJson} ->> 'look.standee')`;
+    const extra = planet ? { figure: fig(PLANET_FIGURE_OF[planet]), ...(planet === 'saturn' ? { ball: fig('saturnBall') } : {}), ...(planet === 'jupiter' ? { wings: fig(WINGS_KEY) } : {}), ...(planet === 'mercury' ? { dj, shipPlanet: sql<string | null>`(${users.onboardingJson} ->> 'd2.f_d03_planet')`, shipColour: sql<string | null>`(${users.onboardingJson} ->> 'd2.f_d03_colour')` } : {}) } : {};
     return (await this.db.read
       .select({ id: s.id, userId: s.userId, scope: s.scope, flownAt: s.flownAt, text: s.text, title: s.title, url: s.url, thumb: s.thumb, seconds: s.seconds, name: users.displayName, pic: homeFace, chibi: users.chibiPicUrl, kPic: users.kororinPic, ...extra })
       .from(s.t as typeof saturnPosts)
