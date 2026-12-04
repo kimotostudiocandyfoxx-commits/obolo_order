@@ -1,0 +1,254 @@
+[
+ {
+  "look": "A-fox",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "dance",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 17.854
+ },
+ {
+  "look": "A-fox",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "jump",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 18.424
+ },
+ {
+  "look": "A-fox",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "run",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 18.912
+ },
+ {
+  "look": "A-fox",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "smile",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 19.05
+ },
+ {
+  "look": "A-fox",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "surprised",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 16.594
+ },
+ {
+  "look": "A-fox",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "wave",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 17.708
+ },
+ {
+  "look": "A-fox",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "cheer",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 15.658
+ },
+ {
+  "look": "A-fox",
+  "model": "runware:400@4",
+  "pose": "dance",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 4.903
+ },
+ {
+  "look": "A-fox",
+  "model": "runware:400@4",
+  "pose": "jump",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 4.796
+ },
+ {
+  "look": "A-fox",
+  "model": "runware:400@4",
+  "pose": "run",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 6.456
+ },
+ {
+  "look": "A-fox",
+  "model": "runware:400@4",
+  "pose": "smile",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 5.319
+ },
+ {
+  "look": "A-fox",
+  "model": "runware:400@4",
+  "pose": "surprised",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 4.89
+ },
+ {
+  "look": "A-fox",
+  "model": "runware:400@4",
+  "pose": "wave",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 4.628
+ },
+ {
+  "look": "A-fox",
+  "model": "runware:400@4",
+  "pose": "cheer",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 5.118
+ },
+ {
+  "look": "B-rabbit",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "dance",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 16.737
+ },
+ {
+  "look": "B-rabbit",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "jump",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 16.43
+ },
+ {
+  "look": "B-rabbit",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "run",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 16.371
+ },
+ {
+  "look": "B-rabbit",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "smile",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 18.049
+ },
+ {
+  "look": "B-rabbit",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "surprised",
+  "width": 1080,
+  "height": 1920,
+  "cut": false,
+  "seconds": 16.03
+ },
+ {
+  "look": "B-rabbit",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "wave",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 18.643
+ },
+ {
+  "look": "B-rabbit",
+  "model": "bytedance:seedream@5.0-flash",
+  "pose": "cheer",
+  "width": 1080,
+  "height": 1920,
+  "cut": true,
+  "seconds": 18.046
+ },
+ {
+  "look": "B-rabbit",
+  "model": "runware:400@4",
+  "pose": "dance",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 3.622
+ },
+ {
+  "look": "B-rabbit",
+  "model": "runware:400@4",
+  "pose": "jump",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 4.053
+ },
+ {
+  "look": "B-rabbit",
+  "model": "runware:400@4",
+  "pose": "run",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 4.937
+ },
+ {
+  "look": "B-rabbit",
+  "model": "runware:400@4",
+  "pose": "smile",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 5.239
+ },
+ {
+  "look": "B-rabbit",
+  "model": "runware:400@4",
+  "pose": "surprised",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 4.516
+ },
+ {
+  "look": "B-rabbit",
+  "model": "runware:400@4",
+  "pose": "wave",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 3.527
+ },
+ {
+  "look": "B-rabbit",
+  "model": "runware:400@4",
+  "pose": "cheer",
+  "width": 864,
+  "height": 1536,
+  "cut": true,
+  "seconds": 5.233
+ }
+]
