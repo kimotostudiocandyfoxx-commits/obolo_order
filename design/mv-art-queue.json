@@ -31846,11 +31846,7 @@
       "prompt": "Stylized painterly animated feature still, like a premium 2D/3D hybrid animated film: realistic proportions with slightly stylized features, visible hand-painted brush textures on skin, clothes and backgrounds, dramatic rim lighting, rich cinematic colour and depth. Clearly animation, never a photograph, no photorealism. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets (face, hair, outfit); MIKIE matches the first reference: a 65-year-old Japanese woman with shoulder-length softly wavy black hair and black sunglasses, a big gunmetal six-barrel gatling worn on her LEFT forearm with four unlabeled seasoning bottles in its feed, a chrome hook as her right forearm, and her RIGHT foot below the ankle is a huge stepped conical gunmetal drill (left foot: navy sock and white high-top sneaker). The boy SOUTA and the girl YUI are 17-year-old Korean-style high-school students in navy school blazers. TELEPHOTO FRONT SHOT on a school running track on a sunny afternoon: MIKIE running toward the camera with a perfectly deadpan face, upright posture, gatling on her left arm, her huge drill foot striking the reddish track and kicking up a small burst of dirt; behind her, exhausted students in gym clothes falling behind; a row of small round drill holes dotted along the track."
     }
   ],
-  "redo": [
-    "mikiemv/kr-d11-teacher-in",
-    "mikiemv/kr-d16-meh",
-    "mikiemv/kr-d20-faces"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/style/"
   ]
