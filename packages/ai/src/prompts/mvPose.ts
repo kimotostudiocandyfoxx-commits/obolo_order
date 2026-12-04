@@ -15,7 +15,8 @@ export const MV_POSE_WORDS: Record<MvPose, string> = {
   smile: 'standing facing the camera with a big happy smile, relaxed natural standing pose (like a character standee)',
   surprised: 'facing the camera, frozen in over-the-top SHOCK: mouth wide open, hands raised, sweat drops',
   wave: 'seen from the side and slightly behind, waving goodbye with one hand raised, a gentle emotional smile',
-  cheer: 'sitting, both arms raised high, cheering loudly',
+  // client 2026-12-04: it came out sitting cross-legged — a standing cheer
+  cheer: 'STANDING upright on both feet (not sitting, not kneeling, not crouching), both fists raised high above the head, cheering loudly with a wide open smile',
 };
 
 export function mvPosePrompt(pose: MvPose): string {
@@ -23,10 +24,14 @@ export function mvPosePrompt(pose: MvPose): string {
     'Japanese anime feature-film style (premium theatrical anime, exactly like the STYLE reference picture): soft clean line art, luminous light, rich emotional colour gradients. Lively, over-the-top facial expression full of energy. Vertical 9:16 frame. No text, no letters, no numbers, no logo, no watermark, no border.',
     '(The LAST reference picture is only the STYLE example - never copy its character.)',
     'CHARACTER CUT-OUT for compositing: EXACTLY ONE character, full body, centred, on a perfectly FLAT PURE GREEN (#00FF00) background - no floor, no shadow, no scenery, no effects, no other objects.',
-    'The character keeps EXACTLY the look of the FIRST reference picture (the same face, hair, body, outfit, colours and accessories) as an anime character, drawn in the anime film style of the STYLE reference, with soft rim light.',
+    'The character keeps EXACTLY the look of the FIRST reference picture (the same face, hair, body, outfit, colours and accessories) as an anime character, drawn in the anime film style of the STYLE reference.',
+    // client 2026-12-04 (the cheap model simplified the clothes): the outfit exactly as in the look
+    'OUTFIT RULE: the clothes are copied EXACTLY from the FIRST reference picture - the same garments with the same shape, length, layers, hood, trim, patterns and colours. Do not simplify, shorten, restyle or replace any garment (a cloak stays a cloak, a cape stays a cape with its trim). Only the pose changes.',
     `Pose: ${MV_POSE_WORDS[pose]}.`,
     'CAMERA: straight-on, eye-level, normal lens, NO low angle, NO high angle, NO fisheye, NO perspective distortion - the body proportions look natural, like a clean character sheet pose, because the background picture gives the camera angle later.',
     'FRAMING RULE (most important): the WHOLE character is inside the picture with a wide empty margin of flat background on every side (at least 10% of the picture width on the left and right, and above the head and below the feet). Nothing touches or crosses the picture edge: both hands with all fingers, both feet, the hair, tails, tentacles and anything the character holds are fully visible. If a pose would not fit, make the character smaller - never crop it.',
-    'BARE HANDS: natural skin-coloured hands, NO gloves (unless the character of the first reference has no human hands). No sparkles, no light effects, no glow, no outline around the body.',
+    'BARE HANDS: natural skin-coloured hands, NO gloves (unless the character of the first reference has no human hands). No sparkles, no light effects, no glow.',
+    // client 2026-12-04 (the cheap model drew a thin white sticker outline): the edge goes straight onto the green
+    'EDGE RULE: NO white outline, NO sticker border, NO halo, NO rim light and NO light-coloured edge around the character - the character\'s own colours and dark line art meet the flat green background directly.',
   ].join(' ');
 }
