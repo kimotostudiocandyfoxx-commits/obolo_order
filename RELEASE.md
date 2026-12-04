@@ -47,3 +47,4 @@
 - R43 2026-12-03T07:40Z a57198ff — R43: first trip never stopped for lack of mana, Jupiter showtime, residents' talk cut (M-R404), first book/game/goods/art/song/movie/radio really fly, making reports, Mars MV no skip first time, new pictures for days 4–11
 - R44 2026-12-04T03:06Z 6064b4ea — R44: 天王星4つで次へ・海王星の画面削除・2周目ナガレ削除・8日目ブックA+B・声
 - R45 2026-12-04T04:32Z 110a23f2 — R45: M-R407（MIKIE・MISAKO・水星のキモリン版・火星の動画の案・ブックは火星から）・コスモスの言い伝え・2周目以降と地球の電話を削除・MVポーズを安いモデルに・マナの内訳
+- R46 2026-12-04T08:00Z c6ea4dcc — R46: 水星の再生画面と歌詞・火星のシアターとマイシアター・6日目はサビだけ→はじめてのシアター・再生ボタンは土星木星天王星・天王星のグッズショー・見本の姿が出る不具合・姿の描き直しの歯止め・MVポーズの指示・テスターをマナの確認から外す
