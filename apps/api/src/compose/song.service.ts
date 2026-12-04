@@ -1,13 +1,13 @@
 import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { applyMixEdit, type ChatTurn, type LlmProvider, moderateText, parseSingDirection, parseSongEdit, phraseText, singDirectionSystem, songEditSystem } from '@obolo/ai';
-import { lyricBlockKeys, lyricBlockLabels, lyricsPrompt, lyricsSheet, normalSongTask, phrasesAtTempo, premiumSongTask, repaintSongTask, SONG_DEFAULT_TEMPO, songGenSeconds, songSeconds, type MusicProvider, type RunwareAudioTask, type FullSongBody, type SingBody, type SingDirection, type SongEditBody, type SongEditCommand, type SongEditResult, type SongLyrics, type SongMix, type SongPhrase, type SongView, type SongVoiceVersion, type VoiceSlot } from '@obolo/shared';
+import { featKimorinTitle, lyricBlockKeys, lyricBlockLabels, lyricsPrompt, lyricsSheet, normalSongTask, phrasesAtTempo, premiumSongTask, repaintSongTask, SONG_DEFAULT_TEMPO, songGenSeconds, songSeconds, type MusicProvider, type RunwareAudioTask, type FullSongBody, type SingBody, type SingDirection, type SongEditBody, type SongEditCommand, type SongEditResult, type SongLyrics, type SongMix, type SongPhrase, type SongView, type SongVoiceVersion, type VoiceSlot } from '@obolo/shared';
 import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
 import { followSong } from '../planets/song-follow';
-import { songs, users } from '../db/schema';
+import { moonWorks, songs, users } from '../db/schema';
 import { LLM } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { VoiceService } from '../voice/voice.service';
@@ -516,6 +516,100 @@ export class SongService {
     await followSong(this.db, nr);
     this.log.log(`song ${row.id} ${userId}: sung in the member's voice (${made.voiceNote})${st.split ? ', split first' : ''}`);
     return this.view(nr);
+  }
+
+  /**
+   * M-R407 (client 2026-12-04, D06-S006): the day-5 song sung again by KIMORIN⭐︎ — 〔歌ってもらう〕. The song-feat job's
+   * work: split on our GPU when it never was, then the studio's vocal converted to KIMORIN⭐︎'s voice (Seed-VC, his
+   * reference recording: kimorinVoice) and mixed with the same instrumental. It is a song of its own (the original stays
+   * as it is): the same lyrics and line times, the title 「… feat. KIMORIN⭐︎」, in Bluena at once, and its Moon work with
+   * the original's jacket (the same picture). Asked twice: the one made already. TODO(mana): not charged (undecided).
+   */
+  async featKimorin(userId: string, id: string, origin: string): Promise<SongView> {
+    const had = await this.featOf(userId, id);
+    if (had) return this.view(had);
+    let row = await this.owned(userId, id);
+    let d = row.designJson as unknown as StoredDesign & TweakDesign;
+    if (!this.cfg.MUSIC_URL || (d.engine !== 'runware' && d.engine !== 'acestep')) throw apiError(HttpStatus.CONFLICT, 'FEAT_UNAVAILABLE', 'This song cannot be sung by KIMORIN');
+    if (!d.vocalsUrl) {
+      await this.split(userId, id, origin);
+      row = await this.owned(userId, id);
+      d = row.designJson as unknown as StoredDesign & TweakDesign;
+    }
+    const studio = d.guideUrl ?? d.vocalsUrl;
+    const [vocals, instrumental, ref] = await Promise.all([studio ? this.media.audioByUrl(userId, studio) : null, row.instrumentalUrl ? this.media.audioByUrl(userId, row.instrumentalUrl) : null, this.kimorinVoice()]);
+    if (!vocals || !instrumental) throw apiError(HttpStatus.NOT_FOUND, 'INSTRUMENTAL_NOT_FOUND', 'A part of the song is missing');
+    if (!ref) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'FEAT_UNAVAILABLE', "KIMORIN's voice could not be read");
+    const made = await this.gpuVoice({ vocals, instrumental, voice: ref });
+    const [vocM, mixM] = await Promise.all([this.media.storeAudio(userId, 'audio/mp4', made.vocals, origin), this.media.storeAudio(userId, 'audio/mp4', made.mix, origin)]);
+    const seconds = made.seconds || d.original?.seconds || row.seconds || d.seconds;
+    const phrases = d.original?.phrases ?? (row.phrasesJson as unknown as SongPhrase[]);
+    const tempo = d.tempo ?? 1;
+    const fast = tempo !== 1 ? await this.deliver(userId, origin, { url: mixM.url, data: made.mix, seconds, phrases }, tempo) : null;
+    const shown = fast ? { mixUrl: fast.mixUrl, seconds: fast.seconds, phrases: fast.phrases } : { mixUrl: mixM.url, seconds, phrases };
+    // a song of its own: the original's stems for the free changes, KIMORIN's vocal as its vocal; no member's-voice version
+    const { own: _own, sung: _sung, tweaks: _tweaks, ...base } = d;
+    const design = { ...base, vocalsUrl: vocM.url, voiced: false, original: { mixUrl: mixM.url, seconds, phrases }, ...(fast ? { first: shown } : {}), featOf: row.id, feat: 'kimorin' };
+    const [nr] = await this.db.write
+      .insert(songs)
+      .values({
+        userId,
+        title: featKimorinTitle(row.title),
+        designJson: design as unknown as Record<string, unknown>,
+        instrumentalUrl: row.instrumentalUrl,
+        phrasesJson: shown.phrases as unknown as Record<string, unknown>[],
+        mixJson: row.mixJson,
+        directionJson: row.directionJson,
+        mixUrl: shown.mixUrl,
+        seconds: shown.seconds,
+        savedAt: new Date(),
+      })
+      .returning();
+    await this.featWork(userId, row.id, nr).catch((e) => this.log.warn(`song ${nr.id}: no Moon work for the feat version (${String(e)})`));
+    this.log.log(`song ${row.id} ${userId}: feat. KIMORIN version ${nr.id} (${made.voiceNote})`);
+    return this.view(nr);
+  }
+
+  /** M-R407: the KIMORIN⭐︎ version already made of a song (its row), if any */
+  protected async featOf(userId: string, id: string): Promise<SongRow | null> {
+    const [r] = await this.db.read
+      .select()
+      .from(songs)
+      .where(and(eq(songs.userId, userId), sql`${songs.designJson}->>'featOf' = ${id}`))
+      .limit(1);
+    return r ?? null;
+  }
+
+  /**
+   * M-R407: KIMORIN⭐︎'s voice for Seed-VC — one of his story lines (KIMORIN_VOICE_URL; default the web app's file of
+   * 「私ですか？私は、なんでもすぐに発明してしまう、天才発明家、KIMORINです。」, about 6 seconds)
+   */
+  protected async kimorinVoice(): Promise<Buffer | null> {
+    const web = (this.cfg.WEB_ORIGIN ?? 'https://www.obolo.life').replace(/\/$/, '');
+    const url = this.cfg.KIMORIN_VOICE_URL ?? `${web}/story/voices/lines/1c3oenlenme0t.mp3`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
+    return res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
+  }
+
+  /**
+   * M-R407: the feat version in Bluena with the same jacket — a Moon work like the original's (its picture, its
+   * materials), its one try pointing at the new song
+   */
+  protected async featWork(userId: string, fromId: string, song: SongRow): Promise<void> {
+    const rows = await this.db.read
+      .select()
+      .from(moonWorks)
+      .where(and(eq(moonWorks.userId, userId), eq(moonWorks.kind, 'song'), isNull(moonWorks.deletedAt)))
+      .orderBy(desc(moonWorks.createdAt))
+      .limit(200);
+    const tries = (r: (typeof rows)[number]) => (r.versionsJson ?? []) as unknown as Record<string, unknown>[];
+    const refId = (v: Record<string, unknown>) => (v.ref as { id?: string } | null | undefined)?.id;
+    const src = rows.find((r) => tries(r).some((v) => refId(v) === fromId));
+    if (!src) return;
+    const was = tries(src).find((v) => refId(v) === fromId) ?? {};
+    const { target: _target, ...rest } = was;
+    const version = { ...rest, ref: { kind: 'song', id: song.id }, title: song.title, audio: song.mixUrl, at: new Date().toISOString() };
+    await this.db.write.insert(moonWorks).values({ userId, kind: 'song', versionsJson: [version] as never, active: 0, originJson: src.originJson ?? null, materialsJson: src.materialsJson ?? [] });
   }
 
   /** the member's row (the voice and the consent rules) */

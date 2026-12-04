@@ -48,6 +48,7 @@ const SPRITE_OF: Record<string, Speaker> = {
   hatg: 'ハットG',
   longg: 'ロングG',
   mikie: 'MIKIE⭐︎DRILL',
+  misako: 'MISAKO⭐︎',
   crocopatra: 'クロコパトラ',
   '@bati': 'バティ',
   '@bati-weak': 'バティ',
@@ -66,6 +67,7 @@ const DEFAULT_SPRITE: Partial<Record<Speaker, string>> = {
   ハットG: 'hatg',
   ロングG: 'longg',
   'MIKIE⭐︎DRILL': 'mikie',
+  'MISAKO⭐︎': 'misako',
   // Uranus's madam (M-R251 review: she stands while she talks; scripts/story-images/m-r251, crocopatra-stand)
   クロコパトラ: 'crocopatra',
   バティ: '@bati',
@@ -77,7 +79,7 @@ export const defaultSprite = (who: Speaker): string | null => DEFAULT_SPRITE[who
 export const talkId = (who: string) => (who.startsWith('KIMORIN') ? 'KIMORIN' : who);
 
 /** M-R245: each one's bubble colour, fixed ({bati} はちみつ; the cast in the group colours, one each) */
-const TONE_OF: Record<string, keyof typeof TONES> = { KIMORIN: 'apricot', MONBAN: 'greyblue', OBOLON: 'lilac', バティ: 'honey', たこ焼きブラザー: 'rose', たこ焼きシスター: 'rose', うんちピンポンくん: 'sage', 'MIKIE⭐︎DRILL': 'rose', クロコパトラ: 'rose' };
+const TONE_OF: Record<string, keyof typeof TONES> = { KIMORIN: 'apricot', MONBAN: 'greyblue', OBOLON: 'lilac', バティ: 'honey', たこ焼きブラザー: 'rose', たこ焼きシスター: 'rose', うんちピンポンくん: 'sage', 'MIKIE⭐︎DRILL': 'rose', 'MISAKO⭐︎': 'lilac', クロコパトラ: 'rose' };
 const toneFor = (id: string) => TONES[TONE_OF[id] ?? ''] ?? toneOf(id);
 /** a story speaker's colour (their name over a subtitle) */
 export const storyTone = (who: string) => toneFor(talkId(who));
@@ -85,7 +87,7 @@ export const storyTone = (who: string) => toneFor(talkId(who));
 /** KIMORIN's main look (the red robe and the round sunglasses) */
 const KIMORIN_MAIN = new Set(['kimorin-g', 'kimorin-n', 'kimorin-sun']);
 /** the size in the row (the painted pictures have no headroom: kept under the bubbles; small ones smaller) */
-const SCALE: Record<string, number> = { monban: 0.86, obolon: 0.62, 'obolon-pit': 0.62, 'unchi-pinpon': 0.42, freezy: 0.72, mikie: 0.76 };
+const SCALE: Record<string, number> = { monban: 0.86, obolon: 0.62, 'obolon-pit': 0.62, 'unchi-pinpon': 0.42, freezy: 0.72, mikie: 0.76, misako: 0.7 };
 const scaleOf = (sprite: string) => (STORY_TALK_LOOKS.kimorin && KIMORIN_MAIN.has(sprite) ? 1 : (SCALE[sprite] ?? (sprite.startsWith('@') ? 1 : 0.84)));
 /** the round ones (OBOLON, {bati}) stand at 58% of their height (Figure's wide rule) */
 const headOf = (sprite: string) => {

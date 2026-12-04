@@ -128,6 +128,8 @@ const CHAR: Record<string, CharSpec> = {
   longg: { bottom: 6, height: 70, face: 0.18, tint: '#a07ac8' },
   // KIMORIN's mother (second journey): right arm a silver hook, left arm a golden gatling (M-R135)
   mikie: { bottom: 8, height: 52, face: 0.22, tint: '#d0408a' },
+  // M-R407: MISAKO⭐︎, the small old lady of white light, floating (a placeholder picture until design/misako-art-queue.json is painted)
+  misako: { bottom: 14, height: 46, face: 0.24, tint: '#e8e4f8' },
   // Uranus's madam, the crocodile lady in the wine-red gown (M-R251 review)
   crocopatra: { bottom: 8, height: 64, face: 0.12, tint: '#8a2a3a' },
   // Neptune's resident, the oni monk with the boombox (M-R341; the client's picture, out/res/onimonk-ref2.jpg)
@@ -170,6 +172,7 @@ const SPEAKER: Record<string, string[]> = {
   フリージー: ['freezy'],
   ヒポキン: ['hipokin'],
   'MIKIE⭐︎DRILL': ['mikie'],
+  'MISAKO⭐︎': ['misako'],
   うんちピンポンくん: ['unchi-pinpon'],
   ボスG: ['bossg'],
   ハットG: ['hatg'],

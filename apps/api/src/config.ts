@@ -66,6 +66,8 @@ const Env = z.object({
   WEB_ORIGIN: secret(),
   /** the story lines with members' names in them (default: WEB_ORIGIN/story/voices/name-lines.json) */
   NAME_LINES_URL: z.string().optional(),
+  /** M-R407: KIMORIN⭐︎'s voice that the feat. KIMORIN⭐︎ songs are sung in (Seed-VC; default: one of his story lines on WEB_ORIGIN) */
+  KIMORIN_VOICE_URL: z.string().optional(),
   /** PLACEHOLDER (P-AUTH-2): until an email provider is wired, return the login code in the API
    *  response so the demo works. MUST be false in production. */
   AUTH_DEMO_SHOW_CODE: bool(false),

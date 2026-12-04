@@ -92,11 +92,12 @@ export function mikieOrderRow(userId: string, at: Date): NewRow {
 }
 
 /**
- * MIKIE⭐︎DRILL's thread is there for an Obolo Order, and for an account of before that already wrote to her (its
- * messages are never taken away); an untouched thread of before is hidden until the member is an Obolo Order.
+ * MIKIE⭐︎DRILL's thread: M-R407 (client 2026-12-04) — she is a ダチ from day 2 (the Moon plaza, D03-S008), so her thread is
+ * there once the member has ダチ at all (`dachi`: dachiAt, set at that plaza), even before anything is in it. Her welcome
+ * still comes with the Order (M-R342). An Obolo Order, or an account of before that wrote to her, keep it as before.
  */
-export function mikieThreadShown(o: { ordered: boolean; wroteToHer: boolean }): boolean {
-  return o.ordered || o.wroteToHer;
+export function mikieThreadShown(o: { ordered: boolean; wroteToHer: boolean; dachi?: boolean }): boolean {
+  return !!o.dachi || o.ordered || o.wroteToHer;
 }
 
 /**
@@ -278,8 +279,8 @@ export class DachiVoiceService {
     const out: DachiThreadView[] = [];
     const inviter = friends.find((f) => f.id === inv?.inviterId);
     if (inviter) out.push(view(inviter.id, 'dachi', inviter.displayName, inviter.pic));
-    // M-R342: hers only for an Obolo Order (or an account of before that wrote to her)
-    if (last.has('mikie') && mikieThreadShown({ ordered: !!u.orderedAt, wroteToHer: recent.some((r) => r.senderId === userId && r.character === 'mikie') })) out.push(view('mikie', 'mikie', DACHI_CHARACTER_NAMES.mikie, null));
+    // M-R407: hers from day 2 (the member has ダチ: dachiAt), even while nothing is in it yet
+    if (mikieThreadShown({ ordered: !!u.orderedAt, wroteToHer: recent.some((r) => r.senderId === userId && r.character === 'mikie'), dachi: !!u.dachiAt })) out.push(view('mikie', 'mikie', DACHI_CHARACTER_NAMES.mikie, null));
     out.push(view('kimorin', 'kimorin', DACHI_CHARACTER_NAMES.kimorin, null));
     const others = friends.filter((f) => f !== inviter).map((f) => view(f.id, 'dachi', f.displayName, f.pic));
     // R9: ranked by the last 7 days' messages (ties: the most recent), for the Moon temple's great hall and plain
@@ -310,8 +311,8 @@ export class DachiVoiceService {
       if (thread === 'kimorin') return;
       const u = await this.journey(userId);
       if (!u?.dachiAt) throw apiError(HttpStatus.FORBIDDEN, 'NOT_DACHI', 'Not yet');
-      // M-R342: MIKIE⭐︎DRILL is a ダチ from the Order on (an account of before that wrote to her keeps its talk)
-      if (!mikieThreadShown({ ordered: !!u.orderedAt, wroteToHer: (await this.mikieThread(userId)).mine })) throw apiError(HttpStatus.FORBIDDEN, 'NOT_DACHI', 'Not yet');
+      // M-R407: MIKIE⭐︎DRILL is a ダチ from day 2 (dachiAt is set at the Moon plaza, checked just above)
+      if (!mikieThreadShown({ ordered: !!u.orderedAt, wroteToHer: (await this.mikieThread(userId)).mine, dachi: !!u.dachiAt })) throw apiError(HttpStatus.FORBIDDEN, 'NOT_DACHI', 'Not yet');
       return;
     }
     if (!UUID_RE.test(thread) || !(await this.areDachi(userId, thread))) {

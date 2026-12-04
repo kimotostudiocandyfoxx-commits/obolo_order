@@ -190,6 +190,11 @@ export interface Api {
   songVoiceQuote(id: string): Promise<SongVoiceQuoteView>;
   /** R18: the yes — charged once at that quote; a job (poll getJob), the mana back if it fails */
   songVoice(id: string, body: SongVoiceBody): Promise<JobView>;
+  /**
+   * M-R407 (D06-S006 〔歌ってもらう〕): the song sung again by KIMORIN⭐︎ in the background — a job (poll getJob); its result
+   * is the new song 「… feat. KIMORIN⭐︎」 (in Bluena, the same jacket). TODO(mana): free for now
+   */
+  songFeatKimorin(id: string): Promise<JobView>;
   /** R18: the original voice or 君の声 — a free switch; `demo`: the review demo's card audio */
   songVoiceUse(id: string, use: SongVoiceVersion, demo?: { url?: string }): Promise<SongVoiceUseView>;
   /** R12: {bati}'s コンパス — a photo of yours (a 📎 file), a pasted image or a YouTube link read into a spell */

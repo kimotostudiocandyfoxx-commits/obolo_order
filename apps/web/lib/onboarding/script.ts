@@ -7,7 +7,7 @@
  */
 import type { MotionId } from './media';
 import { batiLine } from './batiLine';
-import { NO_INVITER_NAME } from '@obolo/shared';
+import { isRealInviterName, NO_INVITER_NAME } from '@obolo/shared';
 
 export type Speaker =
   | 'MONBAN'
@@ -36,8 +36,10 @@ export type Speaker =
   | 'いかチョロ'
   | 'しゃりお'
   | 'かにぶぅ'
-  /** the inviter's stand-in on Saturn when nobody invited you: her welcome voice message (D04-S005c, M-R212) */
+  /** M-R407: a ダチ on the Moon from day 2 (D03-S008); the {inviter} when nobody invited you (or an ad's invitation) */
   | 'MIKIE⭐︎DRILL'
+  /** M-R407: ミサコ・ハードトランス, MIKIE's mother, KIMORIN's grandmother — Mars's resident and its MV (day 6) */
+  | 'MISAKO⭐︎'
   /** the one who invited {name}: their words as a text message when they recorded no voice (D04-S005c, M-R343) */
   | '{inviter}'
   /** a voice not seen yet (（声）「おい。」) */
@@ -127,7 +129,7 @@ export type Step =
   /** the second journey's screens (components/lap2/L2Screen.tsx); what they decide joins the answers */
   | { t: 'l2'; what: import('./lap2').L2What; /** client 2026-12-03: days 8–10's first book / game / goods flies to its planet for real (lib/onboarding/storyFlight.ts) */ fly?: 'planet' }
   /** a song played whole over a poster with its lines (L2-MARS-S001 『MIKIE⭐︎ドリル』, M-R134); 〔スキップ〕 at the corner */
-  | { t: 'song'; id: 'mikie-drill'; /** M-R401 (D07-S002): the first viewing on the town screens has no 〔スキップ〕 */ noSkip?: boolean }
+  | { t: 'song'; /** M-R407: 'misako' — MISAKO⭐︎'s new MV on Mars (D07-S002; a placeholder until it is made: MISAKO_MV) */ id: 'mikie-drill' | 'misako'; /** M-R401 (D07-S002): the first viewing on the town screens has no 〔スキップ〕 */ noSkip?: boolean }
   /**
    * An MV as painted still cuts on the song's clock (M-R358; lib/onboarding/mv/<id>.json, components/story/MvPlayer.tsx):
    * BGM stops, the MV covers the screen with 〔スキップ〕; at its `hold` cut the step ends and the story goes on over the
@@ -306,6 +308,17 @@ export type Step =
    */
   | { t: 'branch'; key: string; /** value → label; '*' = any non-empty value (M-R403) */ cases: Record<string, string>; otherwise: string }
   | { t: 'label'; id: string }
+  /**
+   * M-R407 (D06-S006 〔歌ってもらう〕): the KIMORIN⭐︎ version of today's song (f_d06_song_id) is made in the background
+   * (POST /compose/songs/:id/feat-kimorin); the story goes on at once and f_d06_feat_ready is set once it is done
+   */
+  | { t: 'feat'; who: 'kimorin' }
+  /**
+   * M-R407 (D07-S004): the movie's story around the song — {bati}'s 2–3 plans (lib/onboarding/movieStory.ts) with
+   * 〔おまかせ〕〔物語なしで作る〕 (f_d07_story, the plan kept as f_d07_story_plan); `edit`: the chosen plan changed a little
+   * by words (f_d07_story_edited)
+   */
+  | { t: 'moviestory'; edit?: boolean }
   /**
    * 月で作る inside the day (M-R208/M-R210/M-R211, days 3–7): the Moon atelier's one {bati} chat
    * (components/atelier/AtelierChat) opens with `kind` asked at once; what is made comes in as a card and is in Bluena at
@@ -536,7 +549,7 @@ export interface StoryVars {
 
 /**
  * The inviter's letter of day 2 when they wrote no note on the invitation (client playtest 2026-11-30: a letter always
- * comes with the mana gem — also from the no-inviter name ミサコ・ハードトランス, M-R402). In the voice of a member of the Order welcoming
+ * comes with the mana gem — also from the no-inviter name MIKIE⭐︎DRILL, M-R407). In the voice of a member of the Order welcoming
  * the one they invited; signed by the letter card itself (差出人 {inviter}).
  */
 export const INVITER_LETTER_DEFAULT =
@@ -545,6 +558,17 @@ export const INVITER_LETTER_DEFAULT =
 /** the inviter's letter: their own note when they wrote one, else INVITER_LETTER_DEFAULT */
 export const inviterLetter = (v: Pick<StoryVars, 'inviterMessage'>) => v.inviterMessage?.trim() || INVITER_LETTER_DEFAULT;
 
+/**
+ * {inviter} as shown: the inviter's own name, else MIKIE⭐︎DRILL (M-R407 — also for the stand-in name of M-R402 an
+ * invitation of 2026-12-03 may still carry, and '…')
+ */
+export function inviterShown(v: Pick<StoryVars, 'inviter'>): string {
+  return isRealInviterName(v.inviter) ? v.inviter : NO_INVITER_NAME;
+}
+
+/** M-R407: `f_inviter_mikie` — nobody invited the member (or an ad's invitation): MIKIE⭐︎DRILL is their {inviter} */
+export const inviterIsMikie = (v: Pick<StoryVars, 'inviter'>) => !isRealInviterName(v.inviter);
+
 export function fill(text: string, v: StoryVars): string {
   return text
     .replaceAll('{inviter_letter}', inviterLetter(v))
@@ -552,7 +576,7 @@ export function fill(text: string, v: StoryVars): string {
     .replaceAll('〈{neo}が吹き込んだ言葉、そのまま〉', v.story?.['d3.kororinWords'] || '……')
     .replaceAll('{name}', v.name || '…')
     .replaceAll('{inviter_message}', v.inviterMessage || '')
-    .replaceAll('{inviter}', v.inviter || NO_INVITER_NAME)
+    .replaceAll('{inviter}', inviterShown(v))
     // the visitor before the NEO name is chosen (the profile notice of D03-S004): the NEO name, else the name told on day 1
     .replaceAll('{me}', v.neo || v.name || '…')
     // M-R350 (client 2026-11-29): no NEO name is asked any more — {neo} is the name told on day 1 unless one was set
@@ -576,7 +600,7 @@ export function sayText(who: Speaker, text: string, v: StoryVars): string {
 export function speakerName(who: Speaker, v: StoryVars): string {
   if (who === 'バティ') return v.bati || 'バティ';
   if (who === 'KIMORIN' && v.kimorinStar) return 'KIMORIN⭐︎';
-  if (who === '{inviter}') return v.inviter || NO_INVITER_NAME; // M-R402
+  if (who === '{inviter}') return inviterShown(v); // M-R407: MIKIE⭐︎DRILL
   return who;
 }
 

@@ -11,14 +11,15 @@ describe('days 4–10: straight to the home, no resident talk (client 2026-12-03
   const RESIDENTS = ['大根カイザー', 'フリージー', 'ヒポキン', 'ボスG', 'ハットG', 'ロングG', 'クロコパトラ', 'オニモンク', 'MONBAN', '？？？'];
   for (const day of [4, 5, 6, 7, 8, 9, 10]) {
     it(`day ${day}: no resident speaks on the planet`, () => {
-      // (MIKIE's 「あら、もう出たの。」 before her reveal is the climax, not a resident's talk)
-      const said = STORIES[day].steps.filter((s) => s.t === 'say' && RESIDENTS.includes(s.who) && s.voice !== 'MIKIE⭐︎DRILL').map((s) => (s.t === 'say' ? `${s.who}「${s.text}」` : ''));
+      // (MISAKO⭐︎'s 「あら、もう観たの。」 before her reveal is the climax, not a resident's talk — M-R407, was MIKIE's)
+      const said = STORIES[day].steps.filter((s) => s.t === 'say' && RESIDENTS.includes(s.who) && s.voice !== 'MISAKO⭐︎').map((s) => (s.t === 'say' ? `${s.who}「${s.text}」` : ''));
       expect(said).toEqual([]);
     });
   }
-  it('Mars keeps its climax: the MV, MIKIE, KIMORIN⭐︎', () => {
+  it('Mars keeps its climax: the MV, MISAKO⭐︎ (M-R407), KIMORIN⭐︎', () => {
     const st = STORIES[6].steps;
-    expect(st.some((s) => s.t === 'song' && s.id === 'mikie-drill')).toBe(true);
+    expect(st.some((s) => s.t === 'song' && s.id === 'misako')).toBe(true);
+    expect(st.some((s) => s.t === 'say' && s.who === 'MISAKO⭐︎' && s.text === 'KIMORIN⭐︎。ほら、売れそうになった。')).toBe(true);
     expect(st.some((s) => s.t === 'set' && s.key === 'f_d07_kimorin_star')).toBe(true);
     expect(st.some((s) => s.t === 'say' && s.text.startsWith('次は、あんたの番よ'))).toBe(true);
   });

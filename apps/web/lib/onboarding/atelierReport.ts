@@ -7,11 +7,16 @@ import type { Work } from '@/components/atelier/work';
  *   art   (day 4, D05-S007)  f_d05_art made / none, f_d05_from colorin (from yesterday's kororin) / photo / auto
  *   song  (day 5, D06-S006)  f_d06_song made / none, f_d06_jacket d05art (an art as its jacket) / other
  *   video (day 6, D07-S004)  f_d07_mv made / none, f_d07_song d06song (a song as its music) / other / auto, f_d07_style
- *                            mikie (MIKIE's spell read with the compass) / talk / auto, f_d07_link all / jupiter / other
+ *                            misako (MISAKO⭐︎'s spell read with the compass; M-R407, was mikie) / talk / auto, f_d07_link
+ *                            all / jupiter / other
  *   radio (day 7, D07V-S003) f_d07v_show made / none, f_d07v_voice voice / text / songonly
  * Nothing made (the chat closed, every try failed): the kind's flag is none and its other flags are left alone.
  */
 export type ReportKind = 'art' | 'song' | 'video' | 'radio';
+
+/** M-R407: the day-5 song's id (what KIMORIN⭐︎ sings again, D06-S006) and its KIMORIN⭐︎ version being ready */
+export const FEAT_SONG_KEY = 'f_d06_song_id';
+export const FEAT_READY_KEY = 'f_d06_feat_ready';
 
 export function readyOf(kind: string, works: readonly Work[]): Work | undefined {
   return works.find((w) => w.kind === kind && w.status === 'ready');
@@ -34,8 +39,9 @@ export function atelierReport(kind: ReportKind, works: readonly Work[], prior: (
     if (!w) return { f_d07_mv: 'none' };
     // the music: a song of Bluena (yesterday's, as the script offers it) unless {bati} chose one
     const song = madeFrom(w, 'song') ? 'd06song' : (now.f_d07_song ?? 'auto');
-    const mikie = /mikie|ミキ/i;
-    const style = mikie.test(w.ref?.style ?? '') || (w.spell ?? []).some((s) => mikie.test(JSON.stringify(s))) ? 'mikie' : w.prompt?.trim() ? 'talk' : 'auto';
+    // M-R407: the Mars MV is MISAKO⭐︎'s (a spell read from MIKIE's of before counts the same)
+    const misako = /misako|ミサコ|mikie|ミキ/i;
+    const style = misako.test(w.ref?.style ?? '') || (w.spell ?? []).some((s) => misako.test(JSON.stringify(s))) ? 'misako' : w.prompt?.trim() ? 'talk' : 'auto';
     const toJupiter = prior('d5.f_d06_song') === 'made' && prior('d5.f_d06_jacket') === 'd05art' && song === 'd06song';
     const link = toJupiter && prior('d4.f_d05_from') === 'colorin' ? 'all' : toJupiter ? 'jupiter' : 'other';
     return { f_d07_mv: 'made', f_d07_song: song, f_d07_style: style, f_d07_link: link };

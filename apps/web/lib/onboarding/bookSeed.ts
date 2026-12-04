@@ -48,3 +48,30 @@ export function continueSeed(w: SeedWork, kindWord: string): { story_seed: strin
   const cards = seedCards(`${name}、${about}`, ['つづきのお話', '短い絵本']);
   return { story_seed, story_cards: cards.join('|'), story_from_work: w.key.slice(0, 80) };
 }
+
+/**
+ * M-R407 (client 2026-12-04): the eight-day book is best made from what was made on Mars — the default source is the
+ * Mars movie's story (D07-S004, lib/onboarding/movieStory.ts), then the Mercury song's lyrics, then the food talk (A).
+ * The default is offered first when it is there; food and 〔前の作品の続きにする〕 stay.
+ */
+export type BookDefault = 'movie' | 'lyrics' | 'food';
+export function bookDefault(o: { moviePlan?: string | null; lyrics?: string | null }): BookDefault {
+  if (o.moviePlan?.trim()) return 'movie';
+  if (o.lyrics?.trim()) return 'lyrics';
+  return 'food';
+}
+
+/** the Mars movie's story (movieStory.ts planText) → the book's seed: its はじまり and おわり, made into a picture book */
+export function movieSeed(planText: string): { story_seed: string; story_cards: string } {
+  const story_seed = `火星で作ったムービーの物語。${planText.trim()}。この物語をふくらませて、やさしくて楽しい、短い絵本に。`.slice(0, SEED_MAX);
+  const cards = seedCards(planText.replace(/はじまり：|おわり：|直したい所：/g, '、'), ['ムービーのお話', '短い絵本']);
+  return { story_seed, story_cards: cards.join('|') };
+}
+
+/** the Mercury song's lyrics → the book's seed */
+export function lyricsSeed(lyrics: string): { story_seed: string; story_cards: string } {
+  const words = lyrics.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+  const story_seed = `水星で作った曲の歌詞：${words}。この歌の世界を、やさしくて楽しい、短い絵本に。`.slice(0, SEED_MAX);
+  const cards = seedCards(words, ['歌のお話', '短い絵本']);
+  return { story_seed, story_cards: cards.join('|') };
+}

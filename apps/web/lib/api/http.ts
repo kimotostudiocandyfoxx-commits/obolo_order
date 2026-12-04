@@ -1,4 +1,5 @@
 import type { LookGachaCandidate, LookGachaResult, PlanetWorkKind, WorkScope } from '@obolo/shared';
+import { JOURNEY_ANSWER_MAX } from '@obolo/shared';
 import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, Paid } from './types';
 import { ApiError } from './types';
@@ -218,6 +219,9 @@ export class HttpApi implements Api {
   }
   songVoice(id: string, body: Parameters<Api['songVoice']>[1]) {
     return this.req<Awaited<ReturnType<Api['songVoice']>>>('POST', `/compose/songs/${id}/voice`, body);
+  }
+  songFeatKimorin(id: string) {
+    return this.req<Awaited<ReturnType<Api['songFeatKimorin']>>>('POST', `/compose/songs/${id}/feat-kimorin`, {});
   }
   songVoiceUse(id: string, use: Parameters<Api['songVoiceUse']>[1]) {
     return this.req<Awaited<ReturnType<Api['songVoiceUse']>>>('POST', `/compose/songs/${id}/voice/use`, { use });
@@ -497,7 +501,7 @@ export class HttpApi implements Api {
   completeJourneyDay(day: number, answers?: Record<string, string>) {
     // only the words answered: picture addresses (the look, the Bati) are kept elsewhere and are longer than an
     // answer may be (story chat 2026-10-29: day 2 ended in a 400 and started over)
-    const short = answers && Object.fromEntries(Object.entries(answers).filter(([k, v]) => k.length <= 40 && typeof v === 'string' && v.length <= 100 && !/^(https?:|data:|blob:)/.test(v)));
+    const short = answers && Object.fromEntries(Object.entries(answers).filter(([k, v]) => k.length <= 40 && typeof v === 'string' && v.length <= JOURNEY_ANSWER_MAX && !/^(https?:|data:|blob:)/.test(v)));
     return this.req<Awaited<ReturnType<Api['completeJourneyDay']>>>('POST', '/me/journey/complete', { day, answers: short });
   }
   jumpJourney(day: number | MembersDay) {

@@ -158,6 +158,20 @@ export class ComposeController {
     return this.voices.start(userId, id, b, `${req.protocol}://${req.get('host')}`);
   }
 
+  /**
+   * M-R407 (client 2026-12-04, D06-S006): 〔歌ってもらう〕 — the song sung again by KIMORIN⭐︎ in the background (the
+   * song-feat job; a song of its own, 「… feat. KIMORIN⭐︎」, the same jacket). TODO(mana): free until the mana numbers are
+   * decided (the story session's proposal: no mana, not counted in the first trip).
+   */
+  @Post('songs/:id/feat-kimorin')
+  @HttpCode(202)
+  async featKimorin(@UserId() userId: string, @Param('id', ParseUUIDPipe) id: string, @Req() req: Request) {
+    await rateLimit(this.kv, `compose-feat:${userId}`, 5, 86400);
+    // the member's own song only (404 otherwise)
+    await this.songs.get(userId, id);
+    return this.jobs.create(userId, 'song-feat', { songId: id, origin: `${req.protocol}://${req.get('host')}` });
+  }
+
   /** R18: the original voice or 君の声 — a free version switch (the changes so far made again from that voice's stems) */
   @Post('songs/:id/voice/use')
   @HttpCode(200)

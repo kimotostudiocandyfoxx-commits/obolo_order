@@ -90,7 +90,7 @@ export const DAY11: Step[] = [
   { t: 'label', id: 'home-member' },
   { t: 'say', who: 'MONBAN', text: '……{name}。お前は…もう…Obolo Orderだったな…。' },
   { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、火星の母と話してきます。' },
+  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、母と話してきます。' },
   { t: 'sprite', image: null }, // KIMORINが、門の外へ出ていく。扇の尾が、ぴん、と立っている
   { t: 'say', who: 'MONBAN', text: '……あとは…儀式だけだ…。' },
   { t: 'goto', id: 'rocket-early' }, // → D08-S006 の「……それでは…エクリプス用の…ロケットに…案内する…。」から（支払いの画面は出さない）
@@ -98,7 +98,7 @@ export const DAY11: Step[] = [
   { t: 'label', id: 'home-heard' },
   { t: 'say', who: 'MONBAN', text: '……マナジェムの光が…弱いな…。話は…OBOLONから…聞いたな…。' },
   { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、火星の母と話してきます。' },
+  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、母と話してきます。' },
   { t: 'sprite', image: null }, // KIMORINが、門の外へ出ていく。扇の尾が、ぴん、と立っている
   { t: 'goto', id: 'decide' },
   // 初めて説明を聞く人（金色の目が、{bati}のうすい光を見る）
@@ -125,7 +125,7 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'うんちピンポンくん', text: '……ピンポン♪' },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
   { t: 'say', who: 'KIMORIN', text: 'バカバカしい。私は、帰ります。' },
-  { t: 'say', who: 'KIMORIN', text: 'そして、火星の母に、言ってやります。' },
+  { t: 'say', who: 'KIMORIN', text: 'そして、母に、言ってやります。' },
   { t: 'say', who: 'KIMORIN', text: 'さようなら。' },
   { t: 'sprite', image: null }, // ローブの裾をひるがえして、門の外へ。扇の尾が、ぴん、と立っている
   { t: 'notice', text: '月額88円（毎月のマナの代金）。値上げはしません。いつでもやめられます。やめ方は、支払いの画面に書いてあります' },
@@ -283,6 +283,22 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'OBOLON', text: '、、、これで、儀式も、すんだ。' },
   { t: 'label', id: 'eclipse-done' },
   { t: 'say', who: 'KIMORIN', text: '……では、また、忙しくなりますね。' },
+  // M-R407 (client 2026-12-04): at the joining, two things only — what obolo is (a festival of those who made here, not
+  // open yet: the answer to day 1's 「oboloとは、、、」 and D08-S009's 「まだ、言わない」), and MIKIE⭐︎DRILL a little. No
+  // agent or scout words (the same lines under 18). Those who joined early see it here too
+  { t: 'say', who: 'KIMORIN', text: 'OBOLONさん。さっきの、oboloの答えは？' },
+  { t: 'say', who: 'OBOLON', text: '、、、oboloは、、、ここで作った者たちが、集まる祭りだ。' },
+  { t: 'say', who: 'OBOLON', text: '、、、まだ、開いていない。' },
+  { t: 'say', who: 'KIMORIN', text: '……祭り。てっきり、詐欺グループの名前かと。' },
+  { t: 'set', key: 'f_obolo_told', value: 'true' },
+  // 金色の輪の光の中から、MIKIE⭐︎DRILLが、歩いてくる。丸いサングラスに、金色の輪が映っている
+  { t: 'sprite', image: ['mikie', 'kimorin-sun'] },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: '……私は、探してる。作る人を。' },
+  { t: 'say', who: 'MIKIE⭐︎DRILL', text: '……{name}。また、話す。' },
+  // MIKIE⭐︎DRILLが、光の中へ、ふっと消える
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'wait', s: 0.8 },
+  { t: 'set', key: 'f_mikie_reveal', value: 'true' },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 4 }, // 音楽が、ゆっくり消えていく。白い光の中に、金色の輪だけが残る
   // M-END-S001 どこへでも — （11日目、エクリプスのあと）: every planet is open, in any order (〔最初の旅、おわり〕 there, once)

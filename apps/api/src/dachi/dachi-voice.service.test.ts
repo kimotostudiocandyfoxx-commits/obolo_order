@@ -150,31 +150,35 @@ describe('the first voice message: {inviter}’s, else MIKIE⭐︎DRILL’s', ()
     expect(welcomeRow(A, at, { inviterId: B, inviterIsDachi: false, voiceUrl: 'https://cdn/v.webm', voiceMediaId: null, voiceSeconds: 5 })).toBeNull();
     expect(welcomeRow(A, at, { inviterId: null, inviterIsDachi: false, voiceUrl: null, voiceMediaId: null, voiceSeconds: null })).toBeNull();
   });
-  it('MIKIE⭐︎DRILL becomes a ダチ with the Order: her thread and her welcome then, once (M-R342)', async () => {
+  it('M-R407: MIKIE⭐︎DRILL is a ダチ from day 2 (her thread, empty); her welcome comes with the Order, once (M-R342)', async () => {
     expect(mikieOrderRow(A, at)).toMatchObject({ senderId: null, recipientId: A, character: 'mikie', peerId: null, lineId: MIKIE_ORDER_LINE_ID });
     const w = world();
-    w.people[A] = { journeyDay: 5, journeyCompletedAt: null, dachiAt: new Date(), displayName: 'a', orderedAt: null };
-    // nobody invited, not an Obolo Order: KIMORIN⭐︎ only, and her thread cannot be opened or written to
+    // before the Moon plaza (no ダチ yet): KIMORIN⭐︎ only, her thread cannot be opened
+    w.people[A] = { journeyDay: 2, journeyCompletedAt: null, dachiAt: null, displayName: 'a', orderedAt: null };
     expect((await w.s.threads(A)).map((t) => t.id)).toEqual(['kimorin']);
-    expect(w.rows.some((r) => r.character === 'mikie')).toBe(false);
     await expect(w.s.messages(A, 'mikie')).rejects.toMatchObject({ response: { error: { code: 'NOT_DACHI' } } });
-    await expect(w.s.send(A, 'mikie', voice(A))).rejects.toThrow();
-    // the Eclipse: she is there, with her welcome, word for word; a second look adds nothing
+    // from the plaza on (dachiAt): her thread is there, nothing in it yet (no welcome before the Order)
+    w.people[A] = { journeyDay: 5, journeyCompletedAt: null, dachiAt: new Date(), displayName: 'a', orderedAt: null };
+    expect((await w.s.threads(A)).map((t) => t.id).sort()).toEqual(['kimorin', 'mikie']);
+    expect(w.rows.some((r) => r.character === 'mikie')).toBe(false);
+    await expect(w.s.messages(A, 'mikie')).resolves.toEqual([]);
+    // the Eclipse: her welcome, word for word; a second look adds nothing
     w.people[A].orderedAt = new Date();
     expect((await w.s.threads(A)).map((t) => t.id).sort()).toEqual(['kimorin', 'mikie']);
     await w.s.threads(A);
     expect(w.rows.filter((r) => r.character === 'mikie')).toHaveLength(1);
     expect(w.s.toView(A, w.rows.find((r) => r.character === 'mikie') as never)).toMatchObject({ character: 'mikie', text: MIKIE_WELCOME.text, fromMe: false });
   });
-  it('accounts of before: an untouched thread of hers is hidden until the Order; one the member wrote in stays', async () => {
+  it('accounts of before: her thread (with its welcome of before) is there for anyone with ダチ (M-R407); one the member wrote in stays', async () => {
     expect(mikieThreadShown({ ordered: false, wroteToHer: false })).toBe(false);
+    expect(mikieThreadShown({ ordered: false, wroteToHer: false, dachi: true })).toBe(true);
     expect(mikieThreadShown({ ordered: false, wroteToHer: true })).toBe(true);
     expect(mikieThreadShown({ ordered: true, wroteToHer: false })).toBe(true);
     const w = world();
     w.people[A] = { journeyDay: 5, journeyCompletedAt: null, dachiAt: new Date(Date.now() - 864e5), displayName: 'a', orderedAt: null };
     // her welcome of before (kept under 'welcome', in her own thread)
     w.rows.push({ id: 'old', senderId: null, recipientId: A, character: 'mikie', peerId: null, lineId: 'welcome', kind: 'voice', audioUrl: null, createdAt: new Date(Date.now() - 864e5) } as never);
-    expect((await w.s.threads(A)).map((t) => t.id)).toEqual(['kimorin']);
+    expect((await w.s.threads(A)).map((t) => t.id).sort()).toEqual(['kimorin', 'mikie']);
     expect(w.rows.find((r) => r.id === 'old')).toBeTruthy();
     // the member wrote to her before: the talk stays, and they can go on
     w.rows.push({ id: 'mine', senderId: A, recipientId: null, character: 'mikie', peerId: null, lineId: null, kind: 'text', workJson: { text: 'こんにちは' }, createdAt: new Date() } as never);
@@ -408,7 +412,8 @@ describe('R9: the Moon temple — ダチ ranked by the last 7 days', () => {
       [B, 3],
       ['kimorin', 2],
       [C, 1],
-      // (no MIKIE⭐︎DRILL before the Order: M-R342)
+      // M-R407: MIKIE⭐︎DRILL is a ダチ from day 2 (her thread, nothing in it yet)
+      ['mikie', 0],
     ]);
   });
 });
@@ -430,6 +435,8 @@ describe('R10: the ダチ history and older messages', () => {
       ['kimorin', { kind: 'text', text: '……こんにちは。', fromMe: false }],
       [B, { kind: 'voice', text: '声のメッセージ', fromMe: false }],
       [C, { kind: 'work', text: 'うた', fromMe: true }],
+      // M-R407: MIKIE⭐︎DRILL's thread from day 2, nothing in it yet
+      ['mikie', null],
     ]);
     expect(page.next).toBeNull();
     // two at a time: the cursor goes on

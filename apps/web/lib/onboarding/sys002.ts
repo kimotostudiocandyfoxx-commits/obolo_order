@@ -53,7 +53,7 @@ export const SYS002: Step[] = [
   { t: 'say', who: 'うんちピンポンくん', text: '……ピンポン♪' },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
   { t: 'say', who: 'KIMORIN', text: 'バカバカしい。私は、帰ります。' },
-  { t: 'say', who: 'KIMORIN', text: 'そして、火星の母に、言ってやります。' },
+  { t: 'say', who: 'KIMORIN', text: 'そして、母に、言ってやります。' },
   { t: 'say', who: 'KIMORIN', text: 'さようなら。' },
   { t: 'sprite', image: 'obolon' }, // KIMORINが、ローブの裾をひるがえして、門の外へ。扇の尾が、ぴん、と立っている
   { t: 'bgm', track: 'earth-decide' },

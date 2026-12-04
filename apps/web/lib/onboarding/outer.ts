@@ -611,17 +611,14 @@ export const M_END: Step[] = [
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、{name}。星が、灯ってきたな。' },
   { t: 'say', who: 'OBOLON', text: '、、、灯りが、増えるほど、、、obolo は、近くなる。' },
-  { t: 'say', who: 'OBOLON', text: '、、、oboloとは、、、' },
-  // 黒い球の後ろに、日食のような金の光の輪が、ちらりと広がる
-  { t: 'spark', image: 's/mend-bluena-obolon', sound: 'gong' }, // スクリーンの黒い球と、金の光の輪（client 2026-12-03）
+  // M-R407: no 「oboloとは、、、」 here any more (obolo is told at D08-S011: a festival)
   { t: 'wait', s: 1.2 },
   // スクリーンが、ぷつり、と閉じる
   { t: 'sprite', image: null },
   { t: 'se', sound: 'blip' },
   { t: 'bgm', track: 'ending' },
   { t: 'sprite', image: 'kimorin-sun' },
-  { t: 'say', who: 'KIMORIN', text: '……また、そこまで、でしたね。' },
-  { t: 'say', who: 'KIMORIN', text: '……いつか、この手で、聞き出してみせます。' },
+  { t: 'say', who: 'KIMORIN', text: '……祭りが、開く日まで。調査は、続けます。' },
   { t: 'sprite', image: null },
   // 窓の外。土星のコロリン、木星の蝶、水星の船、火星のUFO、金星の電波、天王星の店の窓、冥王星の空の灯り、海王星のネオン
   { t: 'still', image: 's/mend-window-works', fade: 1.2 }, // 窓の外の、星ごとの作品の灯り（client 2026-12-03）

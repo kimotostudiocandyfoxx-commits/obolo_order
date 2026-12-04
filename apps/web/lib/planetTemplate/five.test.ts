@@ -74,13 +74,13 @@ describe('05 the five planets on the common template', () => {
       }
     }
     // Mars: the cast's song under their film; Pluto: the book opens on its own first page
-    // (before Order: KIMORIN⭐︎ comes first; an Order's sample has MIKIE⭐︎DRILL first)
+    // (M-R407: MIKIE⭐︎DRILL is a ダチ from day 2 — the sample has her first, Order or not; then KIMORIN⭐︎)
     expect(templateSample('mars').around[0].author.name).toBe('MIKIE⭐︎DRILL');
-    const mars = templateSample('mars', Date.now(), { ordered: false }).around[0];
-    expect(mars.author.name).toBe('KIMORIN⭐︎');
+    expect(templateSample('mars', Date.now(), { ordered: false }).around[0].author.name).toBe('MIKIE⭐︎DRILL');
+    const mars = templateSample('mars', Date.now(), { ordered: false }).around.find((w) => w.author.name === 'KIMORIN⭐︎')!;
     expect(mars.url).toBe('/planets/cast/kimorin/song.mp3');
     expect(mars.title).toBe('ピンポン・ジーニアス');
-    expect(templateSample('pluto', Date.now(), { ordered: false }).around[0].text).toBe('KIMORINは、なんでも せいこうする はつめいかです。');
+    expect(templateSample('pluto', Date.now(), { ordered: false }).around.find((w) => w.author.name === 'KIMORIN⭐︎')?.text).toBe('KIMORINは、なんでも せいこうする はつめいかです。');
   });
   it('story 2026-11-25 Uranus: each goods item on its own kind (its words, else its main tag, else a tote); the sample shows all six', () => {
     expect(goodsKindOfWork({ text: 'マグカップ' })).toBe('マグカップ');

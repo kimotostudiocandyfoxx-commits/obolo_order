@@ -11,7 +11,8 @@ import type { StoryVars } from '@/lib/onboarding/script';
 import { publishStoryGoods, storyGoodsNote, type StoryGoodsResult } from '@/lib/onboarding/storyGoods';
 import { sendScopeOf, type WorkScope } from '@obolo/shared';
 import { publishStoryBook, publishStoryGame, storyBookNote, storyGameNote, writeStoryBook, type StoryFlightResult } from '@/lib/onboarding/storyFirst';
-import { continueSeed, foodSeed, type BookFrom as BookSource, type SeedWork } from '@/lib/onboarding/bookSeed';
+import { bookDefault, continueSeed, foodSeed, lyricsSeed, movieSeed, type BookFrom as BookSource, type SeedWork } from '@/lib/onboarding/bookSeed';
+import { LYRICS_KEY, MOVIE_STORY_KEY, planText, readPlan } from '@/lib/onboarding/movieStory';
 import { loadBluenaWorks, WORK_WORD } from '@/lib/dachi/works';
 import { useMaybeMe } from '@/lib/auth';
 import { Glyph } from '@/components/bluena/glyphs';
@@ -497,28 +498,49 @@ function BookSheet({ children }: { children: ReactNode }) {
   );
 }
 
-/** (前の作品がある人) 〔食べ物の話から作る〕〔前の作品の続きにする〕; nobody else sees it: food at once */
+/**
+ * (前の作品がある人) 〔食べ物の話から作る〕〔前の作品の続きにする〕; nobody else sees it: food at once. M-R407 (client
+ * 2026-12-04): the Mars movie's story comes first when there is one (else the Mercury song's lyrics) — 〔火星のムービーから
+ * 作る〕 / 〔水星の歌詞から作る〕 at the top (f_m_pluto_from movie / lyrics, the seed made from it at once)
+ */
 function BookFrom({ v, onDone }: { v: StoryVars; onDone: Done }) {
   const works = useBookWorks(v);
   const sent = useRef(false);
+  const plan = readPlan(v.story?.[`d6.${MOVIE_STORY_KEY}`]);
+  const lyrics = v.story?.[`d5.${LYRICS_KEY}`] ?? '';
+  const first = bookDefault({ moviePlan: plan ? 'yes' : '', lyrics });
   const go = (from: BookSource) => {
     if (sent.current) return;
     sent.current = true;
     onDone({ f_m_pluto_from: from });
   };
+  const goMade = () => {
+    if (sent.current) return;
+    sent.current = true;
+    if (first === 'movie' && plan) onDone({ f_m_pluto_from: 'movie', ...movieSeed(planText(plan)) });
+    else onDone({ f_m_pluto_from: 'lyrics', ...lyricsSeed(lyrics) });
+  };
   useEffect(() => {
-    if (works && !works.length) go('food');
+    if (works && !works.length && first === 'food') go('food');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [works]);
-  if (!works?.length) return null;
+  if (!works) return null;
+  if (!works.length && first === 'food') return null;
   return (
     <BookSheet>
+      {first !== 'food' && (
+        <button onClick={goMade} className={`${btn} border-amber-300/80 bg-amber-200/20`}>
+          {first === 'movie' ? '火星のムービーから作る' : '水星の歌詞から作る'}
+        </button>
+      )}
       <button onClick={() => go('food')} className={btn}>
         食べ物の話から作る
       </button>
-      <button onClick={() => go('continue')} className={btn}>
-        前の作品の続きにする
-      </button>
+      {works.length > 0 && (
+        <button onClick={() => go('continue')} className={btn}>
+          前の作品の続きにする
+        </button>
+      )}
     </BookSheet>
   );
 }

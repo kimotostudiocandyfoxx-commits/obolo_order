@@ -82,8 +82,8 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
 
   it('the cast (M-R341 / M-R342): the resident’s place has KIMORIN⭐︎ (pushed) and the story’s cast met so far; {neo}’s has the inviter (when someone invited), KIMORIN⭐︎ and that day’s oshi — nobody else', () => {
     const DAY = { saturn: 3, jupiter: 4, mercury: 5, mars: 6, venus: 7, pluto: 8, neptune: 9, uranus: 10 } as const;
-    // M-R351: MIKIE⭐︎DRILL joins the oshi on Mars (13 from day 6)
-    const COUNT = { saturn: 9, jupiter: 10, mercury: 11, mars: 13, venus: 16, pluto: 17, neptune: 18, uranus: 19 } as const;
+    // M-R407: MIKIE⭐︎DRILL is a ダチ (not an oshi); MISAKO⭐︎ joins with her art (12 from day 6)
+    const COUNT = { saturn: 9, jupiter: 10, mercury: 11, mars: 12, venus: 15, pluto: 16, neptune: 17, uranus: 18 } as const;
     // M-R351: his name tag is the plain KIMORIN until his star on day 6
     const KIM = (planet: string) => (['saturn', 'jupiter', 'mercury'].includes(planet) ? 'KIMORIN' : 'KIMORIN⭐︎');
     const HOSTS = { saturn: ['たこ焼きブラザー', 'たこ焼きシスター'], jupiter: ['大根カイザー'], mercury: ['フリージー'], mars: ['ヒポキン'], venus: ['ボスG', 'ロングG', 'ハットG'], pluto: ['クロコパトラ'], neptune: ['オニモンク'], uranus: ['MONBAN'] } as const;
