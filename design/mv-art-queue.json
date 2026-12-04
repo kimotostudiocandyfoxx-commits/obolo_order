@@ -33813,11 +33813,9 @@
       ],
       "always": false,
       "refs": [
-        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
-        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
         "design/mv-art/out/mikiemv/d/bg-river.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT CLOSE-UP: a teenage boy's hand in a navy blazer sleeve absently pulling blades of grass, the river sparkling out of focus. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT CLOSE-UP OBJECT SHOT: one single teenage boy's hand in a navy blazer sleeve absently pulling blades of grass on a riverbank, nothing else of him visible, the river sparkling out of focus at sunset. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s6-13-mikiefront",
@@ -33870,7 +33868,7 @@
       "refs": [
         "design/mv-art/out/mikiemv/d/bg-river.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT: the surface of a calm river at sunset, glittering gold, a few reeds, gentle ripples. No people. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT: the surface of a calm wide river at sunset, glittering gold, a few reeds in the foreground, gentle ripples. Absolutely no people, no figures, nature only. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s6-16-hesitate",
@@ -33988,14 +33986,9 @@
       ],
       "always": false,
       "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
-        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
         "design/mv-art/out/mikiemv/d/bg-river.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME WIDE SHOT at dusk: the riverbank in silhouette against an orange-violet sky; one small figure sitting, another walking away along the top of the bank; the river reflects the sky. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME WIDE LANDSCAPE at dusk: a long riverbank in dark silhouette against a huge orange-violet sky reflected in the river; very far away and tiny, one small dark figure sits on the slope and another tiny dark figure walks away along the top of the bank. Mostly sky and river. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s7-01-exterior",
@@ -34026,10 +34019,9 @@
       ],
       "always": false,
       "refs": [
-        "design/mv-art/out/mikiemv/d/pr-drink.jpg",
-        "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
+        "design/mv-art/out/mikiemv/d/pr-drink.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN INSERT: three tall trendy layered drinks (pink, purple and blue layers with cream) on a wooden cafe table, phones and a school bag beside them. No faces. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN OBJECT SHOT looking straight down at a round wooden cafe table: three tall trendy layered drinks (pink, purple and blue with cream) in clear cups, two smartphones and a school bag strap beside them. No people, no faces, no hands. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s7-03-friendA",
@@ -34109,11 +34101,10 @@
       ],
       "always": false,
       "refs": [
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
         "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
         "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: YUI (17-year-old girl, brown ponytail, in school uniform: navy blazer, beige cardigan, white shirt, red ribbon; exactly as her reference sheet) giving a small embarrassed wave of her hand, laughing it off, eyes sliding away. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP inside the cafe: YUI (17-year-old girl, brown ponytail, in school uniform: navy blazer, beige cardigan, white shirt, red ribbon; exactly as her reference sheet) SEATED at the window table, giving a small embarrassed wave of her hand while laughing it off, eyes sliding away, cafe bokeh behind. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s7-08-leave",
@@ -34260,7 +34251,7 @@
         "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
         "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP across the table: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) seated, looking at the girl opposite, calm, cafe bokeh behind. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, face and shoulders: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) seated across a cafe table, looking at the girl opposite (off-screen), calm. There is only ONE woman in the picture. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s7-16-flustered",
@@ -34344,10 +34335,8 @@
         1440
       ],
       "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/pr-phone.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT: a smartphone screen in a girl's hand scrolling a feed of many small beautiful illustrations by other people (soft pastel artworks, nothing readable), the girl's thumb hesitating. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT OBJECT SHOT: a smartphone held in one girl's hand (only the hand), the screen showing a grid of many small soft pastel illustrations (nothing readable), the thumb hesitating mid-scroll, cafe table blurred. No faces. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s7-21-bitter",
@@ -34503,11 +34492,9 @@
       ],
       "always": false,
       "refs": [
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
         "design/mv-art/out/mikiemv/d/pr-sketch.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT: a closed school notebook on the cafe table under the hands of YUI (17-year-old girl, brown ponytail, in school uniform: navy blazer, beige cardigan, white shirt, red ribbon; exactly as her reference sheet), a corner of a pencil drawing peeking out from the pages. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT OBJECT SHOT on a cafe table: a closed school notebook under two girl's hands in navy blazer sleeves (only the hands), the corner of a pencil drawing peeking out from the pages. No faces. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s7-30-sketch",
@@ -34536,11 +34523,11 @@
       "always": false,
       "refs": [
         "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
         "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) standing up from the cafe table, looking down at the girl, her back half turned, the window glowing behind. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) standing up from a cafe table, looking down at someone off-screen, her back half turned, the window glowing behind. There is only ONE woman in the picture. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s7-32-door",
@@ -34573,12 +34560,10 @@
       ],
       "always": false,
       "refs": [
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
         "design/mv-art/out/mikiemv/d/pr-drink.jpg",
         "design/mv-art/out/mikiemv/d/pr-sketch.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN INSERT on the table: the hand of YUI (17-year-old girl, brown ponytail, in school uniform: navy blazer, beige cardigan, white shirt, red ribbon; exactly as her reference sheet) sliding the colourful drink aside and opening her notebook flat, pencil ready. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN OBJECT SHOT on a wooden cafe table: one girl's hand in a navy blazer sleeve sliding a colourful layered drink aside, an open notebook with a small pencil drawing and a pencil in front. Only the hand, no faces. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/s7-34-resolve",
@@ -34598,9 +34583,28 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: YUI (17-year-old girl, brown ponytail, in school uniform: navy blazer, beige cardigan, white shirt, red ribbon; exactly as her reference sheet) beginning to draw again with quiet resolve, the evening light warm on her face, a small real smile. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/s6-12-grass",
+    "mikiemv/d/s6-15-river",
+    "mikiemv/d/s6-22-silhouettes",
+    "mikiemv/d/s7-02-drinks",
+    "mikiemv/d/s7-07-wave",
+    "mikiemv/d/s7-15-mikie",
+    "mikiemv/d/s7-20-feed",
+    "mikiemv/d/s7-29-closed",
+    "mikiemv/d/s7-31-standup",
+    "mikiemv/d/s7-33-push"
+  ],
   "only": [
-    "mikiemv/d/s6-",
-    "mikiemv/d/s7-"
+    "mikiemv/d/s6-12-grass",
+    "mikiemv/d/s6-15-river",
+    "mikiemv/d/s6-22-silhouettes",
+    "mikiemv/d/s7-02-drinks",
+    "mikiemv/d/s7-07-wave",
+    "mikiemv/d/s7-15-mikie",
+    "mikiemv/d/s7-20-feed",
+    "mikiemv/d/s7-29-closed",
+    "mikiemv/d/s7-31-standup",
+    "mikiemv/d/s7-33-push"
   ]
 }
