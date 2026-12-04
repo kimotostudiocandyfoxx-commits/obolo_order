@@ -37,7 +37,9 @@ const redo = new Set(queue.redo ?? []);
 // credit (concurrentRequestLimitExceeded, 2026-10-28); the rest stays for the next run
 // a picture made from a person's photo (/tmp/mv-<set>-<n>.jpg) waits for the run that brings that photo (never painted without it)
 const photoMissing = (x) => (x.refs ?? []).some((r) => r.startsWith('/tmp/mv-') && !existsSync(r));
-const todo = queue.items.filter((x) => (redo.has(x.id) || !existsSync(join(OUT, `${x.id}.jpg`))) && !photoMissing(x)).slice(0, Number(process.env.MAX_PICTURES ?? 40));
+// queue.only: [id prefixes] — a trial run paints only these (the rest waits; 2026-12-04 the MIKIE style test)
+const onlyOk = (x) => !queue.only?.length || queue.only.some((p) => x.id.startsWith(p));
+const todo = queue.items.filter((x) => onlyOk(x) && (redo.has(x.id) || !existsSync(join(OUT, `${x.id}.jpg`))) && !photoMissing(x)).slice(0, Number(process.env.MAX_PICTURES ?? 40));
 
 const refsOf = (x) => (x.refs ?? queue.refs ?? []).filter(existsSync);
 
@@ -148,7 +150,7 @@ for (const x of left) {
 }
 // redo is done once: keep only what was not painted (failed, waiting, out of time)
 if ((queue.redo ?? []).length) writeFileSync(QUEUE, JSON.stringify({ ...queue, redo: (queue.redo ?? []).filter((id) => failed.has(id) || queue.items.some((x) => x.id === id && photoMissing(x))) }, null, 2) + '\n');
-const report = [`# UI art — ${new Date().toISOString()}`, '', `Seedream 5.0 Pro / ${todo.length}枚 / 約${Math.round(yen)}円`, '', ...log.sort(), ''].join('\n');
+const report = [`# UI art — ${new Date().toISOString()}`, '', `${[...new Set(todo.map((x) => x.model ?? 'bytedance:seedream@5.0-pro'))].join(', ')} / ${todo.length}枚 / 約${Math.round(yen)}円`, '', ...log.sort(), ''].join('\n');
 writeFileSync(join(OUT, 'last-run.md'), report);
 if (queue.ledger && spent.length) {
   const head = existsSync(queue.ledger) ? readFileSync(queue.ledger, 'utf8') : '# 止め絵の費用（1枚ごと）\n\n| 日時 (UTC) | 絵 | 費用 |\n|---|---|---|\n';
