@@ -45,3 +45,4 @@
 - R41 2026-12-03T02:03Z d21695b0 — R41: Day 3 per the client (walk to the rocket, Saturn talk in the MV art, takoyaki mouths, protein, own backs, paged subtitles, tap mic, first kororin opened and flown by itself, the great hall end per M-R400), Bati's first question and name voices, MV v3
 - R42 2026-12-03T05:04Z 5ad95624 — R42: days 4–11 rebuilt (M-R401, M-R403, M-R402), new arrival cuts, background checks, safe resume across script changes, MV pompoms on the hands
 - R43 2026-12-03T07:40Z a57198ff — R43: first trip never stopped for lack of mana, Jupiter showtime, residents' talk cut (M-R404), first book/game/goods/art/song/movie/radio really fly, making reports, Mars MV no skip first time, new pictures for days 4–11
+- R44 2026-12-04T03:06Z 6064b4ea — R44: 天王星4つで次へ・海王星の画面削除・2周目ナガレ削除・8日目ブックA+B・声
