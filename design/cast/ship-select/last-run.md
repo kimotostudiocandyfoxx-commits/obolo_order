@@ -1,44 +1,12 @@
-# UI art — 2026-12-04T13:04:48.606Z
+# UI art — 2026-12-04T13:08:20.315Z
 
-Seedream 5.0 Pro / 40枚 / 約116円
+Seedream 5.0 Pro / 8枚 / 約23円
 
-- ✅ flash2-01-fox
-- ✅ flash2-01-rabbit
-- ✅ flash2-02-fox
-- ✅ flash2-02-rabbit
-- ✅ flash2-03-fox
-- ✅ flash2-03-rabbit
-- ✅ flash2-04-fox
-- ✅ flash2-04-rabbit
-- ✅ flash2-05-fox
-- ✅ flash2-05-rabbit
-- ✅ flash2-06-fox
-- ✅ flash2-06-rabbit
-- ✅ flash2-07-fox
-- ✅ flash2-07-rabbit
-- ✅ flash2-08-fox
-- ✅ flash2-08-rabbit
-- ✅ flash2-09-fox
-- ✅ flash2-09-rabbit
-- ✅ flash2-10-fox
-- ✅ flash2-10-rabbit
-- ✅ flash2-11-fox
-- ✅ flash2-11-rabbit
-- ✅ flash2-12-fox
-- ✅ flash2-12-rabbit
-- ✅ flash2-13-fox
-- ✅ flash2-13-rabbit
-- ✅ flash2-14-fox
-- ✅ flash2-14-rabbit
-- ✅ flash2-15-fox
-- ✅ flash2-15-rabbit
-- ✅ flash2-16-fox
-- ✅ flash2-16-rabbit
-- ✅ flash2-17-fox
-- ✅ flash2-17-rabbit
-- ✅ flash2-18-fox
-- ✅ flash2-18-rabbit
-- ✅ flash2-19-fox
-- ✅ flash2-19-rabbit
-- ✅ flash2-20-fox
-- ✅ flash2-20-rabbit
+- ✅ flash2-21-fox
+- ✅ flash2-21-rabbit
+- ✅ flash2-22-fox
+- ✅ flash2-22-rabbit
+- ✅ flash2-23-fox
+- ✅ flash2-23-rabbit
+- ✅ flash2-24-fox
+- ✅ flash2-24-rabbit
