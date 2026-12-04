@@ -1,0 +1,41 @@
+{
+ "note": "依頼主 2026-12-04：金星（ラジオ）・海王星（ゲーム）・冥王星（本）も火星のシアターと同じ形に。ホームで作品をタップ →〔ラジオ局へ行く〕〔ゲームセンターへ行く〕〔図書館へ行く〕→ 作った人の場所（〇〇のラジオ局／ゲームセンター／図書館）。その場所の背景（縦 9:16、真ん中は再生や本・ゲームを置くので静か）。design/cast/places/ に描かれ、apps/web/public/places/ に webp で置く。",
+ "dir": "../../../design/cast/places",
+ "png": false,
+ "always": "",
+ "redo": [],
+ "items": [
+  {
+   "id": "venus-radio",
+   "refs": ["apps/web/public/onboarding/s/plate-venus-stage.jpg", "apps/web/public/onboarding/s/arr-venus.jpg"],
+   "w": 1152,
+   "h": 2048,
+   "size": [1080, 1920],
+   "prompt": "Vertical interior of a small cosy RADIO STATION ON-AIR BOOTH high up in a glowing tower on Venus at sunset, in exactly the cinematic warm look of the reference pictures (golden-orange sunset light, glossy black vinyl reflections, warm bulbs). Upper part: a wide curved window showing the sunset sky and the giant record-shaped sea far below. Lower part: a wooden broadcast desk with a vintage microphone on an arm, a small mixing board with soft glowing knobs, headphones, a red ON AIR lamp glowing on the wall (the lamp has no letters), warm string lights, acoustic panels. The MIDDLE of the picture is calm and uncluttered (dim wall and window glow), for a square picture to be placed over it. Nobody in the picture, no text, no letters, no logos."
+  },
+  {
+   "id": "neptune-arcade",
+   "refs": ["apps/web/public/onboarding/s/neptune-town.jpg", "apps/web/public/onboarding/s/arr-neptune.jpg"],
+   "w": 1152,
+   "h": 2048,
+   "size": [1080, 1920],
+   "prompt": "Vertical interior of a magical GAME ARCADE INSIDE A GIANT SEASHELL HOUSE under the sea of Neptune, in exactly the painterly fantasy look of the reference pictures (deep indigo and violet, starry night, little warm windows): curved pearly shell walls with spiral ridges, round porthole windows showing deep blue water, bubbles and small glowing fish, rows of colourful retro arcade cabinets along both sides glowing cyan, magenta and gold (their screens show only abstract coloured light), a soft carpet with star patterns, little lanterns. The MIDDLE of the picture is calm and darker (an empty space between the cabinets) so a game screen can be placed over it. Nobody in the picture, no text, no letters, no logos."
+  },
+  {
+   "id": "pluto-library",
+   "refs": ["design/cast/book-ui/book-desk.jpg", "apps/web/public/onboarding/s/arr-pluto.jpg"],
+   "w": 1152,
+   "h": 2048,
+   "size": [1080, 1920],
+   "prompt": "Vertical interior of a quiet CRYSTAL LIBRARY on Pluto at night, in exactly the painterly anime-film look of the reference pictures: tall curved bookshelves of glowing books rising on both sides up into the dark, pale blue ice-crystal pillars and a crystal arched ceiling, an arched window with the starry sky and the white ice plain, tiny floating snow crystals, warm lantern light mixing with cool blue. The MIDDLE of the picture is calm and softly lit (an open reading space with a little empty wooden lectern far back) so an open book can be placed over it. Nobody in the picture, no text, no letters."
+  },
+  {
+   "id": "pluto-door",
+   "refs": ["design/cast/book-ui/book-desk.jpg", "apps/web/public/onboarding/s/arr-pluto.jpg"],
+   "w": 1152,
+   "h": 2048,
+   "size": [1080, 1920],
+   "prompt": "Vertical picture: a tall arched DOOR made of clear blue ICE CRYSTAL standing alone on Pluto's white ice plain at night, slightly open, warm golden library light spilling out through the gap, snow crystals swirling, a dark starry sky, in exactly the painterly anime-film look of the reference pictures. The door is centred and fills the middle of the picture. Nobody in the picture, no text, no letters."
+  }
+ ]
+}
