@@ -31895,10 +31895,457 @@
         "design/mv-art/out/mikiemv/kd-char-girl.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Square 1:1 frame, one single continuous image. No text, no letters, no numbers, no logos, no watermark, no border. Characters match their reference sheets (face, hair, outfit); MIKIE matches the first reference: a 65-year-old Japanese woman with shoulder-length softly wavy black hair and black sunglasses, a big gunmetal six-barrel gatling worn on her LEFT forearm with four unlabeled seasoning bottles in its feed, a chrome hook as her right forearm, and her RIGHT foot below the ankle is a huge stepped conical gunmetal drill (left foot: navy sock and white high-top sneaker). The boy SOUTA and the girl YUI are 17-year-old Korean-style high-school students in navy school blazers. TELEPHOTO FRONT SHOT on a school running track on a sunny afternoon: MIKIE running toward the camera with a perfectly deadpan face, upright posture, gatling on her left arm, her huge drill foot striking the reddish track and kicking up a small burst of dirt; behind her, exhausted students in gym clothes falling behind; a row of small round drill holes dotted along the track."
+    },
+    {
+      "id": "mikiemv/d/ch-mikie",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mikie4.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: the same woman as a full-body front view, a full-body side view and a full-body back view, side by side, standing still, calm deadpan face. MIKIE: a 65-year-old Japanese woman whose FACE matches the woman in the FIRST reference photo exactly (same face shape, eyes, nose, mouth, age lines), shoulder-length softly wavy black hair, slim, about 158 cm, round black sunglasses. Outfit: an open navy school blazer with gold buttons and a small emblem without letters, worn over a bright pink blouse with a sparkling necklace, a knee-length floral skirt with a yellow-and-pink pattern. LEFT forearm: a big realistic six-barrel gatling gun worn like a gauntlet in dark gunmetal and chrome, longer than her forearm, with four unlabeled seasoning bottles (soy sauce, mayonnaise, ketchup, oil) plugged into its feed. RIGHT forearm: a polished chrome hook. RIGHT foot below the ankle: a huge stepped, tiered conical gunmetal drill about twice the width of her calf, pointing down (her natural leg above the ankle). LEFT foot: navy sock and white high-top sneaker. Design exactly as the SECOND reference."
+    },
+    {
+      "id": "mikiemv/d/ch-mikie-face",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/kd-char-mikie4.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: four bust portraits of the same woman side by side: front with sunglasses, three-quarter with sunglasses, front WITHOUT sunglasses (calm, piercing, kind eyes), profile with sunglasses. Navy blazer over pink blouse. MIKIE: a 65-year-old Japanese woman whose FACE matches the woman in the FIRST reference photo exactly (same face shape, eyes, nose, mouth, age lines), shoulder-length softly wavy black hair, slim, about 158 cm, round black sunglasses."
+    },
+    {
+      "id": "mikiemv/d/ch-mikie-gear",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-mikie4.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. DESIGN SHEET on a plain light-grey background, no person's face: close-up studies of MIKIE's gear: (1) the gatling gauntlet on her left forearm from the side, barrels, motor housing, vents and the four unlabeled seasoning bottles in its feed; (2) the barrels spinning with a thin stream of soy sauce; (3) the chrome hook right forearm; (4) the huge stepped tiered conical gunmetal drill right foot from the front and the side, next to the left foot in a navy sock and white high-top sneaker. Industrial, realistic metal, scratches and bolts. Exactly as the reference."
+    },
+    {
+      "id": "mikiemv/d/ch-souta",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: the same boy in three outfits side by side, full body: (1) school uniform: navy school blazer with gold buttons and a small emblem without letters, white shirt, red tie, grey-and-navy plaid trousers, white sneakers; (2) school gym clothes: white T-shirt with navy trim, navy shorts, white running shoes; (3) at home: grey hoodie and dark sweatpants. Calm, slightly tired neutral face. SOUTA: a 17-year-old boy, same face as the reference sheet, messy black hair, slim, tired eyes."
+    },
+    {
+      "id": "mikiemv/d/ch-souta-face",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-boy.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: four bust portraits of the same boy in school uniform: front neutral, three-quarter worried, profile, front with a frozen tense stare and a single bead of sweat (realistic, no gag face). SOUTA: a 17-year-old boy, same face as the reference sheet, messy black hair, slim, tired eyes."
+    },
+    {
+      "id": "mikiemv/d/ch-yui",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: the same girl in three outfits side by side, full body: (1) school uniform: navy school blazer with gold buttons and a small emblem without letters, beige cardigan, white shirt, red ribbon, grey-and-navy plaid pleated skirt, navy socks, brown loafers; (2) school gym clothes: white T-shirt with navy trim, navy shorts, white running shoes; (3) at home: soft pastel pajamas with a cardigan. Calm neutral face. YUI: a 17-year-old girl, same face as the reference sheet, brown hair in a ponytail, gentle face."
+    },
+    {
+      "id": "mikiemv/d/ch-yui-face",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-girl.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: four bust portraits of the same girl in school uniform: front neutral, three-quarter smiling politely, profile, front with quiet resolve. YUI: a 17-year-old girl, same face as the reference sheet, brown hair in a ponytail, gentle face."
+    },
+    {
+      "id": "mikiemv/d/ch-teacher",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/kd-char-teacher.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: the homeroom teacher, full body front and three-quarter, plus a bust close-up: a man in his mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, grey slacks, holding an attendance book. Same as the reference."
+    },
+    {
+      "id": "mikiemv/d/ch-pe",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: the P.E. teacher, full body front and three-quarter, plus a bust close-up: a sturdy man in his 40s, short cropped hair, navy tracksuit with a white stripe, a whistle and a stopwatch on cords around his neck."
+    },
+    {
+      "id": "mikiemv/d/ch-friends",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: two 17-year-old girls, Yui's friends, full body side by side, school uniform: navy school blazer with gold buttons and a small emblem without letters, beige cardigan, white shirt, red ribbon, grey-and-navy plaid pleated skirt, navy socks, brown loafers. FRIEND A: short black bob, lively. FRIEND B: long straight brown hair, trendy, phone in hand. Plus a bust close-up of each."
+    },
+    {
+      "id": "mikiemv/d/ch-boys",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: two 17-year-old boys, classmates, full body side by side in school gym clothes: white T-shirt with navy trim, navy shorts, white running shoes. BOY A: buzz cut, broad, earnest. BOY B: thin, glasses, curly hair. Plus a bust close-up of each."
+    },
+    {
+      "id": "mikiemv/d/ch-mob",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LINE-UP of eight ordinary 17-year-old high-school classmates (four boys, four girls), waist-up side by side, all different hairstyles, natural faces, school uniforms: navy blazers with gold buttons, white shirts, red ties or ribbons. Plain light-grey background."
+    },
+    {
+      "id": "mikiemv/d/bg-class-back",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a crowded Korean-style high-school classroom seen from the teacher's podium at eye level: rows of wooden desks packed tightly, in the middle row a narrow aisle between two desks, big windows on the LEFT with morning light, a back wall with lockers and a notice board without readable text."
+    },
+    {
+      "id": "mikiemv/d/bg-class-front",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: the same classroom seen from the back row toward the front: a green chalkboard with faint illegible chalk marks, the teacher's podium, the sliding wooden door on the RIGHT, windows on the LEFT, morning light."
+    },
+    {
+      "id": "mikiemv/d/bg-corridor",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a long school corridor with windows on one side and sliding classroom doors on the other, polished floor reflecting light, quiet morning."
+    },
+    {
+      "id": "mikiemv/d/bg-gate",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a school front gate with a short path to the main building, cherry trees, bright morning."
+    },
+    {
+      "id": "mikiemv/d/bg-track",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a school sports ground with a reddish running track around green grass, white lane lines, a low stand of seats and trees, sunny afternoon, long shadows."
+    },
+    {
+      "id": "mikiemv/d/bg-river",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a grassy riverbank (dote) at sunset, a gentle slope down to a calm wide river, a far bridge and town silhouettes, golden backlight, tall grass."
+    },
+    {
+      "id": "mikiemv/d/bg-cafe",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a trendy small city cafe at late afternoon: window-side tables, warm wood, hanging plants, two booths placed back to back, soft warm light, street seen through the glass."
+    },
+    {
+      "id": "mikiemv/d/bg-souta-room",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a small teenage boy's bedroom at night: a bed with rumpled blanket, a desk with a laptop and small headphones, a window with city lights, only the cold blue glow of a screen."
+    },
+    {
+      "id": "mikiemv/d/bg-yui-room",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a teenage girl's bedroom at night: a neat bed, a desk with sketchbooks and colored pencils, warm desk lamp, small plants, a window with night sky."
+    },
+    {
+      "id": "mikiemv/d/bg-mikie-home",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a modest old Japanese-style apartment dining room at night: a wooden table under a single pendant lamp, a wall clock, plants, quiet and warm, a little mysterious."
+    },
+    {
+      "id": "mikiemv/d/bg-rooftop",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a school rooftop at sunset: a tall green wire fence, concrete floor, a metal stair-door hut with a heavy door, the sky orange and violet, the town beyond the fence."
+    },
+    {
+      "id": "mikiemv/d/bg-city-dusk",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a wide view from a school rooftop over a dense town at dusk: houses, roads, a train station, streets with tiny distant figures, warm windows lighting up."
+    },
+    {
+      "id": "mikiemv/d/bg-void",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: a completely dark endless space, very subtle deep blue-black gradient, faint dust in the air, nothing else."
+    },
+    {
+      "id": "mikiemv/d/pr-notebook",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: a small black leather notebook lying open on a classroom desk, a hand-drawn seating chart with little boxes and circle marks, two boxes double-circled in red, no readable words."
+    },
+    {
+      "id": "mikiemv/d/pr-envelope",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: a silver metallic envelope sealed with a dark wax seal stamped with an abstract swirl emblem (no letters), lying on a wooden table, a soft silver glow."
+    },
+    {
+      "id": "mikiemv/d/pr-earpiece",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: a tiny black earpiece communicator with a small blue LED, on a wooden table under a pendant lamp at night."
+    },
+    {
+      "id": "mikiemv/d/pr-drink",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: a tall trendy layered drink in a clear cup, vivid pink, purple and blue layers with cream and sparkles, a straw, on a cafe table, barely touched."
+    },
+    {
+      "id": "mikiemv/d/pr-sketch",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: an open school notebook with a small naive pencil-and-colored-pencil drawing in the corner: a girl with a cat under a big tree, charming and imperfect, not professional."
+    },
+    {
+      "id": "mikiemv/d/pr-phone",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: a generic smartphone with a plain dark screen (nothing on it) held in a teenage boy's hand, cold screen light."
+    },
+    {
+      "id": "mikiemv/d/pr-stopwatch",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: a digital sports stopwatch in a man's hand, the display glowing but blurred and unreadable, a running track out of focus behind."
+    },
+    {
+      "id": "mikiemv/d/pr-bento",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: a school lunch box with white rice, tamagoyaki and vegetables on a classroom desk, chopsticks beside it."
     }
   ],
   "redo": [],
   "only": [
-    "mikiemv/style/"
+    "mikiemv/d/"
   ]
 }
