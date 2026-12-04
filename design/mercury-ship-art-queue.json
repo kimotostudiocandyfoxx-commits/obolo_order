@@ -1,0 +1,363 @@
+{
+ "note": "依頼主 2026-12-04：水星の再生画面（案2：大きな船が横に並ぶ）。船の土台4種（人なし・帆は無地の正方形・甲板は空き）、DJブース（緑背景）、住人・KIMORIN・MIKIE の DJ 姿（緑背景、ちびではない詳しい絵）。アプリが帆にジャケット（正方形・切らない）、甲板にDJ姿・ブース・回るレコードを重ねる。実行：Actions の「UI art」を queue=design/mercury-ship-art-queue.json。緑背景のものは scripts/planet-home/mercury-dj-cut.py で切る。",
+ "dir": "../../../design/cast/mercury-ship",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "items": [
+  {
+   "id": "ship-1",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg",
+    "apps/web/public/planets/bg-mercury.webp"
+   ],
+   "prompt": "THE MERCURY MUSIC SHIP: a charming wooden sailing ship with warm lanterns along its rails, carved music-note decorations on the bow, seen from the front and slightly from below, centred, the whole ship inside the frame, at night on a calm dark-blue sea under a starry sky; the waves glow softly with cyan and violet light where they touch the hull, small glowing music notes drift in the air. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, filling the upper middle of the picture: its square takes about the middle half of the picture's width, between about 10% and 50% of the picture's height. On the front deck below the sail there is an empty open stage area (a flat wooden or metal floor lit by warm spotlights) where a performer could stand — keep that area empty: no table, no turntable, no speakers, no people on it, about the lower middle of the picture between 55% and 80% of its height. Premium Japanese anime feature film illustration, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). Vertical picture. Nobody in the picture: no people, no characters, no animals. No text, no letters, no logos anywhere, the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-2",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg",
+    "apps/web/public/planets/bg-mercury.webp"
+   ],
+   "prompt": "THE MERCURY MUSIC SHIP: a sleek modern white yacht with neon strip lights in pink and cyan along its edges, glass rails, seen from the front and slightly from below, centred, the whole ship inside the frame, at night on a calm dark-blue sea under a starry sky; the waves glow softly with cyan and violet light where they touch the hull, small glowing music notes drift in the air. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, filling the upper middle of the picture: its square takes about the middle half of the picture's width, between about 10% and 50% of the picture's height. On the front deck below the sail there is an empty open stage area (a flat wooden or metal floor lit by warm spotlights) where a performer could stand — keep that area empty: no table, no turntable, no speakers, no people on it, about the lower middle of the picture between 55% and 80% of its height. Premium Japanese anime feature film illustration, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). Vertical picture. Nobody in the picture: no people, no characters, no animals. No text, no letters, no logos anywhere, the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-3",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg",
+    "apps/web/public/planets/bg-mercury.webp"
+   ],
+   "prompt": "THE MERCURY MUSIC SHIP: a festive paper-lantern boat in red and gold, strings of round lanterns, a little like a Japanese festival float on water, seen from the front and slightly from below, centred, the whole ship inside the frame, at night on a calm dark-blue sea under a starry sky; the waves glow softly with cyan and violet light where they touch the hull, small glowing music notes drift in the air. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, filling the upper middle of the picture: its square takes about the middle half of the picture's width, between about 10% and 50% of the picture's height. On the front deck below the sail there is an empty open stage area (a flat wooden or metal floor lit by warm spotlights) where a performer could stand — keep that area empty: no table, no turntable, no speakers, no people on it, about the lower middle of the picture between 55% and 80% of its height. Premium Japanese anime feature film illustration, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). Vertical picture. Nobody in the picture: no people, no characters, no animals. No text, no letters, no logos anywhere, the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "ship-4",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg",
+    "apps/web/public/planets/bg-mercury.webp"
+   ],
+   "prompt": "THE MERCURY MUSIC SHIP: a retro paddle steamer in navy and brass with a big glowing paddle wheel at its side and star-shaped lamps, seen from the front and slightly from below, centred, the whole ship inside the frame, at night on a calm dark-blue sea under a starry sky; the waves glow softly with cyan and violet light where they touch the hull, small glowing music notes drift in the air. ONE big perfectly flat SQUARE sail (a plain square canvas, completely blank, pale cream, no pattern, no picture, no writing) faces the viewer straight on, upright and unbent, filling the upper middle of the picture: its square takes about the middle half of the picture's width, between about 10% and 50% of the picture's height. On the front deck below the sail there is an empty open stage area (a flat wooden or metal floor lit by warm spotlights) where a performer could stand — keep that area empty: no table, no turntable, no speakers, no people on it, about the lower middle of the picture between 55% and 80% of its height. Premium Japanese anime feature film illustration, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). Vertical picture. Nobody in the picture: no people, no characters, no animals. No text, no letters, no logos anywhere, the sail stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-booth",
+   "refs": [
+    "apps/web/public/onboarding/s/arr-mars-city.jpg"
+   ],
+   "prompt": "A stylish compact DJ booth seen straight from the front at eye level: a low wide table with a glowing front panel (soft cyan and violet light lines, small knobs), ONE round turntable on top shown slightly from above with its round platter empty (no record on it, a plain dark platter), a small mixer beside it. Only the booth, centred, the whole booth inside the frame, about 70% of the picture's width. Premium Japanese anime feature film illustration, in exactly the painterly look of the reference pictures (the same light, detail and colour richness). Plain solid pure green background (#00FF00) all around, no shadow on the background, nothing else. No people, no hands, no text, no letters, no logos.",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    768,
+    512
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-sapon",
+   "refs": [
+    "apps/web/public/onboarding/sushi-sapon.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-gari",
+   "refs": [
+    "apps/web/public/onboarding/sushi-gari.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-ebi",
+   "refs": [
+    "apps/web/public/onboarding/sushi-ebi.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-uni",
+   "refs": [
+    "apps/web/public/onboarding/sushi-uni.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-ika",
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-shari",
+   "refs": [
+    "apps/web/public/onboarding/sushi-shari.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-kani",
+   "refs": [
+    "apps/web/public/onboarding/sushi-kani.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-brother",
+   "refs": [
+    "apps/web/public/onboarding/takoyaki-brother.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-sister",
+   "refs": [
+    "apps/web/public/onboarding/takoyaki-sister.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-kaiser",
+   "refs": [
+    "apps/web/public/onboarding/daikon-kaiser.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-freezy",
+   "refs": [
+    "apps/web/public/onboarding/freezy.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-hipokin",
+   "refs": [
+    "apps/web/public/onboarding/hipokin.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-bossg",
+   "refs": [
+    "apps/web/public/onboarding/bossg.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-longg",
+   "refs": [
+    "apps/web/public/onboarding/longg.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-hatg",
+   "refs": [
+    "apps/web/public/onboarding/hatg.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-croco",
+   "refs": [
+    "apps/web/public/onboarding/crocopatra.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-onimonk",
+   "refs": [
+    "apps/web/public/onboarding/onimonk.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-monban",
+   "refs": [
+    "apps/web/public/onboarding/monban.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-kimorin",
+   "refs": [
+    "apps/web/public/onboarding/kimorin-1.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  },
+  {
+   "id": "dj-mikie",
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "The character in the reference picture, drawn as a detailed, well-drawn anime character (NOT a chibi, NOT super-deformed: the same body proportions, face, colours and outfit as in the reference, exactly the same character), performing as a DJ: standing facing the viewer, upper body and legs down to the knees visible, one hand reaching forward and down as if scratching a record on a turntable in front of them, the other hand raised high in the air, big headphones around the neck, a happy excited face, dynamic and cool. Do NOT draw the turntable or any table: only the character. The whole character inside the frame with a little space around. Clean anime illustration with crisp dark outlines, rich colours, soft cyan and violet rim light from a party. Plain solid pure green background (#00FF00) all around, no shadow, no floor, no other objects, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false
+  }
+ ]
+}
