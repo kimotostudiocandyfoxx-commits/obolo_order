@@ -1,5 +1,6 @@
 {
   "partId": "P04",
+  "note_m_r407": "M-R407（依頼主決定 2026-12-04）：火星（D07）の住人と山場の MV は MISAKO⭐︎（ミサコ・ハードトランス。曲と MV はこれから作る）。MIKIE⭐︎DRILL は火星に出ない。はじめてのムービーは「はじまり → 曲 → おわり」（`f_d07_story`・`f_d07_story_edited`）。フラグの名前：`f_d07_mikie_mv`→`f_d07_misako_mv`、`f_d07_mikie_save`→`f_d07_misako_save`、`f_d07_style` の mikie→misako。金星の KIMORIN⭐︎「母」→「祖母」、MIKIE の番組のあいさつを短く無表情に。8日目の「火星の母」を「母」に。D08-S011 に OBOLON の obolo の一言（祭り）と MIKIE⭐︎DRILL「……私は、探してる。作る人を。」（`f_obolo_told`・`f_mikie_reveal`）。このメタの中身は M-R401 より前の記録（今の本文は P04/*.md）。",
   "chapters": [
     {
       "id": "D07",

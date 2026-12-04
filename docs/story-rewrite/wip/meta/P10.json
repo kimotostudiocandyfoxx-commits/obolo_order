@@ -1,5 +1,6 @@
 {
   "partId": "P10",
+  "note_m_r407": "M-R407（依頼主決定 2026-12-04）：Obolo Orderになったあとの決まった物語（二周目・星休め・三周目・太陽終章）は、決まった流れとしては止めた。このパートの台本は消さずに材料として残す（イベントなどで使ってよい）。入会のあとは MIKIE⭐︎ のチャット（docs/story-rewrite/入会後_MIKIEのチャット_設計案.md）。ここの MIKIE⭐︎・MISAKO⭐︎ の行は、その時点の記録。",
   "note_m_r406": "M-R406（依頼主の確認 2026-12-03）：ゲーム『ナガレを越えて』はもうないので、L2-REST-S013 を「海王星・館のゲームでもう一度」に作り直した（`f_l2_neptune_trial` の参照をなくし、`f_rest_neptune_choice` を play/browse に）。revision・cutLog はその時点の記録。",
   "note_r21b": "第21稿（見直し R21b）：chapters・scenes は今の本文に合わせた（L2-REST-S004〜S008 は欠番。S012＝天王星の図書館で物語の続き、S013＝海王星の館のゲームでもう一度（M-R406））。provisional・unverified の天空のアトリエ・obolo商店の行は第20稿までの記録。",
   "chapters": [
