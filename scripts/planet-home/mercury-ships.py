@@ -7,7 +7,8 @@ design/cast/mercury-ship2) into apps/web/public/planets/mercury-ship:
   - ship-<planet>.webp: the ship cut on the green key, kept on its 3:4 canvas (the app lays the jacket and the DJ by
     fractions of it), and ship-<planet>-tint.webp: the mask of its pearl-white paintwork (white where the app tints it
     with the person's colour; gold, lamps and the sail are left out);
-  - bg-mercury.webp: the night paper-cut sea for the Mercury home (from bg-mercury-night) — only with --background.
+  - with --night: bg-mercury.webp (the home's fantasy night sea) and continents/mercury/sea.webp (the sky view's sea)
+    from design/cast/mercury-night (design/mercury-night-art-queue.json).
 
   python3 scripts/planet-home/mercury-ships.py
 """
@@ -101,12 +102,13 @@ def main() -> None:
         rgba.putalpha(m)
         rgba.save(f"{OUT}/{name}-tint.webp", "WEBP", quality=80)
         print("ship", name)
-    # the home's background only when asked (client 2026-12-04: the paper-cut sea is on hold)
-    bg = "design/cast/mercury-ship2/bg-mercury-night.jpg"
-    if "--background" in sys.argv and os.path.exists(bg):
-        Image.open(bg).convert("RGB").save("apps/web/public/planets/bg-mercury.webp", "WEBP", quality=86, method=6)
-        print("bg-mercury")
-
+    # the home's fantasy night sea and the sky view's sea of glowing islands (client 2026-12-04; --night)
+    night = "design/cast/mercury-night"
+    if "--night" in sys.argv:
+        for src, dst in [("bg-mercury-fantasy.jpg", "apps/web/public/planets/bg-mercury.webp"), ("sky-mercury-sea.jpg", "apps/web/public/planets/continents/mercury/sea.webp")]:
+            if os.path.exists(f"{night}/{src}"):
+                Image.open(f"{night}/{src}").convert("RGB").resize((720, 1280), Image.LANCZOS).save(dst, "WEBP", quality=84, method=6)
+                print("night", dst)
 
 if __name__ == "__main__":
     main()

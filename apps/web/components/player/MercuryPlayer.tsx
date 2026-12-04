@@ -308,7 +308,7 @@ export function MercuryPlayer() {
     </div>
   );
   // the ships: the middle one big, the neighbours smaller and dimmer at the sides (a tap on one plays its song)
-  const shipW = land ? "min(40vw, 62vh)" : "min(74vw, 46vh)";
+  const shipW = land ? "min(40vw, 66vh)" : "min(86vw, 50vh)";
   const fleet = (
     <div className="relative w-full" style={{ height: `calc(${shipW} * 4 / 3)` }} data-testid="mercury-fleet">
       {ships.map(({ k, at }) => (
@@ -333,7 +333,7 @@ export function MercuryPlayer() {
   return createPortal(
     <div
       className="fixed inset-0 z-[1000] select-none overflow-hidden text-white"
-      style={{ background: "radial-gradient(120% 70% at 50% 100%, #0d3a5c 0%, #0a1f3d 38%, #060c1f 70%, #03050f 100%)", touchAction: "none" }}
+      style={{ background: "linear-gradient(rgba(4,8,24,.55), rgba(4,10,30,.35) 45%, rgba(3,6,18,.75)), url(/planets/bg-mercury.webp) center / cover no-repeat, #050b1f", touchAction: "none" }}
       data-testid="mercury-player"
       data-song={q.work.id}
       onClick={(e) => e.stopPropagation()}
