@@ -4,6 +4,7 @@ import type { HomeWork } from '@obolo/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { markWarpSeen, signalTheater, theaterList, theaterOf, warpMs } from '@/lib/player/theater';
+import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { WorkPlayer } from './WorkPlayer';
 
 /** how long 「〇〇のシアター」 stays when the theater opens */
@@ -55,9 +56,14 @@ export function Theater({
     if (phase === 'play') markWarpSeen();
   }, [phase]);
   // the story's home waits while the theater is open
+  // client 2026-12-04: the music (the story's and the planet's) is silent while a film plays here, back when it closes
   useEffect(() => {
     signalTheater(true);
-    return () => signalTheater(false);
+    const release = holdMusic(0);
+    return () => {
+      release();
+      signalTheater(false);
+    };
   }, []);
   const [sign, setSign] = useState(true);
   useEffect(() => {

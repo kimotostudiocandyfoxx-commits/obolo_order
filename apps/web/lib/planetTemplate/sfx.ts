@@ -551,7 +551,7 @@ function loadTrack(c: AudioContext, track: string): Promise<AudioBuffer> {
 }
 
 /** the music's level now: its own × the ducking under the works (none at all while a mic take is open) */
-const levelOf = (m: Music) => (isMicBusy() ? 0 : m.base * duckOf(playingWorks()));
+const levelOf = (m: Music) => (isMicBusy() ? 0 : m.base * Math.min(duckOf(playingWorks()), ...holds.values(), 1));
 
 /** a file looped (its BGM_LOOPS points), from `from` s into it, fading in over `fade` s, at its story level (trackGain) */
 function playTrack(c: AudioContext, kind: Music['kind'], track: string, from: number, fade: number): Music {
@@ -623,12 +623,37 @@ function posOf(m: Music): number {
  * The story's own music steps aside while a planet's music from a file plays (StoryPlayer listens for this, as for the
  * Saturn lesson's: the day-3 visits to Saturn's home), and comes back when it stops. Nothing listens outside the story.
  */
-let storyDucked = false;
+let storyLevel = 1;
+/**
+ * Client 2026-12-04 (「動画の下でBGMが鳴り続ける」): the story's music also steps aside for a work playing with its own
+ * sound — silent under a film / song / radio / game (the Mars theater, Mercury's player and its mini-bar, Venus's radio
+ * station, Neptune's game center), low under a short voice (a kororin), lowered where a place asks for it (Pluto's
+ * library) — and comes back when it ends or closes. The planet's own music follows the same rule (levelOf).
+ */
+export function storyLevelOf(o: { planetMusic: boolean; works: readonly WorkSound[]; holds: readonly number[] }): number {
+  if (o.planetMusic) return 0;
+  return Math.min(duckOf(o.works), ...o.holds, 1);
+}
 function storyBgm() {
-  const on = !!home || !!music?.track;
-  if (on === storyDucked || typeof window === 'undefined' || typeof CustomEvent === 'undefined') return;
-  storyDucked = on;
-  window.dispatchEvent(new CustomEvent('obolo:bgm-duck', { detail: on ? 0 : 1 }));
+  const lv = storyLevelOf({ planetMusic: !!home || !!music?.track, works: playingWorks(), holds: [...holds.values()] });
+  if (Math.abs(lv - storyLevel) < 0.001 || typeof window === 'undefined' || typeof CustomEvent === 'undefined') return;
+  storyLevel = lv;
+  window.dispatchEvent(new CustomEvent('obolo:bgm-duck', { detail: lv }));
+}
+
+/**
+ * A work whose sound the page cannot hear (a game in its sandboxed frame) or a place that wants the music lower (Pluto's
+ * library): the music is held at `level` (0 silent … 1 as it is) until the returned release is called (on close).
+ */
+const holds = new Map<number, number>();
+let holdSeq = 0;
+export function holdMusic(level: number): () => void {
+  const id = ++holdSeq;
+  holds.set(id, Math.max(0, Math.min(1, level)));
+  duck();
+  return () => {
+    if (holds.delete(id)) duck();
+  };
 }
 
 /** the home's music as it should be: playing while the home asks for it and ▶'s music is not on (from where it was) */
@@ -730,6 +755,7 @@ function prune() {
   if (changed) duck();
 }
 function duck() {
+  storyBgm();
   for (const m of [music, home]) {
     // a file not sounding yet fades in to its level when it starts
     if (!m || (m.track && !m.src)) continue;
@@ -849,7 +875,8 @@ export function resetSoundForTest(): void {
   setHomeMusic(null);
   buffers.clear();
   storyMuted = false;
-  storyDucked = false;
+  storyLevel = 1;
+  holds.clear();
   works.clear();
   master = sfxBus = musicBus = null;
   gestured = false;
