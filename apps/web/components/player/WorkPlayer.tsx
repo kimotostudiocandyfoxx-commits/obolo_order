@@ -54,6 +54,15 @@ export interface WorkPlayerProps {
   controls?: (c: PlayerControls) => ReactNode;
   className?: string;
   style?: CSSProperties;
+  /**
+   * the sound is kept outside the player (Mercury: the song goes on under the home's mini-bar when the player is closed):
+   * the player draws no <audio> of its own and reads the clock from here
+   */
+  clock?: PlayerControls & { seek?: (sec: number) => void };
+  /** what band B shows instead of the plain lyric lines (Mercury: its scrolling lyrics and its buttons) */
+  bandB?: (o: { rect: Rect; orient: 'portrait' | 'landscape'; sec: number }) => ReactNode;
+  /** a swipe left (1: next) or right (-1: previous) over the player */
+  onSwipe?: (dir: 1 | -1) => void;
 }
 
 /** the buttons hide again this long after a tap */
@@ -61,7 +70,9 @@ const UI_HIDE_MS = 3200;
 
 const box = (r: Rect): CSSProperties => ({ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h });
 
-export function WorkPlayer({ video, loopVideo = false, audio, pic, title, maker, lyrics = [], seconds, tint = '#1b1030', heading, onBack, onEnded, controls = marsControls, className = '', style }: WorkPlayerProps) {
+export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, title, maker, lyrics = [], seconds, tint = '#1b1030', heading, onBack, onEnded, controls = marsControls, className = '', style, clock: outer, bandB, onSwipe }: WorkPlayerProps) {
+  // with the sound kept outside, the player plays no song of its own (a film still loops under it)
+  const audio = outer ? null : ownAudio;
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 390, h: 844 });
   useLayoutEffect(() => {
@@ -80,10 +91,14 @@ export function WorkPlayer({ video, loopVideo = false, audio, pic, title, maker,
   const vid = useRef<HTMLVideoElement>(null);
   const aud = useRef<HTMLAudioElement>(null);
   const clock = () => (audio ? aud.current : vid.current);
-  const [playing, setPlaying] = useState(false);
-  const [blocked, setBlocked] = useState(false);
-  const [sec, setSec] = useState(0);
-  const [ended, setEnded] = useState(false);
+  const [playingIn, setPlaying] = useState(false);
+  const [blockedIn, setBlocked] = useState(false);
+  const [secIn, setSec] = useState(0);
+  const [endedIn, setEnded] = useState(false);
+  const playing = outer ? outer.playing : playingIn;
+  const blocked = outer ? outer.blocked : blockedIn;
+  const sec = outer ? outer.sec : secIn;
+  const ended = outer ? outer.ended : endedIn;
   useEffect(() => {
     const els = [vid.current, aud.current].filter(Boolean) as HTMLMediaElement[];
     if (!els.length) return;
@@ -96,7 +111,7 @@ export function WorkPlayer({ video, loopVideo = false, audio, pic, title, maker,
       els.forEach((e) => e.pause());
     };
   }, [video, audio]);
-  const toggle = () => {
+  const toggleIn = () => {
     const els = [vid.current, aud.current].filter(Boolean) as HTMLMediaElement[];
     if (!els.length) return;
     if (playing) {
@@ -112,7 +127,7 @@ export function WorkPlayer({ video, loopVideo = false, audio, pic, title, maker,
         .catch(() => setBlocked(true));
     }
   };
-  const replay = () => {
+  const replayIn = () => {
     const els = [vid.current, aud.current].filter(Boolean) as HTMLMediaElement[];
     els.forEach((e) => {
       e.currentTime = 0;
@@ -126,6 +141,12 @@ export function WorkPlayer({ video, loopVideo = false, audio, pic, title, maker,
       })
       .catch(() => setBlocked(true));
   };
+
+  const toggle = outer ? outer.toggle : toggleIn;
+  const replay = outer ? outer.replay : replayIn;
+  // a swipe sideways (not a tap): previous / next
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
 
   // the buttons: hidden while it plays, a tap shows them for a while
   const [ui, setUi] = useState(false);
@@ -151,7 +172,26 @@ export function WorkPlayer({ video, loopVideo = false, audio, pic, title, maker,
       ref={root}
       className={`relative h-full w-full overflow-hidden select-none ${className}`}
       style={{ background: tint, ...style }}
-      onClick={() => setUi((u) => !u)}
+      onClick={() => {
+        if (swiped.current) {
+          swiped.current = false;
+          return;
+        }
+        setUi((u) => !u);
+      }}
+      onPointerDown={(e) => {
+        swipe.current = { x: e.clientX, y: e.clientY };
+      }}
+      onPointerUp={(e) => {
+        const st = swipe.current;
+        swipe.current = null;
+        if (!st || !onSwipe) return;
+        const dx = e.clientX - st.x;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - st.y) * 1.5) {
+          swiped.current = true;
+          onSwipe(dx < 0 ? 1 : -1);
+        }
+      }}
       data-testid="work-player"
       data-orient={lay.orient}
       data-bands={bands ? '1' : '0'}
@@ -188,15 +228,19 @@ export function WorkPlayer({ video, loopVideo = false, audio, pic, title, maker,
 
       {/* band B: the lyrics (never over the picture) and the Obolo mark */}
       {lay.b && (
-        <div style={box(lay.b)} className="pointer-events-none flex flex-col items-center justify-center px-5 text-center text-white" data-testid="band-b">
-          <div className="flex flex-col gap-1.5" data-testid="band-lyrics">
-            {words.lines.map((l, i) => (
-              <div key={`${sec > 0 ? Math.floor(sec) : 0}-${i}-${l}`} className={`font-bold leading-snug [text-shadow:0_1px_6px_rgba(0,0,0,.8)] ${i === 0 ? 'text-[17px] opacity-100' : 'text-[14px] opacity-60'}`}>
-                {l}
-              </div>
-            ))}
-          </div>
-          <div className="absolute bottom-3 right-3 flex items-center gap-1 text-[11px] font-black tracking-widest opacity-70" data-testid="obolo-mark">
+        <div style={box(lay.b)} className={`${bandB ? '' : 'pointer-events-none '}flex flex-col items-center justify-center px-5 text-center text-white`} data-testid="band-b">
+          {bandB ? (
+            bandB({ rect: lay.b, orient: lay.orient, sec })
+          ) : (
+            <div className="flex flex-col gap-1.5" data-testid="band-lyrics">
+              {words.lines.map((l, i) => (
+                <div key={`${sec > 0 ? Math.floor(sec) : 0}-${i}-${l}`} className={`font-bold leading-snug [text-shadow:0_1px_6px_rgba(0,0,0,.8)] ${i === 0 ? 'text-[17px] opacity-100' : 'text-[14px] opacity-60'}`}>
+                  {l}
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 text-[11px] font-black tracking-widest opacity-70" data-testid="obolo-mark">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" className="h-4 w-4" draggable={false} />
             Obolo
@@ -235,7 +279,7 @@ export function WorkPlayer({ video, loopVideo = false, audio, pic, title, maker,
             {bands ? '絵だけ' : '帯つき'}
           </button>
         </div>
-        {(video || audio) && controls({ playing, ended, blocked, sec, duration: seconds ?? clock()?.duration ?? null, toggle, replay })}
+        {(video || audio || outer) && controls({ playing, ended, blocked, sec, duration: seconds ?? clock()?.duration ?? null, toggle, replay })}
       </div>
     </div>
   );

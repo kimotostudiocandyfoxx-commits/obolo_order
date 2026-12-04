@@ -100,6 +100,8 @@ export interface TemplateHooks {
   tapStart?: (w: HomeWork) => void;
   /** a work that may be tapped soon (on the home, next in the queue): its sound is fetched ahead (Saturn) */
   warm?: (w: HomeWork) => void;
+  /** drawn over the home while it is open (Mercury: the song player and its mini-bar, client 2026-12-04) */
+  overlay?: ReactNode;
 }
 
 // M-R395: "shut" (the work opened closed again), "played" (▶'s view closed), "land" (a continent landed on in the sky)
@@ -891,6 +893,7 @@ export function PlanetTemplateHome({
             figure: picOf(opened.person),
             close: closeWork,
             openProfile,
+            people,
           })}
         </div>
       )}
@@ -914,6 +917,7 @@ export function PlanetTemplateHome({
         </button>
       )}
       {sky && hooks.sky?.({ close: () => setSky(false), toast, onLand: (key) => onEventRef.current?.("land", key) })}
+      {hooks.overlay}
       {toastText && (
         <div key={toastText.n} className={s.toast} role="status">
           {toastText.t}

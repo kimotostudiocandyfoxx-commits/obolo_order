@@ -199,7 +199,10 @@ export function castSong(w: Pick<HomeWork, 'id'>): PlanetSongView | null {
   const m = castOfWork(w);
   if (!m) return null;
   const c = m.cast;
-  const lyrics = c.lyrics.map(([t, text], i) => ({ t, end: c.lyrics[i + 1]?.[0], text }));
+  // the cast's songs keep no sections: a line sung 3 times or more is taken as the chorus (Mercury's player lights it up)
+  const times = new Map<string, number>();
+  for (const [, text] of c.lyrics) times.set(text, (times.get(text) ?? 0) + 1);
+  const lyrics = c.lyrics.map(([t, text], i) => ({ t, end: c.lyrics[i + 1]?.[0], text, ...((times.get(text) ?? 0) >= 3 ? { chorus: true } : {}) }));
   return { kind: 'planet_post', id: w.id, title: c.song, url: castAsset(c.key, 'song.mp3'), art: castPicture(c, 'mercury'), seconds: null, titleVoice: castAsset(c.key, 'stitle.mp3'), lyrics };
 }
 

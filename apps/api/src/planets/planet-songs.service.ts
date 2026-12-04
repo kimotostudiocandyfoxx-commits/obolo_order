@@ -66,7 +66,7 @@ export class PlanetSongsService {
       seconds: r.seconds,
       // a maker who took their voice away (〔声を消す〕) is not heard any more
       titleVoice: r.voice ? titleVoiceOf(r.design, r.title) : null,
-      lyrics: lyrics.map((l) => ({ t: Math.round(l.t * 100) / 100, end: Math.round(l.end * 100) / 100, text: l.text })),
+      lyrics: lyrics.map((l) => ({ t: Math.round(l.t * 100) / 100, end: Math.round(l.end * 100) / 100, text: l.text, ...(l.chorus ? { chorus: true } : {}) })),
     };
   }
 }

@@ -632,6 +632,8 @@ export interface SongLyricLine {
   t: number;
   end?: number;
   text: string;
+  /** a line of the chorus (サビ): Mercury's player shows it bigger, with a stronger glow (client 2026-12-04) */
+  chorus?: boolean;
 }
 
 /**
