@@ -60,7 +60,8 @@ async function paint(x) {
       {
         taskType: 'imageInference',
         taskUUID,
-        model: 'bytedance:seedream@5.0-pro',
+        // an item may name another Runware model (the ship lab, client 2026-12-04: best vs cheap models)
+        model: x.model ?? 'bytedance:seedream@5.0-pro',
         // always: false — a picture that edits its first ref (the place kept exactly) skips the queue's style line
         positivePrompt: `${x.prompt} ${x.always === false ? '' : (queue.always ?? '')}`.slice(0, 3000),
         width: x.w,
