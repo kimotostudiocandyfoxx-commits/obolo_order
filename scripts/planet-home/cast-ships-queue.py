@@ -11,9 +11,9 @@ body = re.search(r'MERCURY_SHIP_PROMPT =\s*((?:\'[^\']*\'\s*\+?\s*)+);', src).gr
 prompt = ''.join(re.findall(r"'([^']*)'", body))
 # the person → the catalog ship that fits them (only kept ships: packages/shared mercuryShip.ts SHIP_CATALOG)
 CAST = {
-    'kimorin': '08', 'mikie': '16', 'monban': '20', 'croco': '19', 'onimonk': '14', 'freezy': '02', 'kaiser': '04',
+    'kimorin': '08', 'mikie': '16', 'monban': '20', 'croco': '19', 'onimonk': '18', 'freezy': '02', 'kaiser': '08',
     'bossg': '03', 'longg': '12', 'hatg': '23', 'hipokin': '17', 'gari': '11', 'ebi': '01', 'uni': '12', 'ika': '18',
-    'shari': '23', 'kani': '14', 'brother': '19', 'sister': '16', 'sapon': '04',
+    'shari': '23', 'kani': '14', 'brother': '19', 'sister': '16', 'sapon': '17',
 }
 items = [
     {
@@ -33,7 +33,7 @@ out = {
     'dir': '../../../design/cast/mercury-cast-ships',
     'png': True,
     'always': '',
-    'redo': [],
+    'redo': ['cast-onimonk', 'cast-kaiser', 'cast-sapon'],
     'ledger': 'design/cast/mercury-cast-ships/costs.md',
     'items': items,
 }

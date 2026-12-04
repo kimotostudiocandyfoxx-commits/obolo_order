@@ -65,9 +65,9 @@ export const CAST_SHIPS: Readonly<Record<string, { ship: string; colour: string 
   mikie: { ship: "16", colour: "#F28DB8" },
   monban: { ship: "20", colour: "#2B2B3A" },
   croco: { ship: "19", colour: "#3FA65B" },
-  onimonk: { ship: "14", colour: "#E03A45" },
+  onimonk: { ship: "18", colour: "#E03A45" },
   freezy: { ship: "02", colour: "#6CC6EE" },
-  kaiser: { ship: "04", colour: "#3FA65B" },
+  kaiser: { ship: "08", colour: "#3FA65B" },
   bossg: { ship: "03", colour: "#2F5BD3" },
   longg: { ship: "12", colour: "#3FA65B" },
   hatg: { ship: "23", colour: "#F2C94C" },
@@ -80,7 +80,7 @@ export const CAST_SHIPS: Readonly<Record<string, { ship: string; colour: string 
   kani: { ship: "14", colour: "#E03A45" },
   brother: { ship: "19", colour: "#C9773A" },
   sister: { ship: "16", colour: "#F28DB8" },
-  sapon: { ship: "04", colour: "#F28A2E" },
+  sapon: { ship: "17", colour: "#F28A2E" },
 };
 
 export interface ShipLook {

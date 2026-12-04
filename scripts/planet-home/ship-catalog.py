@@ -151,6 +151,28 @@ def main():
                 d.text((4, 4), KEPT[i], fill=(255, 255, 255))
                 sheet.paste(t, ((i % 2) * 3 * tw + j * tw, (i // 2) * th))
         sheet.save(out, quality=86)
+    if "--cast" in sys.argv:
+        # the residents', KIMORIN's and MIKIE's own ships (design/mercury-cast-ships-art-queue.json): checked like a
+        # member's, cut into public/planets/mercury-ship/cast/ship-<key>.webp
+        import json
+        out = sys.argv[sys.argv.index("--cast") + 1]
+        cast = json.load(open("design/cast/mercury-cast-ships-map.json"))
+        os.makedirs("apps/web/public/planets/mercury-ship/cast", exist_ok=True)
+        tiles = []
+        for key, n in cast.items():
+            im = Image.open(f"design/cast/mercury-cast-ships/cast-{key}.jpg").convert("RGB").resize((W, H), Image.LANCZOS)
+            c = changed(im, Image.open(f"{OUT}/cat-{n}.jpg"), sails[n])
+            print(f"cast {key} on {n}: sail patch changed {c * 100:.1f}%{'  FAIL' if c > 0.04 else ''}")
+            cut(im).save(f"apps/web/public/planets/mercury-ship/cast/ship-{key}.webp", quality=88)
+            t = im.resize((240, 320))
+            d = ImageDraw.Draw(t)
+            d.polygon([(x * 240, y * 320) for x, y in sails[n]], outline=(255, 0, 255), width=2)
+            d.text((4, 4), f"{key} {n}", fill=(255, 255, 255))
+            tiles.append(t)
+        sheet = Image.new("RGB", (240 * 5, 320 * ((len(tiles) + 4) // 5)), (16, 16, 24))
+        for i, t in enumerate(tiles):
+            sheet.paste(t, ((i % 5) * 240, (i // 5) * 320))
+        sheet.save(out, quality=86)
 
 
 main()

@@ -3,7 +3,11 @@
  "dir": "../../../design/cast/mercury-cast-ships",
  "png": true,
  "always": "",
- "redo": [],
+ "redo": [
+  "cast-onimonk",
+  "cast-kaiser",
+  "cast-sapon"
+ ],
  "ledger": "design/cast/mercury-cast-ships/costs.md",
  "items": [
   {
@@ -81,7 +85,7 @@
     1024
    ],
    "refs": [
-    "design/cast/ship-catalog/cat-14.jpg",
+    "design/cast/ship-catalog/cat-18.jpg",
     "apps/web/public/planets/mercury-ship/dj-onimonk.webp"
    ],
    "always": false
@@ -113,7 +117,7 @@
     1024
    ],
    "refs": [
-    "design/cast/ship-catalog/cat-04.jpg",
+    "design/cast/ship-catalog/cat-08.jpg",
     "apps/web/public/planets/mercury-ship/dj-kaiser.webp"
    ],
    "always": false
@@ -321,7 +325,7 @@
     1024
    ],
    "refs": [
-    "design/cast/ship-catalog/cat-04.jpg",
+    "design/cast/ship-catalog/cat-17.jpg",
     "apps/web/public/planets/mercury-ship/dj-sapon.webp"
    ],
    "always": false
