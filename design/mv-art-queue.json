@@ -36217,10 +36217,69 @@
         "design/mv-art/out/mikiemv/d/bg-city-dusk.jpg"
       ],
       "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT from the waist up, no legs in frame: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands and NO fingers at all: her RIGHT forearm ends in one single polished chrome hook that grows straight out of her jacket cuff, her LEFT forearm is one single six-barrel gunmetal gatling gauntlet with four seasoning bottles in its feed) singing into the camera with calm confidence in the middle of a packed street, while around her, filling the frame, kids and young teenagers headbang furiously and sway side to side, hair flying in motion blur, mouths open shouting along. Only she has gear; every kid has normal hands. A busy city shopping street at dusk, warm shop lights and signs without readable text, overcast evening light, cinematic anamorphic look, teal-and-amber grade. No drill and no shoes in the frame. She faces the camera, so HER RIGHT SIDE IS ON THE LEFT OF THE PICTURE: the hook is on the picture's LEFT, the gatling on the picture's RIGHT. Exactly one hook, one gatling on her, never duplicated, never floating, never held. No human hand ever appears at the end of her arms. Her expression: calm, effortless, composed and confident, a faint cool half-smile, the self-assurance of a top star with nothing to prove; never comical, never straining, never shouting. There is only ONE woman like her in the picture."
+    },
+    {
+      "id": "mikiemv/d/op-50-dome-aerial",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EPIC HIGH AERIAL WIDE SHOT looking down across the whole dome: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands and NO fingers at all: her RIGHT forearm ends in one single polished chrome hook that grows straight out of her jacket cuff, her LEFT forearm is one single six-barrel gunmetal gatling gauntlet with four seasoning bottles in its feed; her RIGHT foot is one single huge stepped conical gunmetal drill, her LEFT foot is a white high-top sneaker with a navy sock) small but sharp, standing alone in the exact centre of the glowing round centre stage, the hook raised high above her head, the entire arena erupting around her. Inside a gigantic sold-out domed stadium at night during an idol concert: a ROUND circular centre stage in the middle of the arena floor, glowing white and magenta from below, connected to the main stage far away by a long runway; tens of thousands of fans all around in the stands holding glowing pink and cyan penlights like a sea of stars, sweeping laser beams, spotlights, haze, silver confetti. No screens with text, no letters, no logos anywhere. All fans are ordinary people with normal hands. She faces the camera, so HER RIGHT SIDE IS ON THE LEFT OF THE PICTURE: the hook and the drill are on the picture's LEFT, the gatling and the sneaker on the picture's RIGHT. Exactly one hook, one gatling, one drill and one sneaker on her, never duplicated, never floating, never held. No human hand ever appears at the end of her arms. Her expression: calm, effortless, composed and confident, a faint cool half-smile, the self-assurance of a top star; never comical, never shouting. There is only ONE woman like her in the picture; she is alone on the round stage."
+    },
+    {
+      "id": "mikiemv/d/op-51-dome-stage",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/kp-char-mikie4.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE MEDIUM-WIDE SHOT from the edge of the round stage: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands and NO fingers at all: her RIGHT forearm ends in one single polished chrome hook that grows straight out of her jacket cuff, her LEFT forearm is one single six-barrel gunmetal gatling gauntlet with four seasoning bottles in its feed; her RIGHT foot is one single huge stepped conical gunmetal drill, her LEFT foot is a white high-top sneaker with a navy sock) standing on the round centre stage, her hook raised high toward the crowd to hype them up (the hook itself, no hand), the gatling held low at her side, the roaring crowd and penlights rising in tiers all around and behind her, beams crossing above. Inside a gigantic sold-out domed stadium at night during an idol concert: a ROUND circular centre stage in the middle of the arena floor, glowing white and magenta from below, connected to the main stage far away by a long runway; tens of thousands of fans all around in the stands holding glowing pink and cyan penlights like a sea of stars, sweeping laser beams, spotlights, haze, silver confetti. No screens with text, no letters, no logos anywhere. All fans are ordinary people with normal hands. She faces the camera, so HER RIGHT SIDE IS ON THE LEFT OF THE PICTURE: the hook and the drill are on the picture's LEFT, the gatling and the sneaker on the picture's RIGHT. Exactly one hook, one gatling, one drill and one sneaker on her, never duplicated, never floating, never held. No human hand ever appears at the end of her arms. Her expression: calm, effortless, composed and confident, a faint cool half-smile, the self-assurance of a top star; never comical, never shouting. There is only ONE woman like her in the picture; she is alone on the round stage."
+    },
+    {
+      "id": "mikiemv/d/op-52-dome-mcu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP from the waist up, no legs or feet in frame: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands and NO fingers at all: her RIGHT forearm ends in one single polished chrome hook that grows straight out of her jacket cuff, her LEFT forearm is one single six-barrel gunmetal gatling gauntlet with four seasoning bottles in its feed) on the round centre stage, silver confetti falling around her, chin slightly raised, enjoying the roar, the sea of pink and cyan penlights blurred into bokeh behind her. Inside a gigantic sold-out domed stadium at night during an idol concert: a ROUND circular centre stage in the middle of the arena floor, glowing white and magenta from below, connected to the main stage far away by a long runway; tens of thousands of fans all around in the stands holding glowing pink and cyan penlights like a sea of stars, sweeping laser beams, spotlights, haze, silver confetti. No screens with text, no letters, no logos anywhere. All fans are ordinary people with normal hands. She faces the camera, so HER RIGHT SIDE IS ON THE LEFT OF THE PICTURE: the hook is on the picture's LEFT, the gatling on the picture's RIGHT. Exactly one hook, one gatling on her, never duplicated, never floating, never held. No human hand ever appears at the end of her arms. Her expression: calm, effortless, composed and confident, a faint cool half-smile, the self-assurance of a top star; never comical, never shouting. There is only ONE woman like her in the picture; she is alone on the round stage."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/op-50-dome-aerial",
+    "mikiemv/d/op-51-dome-stage",
+    "mikiemv/d/op-52-dome-mcu"
+  ],
   "only": [
-    "mikiemv/d/s10-36-back"
+    "mikiemv/d/op-50-dome-aerial",
+    "mikiemv/d/op-51-dome-stage",
+    "mikiemv/d/op-52-dome-mcu"
   ]
 }
