@@ -1,0 +1,298 @@
+{
+ "note": "依頼主 2026-12-04：水星の船の候補を、いろいろな方向で24種。いちばんよいモデル（Seedream 5.0 Pro）。この中から依頼主が選ぶ（アプリにはまだ入れない）。実行：Actions の「UI art」を queue=design/ship-catalog-art-queue.json。",
+ "dir": "../../../design/cast/ship-catalog",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/ship-catalog/costs.md",
+ "items": [
+  {
+   "id": "cat-01",
+   "ja": "ちょうちんの神秘の帆船",
+   "prompt": "A gorgeous DJ music ship: A mystic Chinese-style junk ship with ribbed crimson-and-black battened sails, hundreds of glowing paper lanterns strung from every mast, dark lacquered hull with gold dragon carvings, incense smoke curling, warm amber light. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-02",
+   "ja": "水晶と氷の船",
+   "prompt": "A gorgeous DJ music ship: An ice-crystal ship carved from translucent blue crystal and frost, glass-like faceted hull glowing from inside with cold cyan light, icicle spires, a sail of thin frosted glass. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-03",
+   "ja": "星図の快速船",
+   "prompt": "A gorgeous DJ music ship: A celestial clipper ship of midnight-blue enamel and brass astrolabes, sails embroidered with glowing constellation lines and star charts (the square sail itself blank), orbiting brass rings, starlight sparkles. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-04",
+   "ja": "くじらの船",
+   "prompt": "A gorgeous DJ music ship: A colossal gentle whale-shaped ship: the hull is a great indigo whale with bioluminescent spots and a pale belly, a carved howdah-like deck with lanterns on its back, water-light patterns, majestic and calm. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE flat display panel mounted on a tall ornate frame on its back (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-05",
+   "ja": "飛行船ガレオン",
+   "prompt": "A gorgeous DJ music ship: A flying airship-galleon: an ornate wooden galleon hanging under a huge striped gold-and-burgundy balloon, propellers and brass engines, rope rigging, floating in the air. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-06",
+   "ja": "スチームパンクの外輪船",
+   "prompt": "A gorgeous DJ music ship: A steampunk brass paddle-wheel riverboat with two giant paddle wheels, copper pipes, tall smokestacks puffing glowing steam, gears and pressure gauges, warm Edison bulbs. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE flat display panel framed in brass (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-07",
+   "ja": "ネオンのサイバーヨット",
+   "prompt": "A gorgeous DJ music ship: A sleek futuristic cyber super-yacht, glossy black carbon hull with flowing magenta and cyan neon lines, holographic projectors, LED light strips, a sharp aerodynamic bow. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE holographic flat display panel (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-08",
+   "ja": "白金の宮殿船",
+   "prompt": "A gorgeous DJ music ship: A royal palace barge of white marble and gold: colonnades, domes with golden spires, silk canopies, crystal chandeliers glowing inside, regal and enormous. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-09",
+   "ja": "ゴシックの黒帆船",
+   "prompt": "A gorgeous DJ music ship: A gothic galleon with a black hull, cathedral-like spires and rose windows glowing violet, wrought-iron filigree, black banners, purple lantern light, dramatic and elegant. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-10",
+   "ja": "サンゴと真珠の人魚の船",
+   "prompt": "A gorgeous DJ music ship: A mermaid palace ship grown from pink coral and mother-of-pearl, giant scallop-shell decorations, pearls strung along its rails, sea-glass lanterns, iridescent glow. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-11",
+   "ja": "桜の浮き神社",
+   "prompt": "A gorgeous DJ music ship: A floating Shinto shrine boat: a vermilion torii arch, a small shrine hall with a cedar roof, cherry blossom trees in full bloom on deck, petals falling, stone lanterns glowing. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE flat display panel framed like a shrine plaque (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-12",
+   "ja": "砂漠の空飛ぶダウ船",
+   "prompt": "A gorgeous DJ music ship: A desert-caravan sky dhow, Arabian-nights style carved teak with a triangular lateen sail beside the square sail, brass lamps, colourful silk carpets and cushions, floating on a magic sand cloud. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-13",
+   "ja": "クラゲの光る船",
+   "prompt": "A gorgeous DJ music ship: A bioluminescent jellyfish ship: a translucent glowing jellyfish dome canopy over the deck with long luminous trailing tentacles, soft blue-violet bioluminescence, delicate and dreamlike. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE flat display panel (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-14",
+   "ja": "竜の頭のロングシップ",
+   "prompt": "A gorgeous DJ music ship: A Viking dragon longship with a fierce carved dragon prow and tail, round painted shields along its sides, giant war drums on deck, braziers of fire. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-15",
+   "ja": "レコードのいかだ",
+   "prompt": "A gorgeous DJ music ship: A giant vinyl-record raft: the deck is an enormous black vinyl record, towering stacks of glowing speakers and amplifiers at each side, cables, light beams, festival energy. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE flat display panel on a tall speaker tower (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-16",
+   "ja": "パーティーのポップな船",
+   "prompt": "A gorgeous DJ music ship: A premium pop party boat in candy colours: mint, pink and gold lacquer, balloons, a disco ball, ribbon garlands, cute but luxurious and finely crafted. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-17",
+   "ja": "雲の帆の夢の船",
+   "prompt": "A gorgeous DJ music ship: A dream ship sailing on clouds: a pearly white hull with feathered wings, billowing cloud decorations, little golden stars hanging, pastel moonlight, ethereal, floating in the air. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-18",
+   "ja": "オーロラの帆船",
+   "prompt": "A gorgeous DJ music ship: An aurora sail-ship with long ribbon banners of flowing green-violet aurora light streaming behind it, a slender silver hull, crystal lamps, northern-lights magic. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-19",
+   "ja": "月夜のゴンドラ",
+   "prompt": "A gorgeous DJ music ship: A grand Venetian gondola DJ barge, long and curved black lacquer with gold baroque ornament, a velvet canopy, candelabras, a crescent-moon prow ornament, romantic moonlit glow. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE flat display panel on an arched gilded frame (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-20",
+   "ja": "古代遺跡の石の船",
+   "prompt": "A gorgeous DJ music ship: An ancient ruins ship made of weathered stone and pillars, overgrown with glowing vines, moss and luminous flowers, floating rune stones, mysterious green-gold light. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE smooth blank flat stone tablet panel (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-21",
+   "ja": "アールデコのジャズ船",
+   "prompt": "A gorgeous DJ music ship: A 1920s art-deco jazz riverboat: black and gold geometric ornament, sunburst motifs, chrome railings, marquee light bulbs, elegant glamour. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE flat display panel framed in art-deco gold (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-22",
+   "ja": "黒曜石と火の船",
+   "prompt": "A gorgeous DJ music ship: A volcanic obsidian ship with a glassy black hull cracked with glowing magma veins, ember sparks drifting, molten-gold trims. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-23",
+   "ja": "折り鶴の船",
+   "prompt": "A gorgeous DJ music ship: An origami paper-crane ship: a giant elegant folded-paper crane forming the hull and wings, crisp washi paper in white and gold with red accents, paper lanterns, refined and premium. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE sail (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "id": "cat-24",
+   "ja": "ソーラーセイルの未来船",
+   "prompt": "A gorgeous DJ music ship: A futuristic solar-sail catamaran: twin white hulls, huge thin golden solar-sail panels unfolding like wings, glowing blue engines, sleek space-age design, floating slightly in the air. Somewhere high in the middle of the ship there is ONE big perfectly flat SQUARE flat display panel (completely blank, plain pale cream, no pattern, no picture, no writing) that faces the viewer almost straight on, upright like a billboard, parallel to the picture, not angled, not curved, nothing crossing in front of it; its square takes about 40% of the picture's width. On the front deck, below it, an open DJ stage with an empty turntable booth area lit by spotlights (no people). Seen from the front-left at a slight three-quarter angle, slightly from below, centred, the WHOLE ship inside the frame with a margin on every side, no water drawn. Rich painterly anime feature-film illustration, intricate detail, cinematic night lighting with magical glow, awe-inspiring and luxurious, NOT a toy, NOT plastic, NOT a 3D render, NOT glossy CG. Plain solid pure green background (#00FF00) all around the ship, nothing else. No people, no characters, no animals, no text, no letters, no logos; the square stays blank.",
+   "w": 1536,
+   "h": 2048,
+   "size": [
+    768,
+    1024
+   ],
+   "always": false
+  }
+ ]
+}
