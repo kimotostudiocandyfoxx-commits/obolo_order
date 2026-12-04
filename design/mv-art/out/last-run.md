@@ -1,5 +1,7 @@
-# UI art — 2026-12-04T07:25:07.026Z
+# UI art — 2026-12-04T07:37:47.878Z
 
-bytedance:seedream@5.0-flash / 1枚 / 約3円
+bytedance:seedream@5.0-flash / 3枚 / 約9円
 
-- ✅ mikiemv/d/s10-36-back
+- ✅ mikiemv/d/op-50-dome-aerial
+- ✅ mikiemv/d/op-51-dome-stage
+- ✅ mikiemv/d/op-52-dome-mcu
