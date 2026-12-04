@@ -21,6 +21,8 @@ export interface OpenWork {
   /** the play view waits for this when the planet shows a work until it has finished (Mercury: the whole song) */
   onDone?: () => void;
   openProfile: (personId: string) => void;
+  /** everyone on the home with their works (Mercury's player queues their songs, client 2026-12-04) */
+  people?: readonly HomePerson[];
 }
 /**
  * per planet: how a floating figure is drawn (`src`: its picture; `i`: its running number; `fill`: fill its box; `wings`:

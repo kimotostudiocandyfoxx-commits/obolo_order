@@ -165,8 +165,9 @@ describe('a cast member’s work on each planet, as a home shows it', () => {
     const w = castWork('mercury', castByKey('sapon')!, 'oshi', at);
     const s = castSong(w)!;
     expect(s).toMatchObject({ title: 'サーモン・トランス', url: '/planets/cast/sapon/song.mp3', art: '/planets/cast/sapon/jacket.webp', titleVoice: '/planets/cast/sapon/stitle.mp3' });
-    expect(s.lyrics[0]).toEqual({ t: 3.48, end: 13.91, text: 'サーモン！' });
-    expect(s.lyrics.at(-1)).toEqual({ t: 53.91, end: undefined, text: 'サーモン！' });
+    // its hook, sung 3 times or more, is taken as the chorus (client 2026-12-04: Mercury's player lights it up)
+    expect(s.lyrics[0]).toEqual({ t: 3.48, end: 13.91, text: 'サーモン！', chorus: true });
+    expect(s.lyrics.at(-1)).toEqual({ t: 53.91, end: undefined, text: 'サーモン！', chorus: true });
     const api = { planetSong: () => Promise.reject(new Error('never asked')) };
     expect(await songOf(api, w)).toEqual(s);
     expect(castSong({ id: 'x' })).toBeNull();

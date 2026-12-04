@@ -1,7 +1,10 @@
 'use client';
 
 import type { HomeWork, PlanetSongView } from '@obolo/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { MercuryRadioLayer } from '@/components/player/MercuryPlayer';
+import { songQueue } from '@/lib/player/mercury';
+import { radio, useRadio } from '@/lib/player/radio';
 import { PIER_PATH, SHIP_FRONT } from '@/lib/planetTemplate/mercury';
 import type { TemplateHooks } from '../PlanetTemplateHome';
 import type { ProfileMiddleSlot } from '../Profile';
@@ -15,8 +18,35 @@ const CLOSE_AFTER_MS = 500;
 const ISLAND = { x: 0.78, y: 0.56 };
 const CLOSING_MS = 380;
 
-/** 02 §2: a ship tapped — it comes to the front, bigger, the home zooms behind it; the disc, lyrics, title and the song */
-function ShipOpen({ o, load }: { o: OpenWork; load: (w: HomeWork) => Promise<PlanetSongView | null> }) {
+/**
+ * Client 2026-12-04: a ship tapped on the home opens the song player (components/player/MercuryPlayer) — its song first,
+ * then 推し's, ダチ's and the others' (lib/player/mercury songQueue). The work stays open while the player shows; closed
+ * (〔もどる〕), the work closes and the song goes on under the home's mini-bar.
+ */
+function ShipPlayer({ o, load }: { o: OpenWork; load: (w: HomeWork) => Promise<PlanetSongView | null> }) {
+  const r = useRadio();
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    radio.start(songQueue(o.people ?? [o.person], { work: o.work, maker: { id: o.person.id, name: o.person.name, rel: o.person.rel } }), load);
+  }, [o, load]);
+  const shut = useRef(o.close);
+  shut.current = o.close;
+  useEffect(() => {
+    if (started.current && !r.open) shut.current();
+  }, [r.open]);
+  return null;
+}
+
+/** ▶'s view and the beach play their own song: the player's is stopped first */
+function StopRadio() {
+  useEffect(() => radio.stop(), []);
+  return null;
+}
+
+/** 02 §2 (the home's until 2026-12-04): a ship tapped — it comes to the front, bigger; the disc, lyrics, title and the song */
+export function ShipOpen({ o, load }: { o: OpenWork; load: (w: HomeWork) => Promise<PlanetSongView | null> }) {
   const [t0] = useState(() => performance.now());
   const [at, setAt] = useState<'from' | 'front' | 'gone'>(o.from ? 'from' : 'front');
   useEffect(() => {
@@ -59,9 +89,21 @@ function ProfileOpen({ o, load }: { o: OpenWork; load: (w: HomeWork) => Promise<
 /** Mercury's opener: tapped on the sea, from the beach, or in the play view (the ship there is the play view's own) */
 export function mercuryOpener(load: (w: HomeWork) => Promise<PlanetSongView | null>): WorkOpener {
   const MercuryOpen: WorkOpener = (o) => {
-    if (o.where === 'play') return <SongStage key={o.work.id} work={o.work} load={load} place="play" loop={false} startMs={0} titleMs={PIER_PATH.titleMs} onEnd={o.onDone} />;
-    if (o.where === 'profile') return <ProfileOpen key={o.work.id} o={o} load={load} />;
-    return <ShipOpen key={o.work.id} o={o} load={load} />;
+    if (o.where === 'play')
+      return (
+        <>
+          <StopRadio />
+          <SongStage key={o.work.id} work={o.work} load={load} place="play" loop={false} startMs={0} titleMs={PIER_PATH.titleMs} onEnd={o.onDone} />
+        </>
+      );
+    if (o.where === 'profile')
+      return (
+        <>
+          <StopRadio />
+          <ProfileOpen key={o.work.id} o={o} load={load} />
+        </>
+      );
+    return <ShipPlayer key={o.work.id} o={o} load={load} />;
   };
   return MercuryOpen;
 }
@@ -91,5 +133,5 @@ export const mercuryBeach: ProfileMiddleSlot = ({ person, open, current }) =>
  * the pier at night) are lib/planetTemplate/config.ts.
  */
 export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView | null> }): TemplateHooks {
-  return { opener: mercuryOpener(o.load), profileMiddle: mercuryBeach };
+  return { opener: mercuryOpener(o.load), profileMiddle: mercuryBeach, overlay: <MercuryRadioLayer /> };
 }

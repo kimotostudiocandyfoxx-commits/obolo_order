@@ -209,8 +209,8 @@ export const SAMPLE_LYRICS: Record<number, SongLyricLine[]> = {
   1: [
     { t: 0.6, text: '青い空に 手をのばして' },
     { t: 4.4, text: '波の音が 背中を押す' },
-    { t: 8.2, text: 'はじまるよ ぼくらの夏' },
-    { t: 12.0, text: 'いま 走り出せ' },
+    { t: 8.2, text: 'はじまるよ ぼくらの夏', chorus: true },
+    { t: 12.0, text: 'いま 走り出せ', chorus: true },
   ],
   3: [
     { t: 0.5, text: '光るフロアに 飛びこんで' },
