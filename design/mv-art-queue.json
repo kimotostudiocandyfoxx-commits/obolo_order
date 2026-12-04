@@ -32342,10 +32342,1281 @@
       "always": false,
       "refs": [],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PRODUCT SHOT, close and detailed, shallow depth of field, no people unless stated: a school lunch box with white rice, tamagoyaki and vegetables on a classroom desk, chopsticks beside it."
+    },
+    {
+      "id": "mikiemv/d/s0-07-sleep",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-souta-room.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN overhead close shot at dawn: SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) asleep on his side in bed in a grey hoodie, mouth slightly open, a smartphone still glowing in his loose hand on the pillow, cold blue screen light on his face, rumpled blanket. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s0-08-phone",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-phone.jpg",
+        "design/mv-art/out/mikiemv/d/bg-souta-room.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP object shot at pillow level: a smartphone slipping from a sleeping teenage boy's loose fingers onto a white pillowcase, the screen glow pooling on the fabric, shallow depth of field, very dark room. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s0-09-eyes",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP of one eye of SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) snapping wide open on the pillow, morning sunlight cutting across his face, a strand of hair over the eye. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s0-10-wake",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-souta-room.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE from the floor beside the bed: SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) in a grey hoodie bolting upright in bed in panic, a digital alarm clock blurred large in the foreground, bright morning sun through the curtains, dust in the light. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d02-gate",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-gate.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLOW-MOTION MEDIUM SHOT: the boy (17, messy black hair, navy blazer, white shirt, red tie, exactly as his reference sheet) sprinting through the ordinary school gate toward the building in the early morning, school bag swinging, desperate face, low golden sun flaring behind him, long shadows, dust in the light. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d03-shoes",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-corridor.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP object shot: a boy's hands in navy blazer sleeves hurriedly shoving a pair of brown loafers into a grey steel shoe-locker cubby, motion blur, morning light from the glass doors. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d04-feet",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-corridor.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE CLOSE-UP at floor level: a high-school boy's feet in white indoor school shoes and plaid trousers running down the school corridor toward the camera, sunlight from the windows falling across the polished floor, motion blur. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d05-doorhand",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-corridor.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP object shot: a boy's hand in a navy blazer sleeve gripping the recessed handle of a wooden classroom sliding door, about to slide it open, morning light. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d06-peek",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-corridor.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from inside the classroom: the boy (17, messy black hair, navy blazer, white shirt, red tie, exactly as his reference sheet) peeking in through the half-open wooden back sliding door, breathless, eyes scanning the room, relieved; behind him the bright school corridor with windows. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d07-podium",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE SHOT, no people: the empty wooden teacher's podium with a closed attendance book on it, the clean green blackboard behind, morning sunlight from the windows on the left, chalk dust floating. Quiet. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d08-sit",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP from the front: the boy (17, messy black hair, navy blazer, white shirt, red tie, exactly as his reference sheet) slumped at his own single desk, exhaling in relief, school bag on the desk. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d09-girl",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from the front: the girl (17, brown ponytail, beige cardigan under the navy blazer, red ribbon, exactly as her reference sheet) at her own desk, turning her head to her right toward the boy at the next desk, pointing at him and teasing him with a sly smile. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d10-peace",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from the front: the boy (17, messy black hair, navy blazer, white shirt, red tie, exactly as his reference sheet) at his desk, grinning and making a peace sign at the girl beside him (off-screen left). BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d11-teacher-in",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-teacher.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT from the students' seats: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet) sliding open the wooden FRONT door on the RIGHT-hand wall, just to the right of the green blackboard (the windows are on the opposite, LEFT wall) and stepping in with a cheerful wave, attendance book under his arm; in the blurred foreground the backs of students' heads in navy blazers, all facing the front. Windows on the left. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d12-teacher",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-teacher.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, slightly low angle: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet) at the podium, pausing, then turning serious, eyes heavy with meaning, as if delivering grave news. BACKGROUND: the FRONT of the classroom as in the classroom-front reference: the clean green blackboard, softly out of focus. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d13-whisper",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from the front: two classmates (a boy and a girl, each at their own desk) leaning toward each other whispering, rack focus, the rest of the class blurred. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d14-lean",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from the front: the girl (17, brown ponytail, beige cardigan under the navy blazer, red ribbon, exactly as her reference sheet) leaning out over the gap between the desks toward the boy at the next desk (off-screen left), eyes wide with excitement, whispering. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d15-dream",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP in three-quarter profile: the boy (17, messy black hair, navy blazer, white shirt, red tie, exactly as his reference sheet) gazing dreamily into the distance, his face bathed in soft golden window light, dust motes glowing, background a soft warm blur, romantic hopeful mood. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d16-meh",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from the front, ONLY the girl in focus at her own single desk, nobody next to her in the frame: the girl (17, brown ponytail, beige cardigan under the navy blazer, red ribbon, exactly as her reference sheet) with a deadpan, exasperated look at the boy beside her, one eyebrow raised. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d17-teacher-turn",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-teacher.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP in PROFILE: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet) turning his head toward the front door (off-screen right) and calling out quietly, tense. BACKGROUND: the FRONT of the classroom as in the classroom-front reference: the clean green blackboard, softly out of focus. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d18-door",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP object shot from inside the classroom: the wooden FRONT sliding door slowly sliding open, a blinding strip of bright corridor light spilling in through the widening gap, dust in the air, ominous silence. No people visible. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d19-drill",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE CLOSE-UP at floor level, slow motion: stepping over the threshold of a wooden classroom door onto the floor: a HUGE stepped conical gunmetal drill as her right foot (natural leg above the ankle, exactly as her reference sheet) landing heavily, a tiny crack and dust bursting from the floor, and beside it a white high-top sneaker with a navy sock; the hem of a floral skirt at the top of the frame; strong backlight from the corridor. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d20-faces",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE SHOT from the front, shallow focus: a row of classmates at their separate desks frozen in shock, staring at the front door, mouths slightly open; the girl (17, brown ponytail, beige cardigan under the navy blazer, red ribbon, exactly as her reference sheet) SEATED at her desk, sharp in the foreground; everyone is SITTING, nobody standing, the others blurred behind. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d21-doorway",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT, knees up, slow push-in: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, navy school blazer open over a hot-pink blouse, colourful floral skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun worn on her left forearm with four seasoning bottles plugged into its feed, exactly as her reference sheet) standing perfectly still in the open wooden front doorway, filmed from INSIDE the classroom looking at the door, so BEHIND her is the bright school CORRIDOR (corridor windows, white light), not the classroom; the wooden door frame frames her; expressionless, backlit by the bright corridor so light rims her hair and the chrome, the sunglasses glinting. Silent, powerful, like the entrance of a mysterious drama lead. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d22a-eye",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP of the girl's eye (brown ponytail visible at the edge) widening in shock, the reflection of a figure standing in a bright doorway in her pupil. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d22b-boy",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from the front: the boy (17, messy black hair, navy blazer, white shirt, red tie, exactly as his reference sheet), his hopeful smile freezing and slowly collapsing into disbelief. BACKGROUND: the BACK of the classroom as in the classroom-back reference: the back wall with a cork notice board and cubby lockers, softly out of focus; behind the subject, other classmates in the same uniform sit at their own separate desks, all FACING THE CAMERA (toward the blackboard), blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d23-walk",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP in PROFILE, waist-up, tracking: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, navy school blazer open over a hot-pink blouse, colourful floral skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun worn on her left forearm with four seasoning bottles plugged into its feed, exactly as her reference sheet) walking slowly toward the teacher's podium, facing left, expressionless, the gatling heavy on her arm, the green blackboard blurred behind her, rim light. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d24-gulp",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-teacher.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie, exactly as his reference sheet) swallowing hard, a bead of sweat at his temple, eyes fixed on someone beside him, trying to stay composed. BACKGROUND: the FRONT of the classroom as in the classroom-front reference: the clean green blackboard, softly out of focus. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s1-d25-glasses",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, navy school blazer open over a hot-pink blouse, colourful floral skirt, big diamond necklace, a polished chrome pirate hook as her right forearm, a big realistic six-barrel gunmetal gatling gun worn on her left forearm with four seasoning bottles plugged into its feed, exactly as her reference sheet), her face behind the round black sunglasses, slowly lifting her chin, the classroom windows reflected in the lenses, a single sharp glint, the green blackboard blurred behind. Cool, unreadable. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-01-podium",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE MEDIUM CLOSE-UP from a front-row desk: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) standing at the teacher's podium, perfectly deadpan, the classroom windows reflected in her sunglasses, green chalkboard behind. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-02-ots",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER SHOT from behind MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) at the podium (the back of her head, blazer shoulder and the gatling barrels blurred large in the foreground): the whole class seated in rows staring at her, frozen, silent, morning light. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-03-teacher",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-teacher.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP three-quarter: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, brown tie, exactly as his reference sheet) at the side of the podium, an awkward stiff smile, attendance book held to his chest, glancing sideways at the new student. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-05-teacher-scan",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-teacher.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SIDE SHOT by the windows: the homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, brown tie, exactly as his reference sheet) scratching the back of his head, scanning the packed rows of desks with a troubled frown, morning light rim-lighting him. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-06-hook",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP: the polished chrome hook of MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) rising and pointing straight forward like a finger, light glinting along the curve, her blurred sunglasses behind. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-07-gap",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. POV SHOT along the line of a chrome hook in the near foreground: across the classroom, the narrow aisle between the desks of SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) (left) and YUI (17-year-old girl, brown ponytail, exactly as her reference sheet) (right) in the middle row, both students looking up startled. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-09-look",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE from the floor of the narrow aisle between two desks, looking up: SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) on the left and YUI (17-year-old girl, brown ponytail, exactly as her reference sheet) on the right both slowly turning their heads down to look at the tiny gap between them, tense. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-11-carry",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-corridor.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SIDE TRACKING SHOT in the school corridor: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) walking briskly with a wooden school desk balanced on her shoulder, held by her chrome hook, deadpan, window light streaking past. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-11b-step",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-corridor.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. GROUND-LEVEL EXTREME CLOSE-UP in the corridor: the huge stepped conical drill foot of MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) landing on the polished floor, a tiny spider crack and a puff of dust, the white sneaker of her other foot stepping beyond. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-12-slam",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN SHOT: a wooden school desk slamming down into the narrow aisle between two desks, pencils and an eraser jumping into the air, papers lifting, a shockwave of dust on the floor, motion blur. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-13-wide",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. HIGH ANGLE WIDE SHOT from the back corner of the classroom: one extra desk jammed into the middle aisle sticks out of the neat rows; MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) sits at it between SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) and YUI (17-year-old girl, brown ponytail, exactly as her reference sheet); the other students glance sideways. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-14-three",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLIGHTLY LOW FRONT SHOT, waist-up: three desks squeezed side by side: SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) (left), MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) (middle), YUI (17-year-old girl, brown ponytail, exactly as her reference sheet) (right), shoulders almost touching; MIKIE faces forward calmly; SOUTA and YUI sit rigid, staring straight ahead with serious blank expressions. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-15-sweat",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP in profile: SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) sitting rigid, staring straight ahead with a serious frozen face, one bead of sweat running from his temple; the round black sunglasses of the woman beside him blurred large in the near foreground. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-16-drop",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MACRO SHOT: a single drop of sweat falling from a teenage boy's chin onto a wooden desk, a tiny splash frozen in mid-air, shallow depth of field. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-17-yui",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from her right side: YUI (17-year-old girl, brown ponytail, exactly as her reference sheet) sitting rigid, eyes forward, lips pressed together, one bead of sweat at her temple, the blurred shoulder of a pink blouse and navy blazer beside her. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s3-18-lenses",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP of the round black sunglasses of MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet), perfectly calm; in the two lenses, tiny reflections of the frozen boy on one side and the frozen girl on the other. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-01-write",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP in profile during class: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) writing in a small black notebook with a pen gripped in her chrome hook, perfectly serious, chalkboard blurred behind, window light. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-02-note",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-notebook.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN INSERT: a small black leather notebook open on a desk, a hand-drawn seating chart of little boxes with circle marks, two neighbouring boxes double-circled in red, a pen tip resting by them; no readable words. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-03-clock",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP of a round classroom wall clock showing noon, a speaker grille beside it, soft daylight, students blurred below. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-04-soy",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/pr-bento.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE CLOSE SHOT at desk level: the gatling gauntlet of MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) aimed down at a lunch box, its barrels spinning, a thin stream of soy sauce shooting onto the white rice; her deadpan face above, out of focus. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-04b-rice",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-bento.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MACRO INSERT: white rice in a lunch box drowned in a glossy black pool of soy sauce, ripples, tamagoyaki half submerged, chopsticks beside. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-05-yui",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER past the blurred gatling barrels: YUI (17-year-old girl, brown ponytail, exactly as her reference sheet) at her desk, chopsticks frozen in mid-air halfway to her mouth, staring. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-06-hands",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/pr-phone.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP under the desk: the hands of SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) holding a smartphone, thumbs ready, the screen glowing (blank bright screen, nothing readable). Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-09-boy",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP from slightly above: SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) slouched at his desk, face lit cold blue by the phone below, eyes glazed, the noisy lunchtime classroom blurred behind. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-14-eye",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP of the eye of SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) reflecting a fast-scrolling bright phone screen (only colour streaks, nothing readable), pupil dilated. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-16-watch",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from the boy's side: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) at the next desk, head turned slightly, watching him silently through her sunglasses, the blue glow of his phone reflected in her lenses. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-18-class",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLIGHTLY HIGH POV SHOT from a middle-row seat over the classroom at lunchtime: every student hunched over a smartphone, faces lit by screens, open lunch boxes, nobody talking; quiet, eerie. Leave clear space above their heads. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-19-slide",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from behind and slightly to the side of MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) (her eyes NOT visible): the tip of her chrome hook tilting her round sunglasses down a little, we see only the edge of the frame and her cheek, the classroom blurred beyond. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s4-22-many",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE CLOSE-UP from the front: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) at her desk, sunglasses back on, murmuring one quiet word, deadpan, the classroom behind her softly blurred. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-01-line",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-pe.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. HIGH ANGLE WIDE SHOT of the sports ground on a sunny afternoon: a class in white-and-navy gym clothes lined up at the start line of the red running track; the P.E. teacher in a navy tracksuit faces them; MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) stands among them in her blazer and skirt. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-02-whistle",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-pe.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP: the P.E. teacher's lips blowing a silver whistle, cheeks puffed, sunlight glinting, sky behind. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-03-start",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. GROUND-LEVEL SHOT on the red track: a crowd of running shoes kicking off from the white start line, dust and grit flying, motion blur. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-04-souta",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SIDE TRACKING SHOT: SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) in white T-shirt and navy shorts running on the track, already panting hard, sweat, glancing back over his shoulder, other runners around. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-05-mikie",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TELEPHOTO FRONT SHOT, heat haze: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) running straight toward the camera on the red track with a perfectly deadpan face and upright posture, blazer flapping, her drill foot striking the track and kicking up dirt; students in gym clothes falling behind her. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-06-strike",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. GROUND-LEVEL EXTREME CLOSE-UP: the huge stepped conical drill foot of MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) punching into the red track surface, chunks of rubber and dirt bursting outward, frozen in slow motion. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-07-pass",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mob.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SIDE PANNING SHOT with motion blur: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) gliding past a line of exhausted students in gym clothes one after another, she is sharp, they are smeared by speed. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-08-ots",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER from behind SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) (blurred in the foreground, white T-shirt): MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) smoothly overtaking him on the outside, blazer tails flying, deadpan profile. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-09-ha",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) running, drenched in sweat, mouth half open in sheer disbelief, eyes following someone passing ahead (realistic, no gag face). Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-10-holes",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN DRONE SHOT of the red running track: a single neat line of round drill holes dotted along one lane, curving with the track, tiny runners' shadows. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-11-lap",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE from behind the last, struggling runner (a boy in gym clothes, blurred foreground): MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) lapping him effortlessly, already far ahead. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-12-goal",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP at the finish line: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt, gatling gauntlet on her LEFT forearm with four unlabeled seasoning bottles, chrome hook as her RIGHT forearm, a huge stepped conical gunmetal drill as her RIGHT foot, white high-top sneaker on the left, exactly as her reference sheet) standing still, not a drop of sweat, calmly adjusting her sunglasses with the tip of her chrome hook, sunlight flare behind. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-13-watch",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-stopwatch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. INSERT: a stopwatch in a man's hand, the display glowing but unreadable, the thumb just having pressed stop. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-14-pe",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-pe.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: the P.E. teacher doing a double take, looking up from his stopwatch with wide eyes and a frozen mouth (serious, realistic). Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-15-collapse",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE at track level: a round drill hole sharp in the near foreground; behind it SOUTA (17-year-old boy, messy black hair, exactly as his reference sheet) has collapsed onto his hands and knees past the finish line, gasping, staring at the hole. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-16-boys",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-boys.jpg",
+        "design/mv-art/out/mikiemv/d/bg-track.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TWO-SHOT: two classmates in gym clothes (BOY A buzz cut, BOY B glasses), bent over with hands on knees, panting, staring in the same direction with grave admiration. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
+    },
+    {
+      "id": "mikiemv/d/s5-18-dusk",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-gate.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE of the school building's clock at sunset, golden sky, a crow passing, the end of the school day. Only the people named here are in focus; the gatling, hook and drill belong to MIKIE alone, nobody else has them."
     }
   ],
   "redo": [],
   "only": [
-    "mikiemv/d/ch-mikie"
+    "mikiemv/d/s0-",
+    "mikiemv/d/s1-"
   ]
 }
