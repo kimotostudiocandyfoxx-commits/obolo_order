@@ -1,334 +1,330 @@
 {
- "note": "依頼主 2026-12-04（水星の船）：住人・KIMORIN⭐︎・MIKIE⭐︎の船（会員と同じ作り方：残した船に、その人がDJをする姿を描きこむ。一人1枚、一度だけ）。実行：Actions の「UI art」を queue=design/mercury-cast-ships-art-queue.json。",
- "dir": "../../../design/cast/mercury-cast-ships",
- "png": true,
- "always": "",
- "redo": [
-  "cast-onimonk",
-  "cast-kaiser",
-  "cast-sapon"
- ],
- "ledger": "design/cast/mercury-cast-ships/costs.md",
- "items": [
-  {
-   "id": "cast-kimorin",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-08.jpg",
-    "apps/web/public/planets/mercury-ship/dj-kimorin.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-mikie",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-16.jpg",
-    "apps/web/public/planets/mercury-ship/dj-mikie.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-monban",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-20.jpg",
-    "apps/web/public/planets/mercury-ship/dj-monban.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-croco",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-19.jpg",
-    "apps/web/public/planets/mercury-ship/dj-croco.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-onimonk",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-18.jpg",
-    "apps/web/public/planets/mercury-ship/dj-onimonk.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-freezy",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-02.jpg",
-    "apps/web/public/planets/mercury-ship/dj-freezy.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-kaiser",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-08.jpg",
-    "apps/web/public/planets/mercury-ship/dj-kaiser.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-bossg",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-03.jpg",
-    "apps/web/public/planets/mercury-ship/dj-bossg.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-longg",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-12.jpg",
-    "apps/web/public/planets/mercury-ship/dj-longg.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-hatg",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-23.jpg",
-    "apps/web/public/planets/mercury-ship/dj-hatg.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-hipokin",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-17.jpg",
-    "apps/web/public/planets/mercury-ship/dj-hipokin.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-gari",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-11.jpg",
-    "apps/web/public/planets/mercury-ship/dj-gari.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-ebi",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-01.jpg",
-    "apps/web/public/planets/mercury-ship/dj-ebi.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-uni",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-12.jpg",
-    "apps/web/public/planets/mercury-ship/dj-uni.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-ika",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-18.jpg",
-    "apps/web/public/planets/mercury-ship/dj-ika.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-shari",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-23.jpg",
-    "apps/web/public/planets/mercury-ship/dj-shari.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-kani",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-14.jpg",
-    "apps/web/public/planets/mercury-ship/dj-kani.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-brother",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-19.jpg",
-    "apps/web/public/planets/mercury-ship/dj-brother.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-sister",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-16.jpg",
-    "apps/web/public/planets/mercury-ship/dj-sister.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-sapon",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
-   "w": 1536,
-   "h": 2048,
-   "size": [
-    768,
-    1024
-   ],
-   "refs": [
-    "design/cast/ship-catalog/cat-17.jpg",
-    "apps/web/public/planets/mercury-ship/dj-sapon.webp"
-   ],
-   "always": false
-  }
- ]
+  "note": "依頼主 2026-12-04（水星の船）：住人・KIMORIN⭐︎・MIKIE⭐︎の船（会員と同じ作り方：残した船に、その人がDJをする姿を描きこむ。一人1枚、一度だけ）。実行：Actions の「UI art」を queue=design/mercury-cast-ships-art-queue.json。",
+  "dir": "../../../design/cast/mercury-cast-ships",
+  "png": true,
+  "always": "",
+  "redo": [],
+  "ledger": "design/cast/mercury-cast-ships/costs.md",
+  "items": [
+    {
+      "id": "cast-kimorin",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-08.jpg",
+        "apps/web/public/planets/mercury-ship/dj-kimorin.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-mikie",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-16.jpg",
+        "apps/web/public/planets/mercury-ship/dj-mikie.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-monban",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-20.jpg",
+        "apps/web/public/planets/mercury-ship/dj-monban.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-croco",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-19.jpg",
+        "apps/web/public/planets/mercury-ship/dj-croco.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-onimonk",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-18.jpg",
+        "apps/web/public/planets/mercury-ship/dj-onimonk.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-freezy",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-02.jpg",
+        "apps/web/public/planets/mercury-ship/dj-freezy.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-kaiser",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-08.jpg",
+        "apps/web/public/planets/mercury-ship/dj-kaiser.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-bossg",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-03.jpg",
+        "apps/web/public/planets/mercury-ship/dj-bossg.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-longg",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-12.jpg",
+        "apps/web/public/planets/mercury-ship/dj-longg.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-hatg",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-23.jpg",
+        "apps/web/public/planets/mercury-ship/dj-hatg.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-hipokin",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-17.jpg",
+        "apps/web/public/planets/mercury-ship/dj-hipokin.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-gari",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-11.jpg",
+        "apps/web/public/planets/mercury-ship/dj-gari.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-ebi",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-01.jpg",
+        "apps/web/public/planets/mercury-ship/dj-ebi.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-uni",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-12.jpg",
+        "apps/web/public/planets/mercury-ship/dj-uni.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-ika",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-18.jpg",
+        "apps/web/public/planets/mercury-ship/dj-ika.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-shari",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-23.jpg",
+        "apps/web/public/planets/mercury-ship/dj-shari.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-kani",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-14.jpg",
+        "apps/web/public/planets/mercury-ship/dj-kani.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-brother",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-19.jpg",
+        "apps/web/public/planets/mercury-ship/dj-brother.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-sister",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-16.jpg",
+        "apps/web/public/planets/mercury-ship/dj-sister.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-sapon",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Edit the FIRST reference picture: keep EXACTLY that same ship - the same design, shape, colours, materials, ornaments, lights, the same three-quarter view, the same position, size and framing in the picture, the same flat pure green (#00FF00) background around it - and change nothing else about the ship. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the ship, standing behind the DJ booth on the deck, both hands on the turntables, happily DJing, lit by the ship’s own warm deck lights and spotlights so it truly belongs in the scene (matching light, colour and shadows on the deck). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE (most important): the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure seen from a distance on this big ship - and it stands BEHIND the booth so only its upper body shows above the booth. The top of the head, the hood and the ears stay clearly BELOW the lower edge of the big square sail or panel, with a visible gap of deck or ship between them. If the booth is right under the square, make the character even smaller. Nothing of the character overlaps, touches or hides any part of the square. The big flat square sail or panel stays COMPLETELY BLANK plain pale cream (no picture, no pattern, no writing, no shadow of the character on it). No other people, no text, no letters, no logos.",
+      "w": 1536,
+      "h": 2048,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/ship-catalog/cat-17.jpg",
+        "apps/web/public/planets/mercury-ship/dj-sapon.webp"
+      ],
+      "always": false
+    }
+  ]
 }
