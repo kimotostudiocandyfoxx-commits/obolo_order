@@ -46,3 +46,4 @@
 - R42 2026-12-03T05:04Z 5ad95624 — R42: days 4–11 rebuilt (M-R401, M-R403, M-R402), new arrival cuts, background checks, safe resume across script changes, MV pompoms on the hands
 - R43 2026-12-03T07:40Z a57198ff — R43: first trip never stopped for lack of mana, Jupiter showtime, residents' talk cut (M-R404), first book/game/goods/art/song/movie/radio really fly, making reports, Mars MV no skip first time, new pictures for days 4–11
 - R44 2026-12-04T03:06Z 6064b4ea — R44: 天王星4つで次へ・海王星の画面削除・2周目ナガレ削除・8日目ブックA+B・声
+- R45 2026-12-04T04:32Z 110a23f2 — R45: M-R407（MIKIE・MISAKO・水星のキモリン版・火星の動画の案・ブックは火星から）・コスモスの言い伝え・2周目以降と地球の電話を削除・MVポーズを安いモデルに・マナの内訳
