@@ -1,0 +1,198 @@
+[
+ {
+  "look": "A-fox",
+  "variant": "A",
+  "pose": "dance",
+  "cut": true,
+  "seconds": 4.854
+ },
+ {
+  "look": "A-fox",
+  "variant": "A",
+  "pose": "jump",
+  "cut": true,
+  "seconds": 7.096
+ },
+ {
+  "look": "A-fox",
+  "variant": "A",
+  "pose": "run",
+  "cut": true,
+  "seconds": 4.865
+ },
+ {
+  "look": "A-fox",
+  "variant": "A",
+  "pose": "smile",
+  "cut": true,
+  "seconds": 4.713
+ },
+ {
+  "look": "A-fox",
+  "variant": "A",
+  "pose": "surprised",
+  "cut": true,
+  "seconds": 4.872
+ },
+ {
+  "look": "A-fox",
+  "variant": "A",
+  "pose": "wave",
+  "cut": true,
+  "seconds": 4.5
+ },
+ {
+  "look": "A-fox",
+  "variant": "A",
+  "pose": "cheer",
+  "cut": true,
+  "seconds": 5.125
+ },
+ {
+  "look": "A-fox",
+  "variant": "B",
+  "pose": "dance",
+  "cut": true,
+  "seconds": 4.084
+ },
+ {
+  "look": "A-fox",
+  "variant": "B",
+  "pose": "jump",
+  "cut": true,
+  "seconds": 3.819
+ },
+ {
+  "look": "A-fox",
+  "variant": "B",
+  "pose": "run",
+  "cut": true,
+  "seconds": 6.695
+ },
+ {
+  "look": "A-fox",
+  "variant": "B",
+  "pose": "smile",
+  "cut": true,
+  "seconds": 4.418
+ },
+ {
+  "look": "A-fox",
+  "variant": "B",
+  "pose": "surprised",
+  "cut": true,
+  "seconds": 3.913
+ },
+ {
+  "look": "A-fox",
+  "variant": "B",
+  "pose": "wave",
+  "cut": true,
+  "seconds": 4.957
+ },
+ {
+  "look": "A-fox",
+  "variant": "B",
+  "pose": "cheer",
+  "cut": true,
+  "seconds": 5.211
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "A",
+  "pose": "dance",
+  "cut": true,
+  "seconds": 4.755
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "A",
+  "pose": "jump",
+  "cut": true,
+  "seconds": 4.832
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "A",
+  "pose": "run",
+  "cut": true,
+  "seconds": 5.072
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "A",
+  "pose": "smile",
+  "cut": true,
+  "seconds": 4.922
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "A",
+  "pose": "surprised",
+  "cut": true,
+  "seconds": 4.876
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "A",
+  "pose": "wave",
+  "cut": true,
+  "seconds": 5.309
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "A",
+  "pose": "cheer",
+  "cut": true,
+  "seconds": 4.868
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "B",
+  "pose": "dance",
+  "cut": true,
+  "seconds": 3.957
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "B",
+  "pose": "jump",
+  "cut": true,
+  "seconds": 5.009
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "B",
+  "pose": "run",
+  "cut": true,
+  "seconds": 4.707
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "B",
+  "pose": "smile",
+  "cut": true,
+  "seconds": 3.773
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "B",
+  "pose": "surprised",
+  "cut": true,
+  "seconds": 4.768
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "B",
+  "pose": "wave",
+  "cut": true,
+  "seconds": 4.761
+ },
+ {
+  "look": "B-rabbit",
+  "variant": "B",
+  "pose": "cheer",
+  "cut": true,
+  "seconds": 4.212
+ }
+]
