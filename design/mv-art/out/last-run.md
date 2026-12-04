@@ -1,9 +1,44 @@
-# UI art — 2026-12-04T03:26:52.996Z
+# UI art — 2026-12-04T03:43:29.361Z
 
-bytedance:seedream@5.0-flash / 5枚 / 約14円
+bytedance:seedream@5.0-flash / 40枚 / 約116円
 
-- ✅ mikiemv/d/s1-d07-podium
-- ✅ mikiemv/d/s1-d08-sit
-- ✅ mikiemv/d/s1-d10-peace
-- ✅ mikiemv/d/s1-d16-meh
-- ✅ mikiemv/d/s1-d18-door
+- ✅ mikiemv/d/s3-01-podium
+- ✅ mikiemv/d/s3-02-ots
+- ✅ mikiemv/d/s3-03-teacher
+- ✅ mikiemv/d/s3-05-teacher-scan
+- ✅ mikiemv/d/s3-06-hook
+- ✅ mikiemv/d/s3-07-gap
+- ✅ mikiemv/d/s3-09-look
+- ✅ mikiemv/d/s3-11-carry
+- ✅ mikiemv/d/s3-11b-step
+- ✅ mikiemv/d/s3-12-slam
+- ✅ mikiemv/d/s3-13-wide
+- ✅ mikiemv/d/s3-14-three
+- ✅ mikiemv/d/s3-15-sweat
+- ✅ mikiemv/d/s3-16-drop
+- ✅ mikiemv/d/s3-17-yui
+- ✅ mikiemv/d/s3-18-lenses
+- ✅ mikiemv/d/s4-01-write
+- ✅ mikiemv/d/s4-02-note
+- ✅ mikiemv/d/s4-03-clock
+- ✅ mikiemv/d/s4-04-soy
+- ✅ mikiemv/d/s4-04b-rice
+- ✅ mikiemv/d/s4-05-yui
+- ✅ mikiemv/d/s4-06-hands
+- ✅ mikiemv/d/s4-09-boy
+- ✅ mikiemv/d/s4-14-eye
+- ✅ mikiemv/d/s4-16-watch
+- ✅ mikiemv/d/s4-18-class
+- ✅ mikiemv/d/s4-19-slide
+- ✅ mikiemv/d/s4-22-many
+- ✅ mikiemv/d/s5-01-line
+- ✅ mikiemv/d/s5-02-whistle
+- ✅ mikiemv/d/s5-03-start
+- ✅ mikiemv/d/s5-04-souta
+- ✅ mikiemv/d/s5-05-mikie
+- ✅ mikiemv/d/s5-06-strike
+- ✅ mikiemv/d/s5-07-pass
+- ✅ mikiemv/d/s5-08-ots
+- ✅ mikiemv/d/s5-09-ha
+- ✅ mikiemv/d/s5-10-holes
+- ✅ mikiemv/d/s5-11-lap
