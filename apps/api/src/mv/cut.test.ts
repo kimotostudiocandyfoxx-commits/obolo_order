@@ -97,7 +97,7 @@ describe('R13: no video-generation model in the user path', () => {
     const hits: string[] = [];
     for (const r of roots) for (const f of await sources(join(__dirname, '..', '..', r))) for (const [i, l] of (await readFile(f, 'utf8')).split('\n').entries()) if (VIDEO_MODEL.test(l) && !COMMENT.test(l)) hits.push(`${f}:${i + 1}: ${l.trim().slice(0, 120)}`);
     expect(hits).toEqual([]);
-  });
+  }, 60_000); // it reads every source file of the API and the app: slow on a busy machine
 
   const hasFfmpeg = (() => {
     try {
