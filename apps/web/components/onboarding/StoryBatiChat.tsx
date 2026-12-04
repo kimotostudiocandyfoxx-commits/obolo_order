@@ -164,7 +164,7 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
             <span aria-hidden className="holo-beam absolute left-[18%] right-[18%]" style={{ bottom: -80, height: 210 }} />
             <span className={`relative block h-full w-full ${phase === 'singing' ? 'bk-sing' : ''}`} style={{ transformOrigin: '50% 90%' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={figure} alt="コロリン" className={`holo-pic look-arrive relative h-full w-full object-contain transition-opacity duration-500 ${opened && mini ? 'opacity-45' : ''}`} />
+              {figure && <img src={figure} alt="コロリン" className={`holo-pic look-arrive relative h-full w-full object-contain transition-opacity duration-500 ${opened && mini ? 'opacity-45' : ''}`} />}
               {(phase === 'singing' || phase === 'ready') && (
                 <span className="shades-drop absolute left-[22%] right-[22%] top-[30%]" style={{ aspectRatio: '1 / 1' }}>
                   <Shades kind="round" className="h-full w-full" />

@@ -39,11 +39,34 @@ export function ownFigureOrLook(me: { planetFigures?: PlanetFigures | null; look
   return me?.lookChibi ?? me?.lookStandee ?? null;
 }
 
+/** the parts of a member's look a home draws for them (lookOfMe) */
+export interface MeLook {
+  planetFigures?: PlanetFigures | null;
+  lookChibi?: string | null;
+  lookStandee?: string | null;
+  chibiPic?: string | null;
+}
+
+/**
+ * Client 2026-12-04 (a tester saw demo people as themselves on days 5–7): a member's own pictures on a home — their figure
+ * on this planet (ownFigureOrLook), the one dancing out on ▶ and the chibi out of their kororin — always from their own
+ * look: their planet figures, else their look's chibi / standing picture. Never a sample person's: what they do not have
+ * yet is simply not drawn (null). The old chibiPic (M-R262) is only a last resort; new members never get one.
+ */
+export function lookOfMe(me: MeLook | null | undefined, planet: HomePlanet): { figure: string | null; dance: string | null; chibi: string | null } {
+  const saturnChibi = figureFor(me?.planetFigures, 'saturn').url ?? null;
+  return {
+    figure: ownFigureOrLook(me, planet),
+    dance: me?.lookChibi ?? me?.chibiPic ?? saturnChibi ?? me?.lookStandee ?? null,
+    chibi: saturnChibi ?? me?.lookChibi ?? me?.chibiPic ?? null,
+  };
+}
+
 /**
  * Who comes out of your place when ▶ is pressed (Mercury: you dancing; Jupiter: your butterfly). Nobody coming out is to be
  * avoided: without the planet's first choice, the other one (your figure on this planet), else the template's own stand-in.
  */
-export function dancerOf(danceAs: 'dance' | 'figure', me: { figure: string | null; dance?: string | null }, standIn: string): string {
+export function dancerOf(danceAs: 'dance' | 'figure', me: { figure: string | null; dance?: string | null }, standIn: string | null): string | null {
   const first = danceAs === 'figure' ? me.figure : me.dance;
   const second = danceAs === 'figure' ? me.dance : me.figure;
   return first || second || standIn;

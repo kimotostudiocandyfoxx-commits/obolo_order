@@ -70,6 +70,11 @@ export interface TemplateMe {
   dance?: string | null;
   /** Saturn: the chibi that pops out of your kororin (figureFor's chibi) */
   chibi?: string | null;
+  /**
+   * who dances out on ▶ when you have neither a dance nor a figure: the prototype's sample person on the preview pages
+   * (undefined); a real member's home passes null — nobody, never a sample person as them (client 2026-12-04)
+   */
+  standIn?: string | null;
 }
 
 /** what the sky gets from the home (it covers the home while open) */
@@ -840,7 +845,7 @@ export function PlanetTemplateHome({
           cfg={cfg}
           people={playing}
           back={me.back}
-          dancer={dancerOf(cfg.play.danceAs, me, SAMPLE_OWN_FIGURE(planet))}
+          dancer={dancerOf(cfg.play.danceAs, me, me.standIn === undefined ? SAMPLE_OWN_FIGURE(planet) : me.standIn)}
           opener={opener}
           figure={hooks.figure}
           stage={hooks.playStage}

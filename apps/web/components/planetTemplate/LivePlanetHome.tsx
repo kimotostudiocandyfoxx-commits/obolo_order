@@ -8,7 +8,7 @@ import { choicesOf, NO_CHOICES, toggled, unoshiAround, withoutUnoshi, type CastC
 import { planetHooks } from '@/components/planetTemplate/planetHooks';
 import { getApi } from '@/lib/api';
 import { castDayOfMember, isCastPerson, isOrderedMember, withCast } from '@/lib/planetTemplate/castWorks';
-import { ownFigure, ownFigureOrLook, peopleOf } from '@/lib/planetTemplate/people';
+import { lookOfMe, peopleOf } from '@/lib/planetTemplate/people';
 import { emptyHome, liveHomeShows, SAMPLE_OWN_FIGURE, templateSample } from '@/lib/planetTemplate/sample';
 import { samplePast } from '@/lib/planetTemplate/saturn';
 import { apiSky, sampleSky, songOf } from '@/lib/planetTemplate/sky';
@@ -67,7 +67,11 @@ export function LivePlanetHome({
     // state (`orderedAt`); with nobody signed in, the sample's own default (the journey done as an Order; a day: before it)
     const sample = (me: Me | null) => ({
       view: templateSample(planet, Date.now(), { ...(sampleDay ? { day: sampleDay } : {}), ...(me ? { ordered: isOrderedMember(me) } : {}) }),
-      me: { name: me?.displayName || 'ミナト★', figure: ownFigure(me?.planetFigures, planet) ?? SAMPLE_OWN_FIGURE(planet), back: backOf(me), dance: me?.chibiPic ?? SAMPLE_DANCE, chibi: chibiOf(me, true) },
+      // client 2026-12-04: a signed-in member is never shown as the sample person (lookOfMe: their own look or nothing);
+      // the prototype's person only with nobody signed in
+      me: me
+        ? { name: me.displayName || 'ミナト★', ...lookOfMe(me, planet), back: backOf(me), standIn: null }
+        : { name: 'ミナト★', figure: SAMPLE_OWN_FIGURE(planet), back: backOf(me), dance: SAMPLE_DANCE, chibi: chibiOf(me, true) },
       sample: true,
       signedIn: !!me,
     });
@@ -88,9 +92,9 @@ export function LivePlanetHome({
       const cast = (v: PlanetHomeView) => (me ? withCast(v, castDayOfMember(me)) : v);
       if (real === 'empty' || !view) {
         const empty = emptyHome(planet, me?.id ?? 'me', me?.displayName ?? '');
-        return { view: cast(view?.live ? view : empty), me: { name: me?.displayName || empty.owner.name, figure: ownFigureOrLook(me, planet), back: backOf(me), dance: me?.chibiPic ?? null, chibi: chibiOf(me, false) }, sample: false, signedIn: !!me };
+        return { view: cast(view?.live ? view : empty), me: { name: me?.displayName || empty.owner.name, ...lookOfMe(me, planet), back: backOf(me), standIn: null }, sample: false, signedIn: !!me };
       }
-      return { view: cast(view), me: { name: me?.displayName || view.owner.name, figure: ownFigureOrLook(me, planet), back: backOf(me), dance: me?.chibiPic ?? null, chibi: chibiOf(me, false) }, sample: false, signedIn: !!me };
+      return { view: cast(view), me: { name: me?.displayName || view.owner.name, ...lookOfMe(me, planet), back: backOf(me), standIn: null }, sample: false, signedIn: !!me };
     })().then((d) => live && setData(d));
     return () => {
       live = false;

@@ -7,8 +7,7 @@ import { planetHooks } from '@/components/planetTemplate/planetHooks';
 import type { Work as AtelierWork } from '@/components/atelier/work';
 import { dachiWorksOn, inviterWorkOn } from '@/lib/planetTemplate/inviterWork';
 import { getApi } from '@/lib/api';
-import { ownFigure } from '@/lib/planetTemplate/people';
-import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
+import { lookOfMe, ownFigure } from '@/lib/planetTemplate/people';
 import { samplePast } from '@/lib/planetTemplate/saturn';
 import { sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { storyHome, type StoryCastInput, type StoryPlace, type StoryPlanet } from '@/lib/planetTemplate/storyCast';
@@ -87,7 +86,6 @@ export function StoryNewHome({
       live = false;
     };
   }, [planet, place, inviter, until]);
-  const view = useMemo(() => storyHome(planet, place, { neo, inviter, inviterWork, dachiWorks, sent, own }), [planet, place, neo, inviter, inviterWork, dachiWorks, sent, own?.text, own?.title, own?.image]); // eslint-disable-line react-hooks/exhaustive-deps
   const [who, setWho] = useState<Me | null>(null);
   useEffect(() => {
     let live = true;
@@ -99,16 +97,23 @@ export function StoryNewHome({
       live = false;
     };
   }, []);
+  // client 2026-12-04: {neo}'s own figure on their own flown work too (never the sample person's)
+  const ownLook = lookOfMe(who, planet as HomePlanet);
+  const ownFig = planet === 'saturn' ? ownLook.chibi : ownLook.figure;
+  const ownBall = planet === 'saturn' ? ownFigure(who?.planetFigures, 'saturn') : null;
+  const view = useMemo(() => storyHome(planet, place, { neo, inviter, inviterWork, dachiWorks, sent, own, ownFigure: ownFig, ownBall }), [planet, place, neo, inviter, inviterWork, dachiWorks, sent, own?.text, own?.title, own?.image, ownFig, ownBall]); // eslint-disable-line react-hooks/exhaustive-deps
   const p = planet as HomePlanet;
   const me = useMemo<TemplateMe>(() => {
     // the resident's place: no figure of {neo}'s there (the place's own picture stands); {neo}'s place: their figure
     const mine = place === 'neo';
+    const look = lookOfMe(who, p);
     return {
       name: view.owner.name,
-      figure: mine ? (ownFigure(who?.planetFigures, p) ?? SAMPLE_OWN_FIGURE(p)) : SAMPLE_OWN_FIGURE(p),
+      // client 2026-12-04: {neo}'s own look only — never the sample person (lookOfMe: their figure, else their look)
+      ...look,
+      figure: mine ? look.figure : null,
       back: ownBack(who), // client 2026-12-03: their own back only (lib/talk/ownBack.ts)
-      dance: who?.chibiPic ?? '/planets/sample/dance-user.webp',
-      chibi: who?.chibiPic ?? '/planets/sample/chibi-user.webp',
+      standIn: null,
     };
   }, [view.owner.name, who, p, place]);
   // M-R369 (client 2026-11-30): {neo}'s own record holds only what they made and flew — never the sample's pile

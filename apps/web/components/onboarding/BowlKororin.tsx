@@ -10,7 +10,6 @@ import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useHoldRecorder } from '@/lib/dachi/useHoldRecorder';
 import { ownFigure } from '@/lib/planetTemplate/people';
-import { SAMPLE_OWN_FIGURE } from '@/lib/planetTemplate/sample';
 import { singKororin } from '@/lib/saturn/sing';
 import { bargeIn } from '@/lib/voice/barge';
 
@@ -208,7 +207,8 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
   };
   const sayRef = useRef(sayNow);
   sayRef.current = sayNow;
-  const figure = ownFigure(me?.planetFigures, 'saturn') ?? SAMPLE_OWN_FIGURE('saturn');
+  // client 2026-12-04: their own Saturn ball, else their own look (chibi / standing) — never the sample person's ball
+  const figure = ownFigure(me?.planetFigures, 'saturn') ?? me?.lookChibi ?? me?.lookStandee ?? null;
 
   // client 2026-12-03: the mic is tapped on and tapped off (as every other mic); leaving the app still stops the take
   useEffect(() => {
@@ -440,7 +440,7 @@ export function BowlKororin({
                   <span className={`relative block h-full w-full ${phase === 'singing' ? 'bk-sing' : ''}`} style={{ transformOrigin: '50% 90%' }}>
                     <span aria-hidden className="absolute -inset-[18%] rounded-full" style={{ background: 'radial-gradient(circle, rgba(190,240,255,.55), transparent 65%)' }} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={figure} alt="コロリン" className="relative h-full w-full object-contain drop-shadow-[0_0_16px_rgba(160,230,255,.8)]" />
+                    {figure && <img src={figure} alt="コロリン" className="relative h-full w-full object-contain drop-shadow-[0_0_16px_rgba(160,230,255,.8)]" />}
                     {(phase === 'singing' || phase === 'ready') && (
                       <span className="shades-drop absolute left-[22%] right-[22%] top-[30%]" style={{ aspectRatio: '1 / 1' }}>
                         <Shades kind="round" className="h-full w-full" />
