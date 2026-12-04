@@ -15,7 +15,7 @@ describe('M-R401 (client 2026-12-03): days 4–6 — Jupiter, Mercury, Mars as o
   const days: [number, Step[], Step[], string, string, string[]][] = [
     [4, DAY4_LIGHT, DAY4_NEW_HOME, 'jupiter', '大根カイザーが、推しになった', ['D05-S001', 'D05-S002', 'D05-S005', 'D05-S007', 'D05-S009']],
     [5, DAY5_LIGHT, DAY5_NEW_HOME, 'mercury', 'フリージーが、推しになった', ['D06-S001', 'D06-S002', 'D06-S005', 'D06-S006', 'D06-S008']],
-    [6, DAY6_LIGHT, DAY6_NEW_HOME, 'mars', 'ヒポキン、MIKIE⭐︎DRILLが、推しになった', ['D07-S002', 'D07-S003', 'D07-S004', 'D07-S007']],
+    [6, DAY6_LIGHT, DAY6_NEW_HOME, 'mars', 'ヒポキン、MISAKO⭐︎が、推しになった', ['D07-S002', 'D07-S003', 'D07-S004', 'D07-S007']],
   ];
   for (const [day, light, now, planet, bond, ids] of days) {
     it(`day ${day}: plays as the new-home day, its scenes in order, every jump lands, it ends`, () => {

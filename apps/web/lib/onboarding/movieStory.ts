@@ -53,7 +53,7 @@ const clean = (s: string | null | undefined, max = 24) =>
     .trim()
     .slice(0, max);
 /** the first phrase of a text (a line of lyrics, the start of a mutter) */
-const phrase = (s: string | null | undefined, max = 16) => clean((s ?? '').split(/[。！？!?\n、]/).map((x) => x.trim()).find((x) => x.length > 1) ?? '', max);
+const phrase = (s: string | null | undefined, max = 16) => clean((s ?? '').replace(/\[[^\]]*\]/g, '').split(/[。！？!?\n、]/).map((x) => x.trim()).find((x) => x.length > 1) ?? '', max);
 
 /** {bati}'s 2–3 plans (one per material there is, at least two) */
 export function moviePlans(m: MovieMaterial): MoviePlan[] {

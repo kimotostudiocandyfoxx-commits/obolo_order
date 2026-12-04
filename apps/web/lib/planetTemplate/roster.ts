@@ -7,15 +7,15 @@ import type { HomePlanet } from '@obolo/shared';
  *   day 3 土星   スシモン7体（月で出会う）＋たこ焼きブラザー・たこ焼きシスター   9
  *   day 4 木星   大根カイザー                                                  10
  *   day 5 水星   フリージー                                                    11
- *   day 6 火星   ヒポキン・MISAKO⭐︎（M-R407：火星の住人。前は MIKIE⭐︎DRILL）          13
+ *   day 6 火星   ヒポキン（M-R407：MISAKO⭐︎ は絵ができたら加える。前は MIKIE⭐︎DRILL も） 12
  *   day 7 金星   ボスG・ロングG・ハットG                                        16
  *   day 8 冥王星 クロコパトラ                                                   17
  *   day 9 海王星 オニモンク                                                     18
  *   day 10 天王星 MONBAN                                                       19
  *
  * ダチ are KIMORIN⭐︎ and MIKIE⭐︎DRILL (M-R407, client 2026-12-04: she is a ダチ on the Moon from day 2, D03-S008 — before,
- * an oshi of Mars and a ダチ only once an Obolo Order). MISAKO⭐︎ (her mother) is Mars's resident and oshi; until her art
- * is made (design/misako-art-queue.json) she has no works and does not come to the homes (castOn skips who has none).
+ * an oshi of Mars and a ダチ only once an Obolo Order). MISAKO⭐︎ (her mother) is Mars's resident and oshi in the story;
+ * she joins this roster once her art is made (design/misako-art-queue.json: the figures, the chibi, her works).
  * Nobody else is a character of the homes: the
  * earlier sample people (ユウキ, nana, れい, ショウ, ミオ …) are gone (M-R342). The strangers of the sky are not
  * characters — in production they are other members.
@@ -43,7 +43,8 @@ export const ROSTER_DAYS: readonly { day: number; planet: HomePlanet; residents:
   { day: 3, planet: 'saturn', residents: [{ name: 'たこ焼きブラザー', pic: 'brother' }, { name: 'たこ焼きシスター', pic: 'sister' }] },
   { day: 4, planet: 'jupiter', residents: [{ name: '大根カイザー', pic: 'kaiser' }] },
   { day: 5, planet: 'mercury', residents: [{ name: 'フリージー', pic: 'freezy' }] },
-  { day: 6, planet: 'mars', residents: [{ name: 'ヒポキン', pic: 'hipokin' }, { name: 'MISAKO⭐︎', pic: 'misako' }] },
+  // M-R407: MISAKO⭐︎ joins here once her art (figures, chibi, works) is made — until then Mars brings ヒポキン only
+  { day: 6, planet: 'mars', residents: [{ name: 'ヒポキン', pic: 'hipokin' }] },
   { day: 7, planet: 'venus', residents: [{ name: 'ボスG', pic: 'bossg' }, { name: 'ロングG', pic: 'longg' }, { name: 'ハットG', pic: 'hatg' }] },
   { day: 8, planet: 'pluto', residents: [{ name: 'クロコパトラ', pic: 'croco' }] },
   { day: 9, planet: 'neptune', residents: [{ name: 'オニモンク', pic: 'onimonk' }] },
@@ -78,7 +79,7 @@ export function oshiOn(day: number, _ordered = false): RosterPerson[] {
   return [...res.slice(0, 3), ...SUSHIMON, ...res.slice(3)];
 }
 
-/** how many oshi on `day` (the handoff's table, with MISAKO⭐︎ from day 6 — M-R407: 9, 10, 11, 13, 16, 17, 18, 19) */
+/** how many oshi on `day` (the handoff's table — M-R407: MIKIE⭐︎DRILL is a ダチ, MISAKO⭐︎ not yet: 9, 10, 11, 12, 15, 16, 17, 18) */
 export const oshiCount = (day: number, ordered = false): number => oshiOn(day, ordered).length;
 
 /** ダチ of the story: KIMORIN⭐︎ and MIKIE⭐︎DRILL (M-R407: hers from day 2 — `ordered` no longer matters) */

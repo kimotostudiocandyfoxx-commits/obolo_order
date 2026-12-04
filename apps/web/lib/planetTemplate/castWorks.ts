@@ -239,7 +239,7 @@ export function castDayOfMember(me: { journeyDay: number; journeyCompletedAt: st
 export function castOn(o: CastDay): { person: RosterPerson; rel: HomeRel; cast: CastWorks }[] {
   if (o.day < ROSTER_FIRST_DAY) return [];
   const dachi = dachiOf(o.ordered).map((p) => ({ person: p, rel: 'dachi' as HomeRel }));
-  // M-R407: the ダチ are KIMORIN⭐︎ and MIKIE⭐︎DRILL; MISAKO⭐︎ (Mars) has no works yet, so she is skipped below
+  // M-R407: the ダチ are KIMORIN⭐︎ and MIKIE⭐︎DRILL (MISAKO⭐︎ joins the oshi once her art is made)
   const oshi = oshiOn(o.day, o.ordered).map((p) => ({ person: p, rel: 'oshi' as HomeRel }));
   return [...dachi, ...oshi].flatMap((x) => {
     const cast = BY_KEY.get(x.person.pic);

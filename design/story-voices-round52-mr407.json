@@ -1,0 +1,43 @@
+{
+  "note": "M-R407（依頼主 2026-12-04）で新しく入った・変わった台詞（{bati}の行は除く）。KIMORIN と OBOLON は今の声で作れる。MIKIE⭐︎DRILL と MISAKO⭐︎ は design/story-voices.json の chosen にまだいない（そこは触らない）。案：MISAKO⭐︎（ミサコ・ハードトランス、小柄なおばあさん・強くて偉そうでノリで押し切る）には、前に MIKIE 用に選んだ Fish の「陽気なシニア女性」（model a9b1d760c740482cbee9ff294ef1bdad、design/story-voices-round6-mikie.json）が合う。MIKIE⭐︎DRILL はドラマと同じ短く無表情な若い女性の声を新しく選ぶ（依頼主に聞く）。下の chosen は提案で、依頼主の OK のあと story-voices.json に足す。「？？？」の「あら、もう観たの。」は MISAKO⭐︎ の声。名前の入る MIKIE の2行（……{name}。ダチに、なっておく。／……{name}。また、話す。）は MIKIE の声が決まってから name-lines.json に入る。Actions の「Story voices」を only=design/story-voices-round52-mr407.json で回すと、これだけを作る。まだ回していない。",
+  "chosen": {
+    "MISAKO⭐︎": { "fish": "fixed", "model": "a9b1d760c740482cbee9ff294ef1bdad", "label": "陽気なシニア女性（提案）" }
+  },
+  "special": [
+    { "who": "？？？", "text": "あら、もう観たの。", "as": "MISAKO⭐︎", "spec": {} }
+  ],
+  "lines": [
+    { "who": "KIMORIN", "text": "……母さん？" },
+    { "who": "KIMORIN", "text": "……あの方、母に、そっくりでしたね。" },
+    { "who": "MIKIE⭐︎DRILL", "text": "……来た。" },
+    { "who": "MIKIE⭐︎DRILL", "text": "……人違い。" },
+    { "who": "MIKIE⭐︎DRILL", "text": "……MIKIE⭐︎DRILL。" },
+    { "who": "MIKIE⭐︎DRILL", "text": "……{name}。ダチに、なっておく。" },
+    { "who": "KIMORIN", "text": "……その曲、私に、歌わせてもらえませんか。" },
+    { "who": "KIMORIN", "text": "作詞作曲が、あなた。歌が、私。……フィーチャリング、ですね。" },
+    { "who": "KIMORIN", "text": "……そうですか。では、また、いつか。" },
+    { "who": "KIMORIN", "text": "……できました。" },
+    { "who": "KIMORIN", "text": "……おばあさま？" },
+    { "who": "KIMORIN", "text": "いや、どう見ても、私の祖母じゃありませんか。" },
+    { "who": "MISAKO⭐︎", "text": "祖母じゃない。ミサコ・ハードトランスよ。" },
+    { "who": "KIMORIN", "text": "おばあさま、なぜ、火星に、、、どういう仕組みで、、、" },
+    { "who": "MISAKO⭐︎", "text": "仕組みなんて、どうでもいいの。大事なのは、ノリよ。" },
+    { "who": "MISAKO⭐︎", "text": "それから、あんた。名前に、星くらい、付けなさい。地味なのよ。" },
+    { "who": "MISAKO⭐︎", "text": "KIMORIN⭐︎。ほら、売れそうになった。" },
+    { "who": "MISAKO⭐︎", "text": "次は、あんたの番よ。魔法で、ド派手なムービー、作ってきなさい。" },
+    { "who": "MISAKO⭐︎", "text": "作れるか、じゃないの。ノリで、唱えるのよ。" },
+    { "who": "KIMORIN", "text": "3日で、ムービーまで。……祖母に、追いつきそうです。" },
+    { "who": "KIMORIN", "text": "金星。……大根の皇帝に、冠のカバに、祖母。次は、きっと、女王様です。" },
+    { "who": "MIKIE⭐︎DRILL", "text": "……こんばんは。MIKIE⭐︎DRILL。" },
+    { "who": "MIKIE⭐︎DRILL", "text": "……今夜も、ドリル。" },
+    { "who": "KIMORIN", "text": "……私は、もう一度、母と話してきます。" },
+    { "who": "KIMORIN", "text": "そして、母に、言ってやります。" },
+    { "who": "KIMORIN", "text": "OBOLONさん。さっきの、oboloの答えは？" },
+    { "who": "OBOLON", "text": "、、、oboloは、、、ここで作った者たちが、集まる祭りだ。" },
+    { "who": "OBOLON", "text": "、、、まだ、開いていない。" },
+    { "who": "KIMORIN", "text": "……祭り。てっきり、詐欺グループの名前かと。" },
+    { "who": "MIKIE⭐︎DRILL", "text": "……私は、探してる。作る人を。" },
+    { "who": "MIKIE⭐︎DRILL", "text": "……{name}。また、話す。" },
+    { "who": "KIMORIN", "text": "……祭りが、開く日まで。調査は、続けます。" }
+  ]
+}

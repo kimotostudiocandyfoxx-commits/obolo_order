@@ -6,19 +6,18 @@ import { dachiOf, HOME_CAST, oshiCount, oshiOn, residentsBy, ROSTER_DAYS, roster
 import { sampleCast, templateSample } from './sample';
 
 describe('M-R341: the oshi grow by the residents of each planet visited (handoff planets-08, chapter 2)', () => {
-  it('the table: 9 on day 3 … 19 on day 10 (MIKIE⭐︎DRILL from Mars on, M-R351); none before Saturn; all nineteen after the journey', () => {
-    expect([3, 4, 5, 6, 7, 8, 9, 10].map((d) => oshiCount(d))).toEqual([9, 10, 11, 13, 16, 17, 18, 19]);
+  it('the table: 9 on day 3 … 18 on day 10 (M-R407: MIKIE⭐︎DRILL is a ダチ, MISAKO⭐︎ joins with her art); none before Saturn; all eighteen after the journey', () => {
+    expect([3, 4, 5, 6, 7, 8, 9, 10].map((d) => oshiCount(d))).toEqual([9, 10, 11, 12, 15, 16, 17, 18]);
     expect(oshiOn(2)).toEqual([]);
-    expect(oshiCount(11)).toBe(19);
-    expect(oshiCount(12)).toBe(19);
-    // an Obolo Order: she is a ダチ, not one of the oshi
+    expect(oshiCount(11)).toBe(18);
+    expect(oshiCount(12)).toBe(18);
     expect(oshiCount(10, true)).toBe(18);
     expect(oshiOn(10, true).map((p) => p.name)).not.toContain('MIKIE⭐︎DRILL');
     expect(SUSHIMON.map((p) => p.name)).toEqual(['サーぽん', 'ガリみ♡', 'えびすけ', 'ウニまる', 'いかチョロ', 'しゃりお', 'かにぶぅ']);
   });
   it('the planets in the visiting order, each with its residents', () => {
     expect(ROSTER_DAYS.map((d) => `${d.day}:${d.planet}`)).toEqual(['3:saturn', '4:jupiter', '5:mercury', '6:mars', '7:venus', '8:pluto', '9:neptune', '10:uranus']);
-    expect(ROSTER_DAYS.map((d) => d.residents.map((p) => p.name))).toEqual([['たこ焼きブラザー', 'たこ焼きシスター'], ['大根カイザー'], ['フリージー'], ['ヒポキン', 'MIKIE⭐︎DRILL'], ['ボスG', 'ロングG', 'ハットG'], ['クロコパトラ'], ['オニモンク'], ['MONBAN']]);
+    expect(ROSTER_DAYS.map((d) => d.residents.map((p) => p.name))).toEqual([['たこ焼きブラザー', 'たこ焼きシスター'], ['大根カイザー'], ['フリージー'], ['ヒポキン'], ['ボスG', 'ロングG', 'ハットG'], ['クロコパトラ'], ['オニモンク'], ['MONBAN']]);
     expect(rosterDayOf('pluto')).toBe(8);
     expect(rosterDayOf('uranus')).toBe(10);
     expect(residentsBy(8).map((p) => p.name).slice(-1)).toEqual(['クロコパトラ']);
@@ -28,10 +27,10 @@ describe('M-R341: the oshi grow by the residents of each planet visited (handoff
     expect(oshiOn(10)[0].name).toBe('MONBAN');
     expect(oshiOn(3).map((p) => p.name)).toEqual(['たこ焼きシスター', 'たこ焼きブラザー', ...SUSHIMON.map((p) => p.name)]);
     for (let d = 3; d <= 10; d++) expect(new Set(oshiOn(d).map((p) => p.name)).size).toBe(oshiCount(d));
-    expect(oshiOn(6).slice(0, 2).map((p) => p.name)).toEqual(['MIKIE⭐︎DRILL', 'ヒポキン']);
+    expect(oshiOn(6).slice(0, 2).map((p) => p.name)).toEqual(['ヒポキン', 'フリージー']);
   });
-  it('ダチ: KIMORIN⭐︎ only, and MIKIE⭐︎DRILL once an Obolo Order', () => {
-    expect(dachiOf(false).map((p) => p.name)).toEqual(['KIMORIN⭐︎']);
+  it('ダチ: KIMORIN⭐︎ and MIKIE⭐︎DRILL (M-R407: hers from day 2, Order or not)', () => {
+    expect(dachiOf(false).map((p) => p.name)).toEqual(['KIMORIN⭐︎', 'MIKIE⭐︎DRILL']);
     expect(dachiOf(true).map((p) => p.name)).toEqual(['KIMORIN⭐︎', 'MIKIE⭐︎DRILL']);
   });
   it('every oshi has a figure for every planet and a chibi (the story team’s art, cut)', () => {
@@ -49,19 +48,18 @@ describe('M-R342: only the story’s cast is on a home', () => {
       expect(names).toHaveLength(20);
       expect(names).toContain('MIKIE⭐︎DRILL');
       const before = peopleOf(templateSample(planet, Date.now(), { ordered: false })).map((p) => p.name);
-      // M-R351: before Order she is one of the oshi (Mars's resident): KIMORIN⭐︎ and the nineteen
+      // M-R407: a ダチ before Order too
       expect(before).toHaveLength(20);
       expect(before).toContain('MIKIE⭐︎DRILL');
       for (const n of names) expect(HOME_CAST.has(n), n).toBe(true);
       for (const gone of ['ユウキ', 'nana', 'れい', 'ショウ', 'ミオ', 'みお', 'はるか', 'ぽんず', 'kei']) expect(names).not.toContain(gone);
     }
   });
-  it('a day’s sample: that day’s oshi and KIMORIN⭐︎ (MIKIE⭐︎DRILL a ダチ only for an Obolo Order; an oshi from Mars on before)', () => {
-    expect(sampleCast({ day: 3 }).map(([n]) => n)).toEqual(['KIMORIN⭐︎', ...oshiOn(3).map((p) => p.name)]);
+  it('a day’s sample: the ダチ (MIKIE⭐︎DRILL and KIMORIN⭐︎, M-R407) and that day’s oshi', () => {
+    expect(sampleCast({ day: 3 }).map(([n]) => n)).toEqual(['MIKIE⭐︎DRILL', 'KIMORIN⭐︎', ...oshiOn(3).map((p) => p.name)]);
     expect(sampleCast({ day: 8 })).toHaveLength(18);
-    expect(sampleCast({ day: 5 }).map(([n]) => n)).not.toContain('MIKIE⭐︎DRILL');
-    expect(sampleCast({ day: 6 }).find(([n]) => n === 'MIKIE⭐︎DRILL')?.[2]).toBe('oshi');
-    expect(sampleCast({ day: 8 }).filter(([, , rel]) => rel === 'dachi').map(([n]) => n)).toEqual(['KIMORIN⭐︎']);
+    expect(sampleCast({ day: 6 }).find(([n]) => n === 'MIKIE⭐︎DRILL')?.[2]).toBe('dachi');
+    expect(sampleCast({ day: 8 }).filter(([, , rel]) => rel === 'dachi').map(([n]) => n)).toEqual(['MIKIE⭐︎DRILL', 'KIMORIN⭐︎']);
     expect(sampleCast().filter(([, , rel]) => rel === 'dachi').map(([n]) => n)).toEqual(['MIKIE⭐︎DRILL', 'KIMORIN⭐︎']);
     expect(sampleCast().filter(([, , rel]) => rel === 'oshi')).toHaveLength(18);
     const pluto = peopleOf(templateSample('pluto', Date.now(), { day: 8 }));

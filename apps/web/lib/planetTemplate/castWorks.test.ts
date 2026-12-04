@@ -37,8 +37,8 @@ describe('M-R344: the cast’s works on all eight planets are the story team’s
   it('the seven Sushimon, the eleven residents, KIMORIN⭐︎ and MIKIE⭐︎DRILL — twenty with works', () => {
     expect(CAST_WORKS).toHaveLength(20);
     expect(CAST_WORKS.filter((c) => c.group === 'sushimon').map((c) => c.name)).toEqual(SUSHIMON.map((p) => p.name));
-    // M-R351: MIKIE⭐︎DRILL lives on Mars too (in the roster's day 6), her works kept with the ダチ's
-    expect(CAST_WORKS.filter((c) => c.group === 'resident').map((c) => c.name).sort()).toEqual(ROSTER_DAYS.flatMap((d) => d.residents.map((p) => p.name)).filter((n) => n !== 'MIKIE⭐︎DRILL').sort());
+    // M-R407: MIKIE⭐︎DRILL is a ダチ (her works with the ダチ's); MISAKO⭐︎ joins the roster with her art
+    expect(CAST_WORKS.filter((c) => c.group === 'resident').map((c) => c.name).sort()).toEqual(ROSTER_DAYS.flatMap((d) => d.residents.map((p) => p.name)).sort());
     expect(CAST_WORKS.filter((c) => c.group === 'dachi').map((c) => c.name)).toEqual(['KIMORIN⭐︎', 'MIKIE⭐︎DRILL']);
     expect(CAST_WITHOUT_WORKS).toEqual([]);
     expect(castByName('MIKIE⭐︎DRILL')?.key).toBe('mikie');
@@ -185,17 +185,16 @@ describe('M-R341: who comes, by the member’s journey day', () => {
     expect(rosterDayOfMember({ journeyDay: 12, journeyCompletedAt: null })).toBe(10);
   });
 
-  it('before day 3 nobody; then KIMORIN⭐︎ (the only ダチ before Order) and the day’s oshi: 9, 10, 11, 13, 16, 17, 18, 19', () => {
+  it('before day 3 nobody; then the ダチ KIMORIN⭐︎ and MIKIE⭐︎DRILL (M-R407) and the day’s oshi: 9, 10, 11, 12, 15, 16, 17, 18', () => {
     expect(castOn({ day: 2, ordered: false })).toEqual([]);
     const counts = [3, 4, 5, 6, 7, 8, 9, 10].map((day) => castOn({ day, ordered: false }).filter((x) => x.rel === 'oshi').length);
-    expect(counts).toEqual([9, 10, 11, 13, 16, 17, 18, 19]);
+    expect(counts).toEqual([9, 10, 11, 12, 15, 16, 17, 18]);
     for (const day of [3, 6, 10]) {
       const on = castOn({ day, ordered: false });
-      expect(on[0]).toMatchObject({ rel: 'dachi', person: { pic: 'kimorin' } });
-      expect(on.filter((x) => x.rel === 'dachi')).toHaveLength(1);
-      expect(on.slice(1).map((x) => x.person.name)).toEqual(oshiOn(day).map((p) => p.name));
+      expect(on.slice(0, 2).map((x) => [x.rel, x.person.pic])).toEqual([['dachi', 'kimorin'], ['dachi', 'mikie']]);
+      expect(on.slice(2).map((x) => x.person.name)).toEqual(oshiOn(day).map((p) => p.name));
     }
-    // an Obolo Order: MIKIE⭐︎DRILL is a ダチ too, right after KIMORIN⭐︎
+    // an Obolo Order: the same
     expect(castOn({ day: 10, ordered: true }).map((x) => x.person.name)).toEqual(['KIMORIN⭐︎', 'MIKIE⭐︎DRILL', ...oshiOn(10, true).map((p) => p.name)]);
   });
 
@@ -208,15 +207,15 @@ describe('M-R341: who comes, by the member’s journey day', () => {
     expect(out.far).toEqual([stranger]);
     expect(out.own).toEqual([]);
     const people = peopleOf(out);
-    // the real people first (a member who happens to be called サーぽん is a different person: ids differ), then KIMORIN⭐︎, then the oshi
-    expect(people.slice(0, 4).map((p) => p.id)).toEqual(['u-a', 'u-b', 'cast-kimorin', `cast-${oshiOn(4)[0].pic}`]);
-    expect(people).toHaveLength(2 + 1 + 10);
+    // the real people first (a member who happens to be called サーぽん is a different person: ids differ), then the ダチ, then the oshi
+    expect(people.slice(0, 5).map((p) => p.id)).toEqual(['u-a', 'u-b', 'cast-kimorin', 'cast-mikie', `cast-${oshiOn(4)[0].pic}`]);
+    expect(people).toHaveLength(2 + 2 + 10);
     expect(people.filter((p) => p.name === 'サーぽん')).toHaveLength(2);
     for (const p of people.slice(2)) expect(p.works).toHaveLength(1);
     // an empty home on day 3: only the cast
     const first = withCast(emptyHome('saturn', 'me', 'ミナト', now), { day: 3, ordered: false }, now);
     // M-R351: before his star (day 6) his name tag is the plain KIMORIN
-    expect(peopleOf(first).map((p) => p.name)).toEqual(['KIMORIN', ...oshiOn(3).map((p) => p.name)]);
+    expect(peopleOf(first).map((p) => p.name)).toEqual(['KIMORIN', 'MIKIE⭐︎DRILL', ...oshiOn(3).map((p) => p.name)]);
     expect(peopleOf(withCast(emptyHome('saturn', 'me', 'ミナト', now), { day: 6, ordered: false }, now))[0].name).toBe('KIMORIN⭐︎');
     // before the first planet day: nobody (the view is returned as it is)
     const none = emptyHome('saturn', 'me', 'ミナト', now);
@@ -226,7 +225,7 @@ describe('M-R341: who comes, by the member’s journey day', () => {
   });
 });
 
-describe('M-R342 / M-R343: MIKIE⭐︎DRILL is a ダチ only after the member becomes Obolo Order', () => {
+describe('M-R407: MIKIE⭐︎DRILL is a ダチ from day 2 (before: only after the Order, M-R342)', () => {
   const now = Date.parse('2026-11-28T12:00:00Z');
   const member = (o: Partial<{ journeyDay: number; journeyCompletedAt: string | null; orderedAt: string | null }> = {}) => ({ journeyDay: 12, journeyCompletedAt: null, orderedAt: null, ...o });
   const homeOf = (planet: (typeof HOME_PLANETS)[number], me: ReturnType<typeof member>) => withCast(emptyHome(planet, 'me', 'ミナト', now), castDayOfMember(me), now);
@@ -239,16 +238,13 @@ describe('M-R342 / M-R343: MIKIE⭐︎DRILL is a ダチ only after the member be
     expect(castDayOfMember(member({ journeyDay: 5, journeyCompletedAt: null }))).toEqual({ day: 4, ordered: false });
   });
 
-  it('before Order: never a ダチ; an oshi once Mars is behind (M-R351), absent before', () => {
+  it('M-R407: a ダチ before Order too (from day 2), never an oshi', () => {
     for (const planet of HOME_PLANETS) {
-      for (const me of [member(), member({ journeyDay: 10, journeyCompletedAt: '2026-11-28T00:00:00Z' })]) {
+      for (const me of [member(), member({ journeyDay: 10, journeyCompletedAt: '2026-11-28T00:00:00Z' }), member({ journeyDay: 4, journeyCompletedAt: null })]) {
         const v = homeOf(planet, me);
-        expect(v.around.find((w) => w.author.name === 'MIKIE⭐︎DRILL')?.rel, planet).toBe('oshi');
-        expect(v.around.filter((w) => w.rel === 'dachi').map((w) => w.author.name)).toEqual(['KIMORIN⭐︎']);
+        expect(v.around.find((w) => w.author.name === 'MIKIE⭐︎DRILL')?.rel, planet).toBe('dachi');
+        expect(v.around.filter((w) => w.rel === 'oshi').map((w) => w.author.name)).not.toContain('MIKIE⭐︎DRILL');
       }
-      const early = homeOf(planet, member({ journeyDay: 4, journeyCompletedAt: null }));
-      expect(early.around.map((w) => w.author.name), planet).not.toContain('MIKIE⭐︎DRILL');
-      expect(early.around.filter((w) => w.rel === 'dachi').map((w) => w.author.name)).toEqual(['KIMORIN']);
     }
   });
 
@@ -270,14 +266,13 @@ describe('M-R342 / M-R343: MIKIE⭐︎DRILL is a ダチ only after the member be
     }
   });
 
-  it('the story’s places (days 3–10, all before Order): never MIKIE⭐︎DRILL as a ダチ; an oshi from Mars on (not yet at ヒポキン’s studio)', () => {
+  it('the story’s places (days 3–10): MIKIE⭐︎DRILL is never one of the oshi there (M-R407: a ダチ, not on Mars)', () => {
     const order = Object.keys(STORY_HOSTS) as StoryPlanet[];
     for (const planet of order) {
       for (const place of ['host', 'neo'] as const) {
         const v = storyHome(planet, place, { neo: 'ミナト', inviter: 'MIKIE⭐︎DRILL', sent: true }, now);
         const hers = [...v.around, ...v.own].filter((w) => w.author.name === 'MIKIE⭐︎DRILL');
-        const met = order.indexOf(planet) > order.indexOf('mars') || (planet === 'mars' && place === 'neo');
-        expect(hers.map((w) => w.rel), `${planet} ${place}`).toEqual(met ? ['oshi'] : []);
+        expect(hers.filter((w) => w.rel === 'oshi'), `${planet} ${place}`).toEqual([]);
       }
     }
   });
