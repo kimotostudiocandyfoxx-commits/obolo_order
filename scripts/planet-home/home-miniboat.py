@@ -39,8 +39,11 @@ BOXED: list[str] = []
 def key_cut(im: Image.Image, name: str = '') -> Image.Image:
     a = np.asarray(im.convert('RGB'), dtype=np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    greenness = (g - np.maximum(r, b)) / 255
-    candidate = greenness > 0.10
+    # the key colour is the corners' colour: green (round 1) or magenta (round 2)
+    corner = a[:6, :6].reshape(-1, 3).mean(0)
+    magenta = corner[1] < min(corner[0], corner[2])
+    keyness = ((np.minimum(r, b) - g) if magenta else (g - np.maximum(r, b))) / 255
+    candidate = keyness > 0.10
     h, w = candidate.shape
     bgm = np.zeros_like(candidate)
     q = deque()
@@ -61,15 +64,19 @@ def key_cut(im: Image.Image, name: str = '') -> Image.Image:
             if 0 <= ny < h and 0 <= nx < w and candidate[ny, nx] and not bgm[ny, nx]:
                 bgm[ny, nx] = True
                 q.append((ny, nx))
-    # soft edge: background pixels near the subject keep a little alpha by how green they are
     alpha = np.where(bgm, 0.0, 1.0)
-    edge = bgm & (greenness < 0.35)
-    alpha = np.where(edge, np.clip(1 - (greenness - 0.10) / 0.25, 0, 1) * 0.6, alpha)
+    edge = bgm & (keyness < 0.35)
+    alpha = np.where(edge, np.clip(1 - (keyness - 0.10) / 0.25, 0, 1) * 0.6, alpha)
     am = Image.fromarray((alpha * 255).astype(np.uint8), 'L').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7))
     alpha = np.asarray(am, dtype=np.float32) / 255
-    # despill: no green above the larger of red/blue near the edge
-    g2 = np.minimum(g, np.maximum(r, b) + 6)
-    g = np.where(alpha < 0.999, g2, np.minimum(g, np.maximum(r, b) + 30))
+    # despill near the edge: take the key colour's excess out
+    near = alpha < 0.999
+    if magenta:
+        spill = np.clip(np.minimum(r, b) - g - 6, 0, None)
+        r = np.where(near, r - spill, r)
+        b = np.where(near, b - spill, b)
+    else:
+        g = np.where(near, np.minimum(g, np.maximum(r, b) + 6), g)
     out = np.dstack([r, g, b, alpha * 255]).astype(np.uint8)
     img = Image.fromarray(out, 'RGBA')
     border = np.concatenate([alpha[0], alpha[-1], alpha[:, 0], alpha[:, -1]])
@@ -124,9 +131,9 @@ def place(bg: Image.Image, piece: Image.Image, slot, colour: str) -> Image.Image
 def pattern_home(pattern: str) -> Image.Image:
     bg = home_bg()
     for (who, chibi, ship, colour), slot in zip(SAMPLES, SLOTS):
-        if pattern == 'mini':
-            p = DIR / f'mini-{ship}.jpg'
-            piece = composite(key_cut(Image.open(p), f'mini-{ship}'), chibi) if p.exists() else None
+        if pattern in ('mini', 'mini2'):
+            p = DIR / f'{pattern}-{ship}.jpg'
+            piece = composite(key_cut(Image.open(p), f'{pattern}-{ship}'), chibi) if p.exists() else None
         else:
             p = DIR / f'{pattern}-{who}.jpg'
             piece = key_cut(Image.open(p), f'{pattern}-{who}') if p.exists() else None
@@ -157,7 +164,9 @@ def pairing() -> Image.Image:
         x0, y0 = (i % cols) * cell[0], 40 + (i // cols) * cell[1]
         sc = Image.open(SEA / f'sea-{s}.jpg').convert('RGB').resize((tw, th))
         g.paste(sc, (x0 + 4, y0 + 4))
-        p = DIR / f'mini-{s}.jpg'
+        p = DIR / f'mini2-{s}.jpg'
+        if not p.exists():
+            p = DIR / f'mini-{s}.jpg'
         if p.exists():
             m = key_cut(Image.open(p), f'mini-{s}')
             m.thumbnail((160, 160), Image.LANCZOS)
@@ -170,8 +179,8 @@ def pairing() -> Image.Image:
 
 def member_pairs() -> Image.Image:
     """per sample: their player ship, then each pattern's boat close up"""
-    cols = ['klein', 'flash', 'mini', 'kmini']
-    names = {'klein': '一人ずつ klein', 'flash': '一人ずつ Flash', 'mini': 'ミニ船＋合成', 'kmini': 'ミニ船を参照に klein'}
+    cols = ['klein', 'flash', 'mini', 'kmini', 'flash2', 'mini2', 'kmini2']
+    names = {'klein': '1 klein', 'flash': '1 Flash', 'mini': '1 ミニ船＋合成', 'kmini': '1 ミニ船→klein', 'flash2': '2 Flash', 'mini2': '2 ミニ船＋合成', 'kmini2': '2 ミニ船→klein'}
     cw, chh = 210, 230
     g = Image.new('RGB', (cw * (len(cols) + 1), 34 + chh * len(SAMPLES)), (8, 9, 16))
     d = ImageDraw.Draw(g)
@@ -183,8 +192,8 @@ def member_pairs() -> Image.Image:
         sc.thumbnail((cw - 8, chh - 8))
         g.paste(sc, (4, y0 + 4))
         for j, c in enumerate(cols):
-            if c == 'mini':
-                p = DIR / f'mini-{ship}.jpg'
+            if c in ('mini', 'mini2'):
+                p = DIR / f'{c}-{ship}.jpg'
                 piece = composite(key_cut(Image.open(p), ''), chibi) if p.exists() else None
             else:
                 p = DIR / f'{c}-{who}.jpg'
@@ -201,14 +210,19 @@ def member_pairs() -> Image.Image:
 def main():
     out = Path(sys.argv[1])
     tiles = [
-        label(pattern_home('klein'), '1 一人ずつ klein（船＋ミニキャラを参照）', '一人 約0.5円 → 見た目作り 約29.9円'),
-        label(pattern_home('flash'), '2 一人ずつ Flash', '一人 約2.9円 → 約32.3円（30円超え）'),
-        label(pattern_home('mini'), '3 船ごとのミニ船＋ミニキャラを合成', '一人 0円 → 約29.4円'),
-        label(pattern_home('kmini'), '4 ミニ船を参照に klein で一人ずつ', '一人 約0.5円 → 約29.9円'),
+        label(pattern_home('klein'), '1回目 一人ずつ klein', '一人 約0.5円 → 見た目作り 約29.9円'),
+        label(pattern_home('flash'), '1回目 一人ずつ Flash', '一人 約2.9円 → 約32.3円（30円超え）'),
+        label(pattern_home('mini'), '1回目 船ごとのミニ船＋合成', '一人 0円 → 約29.4円'),
+        label(pattern_home('kmini'), '1回目 ミニ船を参照に klein', '一人 約0.5円 → 約29.9円'),
+        label(pattern_home('flash2'), '2回目 一人ずつ Flash（強くデフォルメ）', '一人 約2.9円 → 約32.3円（30円超え）'),
+        label(pattern_home('mini2'), '2回目 ミニ船＋合成', '一人 0円 → 約29.4円'),
+        label(pattern_home('kmini2'), '2回目 ミニ船を参照に klein', '一人 約0.5円 → 約29.9円'),
     ]
-    g = Image.new('RGB', (len(tiles) * W + (len(tiles) - 1) * 8, H + 56), (6, 6, 10))
+    per = 4
+    rows = (len(tiles) + per - 1) // per
+    g = Image.new('RGB', (per * W + (per - 1) * 8, rows * (H + 56) + (rows - 1) * 8), (6, 6, 10))
     for i, t in enumerate(tiles):
-        g.paste(t, (i * (W + 8), 0))
+        g.paste(t, ((i % per) * (W + 8), (i // per) * (H + 64)))
     g.save(out)
     pairing().save(out.with_name(out.stem + '-pairs.png'))
     member_pairs().save(out.with_name(out.stem + '-members.png'))
