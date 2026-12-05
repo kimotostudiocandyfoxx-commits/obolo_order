@@ -44,6 +44,11 @@ def square(im: Image.Image, side: int) -> Image.Image:
     return canvas
 
 
+# the cast painted both ways (cast-* on Flash keeps every character right but small; castk-* on klein draws them big and
+# cute like a member's, but turns some non-human ones into a generic hooded kid): klein kept where it stayed them
+CAST_KLEIN = {'kimorin', 'mikie', 'monban', 'uni', 'hatg', 'ika', 'gari'}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     n = 0
@@ -51,6 +56,9 @@ def main() -> None:
         stem = p.stem
         if not (stem.startswith('boat-') or stem.startswith('cast-')):
             continue
+        k = stem[5:]
+        if stem.startswith('cast-') and k in CAST_KLEIN and (SRC / f'castk-{k}.png').exists():
+            p = SRC / f'castk-{k}.png'
         im = clean(Image.open(p))
         square(im, 512).save(OUT / f'{stem}.webp', 'WEBP', quality=88, alpha_quality=90, method=6)
         n += 1
