@@ -222,6 +222,7 @@ import {
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
+import { autoRecordColour, DAY2_COLOUR_KEY } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
@@ -679,7 +680,9 @@ export class DemoApi implements Api {
     const h = this.s.planetHomes?.[me]?.[planet];
     const f = this.s.follows ?? {};
     const isDachi = (o: string) => ((f[me] ?? []).includes(o) && (f[o] ?? []).includes(me)) || (o === 'demo-inviter' && !!this.s.dachiInviter);
-    const base = { planet, owner: { id: me, name: u?.displayName ?? '' }, lastVisitAt: h?.lastVisitAt ?? null, recordColour: h?.recordColour ?? null };
+    // client 2026-12-05: the record colour is automatic (the day-2 favourite colour, else a stable hash)
+    const recordColour = planet === 'saturn' ? autoRecordColour({ colour: u?.story?.[DAY2_COLOUR_KEY] ?? null, id: me }) : null;
+    const base = { planet, owner: { id: me, name: u?.displayName ?? '' }, lastVisitAt: h?.lastVisitAt ?? null, recordColour };
     // story 2026-11-25: your own goods / books / games once flown (the demo has no dachi of yours making them)
     const mine = (kind: HomeWork['kind'], xs: { id: string; title: string; flownAt?: string | null; text?: string; thumb?: string | null }[]): HomeWork[] =>
       xs.filter((x) => x.flownAt).map((x) => ({ id: x.id, kind, author: { id: me, name: u?.displayName ?? '', pic: u?.puniPic ?? null }, rel: 'own', scope: this.scopeOf(x.id), text: x.text ?? '', title: x.title, url: null, thumbUrl: x.thumb ?? null, flownAt: x.flownAt! }));
@@ -754,10 +757,6 @@ export class DemoApi implements Api {
     } catch {
       throw new ApiError(404, 'NOT_FOUND', 'Unknown choice');
     }
-  }
-  async planetHomeColour(planet: HomePlanet, colour: string) {
-    this.home(planet, { recordColour: colour });
-    return { colour };
   }
   async planetHomeOrder(planet: HomePlanet, ids: string[]) {
     this.home(planet, { order: ids });

@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
-import { isHomePlanet, PlanetHomeColourBody, PlanetHomeOrderBody, type HomePlanet } from '@obolo/shared';
+import { isHomePlanet, PlanetHomeOrderBody, type HomePlanet } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
 import { rateLimit } from '../common/rate-limit';
@@ -48,12 +48,7 @@ export class PlanetHomeController {
     return this.homes.reorder(userId, planetOf(planet), parseBody(PlanetHomeOrderBody, body).ids);
   }
 
-  /** M-R262: the record's colour */
-  @Put('colour')
-  async colour(@UserId() userId: string, @Param('planet') planet: string, @Body() body: unknown) {
-    await rateLimit(this.kv, `home-colour:${userId}`, 60, 600);
-    return this.homes.setColour(userId, planetOf(planet), parseBody(PlanetHomeColourBody, body).colour);
-  }
+  // client 2026-12-05: the record's colour is decided automatically (shared autoRecordColour) — no route to choose it
 
   @Delete('own/:id')
   @HttpCode(204)

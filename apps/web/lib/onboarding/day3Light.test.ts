@@ -111,7 +111,7 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(d[k - 2]).toMatchObject({ t: 'say', who: 'バティ', text: 'なんでもいいから、つぶやいて！　それを、コロリンにするよ！', live: true });
     expect(d[k - 1]).toMatchObject({ t: 'say', who: 'バティ', text: 'なんてつぶやけばいいか、わかんなかったら、「なんてつぶやけばいいかわかんない」って、つぶやいちゃおう！', live: true });
     expect(b.retry.who).toBe('バティ');
-    expect(d.some((s) => s.t === 'atelier' || s.t === 'kororin' || s.t === 'recordcolour')).toBe(false);
+    expect(d.some((s) => s.t === 'atelier' || s.t === 'kororin')).toBe(false);
   });
   it('D04-S007 (client 2026-12-03, M-R400): black after the first kororin, the great hall, OBOLON and KIMORIN on the card and invitations, then the countdown — and the day ends there (no night)', () => {
     const c = at(d, (s) => s.t === 'countdown');

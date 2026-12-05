@@ -428,12 +428,6 @@ export type Step =
       /** M-R352: today's work is in {neo}'s own place once it was sent (any scope: SEND_SCOPE_FLAGS of the planet) */
       sent?: boolean;
     }
-  /**
-   * D04-S005c (M-R263): {neo}'s record's colour, chosen on the first arrival — the record full screen and the six colours
-   * (RECORD_COLOURS); picking one turns the record that colour (saved: PUT /planet-home/saturn/colour) and remembers
-   * f_d04_record_colour. Later it is changed by asking {bati} on the Moon.
-   */
-  | { t: 'recordcolour' }
   /** M-R266: choose your kororin (the 8: colour + face) */
   | { t: 'kororin' }
   /**

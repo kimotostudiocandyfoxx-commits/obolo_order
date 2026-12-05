@@ -72,6 +72,7 @@ export * from './planetWorks';
 export * from './goods';
 export * from './lookSteps';
 export * from './lookGacha';
+export * from './recordColour';
 export * from './lookWish';
 export * from './storyFirst';
 export * from './workScope';

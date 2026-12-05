@@ -1079,9 +1079,6 @@ export class HttpApi implements Api {
   setChangeable(id: string, value: string) {
     return this.req<Awaited<ReturnType<Api['setChangeable']>>>('PUT', `/changeables/${encodeURIComponent(id)}`, { value });
   }
-  planetHomeColour(planet: Parameters<Api['planetHomeColour']>[0], colour: string) {
-    return this.req<{ colour: string }>('PUT', `/planet-home/${planet}/colour`, { colour });
-  }
   oshiList() {
     return this.req<Awaited<ReturnType<Api['oshiList']>>>('GET', '/oshi');
   }

@@ -628,7 +628,6 @@ export interface Api {
   changeables(): Promise<Record<string, string>>;
   setChangeable(id: string, value: string): Promise<ChangeResult>;
   /** M-R262: your record's colour on a planet home (Saturn) */
-  planetHomeColour(planet: HomePlanet, colour: string): Promise<{ colour: string }>;
   /** 推し: who you follow (dachi marked, in by themselves) */
   oshiList(): Promise<HomeOshi[]>;
   /** 〔推す〕 / 外す (a dachi cannot be taken out) */

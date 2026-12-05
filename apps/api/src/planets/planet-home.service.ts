@@ -1,5 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  autoRecordColour,
+  DAY2_COLOUR_KEY,
   CHILD_AGE,
   HOME_FAR_MAX,
   MERCURY_MINI_KEY,
@@ -271,7 +273,12 @@ export class PlanetHomeService {
     if (!me) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'User not found');
     const young = seesOnlyDachi((me.onboarding as { birthYear?: number } | null)?.birthYear ?? null, now);
     const h = await this.home(viewerId, planet);
-    const base = { planet, owner: { id: me.id, name: me.name }, young, lastVisitAt: h?.lastVisitAt?.toISOString() ?? null, recordColour: h?.recordColour ?? null };
+    // client 2026-12-05: the record colour is automatic — from the day-2 favourite colour, else a stable hash (the stored
+    // record_colour of the old picker is no longer read)
+    const story = (me.onboarding ?? {}) as Record<string, unknown>;
+    const pick = typeof story[DAY2_COLOUR_KEY] === 'string' ? (story[DAY2_COLOUR_KEY] as string) : null;
+    const recordColour = planet === 'saturn' ? autoRecordColour({ colour: pick, id: me.id }) : null;
+    const base = { planet, owner: { id: me.id, name: me.name }, young, lastVisitAt: h?.lastVisitAt?.toISOString() ?? null, recordColour };
     const s = storeOf(planet);
     if (!s || !cfg.store) return { ...base, live: false, own: [], around: [], far: [] };
     const kind = cfg.store;

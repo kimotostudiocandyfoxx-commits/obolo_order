@@ -1,12 +1,11 @@
-import { KORORIN_PICS, RECORD_COLOURS, kororinOf, kororinPicId } from './planetHome';
+import { KORORIN_PICS, kororinOf, kororinPicId } from './planetHome';
 import type { HomePlanet } from './planetHomeConfig';
 import { SELF_TALK_TONES, selfTalkTone, TALK_TONES } from './talkTone';
 
 /**
  * M-R263 (docs/story-rewrite/月の工房_作る・直す・残す.md §7): no settings buttons on the planets — the member asks
  * {bati} in the Moon chat, and {bati} changes it. The things {bati} can change, each with its choices and how to read
- * and write it through a store (the API's planet homes; the demo's browser store). Today: Saturn's record colour, the
- * kororin's picture (M-R275) and the member's own bubble colour in the talks (iPad feedback); the other planets' own places add
+ * and write it through a store (the API's planet homes; the demo's browser store). Today: the kororin's picture (M-R275) and the member's own bubble colour in the talks (iPad feedback); the other planets' own places add
  * theirs here (an id, the choices, the words that name it, a getter and a setter).
  */
 export interface ChangeChoice {
@@ -58,36 +57,6 @@ export interface Changeable {
   doneLine(choice: ChangeChoice): string;
   undoneLine(choice: ChangeChoice): string;
 }
-
-const COLOUR_WORDS: Record<string, string[]> = {
-  black: ['黒', 'くろ', 'クロ', 'ブラック'],
-  pink: ['ピンク', '桃', 'もも色'],
-  lavender: ['ラベンダー', '紫', 'むらさき', 'パープル'],
-  mint: ['ミント', '緑', 'みどり', 'グリーン'],
-  gold: ['ゴールド', '金', 'きん色', '黄色', 'きいろ', 'イエロー'],
-  sky: ['空色', 'そら色', '水色', 'みずいろ', '青', 'あお', 'ブルー', 'スカイ'],
-};
-
-export const SATURN_RECORD_COLOUR: Changeable = {
-  id: 'saturn.recordColour',
-  label: '土星のレコード',
-  planet: 'saturn',
-  choices: RECORD_COLOURS.map((c) => ({ id: c.id, name: c.name, words: COLOUR_WORDS[c.id] ?? [c.name], color: c.color })),
-  async get(store) {
-    return (await store.home('saturn'))?.recordColour ?? 'black';
-  },
-  async set(store, value) {
-    if (!RECORD_COLOURS.some((c) => c.id === value)) throw new Error(`not a record colour: ${value}`);
-    await store.setHome('saturn', { recordColour: value });
-  },
-  names: /レコード/,
-  preview: 'saturn-record',
-  askLine: '何色にする？',
-  chip: (c) => `レコードを${c.name}にして`,
-  // M-R263 §7's example, as written
-  doneLine: (c) => `レコード、${c.name}にしたよ！ 土星に行ったら見てみて。`,
-  undoneLine: (c) => `元に戻したよ。レコードは、${c.name}！`,
-};
 
 /** M-R275: the member's kororin — one of the 24 pictures (「コロリンをドヤ顔にして」「コロリンを12番にして」) */
 export const KORORIN_PIC: Changeable = {
@@ -152,7 +121,8 @@ export const TALK_BUBBLE_COLOUR: Changeable = {
   undoneLine: (c) => `元に戻したよ。吹き出しは、${c.name}！`,
 };
 
-export const CHANGEABLES: Changeable[] = [SATURN_RECORD_COLOUR, KORORIN_PIC, TALK_BUBBLE_COLOUR];
+// client 2026-12-05: the Saturn record colour is decided automatically (recordColour.ts) — no longer changed by {bati}
+export const CHANGEABLES: Changeable[] = [KORORIN_PIC, TALK_BUBBLE_COLOUR];
 export const changeableById = (id: string) => CHANGEABLES.find((c) => c.id === id);
 
 /** colours that are not among the choices → the nearest few that are */

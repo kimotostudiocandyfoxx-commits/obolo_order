@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyChange, changeRequest, CHANGEABLES, KORORIN_PIC, SATURN_RECORD_COLOUR, TALK_BUBBLE_COLOUR, type ChangeStore } from './changeables';
+import { applyChange, changeRequest, CHANGEABLES, KORORIN_PIC, TALK_BUBBLE_COLOUR, type ChangeStore } from './changeables';
 import { SELF_TALK_TONES, TALK_TONE_DEFAULT } from './talkTone';
 import { KORORIN_PICS, kororinOf, kororinPicOf } from './planetHome';
 import { changeLines, type ChangeRequest } from './changeables';
@@ -22,36 +22,13 @@ const memStore = () => {
 };
 
 describe('M-R263: what {bati} can change (the registry)', () => {
-  it('Saturn record colour: six choices, black the standard one', () => {
-    expect(CHANGEABLES.map((c) => c.id)).toContain('saturn.recordColour');
-    expect(SATURN_RECORD_COLOUR.choices.map((c) => c.name)).toEqual(['黒', 'ピンク', 'ラベンダー', 'ミント', 'ゴールド', '空色']);
-  });
-  it('reads the request: a choice, the nearest few for one that is not there, or a question', () => {
-    const r1 = changeRequest('土星のレコード、ピンクにして');
-    expect(r1 && 'choice' in r1 && r1.choice.id).toBe('pink');
-    const r2 = changeRequest('レコードを水色に変えて');
-    expect(r2 && 'choice' in r2 && r2.choice.id).toBe('sky');
-    const r3 = changeRequest('レコード、赤がいい');
-    expect(r3 && 'near' in r3 && r3.near.map((c) => c.id)).toEqual(['pink', 'gold', 'lavender']);
-    const r4 = changeRequest('レコードの色を変えたい');
-    expect(r4 && 'ask' in r4).toBe(true);
-    expect(changeRequest('ピンクの曲を作って')).toBeNull();
-    expect(changeRequest('レコード聞きたい')).toBeNull();
-  });
-  it('applies through the store and keeps what it was for 〔元に戻す〕', async () => {
-    const { homes, store } = memStore();
-    const r = await applyChange(store, 'saturn.recordColour', 'pink');
-    expect(r).toEqual({ id: 'saturn.recordColour', from: 'black', to: 'pink' });
-    expect(homes.saturn.recordColour).toBe('pink');
-    // 〔元に戻す〕 is the same change back
-    const back = await applyChange(store, r.id, r.from);
-    expect(back).toEqual({ id: 'saturn.recordColour', from: 'pink', to: 'black' });
-    expect(homes.saturn.recordColour).toBe('black');
-    await expect(applyChange(store, 'saturn.recordColour', 'red')).rejects.toThrow();
+  it('client 2026-12-05: the Saturn record colour is not a changeable any more (it is automatic)', async () => {
+    expect(CHANGEABLES.map((c) => c.id)).not.toContain('saturn.recordColour');
+    expect(changeRequest('土星のレコード、ピンクにして')).toBeNull();
+    expect(changeRequest('レコードの色を変えたい')).toBeNull();
+    const { store } = memStore();
+    await expect(applyChange(store, 'saturn.recordColour', 'pink')).rejects.toThrow();
     await expect(applyChange(store, 'nope', 'pink')).rejects.toThrow();
-  });
-  it('lines: the example of §7 as written', () => {
-    expect(SATURN_RECORD_COLOUR.doneLine(SATURN_RECORD_COLOUR.choices[1])).toBe('レコード、ピンクにしたよ！ 土星に行ったら見てみて。');
   });
 });
 
@@ -76,8 +53,7 @@ describe('M-R275: the kororin is one of 24 pictures', () => {
     const a = changeRequest('コロリンを変えたい');
     expect(a && 'ask' in a && a.item.id).toBe('kororin.pic');
     expect(KORORIN_PIC.offer!(KORORIN_PIC.choices).length).toBeGreaterThan(3);
-    const r = changeRequest('レコードをピンクにして');
-    expect(r && 'choice' in r && r.item.id).toBe('saturn.recordColour');
+    expect(changeRequest('レコードをピンクにして')).toBeNull();
     // every chip reads back as its own choice
     for (const item of CHANGEABLES)
       for (const ch of item.choices) {
@@ -125,8 +101,7 @@ describe('iPad feedback: the bubble colour is a changeable (no picker at the fir
     expect(d && changeLinesNear(d)).toBe('赤は、ないんだ。くすみローズ・杏なら、できるよ！');
     const e = changeRequest('吹き出しの色を変えたい');
     expect(e && 'ask' in e && e.item.id).toBe('talk.bubbleColour');
-    const r = changeRequest('レコードをピンクにして');
-    expect(r && 'choice' in r && r.item.id).toBe('saturn.recordColour');
+    expect(changeRequest('レコードをピンクにして')).toBeNull();
     const k = changeRequest('コロリンをピンクにして');
     expect(k && 'choice' in k && k.item.id).toBe('kororin.pic');
     expect(changeRequest('吹き出しの絵を見せて')).toBeNull();

@@ -26,8 +26,7 @@ import { homeStageAt, layerAt } from '@/lib/onboarding/storyLayers';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '@/lib/planetHomes';
 import { getApi } from '@/lib/api';
 import { neoRecord, takoyakiRecord, TAKOYAKI_BACKDROP } from '@/lib/planetHome/storyHomes';
-import { RecordTint } from '@/components/planetHome/SaturnBallScene';
-import { KORORIN_PICS, kororinPicId, RECORD_COLOURS } from '@obolo/shared';
+import { KORORIN_PICS, kororinPicId } from '@obolo/shared';
 import { KororinPic } from '@/components/planetHome/KororinFace';
 import { DachiVoiceStep } from './DachiVoiceStep';
 import { EggVoiceStep } from './EggVoiceStep';
@@ -2420,18 +2419,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
-      {/* D04-S005c (M-R263): {neo}'s record's colour, chosen once here */}
-      {started && step?.t === 'recordcolour' && (
-        <RecordColourStep
-          key={i}
-          neo={v.neo || v.name || ''}
-          onDone={(c) => {
-            remember('f_d04_record_colour', c);
-            if (!atelierTest) void getApi().planetHomeColour('saturn', c).catch(() => undefined);
-            run(iRef.current + 1);
-          }}
-        />
-      )}
       {/* D04-S004 (M-R366): the first kororin at the Moon temple's water bowl, made and flown for real */}
       {started && step?.t === 'bowl' && !(step.chat && chatRoom) && (() => {
         const face = (who: Speaker) => (who === 'バティ' ? (v.batiFaces?.smile ?? v.batiImage) : spriteUrl(who === 'OBOLON' ? 'obolon' : 'kimorin-sun'));
@@ -3098,38 +3085,3 @@ function KororinStep({ note, onDone }: { note: string; onDone: (pic: number) => 
   );
 }
 
-/** D04-S005c: {neo}'s record big, the six colours under it; a pick turns it that colour softly, then the story goes on */
-function RecordColourStep({ neo, onDone }: { neo: string; onDone: (colour: string) => void }) {
-  const [c, setC] = useState<string | null>(null);
-  return (
-    <div className="absolute inset-0 z-[40] overflow-hidden bg-[#1c1230]" data-testid="record-colour-step">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/planet-home/bg-saturn.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-bottom" />
-      <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: c ? 1 : 0 }}>
-        <RecordTint colour={c} />
-      </div>
-      <div className="pt-safe absolute inset-x-0 top-[38%] text-center">
-        <span className="rounded-full bg-white/90 px-4 py-1.5 text-sm font-black text-[#2a1630] shadow">{neo}のレコード</span>
-      </div>
-      <div className="pb-safe absolute inset-x-0 bottom-6 flex flex-wrap justify-center gap-3 px-6" role="radiogroup" aria-label="レコードの色">
-        {RECORD_COLOURS.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            role="radio"
-            aria-checked={c === x.id}
-            onClick={() => {
-              if (c) return;
-              setC(x.id);
-              setTimeout(() => onDone(x.id), 1100);
-            }}
-            className={`flex flex-col items-center gap-1 text-[11px] font-black text-white [text-shadow:0_1px_4px_rgba(0,0,0,.6)]`}
-          >
-            <span className={`block h-11 w-11 rounded-full border-2 ${c === x.id ? 'border-white ring-4 ring-amber-300' : 'border-white/70'}`} style={{ background: x.color ?? '#141018' }} />
-            {x.name}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
