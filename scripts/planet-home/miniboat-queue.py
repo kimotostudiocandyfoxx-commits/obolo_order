@@ -49,26 +49,31 @@ SHIPS = {
 
 BG = (
     'Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat '
-    'light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, '
-    'no logos.'
+    'light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the '
+    'background. No text, no letters, no logos.'
 )
-SIMPLE = (
-    'very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a '
-    'realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO '
-    'props. Soft anime illustration quality, night lighting. '
+# client 2026-12-05 (changed direction): NOT very simple — the round-2 look the client loved (design/cast/home-miniboat
+# kmini2-*: the player ship's look as a cute deformed mini, the chibi big and cute at the booth), improved: a neutral
+# background cut by the background-removal model (no box, no key colour in the sails), crisper detail, readable small
+LOOK = (
+    'Strongly SUPER-DEFORMED like a chubby premium collectible toy boat: a big round hull, the boat only about 1.5 times '
+    'as long as the character is tall, only the 1-2 signature motifs of the big ship kept and made cute, big readable '
+    'shapes (it is seen small on a phone — keep it clean, not cluttered), premium soft-vinyl toy look (NOT cheap plastic, '
+    'NOT a realistic ship), the same material feel ({mat}) simplified, warm little deck lights and a soft neon glow in '
+    '{col} like the big ship. Crisp clean edges, sharp clean details, high quality anime illustration, night lighting. '
+    "Keep the big ship's own colours on every part (sails, hull, trim). "
 )
 MINI = (
-    'A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it '
-    'one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the '
-    'boat only a little bigger than that character). Hull: {mat}; {acc}. Warm little lights on the DJ booth and a soft '
-    '{col} neon glow line along the rim of the hull. ' + SIMPLE + BG
+    'A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs '
+    '({motifs}); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a '
+    'small chibi character. ' + LOOK + BG
 )
 MEMBER = (
     'Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly '
-    '— the same species and the same face) as a tiny cute chibi DJ standing in THIS little boat (the FIRST reference '
-    'picture: keep the boat exactly the same — shape, colours, lights), behind its DJ booth, hands on the turntable. The '
-    'character about half the height of the whole picture; the boat only a little bigger than the character. Nothing '
-    'else added. ' + BG
+    '— the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the '
+    'FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; '
+    'the character big and cute — about half the height of the whole picture — the boat only a little bigger than the '
+    'character. Crisp clean edges, sharp details. ' + BG
 )
 
 # the residents / KIMORIN / MIKIE: their player ship (apps/web lib/player/ship.ts CAST_SCENES) and their chibi
@@ -87,16 +92,22 @@ SAMPLES = [
 
 
 def main() -> None:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('r2', ROOT / 'scripts/planet-home/home-miniboat-queue.py')
+    r2 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(r2)
     items = []
-    for ship, (mat, col, acc) in SHIPS.items():
-        items.append({'id': f'mini-{ship}', 'model': FLASH, 'prompt': MINI.format(mat=mat, col=col, acc=acc), 'w': 1024, 'h': 1024, 'size': [768, 768], 'always': False})
+    # round 1 (very simple, mini-*): kept only as a record
+    for ship in SHIPS:
+        m, mat, col = r2.SHIPS[ship]
+        items.append({'id': f'boat-{ship}', 'model': FLASH, 'prompt': MINI.format(motifs=m, mat=mat, col=col), 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'apps/web/public/planets/mercury-ship/sea/sea-{ship}.jpg'], 'always': False})
     for who, ref, ship in SAMPLES:
-        items.append({'id': f'test-{who}', 'model': KLEIN, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [768, 768], 'refs': [f'{DIR}/mini-{ship}.jpg', ref], 'always': False})
+        items.append({'id': f'test-{who}', 'model': KLEIN, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boat-{ship}.jpg', ref], 'always': False})
     for k, ship in CAST.items():
         ref = CHIBI.format(k=k)
         if not (ROOT / ref).exists():
             ref = f'apps/web/public/planets/mercury-ship/dj-{k}.webp'
-        items.append({'id': f'cast-{k}', 'model': FLASH, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [768, 768], 'refs': [f'{DIR}/mini-{ship}.jpg', ref], 'always': False})
+        items.append({'id': f'cast-{k}', 'model': FLASH, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boat-{ship}.jpg', ref], 'always': False})
     q = {
         'note': '依頼主 2026-12-05（水星のホーム・決定）：ホームの船はシンプルな小さいボート＋DJブースだけ。色と素材の雰囲気だけ再生画面の船に合わせる。mini=船ごとに一度だけ（Flash）／test=会員の作り方（klein でミニ船にミニキャラを描きこむ）／cast=住人・KIMORIN・MIKIE（Flash で一度だけ）。うすいグレーの背景で描き、背景を取るモデルで切り抜く（<id>.png）。実行：Actions の「UI art」を queue=design/miniboat-art-queue.json。',
         'dir': '../../../' + DIR, 'png': False, 'cut': True, 'always': '', 'redo': [], 'ledger': f'{DIR}/costs.md', 'items': items,
