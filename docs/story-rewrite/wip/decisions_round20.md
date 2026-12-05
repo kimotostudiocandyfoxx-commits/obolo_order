@@ -1767,3 +1767,11 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - The comms voice in part 1 is MISAKO; part 2 ends with her recruiting the audition girl at the venue entrance.
 - The girl is a university student (name TBD). Her camera line becomes "I'd rather sell with what I want to do."
 - The script itself stays in the scratchpad (第6稿).
+
+## MISAKO design (2026-12-05)
+- Look: outfit C2, a long oversized deep wine-red wool coat over a black knit top, with black cat-eye gold-rim sunglasses, layered pearls and a gold trumpet brooch.
+  - Refs: ch-misako-c2, ch-misako-face, ch-misako-face-up.
+  - Her real photo is used only via photos.enc, with her permission.
+- She takes her sunglasses off at the very end (entrance scene), mirroring MIKIE.
+- Voice: a Fish Audio elderly female voice plus a demon effect added locally (pitch down, octave/fifth-down layers, echo), sample #2.
+- The old prj_* MV work folders were deleted from the scratchpad, as the user approved.
