@@ -1,0 +1,610 @@
+{
+ "note": "依頼主 2026-12-05：住人・キモリン・MIKIE の新しい曲（各2曲）のジャケット。Seedream Flash・キャラのちびを見本・正方形・大事なものは真ん中（島と船では丸く切る）・文字なし。",
+ "dir": "../../../design/cast/cast-song-jackets",
+ "png": false,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/cast-song-jackets/costs.md",
+ "items": [
+  {
+   "id": "sapon-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「若返りサーモン・レイヴ」 (Japanese uplifting trance). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: euphoric neon trance rave lights. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sapon.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "sapon-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「川をのぼるポン」 (Japanese melodic trance pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: euphoric neon trance rave lights. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sapon.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "gari-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「リセット♡キッス」 (Japanese kawaii future bass). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: sparkly pastel kawaii hearts and candy. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-gari.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "gari-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「ピンクの角切りハート」 (Japanese bubblegum pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: sparkly pastel kawaii hearts and candy. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-gari.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "ebi-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「ゆでても赤くないっす」 (Japanese chiptune pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: retro 8-bit pixel game sparkles. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-ebi.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "ebi-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「バック走行えびすけ」 (Japanese chiptune dance). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: retro 8-bit pixel game sparkles. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-ebi.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "uni-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「トゲの中のおひさま」 (Japanese lofi hip hop lullaby). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-uni.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "uni-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「海の底のおふとん」 (Japanese ambient lofi). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-uni.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "ika-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「三つのハートのダンディ」 (Japanese smooth funk). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: groovy disco lights and gold. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-ika.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "ika-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「プロテイン・ムーンライト」 (Japanese disco funk). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: groovy disco lights and gold. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-ika.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "shari-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「ひとつぶの宇宙」 (Japanese boom bap hip hop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: street graffiti night, vinyl and boombox. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-shari.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "shari-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「にぎって、ほどけて」 (Japanese chill hip hop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-shari.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "kani-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「よこ歩きロックンロール」 (Japanese punk rock). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: electric guitar sparks and stage lights. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kani.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "kani-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「かたい甲羅のラブソング」 (Japanese pop punk ballad turning upbeat). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: electric guitar sparks and stage lights. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kani.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "brother-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「カリッとトロッとサイファー」 (Japanese hip hop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: street graffiti night, vinyl and boombox. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-brother.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "brother-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「推しを見つけるZE」 (Japanese upbeat hip hop pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: street graffiti night, vinyl and boombox. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-brother.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "sister-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「声にのせる気持ち」 (Japanese lofi R&B). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sister.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "sister-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「鰹節のダンス」 (Japanese jazzy lofi). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sister.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "kaiser-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「辛いのは先っぽダ」 (Japanese hard rock). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: electric guitar sparks and stage lights. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kaiser.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "kaiser-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「おでんの王座」 (Japanese symphonic rock). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: electric guitar sparks and stage lights. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kaiser.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "freezy-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「すき通る時間」 (Japanese ambient lofi). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-freezy.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "freezy-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「フリーズ・ナイト」 (Japanese chillwave). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-freezy.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "hipokin-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「水の底を歩け」 (Japanese cinematic funk). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: groovy disco lights and gold. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hipokin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "hipokin-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「ラストシーンは君が決めろ」 (Japanese funk soul). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: groovy disco lights and gold. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hipokin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "bossg-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「胸をたたくのはあいさつ」 (Japanese boom bap hip hop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: street graffiti night, vinyl and boombox. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-bossg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "bossg-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「ジャングル・ボス・ブルース」 (Japanese blues hip hop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: street graffiti night, vinyl and boombox. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-bossg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "longg-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「からだで聞く音」 (Japanese lofi dub). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-longg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "longg-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「ミキサーの夜明け」 (Japanese chill electronica). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-longg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "hatg-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「照明ひとつで世界がかわる」 (Japanese idol pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: sparkly pastel kawaii hearts and candy. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hatg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "hatg-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「スポットライトの約束」 (Japanese electro pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: magical night colours. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hatg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "croco-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「涙のマダム・ワルツ」 (Japanese elegant waltz pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: elegant ballroom gold and roses. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-croco.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "croco-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「ナイルのティータイム」 (Japanese chamber pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: elegant ballroom gold and roses. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-croco.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "onimonk-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「福も連れてくるのじゃ」 (Japanese chiptune boogie). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: retro 8-bit pixel game sparkles. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-onimonk.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "onimonk-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「修行はゲームじゃ」 (Japanese chiptune rock). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: retro 8-bit pixel game sparkles. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-onimonk.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "monban-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「開くための門」 (Japanese dark ambient hip hop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: calm misty moonlight. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "monban-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「夜番のララバイ」 (Japanese lofi ambient). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: soft dreamy night colours, gentle glow. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "kimorin-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「発明はすべて大正解」 (Japanese funk pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: groovy disco lights and gold. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "kimorin-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「コスモスを見つけよ」 (Japanese space funk). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: groovy disco lights and gold. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "mikie-2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「人生はドリル」 (Japanese disco funk). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: groovy disco lights and gold. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "mikie-3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A square music single cover artwork for the Japanese song titled 「ダチになっておく」 (Japanese funk pop). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. Mood: groovy disco lights and gold. Composition: the character and the main motif in the CENTRE of the square, nothing important near the corners or edges (the cover is also shown cropped to a circle). No text, no letters, no logos, no title, no watermark, no frame or border.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false
+  }
+ ]
+}

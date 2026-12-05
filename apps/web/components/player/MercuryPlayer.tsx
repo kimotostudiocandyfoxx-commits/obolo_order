@@ -16,7 +16,7 @@ import { coverBox, sceneOfSong, type SceneLook } from "@/lib/player/ship";
 import { TRACK_SETTLE_MS, TRACK_SPACING, dragOutcome, easeOut, rubber, slideAt, trackSlots } from "@/lib/player/shipTrack";
 import { DISC_SETTLE_MS, settleAt, spinOn } from "@/lib/player/disc";
 import { SHIP_KEYFRAMES } from "./ShipArt";
-import { CONTROL_KEYFRAMES, GlowProgress, MAGIC_ROUND, MAGIC_SERIF, TimeLabels, TransportButtons, tint } from "./controls";
+import { CONTROL_KEYFRAMES, GlowProgress, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
 
 /**
  * Client 2026-12-05 (水星, decided: sail-less, painted with the sea, the jacket as a round record): the song player. The
@@ -145,8 +145,7 @@ function Buttons({
   return (
     <div className="w-full" data-testid="mercury-buttons">
       <div className="mx-auto w-full max-w-[320px]">
-        <GlowProgress sec={sec} duration={duration} color={color} onSeek={radio.seek} playing={playing} testId="mercury-progress" />
-        <TimeLabels sec={sec} duration={duration} className="-mt-1" />
+        <SeekBar sec={sec} duration={duration} color={color} onSeek={radio.seek} playing={playing} testId="mercury-progress" />
       </div>
       <div className="mt-1">
         <TransportButtons

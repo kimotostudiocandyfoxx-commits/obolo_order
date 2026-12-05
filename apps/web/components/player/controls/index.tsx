@@ -190,6 +190,7 @@ export function GlowProgress({
   onSeek,
   playing = false,
   testId,
+  onScrub,
 }: {
   sec: number;
   duration: number | null | undefined;
@@ -197,9 +198,15 @@ export function GlowProgress({
   onSeek?: (sec: number) => void;
   playing?: boolean;
   testId?: string;
+  /** while the playhead is dragged: where it is (seconds); null when let go — so the time row can follow the finger */
+  onScrub?: (sec: number | null) => void;
 }) {
   const bar = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<number | null>(null);
+  const [drag, setDragState] = useState<number | null>(null);
+  const setDrag = (v: number | null) => {
+    setDragState(v);
+    onScrub?.(v);
+  };
   const d = duration && duration > 0 ? duration : 0;
   const shown = drag ?? sec;
   const pct = d ? Math.min(100, (shown / d) * 100) : 0;
@@ -258,6 +265,20 @@ export function GlowProgress({
           transition: drag == null ? 'left .25s linear, width .15s, height .15s' : 'width .15s, height .15s',
         }}
       />
+    </div>
+  );
+}
+
+/**
+ * the bar and the time row together (client 2026-12-05): while the playhead is dragged, the elapsed time follows the
+ * finger, not the song
+ */
+export function SeekBar({ sec, duration, color, onSeek, playing = false, testId, className = '' }: { sec: number; duration: number | null | undefined; color: string; onSeek?: (sec: number) => void; playing?: boolean; testId?: string; className?: string }) {
+  const [scrub, setScrub] = useState<number | null>(null);
+  return (
+    <div className={className}>
+      <GlowProgress sec={sec} duration={duration} color={color} onSeek={onSeek} playing={playing} testId={testId} onScrub={setScrub} />
+      <TimeLabels sec={scrub ?? sec} duration={duration} className="-mt-1" />
     </div>
   );
 }
