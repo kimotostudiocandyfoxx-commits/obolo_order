@@ -1,0 +1,326 @@
+{
+ "note": "依頼主 2026-12-05（水星のホーム）：全員、船の正面（見る人のほう）を向いて DJ。DJ ブースは甲板に横向きに置き、前の面がカメラを向く。boatf=空のミニ船の描き直し（Flash）／testf=会員の作り方（klein）／castf=住人・KIMORIN・MIKIE（Flash・キャラを大きく）／castkf=klein 版。うすいグレーの背景で描き、背景を取るモデルで切り抜く。実行：Actions の「UI art」を queue=design/miniboat-front-art-queue.json。boatf を先に回してから、残りを回す（参照に boatf を使うため）。",
+ "dir": "../../../design/cast/miniboat",
+ "png": false,
+ "cut": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/miniboat/costs.md",
+ "items": [
+  {
+   "id": "boatf-01",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-01.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-02",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-02.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-03",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-03.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-04",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-04.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-06",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-06.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-07",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-07.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-08",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-08.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-09",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-09.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-10",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-10.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-11",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-11.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-12",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-12.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-13",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-13.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-14",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-14.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-16",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-16.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-17",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-17.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-18",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-18.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-19",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-19.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-20",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-20.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-21",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-21.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-22",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-22.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "boatf-23",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle of the deck. The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from its side. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No record discs floating, no extra objects, no people. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boat-23.jpg"
+   ],
+   "always": false
+  }
+ ]
+}
