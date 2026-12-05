@@ -5,6 +5,7 @@ import { shipSceneOf } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getApi } from "@/lib/api";
+import { RoomButtons } from "./RoomButtons";
 import { firstFocus, focusAfterDrag, islandBox, islandLayoutOf, islandPicture, islandZoom, isSwipeDown, recordAt, RECORD_SIZE, RECORD_STEP } from "@/lib/player/island";
 import type { DiscCenter, DiscEffects } from "@/lib/player/vinyl";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
@@ -252,8 +253,9 @@ export function IslandRoom({
                 type="button"
                 className={`absolute flex flex-col items-center ${q ? "pointer-events-none" : ""}`}
                 style={{
-                  left: px(at.x) - d / 2,
-                  top: py(at.y) - d * 0.92,
+                  // client 2026-12-05: every record (and its title) stays inside the visible area — landscape crops the pier
+                  left: Math.min(Math.max(px(at.x) - d / 2, 4), areaW - d - 4),
+                  top: Math.min(py(at.y) - d * 0.92, size.h - d - 34),
                   width: d,
                   opacity: at.opacity * (q ? 0 : 1),
                   zIndex: 10 - Math.round(Math.abs(k - focus)),
@@ -333,15 +335,28 @@ export function IslandRoom({
           data-testid="island-strip"
         >
           {strip.people.map((p) => (
-            <button key={p.id} type="button" className={`flex w-[54px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="island-strip-person">
+            <button key={p.id} type="button" className={`flex w-[58px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="island-strip-person">
               <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${glow}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
                 {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
               </span>
-              <span className="w-full truncate text-center text-[10px] text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }}>
+              {/* client 2026-12-05: long names (MIKIE⭐︎DRILL) on two lines, not cut to 「MIKIE★D…」 */}
+              <span className="line-clamp-2 w-full text-center text-[10px] leading-[1.15] break-all text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }}>
                 {p.mine ? "じぶん" : p.name}
               </span>
             </button>
           ))}
+        </div>
+      )}
+
+      {/* client 2026-12-05: the person's other rooms (シアター・ラジオ局・図書館・ゲームセンター, trip order, only the ones with works) */}
+      {!land && (
+        <div
+          className="absolute inset-x-0 z-30 flex justify-center px-3 transition-opacity duration-500"
+          style={{ top: `calc(max(12px, env(safe-area-inset-top)) + ${strip && strip.people.length > 1 ? 118 : 50}px)`, opacity: q ? 0 : 1, pointerEvents: q ? "none" : undefined }}
+          onPointerDown={(e) => e.stopPropagation()}
+          data-testid="island-rooms"
+        >
+          <RoomButtons personId={personId} name={name} mine={mine} exclude={["mercury"]} className="flex flex-wrap justify-center gap-2" />
         </div>
       )}
 
@@ -400,6 +415,9 @@ export function IslandRoom({
                     {songs.length ? `${songs.length}曲のレコード` : "まだ曲がありません"}
                   </span>
                 </span>
+              </div>
+              <div onPointerDown={(e) => e.stopPropagation()} data-testid="island-rooms">
+                <RoomButtons personId={personId} name={name} mine={mine} exclude={["mercury"]} className="flex flex-wrap gap-2" />
               </div>
               {songs.length > 0 && (
                 <button type="button" className="flex items-center gap-4 rounded-2xl p-2 text-left" style={{ background: "rgba(255,255,255,.05)", border: `1px solid ${tint(glow, 0.28)}` }} onClick={() => (setFocus(songs.length - 1), play(songs.length - 1))} data-testid="island-panel-latest">

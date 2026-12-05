@@ -701,11 +701,17 @@
 .profList .blank {
   background: rgba(255, 255, 255, 0.25);
 }
+/* client 2026-12-05: long names (MIKIE⭐︎DRILL, 大根カイザー) on two lines instead of 「MIKIE★D…」 */
 .profList span {
-  max-width: 54px;
+  max-width: 60px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  word-break: break-all;
+  line-height: 1.15;
+  text-align: center;
 }
 .profList button.cur {
   color: #fff;
@@ -1157,5 +1163,60 @@
   .ksh.dropIn,
   .play.beckon {
     animation: none;
+  }
+}
+
+/*
+ * client 2026-12-05 (水星のホーム): always eight — a played boat sails away to the nearer side with its wake, and the
+ * next one sails in from there (PlanetTemplateHome sailAway; the figure itself keeps its drift, the inside moves)
+ */
+.fig[data-leave] > *,
+.fig[data-enter] > * {
+  will-change: transform, opacity;
+}
+.fig[data-leave="l"] > * {
+  animation: sailOutL 1.1s cubic-bezier(0.55, 0, 0.8, 0.4) forwards;
+}
+.fig[data-leave="r"] > * {
+  animation: sailOutR 1.1s cubic-bezier(0.55, 0, 0.8, 0.4) forwards;
+}
+.fig[data-enter="l"] > * {
+  animation: sailInL 1.3s cubic-bezier(0.15, 0.6, 0.3, 1) both;
+}
+.fig[data-enter="r"] > * {
+  animation: sailInR 1.3s cubic-bezier(0.15, 0.6, 0.3, 1) both;
+}
+.fig[data-leave] .wake,
+.fig[data-enter] .wake {
+  transform: scaleX(1.8);
+  opacity: 1;
+}
+.fig[data-leave] {
+  pointer-events: none;
+}
+@keyframes sailOutL {
+  0% { transform: translateX(0) rotate(0); opacity: 1; }
+  25% { transform: translateX(-12px) rotate(-3deg); opacity: 1; }
+  100% { transform: translateX(-75vw) rotate(-2deg); opacity: 0; }
+}
+@keyframes sailOutR {
+  0% { transform: translateX(0) rotate(0); opacity: 1; }
+  25% { transform: translateX(12px) rotate(3deg); opacity: 1; }
+  100% { transform: translateX(75vw) rotate(2deg); opacity: 0; }
+}
+@keyframes sailInL {
+  0% { transform: translateX(-75vw) rotate(-2deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: translateX(0) rotate(0); opacity: 1; }
+}
+@keyframes sailInR {
+  0% { transform: translateX(75vw) rotate(2deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: translateX(0) rotate(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fig[data-leave] > *,
+  .fig[data-enter] > * {
+    animation-duration: 0.01s;
   }
 }

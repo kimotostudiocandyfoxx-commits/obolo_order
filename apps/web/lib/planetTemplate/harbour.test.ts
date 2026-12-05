@@ -10,11 +10,11 @@ describe('the home’s mini boats (HARBOUR_SPOTS)', () => {
     [844, 390],
   ];
 
-  it('nine places, front 2 / middle 3 / back 4, farther = smaller and higher', () => {
-    expect(HARBOUR_MAX).toBe(9);
+  it('eight places, front 2 / middle 3 / back 3, farther = smaller and higher', () => {
+    expect(HARBOUR_MAX).toBe(8);
     expect(HARBOUR_SPOTS.filter((s) => s[3] === 2)).toHaveLength(2);
     expect(HARBOUR_SPOTS.filter((s) => s[3] === 1)).toHaveLength(3);
-    expect(HARBOUR_SPOTS.filter((s) => s[3] === 0)).toHaveLength(4);
+    expect(HARBOUR_SPOTS.filter((s) => s[3] === 0)).toHaveLength(3);
     for (const s of HARBOUR_SPOTS)
       for (const t of HARBOUR_SPOTS)
         if (s[3] < t[3]) {

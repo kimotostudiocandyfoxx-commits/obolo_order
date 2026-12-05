@@ -130,6 +130,30 @@ export function replace<P>(c: Crowd<P>, gone: (p: P) => boolean): Crowd<P> {
 }
 
 /**
+ * Client 2026-12-05 (水星のホーム): the home keeps its number of people — the ones whose song was played sail away, each
+ * slot is taken by the one who has waited longest (the front of the queue), and the ones who left join the END of the
+ * queue (so they come back only after everyone else has had a turn). Nobody waiting: they stay (no empty sea).
+ */
+export function rotate<P>(c: Crowd<P>, gone: (p: P) => boolean): Crowd<P> {
+  if (!c.queue.length || !c.seats.some((s) => gone(s.person))) return c;
+  const seats = [...c.seats];
+  const queue = [...c.queue];
+  const left: P[] = [];
+  let next = c.next;
+  for (let at = 0; at < seats.length; at++) {
+    const st = seats[at];
+    if (!gone(st.person)) continue;
+    // someone who left in this same round does not come straight back in
+    const k = queue.findIndex((p) => !left.includes(p));
+    if (k < 0) break;
+    const [first] = queue.splice(k, 1);
+    left.push(st.person);
+    seats[at] = { person: first, slot: st.slot, n: next++ };
+  }
+  return { seats, queue: [...queue, ...left], next };
+}
+
+/**
  * Client 2026-12-01 (Saturn): what has been heard — a work's id → when (a counter or a time: larger is later). Shared by
  * the floor and ▶'s groove, so neither plays again what the other already played while something new is left.
  */

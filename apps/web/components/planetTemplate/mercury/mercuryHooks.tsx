@@ -152,7 +152,34 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
       </>
     ),
     personFigure: mercuryShip,
+    useLeavers: usePlayedLeave,
   };
+}
+
+/**
+ * client 2026-12-05 (水星のホーム): everyone whose song was played (the one tapped, and the others ⏭ / a song ending picked)
+ * sails away once the full player is closed — also later, while the songs go on under the mini-bar — so the home always
+ * shows eight and new people keep sailing in
+ */
+function usePlayedLeave(leave: (ids: string[]) => void) {
+  const r = useRadio();
+  const told = useRef(new Set<string>());
+  const leaveRef = useRef(leave);
+  leaveRef.current = leave;
+  useEffect(() => {
+    if (!r.queue.length) {
+      told.current.clear();
+      return;
+    }
+    if (r.open) return;
+    const ids = r.queue
+      .slice(0, r.i + 1)
+      .map((q) => q.maker.id)
+      .filter((id) => !told.current.has(id));
+    if (!ids.length) return;
+    ids.forEach((id) => told.current.add(id));
+    leaveRef.current(ids);
+  }, [r.open, r.i, r.queue]);
 }
 
 /**

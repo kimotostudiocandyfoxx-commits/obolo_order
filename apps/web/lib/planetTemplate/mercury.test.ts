@@ -47,17 +47,17 @@ describe('02 §1 Mercury’s ships: the sea lanes of MSLOT (back 2, middle 3, fr
     expect(laneOf(9)).toBe(MSLOT[2]);
   });
 
-  it('Mercury’s config: the home’s harbour (client 2026-12-05), nine at once, the rest wait', () => {
+  it('Mercury’s config: the home’s harbour (client 2026-12-05), eight at once, the rest wait', () => {
     const cfg = templateConfig('mercury');
     expect(cfg.motion.kind).toBe('sail');
-    expect(cfg.motion.max).toBe(9);
+    expect(cfg.motion.max).toBe(8);
     expect(templateConfig('jupiter').motion).toBe(driftMotion);
     const people = peopleOf(templateSample('mercury'));
     // the sample is an Obolo Order: MIKIE⭐︎DRILL, KIMORIN⭐︎ and the 18 oshi
     expect(people.length).toBe(20);
     const c = seat(people, cfg.motion.max);
-    expect(c.seats).toHaveLength(9);
-    expect(c.queue).toHaveLength(11);
+    expect(c.seats).toHaveLength(8);
+    expect(c.queue).toHaveLength(12);
   });
 
   it('a ship starts in its lane at the prototype’s place, sails left or right (odd slots left), faster when nearer', () => {

@@ -30,6 +30,7 @@ import {
   nextWork,
   refill,
   replace,
+  rotate,
   seat,
   type Crowd,
 } from "@/lib/planetTemplate/layout";
@@ -123,7 +124,19 @@ export interface TemplateHooks {
   }) => ReactNode;
   /** a person's own drawing on the home in place of their figure picture (Mercury: their ship with their DJ, client 2026-12-04); null: the usual figure */
   personFigure?: (p: HomePerson, i: number) => ReactNode | null;
+  /**
+   * client 2026-12-05 (水星のホーム): the home keeps its number — the people whose songs were played sail away and the
+   * ones waiting longest sail in (layout rotate). The hook reports who was played (the player's ⏭ picks others too).
+   */
+  useLeavers?: (leave: (ids: string[]) => void) => void;
 }
+
+/** how long a boat takes to sail away / in (ms) */
+const SAIL_OUT_MS = 1100;
+const SAIL_IN_MS = 1300;
+
+/** which way a boat sails off / comes from: the nearer side of the screen */
+const sailSide = (b: Body | undefined, W: number): "l" | "r" => ((b?.x ?? W) < W / 2 ? "l" : "r");
 
 // M-R395: "shut" (the work opened closed again), "played" (▶'s view closed), "land" (a continent landed on in the sky)
 export type HomeEvent = "open" | "play" | "sky" | "profile" | "shut" | "played" | "land";
@@ -228,6 +241,36 @@ export function PlanetTemplateHome({
     seat(people, motion.max),
   );
   useEffect(() => setCrowd(seat(people, motion.max)), [people, motion]);
+  // client 2026-12-05 (水星のホーム): the ones played sail away, the next sail in (seat n's leaving / entering)
+  const [leaving, setLeaving] = useState<ReadonlySet<number>>(() => new Set());
+  const [entering, setEntering] = useState<ReadonlySet<number>>(() => new Set());
+  const crowdRef = useRef(crowd);
+  crowdRef.current = crowd;
+  const leavingRef = useRef(leaving);
+  leavingRef.current = leaving;
+  const sailAway = useCallback((ids: string[]) => {
+    const c = crowdRef.current;
+    if (!c.queue.length) return;
+    const go = c.seats.filter((st) => ids.includes(st.person.id) && !leavingRef.current.has(st.n)).map((st) => st.n);
+    if (!go.length) return;
+    leavingRef.current = new Set([...leavingRef.current, ...go]);
+    setLeaving((l) => new Set([...l, ...go]));
+    setTimeout(() => {
+      setCrowd((cur) => {
+        const next = rotate(cur, (p) => ids.includes(p.id));
+        const before = new Set(cur.seats.map((st) => st.n));
+        const fresh = next.seats.filter((st) => !before.has(st.n)).map((st) => st.n);
+        if (fresh.length) {
+          setEntering((e) => new Set([...e, ...fresh]));
+          setTimeout(() => setEntering((e) => new Set([...e].filter((n) => !fresh.includes(n)))), SAIL_IN_MS);
+        }
+        return next;
+      });
+      setLeaving((l) => new Set([...l].filter((n) => !go.includes(n))));
+    }, SAIL_OUT_MS);
+  }, []);
+  const noLeavers = useCallback((leave: (ids: string[]) => void) => void leave, []);
+  (hooks.useLeavers ?? noLeavers)(sailAway);
 
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ W: 390, H: 844 });
@@ -518,6 +561,11 @@ export function PlanetTemplateHome({
     setOpened((o) => {
       if (o?.seatN != null) {
         const gone = o.person.id;
+        // Mercury keeps its number: the one opened sails away and the next sails in (sailAway)
+        if (hooks.useLeavers) {
+          setTimeout(() => sailAway([gone]), 200);
+          return null;
+        }
         // the one opened leaves; the next in the queue comes into its slot (nobody left at all: all heard)
         setTimeout(
           () =>
@@ -539,7 +587,7 @@ export function PlanetTemplateHome({
       }
       return null;
     });
-  }, [cfg.play.doneLine, toast, floor]);
+  }, [cfg.play.doneLine, toast, floor, hooks.useLeavers, sailAway]);
 
   // --- the sky: pinch in (or ctrl + wheel on a computer) goes up; the first visit says how, once (M-R295) ---------
   // M-R395: the story's first Saturn visit flies up too, once the story allows it (story.sky)
@@ -776,6 +824,8 @@ export function PlanetTemplateHome({
                 else els.current.delete(st.n);
               }}
               className={`${s.fig}${dropOf(st.n)?.cls ?? ""}`}
+              data-leave={leaving.has(st.n) ? sailSide(b, size.W) : undefined}
+              data-enter={entering.has(st.n) ? sailSide(b, size.W) : undefined}
               data-row={b?.row ?? motion.slotRow(st.slot)}
               data-flip={b?.flip ? "1" : "0"}
               data-motion={motion.kind}

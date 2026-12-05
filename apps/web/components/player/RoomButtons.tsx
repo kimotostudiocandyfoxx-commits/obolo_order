@@ -42,14 +42,14 @@ const BTN: Record<RoomPlanet, string> = {
  * each only once that person has a work of its kind. `known`: the works a home's profile already has for its planet
  * (the other planets are loaded: GET /planet-home/<planet>/person/:id).
  */
-export function RoomButtons({ personId, name, mine = false, known, className = '' }: { personId: string; name: string; mine?: boolean; known?: { planet: string; works: readonly HomeWork[] }; className?: string }) {
+export function RoomButtons({ personId, name, mine = false, known, className = '', exclude = [] }: { personId: string; name: string; mine?: boolean; known?: { planet: string; works: readonly HomeWork[] }; className?: string; /** rooms not to offer here (the island page leaves out its own island) */ exclude?: readonly RoomPlanet[] }) {
   const [works, setWorks] = useState<Partial<Record<RoomPlanet, readonly HomeWork[]>>>(() =>
     known && (ROOM_PLANETS as readonly string[]).includes(known.planet) ? { [known.planet as RoomPlanet]: known.works } : {},
   );
   useEffect(() => {
     let live = true;
     for (const p of ROOM_PLANETS) {
-      if (known?.planet === p) continue;
+      if (known?.planet === p || exclude.includes(p)) continue;
       getApi()
         .planetPerson(p, personId)
         .then((v) => live && setWorks((w) => ({ ...w, [p]: v.works })))
@@ -59,7 +59,7 @@ export function RoomButtons({ personId, name, mine = false, known, className = '
       live = false;
     };
   }, [personId, known?.planet]);
-  const shown = roomsToShow(Object.fromEntries(Object.entries(works).map(([k, v]) => [k, v?.length ?? 0])) as Partial<Record<RoomPlanet, number>>);
+  const shown = roomsToShow(Object.fromEntries(Object.entries(works).map(([k, v]) => [k, v?.length ?? 0])) as Partial<Record<RoomPlanet, number>>).filter((p) => !exclude.includes(p));
   if (!shown.length) return null;
   return (
     <div className={className || 'flex flex-wrap items-center gap-2'} data-testid="room-buttons">

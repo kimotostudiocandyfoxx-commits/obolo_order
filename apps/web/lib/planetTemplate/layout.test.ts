@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_PLANETS } from '@obolo/shared';
 import { templateConfig } from './config';
-import { DRAG_START_PX, dropAt, HOME_MAX, isDrag, JSLOT, planetAtSlide, pressEnd, replace, rowAt, seat, sizeAt, slotOf } from './layout';
+import { DRAG_START_PX, dropAt, HOME_MAX, isDrag, JSLOT, planetAtSlide, pressEnd, replace, rotate, rowAt, seat, sizeAt, slotOf } from './layout';
 import { figureOfAuthor, peopleOf } from './people';
 import { templateSample } from './sample';
 
@@ -121,5 +121,38 @@ describe('the people: one figure each, from figureFor (author.figure / Saturn’
     for (const p of HOME_PLANETS) expect(templateConfig(p).place.x).toBeGreaterThan(0.6);
     expect(Math.abs(templateConfig('saturn').introMs - 2300)).toBeLessThan(50);
     expect(templateConfig('jupiter').accent).toBe('#b6e36b');
+  });
+});
+
+describe('rotate (client 2026-12-05, 水星のホーム: keep the number on the home)', () => {
+  const ten = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
+  it('the played one sails away, the longest waiting comes into its slot, the one who left goes to the end of the queue', () => {
+    let c = seat(ten, 8);
+    expect(c.queue).toEqual(['i', 'j']);
+    c = rotate(c, (p) => p === 'c');
+    expect(c.seats.map((s) => s.person)).toEqual(['a', 'b', 'i', 'd', 'e', 'f', 'g', 'h']);
+    expect(c.seats[2]).toMatchObject({ slot: 2, n: 8 });
+    expect(c.queue).toEqual(['j', 'c']);
+  });
+  it('several at once (⏭ played others): each slot filled, none of them comes straight back', () => {
+    const c = rotate(seat(ten, 8), (p) => p === 'a' || p === 'b');
+    expect(c.seats.map((s) => s.person)).toEqual(['i', 'j', 'c', 'd', 'e', 'f', 'g', 'h']);
+    expect(c.queue).toEqual(['a', 'b']);
+    // three gone but only two waiting: the third stays rather than one who just left coming back at once
+    const d = rotate(seat(ten, 8), (p) => ['a', 'b', 'c'].includes(p));
+    expect(d.seats.map((s) => s.person)).toEqual(['i', 'j', 'c', 'd', 'e', 'f', 'g', 'h']);
+    expect(d.queue).toEqual(['a', 'b']);
+  });
+  it('nobody waiting, or nobody played on the home: nothing changes (the sea never empties)', () => {
+    const few = seat(['a', 'b', 'c'], 8);
+    expect(rotate(few, (p) => p === 'a')).toBe(few);
+    const c = seat(ten, 8);
+    expect(rotate(c, (p) => p === 'zz')).toBe(c);
+  });
+  it('round and round: after everyone had a turn the first ones come back', () => {
+    let c = seat(ten, 8);
+    for (const p of ['a', 'b', 'c']) c = rotate(c, (x) => x === p);
+    expect(c.queue).toEqual(['b', 'c']);
+    expect(c.seats.map((s) => s.person)).toContain('a');
   });
 });

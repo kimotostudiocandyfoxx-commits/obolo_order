@@ -102,7 +102,8 @@ export function sailMotion(sea: Sea = HOME_SEA, startX: (slot: number) => number
 
 /**
  * Client 2026-12-05 (水星のホーム): the home's mini boats are big enough to read on a phone and spread over the sea with
- * depth — nine places in three rows (front 2, middle 3, back 4; farther = smaller and higher), filled in an order that
+ * depth — eight places in three rows (front 2, middle 3, back 3; farther = smaller and higher; client 2026-12-05: always
+ * eight on the home, a played one sails away and the next sails in — layout rotate), filled in an order that
  * looks spread out with only a few, chosen so that neighbours' boats never overlap (each boat's picture is ~85 % wide and
  * ~92 % tall of its square). The boats stay at their places and only drift a little (no wrapping round the edges, which
  * made them bunch at the sides). More people than places wait in the queue and come in when one is opened.
@@ -113,12 +114,11 @@ export const HARBOUR_SPOTS: readonly HarbourSpot[] = [
   [0.5, 0.75, 0.78, 1],
   [0.27, 0.905, 1, 2],
   [0.73, 0.905, 1, 2],
-  [0.37, 0.615, 0.58, 0],
-  [0.63, 0.615, 0.58, 0],
+  [0.39, 0.615, 0.58, 0],
+  [0.66, 0.615, 0.58, 0],
   [0.16, 0.75, 0.78, 1],
   [0.84, 0.75, 0.78, 1],
   [0.12, 0.615, 0.58, 0],
-  [0.88, 0.615, 0.58, 0],
 ];
 export const HARBOUR_MAX = HARBOUR_SPOTS.length;
 /** the home's figure slot (PlanetTemplateHome .fig: 104 × 120, its centre at the body, the mini 1.6× its width at the bottom) */

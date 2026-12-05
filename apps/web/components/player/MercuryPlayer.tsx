@@ -37,12 +37,15 @@ export function SyncedLyrics({
   color,
   onSeek,
   compact = false,
+  pending = false,
 }: {
   lines: readonly SongLyricLine[];
   sec: number;
   color: string;
   onSeek: (t: number) => void;
   compact?: boolean;
+  /** the song's words are still loading (client 2026-12-05: 「（歌詞のない曲）」 flashed while サーぽん's song loaded) */
+  pending?: boolean;
 }) {
   const area = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
@@ -61,6 +64,7 @@ export function SyncedLyrics({
       ),
     );
   }, [cur, lines]);
+  if (!lines.length && pending) return <div className="h-full" data-testid="mercury-lyrics" data-pending="1" />;
   if (!lines.length)
     return (
       <div
@@ -510,7 +514,7 @@ export function MercuryPlayer() {
           begin(e, true);
         }}
       >
-        <SyncedLyrics lines={lyrics} sec={r.sec} color={color} onSeek={radio.seek} compact={!land} />
+        <SyncedLyrics lines={lyrics} sec={r.sec} color={color} onSeek={radio.seek} compact={!land} pending={!r.song || r.song.id !== q.work.id} />
       </div>
       <div className="px-6">
         <Buttons playing={r.playing} color={color} sec={r.sec} duration={duration} />
