@@ -1,33 +1,72 @@
 {
-  "note": "M-R407（依頼主 2026-12-04）：火星（6日目）の住人と山場の MV は MISAKO⭐︎（ミサコ・ハードトランス。MIKIE の母・KIMORIN の祖母・ハードトランスのアーティスト）。今は仮の絵（apps/web/public/onboarding/misako.webp の光の人影、misako-mv-thumb.webp）で代用している。見た目（台本 P03/c01.md の素材）：小柄なおばあさん・白い光の衣・うっすらと後光・手のひらの小さな水晶・丸いサングラス・宙に浮く。描いた絵は design/cast/misako/<id>.jpg に置く。misako-stand は緑の背景の立ち絵（切り抜いて apps/web/public/onboarding/misako.webp に。Stage.tsx CHAR misako の位置を合わせる）、misako-mv-thumb は MV のサムネ（720×1280 に書き出して apps/web/public/onboarding/misako-mv-thumb.webp）、d6-mars-white は町じゅうの塔の画面がいっせいに白く光る所（今は前の s/d6-mars-pink を使っている。720×1280 で apps/web/public/onboarding/s/d6-mars-white.jpg に書き出し、days456.ts の still を差し替える）。MISAKO の曲・MV（はじまり約10秒→曲 約1分→おわり約10秒）・声（「ミサコ・ハードトランス」と読む）は、これから作る（物語セッション）。実行：Actions の「UI art」を queue=design/misako-art-queue.json で（まだ回していない）。",
-  "dir": "../../../design/cast/misako",
-  "png": true,
-  "always": "Vertical 9:16 frame for a premium Japanese anime feature film, in exactly the look of the reference pictures: cinematic photoreal-painterly 3DCG, soft plush and porcelain textures, physically plausible light, crisp detail, shallow depth of field, film-grade composition. No text, no letters, no numbers, no writing, no logos, no watermark anywhere.",
-  "redo": [],
-  "items": [
-    {
-      "id": "misako-stand",
-      "w": 1152,
-      "h": 2048,
-      "size": [1080, 1920],
-      "refs": ["apps/web/public/onboarding/mikie.webp", "apps/web/public/onboarding/misako.webp"],
-      "prompt": "A full-length standing picture on a flat pure green background (#00ff00), the whole figure in frame with space around it: MISAKO, a small, round, cheerful old lady (KIMORIN's grandmother, the mother of the woman in the first picture — a family likeness in the face), floating a little above the ground. Long soft robe made of white light, a faint halo of light behind her head, white hair in a neat bun, round black sunglasses, a small clear crystal glowing in her open right palm. Proud, a little bossy smile, chin up. The second picture is only a rough placeholder of the pose: paint her properly in the film's look. No shadow on the green."
-    },
-    {
-      "id": "misako-mv-thumb",
-      "w": 1152,
-      "h": 2048,
-      "size": [1080, 1920],
-      "refs": ["apps/web/public/onboarding/mikie-drill-thumb.webp"],
-      "prompt": "The thumbnail of a hard-trance music video, in the same film look as the reference: a small old lady of white light (white robe of light, faint halo, round black sunglasses, a glowing crystal in her palm) floats high above a red Martian future city of towers whose walls are all screens, white strobe light and shafts of light around her, particles of light, a huge glow behind her like a stage. Seen from below, powerful and fun. No text."
-    },
-    {
-      "id": "d6-mars-white",
-      "w": 1152,
-      "h": 2048,
-      "size": [1080, 1920],
-      "refs": ["apps/web/public/onboarding/s/d6-mars-pink.jpg"],
-      "prompt": "The same place and composition as the reference picture: the Martian city of towers whose walls and bridges are all screens — but every screen is lighting up at once in pure white (not pink), showing a big countdown 3, 2, 1 as simple glowing shapes without readable numbers, the red sand below glowing white in their light. No people."
-    }
-  ]
+ "note": "依頼主 2026-12-05：MISAKO⭐︎ のデザインは依頼主の絵（design/cast/misako/ref.jpg）。アプリの絵柄（MIKIE⭐︎DRILL の立ち絵・ちびと同じタッチ）で、物語の立ち絵・ちび・火星のUFOの姿・MVのサムネを描く。うすいグレーの背景で描き、背景を取るモデルで切り抜く。実行：Actions の「UI art」を queue=design/misako-art-queue.json。水星の船の場面とミニ船は design/misako-ship-art-queue.json（ちびの後）。",
+ "dir": "../../../design/cast/misako",
+ "png": false,
+ "cut": true,
+ "always": "No text, no letters, no numbers, no logos, no watermark anywhere.",
+ "redo": [],
+ "ledger": "design/cast/misako/costs.md",
+ "items": [
+  {
+   "id": "misako-stand",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "refs": [
+    "design/cast/misako/ref.jpg",
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "MISAKO: a small elderly Japanese woman (about 80) with a gentle, confident smile; glossy black hair (a few grey strands) pulled up in a high neat bun; dark cat-eye sunglasses with thin gold frames; a long, loose burgundy (wine-red) wool coat over a black top and wide black trousers; chunky black boots; a long three-strand pearl necklace; a small gold trumpet brooch on the coat's left lapel. Keep EXACTLY this design from the FIRST reference picture (face, hair, sunglasses, coat, pearls, brooch, colours). Paint her as a full-length standing character picture in EXACTLY the illustration style of the SECOND reference picture (MIKIE: semi-realistic caricature anime illustration, slightly big head, soft painterly shading, clean edges) - she is MIKIE's mother, so a gentle family likeness. Standing, facing the viewer, one hand in the coat pocket, the other relaxed; proud, cheerful, a bit bossy. The whole figure in frame with space around it, on a plain flat light grey background, no shadow, no floor."
+  },
+  {
+   "id": "misako-chibi",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/misako/ref.jpg",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "prompt": "MISAKO: a small elderly Japanese woman (about 80) with a gentle, confident smile; glossy black hair (a few grey strands) pulled up in a high neat bun; dark cat-eye sunglasses with thin gold frames; a long, loose burgundy (wine-red) wool coat over a black top and wide black trousers; chunky black boots; a long three-strand pearl necklace; a small gold trumpet brooch on the coat's left lapel. Keep EXACTLY this design from the FIRST reference picture (face, hair, sunglasses, coat, pearls, brooch, colours). Draw her as a cute chibi mini character (big head, small body, about 2.5 heads tall) in EXACTLY the style of the SECOND reference picture (MIKIE's chibi), happy, one arm raised in a cheerful pose. The whole figure centred with space around it, on a plain flat light grey background, no shadow, no floor."
+  },
+  {
+   "id": "misako-fig-mars",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/misako/ref.jpg",
+    "apps/web/public/planets/sample/fig-mars-mikie.webp"
+   ],
+   "prompt": "MISAKO: a small elderly Japanese woman (about 80) with a gentle, confident smile; glossy black hair (a few grey strands) pulled up in a high neat bun; dark cat-eye sunglasses with thin gold frames; a long, loose burgundy (wine-red) wool coat over a black top and wide black trousers; chunky black boots; a long three-strand pearl necklace; a small gold trumpet brooch on the coat's left lapel. Keep EXACTLY this design from the FIRST reference picture (face, hair, sunglasses, coat, pearls, brooch, colours). Draw her like the SECOND reference picture's composition and style: the chibi version of her sitting in a small round flying saucer (UFO) - the saucer in deep burgundy with gold trim and a few warm gold lights - waving, seen slightly from above. The whole thing centred with space around it, on a plain flat light grey background, no shadow, no floor."
+  },
+  {
+   "id": "misako-mv-thumb",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1080,
+    1920
+   ],
+   "cut": false,
+   "refs": [
+    "design/cast/misako/ref.jpg",
+    "apps/web/public/onboarding/mikie-drill-thumb.webp"
+   ],
+   "prompt": "MISAKO: a small elderly Japanese woman (about 80) with a gentle, confident smile; glossy black hair (a few grey strands) pulled up in a high neat bun; dark cat-eye sunglasses with thin gold frames; a long, loose burgundy (wine-red) wool coat over a black top and wide black trousers; chunky black boots; a long three-strand pearl necklace; a small gold trumpet brooch on the coat's left lapel. Keep EXACTLY this design from the FIRST reference picture (face, hair, sunglasses, coat, pearls, brooch, colours). The thumbnail of her hard-trance music video, in the same illustration look as the SECOND reference picture: she stands on a glowing ring stage high above a red-violet Martian future city of crystal spires whose walls are all screens, strobe lights and white beams around her, particles of light, a huge glow behind her like a festival stage, her coat flaring. Seen from slightly below, powerful and fun."
+  }
+ ]
 }
