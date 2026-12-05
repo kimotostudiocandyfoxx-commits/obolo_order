@@ -1740,3 +1740,9 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - Lean now holds until the gatling, which starts 1 s later (47.63) with a 0.5 s cross-dissolve.
 - Barrels (48.70–49.20) and bottles (49.20–49.67) absorb the shift.
 - The toe cut uses the start of its clip, at normal speed, before the camera spin picks up.
+
+## OP v22 (2026-12-05)
+- The pose cuts are back on the chanted hai x4 beats, about 0.1 s early: freeze 45.13, fling 45.47, toe 45.83, lean 46.17.
+- The popup runs up to 45.13.
+- The gatling stays at 47.63, with the cross-dissolve.
+- The lean cut uses material 1 s later (from 1.8 s into its clip).
