@@ -154,8 +154,8 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
  * player ship with them DJing at its booth (lib/player/ship miniLookOf), bobbing with a small wake and a soft glow of the
  * ship's light colour; the boat a little bigger than the chibi. Costs nothing per song.
  */
-/** a home mini's width against the home's figure slot (104 px): ×1.3 ≈ 135 px at the middle lane on a phone */
-export const HOME_SHIP_SCALE = 1.3;
+/** a home mini's width against the home's figure slot (104 px): ×1.6 ≈ 130 px at the middle lane (×0.78) on a phone */
+export const HOME_SHIP_SCALE = 1.6;
 
 export function mercuryShip(p: HomePerson): ReactNode {
   const w = p.works[0];
