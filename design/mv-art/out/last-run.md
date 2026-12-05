@@ -1,6 +1,7 @@
-# UI art — 2026-12-05T06:03:35.734Z
+# UI art — 2026-12-05T06:48:05.675Z
 
-bytedance:seedream@5.0-flash / 2枚 / 約6円
+bytedance:seedream@5.0-flash / 3枚 / 約9円
 
-- ✅ mikiemv/d/op-u82c-aerial-scale
-- ✅ mikiemv/d/op-u82d-aerial-scale
+- ✅ mikiemv/d/ch-misako-a
+- ✅ mikiemv/d/ch-misako-b
+- ✅ mikiemv/d/ch-misako-c
