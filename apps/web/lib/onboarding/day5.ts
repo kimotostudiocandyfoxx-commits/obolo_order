@@ -2,7 +2,7 @@ import type { Step } from './script';
 import { DAY5_LIGHT } from './days456';
 import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
-import { D5_NEW, D5_STAMP, d5Island, journeyNotes, withNewHomes } from './newHomeScenes';
+import { D5_STAMP, d5Island, journeyNotes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
 import { kimorinBack } from './kimorinBack';
 
@@ -183,8 +183,6 @@ export const DAY5_BEFORE: Step[] = journeyNotes(5, DAY5_OLD);
  */
 /** M-R401 (client 2026-12-03): days 4–6 as one block, in day 3's shape (lib/onboarding/days456.ts) */
 export const DAY5_NEW_HOME: Step[] = DAY5_LIGHT;
-/** the day as written before M-R401 (kept for reference; not played) */
-export const DAY5_BEFORE_MR401: Step[] = journeyNotes(5, withNewHomes(DAY5_OLD, D5_NEW));
 
 /** the day as played: its steps of before, unchanged, until mercury's switch is on */
 export const DAY5: Step[] = planetHomeIsNew('mercury', PLANET_HOMES_ENV) ? DAY5_NEW_HOME : DAY5_BEFORE;

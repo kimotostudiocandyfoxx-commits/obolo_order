@@ -2,7 +2,7 @@ import type { Step } from './script';
 import { DAY6_LIGHT } from './days456';
 import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
-import { D6_MIKIE_MOON, D6_NEW, D6_NIGHT, D6_STUDIOS, D6_STUDIOS_FROM, d6Studio, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
+import { D6_MIKIE_MOON, D6_NIGHT, d6Studio, journeyNotes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
 import { kimorinBack } from './kimorinBack';
 
@@ -163,8 +163,6 @@ export const DAY6_BEFORE: Step[] = journeyNotes(6, DAY6_OLD);
  */
 /** M-R401 (client 2026-12-03): days 4–6 as one block, in day 3's shape (lib/onboarding/days456.ts) */
 export const DAY6_NEW_HOME: Step[] = DAY6_LIGHT;
-/** the day as written before M-R401 (kept for reference; not played) */
-export const DAY6_BEFORE_MR401: Step[] = journeyNotes(6, withNewHomes(replaceStretch(DAY6_OLD, 'D07-S002', D6_STUDIOS, { from: D6_STUDIOS_FROM }), D6_NEW));
 
 /** the day as played: its steps of before, unchanged, until mars's switch is on */
 export const DAY6: Step[] = planetHomeIsNew('mars', PLANET_HOMES_ENV) ? DAY6_NEW_HOME : DAY6_BEFORE;

@@ -160,33 +160,6 @@ export const D3_SUSHIMON: Step[] = [
 ];
 
 // ───────────────────────────── day 4: Jupiter ─────────────────────────────
-export const D4_NEW: Record<string, Step[]> = {
-  // D05-S005 蝶の森：大根カイザーの木（その人の場所）。まわりに、ダチと推しの蝶
-  'D05-S005': [
-    { t: 'scene', id: 'D05-S005' },
-    { t: 'bgm', track: 'jupiter-play' },
-    { t: 'still', image: 's/jupiter-forest' }, // 見わたすかぎりの大森林。一本一本の木の幹に、小さな扉と名札
-    { t: 'caption', text: '木星の、蝶の森' },
-    { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-    { t: 'say', who: '大根カイザー', text: '木星は、命が宿る星ダ。' },
-    { t: 'say', who: '大根カイザー', text: '木星には、一人に一本、自分の木があるダ。' },
-    { t: 'say', who: '大根カイザー', text: 'ダチや、推している人がアートを飛ばすと、蝶になって、自分の木のまわりに、飛んでくるダ。' },
-    { t: 'say', who: '大根カイザー', text: '君が見た風景だったり、今日食べたご飯だったり。そんな何気ない日常でも、命を宿し、蝶になって、思い出になっていくのダ。' },
-    { t: 'say', who: '大根カイザー', text: '百聞は、一見にしかず、ダ。触ってみるダ。' },
-    { t: 'notice', text: '蝶をタップすると、その蝶のアートが大きく見られます' },
-    // 新しいホーム：大根カイザーの木。丸いサングラスの蝶（KIMORIN⭐︎、『プリプリ・ボカン』）が舞っている
-    { t: 'home', planet: 'jupiter', place: 'host' },
-    { t: 'sprite', image: ['kaiser1', 'kimorin-sun'] },
-    // 蝶が一羽、パタパタと目の前を横切る。KIMORINがタップすると、知らない誰かのアート（夕焼けの湖の写真）が、大きく広がる
-    { t: 'say', who: 'KIMORIN', text: '……百聞は、一見にしかず。いい言葉ですね。今日から、私の言葉にしましょう。' },
-    { t: 'say', who: '大根カイザー', text: '蝶は、88時間、飛んだら、その人の木へ帰っていくダ。' },
-    { t: 'sprite', image: '@bati' },
-    { t: 'say', who: 'バティ', text: '工房に行こう！' },
-  ],
-  // D05-S008b {neo}の木とマイアトリエ（M-R352: 工房のスクリーンで）
-  'D05-S008b': d4Atelier(true),
-};
-
 /**
  * D05-S008b (M-R352): Jupiter on Bluena's screen on the workshop's wall — KIMORIN's butterfly at 大根カイザー's tree, {neo}'s
  * tree, the door into {neo}'s マイアトリエ. `home`: the planet's new home opens for the door (the day on the new homes);
@@ -237,32 +210,6 @@ export const D4_STAMP: Step[] = [
 ];
 
 // ───────────────────────────── day 5: Mercury ─────────────────────────────
-export const D5_NEW: Record<string, Step[]> = {
-  // D06-S005 音楽の船の海：フリージーの島（その人の場所）。まわりに、ダチと推しの音船
-  'D06-S005': [
-    { t: 'scene', id: 'D06-S005' },
-    { t: 'bgm', track: 'mercury-play' },
-    { t: 'still', image: 's/mercury-port' }, // 見わたすかぎりの海に、小さな島が点々。どの島にも、小さな家と桟橋と名札
-    { t: 'caption', text: '水星の、音楽の船の海' },
-    { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
-    { t: 'say', who: 'フリージー', text: '水星には、一人に一つ、自分の島がある。' },
-    { t: 'say', who: 'フリージー', text: 'ダチや、推してる人が曲を飛ばすと、音船になって、自分の島のまわりに、やってくる。' },
-    { t: 'say', who: 'フリージー', text: '実はな、音に乗っけると、100倍のパワーを持つ。' },
-    { t: 'say', who: 'KIMORIN', text: '百倍。根拠は？' },
-    { t: 'say', who: 'フリージー', text: '聴けば、わかる。' },
-    { t: 'notice', text: '船をタップすると、その船の曲が聴けます（押した時だけ鳴ります）' },
-    // 新しいホーム：フリージーの島。帆に『プリプリ・ボカン』の船（KIMORIN⭐︎）
-    // 帆に、知らない誰かのジャケット（青い空の写真）の船が一隻、近づいてくる。KIMORINがタップすると、明るくて、軽い曲
-    { t: 'home', planet: 'mercury', place: 'host' },
-    { t: 'sprite', image: ['freezy', 'kimorin-sun'] },
-    { t: 'say', who: 'フリージー', text: '船は、88時間、島のまわりを回ったら、その人の島へ帰っていく。' },
-    { t: 'sprite', image: '@bati' },
-    { t: 'say', who: 'バティ', text: '工房に行こう！' },
-  ],
-  // D06-S007b {neo}のマイアイランド（M-R352: 工房のスクリーンで）
-  'D06-S007b': d5Island(true),
-};
-
 /** D06-S007b (M-R352): Mercury on Bluena's screen on the workshop's wall — KIMORIN's ship, {neo}'s island, マイアイランド */
 export function d5Island(home: boolean): Step[] {
   return [
@@ -391,27 +338,6 @@ export const D6_MIKIE_MARS: Step[] = [
 ];
 
 // ───────────────────────────── day 6: Mars ─────────────────────────────
-/** D07-S002 from 「火星は、映像の星だ。」 on (the flight and the arrival before it stay the day's own steps) */
-export const D6_STUDIOS: Step[] = [
-  { t: 'say', who: 'ヒポキン', text: '火星は、映像の星だ。' },
-  { t: 'say', who: 'ヒポキン', text: '火星には、一人に一つ、自分のスタジオがある。' },
-  { t: 'say', who: 'ヒポキン', text: 'ダチや、推してるやつが映像を飛ばすと、そいつがUFOに乗って、自分のスタジオの空へ、飛んでくる。' },
-  { t: 'se', sound: 'knock' }, // 指をパチン。ヒポキンのスタジオの空に、小さなUFOが何機も、すいすい飛んでいる
-  { t: 'bgm', track: 'mars-play' },
-  { t: 'notice', text: 'UFOをタップすると、UFOがBluenaの光で、空にその人の映像を映します' },
-  // 新しいホーム：ヒポキンのスタジオ。金色の滑り台のマークのUFO（KIMORIN⭐︎）
-  // UFOが一機、すいっと近づく。KIMORINがタップすると、空いっぱいに、知らない誰かの映像（夜の海辺を、自転車で走る一本）
-  { t: 'home', planet: 'mars', place: 'host' },
-  { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
-  { t: 'say', who: 'ヒポキン', text: 'UFOは、88時間、飛んだら、そいつのスタジオへ帰る。' },
-  { t: 'sprite', image: '@bati' },
-  { t: 'say', who: 'バティ', text: '工房に行こう！' },
-];
-export const D6_NEW: Record<string, Step[]> = {
-  // D07-S005b {neo}のマイシアター（M-R352: 工房のスクリーンで）
-  'D07-S005b': d6Studio(true),
-};
-
 /** D07-S005b (M-R352): Mars on Bluena's screen on the workshop's wall — KIMORIN's UFO, {neo}'s studio, マイシアター */
 export function d6Studio(home: boolean): Step[] {
   return [
@@ -509,9 +435,6 @@ export const D6_NIGHT: Step[] = [
   { t: 'caption', text: 'また明日' },
   { t: 'end' },
 ];
-
-/** D07-S002's steps of before from 「火星は、映像の星だ。……見てみろ。」 to the scene's end are replaced by D6_STUDIOS */
-export const D6_STUDIOS_FROM = '火星は、映像の星だ。……見てみろ。';
 
 // ───────────────────────────── day 7: Venus ─────────────────────────────
 /** D07V-S003 from 「ここは、ラジオの星だ。」 on (the flight and the arrival before it stay the day's own steps) */
