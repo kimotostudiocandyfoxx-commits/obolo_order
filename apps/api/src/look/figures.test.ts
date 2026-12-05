@@ -80,11 +80,11 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     await s.make({ userId: 'u1', origin: 'https://api' });
     expect(new Set(painted.map((p) => p.f))).toEqual(new Set(PAINTED_PLANET_FIGURES));
     expect(painted.some((p) => p.f === 'mercury')).toBe(false);
-    expect(painted).toHaveLength(8);
+    expect(painted).toHaveLength(7);
     for (const p of painted) expect(p.model).toBe(p.f === 'saturnChibi' ? 'runware:400@4' : 'alibaba:qwen-image@2.1-turbo');
     // the look first, then the style references (the lab's): none for the chibi, the dot ball, three butterfly cells
     const refs = Object.fromEntries(painted.map((p) => [p.f, p.refs]));
-    expect(refs).toMatchObject({ saturnChibi: 1, saturnBall: 2, jupiter: 4, mars: 4, neptune: 4 });
+    expect(refs).toMatchObject({ saturnChibi: 1, saturnBall: 2, jupiter: 4, venus: 4, neptune: 4 });
     const figs = figuresOf(row.planetFigures, LOOK);
     expect(Object.keys(figs).sort()).toEqual([...PAINTED_PLANET_FIGURES].sort());
     expect(row.chibiPicUrl).toBe(figs.saturnChibi);
@@ -95,26 +95,26 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     expect(chibi).not.toMatch(/vinyl/);
     // made: a second job paints nothing
     await s.make({ userId: 'u1', origin: 'https://api' });
-    expect(painted).toHaveLength(8);
+    expect(painted).toHaveLength(7);
   });
 
   it('a partial failure keeps what was made; a figure that failed is retried once in the job, once more by the backfill, then never', async () => {
     const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null as FigureStore | null };
-    const { s, painted } = make(row, (f) => f === 'mars');
+    const { s, painted } = make(row, (f) => f === 'venus');
     await s.make({ userId: 'u1', origin: 'https://api', look: LOOK });
     const figs = figuresOf(row.planetFigures, LOOK);
-    expect(Object.keys(figs)).toHaveLength(7);
-    expect(figs.mars).toBeUndefined();
-    expect(painted.filter((p) => p.f === 'mars')).toHaveLength(FIGURE_RUN_TRIES);
-    expect(row.planetFigures![LOOK][triesKey('mars')]).toBe(String(FIGURE_RUN_TRIES));
-    expect(figuresToMake(row.planetFigures, LOOK)).toEqual(['mars']);
+    expect(Object.keys(figs)).toHaveLength(6);
+    expect(figs.venus).toBeUndefined();
+    expect(painted.filter((p) => p.f === 'venus')).toHaveLength(FIGURE_RUN_TRIES);
+    expect(row.planetFigures![LOOK][triesKey('venus')]).toBe(String(FIGURE_RUN_TRIES));
+    expect(figuresToMake(row.planetFigures, LOOK)).toEqual(['venus']);
     // the backfill's job
     await s.make({ userId: 'u1', origin: 'https://api', look: LOOK });
-    expect(painted.filter((p) => p.f === 'mars')).toHaveLength(FIGURE_TRIES);
+    expect(painted.filter((p) => p.f === 'venus')).toHaveLength(FIGURE_TRIES);
     expect(figuresToMake(row.planetFigures, LOOK)).toEqual([]);
     await s.make({ userId: 'u1', origin: 'https://api', look: LOOK });
-    expect(painted.filter((p) => p.f === 'mars')).toHaveLength(FIGURE_TRIES);
-    expect(painted.filter((p) => p.f !== 'mars')).toHaveLength(7);
+    expect(painted.filter((p) => p.f === 'venus')).toHaveLength(FIGURE_TRIES);
+    expect(painted.filter((p) => p.f !== 'venus')).toHaveLength(6);
   });
 
   it('a painting that fails once is painted again in the same job', async () => {
@@ -205,14 +205,14 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     const chibi = painted.filter((p) => p.f === 'saturnChibi');
     expect(chibi).toHaveLength(FIGURE_TRIES);
     expect(e[triesKey('saturnChibi')]).toBe(String(FIGURE_TRIES));
-    // M-R370: every figure — Mars too, once painted on white — is asked on its key colour from the first painting
-    expect(painted.find((p) => p.f === 'mars')!.prompt).toContain('pure chroma-key green (#00FF00)');
-    expect(painted.find((p) => p.f === 'mars')!.prompt).not.toContain('white background');
+    // M-R370: every figure  is asked on its key colour from the first painting
+    expect(painted.find((p) => p.f === 'venus')!.prompt).toContain('pure chroma-key green (#00FF00)');
+    expect(painted.find((p) => p.f === 'venus')!.prompt).not.toContain('white background');
     // the others: shown, their painting kept, marked as cut by the checked cut
-    expect(e.mars).toMatch(/\.png$/);
-    expect(e[srcKey('mars')]).toMatch(/\.jpg$/);
-    expect(e[cutKey('mars')]).toBe('4:colour');
-    expect(Object.keys(figuresOf(row.planetFigures, LOOK))).toHaveLength(7);
+    expect(e.venus).toMatch(/\.png$/);
+    expect(e[srcKey('venus')]).toMatch(/\.jpg$/);
+    expect(e[cutKey('venus')]).toBe('4:colour');
+    expect(Object.keys(figuresOf(row.planetFigures, LOOK))).toHaveLength(6);
     // never painted again (its tries are spent)
     await s.make({ userId: 'u1', origin: 'https://api' });
     expect(painted.filter((p) => p.f === 'saturnChibi')).toHaveLength(FIGURE_TRIES);
@@ -307,7 +307,7 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     }
     expect(seen.mercury).toBeUndefined();
     expect(seen.uranus).toEqual({ bigHoles: false, gaps: true });
-    expect(seen.mars).toEqual({ bigHoles: false, gaps: false });
+    expect(seen.venus).toEqual({ bigHoles: false, gaps: false });
     expect(seen.neptune).toEqual({ bigHoles: true, gaps: false });
     expect(row.planetFigures![LOOK][cutKey('uranus')]).toBe(`${CUT_VERSION}:colour`);
 
@@ -341,41 +341,19 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     expect(figuresToRecut(kept.planetFigures)).toEqual([]);
   });
 
-  it('M-R328: a Mars figure painted with the old prompt (the light beam) is painted again once, through the ladder; a new one carries its prompt version', async () => {
+  it('client 2026-12-05: Mars is no longer painted (the member\'s UFO is); an old Mars figure stays readable and is not painted again', async () => {
     const fresh = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null as FigureStore | null };
     const a = make(fresh);
     await a.s.make({ userId: 'u1', origin: 'https://api' });
-    expect(fresh.planetFigures![LOOK][versionKey('mars')]).toBe('2');
-    expect(fresh.planetFigures![LOOK][versionKey('venus')]).toBeUndefined();
-    expect(await a.s.repaintOld('u1', 'https://api')).toEqual({ repainted: 0, failed: 0, painted: 0 });
+    expect(fresh.planetFigures![LOOK].mars).toBeUndefined();
+    expect(a.painted.some((p) => p.f === 'mars')).toBe(false);
 
-    const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: { [LOOK]: { mars: 'https://x/mars-beam.png', venus: 'https://x/venus.png' }, 'https://x/old-look.png': { mars: 'https://x/mars-old-look.png' } } as FigureStore };
+    const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: { [LOOK]: { mars: 'https://x/mars-beam.png', venus: 'https://x/venus.png' } } as FigureStore };
     const b = make(row);
-    expect(await b.s.repaintOld('u1', 'https://api')).toEqual({ repainted: 1, failed: 0, painted: 1 });
-    expect(b.painted.map((p) => p.f)).toEqual(['mars']);
-    expect(b.painted[0].prompt).toContain('No light beam, no glow and no sparkles under the saucer');
-    const e = row.planetFigures[LOOK];
-    expect(e.mars).not.toBe('https://x/mars-beam.png');
-    expect(e[versionKey('mars')]).toBe('2');
-    expect(e[srcKey('mars')]).toBeTruthy();
-    expect(b.removed).toEqual(['https://x/mars-beam.png']);
-    // only the look worn now; the other figures untouched; done once
-    expect(row.planetFigures['https://x/old-look.png']).toEqual({ mars: 'https://x/mars-old-look.png' });
-    expect(e.venus).toBe('https://x/venus.png');
     expect(await b.s.repaintOld('u1', 'https://api')).toEqual({ repainted: 0, failed: 0, painted: 0 });
-
-    // the cut fails every retry: the figure of before stays, marked, and is not painted again
-    const bad = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: { [LOOK]: { mars: 'https://x/mars-beam.png' } } as FigureStore };
-    const c = make(bad);
-    ladder.run = async () => ({ ok: false, painted: 3, tries: [{ step: 'colour', failed: ['area'], reason: '' }] });
-    try {
-      expect(await c.s.repaintOld('u1', 'https://api')).toEqual({ repainted: 0, failed: 1, painted: 3 });
-    } finally {
-      ladder.run = null;
-    }
-    expect(bad.planetFigures[LOOK].mars).toBe('https://x/mars-beam.png');
-    expect(bad.planetFigures[LOOK][versionKey('mars')]).toBe('2x');
-    expect(bad.planetFigures[LOOK][cutFailKey('mars')]).toBe('colour:area');
-    expect(await c.s.repaintOld('u1', 'https://api')).toEqual({ repainted: 0, failed: 0, painted: 0 });
+    expect(b.painted).toHaveLength(0);
+    expect(row.planetFigures[LOOK].mars).toBe('https://x/mars-beam.png');
+    expect(figuresOf(row.planetFigures, LOOK).mars).toBe('https://x/mars-beam.png');
+    expect(figuresToMake(row.planetFigures, LOOK)).not.toContain('mars');
   });
 });

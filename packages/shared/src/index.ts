@@ -81,3 +81,4 @@ export * from './externalBrowser';
 export * from './magics';
 export * from './mvPoses';
 export * from './mercuryShip';
+export * from './marsUfo';

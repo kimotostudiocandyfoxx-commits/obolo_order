@@ -76,7 +76,47 @@ def chibi(k: str) -> str:
     return f'apps/web/public/planets/sample/chibi-{k}.webp'
 
 
+# client idea to TEST (2026-12-05): on Mars only, the person on the UFO in near-real adult proportions (7–8 heads),
+# cool near-future styling, still clearly their look — Seedream Flash per member, the empty UFO + their look (standee)
+REAL = (
+    'Draw THIS character (the SECOND reference picture: keep their identity exactly — the same face, hood, ears, sunglasses, '
+    'hair and colours; a non-human character stays exactly the same creature) with NEAR-REALISTIC ADULT PROPORTIONS (about '
+    '7–8 heads tall, a tall slim stylish figure, NOT chibi, NOT super-deformed), in cool near-future stage styling: a sleek '
+    'fitted outfit with glowing light lines and small visor / tech accents in the character\'s own colours, keeping their hood '
+    '/ ears / sunglasses. Polished semi-realistic anime illustration (a high-end anime film or game key art, NOT photoreal), '
+    'standing and performing on the TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the '
+    'same shape, materials, colours and lights), facing the viewer, one hand raised, a confident pose. The whole figure and the '
+    'whole UFO in the picture, the figure about 60% of the picture height. Sharp clean edges, sharp details. Alone on a plain '
+    'flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.'
+)
+REAL_SAMPLES = [
+    ('fox', 'art/review/saturn/gen-tests/look-photo1-standee.png'),
+    ('rabbit', 'art/review/saturn/gen-tests/look-photo2-standee.png'),
+]
+REAL_UFOS = ['02', '03', '04', '08']
+REAL_CAST = {'kimorin': ('04', 'apps/web/public/onboarding/kimorin-sun.webp'), 'mikie': ('03', 'apps/web/public/onboarding/mikie.webp'), 'misako': ('12', 'apps/web/public/onboarding/misako.webp')}
+
+
+def real_items() -> list:
+    out = []
+    for u in REAL_UFOS:
+        for s, ref in REAL_SAMPLES:
+            out.append({'id': f'real-{u}-{s}', 'model': FLASH, 'prompt': REAL, 'w': 1024, 'h': 1024, 'size': [1024, 1024],
+                        'refs': [f'design/cast/mars2/ufo-{u}.jpg', ref], 'cut': True, 'always': False})
+    for k, (u, ref) in REAL_CAST.items():
+        out.append({'id': f'real-cast-{k}', 'model': FLASH, 'prompt': REAL, 'w': 1024, 'h': 1024, 'size': [1024, 1024],
+                    'refs': [f'design/cast/mars2/ufo-{u}.jpg', ref], 'cut': True, 'always': False})
+    return out
+
+
 def main() -> None:
+    import sys
+    if '--stage' in sys.argv and sys.argv[sys.argv.index('--stage') + 1] == 'real':
+        old = json.loads(OUT.read_text())
+        old['items'] = [x for x in old['items'] if not x['id'].startswith('real-')] + real_items()
+        OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1) + '\n')
+        print(len(old['items']), 'items')
+        return
     items = []
     for i, ja, desc in ROOMS:
         items.append({'id': i, 'ja': ja, 'model': PRO, 'prompt': f'A breathtaking flying theater room for showing films: {desc} {MARS} {LAYOUT} {TOUCH}',

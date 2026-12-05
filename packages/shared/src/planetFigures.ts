@@ -17,8 +17,10 @@ export const isPlanetFigure = (v: string): v is PlanetFigure => (PLANET_FIGURES 
  * Client 2026-12-04: the figures painted for a look. Mercury's music-note boat is no longer painted — Mercury's ships are
  * the member's own ship painted with them DJing on it (mercuryShip.ts, lib/player/ship.ts); a Mercury
  * figure painted before stays readable (PLANET_FIGURES keeps the key).
+ * Client 2026-12-05: Mars likewise — the member's own UFO with them performing on it (marsUfo.ts) instead of the painted
+ * Mars figure.
  */
-export const PAINTED_PLANET_FIGURES = PLANET_FIGURES.filter((f) => f !== 'mercury') as readonly PlanetFigure[];
+export const PAINTED_PLANET_FIGURES = PLANET_FIGURES.filter((f) => f !== 'mercury' && f !== 'mars') as readonly PlanetFigure[];
 
 /** the figure each home planet shows of a member (Saturn: the chibi out of the ball; its ball is `saturnBall`) */
 export const PLANET_FIGURE_OF: Record<HomePlanet, PlanetFigure> = {

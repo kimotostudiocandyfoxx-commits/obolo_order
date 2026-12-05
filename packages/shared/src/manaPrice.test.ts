@@ -154,10 +154,10 @@ describe('the quoted mana', () => {
     expect(pictureUsd('civitai:123@456')).toBeLessThan(0.01);
     expect(pictureUsd('someone:new@1')).toBeGreaterThanOrEqual(0.05);
   });
-  it('client 2026-11-25: the profile look covers everything painted for a look, and (M-R326) the checks of every cut-out, and (client 2026-12-04) the MV poses, and (client 2026-12-04) no Mercury boat but the member own ship ≈ 33 mana (≈ ¥29.4, within ¥30)', () => {
+  it('client 2026-11-25: the profile look covers everything painted for a look, and (M-R326) the checks of every cut-out, and (client 2026-12-04) the MV poses, and (client 2026-12-04) no Mercury boat but the member own ship, and (client 2026-12-05) no Mars figure but the member own UFO ≈ 31 mana (≈ ¥27.8, within ¥30)', () => {
     const e = MAKE_COST_ESTIMATE.profileLook;
     // 13 × FLUX.2 klein 4B with a reference (2 candidates, the standee, the chibi, 3 expressions, 4 blink / mouth parts,
-    // the back view, the Saturn chibi) + 7 × Qwen-Image 2.1 Turbo (costs.json: $0.01413; client 2026-12-04: no Mercury boat) + the words check
+    // the back view, the Saturn chibi) + 6 × Qwen-Image 2.1 Turbo (costs.json: $0.01413; client 2026-12-04: no Mercury boat; 2026-12-05: no Mars figure) + the words check
     expect(pictureUsd('alibaba:qwen-image@2.1-turbo', true)).toBe(0.01413);
     // client 2026-12-04: + the Saturn MV's 7 poses on klein (at 864×1536: its price × the pixels against 1024²) and the member's own Mercury ship on Seedream Flash
     expect(MV_POSE_MODEL).toBe('runware:400@4');
@@ -165,32 +165,34 @@ describe('the quoted mana', () => {
     expect(profileLookPictures()).toBe(29);
     expect(MERCURY_SHIP_MODEL).toBe('bytedance:seedream@5.0-flash');
     // M-R326: every cut-out picture is checked, always — the background-removal model's cut (shapes compared) and one look by
-    // the cheap vision model: 18 cut pictures (the standee, the chibi, 3 expressions, 4 parts, the back view, 8 figures)
-    expect(LOOK_CUT_PICTURES).toBe(18);
-    const checks = profileLookParts().filter((p) => (p.model === CUTOUT_CHECK_MODEL || p.model === CUTOUT_VISION_MODEL) && !p.label.includes('水星') && !p.label.includes('ミニ船'));
-    expect(checks.map((p) => p.count)).toEqual([18, 18]);
-    const checksUsd = 18 * (0.0006 + CUTOUT_VISION_USD);
+    // the cheap vision model: 17 cut pictures (the standee, the chibi, 3 expressions, 4 parts, the back view, 7 figures)
+    expect(LOOK_CUT_PICTURES).toBe(17);
+    const checks = profileLookParts().filter((p) => (p.model === CUTOUT_CHECK_MODEL || p.model === CUTOUT_VISION_MODEL) && !p.label.includes('水星') && !p.label.includes('ミニ船') && !p.label.includes('UFO'));
+    expect(checks.map((p) => p.count)).toEqual([17, 17]);
+    const checksUsd = 17 * (0.0006 + CUTOUT_VISION_USD);
     expect(CUTOUT_VISION_USD).toBeCloseTo(0.000078, 6);
     const poses = 7 * pictureUsd('runware:400@4', true) * ((864 * 1536) / 1024 ** 2);
     const ship = pictureUsd('bytedance:seedream@5.0-flash', true) + CUTOUT_VISION_USD;
     const hands = 2 * textUsd('gemini-2.5-flash', { in: 400, out: 800 });
     // client 2026-12-05: + the home mini (klein, the background-removal cut, one look by the vision model)
     const mini = pictureUsd('runware:400@4', true) + 0.0006 + CUTOUT_VISION_USD;
-    expect(e.usd).toBeCloseTo(13 * pictureUsd('runware:400@4', true) + 7 * 0.01413 + 0.0005 + checksUsd + poses + ship + hands + mini, 6);
-    // 25 pictures (2 candidates, 7 of the look's own set with the round icon, 8 figures, 7 MV poses, the ship), 4 small patches and —
-    // M-R325 — the eight figures' paintings (kept so a later cut-out needs no painting), kept 12 months
-    expect(e.storedBytes).toBe(25 * 1.5 * 1024 ** 2 + 4 * 0.125 * 1024 ** 2 + 8 * 0.25 * 1024 ** 2);
+    // client 2026-12-05: + the member's Mars UFO (klein, the background-removal cut, one look by the vision model)
+    const ufo = pictureUsd('runware:400@4', true) + 0.0006 + CUTOUT_VISION_USD;
+    expect(e.usd).toBeCloseTo(13 * pictureUsd('runware:400@4', true) + 6 * 0.01413 + 0.0005 + checksUsd + poses + ship + hands + mini + ufo, 6);
+    // 24 pictures (2 candidates, 7 of the look's own set with the round icon, 7 figures, 7 MV poses, the ship), 4 small patches and —
+    // M-R325 — the seven figures' paintings (kept so a later cut-out needs no painting), kept 12 months
+    expect(e.storedBytes).toBe(24 * 1.5 * 1024 ** 2 + 4 * 0.125 * 1024 ** 2 + 7 * 0.25 * 1024 ** 2);
     const yen = estimateJpy(e, DEFAULT_COST_RATES);
-    expect(yen).toBeGreaterThan(28);
+    expect(yen).toBeGreaterThan(27);
     expect(yen).toBeLessThan(30);
     expect(MAKE_COST.profileLook).toBe(manaFor10(yen));
-    expect(MAKE_COST.profileLook).toBe(33.5);
+    expect(MAKE_COST.profileLook).toBe(31.2);
     // {bati}'s dress-up keeps its own price
     expect(MAKE_COST.look).toBeLessThan(MAKE_COST.profileLook);
     // the figures follow their models (SATURN_CHIBI_MODEL / SATURN_BALL_MODEL / PLANET_CHIBI_MODEL)
     const cheap = makeCostEstimates({ ...DEFAULT_MAKE_SETUP, saturnBallModel: 'runware:400@4', planetChibiModel: 'runware:400@4' });
     // (the cut-out's checks, the MV poses and their hands, the ship cost the same whatever paints the figures: M-R326)
-    const fixed = checksUsd + poses + ship + hands;
+    const fixed = checksUsd + poses + ship + hands + mini + ufo;
     expect(cheap.profileLook.usd - fixed).toBeLessThan((e.usd - fixed) / 3);
   });
   it('R17: a song on Runware is about 2–3 mana', () => {

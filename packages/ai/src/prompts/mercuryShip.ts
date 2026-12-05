@@ -29,3 +29,18 @@ export const MERCURY_MINI_PROMPT =
   'height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. ' +
   'The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO ' +
   'water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.';
+
+/**
+ * Client 2026-12-05 (火星のホーム): a member's own UFO — the empty catalog UFO (FIRST reference) repainted by FLUX.2 klein
+ * with their chibi (SECOND reference) performing on its stage, the chibi big and cute, the UFO only a little bigger; on a
+ * plain light-grey background (cut afterwards by the background-removal model). The same words as the residents' UFOs
+ * (scripts/planet-home/mars3-queue.py PERFORM).
+ */
+export const MARS_UFO_PROMPT =
+  'Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly ' +
+  '— the same species and the same face) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the ' +
+  'FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, ' +
+  'singing with one hand raised. The character big and cute — about half the height of the whole picture — the UFO only a ' +
+  'little bigger than the character. Sharp clean edges, sharp details. The WHOLE UFO centred with a clear margin on every ' +
+  'side. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No ' +
+  'text, no letters, no logos.';

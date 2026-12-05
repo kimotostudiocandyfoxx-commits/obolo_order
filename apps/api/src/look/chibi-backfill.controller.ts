@@ -1,6 +1,6 @@
 import { Controller, Get, Headers, HttpCode, Inject, Ip, Logger, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { MERCURY_MINI_KEY, MERCURY_SHIP_KEY, MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
+import { MARS_UFO_KEY, MERCURY_MINI_KEY, MERCURY_SHIP_KEY, MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { and, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -142,6 +142,32 @@ export class ChibiBackfillController {
     const origin = `${req.protocol}://${req.get('host')}`;
     for (const r of rows) if (r.look) await this.ships.enqueue(r.id, origin, r.look, undefined, true, 'mini');
     new Logger('MercuryShip').log(`mini backfill: ${rows.length} queued (limit ${n}${only ? ', testers only' : ''})`);
+    return { queued: rows.length };
+  }
+
+  /**
+   * Client 2026-12-05 (火星のホーム) backfill (admin token only; never run on its own): the Mars UFO of members who have none
+   * yet — `limit` at a time (default 10, at most 100), oldest first; ?testers=1 for the testers only (existing members are
+   * not backfilled). About ¥0.4 a member (one klein picture, the cut and the check; twice at worst).
+   *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/mars-ufos-backfill?testers=1"
+   */
+  @Post('mars-ufos-backfill')
+  @HttpCode(200)
+  async ufosBackfill(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Req() req: Request, @Query('limit') limit?: string, @Query('testers') testers?: string) {
+    await rateLimit(this.kv, `admin:${ip}`, 120, 600);
+    assertAdmin(this.cfg, token);
+    const n = Math.max(1, Math.min(100, Number(limit) || 10));
+    const only = testers === '1' ? await testerUserIds(this.db) : null;
+    if (only && !only.length) return { queued: 0 };
+    const rows = await this.db.read
+      .select({ id: users.id, look: users.avatarUrl })
+      .from(users)
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MARS_UFO_KEY}) IS NULL`, only ? inArray(users.id, only) : undefined))
+      .orderBy(users.createdAt)
+      .limit(n);
+    const origin = `${req.protocol}://${req.get('host')}`;
+    for (const r of rows) if (r.look) await this.ships.enqueue(r.id, origin, r.look, undefined, true, 'ufo');
+    new Logger('MarsUfo').log(`ufo backfill: ${rows.length} queued (limit ${n}${only ? ', testers only' : ''})`);
     return { queued: rows.length };
   }
 
@@ -338,7 +364,7 @@ export const FIGURE_ONE_YEN = 2.4;
 /** a figure in `entry` (one look's figures) painted with an older prompt than PLANET_FIGURE_PROMPT_VERSION (figures.ts figuresToRepaint, in SQL) */
 const oldPrompt = (entry: ReturnType<typeof sql>) =>
   sql.join(
-    (Object.entries(PLANET_FIGURE_PROMPT_VERSION) as [string, number][]).map(
+    (Object.entries(PLANET_FIGURE_PROMPT_VERSION) as [string, number][]).filter(([f]) => (PAINTED_PLANET_FIGURES as readonly string[]).includes(f)).map(
       ([f, v]) => sql`((${entry} ->> ${f}) IS NOT NULL AND COALESCE(substring((${entry} ->> ${versionKey(f as never)}) from '^[0-9]+')::int, 1) < ${v})`,
     ),
     sql` OR `,

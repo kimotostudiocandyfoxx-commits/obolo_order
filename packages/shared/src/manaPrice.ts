@@ -17,6 +17,7 @@ import { LOOK_GACHA_MODEL, LOOK_GACHA_PULL } from './lookGacha';
 import { BATI_BIRTH_FORMS } from './batiForms';
 import { MV_HAND_POSES, MV_POSE_MODEL, MV_POSE_SIZE, MV_POSES } from './mvPoses';
 import { MERCURY_MINI_MODEL, MERCURY_SHIP_MODEL } from './mercuryShip';
+import { MARS_UFO_MODEL } from './marsUfo';
 /** client 2026-12-01: the one call that picks and names the four forms of a {bati}'s birth (packages/ai decideBatiForms) */
 export const BATI_FORMS_PICK_TOKENS = { in: 1_200, out: 500 } as const;
 
@@ -526,8 +527,8 @@ export const CUTOUT_VISION_TOKENS = { in: 700, out: 20 } as const;
 export const CUTOUT_VISION_USD = (CUTOUT_VISION_TOKENS.in * GEMINI_PRICES[CUTOUT_VISION_MODEL].inUsd + CUTOUT_VISION_TOKENS.out * GEMINI_PRICES[CUTOUT_VISION_MODEL].outUsd) / 1e6;
 /** the always-on checks of one cut-out picture (the model's cut + the vision model's look), USD */
 export const CUT_CHECK_USD = RUNWARE_PRICES[CUTOUT_CHECK_MODEL] + CUTOUT_VISION_USD;
-/** the cut-out pictures of one profile look: the standee, the small chibi, three expressions, four blink / mouth parts, the back view and the figures (client 2026-12-04: eight — no Mercury boat) */
-export const LOOK_CUT_PICTURES = LOOK_TALK_PICTURES.standee + LOOK_TALK_PICTURES.chibi + LOOK_TALK_PICTURES.faces + LOOK_TALK_PICTURES.parts + LOOK_BACK_PICTURES + 8;
+/** the cut-out pictures of one profile look: the standee, the small chibi, three expressions, four blink / mouth parts, the back view and the figures (client 2026-12-05: seven — no Mercury boat, no Mars figure) */
+export const LOOK_CUT_PICTURES = LOOK_TALK_PICTURES.standee + LOOK_TALK_PICTURES.chibi + LOOK_TALK_PICTURES.faces + LOOK_TALK_PICTURES.parts + LOOK_BACK_PICTURES + 7;
 /** M-R325: the painting each figure was cut from is kept beside it (a JPEG, about a quarter of a megabyte), so a later cut-out needs no painting */
 export const FIGURE_SOURCE_STORED_BYTES = 0.25 * MIB;
 
@@ -556,7 +557,7 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     look('後ろ姿', LOOK_BACK_PICTURES),
     { label: '土星のちびキャラ', model: s.saturnChibiModel, count: 1, usd: pictureUsd(s.saturnChibiModel, true) },
     { label: '土星のボール', model: s.saturnBallModel, count: 1, usd: pictureUsd(s.saturnBallModel, true) },
-    { label: '6つの星のちびキャラ（水星は自分の船：下の行）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
+    { label: '5つの星のちびキャラ（水星は自分の船、火星は自分のUFO：下の行）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
     // client 2026-12-05 (水星の船): the member's own ship scene — a sail-less ship in the night sea with them painted in as
     // a DJ, one picture per look on Seedream Flash (MercuryShipService); checked once by the cheap vision model (a DJ at
     // the booth). A repaint after a failed check is not counted (in the daily p90).
@@ -567,6 +568,11 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     { label: '水星のホームのミニ船（DJをする姿）', model: MERCURY_MINI_MODEL, count: 1, usd: pictureUsd(MERCURY_MINI_MODEL, true) },
     { label: 'ミニ船の切り抜き（背景を取るモデル）', model: CUTOUT_CHECK_MODEL, count: 1, usd: RUNWARE_PRICES[CUTOUT_CHECK_MODEL] },
     { label: 'ミニ船の確かめ（DJがいるか・箱が残っていないか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
+    // client 2026-12-05 (火星のホーム): the member's own UFO — the empty catalog UFO repainted with their chibi performing on
+    // its stage (klein, MercuryShipService 'look.ufo'), cut by the background-removal model and checked by the vision model
+    { label: '火星の自分のUFO（ステージで歌う姿）', model: MARS_UFO_MODEL, count: 1, usd: pictureUsd(MARS_UFO_MODEL, true) },
+    { label: 'UFOの切り抜き（背景を取るモデル）', model: CUTOUT_CHECK_MODEL, count: 1, usd: RUNWARE_PRICES[CUTOUT_CHECK_MODEL] },
+    { label: 'UFOの確かめ（ステージに立っているか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
     // client 2026-12-04: the Saturn MV's poses are painted with the look too (MvPosesService, recorded under profileLook) —
     // on the cheap klein (MV_POSE_MODEL), its price grown with the pixels of MV_POSE_SIZE; cut out by the green key (no
     // check model), the pompom poses' hands found by Gemini. A pose painted again after a failure is not counted.
@@ -600,7 +606,8 @@ export const profileLookPictures = (s: MakeSetup = DEFAULT_MAKE_SETUP): number =
 
 /** client 2026-11-25: the figures of one look — the Saturn chibi, the Saturn ball and the seven other planets' chibis */
 /** client 2026-12-04: 8 — Mercury's figure is no longer painted (the member's own ship instead: mercuryShip.ts) */
-export const PLANET_FIGURE_COUNT = 8;
+/** client 2026-12-05: 7 — nor Mars's (the member's own UFO instead: marsUfo.ts) */
+export const PLANET_FIGURE_COUNT = 7;
 /** what the figures of one look cost (USD), each painted with the look as reference */
 export function planetFiguresUsd(s: Pick<MakeSetup, 'saturnChibiModel' | 'saturnBallModel' | 'planetChibiModel'> = DEFAULT_MAKE_SETUP): number {
   return pictureUsd(s.saturnChibiModel, true) + pictureUsd(s.saturnBallModel, true) + (PLANET_FIGURE_COUNT - 2) * pictureUsd(s.planetChibiModel, true);

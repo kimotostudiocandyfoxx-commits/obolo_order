@@ -5,6 +5,8 @@ import {
   MERCURY_MINI_KEY,
   MERCURY_SHIP_KEY,
   mercuryMiniViewOf,
+  MARS_UFO_KEY,
+  marsUfoViewOf,
   mercuryShipViewOf,
   PLANET_FIGURE_OF,
   PLANET_HOMES,
@@ -215,13 +217,13 @@ export const personWhere = (s: Store, viewerId: string, kind: PlanetWorkKind, pe
 export const farWhere = (s: Store, viewerId: string, kind: PlanetWorkKind, since: Date): SQL =>
   sql`(${s.live} AND ${s.flownAt} > ${since} AND ${s.userId} <> ${viewerId} AND ${s.userId} NOT IN (${followsOf(viewerId)}) AND NOT ${viewerIsYoung(viewerId)} AND NOT ${authorIsYoung(s.userId)} AND ${notHidden(viewerId, kind, s.id)} AND ${notPersonHidden(viewerId, s.userId)} AND NOT ${blockedWith(viewerId, s.userId)} AND ${isPublicWork(kind, s.id)} AND ${scopePlanet(s.scope)})`;
 
-type Row = { id: string; userId: string; scope?: string | null; flownAt: Date | string; text: string | null; title: string | null; url: string | null; thumb: string | null; seconds: number | null; name: string; pic: string | null; chibi?: string | null; kPic?: number | null; figure?: string | null; ball?: string | null; wings?: string | null; shipRec?: string | null; miniRec?: string | null; look?: string | null; shipColour?: string | null };
+type Row = { id: string; userId: string; scope?: string | null; flownAt: Date | string; text: string | null; title: string | null; url: string | null; thumb: string | null; seconds: number | null; name: string; pic: string | null; chibi?: string | null; kPic?: number | null; figure?: string | null; ball?: string | null; wings?: string | null; shipRec?: string | null; miniRec?: string | null; ufoRec?: string | null; look?: string | null; shipColour?: string | null };
 
 export function toWork(r: Row, kind: PlanetWorkKind, rel: HomeRel): HomeWork {
   return {
     id: r.id,
     kind,
-    author: { id: r.userId, name: r.name, pic: r.pic, chibi: r.chibi ?? null, kororin: kororinOf({ pic: r.kPic }), figure: r.figure ?? null, ball: r.ball ?? null, ...(r.wings !== undefined ? { wings: r.figure ? decodeWings(r.wings) : null } : {}), ...(r.shipRec !== undefined ? { ship: mercuryShipViewOf(r.userId, r.look ?? null, { [MERCURY_SHIP_KEY]: r.shipRec }), mini: mercuryMiniViewOf(r.userId, r.look ?? null, { [MERCURY_SHIP_KEY]: r.shipRec, [MERCURY_MINI_KEY]: r.miniRec ?? null }), shipColour: r.shipColour ?? null } : {}) },
+    author: { id: r.userId, name: r.name, pic: r.pic, chibi: r.chibi ?? null, kororin: kororinOf({ pic: r.kPic }), figure: r.figure ?? null, ball: r.ball ?? null, ...(r.wings !== undefined ? { wings: r.figure ? decodeWings(r.wings) : null } : {}), ...(r.shipRec !== undefined ? { ship: mercuryShipViewOf(r.userId, r.look ?? null, { [MERCURY_SHIP_KEY]: r.shipRec }), mini: mercuryMiniViewOf(r.userId, r.look ?? null, { [MERCURY_SHIP_KEY]: r.shipRec, [MERCURY_MINI_KEY]: r.miniRec ?? null }), shipColour: r.shipColour ?? null } : {}), ...(r.ufoRec !== undefined ? { ufo: marsUfoViewOf(r.userId, r.look ?? null, { [MARS_UFO_KEY]: r.ufoRec }) } : {}) },
     rel,
     ...(r.scope && (WORK_SCOPES as readonly string[]).includes(r.scope) ? { scope: r.scope as WorkScope } : {}),
     text: r.text ?? '',
@@ -243,7 +245,7 @@ export class PlanetHomeService {
     // Jupiter (03 §1): also where that figure is cut into wings and body
     // Mercury (client 2026-12-04, 水星の船): the maker's own ship (their look's record 'look.ship', mercuryShip.ts: the
     // catalog ship and their painted picture on it) and their day-2 colour (a faint light of it on the water)
-    const extra = planet ? { figure: fig(PLANET_FIGURE_OF[planet]), ...(planet === 'saturn' ? { ball: fig('saturnBall') } : {}), ...(planet === 'jupiter' ? { wings: fig(WINGS_KEY) } : {}), ...(planet === 'mercury' ? { shipRec: sql<string | null>`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY})`, miniRec: sql<string | null>`(${users.onboardingJson} ->> ${MERCURY_MINI_KEY})`, look: users.avatarUrl, shipColour: sql<string | null>`(${users.onboardingJson} ->> 'd2.f_d03_colour')` } : {}) } : {};
+    const extra = planet ? { figure: fig(PLANET_FIGURE_OF[planet]), ...(planet === 'saturn' ? { ball: fig('saturnBall') } : {}), ...(planet === 'jupiter' ? { wings: fig(WINGS_KEY) } : {}), ...(planet === 'mercury' ? { shipRec: sql<string | null>`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY})`, miniRec: sql<string | null>`(${users.onboardingJson} ->> ${MERCURY_MINI_KEY})`, look: users.avatarUrl, shipColour: sql<string | null>`(${users.onboardingJson} ->> 'd2.f_d03_colour')` } : {}), ...(planet === 'mars' ? { ufoRec: sql<string | null>`(${users.onboardingJson} ->> ${MARS_UFO_KEY})`, look: users.avatarUrl } : {}) } : {};
     return (await this.db.read
       .select({ id: s.id, userId: s.userId, scope: s.scope, flownAt: s.flownAt, text: s.text, title: s.title, url: s.url, thumb: s.thumb, seconds: s.seconds, name: users.displayName, pic: homeFace, chibi: users.chibiPicUrl, kPic: users.kororinPic, ...extra })
       .from(s.t as typeof saturnPosts)

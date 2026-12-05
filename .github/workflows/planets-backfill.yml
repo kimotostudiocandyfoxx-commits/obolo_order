@@ -16,10 +16,10 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'readiness / works / figures / recut / mars-repaint / wings / title-voice / all / tester-ships / tester-minis (testers only: their Mercury ship, then their home mini)'
+        description: 'readiness / works / figures / recut / mars-repaint / wings / title-voice / all / tester-ships / tester-minis / tester-ufos (testers only: their Mercury ship, their home mini, their Mars UFO)'
         default: 'readiness'
         type: choice
-        options: [readiness, works, figures, recut, mars-repaint, wings, title-voice, all, tester-ships, tester-minis]
+        options: [readiness, works, figures, recut, mars-repaint, wings, title-voice, all, tester-ships, tester-minis, tester-ufos]
       limit:
         description: 'how many at a time (empty: each backfill''s own default)'
         default: ''
@@ -76,11 +76,12 @@ jobs:
             // client 2026-12-05: only the testers get their Mercury ship / home mini painted (no backfill of existing members)
             'tester-ships': { path: '/admin/mercury-ships-backfill?testers=1', left: (j) => j.queued, once: true },
             'tester-minis': { path: '/admin/mercury-minis-backfill?testers=1', left: (j) => j.queued, once: true },
+            'tester-ufos': { path: '/admin/mars-ufos-backfill?testers=1', left: (j) => j.queued, once: true },
           };
           // docs/planets.md: tags first (the continents need them), then the figures (paint what is missing, re-cut the
           // old ones, repaint Mars), the wings last of the figures (measured on the final pictures), then the title voices
           const order = ['works', 'figures', 'recut', 'mars-repaint', 'wings', 'title-voice'];
-          const extra = ['tester-ships', 'tester-minis'];
+          const extra = ['tester-ships', 'tester-minis', 'tester-ufos'];
           const act = process.env.ACTION;
           const until = Date.now() + Number(process.env.MIN) * 60_000;
           for (const name of act === 'all' ? order : [...order, ...extra].filter((x) => x === act)) {

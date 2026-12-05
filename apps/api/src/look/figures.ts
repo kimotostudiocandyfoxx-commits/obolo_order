@@ -56,7 +56,8 @@ export const versionKey = (f: PlanetFigure) => `${f}#v`;
 export const figuresToRepaint = (store: FigureStore | null | undefined, look: string | null | undefined, versions: Partial<Record<PlanetFigure, number>>): PlanetFigure[] => {
   const e = look ? store?.[look] : undefined;
   if (!e) return [];
-  return PLANET_FIGURES.filter((f) => e[f] && versions[f] && parseInt(e[versionKey(f)] ?? '1', 10) < versions[f]!);
+  // client 2026-12-05: only figures still painted (an old Mars figure is not shown any more — the member's UFO is)
+  return PAINTED_PLANET_FIGURES.filter((f) => e[f] && versions[f] && parseInt(e[versionKey(f)] ?? '1', 10) < versions[f]!);
 };
 /** the figures of every kept look that were cut before the checked cut, or before their kind's gap check (the re-cut backfill) */
 export const figuresToRecut = (store: FigureStore | null | undefined): { look: string; figure: PlanetFigure; url: string; src?: string }[] =>

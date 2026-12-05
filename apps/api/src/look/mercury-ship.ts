@@ -178,3 +178,59 @@ export async function lookMini(pic: Buffer, apiKey: string | undefined, model = 
     return null;
   }
 }
+
+/**
+ * Client 2026-12-05 (火星のホーム): the cheap vision model's look at a member's cut UFO (on a dark violet backdrop, as in the
+ * Mars sky): one small cartoon character standing on the UFO's top stage, facing the viewer; no box left; the UFO the
+ * same as the empty reference. Never throws: null when it cannot answer.
+ */
+export interface UfoSeen {
+  stage: boolean;
+  box: boolean;
+  ufo?: boolean;
+}
+export const ufoPasses = (seen: UfoSeen | null): boolean => !seen || (seen.stage && !seen.box && seen.ufo !== false);
+
+export async function lookUfo(pic: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL, ufoRef?: Buffer): Promise<UfoSeen | null> {
+  if (!apiKey) return null;
+  try {
+    const bg = { r: 40, g: 18, b: 64 };
+    const jpg = await sharp(pic).flatten({ background: bg }).resize(384, 384, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
+    const ref = ufoRef ? await sharp(ufoRef).flatten({ background: bg }).resize(256, 256, { fit: 'inside' }).jpeg({ quality: 80 }).toBuffer() : null;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { inlineData: { mimeType: 'image/jpeg', data: jpg.toString('base64') } },
+              ...(ref ? [{ text: 'The reference UFO (empty):' }, { inlineData: { mimeType: 'image/jpeg', data: ref.toString('base64') } }] : []),
+              {
+                text:
+                  'The first picture is a cut-out on a dark backdrop. stage: is there exactly one small cartoon character standing ON TOP of a flying saucer / flying stage, facing the viewer? box: is there a visible square or rectangular patch of a different background colour around it (a cut-out that kept its background)?' +
+                  (ref ? ' ufo: is the flying stage in the first picture the same as the reference (the same shape, colours and decorations), not replaced by a different simpler object?' : ''),
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: 'application/json',
+          responseSchema: ref
+            ? { type: 'OBJECT', properties: { stage: { type: 'BOOLEAN' }, box: { type: 'BOOLEAN' }, ufo: { type: 'BOOLEAN' } }, required: ['stage', 'box', 'ufo'] }
+            : { type: 'OBJECT', properties: { stage: { type: 'BOOLEAN' }, box: { type: 'BOOLEAN' } }, required: ['stage', 'box'] },
+        },
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) return null;
+    const j = meteredGemini(model, await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    const got = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null') as { stage?: unknown; box?: unknown; ufo?: unknown } | null;
+    if (!got || typeof got.stage !== 'boolean' || typeof got.box !== 'boolean') return null;
+    return { stage: got.stage, box: got.box, ...(typeof got.ufo === 'boolean' ? { ufo: got.ufo } : {}) };
+  } catch {
+    return null;
+  }
+}
