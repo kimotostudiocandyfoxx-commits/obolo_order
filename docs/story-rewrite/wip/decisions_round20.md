@@ -1733,3 +1733,10 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - Towel/glasses cut shortened to 0.9 s, slowed ×2, using only the first 0.45 s of the clip, where the lenses hide the eyes.
 - Tunnel far walk (0:11) plays in reverse.
 - Final rooftop shot: new 720p aerial pull-back made from the existing high aerial back-view image (op-70d). The drill stays solid; no foot comes out.
+
+## OP v21 (2026-12-05)
+- The chanted pose cuts all start 1 s earlier: freeze 44.23, fling 44.60, toe 44.93, lean 45.27.
+- Order is back to toe → lean (the v20 swap is reverted at the user's request).
+- Lean now holds until the gatling, which starts 1 s later (47.63) with a 0.5 s cross-dissolve.
+- Barrels (48.70–49.20) and bottles (49.20–49.67) absorb the shift.
+- The toe cut uses the start of its clip, at normal speed, before the camera spin picks up.
