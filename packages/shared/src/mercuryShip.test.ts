@@ -12,7 +12,8 @@ describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
       expect(cx + d / 2, s).toBeLessThan(0.95);
       // the picture is 9:16: the record's radius in fractions of the height is d/2 · 9/16
       expect(cy - (d / 2) * (9 / 16), s).toBeGreaterThan(0.02);
-      expect(cy + (d / 2) * (9 / 16), s).toBeLessThan(0.4);
+      // client 2026-12-05: just a little above the character (the decks are around 0.45–0.55)
+      expect(cy + (d / 2) * (9 / 16), s).toBeLessThan(0.5);
       expect(glow, s).toMatch(/^#[0-9a-f]{6}$/);
     }
     expect(shipSceneOf('nope').disc).toHaveLength(3);

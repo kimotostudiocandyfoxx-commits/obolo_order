@@ -12,7 +12,8 @@ import { createPortal } from "react-dom";
 import { currentLine, scrollFor, type QueueSong } from "@/lib/player/mercury";
 import { radio, useRadio } from "@/lib/player/radio";
 import { usePersonaColor } from "@/lib/talk/personaColor";
-import { coverBox, sceneOfSong, shipsAround, type SceneLook } from "@/lib/player/ship";
+import { coverBox, sceneOfSong, type SceneLook } from "@/lib/player/ship";
+import { TRACK_SETTLE_MS, TRACK_SPACING, dragOutcome, easeOut, rubber, slideAt, trackSlots } from "@/lib/player/shipTrack";
 import { DISC_SETTLE_MS, settleAt, spinOn } from "@/lib/player/disc";
 import { SHIP_KEYFRAMES } from "./ShipArt";
 
@@ -254,53 +255,161 @@ export function FloatingRecord({ pic, glow, playing, size, chorus = false }: { p
   );
 }
 
-/** a neighbouring song's scene peeking at a screen edge: a crop around its ship, dimmer and smaller */
-function SideScene({ look, side, onTap }: { look: SceneLook; side: -1 | 1; onTap: () => void }) {
-  return (
-    <button
-      type="button"
-      className="absolute top-[34%] z-[1] h-[28%] w-[22%] overflow-hidden rounded-[18px] transition-[transform,opacity] duration-500"
-      style={{
-        [side < 0 ? "left" : "right"]: "-9%",
-        opacity: 0.7,
-        filter: "brightness(.6) saturate(.9)",
-        maskImage: `linear-gradient(${side < 0 ? "to left" : "to right"}, transparent, #000 45%)`,
-        WebkitMaskImage: `linear-gradient(${side < 0 ? "to left" : "to right"}, transparent, #000 45%)`,
-      } as CSSProperties}
-      onClick={(e) => (e.stopPropagation(), onTap())}
-      aria-label={side < 0 ? "前の曲" : "次の曲"}
-      data-testid="mercury-ship-side"
-      data-ship={look.ship}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={look.src} alt="" className="h-full w-full object-cover" style={{ objectPosition: "50% 46%" }} draggable={false} />
-    </button>
-  );
-}
-
-/** the maker's scene drawn to cover a box (w×h px), the record floating in its sky, a tap on the deck → their profile */
-function Scene({ look, pic, playing, chorus, w, h, onPerson }: { look: SceneLook; pic: string | null; playing: boolean; chorus: boolean; w: number; h: number; onPerson?: () => void }) {
+/**
+ * one song's scene on the track: the maker's scene drawn to cover the screen (w×h px), the record floating in its sky; on
+ * the middle one a tap on the deck opens their profile. Its parts carry refs so the track can move them each frame.
+ */
+function Scene({ look, pic, playing, chorus, w, h, mid, onPerson, parts }: { look: SceneLook; pic: string | null; playing: boolean; chorus: boolean; w: number; h: number; mid: boolean; onPerson?: () => void; parts: (el: { image: HTMLDivElement | null; record: HTMLDivElement | null; shade: HTMLDivElement | null }) => void }) {
   const box = coverBox(w, h);
   const [cx, cy, d] = look.disc;
   const size = d * box.width;
+  const image = useRef<HTMLDivElement | null>(null);
+  const record = useRef<HTMLDivElement | null>(null);
+  const shade = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => parts({ image: image.current, record: record.current, shade: shade.current }));
   return (
-    <div className="absolute" style={{ left: box.left, top: box.top, width: box.width, height: box.height, animation: playing ? `mercSway ${chorus ? 3 : 7}s ease-in-out infinite` : undefined }} data-testid="mercury-ship" data-ship={look.ship} data-painted={look.painted ? "1" : "0"}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img key={look.src} src={look.src} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ animation: "mercFadeIn .6s ease-out" }} draggable={false} data-testid="mercury-scene" />
-      <div className="absolute" style={{ left: cx * box.width - size / 2, top: cy * box.height - size / 2, animation: "mercFloat 6s ease-in-out infinite" }}>
-        <FloatingRecord pic={pic} glow={look.glow} playing={playing} size={size} chorus={chorus} />
+    <>
+      {/* the picture (a little wider than the screen so its slower slide never shows an edge) */}
+      <div ref={image} className="absolute will-change-transform" style={{ left: box.left - w * 0.15, top: box.top, width: box.width + w * 0.3, height: box.height }}>
+        <div className="absolute inset-0" style={{ animation: mid && playing ? `mercSway ${chorus ? 3 : 7}s ease-in-out infinite` : undefined }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={look.src} alt="" className="absolute h-full object-cover" style={{ left: w * 0.15, width: box.width }} draggable={false} data-testid={mid ? "mercury-scene" : undefined} decoding="async" />
+        </div>
+      </div>
+      <div ref={record} className="absolute will-change-transform" style={{ left: box.left + cx * box.width - size / 2, top: box.top + cy * box.height - size / 2 }}>
+        <div style={{ animation: "mercFloat 6s ease-in-out infinite" }}>
+          <FloatingRecord pic={pic} glow={look.glow} playing={mid && playing} size={size} chorus={chorus} />
+        </div>
       </div>
       {/* the deck (where they DJ): a tap opens their profile */}
-      {onPerson && (
+      {mid && onPerson && (
         <button
           type="button"
           className="absolute"
-          style={{ left: "25%", width: "50%", top: `${Math.min(0.62, cy + (d / 2) * (9 / 16) + 0.06) * 100}%`, height: "20%" }}
+          style={{ left: box.left + box.width * 0.25, width: box.width * 0.5, top: box.top + Math.min(0.62, cy + (d / 2) * (9 / 16) + 0.04) * box.height, height: box.height * 0.18 }}
           onClick={(e) => (e.stopPropagation(), onPerson())}
           aria-label="プロフィール"
           data-testid="mercury-dj"
         />
       )}
+      {/* a neighbour is shaded (opacity only, so the move stays smooth) */}
+      <div ref={shade} className="pointer-events-none absolute inset-0 bg-[#02050f]" style={{ opacity: mid ? 0 : 0.5 }} />
+    </>
+  );
+}
+
+type TrackApi = { drag: (dx: number) => void; settle: (dir: -1 | 0 | 1, done?: () => void) => void; from: (dir: -1 | 1) => void };
+
+/**
+ * the songs' scenes side by side (client 2026-12-05): full height, the middle one over the screen, its neighbours peeking
+ * at the edges; `api` lets the player drag and settle it — every frame writes transforms / opacity straight to the
+ * elements (no re-render while the finger moves)
+ */
+function ShipTrack({ queue, i, pic, playing, chorus, w, h, onPerson, api }: { queue: readonly QueueSong[]; i: number; pic: string | null; playing: boolean; chorus: boolean; w: number; h: number; onPerson?: () => void; api: React.MutableRefObject<TrackApi | null> }) {
+  const s = w * TRACK_SPACING;
+  const slots = trackSlots(i, queue.length);
+  const els = useRef(new Map<number, { slide: HTMLDivElement | null; image: HTMLDivElement | null; record: HTMLDivElement | null; shade: HTMLDivElement | null }>());
+  const dx = useRef(0);
+  const anim = useRef(0);
+  // a finger on the track: a re-render (the song's clock ticks) must not snap it back
+  const held = useRef(false);
+  const paint = () => {
+    for (const { at } of slots) {
+      const e = els.current.get(at);
+      if (!e?.slide) continue;
+      const v = slideAt(at, dx.current, s);
+      e.slide.style.transform = `translate3d(${v.x}px,0,0)`;
+      e.slide.style.zIndex = String(v.z);
+      if (e.image) e.image.style.transform = `translate3d(${v.image}px,0,0)`;
+      if (e.record) {
+        e.record.style.transform = `translate3d(${v.record}px,0,0) scale(${v.recordScale})`;
+        e.record.style.opacity = String(v.recordAlpha);
+      }
+      if (e.shade) e.shade.style.opacity = String(v.shade);
+    }
+  };
+  const tween = (to: number, done?: () => void) => {
+    cancelAnimationFrame(anim.current);
+    const from = dx.current;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const t = (now - t0) / TRACK_SETTLE_MS;
+      dx.current = from + (to - from) * easeOut(t);
+      paint();
+      if (t < 1) anim.current = requestAnimationFrame(step);
+      else {
+        anim.current = 0;
+        done?.();
+      }
+    };
+    anim.current = requestAnimationFrame(step);
+  };
+  api.current = {
+    drag(x) {
+      cancelAnimationFrame(anim.current);
+      anim.current = 0;
+      held.current = true;
+      const has = (at: number) => slots.some((q) => q.at === at);
+      dx.current = (x < 0 && !has(1)) || (x > 0 && !has(-1)) ? rubber(x, w) : x;
+      paint();
+    },
+    settle(dir, done) {
+      held.current = false;
+      tween(-dir * s, done);
+    },
+    // a song changed from outside (⏮ ⏭, the song's end, a tap on a side): it slides in from where it was
+    from(dir) {
+      dx.current = dir * s;
+      paint();
+      tween(0);
+    },
+  };
+  // every render (a new song in the middle): the track at rest — unless a slide-in is running
+  useLayoutEffect(() => {
+    if (!anim.current && !held.current) dx.current = 0;
+    paint();
+  });
+  useEffect(() => () => cancelAnimationFrame(anim.current), []);
+  // every scene fades out at its own left / right edge (and nothing shows past them), so the neighbours peek at the sides
+  // — full height, no top / bottom edges: nothing to draw a band
+  const mask = "linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%)";
+  return (
+    <div className="absolute inset-0 isolate overflow-hidden bg-[#050b1f]" data-testid="mercury-track">
+      {slots.map(({ k, at }) => {
+        const q = queue[k];
+        const look = sceneOfSong(q);
+        const mid = at === 0;
+        return (
+          <div
+            key={q.work.id}
+            ref={(el) => {
+              const cur = els.current.get(at) ?? { slide: null, image: null, record: null, shade: null };
+              els.current.set(at, { ...cur, slide: el });
+            }}
+            className="absolute inset-0 will-change-transform"
+            style={{ transform: `translate3d(${at * s}px,0,0)`, zIndex: mid ? 100 : 50, maskImage: mask, WebkitMaskImage: mask, maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" } as CSSProperties}
+            data-testid={mid ? "mercury-ship" : "mercury-ship-side"}
+            data-ship={look.ship}
+            data-painted={look.painted ? "1" : "0"}
+            data-at={at}
+          >
+            <Scene
+              look={look}
+              pic={mid ? pic : (q.work.thumbUrl ?? null)}
+              playing={playing}
+              chorus={chorus}
+              w={w}
+              h={h}
+              mid={mid}
+              onPerson={onPerson}
+              parts={(p) => {
+                const cur = els.current.get(at) ?? { slide: null, image: null, record: null, shade: null };
+                els.current.set(at, { ...cur, ...p });
+              }}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -320,7 +429,11 @@ export function MercuryPlayer() {
   const q = r.queue[r.i];
   const pic = r.song?.art ?? q?.work.thumbUrl ?? null;
   const jacketColor = usePersonaColor(pic, q?.work.id ?? "mercury");
-  const start = useRef<{ x: number; y: number; lyrics?: boolean } | null>(null);
+  const start = useRef<{ x: number; y: number; t: number; lyrics?: boolean; axis?: "x" | "y"; lx: number; lt: number; vx: number } | null>(null);
+  const track = useRef<TrackApi | null>(null);
+  // the song the track moved to itself (its slide is already done): no slide-in for that change
+  const moved = useRef<number | null>(null);
+  const lastI = useRef(r.i);
   const [size, setSize] = useState({ w: 390, h: 844 });
   useEffect(() => {
     const f = () => setSize({ w: window.innerWidth, h: window.innerHeight });
@@ -328,6 +441,20 @@ export function MercuryPlayer() {
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
   }, []);
+  // a song changed from outside (⏮ ⏭, its end, a tap at a side): the next / previous scene slides in
+  useLayoutEffect(() => {
+    const prev = lastI.current;
+    lastI.current = r.i;
+    if (prev === r.i) return;
+    if (moved.current === r.i) {
+      moved.current = null;
+      return;
+    }
+    const n = r.queue.length;
+    if (n < 2) return;
+    if (r.i === (prev + 1) % n) track.current?.from(1);
+    else if (r.i === (prev - 1 + n) % n) track.current?.from(-1);
+  }, [r.i, r.queue.length]);
   if (!mounted || !r.open || !q) return null;
   const title = r.song?.title || q.work.title || "";
   const lyrics = r.song?.lyrics ?? [];
@@ -336,18 +463,60 @@ export function MercuryPlayer() {
   // the lyrics glow in the record's glow (the ship's light), the jacket's colour when the scene has none
   const color = sceneOfSong(q).glow || jacketColor;
   const chorus = !!lyrics[cur]?.chorus;
-  const ships = shipsAround(r.i, r.queue.length);
-  // a swipe: left / right the next / previous ship, down closes to the mini-bar
-  const onDown = (e: React.PointerEvent) => (start.current = { x: e.clientX, y: e.clientY });
+  const n = r.queue.length;
+  const trackW = land ? Math.min(size.w * 0.5, size.h * (9 / 16)) : size.w;
+  // the track moves on to the next (+1) / previous (−1) song, then the song changes (its scene is already in place)
+  const goStep = (dir: -1 | 1) => {
+    if (n < 2) return;
+    const k = (r.i + dir + n) % n;
+    track.current?.settle(dir, () => {
+      moved.current = k;
+      radio.goTo(k);
+    });
+  };
+  const canStep = (dir: -1 | 1) => n >= 3 || (n === 2 && dir === 1);
+  // a swipe: the scenes follow the finger left / right and ease on to the next / previous ship; down closes to the mini-bar
+  const begin = (e: React.PointerEvent, lyrics = false) => {
+    const t = performance.now();
+    start.current = { x: e.clientX, y: e.clientY, t, lyrics, lx: e.clientX, lt: t, vx: 0 };
+  };
+  const onDown = (e: React.PointerEvent) => {
+    if (!start.current) begin(e);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const s = start.current;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (!s.axis && Math.hypot(dx, dy) > 8) {
+      s.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (s.axis === "x") (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    }
+    if (s.axis !== "x") return;
+    const now = performance.now();
+    if (now > s.lt) s.vx = 0.7 * ((e.clientX - s.lx) / (now - s.lt)) + 0.3 * s.vx;
+    s.lx = e.clientX;
+    s.lt = now;
+    track.current?.drag(dx);
+  };
   const onUp = (e: React.PointerEvent) => {
     const s = start.current;
     start.current = null;
     if (!s) return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? radio.next() : radio.prev();
+    if (s.axis === "x") {
+      const dir = dragOutcome(dx, s.vx, trackW, canStep(1), canStep(-1));
+      if (dir) return goStep(dir);
+      return track.current?.settle(0);
+    }
+    // a tap at a screen edge (where a neighbour peeks): that ship
+    if (!s.axis && !land && n >= 2) {
+      if (e.clientX > size.w * 0.94 && canStep(1)) return goStep(1);
+      if (e.clientX < size.w * 0.06 && canStep(-1)) return goStep(-1);
+    }
     // over the lyrics a vertical move scrolls them: only a sideways swipe changes the song there
-    if (!s.lyrics && dy > 80 && dy > Math.abs(dx)) radio.hide();
+    if (!s.lyrics && s.axis === "y" && dy > 80) radio.hide();
   };
   const canProfile = radio.canOpenProfile();
   const info = (
@@ -372,7 +541,7 @@ export function MercuryPlayer() {
         className="min-h-0 flex-1"
         onPointerDown={(e) => {
           e.stopPropagation();
-          start.current = { x: e.clientX, y: e.clientY, lyrics: true };
+          begin(e, true);
         }}
       >
         <SyncedLyrics lines={lyrics} sec={r.sec} color={color} onSeek={radio.seek} compact={!land} />
@@ -384,8 +553,6 @@ export function MercuryPlayer() {
     </div>
   );
   // the scene: the middle song's maker's scene over the whole screen (portrait) or the left panel (landscape)
-  const look = sceneOfSong(q);
-  const sides = ships.filter((x) => x.at !== 0);
   return createPortal(
     <div
       className="fixed inset-0 z-[1000] select-none overflow-hidden bg-[#050b1f] text-white"
@@ -394,14 +561,16 @@ export function MercuryPlayer() {
       data-song={q.work.id}
       onClick={(e) => e.stopPropagation()}
       onPointerDown={onDown}
+      onPointerMove={onMove}
       onPointerUp={onUp}
+      onPointerCancel={onUp}
     >
       <style>{SHIP_KEYFRAMES}</style>
       {land ? (
         <div className="relative flex h-full">
           {/* the scene as a tall panel on the left, the song on the right */}
           <div className="relative h-full shrink-0 overflow-hidden" style={{ width: Math.min(size.w * 0.5, size.h * (9 / 16)) }}>
-            <Scene look={look} pic={pic} playing={r.playing} chorus={chorus} w={Math.min(size.w * 0.5, size.h * (9 / 16))} h={size.h} onPerson={canProfile ? () => radio.profile(q.maker.id) : undefined} />
+            <ShipTrack queue={r.queue} i={r.i} pic={pic} playing={r.playing} chorus={chorus} w={trackW} h={size.h} onPerson={canProfile ? () => radio.profile(q.maker.id) : undefined} api={track} />
           </div>
           <div className="relative flex min-w-0 flex-1 flex-col" style={{ background: `radial-gradient(90% 70% at 0% 60%, ${color}26, transparent 70%), #060c22` }}>
             <div className="flex items-center justify-between px-3 pt-[max(10px,env(safe-area-inset-top))]">
@@ -417,14 +586,11 @@ export function MercuryPlayer() {
         </div>
       ) : (
         <>
-          <Scene look={look} pic={pic} playing={r.playing} chorus={chorus} w={size.w} h={size.h} onPerson={canProfile ? () => radio.profile(q.maker.id) : undefined} />
-          {sides.map(({ k, at }) => (
-            <SideScene key={r.queue[k].work.id + ":" + at} look={sceneOfSong(r.queue[k])} side={at < 0 ? -1 : 1} onTap={() => radio.goTo(k)} />
-          ))}
+          <ShipTrack queue={r.queue} i={r.i} pic={pic} playing={r.playing} chorus={chorus} w={size.w} h={size.h} onPerson={canProfile ? () => radio.profile(q.maker.id) : undefined} api={track} />
           {/* the calm water under the song: darker so the words read */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%]" style={{ background: "linear-gradient(transparent, rgba(3,6,20,.6) 30%, rgba(3,6,20,.85))" }} />
-          <div className="relative z-[2] flex h-full flex-col">
-            <div className="flex items-center justify-between px-3 pt-[max(10px,env(safe-area-inset-top))]">
+          <div className="pointer-events-none relative z-[2] flex h-full flex-col">
+            <div className="pointer-events-auto flex items-center justify-between px-3 pt-[max(10px,env(safe-area-inset-top))]">
               <button type="button" aria-label="もどる" className="rounded-full bg-black/35 px-3 py-1.5 text-sm font-bold backdrop-blur active:scale-95" onClick={(e) => (e.stopPropagation(), radio.hide())} data-testid="mercury-back">
                 ← もどる
               </button>
@@ -432,7 +598,7 @@ export function MercuryPlayer() {
               <div className="w-[72px]" />
             </div>
             <div className="min-h-0 flex-1" />
-            <div className="flex h-[35%] min-h-0 flex-col">
+            <div className="pointer-events-auto flex h-[35%] min-h-0 flex-col">
               {info}
               {sea}
             </div>
