@@ -1,13 +1,7 @@
-# MV video — 2026-12-05T01:09:22.036Z
+# MV video — 2026-12-05T01:20:37.520Z
 
-9 clips / about $0.48
+3 clips / about $0.05
 
-- ✅ mk-test-cigar-pxv4
-- ✅ mk-test-cigar-pxv5
-- ✅ mk-test-cigar-s10pf
-- ✅ mk-test-dance-pxv4
-- ✅ mk-test-dance-pxv5
-- ✅ mk-test-dance-s10pf
-- ✅ mk-test-intro-pxv4
-- ✅ mk-test-intro-pxv5
-- ✅ mk-test-intro-s10pf
+- ✅ mk-test-cigar-s10pf-480
+- ✅ mk-test-dance-s10pf-480
+- ✅ mk-test-intro-s10pf-480
