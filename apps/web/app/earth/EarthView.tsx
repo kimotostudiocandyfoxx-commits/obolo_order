@@ -253,10 +253,10 @@ function ProfileCard({ me }: { me: Me }) {
       {!editing && (
         <div className="mt-3 flex flex-wrap gap-2">
           <MyTheaterButton personId={me.id} name={me.displayName} mine />
-          {/* client 2026-12-04: one's own radio station, game center and library */}
+          {/* client 2026-12-04: one's own radio station, library and game center — in the trip's order (M-R412 追記) */}
           <MyPlaceButton planet="venus" personId={me.id} name={me.displayName} mine />
-          <MyPlaceButton planet="neptune" personId={me.id} name={me.displayName} mine />
           <MyPlaceButton planet="pluto" personId={me.id} name={me.displayName} mine />
+          <MyPlaceButton planet="neptune" personId={me.id} name={me.displayName} mine />
         </div>
       )}
       {editing && (

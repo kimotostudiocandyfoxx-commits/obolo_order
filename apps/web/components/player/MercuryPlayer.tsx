@@ -320,7 +320,7 @@ export function MercuryPlayer() {
   const q = r.queue[r.i];
   const pic = r.song?.art ?? q?.work.thumbUrl ?? null;
   const jacketColor = usePersonaColor(pic, q?.work.id ?? "mercury");
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<{ x: number; y: number; lyrics?: boolean } | null>(null);
   const [size, setSize] = useState({ w: 390, h: 844 });
   useEffect(() => {
     const f = () => setSize({ w: window.innerWidth, h: window.innerHeight });
@@ -346,7 +346,8 @@ export function MercuryPlayer() {
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? radio.next() : radio.prev();
-    if (dy > 80 && dy > Math.abs(dx)) radio.hide();
+    // over the lyrics a vertical move scrolls them: only a sideways swipe changes the song there
+    if (!s.lyrics && dy > 80 && dy > Math.abs(dx)) radio.hide();
   };
   const canProfile = radio.canOpenProfile();
   const info = (
@@ -367,7 +368,13 @@ export function MercuryPlayer() {
   );
   const sea = (
     <div className="flex min-h-0 flex-1 flex-col gap-2 pb-[max(14px,env(safe-area-inset-bottom))]">
-      <div className="min-h-0 flex-1" onPointerDown={(e) => e.stopPropagation()}>
+      <div
+        className="min-h-0 flex-1"
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          start.current = { x: e.clientX, y: e.clientY, lyrics: true };
+        }}
+      >
         <SyncedLyrics lines={lyrics} sec={r.sec} color={color} onSeek={radio.seek} compact={!land} />
       </div>
       <div className="px-6">

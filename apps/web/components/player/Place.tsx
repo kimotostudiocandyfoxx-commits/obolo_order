@@ -290,7 +290,7 @@ function GameCenter({ planet, list, name, game, onBack }: { planet: PlacePlanet;
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
       <PlaceBar name={name} onBack={onBack} glow={def.glow} />
       {/* the cabinet: a marquee with the game's name, the screen, a little control deck */}
-      <div className="absolute left-1/2 top-[13%] w-[min(86vw,460px)] -translate-x-1/2 rounded-[22px] p-3 pb-4" style={{ background: 'linear-gradient(180deg,#3a1f6e,#1d0f3f)', boxShadow: `0 0 0 3px #0c0624, 0 0 26px ${def.glow}, inset 0 0 18px rgba(0,0,0,.6)` }} data-testid="arcade-cabinet">
+      <div className="absolute left-1/2 top-[13%] w-[min(86vw,460px,46dvh)] -translate-x-1/2 rounded-[22px] p-3 pb-4" style={{ background: 'linear-gradient(180deg,#3a1f6e,#1d0f3f)', boxShadow: `0 0 0 3px #0c0624, 0 0 26px ${def.glow}, inset 0 0 18px rgba(0,0,0,.6)` }} data-testid="arcade-cabinet">
         <div className="mb-2 truncate rounded-lg px-3 py-1.5 text-center text-sm font-black text-white" style={{ background: 'linear-gradient(90deg,#ff5fd2,#5ff0ff)', textShadow: '0 1px 3px #000' }} data-testid="arcade-marquee">
           {now.title || 'GAME'}
         </div>
@@ -350,7 +350,7 @@ function Library({ planet, list, name, onBack }: { planet: PlacePlanet; list: Ho
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
       <PlaceBar name={name} onBack={onBack} glow={def.glow} />
       <div
-        className="absolute left-1/2 top-[14%] flex max-h-[68%] w-[min(86vw,460px)] -translate-x-1/2 flex-col overflow-hidden rounded-[14px] text-[#3a2a14]"
+        className="absolute left-1/2 top-[12%] flex max-h-[82%] w-[min(86vw,460px,42dvh)] -translate-x-1/2 flex-col overflow-hidden rounded-[14px] text-[#3a2a14]"
         style={{ background: 'linear-gradient(180deg,#fbf3df,#f1e3c2)', boxShadow: '0 0 0 6px #1e2a5a, 0 0 0 8px #c9a75a, 0 18px 40px rgba(0,0,0,.6)' }}
         onPointerDown={(e) => {
           swipe.current = e.clientX;
