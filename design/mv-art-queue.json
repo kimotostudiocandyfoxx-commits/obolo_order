@@ -39564,10 +39564,103 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: JUDGE B (an East Asian man in his mid-40s, black round glasses, short beard, loose black blazer over a white T-shirt, short messy black hair) bareheaded, hit by a blast of wind, his short hair blown straight back, glasses askew, blazer lapels flapping, mouth open in shock. No hat anywhere in the picture. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-12-06-retort",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage, chin raised, a cool, proud, slightly mischievous smile, answering back calmly, stage light glinting on her sunglasses. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-10-snap",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP of an elderly woman's slim hand snapping her fingers, a deep wine-red wool coat sleeve and a pearl strand at the wrist, a burst of magenta and white stage light exploding behind the fingers. Only one hand. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-15-05-dream",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, slight low angle: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage, one hand resting on her chest over the pearls, speaking softly and proudly, warm light on her face, the LED wall glowing behind. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-17-06-monitor",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP in a dark room: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) staring frozen at a glowing screen just below the camera, the cold blue screen light on his face, jaw slack, glasses reflecting the light. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-17-07-phone",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OBJECT SHOT: a young person's hands holding a smartphone in portrait orientation, the screen glowing plain bright white and completely blank, a dark cosy bedroom at night blurred behind. No text on the screen. No text, no letters, no numbers, no logos."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p2-12-06-retort",
+    "mikiemv/d/p2-13-10-snap",
+    "mikiemv/d/p2-15-05-dream",
+    "mikiemv/d/p2-17-06-monitor",
+    "mikiemv/d/p2-17-07-phone"
+  ],
   "only": [
-    "mikiemv/d/p2-13-08e-judgeb"
+    "mikiemv/d/p2-12-06-retort",
+    "mikiemv/d/p2-13-10-snap",
+    "mikiemv/d/p2-15-05-dream",
+    "mikiemv/d/p2-17-06-monitor",
+    "mikiemv/d/p2-17-07-phone"
   ]
 }
