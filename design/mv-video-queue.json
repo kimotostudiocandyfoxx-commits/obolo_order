@@ -881,6 +881,555 @@
    "duration": 5,
    "always": false,
    "resolution": "480p"
+  },
+  {
+   "id": "mk-op-u01-intro",
+   "image": "design/mv-art/out/mikiemv/d/op-u01-intro.jpg",
+   "prompt": "She does NOT walk: she stands completely still in front of the car with her feet planted, only her hair and jacket hem moving slightly in the night wind. The camera slowly dollies backward and pulls out, revealing more of the wet rooftop and the skyline; headlight glare flickers softly, rain reflections shimmer. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 4.4,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b33-profile-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b33-profile-cu.jpg",
+   "prompt": "Slow push-in on her face; she turns her chin a little toward the lens, a rim-light glint slides across her sunglasses, loose hair strands drift. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b07-hook-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b07-hook-cu.jpg",
+   "prompt": "Low angle; the camera slowly arcs a few degrees around her, a bright star glint travels along the jacket crystals, she keeps looking down into the lens. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b08-high-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b08-high-cu.jpg",
+   "prompt": "High angle; the camera slowly rises, she tilts her face up to the lens with a confident stare, crystals on the jacket twinkle. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-35-throne",
+   "image": "design/mv-art/out/mikiemv/d/op-35-throne.jpg",
+   "prompt": "Slow low-angle push-in; the spotlight beam flickers, haze rolls across the floor, she lifts her chin slightly like a queen. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.3,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-w4-tunnel-far",
+   "image": "design/mv-art/out/mikiemv/d/op-w4-tunnel-far.jpg",
+   "prompt": "The camera glides forward down the neon tunnel toward her, the neon lines streaming past the edges; she stands still in the centre. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.5,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-05-glasses",
+   "image": "design/mv-art/out/mikiemv/d/op-05-glasses.jpg",
+   "prompt": "Close-up: light reflections slide slowly across her sunglasses lenses, she gives a tiny smirk, very slight push-in. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.5,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-33-hair",
+   "image": "design/mv-art/out/mikiemv/d/op-33-hair.jpg",
+   "prompt": "A strong gust of wind blows her hair dramatically to one side, the jacket crystals shimmer, camera tilts up slightly. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 3.1,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-w5-tunnel-near",
+   "image": "design/mv-art/out/mikiemv/d/op-w5-tunnel-near.jpg",
+   "prompt": "The camera slowly pushes in toward her, the neon strips pulse one after another toward the back; she stands still, chin up. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.8,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-27-turn",
+   "image": "design/mv-art/out/mikiemv/d/op-27-turn.jpg",
+   "prompt": "She turns her head toward the camera over her shoulder, hair swinging, ending on a cool look straight into the lens. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.9,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-12-snow",
+   "image": "design/mv-art/out/mikiemv/d/op-12-snow.jpg",
+   "prompt": "Heavy snow falls and blows across the frame in the wind, she stands still and unbothered, camera slowly pushes in from low. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.4,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-13-street",
+   "image": "design/mv-art/out/mikiemv/d/op-13-street.jpg",
+   "prompt": "Neon street at night: reflections ripple on the wet ground, passing car lights streak by in the background, slow push-in, she stands firm. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b12-snow-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b12-snow-cu.jpg",
+   "prompt": "Snowflakes drift across her face and shoulders, her breath forms a faint mist, slow push-in. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.1,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b13-street-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b13-street-cu.jpg",
+   "prompt": "Neon signs flicker and bokeh lights drift behind her, she slowly glances into the lens. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u09d-sit",
+   "image": "design/mv-art/out/mikiemv/d/op-u09d-sit.jpg",
+   "prompt": "On the stool she slowly lifts her chin and turns her face to the lens with a smirk; the camera slowly arcs from left to right; spotlight haze drifts. Her hook stays hanging over her knee. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.4,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b32b-jewel-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b32b-jewel-cu.jpg",
+   "prompt": "The gold chains swing and glitter, she leans back in the open car with attitude and nods once to the beat, slight handheld sway. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.2,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-04-necklace",
+   "image": "design/mv-art/out/mikiemv/d/op-04-necklace.jpg",
+   "prompt": "Macro: glints travel across the diamonds of the necklace, the camera slowly tilts up. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.5,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-38-opencar-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-38-opencar-cu.jpg",
+   "prompt": "Wind blows through her hair, city lights streak past behind the car as if it is driving, she rests her arm on the door, cool. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-02-hook",
+   "image": "design/mv-art/out/mikiemv/d/op-02-hook.jpg",
+   "prompt": "Macro of the chrome hook: it turns slightly, a sharp glint flashes along the curve, mist swirls around it. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u27-hookface",
+   "image": "design/mv-art/out/mikiemv/d/op-u27-hookface.jpg",
+   "prompt": "The chrome hook slowly rises a little beside her cheek from below the frame, a star glint flashes at its tip, she stares into the lens. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.4,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-54-towel-throw",
+   "image": "design/mv-art/out/mikiemv/d/op-54-towel-throw.jpg",
+   "prompt": "The white towel flies toward the camera in slow motion, the fabric rippling and growing to fill the frame. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-54c-towel-glasses",
+   "image": "design/mv-art/out/mikiemv/d/op-54c-towel-glasses.jpg",
+   "prompt": "The towel floats upward slowly in the spotlight, sparkles drift, she keeps smiling up at it; the camera tilts up a little following the towel. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u30-mouth",
+   "image": "design/mv-art/out/mikiemv/d/op-u30-mouth.jpg",
+   "prompt": "Extreme close-up: her lips slowly curl into a confident smile, very slight push-in. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b55-daikon",
+   "image": "design/mv-art/out/mikiemv/d/op-b55-daikon.jpg",
+   "prompt": "Lightning crackles around the daikon, wind lifts her hair, she stares into the lens, ready to strike. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u32-daikon-slice",
+   "image": "design/mv-art/out/mikiemv/d/op-u32-daikon-slice.jpg",
+   "prompt": "Slow motion: the daikon slices spin and fly apart, lightning flickers along the cut line, juice droplets sparkle. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-57-lift-rise",
+   "image": "design/mv-art/out/mikiemv/d/op-57-lift-rise.jpg",
+   "prompt": "She rises up on the stage lift from below, sparks and smoke burst around her, the spotlight above blazes. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-58-popup",
+   "image": "design/mv-art/out/mikiemv/d/op-58-popup.jpg",
+   "prompt": "She shoots up into the air from the stage trapdoor, smoke jets blast, sparks fly, camera tilts up with her. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-59-freeze",
+   "image": "design/mv-art/out/mikiemv/d/op-59-freeze.jpg",
+   "prompt": "She holds a frozen landing pose while stage beams sweep and the crowd lights wave; slow camera orbit. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.1,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-63-pose-bow",
+   "image": "design/mv-art/out/mikiemv/d/op-63-pose-bow.jpg",
+   "prompt": "She holds a sharp deep bow with her fedora tipped down while stage beams sweep across the stadium. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-64-pose-fling",
+   "image": "design/mv-art/out/mikiemv/d/op-64-pose-fling.jpg",
+   "prompt": "She snaps her arm forward sharply on the beat and freezes; stage beams flash. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-65-pose-toe",
+   "image": "design/mv-art/out/mikiemv/d/op-65-pose-toe.jpg",
+   "prompt": "She rises up onto her toes in a sharp freeze, hat brim low; the lights strobe. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-66-pose-lean",
+   "image": "design/mv-art/out/mikiemv/d/op-66-pose-lean.jpg",
+   "prompt": "She holds an impossible forward lean, perfectly still; stage beams sweep; camera low and slightly moving in. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-60-gatling-aim",
+   "image": "design/mv-art/out/mikiemv/d/op-60-gatling-aim.jpg",
+   "prompt": "She aims the gatling straight at the lens, the barrels start to spin, light flickers off them; slight push-in. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-34-barrels",
+   "image": "design/mv-art/out/mikiemv/d/op-34-barrels.jpg",
+   "prompt": "The six barrels spin faster and faster, light streaks around them, mist swirls. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-19-bottles",
+   "image": "design/mv-art/out/mikiemv/d/op-19-bottles.jpg",
+   "prompt": "The seasoning bottles clink and shake in their holder, the liquids sloshing inside. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-62-seasoning-macro",
+   "image": "design/mv-art/out/mikiemv/d/op-62-seasoning-macro.jpg",
+   "prompt": "Salt, pepper and mayonnaise fly through the light beam in slow motion. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.1,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-20-splash",
+   "image": "design/mv-art/out/mikiemv/d/op-20-splash.jpg",
+   "prompt": "Soy sauce and mayonnaise splash into the wok in slow motion, steam rising. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.1,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-21-kitchen",
+   "image": "design/mv-art/out/mikiemv/d/op-21-kitchen.jpg",
+   "prompt": "Flames burst up from the stove, neon lights in the kitchen flicker, she turns slightly toward the camera. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.5,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b21-kitchen-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b21-kitchen-cu.jpg",
+   "prompt": "Flames flicker below the frame, warm light dancing on her face, steam drifts, she looks into the lens; slow push-in. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 3.2,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-03-drillstep",
+   "image": "design/mv-art/out/mikiemv/d/op-03-drillstep.jpg",
+   "prompt": "The drill stamps down onto the floor and starts spinning, sparks burst out around it. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.1,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b35-throne-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b35-throne-cu.jpg",
+   "prompt": "She lifts her chin slowly, a pink light sweeps across her. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-25-sparks",
+   "image": "design/mv-art/out/mikiemv/d/op-25-sparks.jpg",
+   "prompt": "The drill spins fast, a shower of sparks flies off it, slight camera shake. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-26-tomato",
+   "image": "design/mv-art/out/mikiemv/d/op-26-tomato.jpg",
+   "prompt": "Sunset garden: tomato leaves sway, the laundry flutters in the breeze, golden light flickers, she stands cool. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.4,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-73-garden-wide",
+   "image": "design/mv-art/out/mikiemv/d/op-73-garden-wide.jpg",
+   "prompt": "Night garden: string lights twinkle, the pool water ripples, smoke drifts, she relaxes on the lounger; slow crane down. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.2,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b76-garden-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b76-garden-cu.jpg",
+   "prompt": "Top-down: she lies relaxed, breathing slowly, string-light bokeh flickers, the camera slowly rotates. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.2,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u66c-cigar",
+   "image": "design/mv-art/out/mikiemv/d/op-u66c-cigar.jpg",
+   "prompt": "The small flame flickers at the tip of the gatling barrel and inches toward the cigar tip but does NOT touch it; the cigar stays unlit, no smoke from it; haze drifts; slow push-in. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-28-clock",
+   "image": "design/mv-art/out/mikiemv/d/op-28-clock.jpg",
+   "prompt": "The clock hands sweep forward quickly, a light reflection sweeps across the clock face. Keep every object and design exactly as in the first frame; no people, no hands, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.1,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u61-run-garden",
+   "image": "design/mv-art/out/mikiemv/d/op-u61-run-garden.jpg",
+   "prompt": "She sprints forward through the garden in a hurry, hair flying, the camera tracking with her, background streaking. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.4,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u63-runcu-garden",
+   "image": "design/mv-art/out/mikiemv/d/op-u63-runcu-garden.jpg",
+   "prompt": "She runs, the camera tracking alongside her face, the background streaking with speed. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-46-dash-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-46-dash-cu.jpg",
+   "prompt": "She sprints toward the camera, the dancers running behind her, the camera moving backward fast, city lights streaking. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.7,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-47-dash-low",
+   "image": "design/mv-art/out/mikiemv/d/op-47-dash-low.jpg",
+   "prompt": "She dashes toward and past the low camera, sparks spray from the drill on the asphalt, motion blur. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-39-dusk-wide",
+   "image": "design/mv-art/out/mikiemv/d/op-39-dusk-wide.jpg",
+   "prompt": "The formation hits a sharp synchronized move together at sunset, the sun flaring between them. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-45-dash-front",
+   "image": "design/mv-art/out/mikiemv/d/op-45-dash-front.jpg",
+   "prompt": "She and the dancers dash toward the camera down the street, the camera retreating fast. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-42-studio-wide",
+   "image": "design/mv-art/out/mikiemv/d/op-42-studio-wide.jpg",
+   "prompt": "The dancers behind her hit sharp synchronized choreography to the beat; she grooves with a small shoulder bounce; beams sweep. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-b42-chorus-cu",
+   "image": "design/mv-art/out/mikiemv/d/op-b42-chorus-cu.jpg",
+   "prompt": "Low angle: the dancers behind her move in sync, she nods to the beat while looking down into the lens. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.3,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-48-headbang-wide",
+   "image": "design/mv-art/out/mikiemv/d/op-48-headbang-wide.jpg",
+   "prompt": "The kids around her headbang wildly and jump, she stays still and cool in the centre. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.0,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-49-headbang-mid",
+   "image": "design/mv-art/out/mikiemv/d/op-49-headbang-mid.jpg",
+   "prompt": "The kids around her jump and headbang laughing, she sings calmly into the lens. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.1,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-44-studio-top",
+   "image": "design/mv-art/out/mikiemv/d/op-44-studio-top.jpg",
+   "prompt": "Overhead: the dancers move their arms in a synchronized ripple around her, the ring of light pulses, the camera slowly rotates. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.7,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-31-yoga",
+   "image": "design/mv-art/out/mikiemv/d/op-31-yoga.jpg",
+   "prompt": "She stands calm and satisfied, a slow breath, the warm light shifts softly, slow push-in. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 2.5,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u88b-idols",
+   "image": "design/mv-art/out/mikiemv/d/op-u88b-idols.jpg",
+   "prompt": "The idols around her shift into their poses in sync, light beams sweep, haze drifts; she stays dead centre looking down into the lens; the camera slowly cranes up from the floor. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 5.9,
+   "resolution": "480p",
+   "always": false
+  },
+  {
+   "id": "mk-op-u82-back",
+   "image": "design/mv-art/out/mikiemv/d/op-u82-back.jpg",
+   "prompt": "The camera slowly pulls back and rises into a high aerial view over the rooftop and the car, the city lights twinkling. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
+   "model": "bytedance:2@2",
+   "duration": 8.8,
+   "resolution": "480p",
+   "always": false
   }
  ],
  "redo": []
