@@ -7,8 +7,8 @@ import { Theater } from './Theater';
 
 /**
  * M-R412 (client 2026-12-04): everyone has one theater on their profile — 「〇〇のシアター」 (one's own: マイシアター).
- * It plays that person's films (their Mars works) one after another, from the newest, in the M-R409 player; no warp
- * (the warp is for a UFO tapped on the Mars home). `works` given (a home's profile already has them): played as they
+ * Client 2026-12-05 (phase 2): it opens their flying theater room (TheaterRoom) — their films as posters, one tapped plays
+ * on the room's square screen; no warp (the warp is for a UFO tapped on the Mars home). `works` given (a home's profile already has them): played as they
  * are; none: loaded (GET /planet-home/mars/person/:id).
  */
 export function MyTheaterButton({ personId, name, mine = false, works, className = '' }: { personId: string; name: string; mine?: boolean; works?: readonly HomeWork[]; className?: string }) {
@@ -55,7 +55,7 @@ export function MyTheaterButton({ personId, name, mine = false, works, className
           まだ、上映する作品がありません
         </span>
       )}
-      {list && <Theater work={null} maker={mine ? name : name} more={list} warp={false} onBack={() => setList(null)} />}
+      {list && <Theater work={null} maker={name} personId={personId} mine={mine} more={list} warp={false} onBack={() => setList(null)} />}
     </>
   );
 }
