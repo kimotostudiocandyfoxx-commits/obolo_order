@@ -320,6 +320,278 @@
    ],
    "cut": true,
    "always": false
+  },
+  {
+   "id": "testf-ufo-02-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-02.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testk-ufo-02-fox",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-02.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testf-ufo-02-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-02.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testk-ufo-02-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-02.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testf-ufo-03-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-03.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testk-ufo-03-fox",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-03.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testf-ufo-03-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-03.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testk-ufo-03-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-03.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testf-ufo-04-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-04.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testk-ufo-04-fox",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-04.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testf-ufo-04-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-04.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testk-ufo-04-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-04.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testf-ufo-08-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-08.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testk-ufo-08-fox",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-08.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testf-ufo-08-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-08.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "testk-ufo-08-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a cute chibi performer STANDING ON THE TOP STAGE of THIS flying stage UFO (the FIRST reference picture: keep the UFO exactly the same shape, materials, colours and lights), facing the viewer, singing with one hand raised. The character big and cute, about half the picture height; the UFO only a little bigger than the character. Sharp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/mars2/ufo-08.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "cut": true,
+   "always": false
   }
  ]
 }
