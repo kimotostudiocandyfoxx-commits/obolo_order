@@ -1,25 +1,44 @@
-# UI art — 2026-12-05T00:40:35.110Z
+# UI art — 2026-12-05T00:47:36.695Z
 
-Seedream 5.0 Pro / 21枚 / 約172円
+Seedream 5.0 Pro / 40枚 / 約126円
 
-- ✅ sea-01
-- ✅ sea-02
-- ✅ sea-03
-- ✅ sea-04
-- ✅ sea-06
-- ✅ sea-07
-- ✅ sea-08
-- ✅ sea-09
-- ✅ sea-10
 - ✅ sea-11
-- ✅ sea-12
-- ✅ sea-13
-- ✅ sea-14
-- ✅ sea-16
-- ✅ sea-17
-- ✅ sea-18
 - ✅ sea-19
-- ✅ sea-20
-- ✅ sea-21
-- ✅ sea-22
-- ✅ sea-23
+- ✅ test-01-fox
+- ✅ test-01-rabbit
+- ✅ test-02-fox
+- ✅ test-02-rabbit
+- ✅ test-03-fox
+- ✅ test-03-rabbit
+- ✅ test-04-fox
+- ✅ test-04-rabbit
+- ✅ test-06-fox
+- ✅ test-06-rabbit
+- ✅ test-07-fox
+- ✅ test-07-rabbit
+- ✅ test-08-fox
+- ✅ test-08-rabbit
+- ✅ test-09-fox
+- ✅ test-09-rabbit
+- ✅ test-10-fox
+- ✅ test-10-rabbit
+- ✅ test-12-fox
+- ✅ test-12-rabbit
+- ✅ test-13-fox
+- ✅ test-13-rabbit
+- ✅ test-14-fox
+- ✅ test-14-rabbit
+- ✅ test-16-fox
+- ✅ test-16-rabbit
+- ✅ test-17-fox
+- ✅ test-17-rabbit
+- ✅ test-18-fox
+- ✅ test-18-rabbit
+- ✅ test-20-fox
+- ✅ test-20-rabbit
+- ✅ test-21-fox
+- ✅ test-21-rabbit
+- ✅ test-22-fox
+- ✅ test-22-rabbit
+- ✅ test-23-fox
+- ✅ test-23-rabbit
