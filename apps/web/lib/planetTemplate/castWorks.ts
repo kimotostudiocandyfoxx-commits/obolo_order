@@ -205,6 +205,10 @@ export interface CastSongMore {
   lyrics: [number, string][];
   chorus: number[];
   jacket: boolean;
+  /** client 2026-12-05: the line times come from the music service's alignment (else spread evenly) */
+  timed?: boolean;
+  /** client 2026-12-05: the title read in the character's own story voice (public/planets/cast/<key>/stitle-<n>.mp3) */
+  titleVoice?: boolean;
 }
 export const CAST_SONGS_MORE: Readonly<Record<string, readonly CastSongMore[]>> = songsMore as unknown as Record<string, CastSongMore[]>;
 /** the id of a cast member's n-th Mercury song (n ≥ 2; the first is castWorkId(key, 'mercury')) */
@@ -234,7 +238,7 @@ export function castSong(w: Pick<HomeWork, 'id'>): PlanetSongView | null {
   if (more) {
     const chorus = new Set(more.chorus);
     const lyrics = more.lyrics.map(([t, text], i) => ({ t, end: more.lyrics[i + 1]?.[0] ?? t + 6, text, ...(chorus.has(i) ? { chorus: true } : {}) }));
-    return { kind: 'planet_post', id: w.id, title: more.title, url: castAsset(c.key, `song-${n}.mp3`), art: more.jacket ? castAsset(c.key, `jacket-${n}.webp`) : castPicture(c, 'mercury'), seconds: null, titleVoice: null, lyrics };
+    return { kind: 'planet_post', id: w.id, title: more.title, url: castAsset(c.key, `song-${n}.mp3`), art: more.jacket ? castAsset(c.key, `jacket-${n}.webp`) : castPicture(c, 'mercury'), seconds: null, titleVoice: more.titleVoice ? castAsset(c.key, `stitle-${n}.mp3`) : null, lyrics };
   }
   // the cast's songs keep no sections: a line sung 3 times or more is taken as the chorus (Mercury's player lights it up)
   const times = new Map<string, number>();

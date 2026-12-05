@@ -9,6 +9,8 @@ from PIL import Image
 DATA = json.load(open("design/cast-songs-more.json", encoding="utf-8"))["songs"]
 PUB = "apps/web/public/planets/cast"
 RAW = "design/cast/cast-song-jackets"
+TIMES_PATH = "design/cast/cast-songs/times.json"
+TIMES = json.load(open(TIMES_PATH, encoding="utf-8")) if os.path.exists(TIMES_PATH) else {}
 out = {}
 for key, songs in DATA.items():
     for i, s in enumerate(songs):
@@ -27,14 +29,28 @@ for key, songs in DATA.items():
             if "chorus" in sect:
                 chorus.append(len(lines))
             lines.append(l)
+        # client 2026-12-05: the real line times from our music service's alignment (cast-songs-align.py) where it found
+        # them; any lines it missed share out what is left after the last timed one; no times at all: spread evenly
+        found = (TIMES.get(key, {}).get(str(n)) or {}).get("lines") or []
         a, b = 8.0, 56.0
-        step = (b - a) / max(1, len(lines))
+        starts = [round(float(x[0]), 2) for x in found[: len(lines)]]
+        if starts:
+            last = starts[-1]
+            end = max(last + 2.0, float((TIMES[key][str(n)].get("seconds") or 60)) - 2.0)
+            rest = len(lines) - len(starts)
+            step = (end - last) / max(1, rest + 1)
+            starts += [round(last + (k + 1) * step, 2) for k in range(rest)]
+        else:
+            step = (b - a) / max(1, len(lines))
+            starts = [round(a + k * step, 2) for k in range(len(lines))]
         out.setdefault(key, []).append({
             "n": n,
             "title": s["title"],
-            "lyrics": [[round(a + k * step, 2), t] for k, t in enumerate(lines)],
+            "lyrics": [[starts[k], t] for k, t in enumerate(lines)],
             "chorus": chorus,
             "jacket": os.path.exists(webp),
+            **({"timed": True} if found else {}),
+            **({"titleVoice": True} if os.path.exists(f"{PUB}/{key}/stitle-{n}.mp3") else {}),
         })
 json.dump(out, open("apps/web/lib/planetTemplate/castSongsMore.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(sum(len(v) for v in out.values()), "songs exported")
