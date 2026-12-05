@@ -1724,3 +1724,12 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - （M-R414 追記2・依頼主 2026-12-05）**ふだんのムービー魔法は 480p**で作る。新しく**「高画質ムービー魔法」**を置き、その時だけ **720p** で作る（Seedance 1.0 Pro Fast のまま。5秒1本 約15円＝480p の約2.1倍）。使うマナも、その分（約2倍）上げる。マナの数そのものは開発が依頼主に確認。
 - 書き出し・シアターは、どちらも 720p の大きさで書き出す（480p は引き伸ばすだけ、原価0円）。
 - 高画質ムービー魔法の出し方（依頼主決定 2026-12-05）：**ふだんは見せない秘密の魔法**。曲の上級魔法（M-R305）と同じく、バティに合言葉を言った時だけ使える。合言葉は魔法の名前のまま「高画質ムービー魔法で」（例：「高画質ムービー魔法で、夏のムービーを唱えて」）。物語の中ではほのめかさない。
+
+## OP v20 (2026-12-05)
+- 0:42.6 popup (MIKIE floating over the lift) lengthened to about 2.7 s.
+- Stage pose cuts switch on the four chanted beats at 45.24 / 45.59 / 45.93 / 46.28 s; the gatling aim cut follows at 46.62 s.
+- Order is now freeze → fling → lean → toe (lean and toe swapped).
+- Towel throw lengthened (36.07–38.10 s).
+- Towel/glasses cut shortened to 0.9 s, slowed ×2, using only the first 0.45 s of the clip, where the lenses hide the eyes.
+- Tunnel far walk (0:11) plays in reverse.
+- Final rooftop shot: new 720p aerial pull-back made from the existing high aerial back-view image (op-70d). The drill stays solid; no foot comes out.
