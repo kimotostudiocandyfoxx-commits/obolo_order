@@ -41324,23 +41324,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, head and shoulders, FRONT VIEW, same illustration style as the third reference image: MIKIE (the woman in the FIRST reference photo, drawn very flattering: slim oval face, smooth tight cheekbones, clean jawline, no jowls, looks about fifty, elegant and cool like an admired actress; shoulder-length wavy black hair; navy school blazer over a pink blouse and a sparkling necklace). She has just taken off her round black sunglasses: NO glasses on her face, her bare eyes fully visible for the first time, calm, warm, piercing dark eyes looking straight into the camera, a faint smile. Bright noon rooftop: blue sky, green chain-link fence softly blurred. Only her."
     }
   ],
-  "redo": [
-    "mikiemv/d/p1-01-wake",
-    "mikiemv/d/p1-00-train",
-    "mikiemv/d/p1-00-crossing",
-    "mikiemv/d/p1-06-oishii",
-    "mikiemv/d/p1-06-yui-forced",
-    "mikiemv/d/p1-06-feed",
-    "mikiemv/d/p1-06-smile-drop",
-    "mikiemv/d/p1-05-13-glasses",
-    "mikiemv/d/p1-06-mikie-back",
-    "mikiemv/d/p1-06-envelope",
-    "mikiemv/d/p1-06-here",
-    "mikiemv/d/p1-08-bed",
-    "mikiemv/d/p1-08-watch",
-    "mikiemv/d/p1-08-trash",
-    "mikiemv/d/p1-05-13b-eyes"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/p1-01-wake",
     "mikiemv/d/p1-00-train",
