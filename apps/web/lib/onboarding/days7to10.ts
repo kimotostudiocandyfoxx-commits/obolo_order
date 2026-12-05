@@ -86,7 +86,7 @@ export const DAY7_LIGHT: Step[] = [
       { t: 'say', who: 'バティ', text: '電波が、ちょっと乱れちゃった……。もう1回やる？' },
     ],
   },
-  ...secondOn('マイブース', '番組'),
+  ...secondOn('マイラジオ局', '番組'),
   // M-R401 / M-R403: made / none comes from the making itself (atelierReport); nothing made → no flight
   { t: 'branch', key: 'f_d07v_show', cases: { none: 'd7v-noflight' }, otherwise: 'd7v-made' },
   { t: 'label', id: 'd7v-made' },
@@ -198,7 +198,7 @@ export const DAY8_LIGHT: Step[] = [
   { t: 'goto', id: 'm-pluto-read' },
   say('バティ', 'どこを変える？　言ってみて！'), // 〔作り直す〕
   { t: 'label', id: 'm-pluto-read' },
-  ...secondOn('マイライブラリー', '絵本'),
+  ...secondOn('マイ図書館', '絵本'),
   set('f_m_pluto_story', 'made'),
   say('バティ', 'できたー！　{name}の絵本だよ！'),
   // はじめての絵本は、ひとりでに冥王星へ：絵本が閉じて、絵本を抱えた小さなフクロウ（顔は小さな{name}）
@@ -216,7 +216,7 @@ export const DAY8_LIGHT: Step[] = [
   ...kimorinBack(8), // SYS-S002: at the next great-hall close, once
   { t: 'branch', key: 'f_m_pluto_story', cases: { none: 'm-pluto-none' }, otherwise: 'm-pluto-made' },
   { t: 'label', id: 'm-pluto-made' },
-  say('KIMORIN', '{name}さんのお話、冥王星の空に、灯ったそうですね。'),
+  say('KIMORIN', '{name}さんの絵本、冥王星の空に、灯ったそうですね。'),
   { t: 'goto', id: 'm-pluto-close' },
   { t: 'label', id: 'm-pluto-none' },
   say('OBOLON', '、、、スペルは、残っている。また、唱えればいい。'),
@@ -289,7 +289,7 @@ export const DAY9_LIGHT: Step[] = [
   { t: 'goto', id: 'm-neptune-play' },
   say('バティ', 'どこを変える？　言ってみて！'),
   { t: 'label', id: 'm-neptune-play' },
-  ...secondOn('マイパレス', 'ゲーム'),
+  ...secondOn('マイゲームセンター', 'ゲーム'),
   set('f_m_neptune_game', 'made'),
   say('バティ', 'できたー！　{name}のゲームだよ！'),
   // はじめてのゲームは、ひとりでに海王星へ：小さな潜水艇に乗って、画面の下へ（窓の中で、小さな{name}）

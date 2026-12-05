@@ -408,11 +408,11 @@ export const D6_STUDIOS: Step[] = [
   { t: 'say', who: 'バティ', text: '工房に行こう！' },
 ];
 export const D6_NEW: Record<string, Step[]> = {
-  // D07-S005b {neo}のマイスタジオ（M-R352: 工房のスクリーンで）
+  // D07-S005b {neo}のマイシアター（M-R352: 工房のスクリーンで）
   'D07-S005b': d6Studio(true),
 };
 
-/** D07-S005b (M-R352): Mars on Bluena's screen on the workshop's wall — KIMORIN's UFO, {neo}'s studio, マイスタジオ */
+/** D07-S005b (M-R352): Mars on Bluena's screen on the workshop's wall — KIMORIN's UFO, {neo}'s studio, マイシアター */
 export function d6Studio(home: boolean): Step[] {
   return [
     { t: 'scene', id: 'D07-S005b' },
@@ -436,7 +436,7 @@ export function d6Studio(home: boolean): Step[] {
     ...(home ? [{ t: 'home', planet: 'mars', place: 'neo', until: 'door', sent: true } as Step] : [{ t: 'action', label: '扉をタップする' } as Step]),
     { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
     { t: 'say', who: 'ヒポキン', text: '{neo}の作った映像は、ここに、ずっとある。Bluenaで、映せ。' },
-    { t: 'notice', text: '火星の{neo}の場所は、マイスタジオ。{neo}が飛ばした映像は、飛ばし先がどれでも、ここにかかります（〔ダチに飛ばす〕〔マイスタジオに飛ばす〕の映像は、火星のホームには並びません）' },
+    { t: 'notice', text: '火星の{neo}の場所は、マイシアター。{neo}が飛ばした映像は、飛ばし先がどれでも、ここにかかります（〔ダチに飛ばす〕〔マイシアターに飛ばす〕の映像は、火星のホームには並びません）' },
     // KIMORINがBluenaを光らせる。スクリーンの中の白い壁に、今、{neo}が月から飛ばした一本が、壁いっぱいに映る
     { t: 'say', who: 'ヒポキン', text: '……いい画だ。' },
     { t: 'notice', text: 'スタジオの空のUFOはダチと推しの映像（88時間）、スタジオの中の上映室は{neo}の映像（ずっと）。スタジオの見た目は、あとで月の工房で{bati}と話して変えられます' },
@@ -478,19 +478,7 @@ export const D6_NIGHT: Step[] = [
   { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '……金星には、錠が、ありませんね。' },
   { t: 'say', who: 'ヒポキン', text: '次は、金星だ。明日の朝、ロケットに乗れ。' },
-  // 切符の星図の火星の印のそばに、小さな金色の幕の絵。錠がかかっている（先にObolo Orderになった人は、錠が外れている）
-  { t: 'branch', key: 'f_join_early', cases: { true: 'theater-early' }, otherwise: 'theater-new' },
-  { t: 'label', id: 'theater-new' },
-  { t: 'notice', text: '火星シアター（Obolo Orderのみ）' },
-  { t: 'say', who: 'KIMORIN', text: '……この幕の絵は？' },
-  { t: 'say', who: 'ヒポキン', text: '火星シアターだ。町の奥にある。……結社の、昔の話がかかっている。' },
-  { t: 'say', who: 'KIMORIN', text: '……その先の三つの星も、そのシアターも、Obolo Orderになってから。ほら、やっぱり、お金です。' },
-  { t: 'goto', id: 'night-end' },
-  { t: 'label', id: 'theater-early' },
-  { t: 'notice', text: '火星シアター' },
-  { t: 'say', who: 'KIMORIN', text: '……この幕の絵は？' },
-  { t: 'say', who: 'ヒポキン', text: '火星シアターだ。町の奥にある。……結社の、昔の話がかかっている。' },
-  { t: 'say', who: 'KIMORIN', text: '……{neo}の幕は、もう錠が外れていますね。私のは、錠つきです。……ほら、やっぱり、お金です。' },
+  // M-R412: the members-only 火星シアター (its locked curtain on the ticket and the talk about it) is gone
   { t: 'label', id: 'night-end' },
   ...screenGone('mars'),
   // M-R354: 月の神殿。光の柱の中に、黒い球のOBOLON。KIMORINが、マナジェムを、手のひらで転がしている
@@ -544,7 +532,7 @@ export const D7_BOOTHS: Step[] = [
 export const D7_BOOTHS_FROM = 'ここは、ラジオの星だ。……近づけば、聞こえる。';
 /**
  * D07V-S004 (M-R352): Venus on Bluena's screen on the workshop's wall — KIMORIN's show at ボスG's booth, {neo}'s booth and
- * マイブース, the fifth stamp; the screen goes and the night is on the Moon. `home`: the new home opens for the door.
+ * マイラジオ局, the fifth stamp; the screen goes and the night is on the Moon. `home`: the new home opens for the door.
  */
 export function d7Booth(home: boolean): Step[] {
   return [
@@ -575,7 +563,7 @@ export function d7Booth(home: boolean): Step[] {
     ...(home ? [{ t: 'home', planet: 'venus', place: 'neo', until: 'door', sent: true } as Step] : [{ t: 'action', label: '扉をタップする' } as Step]),
     { t: 'sprite', image: ['bossg', 'kimorin-sun'] },
     { t: 'say', who: 'ボスG', text: '{neo}の作った番組は、この棚に、ずっと並ぶ。いつでも、聴き返せる。' },
-    { t: 'notice', text: '金星の{neo}の場所は、マイブース。{neo}が飛ばした番組は、飛ばし先がどれでも、ここに並びます（〔ダチに飛ばす〕〔マイブースに飛ばす〕の番組は、金星のホームには並びません）' },
+    { t: 'notice', text: '金星の{neo}の場所は、マイラジオ局。{neo}が飛ばした番組は、飛ばし先がどれでも、ここに並びます（〔ダチに飛ばす〕〔マイラジオ局に飛ばす〕の番組は、金星のホームには並びません）' },
     // 棚のいちばん手前に、今、{neo}が月から飛ばした番組のテープが、もう一本、立っている
     { t: 'say', who: 'ボスG', text: '……いい番組だ。' },
     { t: 'notice', text: 'ブースのまわりの電波はダチと推しの番組（88時間）、ブースの中の棚は{neo}の番組（ずっと）。ブースの見た目は、あとで月の工房で{bati}と話して変えられます' },

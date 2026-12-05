@@ -11,8 +11,7 @@ import { PlanetShell } from '@/components/PlanetShell';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { InviteCard } from './InviteCard';
-import { MyPlaceButton } from '@/components/player/MyPlaceButton';
-import { MyTheaterButton } from '@/components/player/MyTheaterButton';
+import { RoomButtons } from '@/components/player/RoomButtons';
 import { OboloCardPanel } from '@/components/dachi/OboloCardPanel';
 import { useI18n } from '@/lib/i18n/client';
 import { LineIcon } from '@/components/LineIcon';
@@ -249,16 +248,9 @@ function ProfileCard({ me }: { me: Me }) {
         )}
       </div>
       {!editing && me.bio && <p className="mt-3 whitespace-pre-wrap text-sm text-white/80">{me.bio}</p>}
-      {/* M-R412 (client 2026-12-04): one's own theater — one's films, one after another */}
-      {!editing && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <MyTheaterButton personId={me.id} name={me.displayName} mine />
-          {/* client 2026-12-04: one's own radio station, library and game center — in the trip's order (M-R412 追記) */}
-          <MyPlaceButton planet="venus" personId={me.id} name={me.displayName} mine />
-          <MyPlaceButton planet="pluto" personId={me.id} name={me.displayName} mine />
-          <MyPlaceButton planet="neptune" personId={me.id} name={me.displayName} mine />
-        </div>
-      )}
+      {/* M-R412 追記2・3 (client 2026-12-04): one's own rooms — 〔マイアイランド〕〔マイシアター〕〔マイラジオ局〕〔マイ図書館〕
+          〔マイゲームセンター〕, in the trip's order, each once one has a work of its kind */}
+      {!editing && <RoomButtons personId={me.id} name={me.displayName} mine className="mt-3 flex flex-wrap gap-2" />}
       {editing && (
         <form onSubmit={save} className="mt-4 space-y-3">
           <label className="block text-xs text-white/60">

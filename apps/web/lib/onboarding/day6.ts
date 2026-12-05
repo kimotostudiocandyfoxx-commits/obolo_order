@@ -18,7 +18,7 @@ import { kimorinBack } from './kimorinBack';
  *    作れるようになる。」 (TOLD, ⑥); Bluena gains the play-triangle shelf; KIMORIN⭐︎'s 「全部です」 and his slide MV in his
  *    chat, then {neo}'s MV in {bati}'s chat (the 'atelier' step), sent with the card's three buttons (M-R352:
  *    f_send_scope_d07 = planet / dachi / mine). MIKIE⭐︎DRILL waves at the gate and stays on Mars
- *  - still in the workshop (M-R352): Mars on Bluena's screen — KIMORIN⭐︎'s UFO, {neo}'s マイスタジオ (D07-S005b); that
+ *  - still in the workshop (M-R352): Mars on Bluena's screen — KIMORIN⭐︎'s UFO, {neo}'s マイシアター (D07-S005b); that
  *    night {bati} a little see-through (not for f_join_early), the Mars stamp, the fifth slot (Venus), the ticket's star map
  *    and the locked curtain of the Mars Theater (M-R203/M-R204); the screen goes. M-R354: in the Moon temple KIMORIN asks
  *    OBOLON what happens when the mana runs out — Obolo Order, 月に88円, decide after every planet; then the night.
@@ -26,7 +26,7 @@ import { kimorinBack } from './kimorinBack';
  */
 /** D07-S005's 〔画面：飛ばし先は3つ｜…〕 (M-R352) */
 export const D6_SEND_NOTE =
-  '飛ばし先は3つ｜〔火星に飛ばす〕みんなが見られます（映像がUFOになり、88時間、火星の未来都市の画面から画面へ飛び、火星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが見られます（UFOは、ダチのスタジオの空へ飛んでいきます）｜〔マイスタジオに飛ばす〕{neo}だけが見られます｜どれを選んでも、火星の{neo}のマイスタジオにかかります。{neo}は全部、ダチは〔火星〕と〔ダチ〕のもの、ダチでない人は〔火星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
+  '飛ばし先は3つ｜〔火星に飛ばす〕みんなが見られます（映像がUFOになり、88時間、火星の未来都市の画面から画面へ飛び、火星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが見られます（UFOは、ダチのスタジオの空へ飛んでいきます）｜〔マイシアターに飛ばす〕{neo}だけが見られます｜どれを選んでも、火星の{neo}のマイシアターにかかります。{neo}は全部、ダチは〔火星〕と〔ダチ〕のもの、ダチでない人は〔火星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
 
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY6_OLD: Step[] = [
@@ -137,17 +137,17 @@ const DAY6_OLD: Step[] = [
   { t: 'notice', text: 'MVを、Bluenaの再生の三角の棚にしまいました。{neo}だけが見られます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、作った映像は、飛ばせる。誰に見せるかは、{name}が、選べ。' },
-  // チャットのMVのカードの下に、ボタンが三つ光る：〔火星に飛ばす〕〔ダチに飛ばす〕〔マイスタジオに飛ばす〕
+  // チャットのMVのカードの下に、ボタンが三つ光る：〔火星に飛ばす〕〔ダチに飛ばす〕〔マイシアターに飛ばす〕
   { t: 'notice', text: D6_SEND_NOTE },
   { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 滑り台の一本のカードの〔火星に飛ばす〕
   { t: 'se', sound: 'whoosh' },
   ...sendSteps('mars', {
     planet: [{ t: 'se', sound: 'whoosh' }], // {neo}の一本から、UFOが一機、映像をぶら下げて、天井の窓から宇宙へ
     dachi: [{ t: 'se', sound: 'whoosh' }],
-    mine: [{ t: 'se', sound: 'sparkle' }], // 映像が、すうっと光になって、火星の{neo}のマイスタジオへ
+    mine: [{ t: 'se', sound: 'sparkle' }], // 映像が、すうっと光になって、火星の{neo}のマイシアターへ
   }),
 
-  // D07-S005b {neo}のマイスタジオ（M-R352: 工房のまま、Bluenaのスクリーンで火星を見る）
+  // D07-S005b {neo}のマイシアター（M-R352: 工房のまま、Bluenaのスクリーンで火星を見る）
   ...d6Studio(false),
 
   // D07-S007 火星のスタンプ／切符の裏（工房のスクリーン）→ スクリーンが消える → M-R354: 月の神殿でOBOLONの話 → 月の夜

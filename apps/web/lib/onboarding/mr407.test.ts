@@ -58,7 +58,7 @@ describe('M-R407 (client 2026-12-04)', () => {
     expect(d6.some((s) => s.t === 'song' && s.id === 'misako' && s.sabi)).toBe(true);
     expect(d6.some((s) => s.t === 'homestage' && s.planet === 'mars' && s.stage === 'theater')).toBe(true);
     expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_theater')).toBe(true);
-    expect(says(d6, '？？？')).toEqual(['あら、サビだけで、もう、しびれたの？']);
+    expect(says(d6, '？？？')).toEqual(['……続きは、あなたのシアターで。']);
     expect(d6.some((s) => s.t === 'set' && /mikie/.test(s.key))).toBe(false);
   });
 

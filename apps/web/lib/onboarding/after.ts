@@ -411,7 +411,7 @@ export const M_END: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……本部から、ですね。読みます。' },
   { t: 'say', who: 'KIMORIN', text: '『Obolo Orderへ。星への門は、すべて開いた。ここから先は、どの星へ、どの順で行ってもよい。』' },
-  { t: 'say', who: 'KIMORIN', text: '『新しい星の物語は、季節ごとに、火星シアターにかける。』……だ、そうです。' },
+  // M-R412: the members-only 火星シアター is gone — 『新しい星の物語は、季節ごとに、…』 dropped
   { t: 'say', who: 'KIMORIN', text: '……どこへでも、ですか。' },
   // サングラスを、指で押し上げる
   { t: 'say', who: 'KIMORIN', text: '……では、私は、まず、天王星の空き棚から。' },
@@ -436,7 +436,7 @@ export const M_END: Step[] = [
   { t: 'motes', count: 60 },
   { t: 'caption', text: 'ここから先は、自由に' },
   { t: 'motes', count: 0 },
-  { t: 'notice', text: 'どの星へも、好きな順で行けます（星への門は1日88分。月の工房・Bluena・ダチとの通信は、いつでも）。新しい星の物語（特別なアニメ）は、季節ごとに火星シアターに届きます' },
+  { t: 'notice', text: 'どの星へも、好きな順で行けます（星への門は1日88分。月の工房・Bluena・ダチとの通信は、いつでも）' },
   { t: 'set', key: 'f_m_end_seen', value: 'true' },
   { t: 'end' },
 ];

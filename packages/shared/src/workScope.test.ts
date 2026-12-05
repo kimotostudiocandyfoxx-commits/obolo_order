@@ -12,7 +12,7 @@ describe('M-R352 work scope', () => {
   });
   it('the three buttons of each planet', () => {
     expect(sendScopeLabels('saturn')).toEqual({ planet: '土星に飛ばす', dachi: 'ダチに飛ばす', mine: 'マイレコードに飛ばす' });
-    expect(sendScopeLabels('neptune').mine).toBe('マイパレスに飛ばす');
+    expect(sendScopeLabels('neptune').mine).toBe('マイゲームセンターに飛ばす');
   });
   it('the story flags, with the retired ones read through', () => {
     expect(sendScopeOf('saturn', { f_send_scope_d04: 'dachi' })).toBe('dachi');

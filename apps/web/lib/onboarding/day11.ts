@@ -10,7 +10,7 @@ import { M_END } from './outer';
  * the Eclipse (¥88 a month is the mana that wells up in you), KIMORIN's questions about money, then he storms off.
  * The choice is made here at the Earth temple (D08-S003): 〔今は、住人のままでいる〕 ends the first journey as a
  * resident (D08-S005 → 〔宇宙の地図へ〕); 〔エクリプスを受ける〕 → the payment by the visitor's own hand (D08-S006,
- * EclipsePay) → 〔通信：火星シアターの扉が、開いた〕 → the rocket (KIMORIN jumps in: 「……私も、決めました。Obolo Orderに、なります。」; M-R351 dropped 「……母は、とっくに、…」)
+ * EclipsePay) → the rocket (KIMORIN jumps in: 「……私も、決めました。Obolo Orderに、なります。」; M-R351 dropped 「……母は、とっくに、…」)
  * → into the Sun (D08-S007) → 「わかりやすく、言う。」 (D08-S009) → the Eclipse (D08-S011) → 最初の旅、おわり → M-END-S001
  * (「ここから先は、自由に」: the letter from the HQ, read by KIMORIN — the end of the day for everyone who took the Eclipse).
  * People who already became Obolo Order (f_join_early = 'true', M-R199/M-R202/M-R204): {bati} is bright in the

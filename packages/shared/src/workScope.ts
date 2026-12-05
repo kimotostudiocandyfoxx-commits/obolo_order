@@ -42,10 +42,10 @@ export const OWN_PLACE_NAME: Record<HomePlanet, string> = {
   saturn: 'マイレコード',
   jupiter: 'マイアトリエ',
   mercury: 'マイアイランド',
-  mars: 'マイスタジオ',
-  venus: 'マイブース',
-  pluto: 'マイライブラリー',
-  neptune: 'マイパレス',
+  mars: 'マイシアター',
+  venus: 'マイラジオ局',
+  pluto: 'マイ図書館',
+  neptune: 'マイゲームセンター',
   uranus: 'マイショップ',
 };
 

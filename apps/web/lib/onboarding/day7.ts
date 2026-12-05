@@ -16,13 +16,13 @@ import { kimorinBack } from './kimorinBack';
  *    ラジオを、作れるようになる。」 (TOLD, ⑥); Bluena gains the broadcast shelf; KIMORIN⭐︎'s sample show in his chat
  *    (『プリプリ・ボカン』, すね毛が三倍); {neo}'s show in {bati}'s chat (D07V-S002, the 'atelier' step) and 〔金星へ飛ばす〕
  *    with the card's three buttons (M-R352: f_send_scope_d07v = planet / dachi / mine)
- *  - still in the workshop (M-R352): Venus on Bluena's screen — KIMORIN⭐︎'s show, {neo}'s マイブース and the fifth stamp
+ *  - still in the workshop (M-R352): Venus on Bluena's screen — KIMORIN⭐︎'s show, {neo}'s マイラジオ局 and the fifth stamp
  *    (D07V-S004, f_d07v_done); the screen goes and the night is on the Moon, so day 8 (Pluto) starts there.
  * Nothing is made on Venus itself (M-R208; the easy DJ practice is gone).
  */
 /** D07V-S002's 〔画面：飛ばし先は3つ｜…〕 (M-R352) */
 export const D7_SEND_NOTE =
-  '飛ばし先は3つ｜〔金星に飛ばす〕みんなが聴けます（番組が小さなラジオ（電波）になり、88時間、金星の雲の上を漂い、金星のホームにも並びます。近づくと聞こえます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが聴けます（電波は、ダチのブースへ漂っていきます）｜〔マイブースに飛ばす〕{neo}だけが聴けます｜どれを選んでも、金星の{neo}のマイブースに並びます。{neo}は全部、ダチは〔金星〕と〔ダチ〕のもの、ダチでない人は〔金星〕のものだけが聴けます｜聴ける範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
+  '飛ばし先は3つ｜〔金星に飛ばす〕みんなが聴けます（番組が小さなラジオ（電波）になり、88時間、金星の雲の上を漂い、金星のホームにも並びます。近づくと聞こえます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが聴けます（電波は、ダチのブースへ漂っていきます）｜〔マイラジオ局に飛ばす〕{neo}だけが聴けます｜どれを選んでも、金星の{neo}のマイラジオ局に並びます。{neo}は全部、ダチは〔金星〕と〔ダチ〕のもの、ダチでない人は〔金星〕のものだけが聴けます｜聴ける範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
 
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY7_OLD: Step[] = [
@@ -119,17 +119,17 @@ const DAY7_OLD: Step[] = [
   { t: 'notice', text: '番組を、Bluenaの放送の電波の棚にしまいました。{neo}だけが聴けます' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、作った番組は、飛ばせる。誰に聴かせるかは、{name}が、選べ。' },
-  // チャットの番組のカードの下に、ボタンが三つ光る：〔金星に飛ばす〕〔ダチに飛ばす〕〔マイブースに飛ばす〕
+  // チャットの番組のカードの下に、ボタンが三つ光る：〔金星に飛ばす〕〔ダチに飛ばす〕〔マイラジオ局に飛ばす〕
   { t: 'notice', text: D7_SEND_NOTE },
   { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // すね毛三倍の番組の〔金星に飛ばす〕。小さな光の粒になって、天井の窓から宇宙へ
   { t: 'se', sound: 'whoosh' },
   ...sendSteps('venus', {
     planet: [{ t: 'se', sound: 'whoosh' }], // 番組のカードが、小さな光の粒になって、天井の窓から宇宙へ飛んでいく
     dachi: [{ t: 'se', sound: 'whoosh' }],
-    mine: [{ t: 'se', sound: 'sparkle' }], // 番組のカードが、すうっと光になって、金星の{neo}のマイブースへ
+    mine: [{ t: 'se', sound: 'sparkle' }], // 番組のカードが、すうっと光になって、金星の{neo}のマイラジオ局へ
   }),
 
-  // D07V-S004 {neo}のマイブース／5つ目のスタンプ（M-R352: 工房のまま、Bluenaのスクリーンで金星を見る）→ 月の夜
+  // D07V-S004 {neo}のマイラジオ局／5つ目のスタンプ（M-R352: 工房のまま、Bluenaのスクリーンで金星を見る）→ 月の夜
   ...d7Booth(false),
 ];
 

@@ -167,8 +167,8 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     expect(DAY9_BEFORE_MR403[n]).toMatchObject({ sent: true });
     expect(DAY9_BEFORE_MR403.slice(n).find((s) => s.t === 'say')).toMatchObject({ who: 'オニモンク', text: 'よう遊んだのう。明日は、天王星じゃ。最後の星じゃな。' });
     // the note about the screens of before (〔本の空〕〔my図書館〕, the balloon) is the stills-version's only
-    expect(notes(DAY8_BEFORE).some((t) => t.includes('〔本の空〕〔マイライブラリー〕'))).toBe(true);
-    expect(notes(DAY8_BEFORE_MR403).some((t) => t.includes('〔本の空〕〔マイライブラリー〕'))).toBe(false);
+    expect(notes(DAY8_BEFORE).some((t) => t.includes('〔本の空〕〔マイ図書館〕'))).toBe(true);
+    expect(notes(DAY8_BEFORE_MR403).some((t) => t.includes('〔本の空〕〔マイ図書館〕'))).toBe(false);
   });
 
   it('days 8–10 on the new homes carry the notes days 4–7 have: who comes around, the pinch and ♡, the door — right before {neo}’s place', () => {
@@ -208,7 +208,7 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
 
   it('M-R343: day 9 ends with オニモンク’s goodbye and the note that Uranus opens tomorrow', () => {
     expect(says(DAY9_BEFORE_MR403).slice(-1)).toEqual(['オニモンク「よう遊んだのう。明日は、天王星じゃ。最後の星じゃな。」']);
-    expect(notes(DAY9_BEFORE_MR403).slice(-1)).toEqual(['天王星は、明日ひらきます。海王星で、ゲームを作って公開する、館を見て回ることは、このあとも自由にできます。海王星の{neo}のマイパレスには、ホームの地図から、いつでも遊びに行けます']);
+    expect(notes(DAY9_BEFORE_MR403).slice(-1)).toEqual(['天王星は、明日ひらきます。海王星で、ゲームを作って公開する、館を見て回ることは、このあとも自由にできます。海王星の{neo}のマイゲームセンターには、ホームの地図から、いつでも遊びに行けます']);
   });
 });
 

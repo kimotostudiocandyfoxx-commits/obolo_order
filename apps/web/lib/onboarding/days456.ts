@@ -344,7 +344,7 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', '……すごい。'),
   say('KIMORIN', 'でも、あの人、、、どこかで、、、'),
-  say('？？？', 'あら、サビだけで、もう、しびれたの？', { voice: 'MISAKO⭐︎' }),
+  say('？？？', '……続きは、あなたのシアターで。', { voice: 'MISAKO⭐︎' }),
   // ふり返る。赤い砂の上に、小柄なおばあさんが、ふわりと浮いている。白い光の衣、うっすらと後光、手のひらに小さな水晶、丸いサングラス
   { t: 'se', sound: 'glint' },
   { t: 'still', image: 's/mars-sand', fade: 0.4 }, // 赤い砂の上（client 2026-12-03）
@@ -447,7 +447,7 @@ export const DAY6_LIGHT: Step[] = [
       { t: 'say', who: 'バティ', text: 'マナジェムが、光らなくなっちゃった……。スペルは、とっておくね！' },
     ],
   },
-  ...secondOn('火星', 'マイスタジオ', 'ムービー'),
+  ...secondOn('火星', 'マイシアター', 'ムービー'),
   // M-R401 / M-R403: made / none comes from the making itself (atelierReport); nothing made → no flight
   { t: 'branch', key: 'f_d07_mv', cases: { none: 'd7-noflight' }, otherwise: 'd7-flight' },
   { t: 'label', id: 'd7-flight' },

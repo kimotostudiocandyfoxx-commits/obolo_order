@@ -59,7 +59,7 @@ export interface StoryFlyApi {
 }
 
 /** 〔公開する〕 on day 8: the real book flies to Pluto (a book the server did not keep stays on the device) */
-/** M-R352: `scope` — the day's send (〔冥王星に飛ばす〕 planet, 〔ダチに飛ばす〕 dachi, 〔マイライブラリーに飛ばす〕 mine) */
+/** M-R352: `scope` — the day's send (〔冥王星に飛ばす〕 planet, 〔ダチに飛ばす〕 dachi, 〔マイ図書館に飛ばす〕 mine) */
 export async function publishStoryBook(api: StoryFlyApi, bookId: string | null | undefined, scope: WorkScope = 'planet'): Promise<StoryFlightResult> {
   if (!bookId) return { at: 'device', why: 'not-real' };
   try {

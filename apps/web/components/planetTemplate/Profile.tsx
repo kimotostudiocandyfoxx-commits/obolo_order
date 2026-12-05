@@ -1,8 +1,6 @@
 'use client';
 
-import { MyPlaceButton } from '@/components/player/MyPlaceButton';
-import { MyTheaterButton } from '@/components/player/MyTheaterButton';
-import { isPlacePlanet } from '@/lib/player/places';
+import { RoomButtons } from '@/components/player/RoomButtons';
 import type { HomePlanet, HomeWork } from '@obolo/shared';
 import type { ReactNode } from 'react';
 import { templateConfig } from '@/lib/planetTemplate/config';
@@ -121,10 +119,9 @@ export function Profile({
       <div className={s.profWho}>
         {who.figure ? <img src={who.figure} alt="" draggable={false} /> : null}
         <span>{who.name}</span>
-        {/* M-R412 (client 2026-12-04): everyone's own theater, on their profile (Mars: their films) */}
-        {planet === 'mars' && who.works.length > 0 && <MyTheaterButton personId={who.id} name={who.name} mine={!!who.mine} works={who.works} />}
-        {/* client 2026-12-04: everyone's radio station / game center / library, the same way */}
-        {isPlacePlanet(planet) && who.works.length > 0 && <MyPlaceButton planet={planet} personId={who.id} name={who.name} mine={!!who.mine} works={who.works} />}
+        {/* M-R412 追記2・3 (client 2026-12-04): the person's rooms — 〔マイアイランド〕… or 〔〇〇のシアター〕…, in the trip's order,
+            each once they have a work of its kind */}
+        <RoomButtons personId={who.id} name={who.name} mine={!!who.mine} known={{ planet, works: who.works }} />
         {hearted && (
           <button
             type="button"

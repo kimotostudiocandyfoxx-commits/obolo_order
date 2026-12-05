@@ -428,7 +428,7 @@ describe('days 3–7: the planet first, then made in the Moon workshop, sent wit
     [3, 'voice', 'f_send_scope_d04', 'マイレコード'],
     // (days 4–6 are one block in day 3's shape since M-R401: lib/onboarding/days456.test.ts; days 7–10 since M-R403:
     // lib/onboarding/days7to10.test.ts — day 7 of before is DAY7_BEFORE_MR403)
-    [7, 'radio', 'f_send_scope_d07v', 'マイブース'],
+    [7, 'radio', 'f_send_scope_d07v', 'マイラジオ局'],
   ];
   for (const [day, kind, flag, own] of plan) {
     it(`day ${day}: the rocket in the morning, {bati}「工房に行こう！」, OBOLON teaches in the workshop, the ${kind} is made in {bati}'s chat, ${flag} = planet / dachi / mine, ${own} on the wall, the night on the Moon`, () => {
