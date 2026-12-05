@@ -1,0 +1,280 @@
+{
+ "note": "依頼主 2026-12-04/05：船が海から浮いて見える件。B＝その人ごとに船を海に入った一枚の場面として描く（帆あり）、帆なし＋丸いレコード（円盤）の案、帆が原因で外した船が帆なしなら使えるかの確かめ。サンプルの姿（キツネ・ウサギ）だけ。会員の写真は使わない。アプリにはつながない。実行：Actions の「UI art」を queue=design/ship-blend-art-queue.json。",
+ "dir": "../../../design/cast/ship-blend",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/ship-blend/costs.md",
+ "items": [
+  {
+   "id": "scene-11-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. The ship's big square sail or panel faces the viewer and stays COMPLETELY BLANK plain pale cream - no picture, no pattern, no writing - and the character's head and ears stay clearly below it, never touching it.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-11.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "scene-11-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. The ship's big square sail or panel faces the viewer and stays COMPLETELY BLANK plain pale cream - no picture, no pattern, no writing - and the character's head and ears stay clearly below it, never touching it.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-11.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "scene-01-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. The ship's big square sail or panel faces the viewer and stays COMPLETELY BLANK plain pale cream - no picture, no pattern, no writing - and the character's head and ears stay clearly below it, never touching it.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-01.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "scene-01-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. The ship's big square sail or panel faces the viewer and stays COMPLETELY BLANK plain pale cream - no picture, no pattern, no writing - and the character's head and ears stay clearly below it, never touching it.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-01.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "scene-19-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. The ship's big square sail or panel faces the viewer and stays COMPLETELY BLANK plain pale cream - no picture, no pattern, no writing - and the character's head and ears stay clearly below it, never touching it.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-19.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "scene-19-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. The ship's big square sail or panel faces the viewer and stays COMPLETELY BLANK plain pale cream - no picture, no pattern, no writing - and the character's head and ears stay clearly below it, never touching it.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-19.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-09-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-09.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-09-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-09.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-13-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-13.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-13-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-13.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-05-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-05.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-07-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-07.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-10-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-10.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-21-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-21.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "nosail-22-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, in a premium, richly detailed anime illustration style like the LAST reference picture (only its style, mood and lighting - never copy its ship, character or any text or buttons). The SHIP is EXACTLY the ship of the FIRST reference picture: the same design, shape, colours, materials, ornaments and lights. Show it from a LOW camera close to the water level, a side three-quarter view, the ship big in the frame (about 85% of the picture width), centred horizontally, its waterline at about 58% of the picture height. The ship truly sits IN the sea: the bottom of the hull is hidden in the water, white splash and spray along the waterline and at the bow, a foamy wake, and strong glossy reflections of the ship's lights stretching down on the dark water. On the front deck, the character of the SECOND reference picture, drawn as a cute deformed chibi (big head, about 2.5 heads tall) in the same anime style, stands behind the DJ booth with both hands on the turntables, happily DJing, lit by the ship's own lights. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference, at a natural small scale for the ship (at most a tenth of the picture height). The sea is a dark navy with a fine glittering ripple pattern catching pink and gold light. The sky is deep night: blue-violet aurora along the horizon, a full moon at the top left, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the THIRD reference picture). Magic neon effects in the colour of the ship's lights: glowing sound-wave lines coming out of the round speaker portholes, a few floating music notes and small petals around the ship. The lower 30% of the picture is calm dark water with reflections only. No other ships, no other people, no text, no letters, no numbers, no logos, no UI, no border. IMPORTANT: this ship has NO sail and NO panel at all - remove the big square sail/panel completely (thin masts and rigging may stay), so there is OPEN NIGHT SKY above the ship and the DJ booth; nothing large or flat above the deck (a glowing record will be added there later).",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "design/cast/ship-catalog/cat-22.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/bg-mercury.webp",
+    "design/cast/ship-blend/ref-style.jpg"
+   ],
+   "always": false
+  }
+ ]
+}
