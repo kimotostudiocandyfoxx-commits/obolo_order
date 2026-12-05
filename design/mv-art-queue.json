@@ -40532,10 +40532,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: close view along the tall green chain-link fence of the SAME school rooftop as the reference, at NOON on a clear day: bright blue sky, white clouds, the town rooftops beyond the fence, the concrete floor and the fence's low concrete base in the foreground where someone could sit and lean, short crisp shadows."
     }
   ],
-  "redo": [
-    "mikiemv/d/bg-rooftop-noon",
-    "mikiemv/d/bg-rooftop-noon-fence"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/bg-rooftop-noon",
     "mikiemv/d/bg-rooftop-noon-fence"

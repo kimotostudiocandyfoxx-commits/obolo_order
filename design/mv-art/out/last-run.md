@@ -1,10 +1,6 @@
-# UI art — 2026-12-05T09:57:25.791Z
+# UI art — 2026-12-05T11:03:44.847Z
 
-runware:400@4 / 6枚 / 約2円
+runware:400@4 / 2枚 / 約1円
 
-- ✅ mikiemv/d/p2-14-10-judgea-rant
-- ✅ mikiemv/d/p2-14-11-judgeb-plead
-- ✅ mikiemv/d/p2-14-12-death
-- ✅ mikiemv/d/p2-14-13-newgen
-- ✅ mikiemv/d/p2-14-14-art
-- ✅ mikiemv/d/p2-17-09-no5-cu
+- ✅ mikiemv/d/bg-rooftop-noon
+- ✅ mikiemv/d/bg-rooftop-noon-fence
