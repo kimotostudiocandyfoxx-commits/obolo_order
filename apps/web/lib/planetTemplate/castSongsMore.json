@@ -35,7 +35,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -72,7 +73,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "gari": [
@@ -111,7 +113,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -148,7 +151,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "ebi": [
@@ -187,7 +191,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -224,7 +229,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "uni": [
@@ -263,7 +269,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -300,7 +307,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "ika": [
@@ -339,7 +347,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -376,7 +385,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "shari": [
@@ -415,7 +425,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -452,7 +463,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "kani": [
@@ -491,7 +503,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -528,7 +541,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "brother": [
@@ -567,7 +581,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -604,7 +619,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "sister": [
@@ -643,7 +659,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -680,7 +697,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "kaiser": [
@@ -719,7 +737,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -756,7 +775,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "freezy": [
@@ -795,7 +815,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -832,7 +853,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "hipokin": [
@@ -871,7 +893,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -908,7 +931,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "bossg": [
@@ -947,7 +971,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -984,7 +1009,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "longg": [
@@ -1023,7 +1049,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -1060,7 +1087,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "hatg": [
@@ -1099,7 +1127,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -1136,7 +1165,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "croco": [
@@ -1364,7 +1394,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "kimorin": [
@@ -1403,7 +1434,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   },
   {
    "n": 3,
@@ -1440,7 +1472,8 @@
     4,
     5
    ],
-   "jacket": true
+   "jacket": true,
+   "titleVoice": true
   }
  ],
  "mikie": [
