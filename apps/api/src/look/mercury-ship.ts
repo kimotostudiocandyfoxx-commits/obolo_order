@@ -1,96 +1,62 @@
 import { meteredGemini } from '@obolo/ai';
-import { MERCURY_SHIP_STORED, type ShipQuad } from '@obolo/shared';
+import { MERCURY_SHIP_STORED } from '@obolo/shared';
 import sharp from 'sharp';
 
 /**
- * Client 2026-12-04 (水星の船): the checks and the cut of a member's painted ship (MercuryShipService).
- *  - shipKeyCut: the flat green taken away, the whole 3:4 canvas kept (the app lays the jacket on the sail by fractions
- *    of the picture) — every part of the ship stays (balloons, lanterns, smoke), not only the biggest blob;
- *  - sailChanged: how much of the sail's patch differs from the empty catalog ship (something drawn on the sail);
- *  - lookShip: the cheap vision model's yes / no on "a character DJs at the booth" and "the big square is blank".
+ * Client 2026-12-05 (水星の船): the checks and the stored picture of a member's painted ship scene (MercuryShipService).
+ *  - sceneStored: the 9:16 scene brought to MERCURY_SHIP_STORED (webp; the whole picture is the player's background);
+ *  - skyChanged: how much of the record's patch of sky differs from the empty scene (the painter added something
+ *    where the round record floats, or moved the framing);
+ *  - lookShip: the cheap vision model's yes / no on "a character DJs at the booth on the ship".
  */
 
-/** the green key of mv-poses.ts (opacity from the green strength), without trimming or keeping one blob only */
-export async function shipKeyCut(input: Buffer): Promise<Buffer | null> {
+/** the scene as stored: 9:16 at MERCURY_SHIP_STORED, webp; null when it is not a picture of about that shape */
+export async function sceneStored(input: Buffer): Promise<Buffer | null> {
   const [W, H] = MERCURY_SHIP_STORED;
-  const { data, info } = await sharp(input).resize(W, H, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const n = info.width * info.height;
-  const out = Buffer.alloc(n * 4);
-  let solid = 0;
-  for (let i = 0; i < n; i++) {
-    const r = data[i * 3];
-    const g = data[i * 3 + 1];
-    const b = data[i * 3 + 2];
-    const m = (g - Math.max(r, b)) / 255;
-    const a = Math.min(1, Math.max(0, 1 - (m - 0.12) / 0.27));
-    if (a > 0.5) solid++;
-    out[i * 4] = r;
-    // the green spill on the edges taken out
-    out[i * 4 + 1] = a < 0.98 ? Math.min(g, Math.max(r, b) + 8) : g;
-    out[i * 4 + 2] = b;
-    out[i * 4 + 3] = Math.round(a * 255);
-  }
-  // nearly all opaque (no green background) or nearly nothing (no ship): not a usable picture
-  if (solid > n * 0.85 || solid < n * 0.08) return null;
-  return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } }).webp({ quality: 88, alphaQuality: 100 }).toBuffer();
-}
-
-/** whether (x, y) is inside a convex four-cornered patch (corners in order) */
-export function inQuad(q: ShipQuad, x: number, y: number): boolean {
-  let sign = 0;
-  for (let k = 0; k < 4; k++) {
-    const [x0, y0] = q[k];
-    const [x1, y1] = q[(k + 1) % 4];
-    const c = (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0);
-    if (c !== 0) {
-      const s = Math.sign(c);
-      if (sign && s !== sign) return false;
-      sign = s;
-    }
-  }
-  return true;
-}
-
-/** the patch pulled in towards its middle (a fraction of the way), so a slight shift of the painting does not count */
-export function insetQuad(q: ShipQuad, t: number): ShipQuad {
-  const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4;
-  const cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4;
-  return q.map(([x, y]) => [cx + (x - cx) * (1 - t), cy + (y - cy) * (1 - t)] as const) as unknown as ShipQuad;
+  const meta = await sharp(input).metadata();
+  if (!meta.width || !meta.height) return null;
+  const r = meta.width / meta.height;
+  if (Math.abs(r - W / H) > 0.08) return null;
+  return sharp(input).resize(W, H, { fit: 'cover' }).webp({ quality: 86 }).toBuffer();
 }
 
 /**
- * the share (0..1) of the sail patch where the painted picture clearly differs from the empty catalog ship — both
- * brought to a small grey picture (small shifts and fine texture do not count). Above ~0.04: something (the character,
- * its shadow, a pattern) is on the sail where the jacket goes.
+ * the share (0..1) of the record's circle (a little inset) where the painted scene clearly differs from the empty one —
+ * both brought to a small grey picture (small shifts and the stars' twinkle do not count). Above ~0.12: something is in
+ * the sky where the record floats.
  */
-export async function sailChanged(painted: Buffer, catalog: Buffer, sail: ShipQuad): Promise<number> {
-  const w = 96;
+export async function skyChanged(painted: Buffer, empty: Buffer, disc: readonly [number, number, number]): Promise<number> {
+  const w = 72;
   const h = 128;
-  const grey = (b: Buffer) => sharp(b).flatten({ background: '#00ff00' }).resize(w, h, { fit: 'fill' }).greyscale().blur(1).raw().toBuffer();
-  const [a, c] = await Promise.all([grey(painted), grey(catalog)]);
-  const q = insetQuad(sail, 0.06);
+  const grey = (b: Buffer) => sharp(b).resize(w, h, { fit: 'fill' }).greyscale().blur(1.2).raw().toBuffer();
+  const [a, c] = await Promise.all([grey(painted), grey(empty)]);
+  const [cx, cy, d] = disc;
+  // the circle in pixels of the small picture (d is a fraction of the width), pulled in by 12%
+  const r = (d / 2) * w * 0.88;
   let inside = 0;
   let changed = 0;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      if (!inQuad(q, (x + 0.5) / w, (y + 0.5) / h)) continue;
+      const dx = x + 0.5 - cx * w;
+      const dy = y + 0.5 - cy * h;
+      if (dx * dx + dy * dy > r * r) continue;
       inside++;
-      if (Math.abs(a[y * w + x] - c[y * w + x]) > 38) changed++;
+      if (Math.abs(a[y * w + x] - c[y * w + x]) > 40) changed++;
     }
   return inside ? changed / inside : 1;
 }
 
-/** the vision model that looks at a painted ship (the cut-out checks' cheap one) */
+/** the vision model that looks at a painted scene (the cut-out checks' cheap one) */
 export const SHIP_CHECK_MODEL = 'gemini-flash-lite-latest';
 
 /**
- * the cheap vision model's look at a painted ship: is a character DJing at the booth on the deck, and is the big square
- * sail / panel blank? Never throws: no key or no answer → null (the pixel check alone decides).
+ * the cheap vision model's look at a painted scene: is one small cartoon character DJing behind the booth on the ship?
+ * Never throws: no key or no answer → null (the pixel check alone decides).
  */
-export async function lookShip(png: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL): Promise<{ dj: boolean; blank: boolean } | null> {
+export async function lookShip(pic: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL): Promise<{ dj: boolean } | null> {
   if (!apiKey) return null;
   try {
-    const jpg = await sharp(png).flatten({ background: '#203040' }).resize(512, 683, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
+    const jpg = await sharp(pic).resize(432, 768, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
@@ -100,24 +66,22 @@ export async function lookShip(png: Buffer, apiKey: string | undefined, model = 
             role: 'user',
             parts: [
               { inlineData: { mimeType: 'image/jpeg', data: jpg.toString('base64') } },
-              {
-                text: 'This is a fantasy ship. Answer two questions. dj: is there exactly one small cartoon character standing on the ship behind a DJ booth / turntable (not floating, not on the sail)? blank: is the big flat square sail or panel completely blank and empty (plain cream, with no character, head, ears, hood or picture overlapping it)?',
-              },
+              { text: 'This is a fantasy ship on a night sea. dj: is there exactly one small cartoon character standing ON the ship behind a DJ booth / turntables (not floating in the sky, not in the water)?' },
             ],
           },
         ],
         generationConfig: {
           temperature: 0,
           responseMimeType: 'application/json',
-          responseSchema: { type: 'OBJECT', properties: { dj: { type: 'BOOLEAN' }, blank: { type: 'BOOLEAN' } }, required: ['dj', 'blank'] },
+          responseSchema: { type: 'OBJECT', properties: { dj: { type: 'BOOLEAN' } }, required: ['dj'] },
         },
       }),
       signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) return null;
     const j = meteredGemini(model, await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    const got = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null') as { dj?: unknown; blank?: unknown } | null;
-    return got && typeof got.dj === 'boolean' && typeof got.blank === 'boolean' ? { dj: got.dj, blank: got.blank } : null;
+    const got = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null') as { dj?: unknown } | null;
+    return got && typeof got.dj === 'boolean' ? { dj: got.dj } : null;
   } catch {
     return null;
   }

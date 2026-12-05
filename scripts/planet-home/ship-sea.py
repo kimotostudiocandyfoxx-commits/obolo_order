@@ -38,11 +38,11 @@ def discs() -> dict:
 def glow_of(img: Image.Image) -> str:
     """the ship's own light colour: the main hue of the bright, coloured pixels of the ship's band (not the sky)"""
     a = np.asarray(img.convert('RGB').resize((180, 320)), dtype=np.float32) / 255
-    band = a[int(320 * 0.34):int(320 * 0.72), int(180 * 0.08):int(180 * 0.92)].reshape(-1, 3)
+    band = a[int(320 * 0.42):int(320 * 0.66), int(180 * 0.2):int(180 * 0.8)].reshape(-1, 3)
     mx = band.max(1)
     mn = band.min(1)
     s = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
-    keep = (mx > 0.62) & (s > 0.38)
+    keep = (mx > 0.7) & (s > 0.45)
     px = band[keep]
     if len(px) < 30:
         return '#ffc878'

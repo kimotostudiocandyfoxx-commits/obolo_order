@@ -1,18 +1,20 @@
-import { GACHA_PALETTE, SHIP_SAILS, shipOfLook, type HomeWork, type ShipQuad } from "@obolo/shared";
+import { GACHA_PALETTE, HOME_SHIPS, HOME_SHIP_SAILS, SHIP_SCENES, shipOfLook, shipSceneOf, type HomeWork, type ShipQuad } from "@obolo/shared";
 import { castByKey, castOfWork, isCastPerson } from "@/lib/planetTemplate/castWorks";
 import { glassLine, hsl } from "@/lib/talk/personaColor";
 import type { QueueSong } from "./mercury";
 
 /**
- * Client 2026-12-04 (水星の船): every person sails their OWN ship in Mercury's song player (big, side by side) and on the
- * Mercury home (small) — one picture per look: a ship of the catalog with them painted in as a chibi DJing at its booth
- * (Seedream Flash at look confirmation, packages/shared mercuryShip.ts; a figure composited onto a ship looked pasted
- * on). The ship is chosen at random among the kept catalog ships, fixed per member and look. Until a member's picture is
- * painted (members of before, or every try failed) their assigned catalog ship is shown empty — never a figure pasted
- * on it, never another person. Residents, KIMORIN⭐︎ and MIKIE⭐︎ have theirs painted once (design/cast/mercury-cast-ships).
- * On the sail: the song's jacket, whole and square (M-R409), warped onto the sail patch measured on the catalog ship
- * (SHIP_SAILS; the painter keeps the ship's framing, the check after painting keeps the patch blank); a faint light of
- * the person's colour on the water.
+ * Client 2026-12-05 (水星の船, decided: sail-less, painted with the sea, the jacket as a round record): in Mercury's song
+ * player every person sails their OWN ship scene — one picture per look: a sail-less ship already sitting in the night
+ * sea with them painted in as a chibi DJing at its booth (Seedream Flash at look confirmation, packages/shared
+ * mercuryShip.ts). The whole picture is the player's background; the song's jacket floats in the sky above the ship as
+ * a round record (cut to a circle, spinning while the song plays) with a soft neon glow of the ship's light colour
+ * behind it (SHIP_SCENES). The ship is chosen at random among the kept scenes, fixed per member and look. Until a
+ * member's picture is painted their assigned scene is shown with nobody aboard — never a figure pasted on it, never
+ * another person. Residents, KIMORIN⭐︎ and MIKIE⭐︎ have theirs painted once (design/cast/ship-sea, cast-*).
+ *
+ * The Mercury HOME keeps, for now, the ships of before (shipLookOf: a catalog ship on the green with a sail and the
+ * jacket on it, shown empty for members) until the client picks the home pattern (design/cast/ship-home).
  */
 
 export const SHIP_DIR = "/planets/mercury-ship";
@@ -118,7 +120,7 @@ const hexOfColourId = (id: string | null | undefined) => (id ? GACHA_PALETTE.fin
 
 export const catalogPicture = (ship: string) => `${SHIP_DIR}/catalog/cat-${ship}.webp`;
 export const castShipPicture = (key: string) => `${SHIP_DIR}/cast/ship-${key}.webp`;
-export const shipSail = (ship: string): Quad => SHIP_SAILS[ship] ?? DEFAULT_SAIL;
+export const shipSail = (ship: string): Quad => HOME_SHIP_SAILS[ship] ?? DEFAULT_SAIL;
 
 /** the cast member a person / work is (null for a member) */
 function castKeyOf(personId: string, work?: Pick<HomeWork, "id" | "author"> | null): string | null {
@@ -137,15 +139,79 @@ export function shipLookOf(personId: string, author: Pick<HomeWork["author"], "s
     const c = CAST_SHIPS[cast];
     return { ship: c.ship, src: castShipPicture(cast), painted: true, sail: shipSail(c.ship), colour: nightTint(c.colour) };
   }
-  const ship = author?.ship?.ship && SHIP_SAILS[author.ship.ship] ? author.ship.ship : shipOfLook(personId, null);
-  const url = author?.ship?.ship === ship ? author.ship.url : null;
+  // the home of now: the catalog ship of before, empty (a member's painted scene is not a cut-out)
+  const ship = shipOfLook(personId, null, HOME_SHIPS);
   const hex = hexOfColourId(author?.shipColour);
   const colour = hex ? nightTint(hex) : lookHue != null ? hsl(lookHue, 0.7, 0.55) : hsl(hash(personId + ":c") % 360, 0.7, 0.55);
-  return { ship, src: url ?? catalogPicture(ship), painted: !!url, sail: shipSail(ship), colour };
+  return { ship, src: catalogPicture(ship), painted: false, sail: shipSail(ship), colour };
 }
 
-/** the ship of a queued song (its maker's) */
-export const shipOfSong = (q: Pick<QueueSong, "work" | "maker">): ShipLook => shipLookOf(q.maker.id, q.work.author, null, q.work);
+/** a person's ship scene in the song player */
+export interface SceneLook {
+  /** the kept scene */
+  ship: string;
+  /** the picture: their own painted scene, else the scene with nobody aboard */
+  src: string;
+  /** whether `src` has them on it */
+  painted: boolean;
+  /** where the record floats: centre x, centre y, diameter (fractions of the picture's width, height, width) */
+  disc: readonly [number, number, number];
+  /** the ship's light colour: the record's neon glow */
+  glow: string;
+}
+
+/** the residents' / KIMORIN's / MIKIE's scenes (painted once with them DJing: design/cast/ship-sea cast-*) */
+export const CAST_SCENES: Readonly<Record<string, string>> = {
+  kimorin: "08",
+  mikie: "16",
+  monban: "09",
+  croco: "19",
+  onimonk: "22",
+  freezy: "02",
+  kaiser: "21",
+  bossg: "07",
+  longg: "12",
+  hatg: "23",
+  hipokin: "13",
+  gari: "11",
+  ebi: "01",
+  uni: "06",
+  ika: "18",
+  shari: "17",
+  kani: "14",
+  brother: "04",
+  sister: "10",
+  sapon: "03",
+};
+
+export const scenePicture = (ship: string) => `${SHIP_DIR}/sea/sea-${ship}.jpg`;
+export const castScenePicture = (key: string) => `${SHIP_DIR}/sea/cast-${key}.webp`;
+
+/** a person's scene: a resident's own; a member's own painted scene of their look, else their assigned scene empty */
+export function sceneOf(personId: string, author: Pick<HomeWork["author"], "ship"> | null | undefined, work?: Pick<HomeWork, "id" | "author"> | null): SceneLook {
+  const c = (work ? castOfWork(work as HomeWork)?.cast : undefined) ?? (isCastPerson(personId) ? castByKey(personId.slice(5)) : undefined);
+  const key = c?.key ?? (isCastPerson(personId) ? personId.slice(5) : null);
+  if (key && CAST_SCENES[key]) {
+    const ship = CAST_SCENES[key];
+    return { ship, src: castScenePicture(key), painted: true, ...shipSceneOf(ship) };
+  }
+  const ship = author?.ship?.ship && SHIP_SCENES[author.ship.ship] ? author.ship.ship : shipOfLook(personId, null);
+  const url = author?.ship?.ship === ship ? author.ship.url : null;
+  return { ship, src: url ?? scenePicture(ship), painted: !!url, ...shipSceneOf(ship) };
+}
+
+/** the scene of a queued song (its maker's) */
+export const sceneOfSong = (q: Pick<QueueSong, "work" | "maker">): SceneLook => sceneOf(q.maker.id, q.work.author, q.work);
+
+/**
+ * the box a 9:16 scene is drawn in to cover a w×h screen (centred; the overflow cut off), in px — the record's place
+ * is a fraction of this box
+ */
+export function coverBox(w: number, h: number, ratio = 9 / 16): { left: number; top: number; width: number; height: number } {
+  const width = Math.max(w, h * ratio);
+  const height = width / ratio;
+  return { left: (w - width) / 2, top: (h - height) / 2, width, height };
+}
 
 /**
  * the ships shown: the middle one (at 0) and its neighbours peeking (at −1, +1) — the queue goes round, so with three

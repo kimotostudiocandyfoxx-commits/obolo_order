@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { MERCURY_SHIP_PROMPT, type GeneratedImage, type ImageProvider } from '@obolo/ai';
-import { MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SAILS, mercuryShipRecordOf, mercuryShipToMake, shipOfLook, type MercuryShipRecord } from '@obolo/shared';
+import { MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, shipOfLook, type MercuryShipRecord } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import { AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
@@ -9,22 +9,24 @@ import type { JobPayloads, JobQueue } from '../infra/queue';
 import { MERCURY_SHIP_IMAGES, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { lookShip, sailChanged, shipKeyCut } from './mercury-ship';
+import { lookShip, sceneStored, skyChanged } from './mercury-ship';
 
-/** above this share of the sail patch changed, something is on the sail where the jacket goes */
-const SAIL_CHANGED_MAX = 0.04;
+/** above this share of the record's patch of sky changed, something is where the record floats (or the framing moved) */
+const SKY_CHANGED_MAX = 0.12;
 
 /**
- * Client 2026-12-04 (水星の船): a member's own ship — the catalog ship of their look (shipOfLook: random among the kept
- * ships, fixed per member and look) painted on Seedream 5.0 Flash (MERCURY_SHIP_IMAGES) with them drawn in as a chibi
- * DJing at its booth (MERCURY_SHIP_PROMPT; references: the catalog ship, then their chibi — else their look). Made once
- * in the background when the look is confirmed (LookService.confirmFirstLook, next to the figures and the MV poses,
- * recorded under that profileLook making), cut on the green (the whole canvas kept) and checked:
- *  - the sail patch (SHIP_SAILS) still matches the empty catalog ship (nothing drawn where the jacket goes), and
- *  - the cheap vision model sees a character at the booth and a blank square (when it answers).
+ * Client 2026-12-05 (水星の船: sail-less, painted with the sea, the jacket as a round record): a member's own ship scene —
+ * the kept scene of their look (shipOfLook: random among the kept ships, fixed per member and look) painted on Seedream
+ * 5.0 Flash (MERCURY_SHIP_IMAGES) with them drawn in as a chibi DJing at its booth (MERCURY_SHIP_PROMPT; references: the
+ * empty scene, then their chibi — else their look). Made once in the background when the look is confirmed
+ * (LookService.confirmFirstLook, next to the figures and the MV poses, recorded under that profileLook making), stored
+ * at 9:16 and checked:
+ *  - the record's patch of sky (SHIP_SCENES disc) still matches the empty scene (nothing added where the record
+ *    floats, the framing kept), and
+ *  - the cheap vision model sees a character DJing on the ship (when it answers).
  * A failed check paints once more (MERCURY_SHIP_TRIES in all, counted before the painting: a queue retry never paints
- * more); still failing → given up: the app shows the empty catalog ship (never a pasted figure). Kept in
- * users.onboarding_json 'look.ship' (the Mercury feed's author.ship).
+ * more); still failing → given up: the app shows the empty scene (never a pasted figure). Kept in users.onboarding_json
+ * 'look.ship' with the record's place and glow (the Mercury feed's author.ship).
  */
 @Injectable()
 export class MercuryShipService {
@@ -70,11 +72,11 @@ export class MercuryShipService {
     return { data, mime: data[0] === 0x89 ? 'image/png' : data[0] === 0xff ? 'image/jpeg' : 'image/webp' };
   }
 
-  /** the catalog ship's painting (green background, empty booth), served by the web app */
+  /** the empty scene (the sail-less ship in the night sea, nobody aboard), served by the web app */
   protected async catalogShip(ship: string): Promise<GeneratedImage | null> {
     const base = this.cfg?.WEB_ORIGIN;
     if (!base) return null;
-    const res = await fetch(`${base.replace(/\/$/, '')}/planets/mercury-ship/catalog/cat-${ship}.jpg`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    const res = await fetch(`${base.replace(/\/$/, '')}/planets/mercury-ship/sea/sea-${ship}.jpg`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
     if (!res?.ok) return null;
     return { data: Buffer.from(await res.arrayBuffer()), mime: 'image/jpeg' };
   }
@@ -90,12 +92,12 @@ export class MercuryShipService {
     const rec = mercuryShipRecordOf(j);
     if (!mercuryShipToMake(rec, of)) return;
     const ship = rec && rec.of === of ? rec.ship : shipOfLook(p.userId, of);
-    const sail = SHIP_SAILS[ship];
+    const scene = SHIP_SCENES[ship];
     const cat = await this.catalogShip(ship);
     // their chibi of this look (the talk set), else the look itself
     const who = await this.bytesOf(p.userId, j['look.chibi'] || of);
-    if (!cat || !who || !sail) {
-      this.log.warn(`ship of ${p.userId}: ${!cat ? 'catalog ship ' + ship + ' not reachable' : !who ? 'no picture of the look' : 'no sail for ship ' + ship}`);
+    if (!cat || !who || !scene) {
+      this.log.warn(`ship of ${p.userId}: ${!cat ? 'scene ' + ship + ' not reachable' : !who ? 'no picture of the look' : 'no scene ' + ship}`);
       return;
     }
     for (;;) {
@@ -112,15 +114,15 @@ export class MercuryShipService {
       await this.save(p.userId, of, ship, (x) => ({ ...x, ship, tries: n + 1 }));
       try {
         const img = await this.painter.generate(MERCURY_SHIP_PROMPT, n, [cat, who]);
-        const cut = await shipKeyCut(img.data);
+        const cut = await sceneStored(img.data);
         if (!cut) {
-          this.log.warn(`ship of ${p.userId}: no clean green background (${n + 1}/${MERCURY_SHIP_TRIES})`);
+          this.log.warn(`ship of ${p.userId}: not a 9:16 scene (${n + 1}/${MERCURY_SHIP_TRIES})`);
           continue;
         }
-        const changed = await sailChanged(cut, cat.data, sail);
-        const seen = changed <= SAIL_CHANGED_MAX ? await lookShip(cut, this.cfg?.GEMINI_API_KEY) : null;
-        if (changed > SAIL_CHANGED_MAX || (seen && (!seen.dj || !seen.blank))) {
-          this.log.warn(`ship of ${p.userId} on ${ship}: check failed (sail ${(changed * 100).toFixed(1)}% changed, vision ${JSON.stringify(seen)}) (${n + 1}/${MERCURY_SHIP_TRIES})`);
+        const changed = await skyChanged(cut, cat.data, scene.disc);
+        const seen = changed <= SKY_CHANGED_MAX ? await lookShip(cut, this.cfg?.GEMINI_API_KEY) : null;
+        if (changed > SKY_CHANGED_MAX || (seen && !seen.dj)) {
+          this.log.warn(`ship of ${p.userId} on ${ship}: check failed (sky ${(changed * 100).toFixed(1)}% changed, vision ${JSON.stringify(seen)}) (${n + 1}/${MERCURY_SHIP_TRIES})`);
           continue;
         }
         const m = await this.media.storeImage(p.userId, 'avatar', 'image/webp', cut, p.origin);
@@ -130,7 +132,7 @@ export class MercuryShipService {
           await this.media.removeByUrl(p.userId, m.url).catch(() => undefined);
           return;
         }
-        await this.save(p.userId, of, ship, (x) => ({ ...x, ship, url: m.url }));
+        await this.save(p.userId, of, ship, (x) => ({ ...x, ship, url: m.url, disc: scene.disc, glow: scene.glow }));
         return;
       } catch (e) {
         this.log.warn(`ship of ${p.userId} failed (${n + 1}/${MERCURY_SHIP_TRIES}): ${String(e)}`);

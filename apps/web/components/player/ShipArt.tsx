@@ -88,4 +88,8 @@ export const SHIP_KEYFRAMES = `
 @keyframes mercRockBig { 0%,100% { transform: rotate(-1.8deg) translateY(0); } 50% { transform: rotate(1.8deg) translateY(-2%); } }
 @keyframes mercSea { 0%,100% { opacity: .75; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(1.08); } }
 @keyframes mercBob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3%) rotate(1deg); } }
+@keyframes mercGlow { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes mercFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5%); } }
+@keyframes mercSway { 0%,100% { transform: scale(1.02) translateY(0); } 50% { transform: scale(1.03) translateY(-0.6%); } }
+@keyframes mercFadeIn { from { opacity: 0; } to { opacity: 1; } }
 `;

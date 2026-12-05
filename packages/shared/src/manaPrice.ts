@@ -557,11 +557,11 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     { label: '土星のちびキャラ', model: s.saturnChibiModel, count: 1, usd: pictureUsd(s.saturnChibiModel, true) },
     { label: '土星のボール', model: s.saturnBallModel, count: 1, usd: pictureUsd(s.saturnBallModel, true) },
     { label: '6つの星のちびキャラ（水星は自分の船：下の行）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
-    // client 2026-12-04 (水星の船): the member's own ship — a catalog ship with them painted in as a DJ, one picture per
-    // look on Seedream Flash (MercuryShipService); the blank sail checked by the cheap vision model once. A repaint after
-    // a failed check is not counted (in the daily p90).
-    { label: '水星の自分の船（船でDJをする姿）', model: MERCURY_SHIP_MODEL, count: 1, usd: pictureUsd(MERCURY_SHIP_MODEL, true) },
-    { label: '水星の船の確かめ（帆が空いているか・DJがいるか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
+    // client 2026-12-05 (水星の船): the member's own ship scene — a sail-less ship in the night sea with them painted in as
+    // a DJ, one picture per look on Seedream Flash (MercuryShipService); checked once by the cheap vision model (a DJ at
+    // the booth). A repaint after a failed check is not counted (in the daily p90).
+    { label: '水星の自分の船（海に浮かぶ船でDJをする姿）', model: MERCURY_SHIP_MODEL, count: 1, usd: pictureUsd(MERCURY_SHIP_MODEL, true) },
+    { label: '水星の船の確かめ（DJがいるか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
     // client 2026-12-04: the Saturn MV's poses are painted with the look too (MvPosesService, recorded under profileLook) —
     // on the cheap klein (MV_POSE_MODEL), its price grown with the pixels of MV_POSE_SIZE; cut out by the green key (no
     // check model), the pompom poses' hands found by Gemini. A pose painted again after a failure is not counted.
