@@ -1,85 +1,605 @@
 {
-  "note": "Client 2026-12-05: each cast member gets 2 more Mercury songs they would make (their voice, their personality, a fitting genre), sung on Runware ACE-Step 1.5 XL SFT (scripts/planet-home/cast-songs.py via .github/workflows/cast-songs.yml), each with its own jacket (design/cast-song-jackets-art-queue.json). Files: public/planets/cast/<key>/song-<n>.mp3 and jacket-<n>.webp, n = 2, 3. The lyrics' lines are timed evenly over the song (no alignment). The first song stays the story team's own (castWorks.json).",
+  "note": "Client 2026-12-05: each cast member gets 2 more Mercury songs they would make (their voice, their personality, a fitting genre), sung on Runware ACE-Step 1.5 XL SFT (scripts/planet-home/cast-songs.py via .github/workflows/cast-songs.yml), each with its own jacket (design/cast-song-jackets-art-queue.json). Files: public/planets/cast/<key>/song-<n>.mp3 and jacket-<n>.webp, n = 2, 3. The lyrics' lines are timed evenly over the song (no alignment). The first song stays the story team's own (castWorks.json). Client 2026-12-05 (later): every song steered to a modern, fast DJ feel (club/EDM-pop, future bass, hyperpop, phonk, house, drum & bass; 120-175 BPM, hooks and drops).",
   "songs": {
     "sapon": [
-      { "title": "若返りサーモン・レイヴ", "prompt": "Japanese uplifting trance, bright female vocal, euphoric supersaw synths, 138 BPM, festival build-up and drop", "lyrics": ["[Verse]", "オレンジの光が 海を走るポン", "ひとくちで 心が 若返るポン", "[Chorus]", "サーモン・レイヴ 夜明けまで", "サーモン・レイヴ 跳ねていこう", "サーモン・レイヴ 何度でも", "生まれ変わるポン！"] },
-      { "title": "川をのぼるポン", "prompt": "Japanese melodic trance pop, cheerful female vocal, rolling bassline, shimmering arpeggios, 132 BPM, hopeful", "lyrics": ["[Verse]", "流れに さからって 進むんだポン", "生まれた川へ 帰るんだポン", "[Chorus]", "のぼれ のぼれ 光のほうへ", "あきらめないのが サーモンだポン", "のぼれ のぼれ 星の滝まで", "ジャンプ ジャンプ ポン！"] }
+      {
+        "title": "若返りサーモン・レイヴ",
+        "prompt": "Japanese festival EDM trance, bright female vocal, euphoric supersaw synths, 140 BPM, huge build-up and drop, DJ club mix",
+        "lyrics": [
+          "[Verse]",
+          "オレンジの光が 海を走るポン",
+          "ひとくちで 心が 若返るポン",
+          "[Chorus]",
+          "サーモン・レイヴ 夜明けまで",
+          "サーモン・レイヴ 跳ねていこう",
+          "サーモン・レイヴ 何度でも",
+          "生まれ変わるポン！"
+        ]
+      },
+      {
+        "title": "川をのぼるポン",
+        "prompt": "Japanese melodic future house, cheerful female vocal, rolling bassline, shimmering plucks, 128 BPM, hopeful, festival drop",
+        "lyrics": [
+          "[Verse]",
+          "流れに さからって 進むんだポン",
+          "生まれた川へ 帰るんだポン",
+          "[Chorus]",
+          "のぼれ のぼれ 光のほうへ",
+          "あきらめないのが サーモンだポン",
+          "のぼれ のぼれ 星の滝まで",
+          "ジャンプ ジャンプ ポン！"
+        ]
+      }
     ],
     "gari": [
-      { "title": "リセット♡キッス", "prompt": "Japanese kawaii future bass, cute high female vocal, sparkly chords, bouncy beat, 150 BPM, sugary", "lyrics": ["[Verse]", "ちょっぴり すっぱい 恋の味", "ひとくちで 気分を リセット♡", "[Chorus]", "ガリガリ キッス 甘ずっぱい", "もう一回 はじめから♡", "ガリガリ キッス 止まらない", "ガリみ、だよ♡"] },
-      { "title": "ピンクの角切りハート", "prompt": "Japanese bubblegum pop, cute female vocal, glittery synths, handclaps, 145 BPM, playful", "lyrics": ["[Verse]", "うすくスライス 恋ごころ", "ピンクに染まった 内緒の気持ち", "[Chorus]", "ハートを 角切り ひとつずつ", "あなたに あげる ガーリー♡", "ハートを 角切り ふたつめも", "ぜんぶ あげちゃう♡"] }
+      {
+        "title": "リセット♡キッス",
+        "prompt": "Japanese kawaii future bass, cute high female vocal, sparkly wobble chords, vocal chops, 150 BPM, sugary drop",
+        "lyrics": [
+          "[Verse]",
+          "ちょっぴり すっぱい 恋の味",
+          "ひとくちで 気分を リセット♡",
+          "[Chorus]",
+          "ガリガリ キッス 甘ずっぱい",
+          "もう一回 はじめから♡",
+          "ガリガリ キッス 止まらない",
+          "ガリみ、だよ♡"
+        ]
+      },
+      {
+        "title": "ピンクの角切りハート",
+        "prompt": "Japanese hyperpop, cute pitched female vocal, glittery distorted synths, bouncy 808, 160 BPM, playful drops",
+        "lyrics": [
+          "[Verse]",
+          "うすくスライス 恋ごころ",
+          "ピンクに染まった 内緒の気持ち",
+          "[Chorus]",
+          "ハートを 角切り ひとつずつ",
+          "あなたに あげる ガーリー♡",
+          "ハートを 角切り ふたつめも",
+          "ぜんぶ あげちゃう♡"
+        ]
+      }
     ],
     "ebi": [
-      { "title": "ゆでても赤くないっす", "prompt": "Japanese chiptune pop, energetic young male vocal, 8-bit leads, fast drums, 145 BPM, funny and upbeat", "lyrics": ["[Verse]", "顔が赤いのは ゆでたからっす", "はずかしいからじゃ ないっす！", "[Chorus]", "エビエビ ピコピコ 跳ねるっす", "まがった背中で ジャンプっす", "エビエビ ピコピコ 照れてないっす", "ほんとっす！"] },
-      { "title": "バック走行えびすけ", "prompt": "Japanese chiptune dance, cheerful male vocal, retro game sounds, punchy kick, 150 BPM", "lyrics": ["[Verse]", "前に進むと 見せかけて", "しっぽでピュンと うしろに逃げるっす", "[Chorus]", "バック バック えびすけっす", "うしろ向きでも 進んでるっす", "バック バック ピコピコっす", "ゴールは うしろっす！"] }
+      {
+        "title": "ゆでても赤くないっす",
+        "prompt": "Japanese chiptune EDM, energetic young male vocal, 8-bit leads over big-room kick, 150 BPM, funny, hard drop",
+        "lyrics": [
+          "[Verse]",
+          "顔が赤いのは ゆでたからっす",
+          "はずかしいからじゃ ないっす！",
+          "[Chorus]",
+          "エビエビ ピコピコ 跳ねるっす",
+          "まがった背中で ジャンプっす",
+          "エビエビ ピコピコ 照れてないっす",
+          "ほんとっす！"
+        ]
+      },
+      {
+        "title": "バック走行えびすけ",
+        "prompt": "Japanese bitpop drum and bass, cheerful male vocal, retro game arps, fast breakbeats, 172 BPM",
+        "lyrics": [
+          "[Verse]",
+          "前に進むと 見せかけて",
+          "しっぽでピュンと うしろに逃げるっす",
+          "[Chorus]",
+          "バック バック えびすけっす",
+          "うしろ向きでも 進んでるっす",
+          "バック バック ピコピコっす",
+          "ゴールは うしろっす！"
+        ]
+      }
     ],
     "uni": [
-      { "title": "トゲの中のおひさま", "prompt": "Japanese lofi hip hop lullaby, sleepy soft female vocal, warm vinyl crackle, mellow piano, 78 BPM, dreamy", "lyrics": ["[Verse]", "……トゲトゲの中に ちいさな おひさま", "……オレンジの 五つのふさ", "[Chorus]", "……ふわぁ ねむいね", "……海の底で まるくなる", "……ふわぁ ゆめのなか", "……ウニまる……"] },
-      { "title": "海の底のおふとん", "prompt": "Japanese ambient lofi, whispery sleepy female vocal, soft rain and ocean sounds, gentle keys, 72 BPM", "lyrics": ["[Verse]", "……波の音が 子守歌", "……砂のおふとん あったかい", "[Chorus]", "……おやすみ おやすみ", "……トゲも いまは まるいよ", "……おやすみ おやすみ", "……また あした……"] }
+      {
+        "title": "トゲの中のおひさま",
+        "prompt": "Japanese dreamy future bass, sleepy soft female vocal, warm supersaw pads, vocal chops, 140 BPM half-time drop",
+        "lyrics": [
+          "[Verse]",
+          "……トゲトゲの中に ちいさな おひさま",
+          "……オレンジの 五つのふさ",
+          "[Chorus]",
+          "……ふわぁ ねむいね",
+          "……海の底で まるくなる",
+          "……ふわぁ ゆめのなか",
+          "……ウニまる……"
+        ]
+      },
+      {
+        "title": "海の底のおふとん",
+        "prompt": "Japanese liquid drum and bass, whispery female vocal, ocean textures, rolling breaks, 170 BPM, dreamy",
+        "lyrics": [
+          "[Verse]",
+          "……波の音が 子守歌",
+          "……砂のおふとん あったかい",
+          "[Chorus]",
+          "……おやすみ おやすみ",
+          "……トゲも いまは まるいよ",
+          "……おやすみ おやすみ",
+          "……また あした……"
+        ]
+      }
     ],
     "ika": [
-      { "title": "三つのハートのダンディ", "prompt": "Japanese smooth funk, deep low dandy male vocal, slap bass, brass stabs, 108 BPM, cool and groovy", "lyrics": ["[Verse]", "心臓は 三つ 愛も 三倍", "墨を吐くのは 照れかくしさ", "[Chorus]", "イカしたダンディ 夜の海", "チョロいっしょ 恋なんて", "イカしたダンディ 腕は十本", "全部で 抱きしめるぜ"] },
-      { "title": "プロテイン・ムーンライト", "prompt": "Japanese disco funk, deep baritone male vocal, groovy guitar, strings, 112 BPM, confident", "lyrics": ["[Verse]", "月の光で 筋肉が 光る", "シェイカーふって 今夜も 決める", "[Chorus]", "プロテイン ムーンライト", "鍛えた腕で 踊ろうぜ", "プロテイン ムーンライト", "チョロいっしょ？"] }
+      {
+        "title": "三つのハートのダンディ",
+        "prompt": "Japanese nu-disco funky house, deep low dandy male vocal, slap bass, brass stabs, filter sweeps, 124 BPM, club groove",
+        "lyrics": [
+          "[Verse]",
+          "心臓は 三つ 愛も 三倍",
+          "墨を吐くのは 照れかくしさ",
+          "[Chorus]",
+          "イカしたダンディ 夜の海",
+          "チョロいっしょ 恋なんて",
+          "イカしたダンディ 腕は十本",
+          "全部で 抱きしめるぜ"
+        ]
+      },
+      {
+        "title": "プロテイン・ムーンライト",
+        "prompt": "Japanese french house, deep baritone male vocal, chopped disco strings, sidechained groove, 126 BPM, confident",
+        "lyrics": [
+          "[Verse]",
+          "月の光で 筋肉が 光る",
+          "シェイカーふって 今夜も 決める",
+          "[Chorus]",
+          "プロテイン ムーンライト",
+          "鍛えた腕で 踊ろうぜ",
+          "プロテイン ムーンライト",
+          "チョロいっしょ？"
+        ]
+      }
     ],
     "shari": [
-      { "title": "ひとつぶの宇宙", "prompt": "Japanese boom bap hip hop, friendly young male rap vocal, dusty drums, jazzy sample, 88 BPM", "lyrics": ["[Verse]", "お米ひとつぶ よく見てごらん", "そこに 宇宙が つまってるんだね", "[Chorus]", "シャリシャリ ビート 白く光る", "ネタの下から 支えるんだね", "シャリシャリ ビート かみしめて", "しゃりおだね！"] },
-      { "title": "にぎって、ほどけて", "prompt": "Japanese chill hip hop, warm male vocal, soft boom bap drums, rhodes piano, 85 BPM, heartfelt", "lyrics": ["[Verse]", "ぎゅっと にぎって ふわっと ほどける", "それが いちばん おいしいんだね", "[Chorus]", "にぎって ほどけて また会おう", "強すぎないのが やさしさだね", "にぎって ほどけて 口の中", "とけていくんだね"] }
+      {
+        "title": "ひとつぶの宇宙",
+        "prompt": "Japanese trap pop, friendly young male rap vocal, hard 808s, rolling hi-hats, catchy synth hook, 140 BPM",
+        "lyrics": [
+          "[Verse]",
+          "お米ひとつぶ よく見てごらん",
+          "そこに 宇宙が つまってるんだね",
+          "[Chorus]",
+          "シャリシャリ ビート 白く光る",
+          "ネタの下から 支えるんだね",
+          "シャリシャリ ビート かみしめて",
+          "しゃりおだね！"
+        ]
+      },
+      {
+        "title": "にぎって、ほどけて",
+        "prompt": "Japanese UK garage, warm male vocal, shuffled 2-step drums, rhodes chords, 132 BPM, heartfelt",
+        "lyrics": [
+          "[Verse]",
+          "ぎゅっと にぎって ふわっと ほどける",
+          "それが いちばん おいしいんだね",
+          "[Chorus]",
+          "にぎって ほどけて また会おう",
+          "強すぎないのが やさしさだね",
+          "にぎって ほどけて 口の中",
+          "とけていくんだね"
+        ]
+      }
     ],
     "kani": [
-      { "title": "よこ歩きロックンロール", "prompt": "Japanese punk rock, energetic male vocal, fast distorted guitars, driving drums, 170 BPM, fun", "lyrics": ["[Verse]", "まっすぐなんて 歩けないぶぅ", "よこに よこに 突き進むぶぅ", "[Chorus]", "カニカニ ロック よこ歩き", "ハサミを上げて 叫ぶぶぅ", "カニカニ ロック 止まらない", "ぶぅ！ぶぅ！ぶぅ！"] },
-      { "title": "かたい甲羅のラブソング", "prompt": "Japanese pop punk ballad turning upbeat, earnest male vocal, power chords, 160 BPM", "lyrics": ["[Verse]", "甲羅は かたいけど 中身は やわらかいぶぅ", "ほんとの気持ち 見せたいぶぅ", "[Chorus]", "ハサミじゃ 手が つなげないけど", "となりを ずっと 歩くぶぅ", "かたい甲羅の ラブソング", "きみに とどけぶぅ"] }
+      {
+        "title": "よこ歩きロックンロール",
+        "prompt": "Japanese EDM punk crossover, energetic male vocal, distorted guitars over electro drops, 170 BPM, fun",
+        "lyrics": [
+          "[Verse]",
+          "まっすぐなんて 歩けないぶぅ",
+          "よこに よこに 突き進むぶぅ",
+          "[Chorus]",
+          "カニカニ ロック よこ歩き",
+          "ハサミを上げて 叫ぶぶぅ",
+          "カニカニ ロック 止まらない",
+          "ぶぅ！ぶぅ！ぶぅ！"
+        ]
+      },
+      {
+        "title": "かたい甲羅のラブソング",
+        "prompt": "Japanese pop punk meets future bass, earnest male vocal, power chords and supersaw drop, 160 BPM",
+        "lyrics": [
+          "[Verse]",
+          "甲羅は かたいけど 中身は やわらかいぶぅ",
+          "ほんとの気持ち 見せたいぶぅ",
+          "[Chorus]",
+          "ハサミじゃ 手が つなげないけど",
+          "となりを ずっと 歩くぶぅ",
+          "かたい甲羅の ラブソング",
+          "きみに とどけぶぅ"
+        ]
+      }
     ],
     "brother": [
-      { "title": "カリッとトロッとサイファー", "prompt": "Japanese hip hop, confident young male rapper, hard boom bap drums, scratching, 92 BPM, hype", "lyrics": ["[Verse]", "外はカリッ 中はトロッ", "これが 宇宙の 真理だZE", "[Chorus]", "クルッと回して サイファー", "鉄板の上で 踊るZE", "クルッと回して サイファー", "アツアツで いくZE！"] },
-      { "title": "推しを見つけるZE", "prompt": "Japanese upbeat hip hop pop, energetic male rap vocal, bouncy beat, horns, 96 BPM", "lyrics": ["[Verse]", "空から 広場を のぞいてみるZE", "気になる 光に 降りてみるZE", "[Chorus]", "推しを 見つけるZE", "ときめいたら それが 合図だZE", "推しを 見つけるZE", "ソースたっぷりで いくZE！"] }
+      {
+        "title": "カリッとトロッとサイファー",
+        "prompt": "Japanese Jersey club rap, confident young male rapper, bouncy kicks, vocal chops, 140 BPM, hype",
+        "lyrics": [
+          "[Verse]",
+          "外はカリッ 中はトロッ",
+          "これが 宇宙の 真理だZE",
+          "[Chorus]",
+          "クルッと回して サイファー",
+          "鉄板の上で 踊るZE",
+          "クルッと回して サイファー",
+          "アツアツで いくZE！"
+        ]
+      },
+      {
+        "title": "推しを見つけるZE",
+        "prompt": "Japanese drill rap pop, energetic male rap vocal, sliding 808s, horns hook, 142 BPM",
+        "lyrics": [
+          "[Verse]",
+          "空から 広場を のぞいてみるZE",
+          "気になる 光に 降りてみるZE",
+          "[Chorus]",
+          "推しを 見つけるZE",
+          "ときめいたら それが 合図だZE",
+          "推しを 見つけるZE",
+          "ソースたっぷりで いくZE！"
+        ]
+      }
     ],
     "sister": [
-      { "title": "声にのせる気持ち", "prompt": "Japanese lofi R&B, soft mature female vocal, warm chords, slow groove, 76 BPM, intimate", "lyrics": ["[Verse]", "文字よりも 声のほうが", "気持ちが のるのだワ", "[Chorus]", "マヨの月 ソースの夜", "そっと 話しかけるのだワ", "マヨの月 ソースの夜", "あなたに とどくのだワ"] },
-      { "title": "鰹節のダンス", "prompt": "Japanese jazzy lofi, gentle female vocal, brushed drums, upright bass, 80 BPM, cozy", "lyrics": ["[Verse]", "アツアツの上で ゆらゆら", "鰹節が 踊っているのだワ", "[Chorus]", "ゆらゆら ダンス 湯気の中", "ゆっくりで いいのだワ", "ゆらゆら ダンス 今夜も", "ふたりで 踊るのだワ"] }
+      {
+        "title": "声にのせる気持ち",
+        "prompt": "Japanese future R&B with house beat, soft mature female vocal, warm chords, four-on-the-floor, 122 BPM, intimate",
+        "lyrics": [
+          "[Verse]",
+          "文字よりも 声のほうが",
+          "気持ちが のるのだワ",
+          "[Chorus]",
+          "マヨの月 ソースの夜",
+          "そっと 話しかけるのだワ",
+          "マヨの月 ソースの夜",
+          "あなたに とどくのだワ"
+        ]
+      },
+      {
+        "title": "鰹節のダンス",
+        "prompt": "Japanese jazzy deep house, gentle female vocal, swung hats, upright bass sample, 124 BPM, cozy dance groove",
+        "lyrics": [
+          "[Verse]",
+          "アツアツの上で ゆらゆら",
+          "鰹節が 踊っているのだワ",
+          "[Chorus]",
+          "ゆらゆら ダンス 湯気の中",
+          "ゆっくりで いいのだワ",
+          "ゆらゆら ダンス 今夜も",
+          "ふたりで 踊るのだワ"
+        ]
+      }
     ],
     "kaiser": [
-      { "title": "辛いのは先っぽダ", "prompt": "Japanese hard rock, powerful male vocal, heavy guitars, pounding drums, 160 BPM, epic and funny", "lyrics": ["[Verse]", "大根おろしは 先っぽが辛いダ", "甘いのは 首のほうダ", "[Chorus]", "ダイコン エンパイア 白き帝国", "大地に 根をはる 皇帝ダ", "ダイコン エンパイア ひれふせ", "カイザー！ダ！"] },
-      { "title": "おでんの王座", "prompt": "Japanese symphonic rock, dramatic male vocal, choir, big drums, 150 BPM, grand", "lyrics": ["[Verse]", "だしの海に 静かに 沈み", "しみて しみて 王になるダ", "[Chorus]", "おでんの 王座に すわるのは", "このカイザー ただひとりダ", "おでんの 王座 湯気の中", "あったかいダ！"] }
+      {
+        "title": "辛いのは先っぽダ",
+        "prompt": "Japanese electro rock dubstep, powerful male vocal, heavy guitars and wobble bass drop, 150 BPM, epic and funny",
+        "lyrics": [
+          "[Verse]",
+          "大根おろしは 先っぽが辛いダ",
+          "甘いのは 首のほうダ",
+          "[Chorus]",
+          "ダイコン エンパイア 白き帝国",
+          "大地に 根をはる 皇帝ダ",
+          "ダイコン エンパイア ひれふせ",
+          "カイザー！ダ！"
+        ]
+      },
+      {
+        "title": "おでんの王座",
+        "prompt": "Japanese epic hardstyle, dramatic male vocal, choir, distorted kicks, 155 BPM, grand",
+        "lyrics": [
+          "[Verse]",
+          "だしの海に 静かに 沈み",
+          "しみて しみて 王になるダ",
+          "[Chorus]",
+          "おでんの 王座に すわるのは",
+          "このカイザー ただひとりダ",
+          "おでんの 王座 湯気の中",
+          "あったかいダ！"
+        ]
+      }
     ],
     "freezy": [
-      { "title": "すき通る時間", "prompt": "Japanese ambient lofi, cool calm female vocal, glassy bells, slow beat, 80 BPM, crystalline", "lyrics": ["[Verse]", "ゆっくり 凍らせるほど", "氷は すき通るんだ", "[Chorus]", "カチン カチン 時間が止まる", "急がなくて いいんだ", "カチン カチン すき通る", "きみの 声まで"] },
-      { "title": "フリーズ・ナイト", "prompt": "Japanese chillwave, airy female vocal, icy synth pads, steady soft beat, 84 BPM", "lyrics": ["[Verse]", "息が白く 光る夜", "星まで 凍って 見える", "[Chorus]", "フリーズ ナイト 動かないで", "このまま 少しだけ", "フリーズ ナイト とけないで", "こおり……"] }
+      {
+        "title": "すき通る時間",
+        "prompt": "Japanese icy future garage, cool calm female vocal, glassy bells, shuffled beat, 132 BPM, crystalline",
+        "lyrics": [
+          "[Verse]",
+          "ゆっくり 凍らせるほど",
+          "氷は すき通るんだ",
+          "[Chorus]",
+          "カチン カチン 時間が止まる",
+          "急がなくて いいんだ",
+          "カチン カチン すき通る",
+          "きみの 声まで"
+        ]
+      },
+      {
+        "title": "フリーズ・ナイト",
+        "prompt": "Japanese melodic dubstep, airy female vocal, icy synth pads, emotional drop, 145 BPM",
+        "lyrics": [
+          "[Verse]",
+          "息が白く 光る夜",
+          "星まで 凍って 見える",
+          "[Chorus]",
+          "フリーズ ナイト 動かないで",
+          "このまま 少しだけ",
+          "フリーズ ナイト とけないで",
+          "こおり……"
+        ]
+      }
     ],
     "hipokin": [
-      { "title": "水の底を歩け", "prompt": "Japanese cinematic funk, bold male vocal, funky bass, orchestral hits, 108 BPM, dramatic", "lyrics": ["[Verse]", "泳げなくても だいじょうぶ", "水の底を 歩けばいい", "[Chorus]", "アクション！ 一歩ずつ", "カメラは きみを 追いかける", "アクション！ ゆっくりでいい", "カット！ 最高だ！"] },
-      { "title": "ラストシーンは君が決めろ", "prompt": "Japanese funk soul, warm male vocal, horns, groovy drums, film score strings, 104 BPM", "lyrics": ["[Verse]", "台本なんて 書きかえていい", "主人公は きみなんだから", "[Chorus]", "ラストシーンは 君が決めろ", "スクリーンいっぱいに 笑え", "ラストシーンは 君が決めろ", "ヒポ！ アクション！"] }
+      {
+        "title": "水の底を歩け",
+        "prompt": "Japanese cinematic big beat, bold male vocal, funky bass, orchestral hits, breakbeats, 128 BPM, dramatic",
+        "lyrics": [
+          "[Verse]",
+          "泳げなくても だいじょうぶ",
+          "水の底を 歩けばいい",
+          "[Chorus]",
+          "アクション！ 一歩ずつ",
+          "カメラは きみを 追いかける",
+          "アクション！ ゆっくりでいい",
+          "カット！ 最高だ！"
+        ]
+      },
+      {
+        "title": "ラストシーンは君が決めろ",
+        "prompt": "Japanese funky house, warm male vocal, horns, film score strings, four-on-the-floor, 124 BPM",
+        "lyrics": [
+          "[Verse]",
+          "台本なんて 書きかえていい",
+          "主人公は きみなんだから",
+          "[Chorus]",
+          "ラストシーンは 君が決めろ",
+          "スクリーンいっぱいに 笑え",
+          "ラストシーンは 君が決めろ",
+          "ヒポ！ アクション！"
+        ]
+      }
     ],
     "bossg": [
-      { "title": "胸をたたくのはあいさつ", "prompt": "Japanese boom bap hip hop, deep gentle male rap vocal, warm drums, soulful sample, 86 BPM, kind", "lyrics": ["[Verse]", "ドンドン 胸を たたくのは", "怒ってるんじゃない あいさつだ", "[Chorus]", "ウホ ウホ よろしくな", "大きな手で 守ってやる", "ウホ ウホ 仲間だろ", "ボスが ついてるぜ"] },
-      { "title": "ジャングル・ボス・ブルース", "prompt": "Japanese blues hip hop, deep male vocal, slide guitar, laid-back beat, 82 BPM", "lyrics": ["[Verse]", "森の奥で ひとり 考える", "やさしさって 強さなんだ", "[Chorus]", "ジャングル ボス ブルース", "バナナを 分けて 笑おうぜ", "ジャングル ボス ブルース", "ゴリラ！ ウホ！"] }
+      {
+        "title": "胸をたたくのはあいさつ",
+        "prompt": "Japanese phonk, deep gentle male rap vocal, cowbell melody, heavy 808, 140 BPM, kind but tough",
+        "lyrics": [
+          "[Verse]",
+          "ドンドン 胸を たたくのは",
+          "怒ってるんじゃない あいさつだ",
+          "[Chorus]",
+          "ウホ ウホ よろしくな",
+          "大きな手で 守ってやる",
+          "ウホ ウホ 仲間だろ",
+          "ボスが ついてるぜ"
+        ]
+      },
+      {
+        "title": "ジャングル・ボス・ブルース",
+        "prompt": "Japanese drift phonk, deep male vocal, slide guitar sample, distorted bass, 150 BPM",
+        "lyrics": [
+          "[Verse]",
+          "森の奥で ひとり 考える",
+          "やさしさって 強さなんだ",
+          "[Chorus]",
+          "ジャングル ボス ブルース",
+          "バナナを 分けて 笑おうぜ",
+          "ジャングル ボス ブルース",
+          "ゴリラ！ ウホ！"
+        ]
+      }
     ],
     "longg": [
-      { "title": "からだで聞く音", "prompt": "Japanese lofi dub, cool male vocal, deep bass, echo delays, 84 BPM, spacious", "lyrics": ["[Verse]", "チェック ワンツー 低い音", "耳だけじゃなく からだで聞くんだぜ", "[Chorus]", "ロング エコー 遠くまで", "胸の奥で 鳴りつづける", "ロング エコー 夜の向こう", "きこえるかい"] },
-      { "title": "ミキサーの夜明け", "prompt": "Japanese chill electronica, relaxed male vocal, warm analog synths, soft beat, 88 BPM", "lyrics": ["[Verse]", "つまみを ひとつ 少しだけ", "世界の色が かわるんだぜ", "[Chorus]", "ミキサーの 夜明け", "音と光が まざりあう", "ミキサーの 夜明け", "ロング……"] }
+      {
+        "title": "からだで聞く音",
+        "prompt": "Japanese dubstep, cool male vocal, deep sub bass, echo delays, half-time drop, 140 BPM, spacious",
+        "lyrics": [
+          "[Verse]",
+          "チェック ワンツー 低い音",
+          "耳だけじゃなく からだで聞くんだぜ",
+          "[Chorus]",
+          "ロング エコー 遠くまで",
+          "胸の奥で 鳴りつづける",
+          "ロング エコー 夜の向こう",
+          "きこえるかい"
+        ]
+      },
+      {
+        "title": "ミキサーの夜明け",
+        "prompt": "Japanese melodic techno, relaxed male vocal, warm analog synths, driving kick, 126 BPM, sunrise DJ set",
+        "lyrics": [
+          "[Verse]",
+          "つまみを ひとつ 少しだけ",
+          "世界の色が かわるんだぜ",
+          "[Chorus]",
+          "ミキサーの 夜明け",
+          "音と光が まざりあう",
+          "ミキサーの 夜明け",
+          "ロング……"
+        ]
+      }
     ],
     "hatg": [
-      { "title": "照明ひとつで世界がかわる", "prompt": "Japanese idol pop, bright male vocal, sparkling synths, four-on-the-floor, 140 BPM, euphoric", "lyrics": ["[Verse]", "照明ひとつで 同じ場所が", "ちがう世界に なるんだ", "[Chorus]", "ピカッ！ ライト きみを照らす", "ステージの真ん中は きみだ", "ピカッ！ ライト 推してる", "ずっと 推してる"] },
-      { "title": "スポットライトの約束", "prompt": "Japanese electro pop, cheerful male vocal, bright chords, claps, 136 BPM", "lyrics": ["[Verse]", "暗いステージ ひとすじの光", "そこに 立つのは きみなんだ", "[Chorus]", "スポットライトの 約束", "どんな夜も 照らすよ", "スポットライトの 約束", "推してる。"] }
+      {
+        "title": "照明ひとつで世界がかわる",
+        "prompt": "Japanese idol EDM pop, bright male vocal, sparkling synths, four-on-the-floor, 145 BPM, euphoric drop",
+        "lyrics": [
+          "[Verse]",
+          "照明ひとつで 同じ場所が",
+          "ちがう世界に なるんだ",
+          "[Chorus]",
+          "ピカッ！ ライト きみを照らす",
+          "ステージの真ん中は きみだ",
+          "ピカッ！ ライト 推してる",
+          "ずっと 推してる"
+        ]
+      },
+      {
+        "title": "スポットライトの約束",
+        "prompt": "Japanese electro house, cheerful male vocal, bright chords, claps, 128 BPM, big drop",
+        "lyrics": [
+          "[Verse]",
+          "暗いステージ ひとすじの光",
+          "そこに 立つのは きみなんだ",
+          "[Chorus]",
+          "スポットライトの 約束",
+          "どんな夜も 照らすよ",
+          "スポットライトの 約束",
+          "推してる。"
+        ]
+      }
     ],
     "croco": [
-      { "title": "涙のマダム・ワルツ", "prompt": "Japanese elegant waltz pop, refined mature female vocal, strings, piano, 3/4 time, 72 BPM, graceful", "lyrics": ["[Verse]", "涙を流して いただきますの", "うそ泣きでは ありませんわ", "[Chorus]", "マダム ワルツ 優雅に回る", "ナイルの風に 吹かれて", "マダム ワルツ 今宵も", "踊りましょう ですわ"] },
-      { "title": "ナイルのティータイム", "prompt": "Japanese chamber pop, elegant female vocal, harp, light strings, gentle tempo 76 BPM", "lyrics": ["[Verse]", "金のカップに 紅茶を注いで", "午後の川を ながめますの", "[Chorus]", "ナイルの ティータイム", "急ぐ方は お帰りなさい", "ナイルの ティータイム", "ごきげんよう ですわ"] }
+      {
+        "title": "涙のマダム・ワルツ",
+        "prompt": "Japanese elegant orchestral dance pop, refined mature female vocal, strings over house beat, 124 BPM, graceful",
+        "lyrics": [
+          "[Verse]",
+          "涙を流して いただきますの",
+          "うそ泣きでは ありませんわ",
+          "[Chorus]",
+          "マダム ワルツ 優雅に回る",
+          "ナイルの風に 吹かれて",
+          "マダム ワルツ 今宵も",
+          "踊りましょう ですわ"
+        ]
+      },
+      {
+        "title": "ナイルのティータイム",
+        "prompt": "Japanese tropical house, elegant female vocal, harp plucks, marimba, 120 BPM, breezy",
+        "lyrics": [
+          "[Verse]",
+          "金のカップに 紅茶を注いで",
+          "午後の川を ながめますの",
+          "[Chorus]",
+          "ナイルの ティータイム",
+          "急ぐ方は お帰りなさい",
+          "ナイルの ティータイム",
+          "ごきげんよう ですわ"
+        ]
+      }
     ],
     "onimonk": [
-      { "title": "福も連れてくるのじゃ", "prompt": "Japanese chiptune boogie, playful old male vocal, 8-bit leads, swing rhythm, 136 BPM, funny", "lyrics": ["[Verse]", "鬼はのう じつは", "福も 連れてくるのじゃ", "[Chorus]", "オニ オニ ブギ 豆まいて", "笑うかどには 福来たる", "オニ オニ ブギ ゲームじゃ", "じゃ！ じゃ！"] },
-      { "title": "修行はゲームじゃ", "prompt": "Japanese chiptune rock, cheerful male vocal, retro game sound, fast tempo 140 BPM", "lyrics": ["[Verse]", "百回 転んで 百一回 立つ", "それが 修行と いうものじゃ", "[Chorus]", "修行は ゲームじゃ 楽しむのじゃ", "レベルアップの 音がする", "修行は ゲームじゃ コンティニュー", "オニ！ ゲーム！"] }
+      {
+        "title": "福も連れてくるのじゃ",
+        "prompt": "Japanese chiptune electro swing, playful old male vocal, 8-bit leads, swing house beat, 128 BPM, funny",
+        "lyrics": [
+          "[Verse]",
+          "鬼はのう じつは",
+          "福も 連れてくるのじゃ",
+          "[Chorus]",
+          "オニ オニ ブギ 豆まいて",
+          "笑うかどには 福来たる",
+          "オニ オニ ブギ ゲームじゃ",
+          "じゃ！ じゃ！"
+        ]
+      },
+      {
+        "title": "修行はゲームじゃ",
+        "prompt": "Japanese chiptune drum and bass, cheerful male vocal, retro game sound, 174 BPM",
+        "lyrics": [
+          "[Verse]",
+          "百回 転んで 百一回 立つ",
+          "それが 修行と いうものじゃ",
+          "[Chorus]",
+          "修行は ゲームじゃ 楽しむのじゃ",
+          "レベルアップの 音がする",
+          "修行は ゲームじゃ コンティニュー",
+          "オニ！ ゲーム！"
+        ]
+      }
     ],
     "monban": [
-      { "title": "開くための門", "prompt": "Japanese dark ambient hip hop, low slow whispering male vocal, deep drums, eerie pads, 76 BPM, mysterious", "lyrics": ["[Verse]", "門は……守るために……", "開くことも……ある……", "[Chorus]", "異常なし……今夜も……", "星が……通りすぎる……", "異常なし……ここで……", "待っている……"] },
-      { "title": "夜番のララバイ", "prompt": "Japanese lofi ambient, deep calm male vocal, slow beat, soft bells, 70 BPM, solemn and warm", "lyrics": ["[Verse]", "みんなが 眠る あいだ……", "門は……起きている……", "[Chorus]", "おやすみ……旅人……", "朝まで……ここにいる……", "おやすみ……旅人……", "MONBAN……"] }
+      {
+        "title": "開くための門",
+        "prompt": "Japanese dark phonk, low whispering male vocal, deep 808s, eerie pads, 140 BPM, mysterious",
+        "lyrics": [
+          "[Verse]",
+          "門は……守るために……",
+          "開くことも……ある……",
+          "[Chorus]",
+          "異常なし……今夜も……",
+          "星が……通りすぎる……",
+          "異常なし……ここで……",
+          "待っている……"
+        ]
+      },
+      {
+        "title": "夜番のララバイ",
+        "prompt": "Japanese dark melodic drum and bass, deep calm male vocal, soft bells, rolling breaks, 170 BPM, solemn and warm",
+        "lyrics": [
+          "[Verse]",
+          "みんなが 眠る あいだ……",
+          "門は……起きている……",
+          "[Chorus]",
+          "おやすみ……旅人……",
+          "朝まで……ここにいる……",
+          "おやすみ……旅人……",
+          "MONBAN……"
+        ]
+      }
     ],
     "kimorin": [
-      { "title": "発明はすべて大正解", "prompt": "Japanese funk pop, confident playful male vocal, slap bass, bright brass, 116 BPM, catchy", "lyrics": ["[Verse]", "私の発明は すべて大正解", "ピンポン2.5も そう言っています", "[Chorus]", "ピンポン！ 大正解！", "失敗なんて 存在しません", "ピンポン！ 大正解！", "KIMORIN！"] },
-      { "title": "コスモスを見つけよ", "prompt": "Japanese space funk, upbeat male vocal, synth bass, sparkly keys, 112 BPM, adventurous", "lyrics": ["[Verse]", "いつまで 寝てるんですか", "さっさと 旅に 出ますよ", "[Chorus]", "コスモスを 見つけよ", "宝は その先に あるんです", "コスモスを 見つけよ", "ピンポン！ 行きましょう！"] }
+      {
+        "title": "発明はすべて大正解",
+        "prompt": "Japanese funky future bass, confident playful male vocal, slap bass, bright brass, 128 BPM, catchy drop",
+        "lyrics": [
+          "[Verse]",
+          "私の発明は すべて大正解",
+          "ピンポン2.5も そう言っています",
+          "[Chorus]",
+          "ピンポン！ 大正解！",
+          "失敗なんて 存在しません",
+          "ピンポン！ 大正解！",
+          "KIMORIN！"
+        ]
+      },
+      {
+        "title": "コスモスを見つけよ",
+        "prompt": "Japanese space disco house, upbeat male vocal, synth bass, sparkly keys, 124 BPM, adventurous",
+        "lyrics": [
+          "[Verse]",
+          "いつまで 寝てるんですか",
+          "さっさと 旅に 出ますよ",
+          "[Chorus]",
+          "コスモスを 見つけよ",
+          "宝は その先に あるんです",
+          "コスモスを 見つけよ",
+          "ピンポン！ 行きましょう！"
+        ]
+      }
     ],
     "mikie": [
-      { "title": "人生はドリル", "prompt": "Japanese disco funk, powerful sassy female vocal, four-on-the-floor, funky guitar, strings, 120 BPM", "lyrics": ["[Verse]", "人生はね ドリルみたいに", "まわしてナンボよ", "[Chorus]", "まわせ まわせ マダム！", "止まったら 負けよ", "まわせ まわせ ドリル！", "ナンボでも いくわよ！"] },
-      { "title": "ダチになっておく", "prompt": "Japanese funk pop, cool deadpan female vocal, groovy bass, clap beat, 114 BPM", "lyrics": ["[Verse]", "……来た。", "……ダチに なっておく。", "[Chorus]", "ドリル マダム ついておいで", "まわる世界で 会いましょう", "ドリル マダム また話す", "……また、話す。"] }
+      {
+        "title": "人生はドリル",
+        "prompt": "Japanese disco house, powerful sassy female vocal, four-on-the-floor, funky guitar, strings, 124 BPM, diva drop",
+        "lyrics": [
+          "[Verse]",
+          "人生はね ドリルみたいに",
+          "まわしてナンボよ",
+          "[Chorus]",
+          "まわせ まわせ マダム！",
+          "止まったら 負けよ",
+          "まわせ まわせ ドリル！",
+          "ナンボでも いくわよ！"
+        ]
+      },
+      {
+        "title": "ダチになっておく",
+        "prompt": "Japanese electro funk pop, cool deadpan female vocal, groovy bass, clap beat, 122 BPM, club hook",
+        "lyrics": [
+          "[Verse]",
+          "……来た。",
+          "……ダチに なっておく。",
+          "[Chorus]",
+          "ドリル マダム ついておいで",
+          "まわる世界で 会いましょう",
+          "ドリル マダム また話す",
+          "……また、話す。"
+        ]
+      }
     ]
   }
 }

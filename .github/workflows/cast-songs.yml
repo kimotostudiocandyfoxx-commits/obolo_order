@@ -9,6 +9,10 @@ on:
       only:
         description: 'cast keys, comma separated (empty: all that are missing)'
         default: ''
+      again:
+        description: 'sing again even where the mp3 exists'
+        type: boolean
+        default: false
 
 env:
   WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
@@ -31,6 +35,7 @@ jobs:
       - name: Sing the cast's songs
         env:
           ONLY: ${{ inputs.only }}
+          AGAIN: ${{ inputs.again }}
         run: |
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           python3 scripts/planet-home/cast-songs.py

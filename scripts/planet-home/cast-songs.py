@@ -9,6 +9,8 @@ DATA = json.load(open("design/cast-songs-more.json", encoding="utf-8"))["songs"]
 OUT = "apps/web/public/planets/cast"
 LOG = "design/cast/cast-songs"
 ONLY = {k for k in os.environ.get("ONLY", "").split(",") if k}
+# AGAIN=1: sing again even where the mp3 exists (client 2026-12-05: every song re-sung in a modern fast DJ style)
+AGAIN = os.environ.get("AGAIN", "") in ("1", "true")
 SECONDS = 60
 os.makedirs(LOG, exist_ok=True)
 
@@ -27,7 +29,7 @@ for key, songs in DATA.items():
     for i, s in enumerate(songs):
         n = i + 2
         path = f"{OUT}/{key}/song-{n}.mp3"
-        if os.path.exists(path):
+        if os.path.exists(path) and not AGAIN:
             continue
         lyrics = "[Intro]\n\n" + "\n".join(s["lyrics"]) + "\n\n[Outro]\n"
         task = {"taskType": "audioInference", "taskUUID": str(uuid.uuid4()), "positivePrompt": s["prompt"] + ", catchy chorus, polished modern production",
