@@ -20,7 +20,7 @@ export interface IslandLayout {
   pier: readonly [number, number];
 }
 
-export const ISLAND_DEFAULT: IslandLayout = { disc: [0.5, 0.42, 0.44], dock: [0.76, 0.63, 0.3], pier: [0.79, 0.035] };
+export const ISLAND_DEFAULT: IslandLayout = { disc: [0.5, 0.36, 0.4], dock: [0.76, 0.6, 0.28], pier: [0.79, 0.035] };
 
 /** measured per painted island (where a picture differs from the default) */
 export const ISLAND_LAYOUTS: Readonly<Record<string, Partial<IslandLayout>>> = {};

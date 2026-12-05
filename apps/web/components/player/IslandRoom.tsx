@@ -98,8 +98,13 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
   if (!mounted) return null;
   const px = (fx: number) => box.left + fx * box.width;
   const py = (fy: number) => box.top + fy * box.height;
+  const land = size.w > size.h;
   const discD = lay.disc[2] * box.width;
-  const recD = RECORD_SIZE * box.width;
+  // landscape: the records spread over the whole screen's width (the island keeps its own 9:16 box in the middle)
+  const recBase = land ? size.h * 0.8 : box.width;
+  const recD = RECORD_SIZE * recBase;
+  const rx = (fx: number) => size.w / 2 + (fx - 0.5) * recBase;
+  const ry = (fy: number) => (land ? size.h * (0.8 + (fy - lay.pier[0])) : py(fy));
   const boatW = lay.dock[2] * box.width;
 
   return createPortal(
@@ -108,11 +113,11 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
       data-testid="island-room"
       onPointerDown={(e) => {
         e.stopPropagation();
-        start.current = { x: e.clientX, y: e.clientY, pier: e.clientY > py(lay.pier[0] - 0.12) };
+        start.current = { x: e.clientX, y: e.clientY, pier: e.clientY > ry(lay.pier[0] - 0.12) };
       }}
       onPointerMove={(e) => {
         const s = start.current;
-        if (s?.pier && Math.abs(e.clientX - s.x) > Math.abs(e.clientY - s.y)) setDrag((e.clientX - s.x) / box.width);
+        if (s?.pier && Math.abs(e.clientX - s.x) > Math.abs(e.clientY - s.y)) setDrag((e.clientX - s.x) / recBase);
       }}
       onPointerUp={(e) => {
         const s = start.current;
@@ -121,7 +126,7 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
         const dx = e.clientX - s.x;
         const dy = e.clientY - s.y;
         if (s.pier && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
-          setFocus((f) => focusAfterDrag(f, dx / box.width, songs.length));
+          setFocus((f) => focusAfterDrag(f, dx / recBase, songs.length));
           setDrag(0);
           return;
         }
@@ -132,11 +137,11 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
       }}
     >
       {/* in landscape the island keeps its full height; the sides are its own picture, blurred */}
-      {size.w > size.h && <img src={islandPicture(ship)} alt="" className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" draggable={false} />}
+      {size.w > size.h && <img src={islandPicture(ship)} alt="" className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-110 object-cover opacity-60 blur-xl" draggable={false} />}
       <img
         src={islandPicture(ship)}
         alt=""
-        className="pointer-events-none absolute object-cover"
+        className="pointer-events-none absolute max-w-none object-cover"
         style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
         draggable={false}
         data-testid="island-picture"
@@ -177,7 +182,10 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
 
       {/* the song playing: title, the line being sung, the controls */}
       {q && (
-        <div className="absolute inset-x-0 flex flex-col items-center gap-2 px-4" style={{ top: py(lay.disc[1]) + discD / 2 + 10 }}>
+        <div
+          className={land ? "absolute flex flex-col items-start gap-1 px-2" : "absolute inset-x-0 flex flex-col items-center gap-2 px-4"}
+          style={land ? { left: box.left + box.width + 12, right: 12, top: size.h * 0.2 } : { top: py(lay.disc[1]) + discD / 2 + 6 }}
+        >
           <b className="max-w-full truncate text-base font-black [text-shadow:0_2px_8px_#000]" data-testid="island-now">
             {r.song?.title || q.work.title}
           </b>
@@ -186,6 +194,13 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
               {line}
             </span>
           ) : null}
+        </div>
+      )}
+      {q && (
+        <div
+          className={land ? "absolute flex justify-start" : "absolute inset-x-0 bottom-0 flex justify-center pb-[max(14px,env(safe-area-inset-bottom))]"}
+          style={land ? { left: box.left + box.width + 12, top: size.h * 0.2 + 64 } : undefined}
+        >
           <IslandControls playing={r.playing} onPrev={() => radio.prev()} onToggle={() => radio.toggle()} onNext={() => radio.next()} onShip={() => radio.show()} />
         </div>
       )}
@@ -202,8 +217,8 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
             type="button"
             className="absolute flex flex-col items-center"
             style={{
-              left: px(at.x) - d / 2,
-              top: py(at.y) - d / 2,
+              left: rx(at.x) - d / 2,
+              top: ry(at.y) - d / 2,
               width: d,
               opacity: at.opacity,
               zIndex: 10 - Math.round(Math.abs(k - focus)),
@@ -230,13 +245,13 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
           </button>
         );
       })}
-      {songs.length > 1 && (
-        <div className="pointer-events-none absolute inset-x-0 text-center text-[11px] font-bold text-white/70 [text-shadow:0_1px_4px_#000]" style={{ top: Math.min(size.h - 28, py(lay.pier[0] + 0.1)) }}>
+      {songs.length > 1 && !q && (
+        <div className="pointer-events-none absolute inset-x-0 text-center text-[11px] font-bold text-white/70 [text-shadow:0_1px_4px_#000]" style={{ top: Math.min(size.h - 28, ry(lay.pier[0] + 0.1)) }}>
           ← 左右にスワイプして曲をえらぶ →
         </div>
       )}
       {!songs.length && (
-        <div className="absolute inset-x-0 text-center text-sm font-bold [text-shadow:0_1px_6px_#000]" style={{ top: py(lay.pier[0]) }}>
+        <div className="absolute inset-x-0 text-center text-sm font-bold [text-shadow:0_1px_6px_#000]" style={{ top: ry(lay.pier[0]) }}>
           まだ曲がありません
         </div>
       )}
