@@ -1,0 +1,263 @@
+{
+ "note": "依頼主 2026-12-05（水星のホーム・決定）：ホームの船はシンプルな小さいボート＋DJブースだけ。色と素材の雰囲気だけ再生画面の船に合わせる。mini=船ごとに一度だけ（Flash）／test=会員の作り方（klein でミニ船にミニキャラを描きこむ）／cast=住人・KIMORIN・MIKIE（Flash で一度だけ）。うすいグレーの背景で描き、背景を取るモデルで切り抜く（<id>.png）。実行：Actions の「UI art」を queue=design/miniboat-art-queue.json。",
+ "dir": "../../../design/cast/miniboat",
+ "png": false,
+ "cut": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/miniboat/costs.md",
+ "items": [
+  {
+   "id": "mini-01",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: dark lacquered wood with thin gold trim; one tiny red paper lantern on the booth. Warm little lights on the DJ booth and a soft warm amber neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-02",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: clear pale-blue ice crystal glowing softly from inside; a few tiny crystal facets on the rim. Warm little lights on the DJ booth and a soft icy cyan neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-03",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: midnight-blue wood with brass trim; one tiny gold star on the bow. Warm little lights on the DJ booth and a soft starry blue neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-04",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: smooth indigo wood with warm wood trim; a few tiny glowing dots along the hull. Warm little lights on the DJ booth and a soft warm amber neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-06",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: warm brass and copper with dark wood; tiny brass rivets on the rim. Warm little lights on the DJ booth and a soft warm amber neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-07",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: glossy black with a thin neon line; nothing more. Warm little lights on the DJ booth and a soft magenta and cyan neon neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-08",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: white marble-like enamel with gold trim; nothing more. Warm little lights on the DJ booth and a soft soft gold neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-09",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: black wood with violet glass inlays; one tiny violet glass gem on the bow. Warm little lights on the DJ booth and a soft violet neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-10",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: pink pearly mother-of-pearl; a thin string of tiny pearls on the rim. Warm little lights on the DJ booth and a soft pink neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-11",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: red lacquer with natural wood trim; two or three tiny cherry-blossom petals on the rim. Warm little lights on the DJ booth and a soft warm coral neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-12",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: carved warm wood with gold trim; a tiny patterned rug under the booth. Warm little lights on the DJ booth and a soft warm amber neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-13",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: dark wood with a translucent glowing violet-blue rim; nothing more. Warm little lights on the DJ booth and a soft violet blue neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-14",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: dark wood with iron bands; one tiny round shield on the side. Warm little lights on the DJ booth and a soft fiery orange neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-16",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: pastel pink and gold, glossy; two tiny balloons tied to the booth. Warm little lights on the DJ booth and a soft pink neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-17",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: pearly white with gold trim; nothing more. Warm little lights on the DJ booth and a soft pale blue neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-18",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: silver with clear glass trim; nothing more. Warm little lights on the DJ booth and a soft mint green neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-19",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: black lacquer with gold trim; a tiny gold crescent moon on the bow. Warm little lights on the DJ booth and a soft warm gold neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-20",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: weathered grey stone with a little moss; one tiny glowing vine on the side. Warm little lights on the DJ booth and a soft lime green neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-21",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: black lacquer with gold art-deco lines; nothing more. Warm little lights on the DJ booth and a soft warm gold neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-22",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: glassy black obsidian with thin glowing orange cracks; nothing more. Warm little lights on the DJ booth and a soft fiery orange neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "mini-23",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A small, simple, cute little boat with NOBODY aboard: a plain round-bottomed little dinghy, and in the middle of it one small DJ booth with a turntable, with clear empty space right behind the booth for a small chibi character (the boat only a little bigger than that character). Hull: folded white paper with gold edges; nothing more. Warm little lights on the DJ booth and a soft soft gold neon glow line along the rim of the hull. very simple big shapes, very few details, cute and chunky like a premium soft-vinyl toy (NOT cheap plastic, NOT a realistic ship); nothing else on the boat: NO sails, NO masts, NO cabin, NO buildings, NO towers, NO flags, NO props. Soft anime illustration quality, night lighting. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  }
+ ]
+}

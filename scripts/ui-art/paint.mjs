@@ -89,6 +89,25 @@ async function paint(x) {
   const [w, h] = x.size;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-vf', `scale=${w}:${h}:flags=lanczos`, ...(queue.png ? ['-pix_fmt', 'yuvj444p'] : []), '-q:v', '2', join(OUT, `${x.id}.jpg`)]);
   rmSync(raw);
+  // cut: true (the queue or the item) — the background removed by Runware's background-removal model (the cut-out
+  // checks' runware:109@1), kept next to it as <id>.png with its alpha (client 2026-12-05, the Mercury home's mini
+  // boats: painted on a plain neutral background so no key colour bleeds into the boat)
+  const cut = (x.cut ?? queue.cut) ? await removeBackground(join(OUT, `${x.id}.jpg`), join(OUT, `${x.id}.png`)) : 0;
+  return (d.cost ?? 0) + cut;
+}
+
+async function removeBackground(src, dst) {
+  const taskUUID = randomUUID();
+  const res = await fetch('https://api.runware.ai/v1', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` },
+    body: JSON.stringify([{ taskType: 'removeBackground', taskUUID, model: queue.cutModel ?? 'runware:109@1', inputImage: dataUri(src), outputType: 'URL', outputFormat: 'PNG', includeCost: true }]),
+    signal: AbortSignal.timeout(120_000),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (j.errors?.length || !res.ok) throw new Error(`cut ${res.status} ${JSON.stringify(j.errors ?? j).slice(0, 300)}`);
+  const d = j.data?.[0]?.imageURL ? j.data[0] : await waitFor(taskUUID);
+  writeFileSync(dst, Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(60_000) })).arrayBuffer()));
   return d.cost ?? 0;
 }
 
