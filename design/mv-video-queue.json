@@ -782,6 +782,78 @@
     1280
    ],
    "prompt": "The character hops up into the glowing hatch. Smooth, slow, cinematic motion in exactly the same 3DCG style. The camera stays fixed. Every character, face, body, costume and the composition stay exactly as in the first frame. No text."
+  },
+  {
+   "id": "mk-test-intro-s10pf",
+   "image": "design/mv-art/out/mikiemv/d/op-u01-intro.jpg",
+   "prompt": "She walks slowly and coolly toward the camera from the car, mid-stride, hair moving in the night wind; the car headlights glow, rain reflections shimmer on the wet rooftop, the city lights twinkle. Camera static, low angle. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "bytedance:2@2",
+   "duration": 5,
+   "always": false
+  },
+  {
+   "id": "mk-test-intro-pxv4",
+   "image": "design/mv-art/out/mikiemv/d/op-u01-intro.jpg",
+   "prompt": "She walks slowly and coolly toward the camera from the car, mid-stride, hair moving in the night wind; the car headlights glow, rain reflections shimmer on the wet rooftop, the city lights twinkle. Camera static, low angle. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "pixverse:1@2",
+   "duration": 5,
+   "always": false
+  },
+  {
+   "id": "mk-test-intro-pxv5",
+   "image": "design/mv-art/out/mikiemv/d/op-u01-intro.jpg",
+   "prompt": "She walks slowly and coolly toward the camera from the car, mid-stride, hair moving in the night wind; the car headlights glow, rain reflections shimmer on the wet rooftop, the city lights twinkle. Camera static, low angle. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "pixverse:1@5",
+   "duration": 5,
+   "always": false
+  },
+  {
+   "id": "mk-test-dance-s10pf",
+   "image": "design/mv-art/out/mikiemv/d/op-42-studio-wide.jpg",
+   "prompt": "The K-pop idol dancers behind her hit sharp synchronized choreography moves to the beat, arms snapping and bodies swaying in sync, while she stands centre and does a small cool shoulder groove; magenta and cyan beams sweep, haze drifts. Camera static. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "bytedance:2@2",
+   "duration": 5,
+   "always": false
+  },
+  {
+   "id": "mk-test-dance-pxv4",
+   "image": "design/mv-art/out/mikiemv/d/op-42-studio-wide.jpg",
+   "prompt": "The K-pop idol dancers behind her hit sharp synchronized choreography moves to the beat, arms snapping and bodies swaying in sync, while she stands centre and does a small cool shoulder groove; magenta and cyan beams sweep, haze drifts. Camera static. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "pixverse:1@2",
+   "duration": 5,
+   "always": false
+  },
+  {
+   "id": "mk-test-dance-pxv5",
+   "image": "design/mv-art/out/mikiemv/d/op-42-studio-wide.jpg",
+   "prompt": "The K-pop idol dancers behind her hit sharp synchronized choreography moves to the beat, arms snapping and bodies swaying in sync, while she stands centre and does a small cool shoulder groove; magenta and cyan beams sweep, haze drifts. Camera static. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "pixverse:1@5",
+   "duration": 5,
+   "always": false
+  },
+  {
+   "id": "mk-test-cigar-s10pf",
+   "image": "design/mv-art/out/mikiemv/d/op-u66c-cigar.jpg",
+   "prompt": "The small flame flickers and dances at the end of the gatling barrel, slowly moving closer to the tip of the cigar but not lighting it yet; smoke haze drifts, string lights twinkle softly in the background, her face lit by the flickering orange light. Camera slowly pushes in a little. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "bytedance:2@2",
+   "duration": 5,
+   "always": false
+  },
+  {
+   "id": "mk-test-cigar-pxv4",
+   "image": "design/mv-art/out/mikiemv/d/op-u66c-cigar.jpg",
+   "prompt": "The small flame flickers and dances at the end of the gatling barrel, slowly moving closer to the tip of the cigar but not lighting it yet; smoke haze drifts, string lights twinkle softly in the background, her face lit by the flickering orange light. Camera slowly pushes in a little. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "pixverse:1@2",
+   "duration": 5,
+   "always": false
+  },
+  {
+   "id": "mk-test-cigar-pxv5",
+   "image": "design/mv-art/out/mikiemv/d/op-u66c-cigar.jpg",
+   "prompt": "The small flame flickers and dances at the end of the gatling barrel, slowly moving closer to the tip of the cigar but not lighting it yet; smoke haze drifts, string lights twinkle softly in the background, her face lit by the flickering orange light. Camera slowly pushes in a little. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "pixverse:1@5",
+   "duration": 5,
+   "always": false
   }
  ],
  "redo": []
