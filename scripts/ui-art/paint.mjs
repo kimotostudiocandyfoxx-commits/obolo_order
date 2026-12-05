@@ -72,7 +72,16 @@ async function paint(x) {
         // chroma-key green edge stays sharp (scripts/kimorin/build.py)
         outputFormat: queue.png ? 'PNG' : 'JPG',
         includeCost: true,
-        ...(refsOf(x).length ? { referenceImages: refsOf(x).map(dataUri) } : {}),
+        // OpenAI's GPT-Image models on Runware (client 2026-12-05 lab, design/gpt-test-art-queue.json) take their
+        // pictures under `inputs` — `mask` (white = edit, the same size as the first ref) — and a quality tier
+        ...(String(x.model ?? '').startsWith('openai:')
+          ? {
+              inputs: { referenceImages: refsOf(x).map(dataUri), ...(x.mask ? { maskImage: dataUri(x.mask) } : {}) },
+              settings: { quality: x.quality ?? queue.quality ?? 'medium' },
+            }
+          : refsOf(x).length
+            ? { referenceImages: refsOf(x).map(dataUri) }
+            : {}),
       },
     ]),
     signal: AbortSignal.timeout(180_000),

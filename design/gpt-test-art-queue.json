@@ -1,0 +1,45 @@
+{
+ "note": "依頼主 2026-12-05：GPT-Image-2.5（Flare / Sunburst）の部分の描き直し（マスク）と Seedream 5.0 Flash の比べ。火星＝リアル頭身の人を UFO に、水星＝ミニキャラを船の DJ 台に。Flash 側はすでにある design/cast/mars3/real-* と design/cast/ship-sea/test-* を使う。品質は medium。アプリには入れない。",
+ "dir": "../../../design/cast/gpt-test",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/gpt-test/costs.md",
+ "items": [
+  {
+   "id": "mars-flare-02-fox",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-02.jpg",
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-02.png",
+   "always": false
+  },
+  {
+   "id": "mars-sunburst-02-fox",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-02.jpg",
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-02.png",
+   "always": false
+  }
+ ]
+}
