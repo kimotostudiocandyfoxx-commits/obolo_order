@@ -25,6 +25,193 @@
    "always": false
   },
   {
+   "id": "mars-flare-02-rabbit",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-02.jpg",
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-02.png",
+   "always": false
+  },
+  {
+   "id": "mars-flare-03-fox",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-03.jpg",
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-03.png",
+   "always": false
+  },
+  {
+   "id": "mars-flare-03-rabbit",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-03.jpg",
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-03.png",
+   "always": false
+  },
+  {
+   "id": "mars-flare-04-fox",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-04.jpg",
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-04.png",
+   "always": false
+  },
+  {
+   "id": "mars-flare-04-rabbit",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-04.jpg",
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-04.png",
+   "always": false
+  },
+  {
+   "id": "merc-flare-09-fox",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-09.jpg",
+    "design/cast/gpt-test/src/look-fox-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-09.png",
+   "always": false
+  },
+  {
+   "id": "merc-flare-09-rabbit",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-09.jpg",
+    "design/cast/gpt-test/src/look-rabbit-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-09.png",
+   "always": false
+  },
+  {
+   "id": "merc-flare-11-fox",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-11.jpg",
+    "design/cast/gpt-test/src/look-fox-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-11.png",
+   "always": false
+  },
+  {
+   "id": "merc-flare-11-rabbit",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-11.jpg",
+    "design/cast/gpt-test/src/look-rabbit-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-11.png",
+   "always": false
+  },
+  {
+   "id": "merc-flare-19-fox",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-19.jpg",
+    "design/cast/gpt-test/src/look-fox-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-19.png",
+   "always": false
+  },
+  {
+   "id": "merc-flare-19-rabbit",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-19.jpg",
+    "design/cast/gpt-test/src/look-rabbit-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-19.png",
+   "always": false
+  },
+  {
    "id": "mars-sunburst-02-fox",
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
@@ -39,6 +226,193 @@
     "design/cast/gpt-test/src/look-fox-standee.jpg"
    ],
    "mask": "design/cast/gpt-test/src/mars-mask-02.png",
+   "always": false
+  },
+  {
+   "id": "mars-sunburst-02-rabbit",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-02.jpg",
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-02.png",
+   "always": false
+  },
+  {
+   "id": "mars-sunburst-03-fox",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-03.jpg",
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-03.png",
+   "always": false
+  },
+  {
+   "id": "mars-sunburst-03-rabbit",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-03.jpg",
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-03.png",
+   "always": false
+  },
+  {
+   "id": "mars-sunburst-04-fox",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-04.jpg",
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-04.png",
+   "always": false
+  },
+  {
+   "id": "mars-sunburst-04-rabbit",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep everything else exactly as it is (the flying stage UFO, its shape, materials, colours and lights, and the plain light-grey background). Add THIS character (the SECOND reference picture: keep their identity exactly - the same face, hood, ears, sunglasses, hair and colours) standing and performing on the TOP STAGE of the UFO, facing the viewer, one hand raised, a confident pose, with NEAR-REALISTIC ADULT PROPORTIONS (about 7-8 heads tall, a tall slim stylish figure, NOT chibi), in cool near-future stage styling: a sleek fitted outfit with glowing light lines and small visor / tech accents in the character's own colours, keeping the hood, ears and sunglasses. Polished semi-realistic anime illustration (high-end anime film or game key art, NOT photoreal), sharp clean edges, the feet standing on the stage deck. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/mars-base-04.jpg",
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/mars-mask-04.png",
+   "always": false
+  },
+  {
+   "id": "merc-sunburst-09-fox",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-09.jpg",
+    "design/cast/gpt-test/src/look-fox-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-09.png",
+   "always": false
+  },
+  {
+   "id": "merc-sunburst-09-rabbit",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-09.jpg",
+    "design/cast/gpt-test/src/look-rabbit-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-09.png",
+   "always": false
+  },
+  {
+   "id": "merc-sunburst-11-fox",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-11.jpg",
+    "design/cast/gpt-test/src/look-fox-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-11.png",
+   "always": false
+  },
+  {
+   "id": "merc-sunburst-11-rabbit",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-11.jpg",
+    "design/cast/gpt-test/src/look-rabbit-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-11.png",
+   "always": false
+  },
+  {
+   "id": "merc-sunburst-19-fox",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-19.jpg",
+    "design/cast/gpt-test/src/look-fox-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-19.png",
+   "always": false
+  },
+  {
+   "id": "merc-sunburst-19-rabbit",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the FIRST picture ONLY inside the white area of the mask; keep EXACTLY the same scene everywhere else - the same ship, night sea, splash, reflections, sky, aurora and moon. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing BEHIND the DJ booth on the front deck, FACING THE VIEWER, both hands on the turntables, happily DJing, lit by the ship's own lights so it truly belongs in the scene. The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: SMALL - its whole height including hood and ears is at most one tenth of the picture height, only its upper body above the booth. Nothing added to the open sky. No other people, no text, no letters, no logos.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/gpt-test/src/merc-base-19.jpg",
+    "design/cast/gpt-test/src/look-rabbit-chibi.jpg"
+   ],
+   "mask": "design/cast/gpt-test/src/merc-mask-19.png",
    "always": false
   }
  ]
