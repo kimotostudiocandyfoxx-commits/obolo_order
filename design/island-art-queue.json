@@ -1,0 +1,325 @@
+{
+ "note": "依頼主 2026-12-05：水星の島のページ（マイアイランド／〇〇のアイランド）の島の土台。再生画面の船ごとに1つ、Seedream Pro で1回だけ。島の真ん中は空けておく（曲の円盤がそこに浮かぶ）、右手前に小さな船着き場（その人のミニボートをつなぐ）、手前に曲のレコードを並べる桟橋。人・船・文字なし。",
+ "dir": "../../../design/cast/island",
+ "png": false,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/island/costs.md",
+ "items": [
+  {
+   "id": "island-01",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a lantern island: a small rocky island with crimson pavilions and golden dragon carvings, hundreds of glowing red and amber paper lanterns strung between curved eaves In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in warm amber and red. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-01.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-02",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; an ice-crystal island: translucent glowing ice and crystal spires, frosted rocks, little icicles sparkling cyan In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in icy cyan. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-02.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-03",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a star-chart island: midnight-blue rocks with brass astrolabe ornaments, small observatory domes, constellation lines faintly glowing in the air In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in deep blue and gold. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-03.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-04",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a whale island: the island is the back of a gentle sleeping giant whale covered in moss and little trees, with glowing turquoise spots along its skin In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in warm orange and turquoise. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-04.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-06",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a steampunk island: brass pipes, cogwheels and a small brass clock tower at the island's edge, warm gas lamps and soft steam In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in warm brass gold. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-06.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-07",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a neon island: sleek dark rocks with glass pavilions traced by magenta and cyan neon lines, holographic lights In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in magenta and cyan neon. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-07.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-08",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a white-gold palace island: white marble terraces with small golden domes and colonnades at the island's edges, gold lanterns In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in soft gold. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-08.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-09",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a gothic island: a dark rocky island with black spires at its edges, violet glowing rose windows, iron lanterns and twisted bare trees with tiny violet lights In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in violet. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-09.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-10",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a coral-and-pearl mermaid island: pink coral arches, mother-of-pearl shells, strings of pearls and glowing sea anemones In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in pink and pearl. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-10.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-11",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a sakura island: a small rocky island with blossoming cherry trees, a vermilion torii at the side and stone lanterns, paper lanterns strung between the trees In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in warm pink. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-11.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-12",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a desert-oasis island: golden sand, palm trees, small carved Arabian domes and arches at its edges, brass lanterns and a little oasis pool In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in warm gold. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-12.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-13",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a jellyfish island: soft glowing jellyfish-like mushrooms and bioluminescent coral, translucent violet light, little floating glowing orbs In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in violet and blue. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-13.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-14",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a viking island: nordic rune stones, carved wooden dragon posts at its edges, round shields and warm braziers In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in fiery orange. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-14.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-16",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a pop party island: pastel pink and mint pavilions at its edges, bunches of balloons, string lights and candy-coloured decorations In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in pastel pink. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-16.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-17",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a cloud-dream island: the island rests on soft glowing clouds, pearly white rocks, small white feathered wings ornaments and tiny stars In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in pale blue and white. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-17.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-18",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; an aurora island: silver birch trees and pale rocks with ribbons of aurora light curling around them, mint glowing flowers In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in mint green. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-18.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-19",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; a moonlit Venetian island: black-and-gold baroque arches and a golden crescent-moon arch at its side, candelabras and warm candlelight In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in warm gold. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-19.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-20",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; an ancient-ruins island: weathered stone ruins and broken columns at its edges overgrown with glowing vines, small floating rune stones In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in lime green. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-20.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-21",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; an art-deco jazz island: a small black-and-gold art-deco pavilion at its side with marquee light bulbs and sunburst ornaments In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in warm gold. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-21.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-22",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; an obsidian island: glassy black volcanic rock cracked with glowing magma veins, ember sparks, a few dark trees In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in fiery orange. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-22.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "island-23",
+   "prompt": "Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; an origami island: white and gold folded-paper trees, paper cranes hanging on strings, washi paper lanterns In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it (records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights in soft gold. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no boats, no records, no discs, no text, no letters, no logos, no UI.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-23.jpg",
+    "design/cast/island-test/ref-layout.jpg"
+   ],
+   "always": false
+  }
+ ]
+}
