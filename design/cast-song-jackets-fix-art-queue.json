@@ -1,43 +1,40 @@
 {
- "note": "依頼主 2026-12-05：きずのあった2枚（bossg-2 の細いふち、onimonk-3 のゲームのような角のアイコン）を描き直す。",
- "dir": "../../../design/cast/cast-song-jackets",
- "png": false,
- "always": "",
- "redo": [
-  "bossg-2",
-  "onimonk-3"
- ],
- "ledger": "design/cast/cast-song-jackets/costs.md",
- "items": [
-  {
-   "id": "bossg-2",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "A square music single cover artwork for the Japanese song titled 「胸をたたくのはあいさつ」 (Japanese phonk club music). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming. The scene: the character thumping its chest in a friendly greeting in a jungle at night, warm lights. Mood: street graffiti night, vinyl and boombox. The illustration FILLS THE WHOLE SQUARE edge to edge with the scene's background (no white or plain background, no circle, no round badge, no vignette frame); the character and the main motif stay near the centre. No text, no letters, no logos, no title, no watermark. ABSOLUTELY NO border, no frame, no thin outline around the picture, no inner margin, no vignette ring; NO user interface: no game HUD, no icons, no buttons, no corner badges, no hearts or score symbols, no stickers. Full-bleed painting edge to edge.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "apps/web/public/planets/sample/chibi-bossg.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "onimonk-3",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "A square music single cover artwork for the Japanese song titled 「修行はゲームじゃ」 (Japanese chiptune rock). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming. The scene: the character training in a dojo inside a retro game screen, level-up sparkles. Mood: retro 8-bit pixel game sparkles. The illustration FILLS THE WHOLE SQUARE edge to edge with the scene's background (no white or plain background, no circle, no round badge, no vignette frame); the character and the main motif stay near the centre. No text, no letters, no logos, no title, no watermark. ABSOLUTELY NO border, no frame, no thin outline around the picture, no inner margin, no vignette ring; NO user interface: no game HUD, no icons, no buttons, no corner badges, no hearts or score symbols, no stickers. Full-bleed painting edge to edge.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "apps/web/public/planets/sample/chibi-onimonk.webp"
-   ],
-   "always": false
-  }
- ]
+  "note": "依頼主 2026-12-05：きずのあった2枚（bossg-2 の細いふち、onimonk-3 のゲームのような角のアイコン）を描き直す。",
+  "dir": "../../../design/cast/cast-song-jackets",
+  "png": false,
+  "always": "",
+  "redo": [],
+  "ledger": "design/cast/cast-song-jackets/costs.md",
+  "items": [
+    {
+      "id": "bossg-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "A square music single cover artwork for the Japanese song titled 「胸をたたくのはあいさつ」 (Japanese phonk club music). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming. The scene: the character thumping its chest in a friendly greeting in a jungle at night, warm lights. Mood: street graffiti night, vinyl and boombox. The illustration FILLS THE WHOLE SQUARE edge to edge with the scene's background (no white or plain background, no circle, no round badge, no vignette frame); the character and the main motif stay near the centre. No text, no letters, no logos, no title, no watermark. ABSOLUTELY NO border, no frame, no thin outline around the picture, no inner margin, no vignette ring; NO user interface: no game HUD, no icons, no buttons, no corner badges, no hearts or score symbols, no stickers. Full-bleed painting edge to edge.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "apps/web/public/planets/sample/chibi-bossg.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "onimonk-3",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "A square music single cover artwork for the Japanese song titled 「修行はゲームじゃ」 (Japanese chiptune rock). The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, in a rich anime illustration style, expressive and charming. The scene: the character training in a dojo inside a retro game screen, level-up sparkles. Mood: retro 8-bit pixel game sparkles. The illustration FILLS THE WHOLE SQUARE edge to edge with the scene's background (no white or plain background, no circle, no round badge, no vignette frame); the character and the main motif stay near the centre. No text, no letters, no logos, no title, no watermark. ABSOLUTELY NO border, no frame, no thin outline around the picture, no inner margin, no vignette ring; NO user interface: no game HUD, no icons, no buttons, no corner badges, no hearts or score symbols, no stickers. Full-bleed painting edge to edge.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "apps/web/public/planets/sample/chibi-onimonk.webp"
+      ],
+      "always": false
+    }
+  ]
 }
