@@ -5,6 +5,8 @@ design/cast/cast-song-jackets/ and are exported to public/planets/cast/<key>/jac
 import json
 
 data = json.load(open("design/cast-songs-more.json", encoding="utf-8"))["songs"]
+# round 2 (2026-12-05): each song its own scene (round 1 gave a character's two covers the same pose), full-bleed
+SCENES = json.load(open("design/cast-song-scenes.json", encoding="utf-8"))
 
 MOOD = {
     "trance": "euphoric neon trance rave lights", "kawaii": "sparkly pastel kawaii hearts and candy", "chip": "retro 8-bit pixel game sparkles",
@@ -32,14 +34,14 @@ for key, songs in data.items():
             "prompt": (
                 f"A square music single cover artwork for the Japanese song titled 「{s['title']}」 ({s['prompt'].split(',')[0]}). "
                 f"The character from the reference picture as the star of the cover, keeping exactly its look, face, colours and outfit, "
-                f"in a rich anime illustration style, expressive and charming, in a scene that tells what the song is about. "
-                f"Mood: {mood(s['prompt'])}. Composition: the character and the main motif in the CENTRE of the square, "
-                f"nothing important near the corners or edges (the cover is also shown cropped to a circle). "
-                f"No text, no letters, no logos, no title, no watermark, no frame or border."
+                f"in a rich anime illustration style, expressive and charming. The scene: the character {SCENES[f'{key}-{n}']}. "
+                f"Mood: {mood(s['prompt'])}. The illustration FILLS THE WHOLE SQUARE edge to edge with the scene's background "
+                f"(no white or plain background, no circle, no round badge, no vignette frame); the character and the main motif "
+                f"stay near the centre. No text, no letters, no logos, no title, no watermark, no frame or border."
             ),
             "w": 1024, "h": 1024, "size": [1024, 1024],
             "refs": [f"apps/web/public/planets/sample/chibi-{key}.webp"],
-            "always": False,
+            "always": True,
         })
 
 queue = {
