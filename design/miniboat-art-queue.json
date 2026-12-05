@@ -1,733 +1,731 @@
 {
- "note": "依頼主 2026-12-05（水星のホーム・決定）：ホームの船はシンプルな小さいボート＋DJブースだけ。色と素材の雰囲気だけ再生画面の船に合わせる。mini=船ごとに一度だけ（Flash）／test=会員の作り方（klein でミニ船にミニキャラを描きこむ）／cast=住人・KIMORIN・MIKIE（Flash で一度だけ）。うすいグレーの背景で描き、背景を取るモデルで切り抜く（<id>.png）。実行：Actions の「UI art」を queue=design/miniboat-art-queue.json。",
- "dir": "../../../design/cast/miniboat",
- "png": false,
- "cut": true,
- "always": "",
- "redo": [
-  "cast-kaiser"
- ],
- "ledger": "design/cast/miniboat/costs.md",
- "items": [
-  {
-   "id": "boat-01",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm amber neon glow. Its colours follow the big ship in the SECOND reference picture (dark lacquered wood and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-01.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-01.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-02",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft icy cyan neon glow. Its colours follow the big ship in the SECOND reference picture (clear ice crystal glowing from inside): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-02.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-02.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-03",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft starry blue neon glow. Its colours follow the big ship in the SECOND reference picture (midnight-blue wood and brass): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-03.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-03.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-04",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm amber neon glow. Its colours follow the big ship in the SECOND reference picture (smooth indigo whale skin and warm wood): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-04.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-04.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-06",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm amber neon glow. Its colours follow the big ship in the SECOND reference picture (brass, copper and dark wood): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-06.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-06.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-07",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft magenta and cyan neon neon glow. Its colours follow the big ship in the SECOND reference picture (glossy black hull): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-07.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-07.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-08",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft soft gold neon glow. Its colours follow the big ship in the SECOND reference picture (white marble and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-08.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-08.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-09",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft violet neon glow. Its colours follow the big ship in the SECOND reference picture (black wood with violet glass): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-09.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-09.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-10",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft pink neon glow. Its colours follow the big ship in the SECOND reference picture (pink coral and mother-of-pearl): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-10.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-10.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-11",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm coral neon glow. Its colours follow the big ship in the SECOND reference picture (red lacquer and natural wood): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-11.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-11.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-12",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm amber neon glow. Its colours follow the big ship in the SECOND reference picture (carved wood and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-12.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-12.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-13",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft violet blue neon glow. Its colours follow the big ship in the SECOND reference picture (translucent glowing jelly and dark wood): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-13.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-13.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-14",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft fiery orange neon glow. Its colours follow the big ship in the SECOND reference picture (dark carved wood and iron): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-14.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-14.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-16",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft pink neon glow. Its colours follow the big ship in the SECOND reference picture (pastel pink and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-16.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-16.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-17",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft pale blue neon glow. Its colours follow the big ship in the SECOND reference picture (pearly white and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-17.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-17.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-18",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft mint green neon glow. Its colours follow the big ship in the SECOND reference picture (silver and glass): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-18.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-18.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-19",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm gold neon glow. Its colours follow the big ship in the SECOND reference picture (black lacquer and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-19.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-19.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-20",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft lime green neon glow. Its colours follow the big ship in the SECOND reference picture (weathered stone and moss): no part of the boat is magenta or hot pink unless the big ship is pink. IMPORTANT: remove the big round golden disc / record standing on the deck — replace it with nothing (or one tiny floating glowing runestone); no record discs at all, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-20.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-20.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-21",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm gold neon glow. Its colours follow the big ship in the SECOND reference picture (black lacquer and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-21.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-21.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-22",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft fiery orange neon glow. Its colours follow the big ship in the SECOND reference picture (black obsidian glass): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-22.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-22.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "boat-23",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft soft gold neon glow. Its colours follow the big ship in the SECOND reference picture (folded paper with gold edges): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/home-miniboat/mini2-23.jpg",
-    "apps/web/public/planets/mercury-ship/sea/sea-23.jpg"
-   ],
-   "always": false
-  },
-  {
-   "id": "test-fox",
-   "model": "runware:400@4",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-01.jpg",
-    "art/review/saturn/gen-tests/look-photo1-chibi.png"
-   ],
-   "always": false
-  },
-  {
-   "id": "test-fox18",
-   "model": "runware:400@4",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-18.jpg",
-    "art/review/saturn/gen-tests/look-photo1-chibi.png"
-   ],
-   "always": false
-  },
-  {
-   "id": "test-rabbit",
-   "model": "runware:400@4",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-16.jpg",
-    "art/review/saturn/gen-tests/look-photo2-chibi.png"
-   ],
-   "always": false
-  },
-  {
-   "id": "test-rabbit09",
-   "model": "runware:400@4",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-09.jpg",
-    "art/review/saturn/gen-tests/look-photo2-chibi.png"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-kimorin",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-08.jpg",
-    "apps/web/public/planets/sample/chibi-kimorin.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-mikie",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-16.jpg",
-    "apps/web/public/planets/sample/chibi-mikie.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-monban",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-09.jpg",
-    "apps/web/public/planets/sample/chibi-monban.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-croco",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-19.jpg",
-    "apps/web/public/planets/sample/chibi-croco.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-onimonk",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-22.jpg",
-    "apps/web/public/planets/sample/chibi-onimonk.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-freezy",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-02.jpg",
-    "apps/web/public/planets/sample/chibi-freezy.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-kaiser",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-21.jpg",
-    "apps/web/public/planets/sample/chibi-kaiser.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-bossg",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-07.jpg",
-    "apps/web/public/planets/sample/chibi-bossg.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-longg",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-12.jpg",
-    "apps/web/public/planets/sample/chibi-longg.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-hatg",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-23.jpg",
-    "apps/web/public/planets/sample/chibi-hatg.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-hipokin",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-13.jpg",
-    "apps/web/public/planets/sample/chibi-hipokin.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-gari",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-11.jpg",
-    "apps/web/public/planets/sample/chibi-gari.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-ebi",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-01.jpg",
-    "apps/web/public/planets/sample/chibi-ebi.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-uni",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-06.jpg",
-    "apps/web/public/planets/sample/chibi-uni.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-ika",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-18.jpg",
-    "apps/web/public/planets/sample/chibi-ika.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-shari",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-17.jpg",
-    "apps/web/public/planets/sample/chibi-shari.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-kani",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-14.jpg",
-    "apps/web/public/planets/sample/chibi-kani.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-brother",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-04.jpg",
-    "apps/web/public/planets/sample/chibi-brother.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-sister",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-10.jpg",
-    "apps/web/public/planets/sample/chibi-sister.webp"
-   ],
-   "always": false
-  },
-  {
-   "id": "cast-sapon",
-   "model": "bytedance:seedream@5.0-flash",
-   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "design/cast/miniboat/boat-03.jpg",
-    "apps/web/public/planets/sample/chibi-sapon.webp"
-   ],
-   "always": false
-  }
- ]
+  "note": "依頼主 2026-12-05（水星のホーム・決定）：ホームの船はシンプルな小さいボート＋DJブースだけ。色と素材の雰囲気だけ再生画面の船に合わせる。mini=船ごとに一度だけ（Flash）／test=会員の作り方（klein でミニ船にミニキャラを描きこむ）／cast=住人・KIMORIN・MIKIE（Flash で一度だけ）。うすいグレーの背景で描き、背景を取るモデルで切り抜く（<id>.png）。実行：Actions の「UI art」を queue=design/miniboat-art-queue.json。",
+  "dir": "../../../design/cast/miniboat",
+  "png": false,
+  "cut": true,
+  "always": "",
+  "redo": [],
+  "ledger": "design/cast/miniboat/costs.md",
+  "items": [
+    {
+      "id": "boat-01",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm amber neon glow. Its colours follow the big ship in the SECOND reference picture (dark lacquered wood and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-01.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-01.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-02",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft icy cyan neon glow. Its colours follow the big ship in the SECOND reference picture (clear ice crystal glowing from inside): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-02.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-02.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-03",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft starry blue neon glow. Its colours follow the big ship in the SECOND reference picture (midnight-blue wood and brass): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-03.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-03.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-04",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm amber neon glow. Its colours follow the big ship in the SECOND reference picture (smooth indigo whale skin and warm wood): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-04.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-04.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-06",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm amber neon glow. Its colours follow the big ship in the SECOND reference picture (brass, copper and dark wood): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-06.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-06.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-07",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft magenta and cyan neon neon glow. Its colours follow the big ship in the SECOND reference picture (glossy black hull): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-07.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-07.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-08",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft soft gold neon glow. Its colours follow the big ship in the SECOND reference picture (white marble and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-08.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-08.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-09",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft violet neon glow. Its colours follow the big ship in the SECOND reference picture (black wood with violet glass): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-09.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-09.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-10",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft pink neon glow. Its colours follow the big ship in the SECOND reference picture (pink coral and mother-of-pearl): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-10.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-10.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-11",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm coral neon glow. Its colours follow the big ship in the SECOND reference picture (red lacquer and natural wood): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-11.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-11.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-12",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm amber neon glow. Its colours follow the big ship in the SECOND reference picture (carved wood and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-12.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-12.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-13",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft violet blue neon glow. Its colours follow the big ship in the SECOND reference picture (translucent glowing jelly and dark wood): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-13.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-13.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-14",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft fiery orange neon glow. Its colours follow the big ship in the SECOND reference picture (dark carved wood and iron): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-14.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-14.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-16",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft pink neon glow. Its colours follow the big ship in the SECOND reference picture (pastel pink and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-16.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-16.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-17",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft pale blue neon glow. Its colours follow the big ship in the SECOND reference picture (pearly white and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-17.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-17.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-18",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft mint green neon glow. Its colours follow the big ship in the SECOND reference picture (silver and glass): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-18.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-18.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-19",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm gold neon glow. Its colours follow the big ship in the SECOND reference picture (black lacquer and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-19.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-19.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-20",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft lime green neon glow. Its colours follow the big ship in the SECOND reference picture (weathered stone and moss): no part of the boat is magenta or hot pink unless the big ship is pink. IMPORTANT: remove the big round golden disc / record standing on the deck — replace it with nothing (or one tiny floating glowing runestone); no record discs at all, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-20.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-20.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-21",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft warm gold neon glow. Its colours follow the big ship in the SECOND reference picture (black lacquer and gold): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-21.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-21.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-22",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft fiery orange neon glow. Its colours follow the big ship in the SECOND reference picture (black obsidian glass): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-22.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-22.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "boat-23",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little deck lights and a soft soft gold neon glow. Its colours follow the big ship in the SECOND reference picture (folded paper with gold edges): no part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/home-miniboat/mini2-23.jpg",
+        "apps/web/public/planets/mercury-ship/sea/sea-23.jpg"
+      ],
+      "always": false
+    },
+    {
+      "id": "test-fox",
+      "model": "runware:400@4",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-01.jpg",
+        "art/review/saturn/gen-tests/look-photo1-chibi.png"
+      ],
+      "always": false
+    },
+    {
+      "id": "test-fox18",
+      "model": "runware:400@4",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-18.jpg",
+        "art/review/saturn/gen-tests/look-photo1-chibi.png"
+      ],
+      "always": false
+    },
+    {
+      "id": "test-rabbit",
+      "model": "runware:400@4",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-16.jpg",
+        "art/review/saturn/gen-tests/look-photo2-chibi.png"
+      ],
+      "always": false
+    },
+    {
+      "id": "test-rabbit09",
+      "model": "runware:400@4",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-09.jpg",
+        "art/review/saturn/gen-tests/look-photo2-chibi.png"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-kimorin",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-08.jpg",
+        "apps/web/public/planets/sample/chibi-kimorin.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-mikie",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-16.jpg",
+        "apps/web/public/planets/sample/chibi-mikie.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-monban",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-09.jpg",
+        "apps/web/public/planets/sample/chibi-monban.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-croco",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-19.jpg",
+        "apps/web/public/planets/sample/chibi-croco.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-onimonk",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-22.jpg",
+        "apps/web/public/planets/sample/chibi-onimonk.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-freezy",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-02.jpg",
+        "apps/web/public/planets/sample/chibi-freezy.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-kaiser",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-21.jpg",
+        "apps/web/public/planets/sample/chibi-kaiser.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-bossg",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-07.jpg",
+        "apps/web/public/planets/sample/chibi-bossg.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-longg",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-12.jpg",
+        "apps/web/public/planets/sample/chibi-longg.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-hatg",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-23.jpg",
+        "apps/web/public/planets/sample/chibi-hatg.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-hipokin",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-13.jpg",
+        "apps/web/public/planets/sample/chibi-hipokin.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-gari",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-11.jpg",
+        "apps/web/public/planets/sample/chibi-gari.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-ebi",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-01.jpg",
+        "apps/web/public/planets/sample/chibi-ebi.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-uni",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-06.jpg",
+        "apps/web/public/planets/sample/chibi-uni.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-ika",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-18.jpg",
+        "apps/web/public/planets/sample/chibi-ika.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-shari",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-17.jpg",
+        "apps/web/public/planets/sample/chibi-shari.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-kani",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-14.jpg",
+        "apps/web/public/planets/sample/chibi-kani.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-brother",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-04.jpg",
+        "apps/web/public/planets/sample/chibi-brother.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-sister",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-10.jpg",
+        "apps/web/public/planets/sample/chibi-sister.webp"
+      ],
+      "always": false
+    },
+    {
+      "id": "cast-sapon",
+      "model": "bytedance:seedream@5.0-flash",
+      "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/cast/miniboat/boat-03.jpg",
+        "apps/web/public/planets/sample/chibi-sapon.webp"
+      ],
+      "always": false
+    }
+  ]
 }
