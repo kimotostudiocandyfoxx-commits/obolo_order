@@ -49,6 +49,25 @@ def square(im: Image.Image, side: int) -> Image.Image:
 CAST_KLEIN = {'kimorin', 'mikie', 'monban', 'uni', 'hatg', 'ika', 'gari'}
 
 
+# client 2026-12-05: everyone DJs facing the viewer — the front-facing repaints (boatf-*, castf-* / castkf-*:
+# scripts/planet-home/miniboat-front-queue.py) replace the older pictures wherever they exist
+CAST_FRONT_KLEIN: set[str] = set()
+
+
+def pick(stem: str) -> Path:
+    kind, k = stem.split('-', 1)
+    if kind == 'boat' and (SRC / f'boatf-{k}.png').exists():
+        return SRC / f'boatf-{k}.png'
+    if kind == 'cast':
+        if k in CAST_FRONT_KLEIN and (SRC / f'castkf-{k}.png').exists():
+            return SRC / f'castkf-{k}.png'
+        if (SRC / f'castf-{k}.png').exists():
+            return SRC / f'castf-{k}.png'
+        if k in CAST_KLEIN and (SRC / f'castk-{k}.png').exists():
+            return SRC / f'castk-{k}.png'
+    return SRC / f'{stem}.png'
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     n = 0
@@ -56,9 +75,7 @@ def main() -> None:
         stem = p.stem
         if not (stem.startswith('boat-') or stem.startswith('cast-')):
             continue
-        k = stem[5:]
-        if stem.startswith('cast-') and k in CAST_KLEIN and (SRC / f'castk-{k}.png').exists():
-            p = SRC / f'castk-{k}.png'
+        p = pick(stem)
         im = clean(Image.open(p))
         square(im, 512).save(OUT / f'{stem}.webp', 'WEBP', quality=88, alpha_quality=90, method=6)
         n += 1

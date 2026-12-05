@@ -124,7 +124,8 @@ export async function miniStored(png: Buffer): Promise<Buffer | null> {
 
 /**
  * the cheap vision model's look at a cut mini (on a dark backdrop, as on the night sea): one small cartoon character at a
- * DJ booth ON a small boat, and no square box / background patch around it. Never throws: null when it cannot answer.
+ * DJ booth ON a small boat, facing the viewer (client 2026-12-05: never DJing sideways), and no square box / background
+ * patch around it. Never throws: null when it cannot answer.
  */
 export async function lookMini(pic: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL): Promise<{ dj: boolean; box: boolean } | null> {
   if (!apiKey) return null;
@@ -139,7 +140,7 @@ export async function lookMini(pic: Buffer, apiKey: string | undefined, model = 
             role: 'user',
             parts: [
               { inlineData: { mimeType: 'image/jpeg', data: jpg.toString('base64') } },
-              { text: 'A cut-out picture on a dark blue backdrop. dj: is there exactly one small cartoon character standing on a small boat behind a DJ booth / turntable? box: is there a visible square or rectangular patch of a different background colour around the boat (a cut-out that kept its background)?' },
+              { text: 'A cut-out picture on a dark blue backdrop. dj: is there exactly one small cartoon character standing on a small boat behind a DJ booth / turntable, facing the viewer (its face toward the camera, not turned sideways along the boat)? box: is there a visible square or rectangular patch of a different background colour around the boat (a cut-out that kept its background)?' },
             ],
           },
         ],

@@ -22,9 +22,10 @@ export const MERCURY_SHIP_PROMPT =
  */
 export const MERCURY_MINI_PROMPT =
   'Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly ' +
-  '— the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the ' +
-  'FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; ' +
-  'the character big and cute — about half the height of the whole picture — the boat only a little bigger than the ' +
-  'character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a ' +
-  'clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, ' +
-  'NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.';
+  '— the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST ' +
+  'reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, ' +
+  'looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing ' +
+  'the camera (client 2026-12-05: never DJing sideways along the boat). The character big and cute — about half the ' +
+  'height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. ' +
+  'The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO ' +
+  'water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.';
