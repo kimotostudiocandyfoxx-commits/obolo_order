@@ -41419,13 +41419,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE: inside the SAME classroom as the reference, morning: the closed sliding front door of the classroom seen from the student seats; in the blurred foreground, the backs of the heads and shoulders of several seated Japanese high school students in navy blazers (boys with red ties, girls with red ribbons and beige cardigans), each one DIFFERENT: varied hairstyles, heights and faces, all turned toward the door. Nobody at the door. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     }
   ],
-  "redo": [
-    "mikiemv/d/bg-class-students-front",
-    "mikiemv/d/bg-class-students-back",
-    "mikiemv/d/bg-class-lunch",
-    "mikiemv/d/bg-class-lunch-door",
-    "mikiemv/d/bg-class-door-heads"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/bg-class-students-front",
     "mikiemv/d/bg-class-students-back",
