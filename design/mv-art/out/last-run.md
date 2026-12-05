@@ -1,7 +1,5 @@
-# UI art — 2026-12-05T13:30:23.667Z
+# UI art — 2026-12-05T13:33:07.966Z
 
-runware:400@4 / 3枚 / 約1円
+runware:400@4 / 1枚 / 約0円
 
-- ✅ mikiemv/d/p1-03-teacher
-- ✅ mikiemv/d/p1-04-follow
-- ✅ mikiemv/d/p1-04-many
+- ✅ mikiemv/d/p1-01-door
