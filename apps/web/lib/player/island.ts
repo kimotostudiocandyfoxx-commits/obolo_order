@@ -74,9 +74,11 @@ export function islandBox(w: number, h: number): { left: number; top: number; wi
 }
 
 /** how far apart neighbouring records stand along the pier (box widths, measured along the boards) */
-export const RECORD_STEP = 0.2;
-/** a record's diameter where the boards are at y = 0.8 (of the box width) */
-export const RECORD_SIZE = 0.24;
+export const RECORD_STEP = 0.23;
+/** a record's diameter where the boards are at y = 0.8 (of the box width) — neighbours never overlap */
+export const RECORD_SIZE = 0.18;
+/** the record in front when the page opens: the middle one, so the records spread both ways along the pier */
+export const firstFocus = (n: number) => Math.max(0, Math.floor((n - 1) / 2));
 
 /** the pier in box-width units (y scaled by 16/9, so lengths are true), with running lengths */
 function track(pier: IslandLayout["pier"]) {
@@ -125,7 +127,7 @@ export function recordAt(d: number, pier: IslandLayout["pier"] = ISLAND_DEFAULT.
   const total = pierLength(pier);
   const s = pierFront(pier) + d * RECORD_STEP;
   const p = pierPoint(pier, Math.min(total, Math.max(0, s)));
-  const scale = Math.min(1.25, Math.max(0.6, 1 + (p.y - 0.8) * 2.2));
+  const scale = Math.min(1.15, Math.max(0.65, 1 + (p.y - 0.8) * 1.6));
   const out = s < 0 ? -s : s > total ? s - total : 0;
   const far = Math.abs(d);
   const opacity = Math.max(0, Math.min(1, 1 - out / 0.06, far <= 3 ? 1 : 1 - (far - 3) / 0.8));

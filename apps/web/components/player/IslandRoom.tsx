@@ -5,7 +5,7 @@ import { shipSceneOf } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getApi } from "@/lib/api";
-import { focusAfterDrag, islandBox, islandLayoutOf, islandPicture, isSwipeDown, recordAt, RECORD_SIZE, RECORD_STEP } from "@/lib/player/island";
+import { firstFocus, focusAfterDrag, islandBox, islandLayoutOf, islandPicture, isSwipeDown, recordAt, RECORD_SIZE, RECORD_STEP } from "@/lib/player/island";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
 import { MiniBoat, SHIP_KEYFRAMES } from "./ShipArt";
 import { currentLine, songQueue } from "@/lib/player/mercury";
@@ -67,7 +67,7 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
   const lay = islandLayoutOf(ship);
   const glow = shipSceneOf(ship).glow;
   const rel: HomeRel = mine ? "own" : "stranger";
-  const [focus, setFocus] = useState(0);
+  const [focus, setFocus] = useState(() => firstFocus(works.filter(isSong).length));
   const [drag, setDrag] = useState(0);
   const start = useRef<{ x: number; y: number; pier: boolean } | null>(null);
   const box = islandBox(size.w, size.h);
@@ -218,17 +218,19 @@ export function IslandRoom({ personId, name, mine, works, onBack }: { personId: 
         if (at.opacity <= 0) return null;
         const d = recD * at.scale;
         const playingThis = q?.work.id === w.id;
+        // portrait, a song playing: the controls stand over the pier — the records under them step back (⏮ ⏭ change songs)
+        const under = !!q && !land && ry(at.y) > size.h - 230;
         return (
           <button
             key={w.id}
             type="button"
-            className="absolute flex flex-col items-center"
+            className={`absolute flex flex-col items-center ${under ? "pointer-events-none" : ""}`}
             style={{
               // the record stands on the boards: its foot at the pier line
               left: rx(at.x) - d / 2,
               top: ry(at.y) - d * 0.92,
               width: d,
-              opacity: at.opacity,
+              opacity: at.opacity * (under ? 0.22 : 1),
               zIndex: 10 - Math.round(Math.abs(k - focus)),
               transition: drag ? "none" : "left .35s cubic-bezier(.2,.8,.2,1), top .35s cubic-bezier(.2,.8,.2,1), width .35s, opacity .35s",
             }}

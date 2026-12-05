@@ -18,6 +18,10 @@ import {
   castSong,
   castTapVoice,
   castWork,
+  castWorkById,
+  castMercuryWorks,
+  castSongId,
+  CAST_SONGS_MORE,
   isCastPerson,
   isOrderedMember,
   rosterDayOfMember,
@@ -258,7 +262,8 @@ describe('M-R407: MIKIE⭐︎DRILL is a ダチ from day 2 (before: only after th
   it('after Order: present as a ダチ alongside KIMORIN⭐︎ on all eight planets, with her own work of each planet', () => {
     for (const planet of HOME_PLANETS) {
       const v = homeOf(planet, member({ orderedAt: '2026-11-20T00:00:00Z' }));
-      expect(v.around.filter((w) => w.rel === 'dachi').map((w) => w.author.name), planet).toEqual(['KIMORIN⭐︎', 'MIKIE⭐︎DRILL']);
+      // client 2026-12-05: on Mercury each has several songs now — one person each still
+      expect([...new Set(v.around.filter((w) => w.rel === 'dachi').map((w) => w.author.name))], planet).toEqual(['KIMORIN⭐︎', 'MIKIE⭐︎DRILL']);
       const w = v.around.find((x) => x.author.name === 'MIKIE⭐︎DRILL')!;
       expect(w).toMatchObject({ id: `cast-mikie-${planet}`, rel: 'dachi', demo: true });
       expect(castOfWork(w)?.cast.key).toBe('mikie');

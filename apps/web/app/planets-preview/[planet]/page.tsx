@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { LivePlanetHome } from '@/components/planetTemplate/LivePlanetHome';
 import { IslandRoom } from '@/components/player/IslandRoom';
-import { CAST_WORKS, castWork } from '@/lib/planetTemplate/castWorks';
+import { CAST_WORKS, castMercuryWorks } from '@/lib/planetTemplate/castWorks';
 
 /**
  * /planets-preview/<planet> — the new common planet home (handoff 01 3章) with real data, for the story session to
@@ -26,7 +26,8 @@ function Preview() {
   const island = q.get('island');
   if (island) {
     const who = CAST_WORKS.find((c) => c.key === island) ?? CAST_WORKS[0];
-    const songs = CAST_WORKS.slice(0, 7).map((c, i) => ({ ...castWork('mercury', c, 'stranger', new Date(0).toISOString()), id: `isl-${i}`, author: castWork('mercury', who, 'stranger', new Date(0).toISOString()).author }));
+    // client 2026-12-05: their own songs (the story team's first and their further ones)
+    const songs = castMercuryWorks(who, 'stranger', new Date().toISOString());
     return <IslandRoom personId={`cast-${who.key}`} name={who.name} mine={false} works={songs} onBack={() => history.back()} />;
   }
   return <LivePlanetHome planet={planet} forced={forced} sampleDay={day} hrefOf={(p) => `/planets-preview/${p}${forced ? `?sample=1${day ? `&day=${day}` : ''}` : ''}`} />;

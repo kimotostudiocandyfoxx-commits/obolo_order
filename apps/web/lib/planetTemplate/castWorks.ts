@@ -1,6 +1,7 @@
 import { JOURNEY_LAST_DAY, PLANET_HOMES, type HomePlanet, type HomeRel, type HomeWork, type PlanetHomeView, type PlanetSongView } from '@obolo/shared';
 import data from './castWorks.json';
 import saturnMore from './castSaturnMore.json';
+import songsMore from './castSongsMore.json';
 import { dachiOf, KIMORIN, MIKIE, oshiOn, ROSTER_FIRST_DAY, ROSTER_LAST_DAY, type RosterPerson } from './roster';
 import { MIKIE_DRILL_MV } from '../onboarding/lap2/mars';
 import { kimorinName, KIMORIN_STAR_DAY } from '../story/kimorinStar';
@@ -188,7 +189,36 @@ export function castWorkById(id: string, rel: HomeRel, flownAt: string): HomeWor
   const m = castOfWork({ id });
   if (!m) return null;
   if (m.planet === 'saturn') return castSaturnWorks(m.cast, rel, flownAt).find((w) => w.id === id) ?? null;
+  if (m.planet === 'mercury') return castMercuryWorks(m.cast, rel, flownAt).find((w) => w.id === id) ?? null;
   return castWork(m.planet, m.cast, rel, flownAt);
+}
+
+/**
+ * Client 2026-12-05: the cast's further Mercury songs — 2 more each, songs they would make (design/cast-songs-more.json,
+ * sung on ACE-Step by scripts/planet-home/cast-songs.py, jackets by the UI art run; exported by cast-songs-export.py to
+ * castSongsMore.json and public/planets/cast/<key>/song-<n>.mp3, jacket-<n>.webp, n = 2, 3). Their words are timed evenly
+ * (no alignment); the [Chorus] lines are lit as the chorus. The first song stays the story team's own.
+ */
+export interface CastSongMore {
+  n: number;
+  title: string;
+  lyrics: [number, string][];
+  chorus: number[];
+  jacket: boolean;
+}
+export const CAST_SONGS_MORE: Readonly<Record<string, readonly CastSongMore[]>> = songsMore as unknown as Record<string, CastSongMore[]>;
+/** the id of a cast member's n-th Mercury song (n ≥ 2; the first is castWorkId(key, 'mercury')) */
+export const castSongId = (key: string, n: number) => `${castWorkId(key, 'mercury')}-${n}`;
+const songNo = (id: string): number => Number(/-(\d)$/.exec(id)?.[1] ?? 1);
+
+/** all of a cast member's Mercury songs, newest first: their own first song, then the further ones a second apart */
+export function castMercuryWorks(c: CastWorks, rel: HomeRel, flownAt: string): HomeWork[] {
+  const first = castWork('mercury', c, rel, flownAt);
+  const t = Date.parse(flownAt) || 0;
+  const more = (CAST_SONGS_MORE[c.key] ?? []).map(
+    (s, i): HomeWork => ({ ...first, id: castSongId(c.key, s.n), title: s.title, url: castAsset(c.key, `song-${s.n}.mp3`), thumbUrl: s.jacket ? castAsset(c.key, `jacket-${s.n}.webp`) : first.thumbUrl, flownAt: new Date(t - (i + 1) * 1000).toISOString() }),
+  );
+  return [first, ...more];
 }
 
 /** Mars: the looping film under the song (the Sushimon only) */
@@ -199,6 +229,13 @@ export function castSong(w: Pick<HomeWork, 'id'>): PlanetSongView | null {
   const m = castOfWork(w);
   if (!m) return null;
   const c = m.cast;
+  const n = m.planet === 'mercury' ? songNo(w.id) : 1;
+  const more = n > 1 ? CAST_SONGS_MORE[c.key]?.find((s) => s.n === n) : undefined;
+  if (more) {
+    const chorus = new Set(more.chorus);
+    const lyrics = more.lyrics.map(([t, text], i) => ({ t, end: more.lyrics[i + 1]?.[0] ?? t + 6, text, ...(chorus.has(i) ? { chorus: true } : {}) }));
+    return { kind: 'planet_post', id: w.id, title: more.title, url: castAsset(c.key, `song-${n}.mp3`), art: more.jacket ? castAsset(c.key, `jacket-${n}.webp`) : castPicture(c, 'mercury'), seconds: null, titleVoice: null, lyrics };
+  }
   // the cast's songs keep no sections: a line sung 3 times or more is taken as the chorus (Mercury's player lights it up)
   const times = new Map<string, number>();
   for (const [, text] of c.lyrics) times.set(text, (times.get(text) ?? 0) + 1);
@@ -255,7 +292,8 @@ export function castAround(planet: HomePlanet, o: CastDay, before = Date.now()):
   return castOn(o).flatMap((x, i) => {
     const at = new Date(before - (i + 1) * 60_000).toISOString();
     // Saturn: every line of theirs (client 2026-12-01 — the Sushimon have several), the rest one work each
-    const ws = planet === 'saturn' ? castSaturnWorks(x.cast, x.rel, at) : [castWork(planet, x.cast, x.rel, at)];
+    // Mercury (client 2026-12-05): their further songs too
+    const ws = planet === 'saturn' ? castSaturnWorks(x.cast, x.rel, at) : planet === 'mercury' ? castMercuryWorks(x.cast, x.rel, at) : [castWork(planet, x.cast, x.rel, at)];
     return ws.map((w) => withKimorinName(w, o.day));
   });
 }
