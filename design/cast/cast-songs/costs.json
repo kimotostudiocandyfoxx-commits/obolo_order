@@ -1,55 +1,55 @@
 {
   "sapon-2": {
     "cost_usd": 0.009,
-    "seconds": 6.8
+    "seconds": 16.1
   },
   "sapon-3": {
     "cost_usd": 0.009,
-    "seconds": 15.6
+    "seconds": 17.0
   },
   "gari-2": {
     "cost_usd": 0.009,
-    "seconds": 17.4
+    "seconds": 19.9
   },
   "gari-3": {
     "cost_usd": 0.009,
-    "seconds": 18.8
+    "seconds": 22.0
   },
   "ebi-2": {
     "cost_usd": 0.009,
-    "seconds": 19.9
+    "seconds": 8.4
   },
   "ebi-3": {
     "cost_usd": 0.009,
-    "seconds": 21.0
+    "seconds": 23.2
   },
   "uni-2": {
     "cost_usd": 0.009,
-    "seconds": 6.9
+    "seconds": 7.1
   },
   "uni-3": {
     "cost_usd": 0.009,
-    "seconds": 8.2
+    "seconds": 8.4
   },
   "ika-2": {
     "cost_usd": 0.009,
-    "seconds": 9.1
+    "seconds": 9.2
   },
   "ika-3": {
     "cost_usd": 0.009,
-    "seconds": 9.9
+    "seconds": 10.0
   },
   "shari-2": {
     "cost_usd": 0.009,
-    "seconds": 11.1
+    "seconds": 10.8
   },
   "shari-3": {
     "cost_usd": 0.009,
-    "seconds": 18.5
+    "seconds": 12.1
   },
   "kani-2": {
     "cost_usd": 0.009,
-    "seconds": 6.9
+    "seconds": 6.7
   },
   "kani-3": {
     "cost_usd": 0.009,
@@ -57,106 +57,106 @@
   },
   "brother-2": {
     "cost_usd": 0.009,
-    "seconds": 8.8
+    "seconds": 8.7
   },
   "brother-3": {
     "cost_usd": 0.009,
-    "seconds": 9.9
+    "seconds": 9.8
   },
   "sister-2": {
     "cost_usd": 0.009,
-    "seconds": 10.7
+    "seconds": 10.5
   },
   "sister-3": {
     "cost_usd": 0.009,
-    "seconds": 11.7
+    "seconds": 11.6
   },
   "kaiser-2": {
     "cost_usd": 0.009,
-    "seconds": 6.7
+    "seconds": 7.3
   },
   "kaiser-3": {
     "cost_usd": 0.009,
-    "seconds": 7.6
+    "seconds": 8.1
   },
   "freezy-2": {
     "cost_usd": 0.009,
-    "seconds": 8.9
+    "seconds": 8.8
   },
   "hipokin-2": {
     "cost_usd": 0.009,
-    "seconds": 10.9
+    "seconds": 19.5
   },
   "hipokin-3": {
     "cost_usd": 0.009,
-    "seconds": 11.6
+    "seconds": 12.2
   },
   "freezy-3": {
     "cost_usd": 0.009,
-    "seconds": 18.8
+    "seconds": 10.3
   },
   "bossg-2": {
     "cost_usd": 0.009,
-    "seconds": 6.8
+    "seconds": 7.0
   },
   "bossg-3": {
     "cost_usd": 0.009,
-    "seconds": 7.9
+    "seconds": 7.8
   },
   "longg-2": {
     "cost_usd": 0.009,
-    "seconds": 9.4
+    "seconds": 8.6
   },
   "longg-3": {
     "cost_usd": 0.009,
-    "seconds": 10.7
+    "seconds": 9.6
   },
   "hatg-2": {
     "cost_usd": 0.009,
-    "seconds": 12.1
+    "seconds": 11.1
   },
   "hatg-3": {
-    "cost_usd": 0.009,
-    "seconds": 13.7
+    "cost_usd": 0.0201,
+    "seconds": 24.8
   },
   "croco-2": {
     "cost_usd": 0.009,
-    "seconds": 7.1
+    "seconds": 6.7
   },
   "croco-3": {
     "cost_usd": 0.009,
-    "seconds": 8.5
+    "seconds": 7.5
   },
   "onimonk-2": {
     "cost_usd": 0.009,
-    "seconds": 9.3
+    "seconds": 8.6
   },
   "onimonk-3": {
     "cost_usd": 0.009,
-    "seconds": 10.3
+    "seconds": 9.3
   },
   "monban-2": {
     "cost_usd": 0.009,
-    "seconds": 11.2
+    "seconds": 10.4
   },
   "monban-3": {
     "cost_usd": 0.009,
-    "seconds": 12.1
+    "seconds": 11.1
   },
   "kimorin-2": {
     "cost_usd": 0.009,
-    "seconds": 7.0
+    "seconds": 7.1
   },
   "kimorin-3": {
-    "cost_usd": 0.009,
-    "seconds": 8.1
+    "cost_usd": 0.02235,
+    "seconds": 17.4
   },
   "mikie-2": {
     "cost_usd": 0.009,
-    "seconds": 9.0
+    "seconds": 10.0
   },
   "mikie-3": {
     "cost_usd": 0.009,
-    "seconds": 13.6
+    "seconds": 10.6
   }
 }
