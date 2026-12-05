@@ -43,6 +43,24 @@ for key, songs in DATA.items():
         else:
             step = (b - a) / max(1, len(lines))
             starts = [round(a + k * step, 2) for k in range(len(lines))]
+        # the alignment can match a repeated line out of order (a time earlier than the line before it): keep only the
+        # times that go forward and fill the others in between their neighbours
+        if found:
+            keep = []
+            for k, t in enumerate(starts):
+                if not keep or t > starts[keep[-1]] + 1.5:
+                    keep.append(k)
+            fixed = list(starts)
+            for k in range(len(starts)):
+                if k in keep:
+                    continue
+                prev = max([j for j in keep if j < k], default=None)
+                nxt = min([j for j in keep if j > k], default=None)
+                lo = fixed[prev] if prev is not None else 0.0
+                hi = fixed[nxt] if nxt is not None else max(lo + 2.0 * (k - (prev or 0)), 58.0)
+                span = (nxt if nxt is not None else len(starts)) - (prev if prev is not None else -1)
+                fixed[k] = round(lo + (hi - lo) * (k - (prev if prev is not None else -1)) / span, 2)
+            starts = fixed
         out.setdefault(key, []).append({
             "n": n,
             "title": s["title"],
