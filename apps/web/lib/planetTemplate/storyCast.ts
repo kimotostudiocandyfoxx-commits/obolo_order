@@ -5,7 +5,7 @@ import { templateSample } from './sample';
 import { MISAKO_MV } from '../onboarding/lap2/mars';
 import { MISAKO_WORK_ID } from '../player/theater';
 
-/** M-R411 (D07-S003): MISAKO⭐︎'s UFO and her new MV — her stand-in figure until her art is made (design/misako-art-queue.json) */
+/** M-R411 (D07-S003): MISAKO⭐︎'s UFO and her new MV — her figure in her UFO (client 2026-12-05 design, design/misako-art-queue.json) */
 export const MISAKO_FIGURE = '/planets/sample/fig-mars-misako.webp';
 export function misakoStoryWork(now: number): HomeWork {
   return {
