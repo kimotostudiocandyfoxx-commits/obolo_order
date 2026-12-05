@@ -54,6 +54,11 @@ for key, songs in DATA.items():
             try:
                 j = post("/split", {"audio": base64.b64encode(open(mp3, "rb").read()).decode(), "lyrics": lyrics, "language": "ja"})
                 lines = [[round(float(x["start"]), 2), round(float(x["end"]), 2)] for x in (j.get("lines") or [])]
+                # the first /split after the GPU service wakes answers with no lines at all (its lyric matcher is still
+                # loading: サーぽん, the first song of every run, came back empty twice) — an empty answer for a song with
+                # lyrics is tried again rather than kept
+                if not lines and lyrics and attempt < 2:
+                    raise RuntimeError("no lines timed (the service is still warming up)")
                 times.setdefault(key, {})[str(n)] = {"lines": lines, "seconds": j.get("seconds"), "of": len(lyrics)}
                 print(f"{key} {n}: {len(lines)}/{len(lyrics)} lines timed in {time.time() - t0:.0f}s")
                 done += 1
