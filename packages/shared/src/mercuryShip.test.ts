@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_SHIPS, HOME_SHIP_SAILS, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_CATALOG, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipOfLook, shipSceneOf } from './mercuryShip';
+import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_CATALOG, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, mercuryMiniToMake, mercuryMiniViewOf, shipOfLook, shipSceneOf } from './mercuryShip';
 
 describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
   it('every kept scene has its record in the open sky (inside the picture, above the ship) and a glow colour', () => {
@@ -18,8 +18,19 @@ describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
     expect(shipSceneOf('nope').disc).toHaveLength(3);
   });
 
-  it('the home keeps its ships of before (a sail patch each) until the client picks the home pattern', () => {
-    for (const s of HOME_SHIPS) expect(HOME_SHIP_SAILS[s], s).toHaveLength(4);
+  it('the home mini (client 2026-12-05): made once per look, the player ship's mini, their painted one only for that look and ship', () => {
+    expect(mercuryMiniToMake(null, 'L')).toBe(true);
+    expect(mercuryMiniToMake({ of: 'L', ship: '01', url: 'u' }, 'L')).toBe(false);
+    expect(mercuryMiniToMake({ of: 'L', ship: '01', tries: MERCURY_MINI_TRIES }, 'L')).toBe(false);
+    expect(mercuryMiniToMake({ of: 'OLD', ship: '01', url: 'u' }, 'L')).toBe(true);
+    const ship = shipOfLook('u1', 'L');
+    expect(mercuryMiniViewOf('u1', 'L', null)).toEqual({ ship, url: null });
+    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_MINI_KEY]: JSON.stringify({ of: 'L', ship, url: 'm' }) })).toEqual({ ship, url: 'm' });
+    // a mini of another look or another ship is not shown
+    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_MINI_KEY]: JSON.stringify({ of: 'X', ship, url: 'm' }) }).url).toBeNull();
+    // the player ship painted for the look decides the mini's ship
+    const other = SHIP_CATALOG.find((s) => s !== ship)!;
+    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: other, url: 's' }), [MERCURY_MINI_KEY]: JSON.stringify({ of: 'L', ship: other, url: 'm' }) })).toEqual({ ship: other, url: 'm' });
   });
 
   it('the ship of a look: among the kept ships, the same every time, spread over them, regardless of the planet', () => {

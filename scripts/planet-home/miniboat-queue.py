@@ -68,6 +68,17 @@ MINI = (
     '({motifs}); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a '
     'small chibi character. ' + LOOK + BG
 )
+# round 2 of boat-* (the first came out as realistic little ships, one with a stray character and one with a record): the
+# client's loved round-2 mini (home-miniboat mini2-*, on magenta) is the reference, repainted crisper on the light grey;
+# the big ship's scene only for its true colours (the magenta of before bled into some sails)
+REPAINT_MINI = (
+    'Repaint THIS cute toy boat (the FIRST reference picture) exactly — the same chubby super-deformed shape, the same '
+    'motifs, the same proportions, NOBODY aboard, the small DJ booth with a turntable on the deck with clear empty space '
+    'behind it — but crisper and cleaner: sharp clean edges, clean details, high quality anime illustration, warm little '
+    'deck lights and a soft {col} neon glow. Its colours follow the big ship in the SECOND reference picture ({mat}): no '
+    'part of the boat is magenta or hot pink unless the big ship is pink. No record discs, no extra objects, no people. '
+    + BG
+)
 MEMBER = (
     'Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly '
     '— the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the '
@@ -100,7 +111,7 @@ def main() -> None:
     # round 1 (very simple, mini-*): kept only as a record
     for ship in SHIPS:
         m, mat, col = r2.SHIPS[ship]
-        items.append({'id': f'boat-{ship}', 'model': FLASH, 'prompt': MINI.format(motifs=m, mat=mat, col=col), 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'apps/web/public/planets/mercury-ship/sea/sea-{ship}.jpg'], 'always': False})
+        items.append({'id': f'boat-{ship}', 'model': FLASH, 'prompt': REPAINT_MINI.format(mat=mat, col=col), 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'design/cast/home-miniboat/mini2-{ship}.jpg', f'apps/web/public/planets/mercury-ship/sea/sea-{ship}.jpg'], 'always': False})
     for who, ref, ship in SAMPLES:
         items.append({'id': f'test-{who}', 'model': KLEIN, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boat-{ship}.jpg', ref], 'always': False})
     for k, ship in CAST.items():

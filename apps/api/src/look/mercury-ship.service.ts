@@ -1,15 +1,16 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { MERCURY_SHIP_PROMPT, type GeneratedImage, type ImageProvider } from '@obolo/ai';
-import { MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, shipOfLook, type MercuryShipRecord } from '@obolo/shared';
+import { MERCURY_MINI_PROMPT, MERCURY_SHIP_PROMPT, type BackgroundRemover, type GeneratedImage, type ImageProvider } from '@obolo/ai';
+import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
+import sharp from 'sharp';
 import { AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
 import { users } from '../db/schema';
 import type { JobPayloads, JobQueue } from '../infra/queue';
-import { MERCURY_SHIP_IMAGES, QUEUE } from '../infra/tokens';
+import { CUTOUT_MODEL, MERCURY_MINI_IMAGES, MERCURY_SHIP_IMAGES, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { lookShip, sceneStored, skyChanged } from './mercury-ship';
+import { lookMini, lookShip, miniStored, sceneStored, skyChanged } from './mercury-ship';
 
 /** above this share of the record's patch of sky changed, something is where the record floats (or the framing moved) */
 const SKY_CHANGED_MAX = 0.12;
@@ -37,15 +38,22 @@ export class MercuryShipService {
     @Inject(QUEUE) private readonly queue: JobQueue,
     @Optional() @Inject(MERCURY_SHIP_IMAGES) private readonly painter?: ImageProvider,
     @Optional() @Inject(CONFIG) private readonly cfg?: AppConfig,
+    @Optional() @Inject(MERCURY_MINI_IMAGES) private readonly miniPainter?: ImageProvider,
+    @Optional() @Inject(CUTOUT_MODEL) private readonly cutModel?: BackgroundRemover | null,
   ) {
     this.queue.register('look.ship', (p) => this.make(p));
+    this.queue.register('look.mini', (p) => this.makeMini(p));
   }
 
-  /** queue the ship of a look (`again`: the backfill — a new key so a finished job of the same look does not swallow it) */
-  async enqueue(userId: string, origin: string, look: string, paid?: JobPayloads['look.ship']['paid'], again = false): Promise<void> {
-    if (!this.painter) return;
-    const key = `ship-${userId}-${look}${again ? `-${Date.now()}` : ''}`;
-    await this.queue.enqueue('look.ship', { userId, origin, look, ...(paid ? { paid } : {}) }, { dedupeKey: key }).catch(() => undefined);
+  /**
+   * queue the ship of a look and its home mini (`again`: the backfill — a new key so a finished job of the same look does
+   * not swallow it; `only`: one of the two)
+   */
+  async enqueue(userId: string, origin: string, look: string, paid?: JobPayloads['look.ship']['paid'], again = false, only?: 'ship' | 'mini'): Promise<void> {
+    const tail = `${userId}-${look}${again ? `-${Date.now()}` : ''}`;
+    const body = { userId, origin, look, ...(paid ? { paid } : {}) };
+    if (this.painter && only !== 'mini') await this.queue.enqueue('look.ship', body, { dedupeKey: `ship-${tail}` }).catch(() => undefined);
+    if (this.miniPainter && this.cutModel && only !== 'ship') await this.queue.enqueue('look.mini', body, { dedupeKey: `mini-${tail}` }).catch(() => undefined);
   }
 
   protected async row(userId: string) {
@@ -136,6 +144,87 @@ export class MercuryShipService {
         return;
       } catch (e) {
         this.log.warn(`ship of ${p.userId} failed (${n + 1}/${MERCURY_SHIP_TRIES}): ${String(e)}`);
+      }
+    }
+  }
+
+  /** change the mini record in one UPDATE of its key only, inside a row lock */
+  protected async saveMini(userId: string, look: string, ship: string, change: (r: MercuryMiniRecord) => MercuryMiniRecord): Promise<void> {
+    await this.db.write.transaction(async (tx) => {
+      const [u] = await tx.select({ j: users.onboardingJson }).from(users).where(eq(users.id, userId)).for('update');
+      const cur = mercuryMiniRecordOf(u?.j as Record<string, unknown> | null);
+      const next = change(cur && cur.of === look ? cur : { of: look, ship, tries: 0 });
+      await tx
+        .update(users)
+        .set({ onboardingJson: sql`jsonb_set(coalesce(${users.onboardingJson}, '{}'::jsonb), ARRAY[${MERCURY_MINI_KEY}]::text[], to_jsonb(${JSON.stringify(next)}::text), true)`, updatedAt: new Date() })
+        .where(eq(users.id, userId));
+    });
+  }
+
+  /** the empty mini of a player ship (cut, alpha), served by the web app */
+  protected async emptyMini(ship: string): Promise<GeneratedImage | null> {
+    const base = this.cfg?.WEB_ORIGIN;
+    if (!base) return null;
+    const res = await fetch(`${base.replace(/\/$/, '')}/planets/mercury-ship/mini/boat-${ship}.png`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    if (!res?.ok) return null;
+    return { data: Buffer.from(await res.arrayBuffer()), mime: 'image/png' };
+  }
+
+  /**
+   * Client 2026-12-05 (水星のホーム): the home mini of the look worn now — the empty mini of their player ship repainted on
+   * klein with their chibi DJing at its booth (MERCURY_MINI_PROMPT), cut by the background-removal model, checked (no
+   * background box left, the boat whole: miniStored; a character DJing on the boat and no box: lookMini) — one repaint
+   * (MERCURY_MINI_TRIES, counted before the painting), then given up: the app shows the empty mini. 'look.mini'.
+   */
+  async makeMini(p: JobPayloads['look.mini']): Promise<void> {
+    if (!this.miniPainter || !this.cutModel) return;
+    if (p.paid) costScope.tag({ kind: p.paid.kind, job: p.paid.job, paid: true });
+    const u = await this.row(p.userId);
+    const of = p.look ?? u?.avatarUrl;
+    if (!u || !of || u.avatarUrl !== of) return;
+    const j = (u.onboardingJson ?? {}) as Record<string, string>;
+    const rec = mercuryMiniRecordOf(j);
+    if (!mercuryMiniToMake(rec, of)) return;
+    // the mini of the member's player ship for this look
+    const ship = rec && rec.of === of ? rec.ship : mercuryShipViewOf(p.userId, of, j).ship;
+    const boat = await this.emptyMini(ship);
+    const who = await this.bytesOf(p.userId, j['look.chibi'] || of);
+    if (!boat || !who) {
+      this.log.warn(`mini of ${p.userId}: ${!boat ? 'mini ' + ship + ' not reachable' : 'no picture of the look'}`);
+      return;
+    }
+    // the mini on the painter's light grey (its alpha flattened): the reference shows the boat as it is
+    const ref: GeneratedImage = { data: await sharp(boat.data).flatten({ background: { r: 200, g: 200, b: 200 } }).png().toBuffer(), mime: 'image/png' };
+    for (;;) {
+      const r = mercuryMiniRecordOf((await this.row(p.userId))?.onboardingJson as Record<string, unknown> | null);
+      const cur = r && r.of === of ? r : null;
+      if (cur?.url || cur?.failed) return;
+      const n = cur?.tries ?? 0;
+      if (n >= MERCURY_MINI_TRIES) {
+        await this.saveMini(p.userId, of, ship, (x) => ({ ...x, failed: true }));
+        this.log.warn(`mini of ${p.userId}: every try failed a check — the empty mini ${ship} is shown`);
+        return;
+      }
+      await this.saveMini(p.userId, of, ship, (x) => ({ ...x, ship, tries: n + 1 }));
+      try {
+        const img = await this.miniPainter.generate(MERCURY_MINI_PROMPT, n, [ref, who]);
+        const cut = await this.cutModel.remove(img);
+        const kept = await miniStored(cut.data);
+        const seen = kept ? await lookMini(kept, this.cfg?.GEMINI_API_KEY) : null;
+        if (!kept || (seen && (!seen.dj || seen.box))) {
+          this.log.warn(`mini of ${p.userId} on ${ship}: check failed (${kept ? 'vision ' + JSON.stringify(seen) : 'not a clean cut'}) (${n + 1}/${MERCURY_MINI_TRIES})`);
+          continue;
+        }
+        const m = await this.media.storeImage(p.userId, 'avatar', 'image/webp', kept, p.origin);
+        const now = await this.row(p.userId);
+        if (now?.avatarUrl !== of) {
+          await this.media.removeByUrl(p.userId, m.url).catch(() => undefined);
+          return;
+        }
+        await this.saveMini(p.userId, of, ship, (x) => ({ ...x, ship, url: m.url }));
+        return;
+      } catch (e) {
+        this.log.warn(`mini of ${p.userId} failed (${n + 1}/${MERCURY_MINI_TRIES}): ${String(e)}`);
       }
     }
   }

@@ -1,8 +1,8 @@
 import type { GeneratedImage, ImageProvider } from '@obolo/ai';
-import { MERCURY_SHIP_KEY, MERCURY_SHIP_STORED, MERCURY_SHIP_TRIES, SHIP_SCENES, shipOfLook, type MercuryShipRecord } from '@obolo/shared';
+import { MERCURY_MINI_KEY, MERCURY_MINI_STORED, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_STORED, MERCURY_SHIP_TRIES, SHIP_SCENES, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { sceneStored, skyChanged } from './mercury-ship';
+import { miniStored, sceneStored, skyChanged } from './mercury-ship';
 import { MercuryShipService } from './mercury-ship.service';
 
 const W = 576;
@@ -120,5 +120,92 @@ describe('client 2026-12-05 (水星の船): one scene per look, one retry, then 
     await s.make({ userId: 'u3', origin: 'https://api', look: s.look });
     expect(calls).toBe(2);
     expect(s.record().of).toBe('https://m/b.webp');
+  });
+});
+
+/** a cut "mini": a boat-ish solid shape on transparent, optionally a leftover box filling the picture */
+async function cutMini(box = false, size = 512): Promise<Buffer> {
+  const bg = box ? '<rect width="100%" height="100%" fill="#d6b6c0"/>' : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${bg}<ellipse cx="${size / 2}" cy="${size * 0.62}" rx="${size * 0.32}" ry="${size * 0.14}" fill="#6b3d1e"/><circle cx="${size / 2}" cy="${size * 0.4}" r="${size * 0.12}" fill="#f4e6c8"/></svg>`;
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+describe('client 2026-12-05 (水星のホーム): the home mini', () => {
+  it('a clean cut is kept (square webp with alpha); a leftover background box or an empty cut is refused', async () => {
+    const ok = await miniStored(await cutMini());
+    expect(ok).not.toBeNull();
+    const meta = await sharp(ok!).metadata();
+    expect([meta.width, meta.height]).toEqual([...MERCURY_MINI_STORED]);
+    expect(meta.hasAlpha).toBe(true);
+    expect(await miniStored(await cutMini(true))).toBeNull();
+    const empty = await sharp({ create: { width: 256, height: 256, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer();
+    expect(await miniStored(empty)).toBeNull();
+  });
+
+  class TestMinis extends MercuryShipService {
+    json: Record<string, string> = {};
+    look = 'https://m/look.webp';
+    stored: string[] = [];
+    constructor(painter: ImageProvider, cut: (n: number) => Promise<Buffer>) {
+      let n = 0;
+      super(
+        {} as never,
+        {
+          bytesByUrl: async () => Buffer.from([0xff, 0xd8, 0xff]),
+          storeImage: async () => {
+            const url = `https://m/mini-${(this as TestMinis).stored.length}.webp`;
+            (this as TestMinis).stored.push(url);
+            return { url };
+          },
+          removeByUrl: async () => undefined,
+        } as never,
+        { register: () => undefined, enqueue: async () => undefined } as never,
+        undefined,
+        { WEB_ORIGIN: 'https://web', GEMINI_API_KEY: undefined } as never,
+        painter,
+        { name: 'cut', remove: async () => ({ data: await cut(n++), mime: 'image/png' }) },
+      );
+    }
+    protected override async row() {
+      return { avatarUrl: this.look, onboardingJson: this.json };
+    }
+    protected override async saveMini(_u: string, look: string, ship: string, change: (r: MercuryMiniRecord) => MercuryMiniRecord) {
+      const raw = this.json[MERCURY_MINI_KEY];
+      const cur = typeof raw === 'string' ? (JSON.parse(raw) as MercuryMiniRecord) : null;
+      this.json = { ...this.json, [MERCURY_MINI_KEY]: JSON.stringify(change(cur && cur.of === look ? cur : { of: look, ship, tries: 0 })) };
+    }
+    protected override async emptyMini(): Promise<GeneratedImage> {
+      return { data: await cutMini(), mime: 'image/png' };
+    }
+    rec(): MercuryMiniRecord {
+      return JSON.parse(this.json[MERCURY_MINI_KEY]) as MercuryMiniRecord;
+    }
+  }
+  const painter = (calls: string[]): ImageProvider => ({ name: 'klein', generate: async (p: string) => (calls.push(p), { data: Buffer.from('x'), mime: 'image/png' }) }) as never;
+
+  it("paints the mini of the member's player ship once, with their chibi; a second job for the look paints nothing", async () => {
+    const calls: string[] = [];
+    const s = new TestMinis(painter(calls), () => cutMini());
+    await s.makeMini({ userId: 'u1', origin: 'o', look: s.look });
+    expect(s.rec()).toMatchObject({ of: s.look, ship: shipOfLook('u1', s.look), url: 'https://m/mini-0.webp', tries: 1 });
+    await s.makeMini({ userId: 'u1', origin: 'o', look: s.look });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('a cut that kept its background is painted once more, then given up (the empty mini is shown)', async () => {
+    const calls: string[] = [];
+    const s = new TestMinis(painter(calls), () => cutMini(true));
+    await s.makeMini({ userId: 'u1', origin: 'o', look: s.look });
+    expect(calls).toHaveLength(MERCURY_MINI_TRIES);
+    expect(s.rec()).toMatchObject({ failed: true, tries: MERCURY_MINI_TRIES });
+    expect(s.rec().url).toBeUndefined();
+  });
+
+  it('the first try fails, the retry is kept', async () => {
+    const calls: string[] = [];
+    const s = new TestMinis(painter(calls), (n) => cutMini(n === 0));
+    await s.makeMini({ userId: 'u1', origin: 'o', look: s.look });
+    expect(calls).toHaveLength(2);
+    expect(s.rec()).toMatchObject({ url: 'https://m/mini-0.webp', tries: 2 });
   });
 });

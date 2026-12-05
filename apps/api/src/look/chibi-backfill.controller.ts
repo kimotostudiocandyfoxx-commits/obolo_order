@@ -1,6 +1,6 @@
 import { Controller, Get, Headers, HttpCode, Inject, Ip, Logger, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { MERCURY_SHIP_KEY, MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
+import { MERCURY_MINI_KEY, MERCURY_SHIP_KEY, MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { and, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -109,8 +109,32 @@ export class ChibiBackfillController {
       .orderBy(users.createdAt)
       .limit(n);
     const origin = `${req.protocol}://${req.get('host')}`;
-    for (const r of rows) if (r.look) await this.ships.enqueue(r.id, origin, r.look, undefined, true);
+    for (const r of rows) if (r.look) await this.ships.enqueue(r.id, origin, r.look, undefined, true, 'ship');
     new Logger('MercuryShip').log(`backfill: ${rows.length} queued (limit ${n})`);
+    return { queued: rows.length };
+  }
+
+  /**
+   * Client 2026-12-05 (水星のホーム) backfill (admin token only; never run on its own): the home mini of members who have
+   * their ship record but no mini yet — `limit` at a time (default 10, at most 100), oldest first. Absorbed ('figures'):
+   * about ¥0.3 a member (one klein picture, the cut and the check; twice at worst). Until then the app shows the empty mini.
+   *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/mercury-minis-backfill?limit=10"
+   */
+  @Post('mercury-minis-backfill')
+  @HttpCode(200)
+  async minisBackfill(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Req() req: Request, @Query('limit') limit?: string) {
+    await rateLimit(this.kv, `admin:${ip}`, 120, 600);
+    assertAdmin(this.cfg, token);
+    const n = Math.max(1, Math.min(100, Number(limit) || 10));
+    const rows = await this.db.read
+      .select({ id: users.id, look: users.avatarUrl })
+      .from(users)
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NOT NULL`, sql`(${users.onboardingJson} ->> ${MERCURY_MINI_KEY}) IS NULL`))
+      .orderBy(users.createdAt)
+      .limit(n);
+    const origin = `${req.protocol}://${req.get('host')}`;
+    for (const r of rows) if (r.look) await this.ships.enqueue(r.id, origin, r.look, undefined, true, 'mini');
+    new Logger('MercuryShip').log(`mini backfill: ${rows.length} queued (limit ${n})`);
     return { queued: rows.length };
   }
 

@@ -13,3 +13,18 @@ export const MERCURY_SHIP_PROMPT =
   'The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. ' +
   'SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. ' +
   'Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.';
+
+/**
+ * Client 2026-12-05 (水星のホーム): a member's home mini — the empty mini of their player ship (FIRST reference) repainted
+ * by FLUX.2 klein with their chibi (SECOND reference) DJing at its booth, the chibi big and cute, the boat only a little
+ * bigger; on a plain light-grey background (cut afterwards by the background-removal model). The same words as the
+ * residents' minis (scripts/planet-home/miniboat-queue.py MEMBER).
+ */
+export const MERCURY_MINI_PROMPT =
+  'Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly ' +
+  '— the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the ' +
+  'FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; ' +
+  'the character big and cute — about half the height of the whole picture — the boat only a little bigger than the ' +
+  'character. Crisp clean edges, sharp details. Seen from the side, three-quarter view, the WHOLE boat centred with a ' +
+  'clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, ' +
+  'NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.';

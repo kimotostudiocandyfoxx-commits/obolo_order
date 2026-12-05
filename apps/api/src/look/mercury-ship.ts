@@ -1,5 +1,5 @@
 import { meteredGemini } from '@obolo/ai';
-import { MERCURY_SHIP_STORED } from '@obolo/shared';
+import { MERCURY_MINI_STORED, MERCURY_SHIP_STORED } from '@obolo/shared';
 import sharp from 'sharp';
 
 /**
@@ -82,6 +82,79 @@ export async function lookShip(pic: Buffer, apiKey: string | undefined, model = 
     const j = meteredGemini(model, await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
     const got = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null') as { dj?: unknown } | null;
     return got && typeof got.dj === 'boolean' ? { dj: got.dj } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Client 2026-12-05 (水星のホーム): a member's home mini after the background-removal cut — checked and brought to
+ * MERCURY_MINI_STORED (square webp with its alpha, the boat trimmed and centred). null when the cut is not a clean boat:
+ *  - something solid along the picture's edge (a background box left over, or the boat cut off), or
+ *  - too little or too much of the picture solid (nothing kept, or the background kept).
+ */
+export async function miniStored(png: Buffer): Promise<Buffer | null> {
+  const [W, H] = MERCURY_MINI_STORED;
+  const { data, info } = await sharp(png).ensureAlpha().resize(256, 256, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+  const n = info.width;
+  let solid = 0;
+  let edge = 0;
+  let edgeSolid = 0;
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const a = data[(y * n + x) * 4 + 3] > 128;
+      if (a) solid++;
+      if (x < 4 || y < 4 || x >= n - 4 || y >= n - 4) {
+        edge++;
+        if (a) edgeSolid++;
+      }
+    }
+  const share = solid / (n * n);
+  if (edgeSolid / edge > 0.02 || share < 0.06 || share > 0.7) return null;
+  const trimmed = await sharp(png).ensureAlpha().trim({ threshold: 10 }).toBuffer();
+  const inner = await sharp(trimmed)
+    .resize(Math.round(W * 0.92), Math.round(H * 0.92), { fit: 'inside' })
+    .png()
+    .toBuffer();
+  return sharp(inner)
+    .resize(W, H, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .webp({ quality: 88, alphaQuality: 90 })
+    .toBuffer();
+}
+
+/**
+ * the cheap vision model's look at a cut mini (on a dark backdrop, as on the night sea): one small cartoon character at a
+ * DJ booth ON a small boat, and no square box / background patch around it. Never throws: null when it cannot answer.
+ */
+export async function lookMini(pic: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL): Promise<{ dj: boolean; box: boolean } | null> {
+  if (!apiKey) return null;
+  try {
+    const jpg = await sharp(pic).flatten({ background: { r: 18, g: 32, b: 70 } }).resize(384, 384, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { inlineData: { mimeType: 'image/jpeg', data: jpg.toString('base64') } },
+              { text: 'A cut-out picture on a dark blue backdrop. dj: is there exactly one small cartoon character standing on a small boat behind a DJ booth / turntable? box: is there a visible square or rectangular patch of a different background colour around the boat (a cut-out that kept its background)?' },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: 'application/json',
+          responseSchema: { type: 'OBJECT', properties: { dj: { type: 'BOOLEAN' }, box: { type: 'BOOLEAN' } }, required: ['dj', 'box'] },
+        },
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) return null;
+    const j = meteredGemini(model, await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    const got = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null') as { dj?: unknown; box?: unknown } | null;
+    return got && typeof got.dj === 'boolean' && typeof got.box === 'boolean' ? { dj: got.dj, box: got.box } : null;
   } catch {
     return null;
   }

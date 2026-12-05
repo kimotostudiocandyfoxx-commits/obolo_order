@@ -16,7 +16,7 @@ import { BATI_BIRTH_MODEL, LOOK_STEP_MODEL } from './lookSteps';
 import { LOOK_GACHA_MODEL, LOOK_GACHA_PULL } from './lookGacha';
 import { BATI_BIRTH_FORMS } from './batiForms';
 import { MV_HAND_POSES, MV_POSE_MODEL, MV_POSE_SIZE, MV_POSES } from './mvPoses';
-import { MERCURY_SHIP_MODEL } from './mercuryShip';
+import { MERCURY_MINI_MODEL, MERCURY_SHIP_MODEL } from './mercuryShip';
 /** client 2026-12-01: the one call that picks and names the four forms of a {bati}'s birth (packages/ai decideBatiForms) */
 export const BATI_FORMS_PICK_TOKENS = { in: 1_200, out: 500 } as const;
 
@@ -562,6 +562,11 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     // the booth). A repaint after a failed check is not counted (in the daily p90).
     { label: '水星の自分の船（海に浮かぶ船でDJをする姿）', model: MERCURY_SHIP_MODEL, count: 1, usd: pictureUsd(MERCURY_SHIP_MODEL, true) },
     { label: '水星の船の確かめ（DJがいるか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
+    // client 2026-12-05 (水星のホーム): the member's home mini — the mini of their player ship repainted with their chibi
+    // DJing (klein, MercuryShipService), cut by the background-removal model and checked by the cheap vision model
+    { label: '水星のホームのミニ船（DJをする姿）', model: MERCURY_MINI_MODEL, count: 1, usd: pictureUsd(MERCURY_MINI_MODEL, true) },
+    { label: 'ミニ船の切り抜き（背景を取るモデル）', model: CUTOUT_CHECK_MODEL, count: 1, usd: RUNWARE_PRICES[CUTOUT_CHECK_MODEL] },
+    { label: 'ミニ船の確かめ（DJがいるか・箱が残っていないか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
     // client 2026-12-04: the Saturn MV's poses are painted with the look too (MvPosesService, recorded under profileLook) —
     // on the cheap klein (MV_POSE_MODEL), its price grown with the pixels of MV_POSE_SIZE; cut out by the green key (no
     // check model), the pompom poses' hands found by Gemini. A pose painted again after a failure is not counted.
