@@ -39756,14 +39756,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE seen from the BACK of the stage, in front of the LED wall, looking out toward the dark hall: the SAME K-pop audition hall as the reference: glossy black stage floor with a thin magenta edge light, huge LED wall glowing deep blue and magenta with soft brush-stroke patterns, black truss with rows of moving head lights, haze. The empty glossy stage floor with a spotlight circle in the foreground, the stage edge, and far away beyond it, small in the dark hall, the judges' long black table with three empty chairs lit by small lamps. No people."
     }
   ],
-  "redo": [
-    "mikiemv/d/bg-stage-front",
-    "mikiemv/d/bg-stage-close",
-    "mikiemv/d/bg-stage-diag",
-    "mikiemv/d/bg-stage-diag-close",
-    "mikiemv/d/bg-stage-low",
-    "mikiemv/d/bg-stage-back"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/bg-stage-front",
     "mikiemv/d/bg-stage-close",
