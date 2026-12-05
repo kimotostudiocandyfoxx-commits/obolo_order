@@ -41,7 +41,7 @@ for key, songs in data.items():
             ),
             "w": 1024, "h": 1024, "size": [1024, 1024],
             "refs": [f"apps/web/public/planets/sample/chibi-{key}.webp"],
-            "always": True,
+            "always": False,
         })
 
 queue = {
@@ -49,7 +49,7 @@ queue = {
     "dir": "../../../design/cast/cast-song-jackets",
     "png": False,
     "always": "",
-    "redo": [],
+    "redo": [it["id"] for it in items],  # round 2: every cover repainted once
     "ledger": "design/cast/cast-song-jackets/costs.md",
     "items": items,
 }
