@@ -62,11 +62,37 @@ export const ISLAND_LAYOUTS: Readonly<Record<string, Partial<IslandLayout>>> = {
 export const islandPicture = (ship: string) => `${SHIP_DIR}/island/island-${SHIP_SCENES[ship] ? ship : "11"}.webp`;
 export const islandLayoutOf = (ship: string): IslandLayout => ({ ...ISLAND_DEFAULT, ...(ISLAND_LAYOUTS[ship] ?? {}) });
 
+/** landscape: the part of the 9:16 island shown — from 26% down (below most of the sky) over 62% of its height */
+export const ISLAND_LAND_TOP = 0.26;
+export const ISLAND_LAND_SPAN = 0.62;
+
+/**
+ * Client 2026-12-05: when a song plays on the island the camera moves in on the risen record and back out when it stops.
+ * The island layer is scaled by `scale` and moved by (x, y) (transform-origin top left, screen px): the record's centre
+ * (cx, cy) lands on the target, and the picture still covers the area it is shown in (area w×h from the top left).
+ */
+export function islandZoom(o: { cx: number; cy: number; disc: number; target: { x: number; y: number; d: number }; box: { left: number; top: number; width: number; height: number }; w: number; h: number }): { scale: number; x: number; y: number } {
+  const scale = Math.min(3, Math.max(1, o.target.d / Math.max(1, o.disc)));
+  const fit = (want: number, start: number, len: number, area: number) => {
+    const lo = area - scale * (start + len);
+    const hi = -scale * start;
+    return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, want));
+  };
+  return {
+    scale,
+    x: fit(o.target.x - scale * o.cx, o.box.left, o.box.width, o.w),
+    y: fit(o.target.y - scale * o.cy, o.box.top, o.box.height, o.h),
+  };
+}
+
 /** the 9:16 box the island is drawn in: covering a portrait screen; in landscape the full height, centred */
 export function islandBox(w: number, h: number): { left: number; top: number; width: number; height: number } {
   if (w > h) {
-    const width = h * (9 / 16);
-    return { left: (w - width) / 2, top: 0, width, height: h };
+    // client 2026-12-05: landscape — the island large on the left (its sky top and the far end of the pier cropped),
+    // the song and controls in a glass panel on the right; no blurred empty half
+    const width = Math.min((h / ISLAND_LAND_SPAN) * (9 / 16), w * 0.62);
+    const height = width * (16 / 9);
+    return { left: 0, top: -ISLAND_LAND_TOP * height, width, height };
   }
   const width = Math.max(w, h * (9 / 16));
   const height = width * (16 / 9);

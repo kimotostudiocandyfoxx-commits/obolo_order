@@ -1,8 +1,10 @@
 'use client';
 
-import { isHomePlanet, type HomePlanet } from '@obolo/shared';
+import { isHomePlanet, shipSceneOf, type HomePlanet } from '@obolo/shared';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Fragment, Suspense } from 'react';
+import { VinylDisc } from '@/components/player/VinylDisc';
+import type { DiscCenter, DiscEffects } from '@/lib/player/vinyl';
 import { LivePlanetHome } from '@/components/planetTemplate/LivePlanetHome';
 import { IslandRoom } from '@/components/player/IslandRoom';
 import { CAST_WORKS, castMercuryWorks } from '@/lib/planetTemplate/castWorks';
@@ -24,6 +26,8 @@ function Preview() {
   const d = Number(q.get('day'));
   const day = Number.isInteger(d) && d >= 3 && d <= 10 ? d : undefined;
   const island = q.get('island');
+  // ?discs=1 (client 2026-12-05): the island record's centre × effect variants side by side, for the client to pick
+  if (q.get('discs') === '1') return <DiscVariants />;
   if (island) {
     const who = CAST_WORKS.find((c) => c.key === island) ?? CAST_WORKS[0];
     // client 2026-12-05: their own songs (the story team's first and their further ones)
@@ -31,6 +35,48 @@ function Preview() {
     return <IslandRoom personId={`cast-${who.key}`} name={who.name} mine={false} works={songs} onBack={() => history.back()} />;
   }
   return <LivePlanetHome planet={planet} forced={forced} sampleDay={day} hrefOf={(p) => `/planets-preview/${p}${forced ? `?sample=1${day ? `&day=${day}` : ''}` : ''}`} />;
+}
+
+/** the island record variants: a few ships (their scene's glow, a cast jacket) × centre none / spindle × effects none / themed */
+function DiscVariants() {
+  const ships = [
+    { ship: '11', key: 'kimorin' },
+    { ship: '02', key: 'freezy' },
+    { ship: '22', key: 'kaiser' },
+    { ship: '16', key: 'gari' },
+  ];
+  const variants: { center: DiscCenter; effects: DiscEffects; label: string }[] = [
+    { center: 'none', effects: 'none', label: '中心なし・演出なし' },
+    { center: 'spindle', effects: 'none', label: '金属の軸・演出なし' },
+    { center: 'none', effects: 'themed', label: '中心なし・船ごとの演出' },
+    { center: 'spindle', effects: 'themed', label: '金属の軸・船ごとの演出（標準）' },
+  ];
+  return (
+    <main className="min-h-svh bg-[#070b1d] p-6 text-white" data-testid="disc-variants">
+      <div className="grid gap-6" style={{ gridTemplateColumns: `140px repeat(${variants.length}, 1fr)` }}>
+        <span />
+        {variants.map((v) => (
+          <b key={v.label} className="text-center text-sm">
+            {v.label}
+          </b>
+        ))}
+        {ships.map(({ ship, key }) => (
+          <Fragment key={ship}>
+            <b className="self-center text-sm">
+              船 {ship}
+              <br />
+              {key}
+            </b>
+            {variants.map((v) => (
+              <div key={v.label} className="flex items-center justify-center py-10">
+                <VinylDisc pic={`/planets/cast/${key}/jacket-2.webp`} glow={shipSceneOf(ship).glow} playing size={180} ship={ship} center={v.center} effects={v.effects} />
+              </div>
+            ))}
+          </Fragment>
+        ))}
+      </div>
+    </main>
+  );
 }
 
 export default function PlanetsPreviewPage() {
