@@ -173,8 +173,6 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
 
 // --- §2 a ship tapped: it comes to the front, the disc, the lyrics, the title --------------------------------------
 
-/** the ship's place in front (fractions of the screen) and its size there (popSh: W·.5, H·.84, ×2.15) */
-export const SHIP_FRONT = { x: 0.5, y: 0.84, size: 2.15 } as const;
 /** after the tap: the song and the disc (ms) / the title and its reading (ms) */
 export const SONG_START_MS = 450;
 export const TITLE_MS = 2200;

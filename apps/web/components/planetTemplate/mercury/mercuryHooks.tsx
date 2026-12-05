@@ -10,17 +10,12 @@ import { castMercuryWorks, castOfWork } from '@/lib/planetTemplate/castWorks';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { songQueue } from '@/lib/player/mercury';
 import { radio, useRadio } from '@/lib/player/radio';
-import { PIER_PATH, SHIP_FRONT } from '@/lib/planetTemplate/mercury';
+import { PIER_PATH } from '@/lib/planetTemplate/mercury';
 import type { TemplateHooks } from '../PlanetTemplateHome';
 import type { OpenWork, WorkOpener } from '../WorkView';
 import { SongStage } from './SongStage';
 import m from './Mercury.module.css';
 
-/** a second tap closes (not the tap that opened it: the prototype waits 0.5 s) */
-const CLOSE_AFTER_MS = 500;
-/** the ship sails off to your island as it closes (popSh's close: MISLE, ×0.2, 0.35 s) */
-const ISLAND = { x: 0.78, y: 0.56 };
-const CLOSING_MS = 380;
 
 /**
  * Client 2026-12-04: a ship tapped on the home opens the song player (components/player/MercuryPlayer) — its song first,
@@ -47,37 +42,6 @@ function ShipPlayer({ o, load }: { o: OpenWork; load: (w: HomeWork) => Promise<P
 function StopRadio() {
   useEffect(() => radio.stop(), []);
   return null;
-}
-
-/** 02 §2 (the home's until 2026-12-04): a ship tapped — it comes to the front, bigger; the disc, lyrics, title and the song */
-export function ShipOpen({ o, load }: { o: OpenWork; load: (w: HomeWork) => Promise<PlanetSongView | null> }) {
-  const [t0] = useState(() => performance.now());
-  const [at, setAt] = useState<'from' | 'front' | 'gone'>(o.from ? 'from' : 'front');
-  useEffect(() => {
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setAt('front')));
-    return () => cancelAnimationFrame(id);
-  }, []);
-  const close = () => {
-    if (performance.now() - t0 < CLOSE_AFTER_MS || at === 'gone') return;
-    setAt('gone');
-    setTimeout(o.close, CLOSING_MS);
-  };
-  const pos =
-    at === 'from' && o.from
-      ? `translate3d(${o.from.x}px, ${o.from.y}px, 0) scale(${o.from.size})`
-      : at === 'gone'
-        ? `translate3d(${ISLAND.x * 100}cqw, ${ISLAND.y * 100}cqh, 0) scale(0.2)`
-        : `translate3d(${SHIP_FRONT.x * 100}cqw, ${SHIP_FRONT.y * 100}cqh, 0) scale(${SHIP_FRONT.size})`;
-  return (
-    <div className={m.open} onClick={close} data-testid="work-view" data-closing={at === 'gone' ? '1' : '0'}>
-      {at !== 'gone' && <SongStage work={o.work} load={load} place="home" loop />}
-      {o.figure && (
-        <div className={`${m.ship} ${at === 'front' ? m.bob : ''}`} style={{ transform: pos, opacity: at === 'gone' ? 0 : 1 }} data-testid="front-ship">
-          <img src={o.figure} alt="" draggable={false} />
-        </div>
-      )}
-    </div>
-  );
 }
 
 /** 02 §4: a record from the beach plays where you are (the disc, the title, the lyrics); a tap closes it */
