@@ -13,6 +13,7 @@ import { currentLine, scrollFor, type QueueSong } from "@/lib/player/mercury";
 import { radio, useRadio } from "@/lib/player/radio";
 import { usePersonaColor } from "@/lib/talk/personaColor";
 import { coverBox, sceneOfSong, shipsAround, type SceneLook } from "@/lib/player/ship";
+import { DISC_SETTLE_MS, settleAt, spinOn } from "@/lib/player/disc";
 import { SHIP_KEYFRAMES } from "./ShipArt";
 
 /**
@@ -201,6 +202,29 @@ function Buttons({
  * while the song plays, a soft neon glow of `glow` behind it fading out
  */
 export function FloatingRecord({ pic, glow, playing, size, chorus = false }: { pic: string | null; glow: string; playing: boolean; size: number | string; chorus?: boolean }) {
+  // client 2026-12-05: spins while playing; on pause it eases back upright (never stops upside down), then spins on
+  const disc = useRef<HTMLDivElement>(null);
+  const angle = useRef(0);
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const from = angle.current;
+    const t0 = last;
+    const tick = (now: number) => {
+      if (playing) {
+        angle.current = spinOn(angle.current, now - last);
+      } else {
+        const t = (now - t0) / DISC_SETTLE_MS;
+        angle.current = settleAt(from, t);
+        if (t >= 1) angle.current = 0;
+      }
+      last = now;
+      if (disc.current) disc.current.style.transform = `rotate(${angle.current}deg)`;
+      if (playing || angle.current !== 0) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing]);
   return (
     <div className="relative" style={{ width: size, height: size }} data-testid="mercury-record" data-spinning={playing ? "1" : "0"}>
       {/* the neon glow behind it (the ship's light colour), breathing with the music */}
@@ -215,10 +239,10 @@ export function FloatingRecord({ pic, glow, playing, size, chorus = false }: { p
         }}
       />
       <div
+        ref={disc}
         className="absolute inset-0 overflow-hidden rounded-full"
+        data-testid="mercury-record-disc"
         style={{
-          animation: "mercRecordSpin 9s linear infinite",
-          animationPlayState: playing ? "running" : "paused",
           background: glow,
           boxShadow: `0 0 18px ${glow}aa`,
         }}
