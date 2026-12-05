@@ -38161,13 +38161,46 @@
         "/tmp/mv-misako-1.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: on the LEFT one single full-body three-quarter view of the woman standing proudly; on the RIGHT a large bust close-up of the same woman's face looking into the lens. Only this one woman, shown twice. MISAKO: a 98-year-old Japanese woman whose FACE matches the woman in the reference photo exactly (same eyes, eyebrows, nose, mouth, smile and a clearly recognisable likeness), drawn the way a top illustrator draws a legendary, glamorous, unshakeable diva: a graceful elderly face with soft natural fine lines, bright sharp intelligent eyes, an amused confident half-smile, upright posture, slim and small, black hair with a few silver strands pulled up into an elegant high bun. Dignified, cool, playful, never frail, never a cartoon granny. Outfit C4: a loose deep wine-red velvet cocoon coat with a big black faux-fur collar, knee length, over a slouchy black satin shirt and wide wine-red trousers, black pointed heels. black cat-eye sunglasses with a thin gold rim always on, long layered pearl necklaces, a small gold trumpet-shaped brooch. Colours: deep wine-red with black, like a velvet stage diva. RELAXED, OVERSIZED, LOOSE silhouette (a bit baggy, slouchy, comfortable street-luxury), never tight."
+    },
+    {
+      "id": "mikiemv/d/ch-misako-face",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-misako-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: four bust portraits of the same woman side by side: (1) front with the sunglasses on, amused confident half-smile; (2) three-quarter with the sunglasses on, cool; (3) front with the sunglasses PUSHED UP ONTO HER FOREHEAD resting on her hair, her eyes fully visible: bright, sharp, piercing yet warm eyes, a knowing smile; (4) three-quarter with the sunglasses pushed up on her forehead, looking slightly down at someone with a gentle challenging smile. Only this one woman. MISAKO: a 98-year-old Japanese woman whose FACE matches the woman in the reference photo exactly (same eyes, eyebrows, nose, mouth, smile and a clearly recognisable likeness), drawn the way a top illustrator draws a legendary, glamorous, unshakeable diva: a graceful elderly face with soft natural fine lines, bright sharp intelligent eyes, an amused confident half-smile, upright posture, slim and small, black hair with a few silver strands pulled up into an elegant high bun. Dignified, cool, playful, never frail, never a cartoon granny. Outfit exactly as the SECOND reference: a long oversized deep wine-red wool coat with huge lapels worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet-shaped brooch on the lapel. Her sunglasses: black cat-eye sunglasses with a thin gold rim."
+    },
+    {
+      "id": "mikiemv/d/ch-misako-face-up",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-misako-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: one large bust close-up of the woman facing the camera, her sunglasses PUSHED UP ONTO HER FOREHEAD resting on her hair, her eyes fully visible: bright, sharp, piercing yet warm, a knowing, slightly mischievous smile, as if she just took them off to really look at you. Soft cinematic rim light. Only this one woman. MISAKO: a 98-year-old Japanese woman whose FACE matches the woman in the reference photo exactly (same eyes, eyebrows, nose, mouth, smile and a clearly recognisable likeness), drawn the way a top illustrator draws a legendary, glamorous, unshakeable diva: a graceful elderly face with soft natural fine lines, bright sharp intelligent eyes, an amused confident half-smile, upright posture, slim and small, black hair with a few silver strands pulled up into an elegant high bun. Dignified, cool, playful, never frail, never a cartoon granny. Outfit exactly as the SECOND reference: a long oversized deep wine-red wool coat with huge lapels worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet-shaped brooch on the lapel. Her sunglasses: black cat-eye sunglasses with a thin gold rim."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/ch-misako-face",
+    "mikiemv/d/ch-misako-face-up"
+  ],
   "only": [
-    "mikiemv/d/ch-misako-c1",
-    "mikiemv/d/ch-misako-c2",
-    "mikiemv/d/ch-misako-c3",
-    "mikiemv/d/ch-misako-c4"
+    "mikiemv/d/ch-misako-face",
+    "mikiemv/d/ch-misako-face-up"
   ]
 }
