@@ -9,8 +9,8 @@ import { discEffectOf, discParticles, type DiscCenter, type DiscEffects } from '
  * fine grooves, a still light sheen gliding over the grooves as it spins, the ship's neon glow behind it (breathing with
  * the music, faster on chorus lines). Centre: nothing (the earlier rule: no hole, no dot, no dotted ring) or a tiny
  * refined metal spindle. Around it, only while playing: a few sparse motes themed by the ship (petals, snow glints, embers,
- * sparkles, confetti, bubbles, notes). On pause it eases back upright. Shared: the Mercury player's FloatingRecord can
- * switch to it (MercuryPlayer.tsx) if the client wants it there too.
+ * sparkles, confetti, bubbles, notes). On pause it eases back upright. Shared: the Mercury
+ * ship player and its mini-bar use it too (client 2026-12-05).
  */
 export function VinylDisc({
   pic,

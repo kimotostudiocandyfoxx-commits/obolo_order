@@ -1,0 +1,42 @@
+{
+ "note": "依頼主 2026-12-05：MISAKO⭐︎ の水星の船（海ごとの場面、船21）とホームのミニ船。ちび（design/cast/misako/misako-chibi.png）ができてから回す。実行：Actions の「UI art」を queue=design/misako-ship-art-queue.json。",
+ "dir": "../../../design/cast/misako",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/misako/costs.md",
+ "items": [
+  {
+   "id": "misako-sea",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/ship-sea/sea-21.jpg",
+    "design/cast/misako/misako-chibi.png"
+   ],
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture (a small old lady in a burgundy coat, black hair bun, gold cat-eye sunglasses, pearl necklace), drawn as a cute deformed chibi in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, facing the viewer, both hands on the turntables, happily DJing, lit by the ship's own lights. SCALE: the character is SMALL - its whole height at most one tenth of the picture height - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship."
+  },
+  {
+   "id": "misako-mini",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "png": false,
+   "cut": true,
+   "refs": [
+    "design/cast/miniboat/boatg-21.jpg",
+    "design/cast/misako/misako-chibi.png"
+   ],
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hair bun, gold cat-eye sunglasses, burgundy coat, pearls and colours exactly) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG - about as tall as the boat hull is high, the head and face large and clearly visible above the booth; the boat only a little bigger than the character. On a plain flat light grey background, no shadow."
+  }
+ ]
+}
