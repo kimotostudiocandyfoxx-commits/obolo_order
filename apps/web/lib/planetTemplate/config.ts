@@ -3,6 +3,7 @@ import { anywhere, PLAY_HOLD_MS, PLAY_INTRO_MS, type AllowedArea } from './layou
 import { ALL_SEEN, JTREE, PORCH_HOLD_MS, PORCH_INTRO_MS, PORCH_PATH } from './jupiter';
 import { ALL_HEARD, harbourMotion, HOME_SEA, MHOUSE, PIER_PATH, seaOnly, shipStandIn } from './mercury';
 import { driftMotion, type FigureMotion } from './motion';
+import { marsSky, marsSkyMotion } from './marsSky';
 import { ALL_SEEN_FIVE, FIVE_HOLD_MS, FIVE_PLANETS, type FivePlanet } from './five';
 import { ALL_HEARD as KORORIN_ALL_HEARD, DROP_MS, firstVoiceMs, floorMotion, NEEDLE, TONEARM } from './saturn';
 
@@ -116,6 +117,8 @@ const skyOf = (p: HomePlanet) => ({ sea: `/planets/continents/${p}/sea.webp`, me
 /** each planet's own numbers (the 02〜 documents) over the common template */
 const OWN: Partial<Record<HomePlanet, Partial<Omit<PlanetTemplateConfig, 'planet'>>>> = {
   ...Object.fromEntries(FIVE_PLANETS.map((p) => [p, fiveOwn(p)])),
+  // client 2026-12-05 (火星の作り直し phase 2): eight UFOs hover in the open sky, clear of the painted ring stages (marsSky.ts)
+  mars: { ...fiveOwn('mars'), motion: marsSkyMotion(), allowed: marsSky },
   // 03 木星: the butterflies drift on JSLOT (the template's own); an art opens with a deep zoom (zoomart); ▶ is the porch at night
   jupiter: {
     openLook: { scale: 1.65, blur: 5, bright: 0.55 },

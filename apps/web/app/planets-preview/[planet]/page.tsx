@@ -7,7 +7,9 @@ import { VinylDisc } from '@/components/player/VinylDisc';
 import type { DiscCenter, DiscEffects } from '@/lib/player/vinyl';
 import { LivePlanetHome } from '@/components/planetTemplate/LivePlanetHome';
 import { IslandRoom } from '@/components/player/IslandRoom';
-import { CAST_WORKS, castMercuryWorks } from '@/lib/planetTemplate/castWorks';
+import { TheaterRoom } from '@/components/player/TheaterRoom';
+import { marsUfoPicture } from '@/lib/player/marsRoom';
+import { CAST_WORKS, castMercuryWorks, castWork } from '@/lib/planetTemplate/castWorks';
 
 /**
  * /planets-preview/<planet> — the new common planet home (handoff 01 3章) with real data, for the story session to
@@ -15,6 +17,8 @@ import { CAST_WORKS, castMercuryWorks } from '@/lib/planetTemplate/castWorks';
  * switched over (M-R326: lib/planetHomes.ts, off by default). ?sample=1 forces the sample cast.
  * ?island=<cast key> (client 2026-12-05): the Mercury island page of that resident, with the cast's songs as its records
  * (a preview of the layout only).
+ * ?theater=<cast key> (client 2026-12-05, Mars phase 2): that resident's theater room, their film first and the other
+ * residents' films as more posters (a preview of the layout only; ⏭ picks from the others).
  * ?sample=1&day=3…10 (M-R341): the cast as it is on that day of the first journey — KIMORIN⭐︎ and that day's oshi (9 on
  * day 3 … 18 on day 10; lib/planetTemplate/roster.ts). Without a day: the journey done as an Obolo Order (all of them).
  */
@@ -28,6 +32,15 @@ function Preview() {
   const island = q.get('island');
   // ?discs=1 (client 2026-12-05): the island record's centre × effect variants side by side, for the client to pick
   if (q.get('discs') === '1') return <DiscVariants />;
+  const theater = q.get('theater');
+  if (theater) {
+    const who = CAST_WORKS.find((c) => c.key === theater) ?? CAST_WORKS[0];
+    const now = new Date().toISOString();
+    const own = castWork('mars', who, 'stranger', now);
+    const others = CAST_WORKS.filter((c) => c.key !== who.key).map((c) => ({ id: `cast-${c.key}`, name: c.name, works: [castWork('mars', c, 'stranger', now)] }));
+    const films = [own, ...others.slice(0, 4).map((o) => ({ ...o.works[0], id: `${o.works[0].id}-as-${who.key}` }))];
+    return <TheaterRoom personId={`cast-${who.key}`} name={who.name} mine={false} works={films} ufo={marsUfoPicture(`cast-${who.key}`, own)} pool={others} onBack={() => history.back()} />;
+  }
   if (island) {
     const who = CAST_WORKS.find((c) => c.key === island) ?? CAST_WORKS[0];
     // client 2026-12-05: their own songs (the story team's first and their further ones)

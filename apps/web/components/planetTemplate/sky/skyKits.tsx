@@ -8,6 +8,7 @@ import { SKY_PLANETS } from '@/lib/planetTemplate/skyPlanets';
 import { artTitleOf } from '@/lib/planetTemplate/jupiter';
 import { shipStandIn } from '@/lib/planetTemplate/mercury';
 import { figureOfAuthor } from '@/lib/planetTemplate/people';
+import { marsUfoPicture } from '@/lib/player/marsRoom';
 import { trackMedia } from '@/lib/planetTemplate/sfx';
 import type { LandWork, SkySource } from '@/lib/planetTemplate/sky';
 import { FiveViewer } from '../five/fiveHooks';
@@ -41,7 +42,7 @@ export interface SkyKit {
 
 const voiceOf = (w: HomeWork) => (w.url && !w.url.startsWith('tts:') ? w.url : null);
 /** a stranger's figure on `planet` (figureOfAuthor), or the planet's stand-in (Mercury's coloured ships, the sprite) */
-export const strangerFigure = (planet: HomePlanet, w: HomeWork) => figureOfAuthor(w.author, planet) ?? (planet === 'mercury' ? shipStandIn(w.author.id) : PLANET_HOMES[planet].art.sprite);
+export const strangerFigure = (planet: HomePlanet, w: HomeWork) => (planet === 'mars' ? marsUfoPicture(w.author.id, w) : null) ?? figureOfAuthor(w.author, planet) ?? (planet === 'mercury' ? shipStandIn(w.author.id) : PLANET_HOMES[planet].art.sprite);
 
 /** Saturn: the kororin pops — the chibi jumps out, its words in a bubble, its voice (prototype SKYV.saturn.show / 04 §1) */
 function KororinOpen({ w, shore }: { w: HomeWork; shore: boolean }) {
