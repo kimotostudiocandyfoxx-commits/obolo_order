@@ -10,9 +10,8 @@ import json, sys
 
 out = sys.argv[1]
 BASE = ("Paint ONE complete night-sea scene, vertical 9:16, a premium, richly detailed anime feature-film illustration in the "
-        "style, colours and lighting of the FIRST reference picture (only its style, palette and mood - never copy its ship). "
-        "LAYOUT (take ONLY the arrangement from the SECOND reference picture - never its game-like look, buttons, text, "
-        "records, DJ or character): one person's small island sits in the CENTRE, a little back, on the calm night sea; "
+        "style, colours and lighting of the reference picture (only its style, palette and mood - never copy its ship). "
+        "LAYOUT: one person's small island sits in the CENTRE, a little back, on the calm night sea; "
         "{island} In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or "
         "plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in "
         "the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open "
@@ -23,8 +22,9 @@ BASE = ("Paint ONE complete night-sea scene, vertical 9:16, a premium, richly de
         "(records will be placed on it later) - the pier occupies the band from about 66% to 86% of the picture height. Sky: "
         "a big full moon at the upper left, green and violet aurora ribbons, stars; distant softly lit fairy-tale castles on "
         "the horizon at both sides; the sea dark navy with a fine glittering ripple pattern reflecting the island's lights "
-        "in {colour}. Keep the top 22% of the picture fairly calm sky (a title will sit there). No people, no characters, no "
-        "boats, no records, no discs, no text, no letters, no logos, no UI.")
+        "in {colour}. Keep the top 22% of the picture fairly calm sky. ABSOLUTELY NOTHING floating in the sky: no vinyl record, "
+        "no disc, no CD, no circle, no planet other than the moon. No people, no characters, no boats, no records, no "
+        "discs anywhere, no text, no title, no letters, no words, no logos, no UI.")
 
 # the kept player ships (packages/shared/src/mercuryShip.ts SHIP_SCENES), each island in its ship's mood
 ISLANDS = {
@@ -73,7 +73,7 @@ ISLANDS = {
 }
 
 items = [{"id": f"island-{k}", "prompt": BASE.format(island=isl, colour=col), "w": 1152, "h": 2048, "size": [864, 1536],
-          "refs": [f"apps/web/public/planets/mercury-ship/sea/sea-{k}.jpg", "design/cast/island-test/ref-layout.jpg"], "always": False}
+          "refs": [f"apps/web/public/planets/mercury-ship/sea/sea-{k}.jpg"], "always": False}
          for k, (isl, col) in ISLANDS.items()]
 redo = sys.argv[2].split(",") if len(sys.argv) > 2 and sys.argv[2] else []
 if redo:
