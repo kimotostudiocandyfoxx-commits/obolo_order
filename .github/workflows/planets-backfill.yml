@@ -16,10 +16,10 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'readiness / works / figures / recut / mars-repaint / wings / title-voice / all'
+        description: 'readiness / works / figures / recut / mars-repaint / wings / title-voice / all / tester-ships / tester-minis (testers only: their Mercury ship, then their home mini)'
         default: 'readiness'
         type: choice
-        options: [readiness, works, figures, recut, mars-repaint, wings, title-voice, all]
+        options: [readiness, works, figures, recut, mars-repaint, wings, title-voice, all, tester-ships, tester-minis]
       limit:
         description: 'how many at a time (empty: each backfill''s own default)'
         default: ''
@@ -60,7 +60,7 @@ jobs:
           cat > script.mjs <<'JS'
           const h = { 'x-admin-token': process.env.ADMIN_TOKEN };
           const api = process.env.API;
-          const lim = process.env.LIM ? '?limit=' + process.env.LIM : '';
+          const limOf = (path) => (process.env.LIM ? (path.includes('?') ? '&' : '?') + 'limit=' + process.env.LIM : '');
           const call = async (method, path) => {
             const r = await fetch(api + path, { method, headers: h });
             return { status: r.status, j: await r.json().catch(() => null) };
@@ -73,16 +73,20 @@ jobs:
             'mars-repaint': { path: '/admin/figures-repaint', left: (j) => j.repainted + j.failed },
             wings: { path: '/admin/wings-backfill', left: (j) => j.members },
             'title-voice': { path: '/admin/title-voice-backfill', left: (j) => j.queued, once: true },
+            // client 2026-12-05: only the testers get their Mercury ship / home mini painted (no backfill of existing members)
+            'tester-ships': { path: '/admin/mercury-ships-backfill?testers=1', left: (j) => j.queued, once: true },
+            'tester-minis': { path: '/admin/mercury-minis-backfill?testers=1', left: (j) => j.queued, once: true },
           };
           // docs/planets.md: tags first (the continents need them), then the figures (paint what is missing, re-cut the
           // old ones, repaint Mars), the wings last of the figures (measured on the final pictures), then the title voices
           const order = ['works', 'figures', 'recut', 'mars-repaint', 'wings', 'title-voice'];
+          const extra = ['tester-ships', 'tester-minis'];
           const act = process.env.ACTION;
           const until = Date.now() + Number(process.env.MIN) * 60_000;
-          for (const name of act === 'all' ? order : order.filter((x) => x === act)) {
+          for (const name of act === 'all' ? order : [...order, ...extra].filter((x) => x === act)) {
             const s = steps[name];
             for (let round = 1; ; round++) {
-              const { status, j } = await call('POST', s.path + lim);
+              const { status, j } = await call('POST', s.path + limOf(s.path));
               if (status !== 200 || !j) { console.log('FAILED ' + name + ' ' + status + ' ' + JSON.stringify(j)); break; }
               console.log('LINE ' + name + ' #' + round + ' ' + JSON.stringify(j));
               // a backfill that only queues background jobs is called once a run (the jobs paint afterwards: run it again later)
