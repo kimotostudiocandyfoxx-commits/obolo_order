@@ -40215,10 +40215,189 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP CLOSE-UP, head and shoulders filling the frame: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) speaking straight into a TV camera, eyes glistening, quiet steady resolve, a small honest smile. Behind her only the out-of-focus LED wall and light beams of the stage, as in the reference plate. Only ONE person. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-12-01-walk-pk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-diag.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL SHOT, diagonal angle: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) walks slowly and coolly across the black stage toward the spotlight circle, the long coat swaying. BOTH of her hands are pushed deep into her coat pockets the whole time; no hands visible outside the pockets. Only ONE woman. She stands ON the stage itself; NO table, no microphones, no bottles, no papers. Setting: a glossy K-pop audition stage, LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-07-drop-pk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-front.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EPIC FULL SHOT, THE DROP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) stands perfectly still in the centre of the stage while a huge blast of sound hits: a white-hot flash on the LED wall behind her, every light beam firing outward, a ring-shaped shockwave of wind and haze bursting out along the floor, her long coat whipping violently sideways, pearls swinging. BOTH of her hands are pushed deep into her coat pockets the whole time; no hands visible outside the pockets. Only ONE woman. She stands ON the stage itself; NO table, no microphones, no bottles, no papers. Setting: a glossy K-pop audition stage, LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-14-04-profile-pk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-diagclose2.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PROFILE MEDIUM SHOT from the side, waist up: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage in side view, speaking calmly, chin up, light beams crossing behind her, a glint on her pearls. BOTH of her hands are pushed deep into her coat pockets the whole time; no hands visible outside the pockets. Only ONE woman. She stands ON the stage itself; NO table, no microphones, no bottles, no papers. Setting: a glossy K-pop audition stage, LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-15-01r-low-pk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-low2.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME LOW-ANGLE FULL SHOT from the stage floor looking up: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) towering like a legend, dozens of light beams fanning out behind her head like a halo, coat edges glowing. Nothing on her head except her hair bun. BOTH of her hands are pushed deep into her coat pockets the whole time; no hands visible outside the pockets. Only ONE woman. She stands ON the stage itself; NO table, no microphones, no bottles, no papers. Setting: a glossy K-pop audition stage, LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-15-03-back-pk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-front.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind and slightly above MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable): only her back, the long wine-red coat and her high bun, elbows slightly out because both hands are in her coat pockets, standing alone in a white spotlight circle at the front edge of a huge black glossy stage; beyond the stage edge the dark hall opens up, and very far away, tiny in the darkness, three small desk lamps glow on a distant table. Only ONE woman. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-15-05-dream-pk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-diagclose2.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, slight low angle, chest up: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage speaking softly and proudly, a gentle confident smile, warm light on her face, the LED wall glowing behind. BOTH of her hands are pushed deep into her coat pockets the whole time; no hands visible outside the pockets. Only ONE woman. She stands ON the stage itself; NO table, no microphones, no bottles, no papers. Setting: a glossy K-pop audition stage, LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-16-02-terms-pk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-diag.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT, waist up: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage stating her terms with a deadpan, slightly amused face, head tilted a little. BOTH of her hands are pushed deep into her coat pockets the whole time; no hands visible outside the pockets. Only ONE woman. She stands ON the stage itself; NO table, no microphones, no bottles, no papers. Setting: a glossy K-pop audition stage, LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-06-leave-pk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT at night from behind: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) walking away down the wet neon street past the building entrance, the long wine-red coat swaying, a tiny earpiece in her ear, talking hands-free. BOTH of her hands are pushed deep into her coat pockets the whole time; no hands visible outside the pockets. Only ONE woman. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-05b-envelope-step",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-envelope.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OBJECT SHOT at night: a blank silver envelope with a dark wax seal lying on a wet stone step, glowing faintly, city neon reflected in the puddles around it, the hem of a wine-red coat just leaving the edge of the frame. No people, no text. No text, no letters, no numbers, no logos."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p2-12-01-walk-pk",
+    "mikiemv/d/p2-13-07-drop-pk",
+    "mikiemv/d/p2-14-04-profile-pk",
+    "mikiemv/d/p2-15-01r-low-pk",
+    "mikiemv/d/p2-15-03-back-pk",
+    "mikiemv/d/p2-15-05-dream-pk",
+    "mikiemv/d/p2-16-02-terms-pk",
+    "mikiemv/d/p2-18-06-leave-pk",
+    "mikiemv/d/p2-18-05b-envelope-step"
+  ],
   "only": [
-    "mikiemv/d/p2-17-05-resolve-st2"
+    "mikiemv/d/p2-12-01-walk-pk",
+    "mikiemv/d/p2-13-07-drop-pk",
+    "mikiemv/d/p2-14-04-profile-pk",
+    "mikiemv/d/p2-15-01r-low-pk",
+    "mikiemv/d/p2-15-03-back-pk",
+    "mikiemv/d/p2-15-05-dream-pk",
+    "mikiemv/d/p2-16-02-terms-pk",
+    "mikiemv/d/p2-18-06-leave-pk",
+    "mikiemv/d/p2-18-05b-envelope-step"
   ]
 }
