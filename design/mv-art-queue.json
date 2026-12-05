@@ -37608,13 +37608,7 @@
       "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MACRO SLOW-MOTION INSERT, no person: in the dark neon studio, a big white daikon radish floating in mid-air has just been cut clean through by a lightning-fast slash: it has separated into perfectly even thin round slices exactly like the FIRST reference photo (crisp translucent white flesh, fine rings, wet glistening cut faces), the slices flying apart in a neat fanned spiral frozen in time, the green-topped end still intact, a thin crackling cyan-and-gold lightning streak along the cut line, juice droplets sparkling, magenta and cyan backlight, deep blacks. No hands, no people, no text, no logos."
     }
   ],
-  "redo": [
-    "mikiemv/d/op-u27-hookface",
-    "mikiemv/d/op-u09-sit",
-    "mikiemv/d/op-u88-idols",
-    "mikiemv/d/op-ref-daikon",
-    "mikiemv/d/op-u32-daikon-slice"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/op-u27-hookface",
     "mikiemv/d/op-u09-sit",
