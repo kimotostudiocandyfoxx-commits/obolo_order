@@ -50,27 +50,27 @@ export interface ShipScene {
  * into — the character at the booth, the ship and the sky above it unchanged; design/cast/ship-sea, test-*).
  */
 export const SHIP_SCENES: Readonly<Record<string, ShipScene>> = {
-  '01': { disc: [0.5, 0.19, 0.44], glow: '#f5a746' },
-  '02': { disc: [0.5, 0.19, 0.44], glow: '#5cc8ff' },
-  '03': { disc: [0.5, 0.19, 0.44], glow: '#5c9dff' },
-  '04': { disc: [0.5, 0.19, 0.44], glow: '#ffa04f' },
-  '06': { disc: [0.5, 0.19, 0.44], glow: '#f5ad46' },
-  '07': { disc: [0.5, 0.19, 0.44], glow: '#ff4fd8' },
-  '08': { disc: [0.5, 0.19, 0.44], glow: '#f5c46a' },
-  '09': { disc: [0.5, 0.19, 0.44], glow: '#a35cff' },
-  '10': { disc: [0.5, 0.19, 0.44], glow: '#ff7fb0' },
-  '11': { disc: [0.5, 0.19, 0.44], glow: '#ff9a6a' },
-  '12': { disc: [0.5, 0.19, 0.44], glow: '#f5a346' },
-  '13': { disc: [0.5, 0.19, 0.44], glow: '#8a6dff' },
-  '14': { disc: [0.5, 0.19, 0.44], glow: '#ff9346' },
-  '16': { disc: [0.5, 0.19, 0.44], glow: '#ff9ad1' },
-  '17': { disc: [0.5, 0.19, 0.44], glow: '#a9c8ff' },
-  '18': { disc: [0.5, 0.19, 0.44], glow: '#5ff0b0' },
-  '19': { disc: [0.5, 0.19, 0.44], glow: '#f5b24f' },
-  '20': { disc: [0.5, 0.19, 0.44], glow: '#a8e36b' },
-  '21': { disc: [0.5, 0.19, 0.44], glow: '#f5b84f' },
-  '22': { disc: [0.5, 0.19, 0.44], glow: '#ff7a3a' },
-  '23': { disc: [0.5, 0.19, 0.44], glow: '#f5c16a' },
+  '01': { disc: [0.5, 0.2, 0.4], glow: '#f5a746' },
+  '02': { disc: [0.5, 0.2, 0.4], glow: '#5cc8ff' },
+  '03': { disc: [0.5, 0.2, 0.4], glow: '#5c9dff' },
+  '04': { disc: [0.5, 0.2, 0.4], glow: '#ffa04f' },
+  '06': { disc: [0.5, 0.2, 0.4], glow: '#f5ad46' },
+  '07': { disc: [0.5, 0.2, 0.4], glow: '#ff4fd8' },
+  '08': { disc: [0.5, 0.2, 0.4], glow: '#f5c46a' },
+  '09': { disc: [0.5, 0.2, 0.4], glow: '#a35cff' },
+  '10': { disc: [0.5, 0.2, 0.4], glow: '#ff7fb0' },
+  '11': { disc: [0.5, 0.2, 0.4], glow: '#ff9a6a' },
+  '12': { disc: [0.5, 0.2, 0.4], glow: '#f5a346' },
+  '13': { disc: [0.5, 0.2, 0.4], glow: '#8a6dff' },
+  '14': { disc: [0.5, 0.2, 0.4], glow: '#ff9346' },
+  '16': { disc: [0.5, 0.2, 0.4], glow: '#ff9ad1' },
+  '17': { disc: [0.5, 0.2, 0.4], glow: '#a9c8ff' },
+  '18': { disc: [0.5, 0.2, 0.4], glow: '#5ff0b0' },
+  '19': { disc: [0.5, 0.2, 0.4], glow: '#f5b24f' },
+  '20': { disc: [0.5, 0.2, 0.4], glow: '#a8e36b' },
+  '21': { disc: [0.5, 0.2, 0.4], glow: '#f5b84f' },
+  '22': { disc: [0.5, 0.2, 0.4], glow: '#ff7a3a' },
+  '23': { disc: [0.5, 0.2, 0.4], glow: '#f5c16a' },
 };
 /** the ships a member may sail (every kept scene) */
 export const SHIP_CATALOG: readonly string[] = Object.keys(SHIP_SCENES);
@@ -154,4 +154,4 @@ export function mercuryShipViewOf(userId: string, look: string | null | undefine
 }
 
 /** the record and glow of a scene (a default for an unknown one) */
-export const shipSceneOf = (ship: string): ShipScene => SHIP_SCENES[ship] ?? { disc: [0.5, 0.19, 0.44], glow: '#ffc878' };
+export const shipSceneOf = (ship: string): ShipScene => SHIP_SCENES[ship] ?? { disc: [0.5, 0.2, 0.4], glow: '#ffc878' };

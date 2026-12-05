@@ -235,8 +235,14 @@ function SideScene({ look, side, onTap }: { look: SceneLook; side: -1 | 1; onTap
   return (
     <button
       type="button"
-      className="absolute top-[30%] z-[1] h-[34%] w-[30%] overflow-hidden rounded-[22px] transition-[transform,opacity] duration-500"
-      style={{ [side < 0 ? "left" : "right"]: "-12%", opacity: 0.6, filter: "brightness(.62) saturate(.9)", boxShadow: "0 10px 30px rgba(0,0,0,.5)" } as CSSProperties}
+      className="absolute top-[34%] z-[1] h-[28%] w-[22%] overflow-hidden rounded-[18px] transition-[transform,opacity] duration-500"
+      style={{
+        [side < 0 ? "left" : "right"]: "-9%",
+        opacity: 0.7,
+        filter: "brightness(.6) saturate(.9)",
+        maskImage: `linear-gradient(${side < 0 ? "to left" : "to right"}, transparent, #000 45%)`,
+        WebkitMaskImage: `linear-gradient(${side < 0 ? "to left" : "to right"}, transparent, #000 45%)`,
+      } as CSSProperties}
       onClick={(e) => (e.stopPropagation(), onTap())}
       aria-label={side < 0 ? "前の曲" : "次の曲"}
       data-testid="mercury-ship-side"
@@ -385,7 +391,7 @@ export function MercuryPlayer() {
             <SideScene key={r.queue[k].work.id + ":" + at} look={sceneOfSong(r.queue[k])} side={at < 0 ? -1 : 1} onTap={() => radio.goTo(k)} />
           ))}
           {/* the calm water under the song: darker so the words read */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%]" style={{ background: "linear-gradient(transparent, rgba(3,6,20,.55) 38%, rgba(3,6,20,.82))" }} />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%]" style={{ background: "linear-gradient(transparent, rgba(3,6,20,.6) 30%, rgba(3,6,20,.85))" }} />
           <div className="relative z-[2] flex h-full flex-col">
             <div className="flex items-center justify-between px-3 pt-[max(10px,env(safe-area-inset-top))]">
               <button type="button" aria-label="もどる" className="rounded-full bg-black/35 px-3 py-1.5 text-sm font-bold backdrop-blur active:scale-95" onClick={(e) => (e.stopPropagation(), radio.hide())} data-testid="mercury-back">
@@ -395,7 +401,7 @@ export function MercuryPlayer() {
               <div className="w-[72px]" />
             </div>
             <div className="min-h-0 flex-1" />
-            <div className="flex h-[40%] min-h-0 flex-col">
+            <div className="flex h-[35%] min-h-0 flex-col">
               {info}
               {sea}
             </div>

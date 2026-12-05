@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SEA = ROOT / 'design/cast/ship-sea'
 APP = ROOT / 'apps/web/public/planets/mercury-ship/sea'
 SHARED = ROOT / 'packages/shared/src/mercuryShip.ts'
-DEFAULT_DISC = (0.5, 0.19, 0.44)
+DEFAULT_DISC = (0.5, 0.2, 0.4)
 FONT = '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'
 
 

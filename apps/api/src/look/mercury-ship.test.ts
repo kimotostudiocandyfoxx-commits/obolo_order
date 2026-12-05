@@ -8,7 +8,7 @@ import { MercuryShipService } from './mercury-ship.service';
 const W = 576;
 const H = 1024;
 /** the record's circle used by the tests (centre x, centre y, diameter - fractions) */
-const DISC = [0.5, 0.19, 0.44] as const;
+const DISC = [0.5, 0.2, 0.4] as const;
 
 /** a night "scene": a dark sky, a brown "ship" low in the picture and, optionally, a bright blob somewhere (fractions) */
 async function scene(blob?: { x: number; y: number; r: number }, w = W, h = H): Promise<Buffer> {
@@ -33,7 +33,7 @@ describe('client 2026-12-05 (水星の船): the checks of a painted ship scene',
   it('the sky check: the DJ on the deck is fine, anything in the sky where the record floats is not', async () => {
     const empty = await scene();
     const dj = await scene({ x: 0.5, y: 0.45, r: 0.04 });
-    const inSky = await scene({ x: 0.5, y: 0.19, r: 0.12 });
+    const inSky = await scene({ x: 0.5, y: 0.2, r: 0.12 });
     expect(await skyChanged(dj, empty, DISC)).toBeLessThan(0.02);
     expect(await skyChanged(inSky, empty, DISC)).toBeGreaterThan(0.12);
   });
