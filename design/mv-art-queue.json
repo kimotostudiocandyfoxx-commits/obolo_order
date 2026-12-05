@@ -38056,11 +38056,61 @@
         "design/mv-art/out/mikiemv/d/op-t1-parking.jpg"
       ],
       "prompt": "Semi-realistic illustrated look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture, glossy highlights. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Art-directed like a cutting-edge K-pop idol music video: glossy high-fashion concept visuals, dramatic magenta, cyan and white lighting, haze, lens flares, deep blacks, luxurious textures, bold graphic composition. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. HIGH AERIAL DRONE SHOT from BEHIND, about 30 metres up and far away, looking down at a 45-degree angle past the back of the car: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired star, never mannish; shoulder-length wavy black hair, round black sunglasses always on; stage outfit: black crystal-embellished cropped jacket over a hot-pink silk blouse, dark floral pleated skirt, big diamond necklace; she has NO hands and NO fingers at all: her RIGHT forearm ends in one single polished chrome hook, her LEFT forearm is one single six-barrel gunmetal gatling gauntlet with four seasoning bottles; her RIGHT foot is one single huge stepped conical gunmetal drill, her LEFT foot is a white high-top sneaker) stands beside a sleek, very low and long glossy black luxury open-top convertible sports car (modern, elegant, chrome trim, red leather seats, top down, headlights on, no license plate text, no logos) facing away from us toward the enormous glittering skyline, the red tail lights glowing, her long shadow on the wet deck; we see her back and the back of her jacket, not her face. Seen from far away and high up: the car about two fifths of the picture width, she and the car in the lower middle of the frame; the wet rooftop and the skyline fill the rest. REAL-LIFE SCALE, VERY IMPORTANT: she is a normal-sized adult woman standing right beside the car's rear wheel, correctly in proportion to the car: the top of the car's door reaches her hips, her head is clearly higher than the top of the windscreen, the car is only about two and a half times as long as she is tall. on the empty top deck of a multi-storey car park at night, exactly like the LAST reference image: wet asphalt mirroring the lights, white parking lines, concrete barrier walls, a glittering skyline of skyscrapers all around. Shot like an underground hip-hop music video from overseas: cinematic, moody, gritty-luxurious, anamorphic lens flares, light haze, teal and sodium-orange grade with magenta accents. No text, no signs with letters. She is the only person in the picture. She is seen from BEHIND, her back to the camera, facing the skyline. Because we see her from behind, her RIGHT side is on the picture's RIGHT: the chrome hook and the drill foot are on the picture's RIGHT, the gatling and the white sneaker on the picture's LEFT. Exactly one hook, one gatling, one drill and one sneaker on her, never duplicated, never floating; NO human hands and NO fingers anywhere on her. Her expression: calm, effortless, composed, the cool self-assurance of a top star."
+    },
+    {
+      "id": "mikiemv/d/ch-misako-a",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-misako-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: on the LEFT one single full-body three-quarter view of the woman standing proudly; on the RIGHT a large bust close-up of the same woman's face looking into the lens. Only this one woman, shown twice. MISAKO: a 98-year-old Japanese woman whose FACE matches the woman in the reference photo exactly (same eyes, eyebrows, nose, mouth, smile and a clearly recognisable likeness), drawn the way a top illustrator draws a legendary, glamorous, unshakeable diva: a graceful elderly face with soft natural fine lines, bright sharp intelligent eyes, an amused confident half-smile, upright posture, slim and small, black hair with a few silver strands pulled up into an elegant high bun. Dignified, cool, playful, never frail, never a cartoon granny. Outfit A, FANFARE: a long white marching-band style coat covered in fine silver sequins, gold epaulettes, gold braid frogging across the chest and a small gold trumpet-shaped brooch, slim black trousers, white platform boots, big white over-ear studio headphones resting around her neck."
+    },
+    {
+      "id": "mikiemv/d/ch-misako-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-misako-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: on the LEFT one single full-body three-quarter view of the woman standing proudly; on the RIGHT a large bust close-up of the same woman's face looking into the lens. Only this one woman, shown twice. MISAKO: a 98-year-old Japanese woman whose FACE matches the woman in the reference photo exactly (same eyes, eyebrows, nose, mouth, smile and a clearly recognisable likeness), drawn the way a top illustrator draws a legendary, glamorous, unshakeable diva: a graceful elderly face with soft natural fine lines, bright sharp intelligent eyes, an amused confident half-smile, upright posture, slim and small, black hair with a few silver strands pulled up into an elegant high bun. Dignified, cool, playful, never frail, never a cartoon granny. Outfit B, HARD TRANCE: a long black leather coat with thin glowing cyan and magenta neon piping, a black high-neck top, wide black trousers, chunky black platform boots, futuristic silver wrap-around visor sunglasses pushed up on her head, big black DJ headphones around her neck."
+    },
+    {
+      "id": "mikiemv/d/ch-misako-c",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-misako-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER SHEET on a plain light-grey studio background, no other people: on the LEFT one single full-body three-quarter view of the woman standing proudly; on the RIGHT a large bust close-up of the same woman's face looking into the lens. Only this one woman, shown twice. MISAKO: a 98-year-old Japanese woman whose FACE matches the woman in the reference photo exactly (same eyes, eyebrows, nose, mouth, smile and a clearly recognisable likeness), drawn the way a top illustrator draws a legendary, glamorous, unshakeable diva: a graceful elderly face with soft natural fine lines, bright sharp intelligent eyes, an amused confident half-smile, upright posture, slim and small, black hair with a few silver strands pulled up into an elegant high bun. Dignified, cool, playful, never frail, never a cartoon granny. Outfit C, DEEP RED: a tailored deep wine-red velvet suit with wide shoulders, a black silk blouse, long pearl necklaces layered, a gold trumpet-shaped brooch on the lapel, black cat-eye sunglasses with a thin gold rim, black pointed heels."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/ch-misako-a",
+    "mikiemv/d/ch-misako-b",
+    "mikiemv/d/ch-misako-c"
+  ],
   "only": [
-    "mikiemv/d/op-u82c-aerial-scale",
-    "mikiemv/d/op-u82d-aerial-scale"
+    "mikiemv/d/ch-misako-a",
+    "mikiemv/d/ch-misako-b",
+    "mikiemv/d/ch-misako-c"
   ]
 }
