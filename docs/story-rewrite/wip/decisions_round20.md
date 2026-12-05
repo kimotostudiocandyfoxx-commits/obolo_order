@@ -1759,3 +1759,11 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - 0.2 s cross-dissolve from the chorus close-up into the laughing kids shot.
 - Final rooftop: a new back view with the car and MIKIE in true scale (op-u82c), mirrored so the hook and drill sit on her right (op-u82e).
   - The 720p video came out with only slight camera drift, so a slow digital pull-back (1.25× → 1×) is added on top.
+
+## Ad video structure (2026-12-05)
+- The OP MV is final at v24.
+- The ad is one video in two parts: part 1 MIKIE⭐︎DRILL, part 2 MISAKO⭐︎Fanfare・HEAD・TRANCE (MIKIE's mother), about 8 minutes in total. TikTok ads are the main channel, so the rule is: leave no gap to scroll away.
+- The MIKIE part is cut hard. Its art/"only you can make it" lines move to MISAKO. Slow, serious scenes are cut.
+- The comms voice in part 1 is MISAKO; part 2 ends with her recruiting the audition girl at the venue entrance.
+- The girl is a university student (name TBD). Her camera line becomes "I'd rather sell with what I want to do."
+- The script itself stays in the scratchpad (第6稿).
