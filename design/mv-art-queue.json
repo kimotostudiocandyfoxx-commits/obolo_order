@@ -39496,23 +39496,67 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP at night: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable), sunglasses PUSHED UP resting on top of her head, bare eyes visible, holding out a blank silver envelope toward the camera with one hand, wet neon street behind. NOTHING covers her eyes. Only ONE woman. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-04s-rina",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP at night, centred portrait: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) sitting alone on wet stone steps, eyes raised slightly above the camera, stunned, lips parted, city neon bokeh behind. She is completely alone; the foreground is empty and clean. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-08d-judgeb",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: JUDGE B (an East Asian man in his mid-40s, black cap worn backwards, black round glasses, short beard, loose black blazer over a white T-shirt) hit by a blast of wind, his single black cap lifting off his head backwards, glasses askew, mouth open. Exactly one cap. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-12-05c-cards",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP of a man's open hands in navy suit sleeves above a black table, fingers spread loosely, three blank white cue cards tumbling through the air below them, motion blur, stage light glints. The cards are falling, not held. No text, no letters, no numbers, no logos."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p2-18-04s-rina",
+    "mikiemv/d/p2-13-08d-judgeb",
+    "mikiemv/d/p2-12-05c-cards"
+  ],
   "only": [
-    "mikiemv/d/p2-12-02r-rina",
-    "mikiemv/d/p2-12-05a-cards",
-    "mikiemv/d/p2-12-05b-judgea",
-    "mikiemv/d/p2-13-01r-still",
-    "mikiemv/d/p2-13-08a-judgea",
-    "mikiemv/d/p2-13-08b-judgeb",
-    "mikiemv/d/p2-13-08c-papers",
-    "mikiemv/d/p2-15-01r-low",
-    "mikiemv/d/p2-16-03b-judgeb",
-    "mikiemv/d/p2-16-03c-judgec",
-    "mikiemv/d/p2-17-04b-camera",
-    "mikiemv/d/p2-18-03r-glassesup",
-    "mikiemv/d/p2-18-04r-rina",
-    "mikiemv/d/p2-18-05r-envelope"
+    "mikiemv/d/p2-18-04s-rina",
+    "mikiemv/d/p2-13-08d-judgeb",
+    "mikiemv/d/p2-12-05c-cards"
   ]
 }
