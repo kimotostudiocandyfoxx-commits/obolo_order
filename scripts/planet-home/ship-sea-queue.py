@@ -73,6 +73,15 @@ def main() -> None:
                     'id': f'test-{k}-{look}', 'model': 'bytedance:seedream@5.0-flash', 'prompt': MEMBER_PROMPT, 'w': 1152, 'h': 2048, 'size': [864, 1536],
                     'refs': [f'design/cast/ship-sea/sea-{k}.jpg', ref], 'always': False,
                 })
+    if '--cast' in sys.argv:
+        # the residents', KIMORIN's and MIKIE's scenes (apps/web/lib/player/ship.ts CAST_SCENES), from their DJ figures
+        block = re.search(r'CAST_SCENES[^=]*=\s*\{(.*?)\};', (ROOT / 'apps/web/lib/player/ship.ts').read_text(encoding='utf-8'), re.S).group(1)
+        cast = dict(re.findall(r'(\w+):\s*"(\d\d)"', block))
+        for key, k in cast.items():
+            items.append({
+                'id': f'cast-{key}', 'model': 'bytedance:seedream@5.0-flash', 'prompt': MEMBER_PROMPT, 'w': 1152, 'h': 2048, 'size': [864, 1536],
+                'refs': [f'design/cast/ship-sea/sea-{k}.jpg', f'apps/web/public/planets/mercury-ship/dj-{key}.webp'], 'always': False,
+            })
     redo = [a[5:] for a in sys.argv[1:] if a.startswith('redo=')]
     redo = [f'sea-{k}' for r in redo for k in r.split(',') if k]
     q = {

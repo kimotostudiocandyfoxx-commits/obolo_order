@@ -1,0 +1,610 @@
+{
+ "note": "依頼主 2026-12-05：水星のホーム用の船のパターン比較（まだアプリにはつながない）。再生画面のその人の場面（サンプルの姿だけ）から、ホームで小さく浮かべる船を、緑の背景で Flash と klein で描く。simple=少し簡略化／sd=ちびデフォルメ／cel=セル画風／lantern=光るシルエット。実行：Actions の「UI art」を queue=design/ship-home-art-queue.json。",
+ "dir": "../../../design/cast/ship-home",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/ship-home/costs.md",
+ "items": [
+  {
+   "id": "simple-flash-01-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-01-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-flash-09-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-09-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-flash-16-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-16-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-flash-18-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-18-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-flash-23-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-23-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-klein-01-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-01-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-klein-09-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-09-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-klein-16-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-16-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-klein-18-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-18-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "simple-klein-23-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a small game piece for a map: the same ship design, colours and lights, slightly SIMPLIFIED - cleaner shapes, fewer tiny details, a bold readable silhouette that still looks premium at a small size - in the same rich anime illustration style; the character a little bigger than in the reference (about one sixth of the ship height) so it reads small. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-23-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-flash-01-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-01-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-flash-09-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-09-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-flash-16-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-16-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-flash-18-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-18-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-flash-23-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-23-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-klein-01-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-01-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-klein-09-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-09-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-klein-16-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-16-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-klein-18-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-18-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "sd-klein-23-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a cute SUPER-DEFORMED (chibi) version: the ship short, round and chunky like a premium collectible figure (not cheap plastic), the same design motifs, colours and glowing lights; the character big and cute (about one third of the picture height) DJing at the booth. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-23-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-flash-01-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-01-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-flash-09-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-09-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-flash-16-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-16-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-flash-18-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-18-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-flash-23-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-23-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-klein-01-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-01-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-klein-09-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-09-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-klein-16-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-16-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-klein-18-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-18-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "cel-klein-23-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, in a CLEAN CEL-SHADED style: flat colours with two tones of shade, crisp dark outlines, simplified shapes, the same design, colours and glowing lights, like a polished modern mobile-game sprite; the character about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-23-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-flash-01-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-01-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-flash-09-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-09-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-flash-16-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-16-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-flash-18-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-18-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-flash-23-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-23-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-klein-01-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-01-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-klein-09-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-09-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-klein-16-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-16-fox.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-klein-18-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-18-rabbit.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "lantern-klein-23-fox",
+   "model": "runware:400@4",
+   "prompt": "Repaint the ship of the FIRST reference picture, with its DJ character, as a MAGICAL NIGHT SILHOUETTE: the ship mostly a deep dark shape with a thin glowing rim light along its outline, lit only by its own glowing lanterns, portholes and lights (the same light colours as the reference), a soft glow around the lights; the character lit warmly by the booth lights, clearly visible, about one sixth of the ship height. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO sky, NO waves, NO reflection, NO shadow on the ground. The WHOLE ship inside the picture with a clear margin on every side, centred, seen from the same side three-quarter view as the reference. Keep the same character (face, hood, ears, sunglasses, outfit, colours) DJing at the booth on the deck. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/ship-sea/test-23-fox.jpg"
+   ],
+   "always": false
+  }
+ ]
+}
