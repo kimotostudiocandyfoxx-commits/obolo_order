@@ -50,7 +50,9 @@ CAST_KLEIN = {'kimorin', 'mikie', 'monban', 'uni', 'hatg', 'ika', 'gari'}
 
 
 # client 2026-12-05: everyone DJs facing the viewer — the front-facing repaints (boatg-*, castf-* / castkf-*:
-# scripts/planet-home/miniboat-front-queue.py) replace the older pictures wherever they exist
+# scripts/planet-home/miniboat-front-queue.py) replace the older pictures wherever they exist. The front-facing cast on
+# Flash (castf-*, with the size rule) came out big AND kept every character right; klein (castkf-*) changed the gorilla,
+# the urchin and Gari, so Flash is used for the whole cast
 CAST_FRONT_KLEIN: set[str] = set()
 
 
