@@ -321,6 +321,534 @@
     "design/cast/miniboat/boat-23.jpg"
    ],
    "always": false
+  },
+  {
+   "id": "testf-fox",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-01.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "testf-fox18",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-18.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "testf-fox11",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-11.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "testf-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-16.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "testf-rabbit09",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-09.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "testf-rabbit04",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-04.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-kimorin",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-08.jpg",
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castkf-kimorin",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-08.jpg",
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-mikie",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-16.jpg",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castkf-mikie",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-16.jpg",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-monban",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-09.jpg",
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castkf-monban",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-09.jpg",
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-croco",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-19.jpg",
+    "apps/web/public/planets/sample/chibi-croco.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-onimonk",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-22.jpg",
+    "apps/web/public/planets/sample/chibi-onimonk.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-freezy",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-02.jpg",
+    "apps/web/public/planets/sample/chibi-freezy.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-kaiser",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-21.jpg",
+    "apps/web/public/planets/sample/chibi-kaiser.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-bossg",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-07.jpg",
+    "apps/web/public/planets/sample/chibi-bossg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-longg",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-12.jpg",
+    "apps/web/public/planets/sample/chibi-longg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-hatg",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-23.jpg",
+    "apps/web/public/planets/sample/chibi-hatg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castkf-hatg",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-23.jpg",
+    "apps/web/public/planets/sample/chibi-hatg.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-hipokin",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-13.jpg",
+    "apps/web/public/planets/sample/chibi-hipokin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-gari",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-11.jpg",
+    "apps/web/public/planets/sample/chibi-gari.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castkf-gari",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-11.jpg",
+    "apps/web/public/planets/sample/chibi-gari.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-ebi",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-01.jpg",
+    "apps/web/public/planets/sample/chibi-ebi.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-uni",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-06.jpg",
+    "apps/web/public/planets/sample/chibi-uni.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castkf-uni",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-06.jpg",
+    "apps/web/public/planets/sample/chibi-uni.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-ika",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-18.jpg",
+    "apps/web/public/planets/sample/chibi-ika.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castkf-ika",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. The character big and cute — about half the height of the whole picture — the boat only a little bigger than the character. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-18.jpg",
+    "apps/web/public/planets/sample/chibi-ika.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-shari",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-17.jpg",
+    "apps/web/public/planets/sample/chibi-shari.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-kani",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-14.jpg",
+    "apps/web/public/planets/sample/chibi-kani.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-brother",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-04.jpg",
+    "apps/web/public/planets/sample/chibi-brother.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-sister",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-10.jpg",
+    "apps/web/public/planets/sample/chibi-sister.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "castf-sapon",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), the character FACING THE VIEWER, looking at the camera, BOTH hands on the turntables; the booth in front of the character with its front panel facing the camera. SIZE: the character BIG — about as tall as the boat hull is high, the head and face large and clearly visible above the booth, the character taking about half of the picture height; the boat only a little bigger than the character. Keep a non-human character exactly the same creature (the same animal / food / object body). Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/miniboat/boatg-03.jpg",
+    "apps/web/public/planets/sample/chibi-sapon.webp"
+   ],
+   "always": false
   }
  ]
 }
