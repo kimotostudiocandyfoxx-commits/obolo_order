@@ -1,0 +1,325 @@
+{
+ "note": "依頼主 2026-12-04（M-R412 追記）：火星を水星と同じ作り方で作り直す。第1段＝候補の絵（ホーム3・上空2・シアター2・UFO16）と、会員の作り方の試し（UFO4種×見本のキツネ/ウサギ、Flash と klein）。アプリにはまだ入れない。実行：Actions の「UI art」を queue=design/mars2-art-queue.json。",
+ "dir": "../../../design/cast/mars2",
+ "png": false,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/mars2/costs.md",
+ "items": [
+  {
+   "id": "home-1",
+   "ja": "ホーム候補",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A near-future city on Mars at dusk turning into night: the sky shifting from deep red-orange at the horizon through magenta to violet and indigo above, a huge ringed planet hanging in the sky, thin red dust haze, scattered stars. Slender, very tall crystal-like spires of glass and light (faceted, translucent, glowing from inside in rose, violet and cyan) rise from rust-red mesas; glowing light-lines run along the streets and between the towers like circuits; several glowing ring stages (thin halo-like rings of light around a flat stage disc) float in the air between the towers. The city fills only the LOWER third: the spires seen from a high balcony, their tips glowing; the whole UPPER two-thirds is calm open sky (the gradient, the big planet small at upper-left, faint glowing rings far away) with plenty of empty space where flying stages can float. Portrait 9:16 composition. Rich painterly anime feature-film background illustration, intricate detail, cinematic lighting, luminous and magical, awe-inspiring, the touch of a high-end Japanese anime film. NOT photoreal, NOT a 3D render, NOT glossy CG. No people, no characters, no text, no letters, no logos, no UI.",
+   "w": 1440,
+   "h": 2560,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "home-2",
+   "ja": "ホーム候補",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A near-future city on Mars at dusk turning into night: the sky shifting from deep red-orange at the horizon through magenta to violet and indigo above, a huge ringed planet hanging in the sky, thin red dust haze, scattered stars. Slender, very tall crystal-like spires of glass and light (faceted, translucent, glowing from inside in rose, violet and cyan) rise from rust-red mesas; glowing light-lines run along the streets and between the towers like circuits; several glowing ring stages (thin halo-like rings of light around a flat stage disc) float in the air between the towers. Seen from a red mesa top looking across a canyon to the crystal city on the far side, which sits low in the picture; three floating ring stages hang in mid-air at different depths; a vast calm sky above with the giant ringed planet rising behind the spires; a soft open middle area. Portrait 9:16 composition. Rich painterly anime feature-film background illustration, intricate detail, cinematic lighting, luminous and magical, awe-inspiring, the touch of a high-end Japanese anime film. NOT photoreal, NOT a 3D render, NOT glossy CG. No people, no characters, no text, no letters, no logos, no UI.",
+   "w": 1440,
+   "h": 2560,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "home-3",
+   "ja": "ホーム候補",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A near-future city on Mars at dusk turning into night: the sky shifting from deep red-orange at the horizon through magenta to violet and indigo above, a huge ringed planet hanging in the sky, thin red dust haze, scattered stars. Slender, very tall crystal-like spires of glass and light (faceted, translucent, glowing from inside in rose, violet and cyan) rise from rust-red mesas; glowing light-lines run along the streets and between the towers like circuits; several glowing ring stages (thin halo-like rings of light around a flat stage disc) float in the air between the towers. A wide bay of red sand with a mirror-like shallow lake reflecting the glowing spires along the bottom of the picture; the city skyline low and wide; aurora-like magenta light ribbons and the huge planet in the upper sky; lots of clean open sky in the middle and top. Portrait 9:16 composition. Rich painterly anime feature-film background illustration, intricate detail, cinematic lighting, luminous and magical, awe-inspiring, the touch of a high-end Japanese anime film. NOT photoreal, NOT a 3D render, NOT glossy CG. No people, no characters, no text, no letters, no logos, no UI.",
+   "w": 1440,
+   "h": 2560,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "sky-1",
+   "ja": "上空候補",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A near-future city on Mars at dusk turning into night: the sky shifting from deep red-orange at the horizon through magenta to violet and indigo above, a huge ringed planet hanging in the sky, thin red dust haze, scattered stars. Slender, very tall crystal-like spires of glass and light (faceted, translucent, glowing from inside in rose, violet and cyan) rise from rust-red mesas; glowing light-lines run along the streets and between the towers like circuits; several glowing ring stages (thin halo-like rings of light around a flat stage disc) float in the air between the towers. Seen from straight above, high in the sky: the crystal city as a glowing pattern of spires and plazas on the red ground, bright light-lines running between districts like a circuit of light, several glowing ring stages floating above the city at different heights casting soft halos, canyons and mesas around the edges, red-violet haze. Portrait 9:16 composition. Rich painterly anime feature-film background illustration, intricate detail, cinematic lighting, luminous and magical, awe-inspiring, the touch of a high-end Japanese anime film. NOT photoreal, NOT a 3D render, NOT glossy CG. No people, no characters, no text, no letters, no logos, no UI.",
+   "w": 1440,
+   "h": 2560,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "sky-2",
+   "ja": "上空候補",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A near-future city on Mars at dusk turning into night: the sky shifting from deep red-orange at the horizon through magenta to violet and indigo above, a huge ringed planet hanging in the sky, thin red dust haze, scattered stars. Slender, very tall crystal-like spires of glass and light (faceted, translucent, glowing from inside in rose, violet and cyan) rise from rust-red mesas; glowing light-lines run along the streets and between the towers like circuits; several glowing ring stages (thin halo-like rings of light around a flat stage disc) float in the air between the towers. A high bird's-eye view tilted slightly toward the horizon: the city spread out below with glowing light-line avenues converging on a central crystal tower, floating ring stages like halos over each district, the curved horizon of Mars and the giant planet at the top, dusk colours. Portrait 9:16 composition. Rich painterly anime feature-film background illustration, intricate detail, cinematic lighting, luminous and magical, awe-inspiring, the touch of a high-end Japanese anime film. NOT photoreal, NOT a 3D render, NOT glossy CG. No people, no characters, no text, no letters, no logos, no UI.",
+   "w": 1440,
+   "h": 2560,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "theater-1",
+   "ja": "シアター候補",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A near-future city on Mars at dusk turning into night: the sky shifting from deep red-orange at the horizon through magenta to violet and indigo above, a huge ringed planet hanging in the sky, thin red dust haze, scattered stars. Slender, very tall crystal-like spires of glass and light (faceted, translucent, glowing from inside in rose, violet and cyan) rise from rust-red mesas; glowing light-lines run along the streets and between the towers like circuits; several glowing ring stages (thin halo-like rings of light around a flat stage disc) float in the air between the towers. A small luxurious open-air cinema built ON TOP of a huge glowing ring stage floating high in the Mars sky: rows of plush velvet seats in the foreground (seen from behind, empty), warm aisle lights, and a BIG BLANK cinema screen facing the viewer straight on in the centre (plain dark, nothing on it, a clean flat rectangle about 60% of the width), framed by elegant crystal pillars and red curtains pulled aside; around it the twilight sky, the crystal spires far below, the giant planet. The screen area calm and readable. Portrait 9:16 composition. Rich painterly anime feature-film background illustration, intricate detail, cinematic lighting, luminous and magical, awe-inspiring, the touch of a high-end Japanese anime film. NOT photoreal, NOT a 3D render, NOT glossy CG. No people, no characters, no text, no letters, no logos, no UI.",
+   "w": 1440,
+   "h": 2560,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "theater-2",
+   "ja": "シアター候補",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A near-future city on Mars at dusk turning into night: the sky shifting from deep red-orange at the horizon through magenta to violet and indigo above, a huge ringed planet hanging in the sky, thin red dust haze, scattered stars. Slender, very tall crystal-like spires of glass and light (faceted, translucent, glowing from inside in rose, violet and cyan) rise from rust-red mesas; glowing light-lines run along the streets and between the towers like circuits; several glowing ring stages (thin halo-like rings of light around a flat stage disc) float in the air between the towers. An elegant domed cinema of glass and light standing on a floating glowing ring stage above the crystal city; seen from inside the dome: a few rows of curved seats at the bottom (empty), soft spotlights, and one big BLANK screen facing the viewer straight on in the middle (plain dark, nothing on it, a flat rectangle about 60% of the width); through the glass dome above, the red-violet Mars sky and the giant planet; light-lines and floating rings outside. Portrait 9:16 composition. Rich painterly anime feature-film background illustration, intricate detail, cinematic lighting, luminous and magical, awe-inspiring, the touch of a high-end Japanese anime film. NOT photoreal, NOT a 3D render, NOT glossy CG. No people, no characters, no text, no letters, no logos, no UI.",
+   "w": 1440,
+   "h": 2560,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "ufo-01",
+   "ja": "銀の流線型ステージ",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A sleek silver flying saucer with flowing aerodynamic lines and a mirror finish, a ring of soft white light under it. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-02",
+   "ja": "水晶のステージ",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A flying stage carved of translucent rose-and-violet crystal, faceted like a gem, glowing from inside, small crystal shards orbiting it. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-03",
+   "ja": "ネオンのクラブ円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A black flying disc traced with magenta and cyan neon lines, speaker rings on its sides pulsing with light, club vibes. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-04",
+   "ja": "金の王宮円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A luxurious gold and ivory flying platform with ornate filigree, tiny domes and gilded rails, warm golden light. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-05",
+   "ja": "光る輪の舞台",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A small stage disc floating inside two crossed glowing halo rings that circle around it, pure light and white metal. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-06",
+   "ja": "赤い砂の古代円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: An ancient Martian flying stage of rust-red stone with glowing carved runes and a bronze rim, mysterious and old. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-07",
+   "ja": "夜空のドーム円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A deep navy flying saucer whose surface shows a starry night sky with a glowing constellation pattern, silver trims. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-08",
+   "ja": "花びらの円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A flying stage shaped like a blooming lotus of glowing pink-white petals around the deck, gentle and magical. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-09",
+   "ja": "未来のレースクラフト",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A sharp angular racing hovercraft-stage in white and red with fins and blue thrusters, fast and futuristic. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-10",
+   "ja": "クラゲの浮遊ステージ",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A floating stage under a translucent glowing jellyfish-like canopy with trailing light tentacles below, iridescent. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-11",
+   "ja": "ホログラムの円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A thin transparent disc made of holographic light panels and wireframe lines in cyan and violet, half real, half hologram. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-12",
+   "ja": "月の銀細工円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A crescent-moon shaped flying stage of silver filigree with small hanging lanterns and a soft moonlight glow. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-13",
+   "ja": "プラズマの円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A dark metal saucer with a swirling core of violet plasma under a glass ring, lightning-like arcs crackling around it. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-14",
+   "ja": "雲の上の円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A white and pearl flying stage resting on a small cloud of glowing pink mist, wings of light at its sides, dreamy. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-15",
+   "ja": "火星の火の円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A black obsidian flying disc with glowing orange magma cracks and ember sparks drifting from its rim. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "ufo-16",
+   "ja": "音波の円盤",
+   "model": "bytedance:seedream@5.0-pro",
+   "prompt": "A gorgeous futuristic flying stage UFO for Mars: A flying stage ringed by concentric rings of glowing sound waves and equalizer bars of light rising around the deck. It is a FLYING STAGE: a flat open round stage deck on its top, clearly visible, EMPTY and ready for one performer (no person, no figure, no character on it), small stage lights around its rim, a glowing underside / thrusters of light. Seen from the front at a slight angle from above so the top stage is visible, centred, the WHOLE craft inside the frame with a clear margin on every side. Premium and exciting, NOT a toy, NOT plastic, NOT a 3D render. Rich painterly anime illustration, crisp clean edges, sharp details. Alone on a plain flat light-grey background (#C8C8C8): NO sky, NO city, NO shadow, NO glow on the background. No people, no text, no letters, no logos.",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": true,
+   "always": false
+  }
+ ]
+}
