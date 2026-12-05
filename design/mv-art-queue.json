@@ -39664,10 +39664,112 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP, side view of an elderly woman's slim hand in the instant before a finger snap: the middle finger pressed hard against the thumb, index finger relaxed, a deep wine-red wool coat cuff and a pearl strand at the wrist, magenta and white stage light flaring behind. Only one hand. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/bg-stage-front",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, eye-level FULL view of the stage from the front edge of the stage itself: the SAME K-pop audition hall as the reference: glossy black stage floor with a thin magenta edge light, huge LED wall glowing deep blue and magenta with soft brush-stroke patterns, black truss with rows of moving head lights, haze. A white spotlight circle on the stage floor in the centre, the floor running right to the bottom edge of the frame. Empty: no people, NO judges' table, no microphones, no water bottles, no papers. No text, no logos."
+    },
+    {
+      "id": "mikiemv/d/bg-stage-close",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a close-up, shallow depth of field: standing ON the stage, looking straight at the LED wall a few metres away, the SAME K-pop audition hall as the reference: glossy black stage floor with a thin magenta edge light, huge LED wall glowing deep blue and magenta with soft brush-stroke patterns, black truss with rows of moving head lights, haze. The LED wall fills the frame, softly out of focus with bokeh, light beams crossing from above. Empty: no people, NO judges' table, no microphones, no water bottles, no papers. No text, no logos."
+    },
+    {
+      "id": "mikiemv/d/bg-stage-diag",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, wide 45-degree diagonal view across the stage from the stage-left corner: the SAME K-pop audition hall as the reference: glossy black stage floor with a thin magenta edge light, huge LED wall glowing deep blue and magenta with soft brush-stroke patterns, black truss with rows of moving head lights, haze. The LED wall recedes diagonally to the right, the stage floor with a spotlight circle in the middle distance, the dark audience area falling off at the left edge. Empty: no people, NO judges' table, no microphones, no water bottles, no papers. No text, no logos."
+    },
+    {
+      "id": "mikiemv/d/bg-stage-diag-close",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a close-up from a 45-degree diagonal angle on the stage: the SAME K-pop audition hall as the reference: glossy black stage floor with a thin magenta edge light, huge LED wall glowing deep blue and magenta with soft brush-stroke patterns, black truss with rows of moving head lights, haze. A corner of the LED wall running diagonally behind, out of focus, magenta and blue bokeh, light beams cutting across. Empty: no people, NO judges' table, no microphones, no water bottles, no papers. No text, no logos."
+    },
+    {
+      "id": "mikiemv/d/bg-stage-low",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, extreme LOW ANGLE from the stage floor looking up: the SAME K-pop audition hall as the reference: glossy black stage floor with a thin magenta edge light, huge LED wall glowing deep blue and magenta with soft brush-stroke patterns, black truss with rows of moving head lights, haze. The truss and dozens of moving head lights fan their beams overhead into the haze, the top of the LED wall towering, a sliver of glossy floor at the bottom edge. Empty: no people, NO judges' table, no microphones, no water bottles, no papers. No text, no logos."
+    },
+    {
+      "id": "mikiemv/d/bg-stage-back",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE seen from the BACK of the stage, in front of the LED wall, looking out toward the dark hall: the SAME K-pop audition hall as the reference: glossy black stage floor with a thin magenta edge light, huge LED wall glowing deep blue and magenta with soft brush-stroke patterns, black truss with rows of moving head lights, haze. The empty glossy stage floor with a spotlight circle in the foreground, the stage edge, and far away beyond it, small in the dark hall, the judges' long black table with three empty chairs lit by small lamps. No people."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/bg-stage-front",
+    "mikiemv/d/bg-stage-close",
+    "mikiemv/d/bg-stage-diag",
+    "mikiemv/d/bg-stage-diag-close",
+    "mikiemv/d/bg-stage-low",
+    "mikiemv/d/bg-stage-back"
+  ],
   "only": [
-    "mikiemv/d/p2-13-10b-snap"
+    "mikiemv/d/bg-stage-front",
+    "mikiemv/d/bg-stage-close",
+    "mikiemv/d/bg-stage-diag",
+    "mikiemv/d/bg-stage-diag-close",
+    "mikiemv/d/bg-stage-low",
+    "mikiemv/d/bg-stage-back"
   ]
 }
