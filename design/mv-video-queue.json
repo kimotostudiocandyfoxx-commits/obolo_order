@@ -1370,8 +1370,8 @@
   },
   {
    "id": "mk-op-u82-back",
-   "image": "design/mv-art/out/mikiemv/d/op-u82-back.jpg",
-   "prompt": "Big sweeping aerial camera move: the camera climbs higher and higher and flies far backwards and up, continuously and clearly, so that by the end the car and the woman are small in the middle of a huge wide view of the rooftop car park and the glittering night city spreading out below; nothing flies in the sky. The woman stands perfectly still like a statue beside the car the whole time; she never walks and her legs never move; her right leg stays the solid chrome drill and her left foot stays in the white sneaker. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts.",
+   "image": "design/mv-art/out/mikiemv/d/op-70d-intro-aerialback.jpg",
+   "prompt": "Aerial camera move: the camera slowly and steadily rises higher and pulls further back, revealing more and more of the wet rooftop car park and the glittering night city skyline; the camera keeps moving smoothly the whole time; nothing flies in the sky. The woman stands perfectly still beside the car the whole time, she never walks and her legs never move; her right leg stays the solid chrome drill and her left foot stays in the white sneaker. Keep every face, outfit and design exactly as in the first frame; MIKIE keeps her round black sunglasses, her chrome hook on the right forearm, the gatling on the left forearm and the drill on the right leg; no human hands ever appear on her; no new people, no text, no cuts. Smooth natural motion.",
    "model": "bytedance:2@2",
    "duration": 5,
    "resolution": "720p",
@@ -1540,5 +1540,7 @@
    "always": false
   }
  ],
- "redo": []
+ "redo": [
+  "mk-op-u82-back"
+ ]
 }
