@@ -608,6 +608,513 @@
     "apps/web/public/planets/sample/chibi-croco.webp"
    ],
    "always": false
+  },
+  {
+   "id": "mini2-01",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (lantern junk: a tiny red battened sail, strings of paper lanterns, a little gold dragon prow); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (dark lacquered wood and gold) simplified, warm little deck lights and a soft neon glow in warm amber like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-01.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-02",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (ice crystal ship: an icy translucent hull with little crystal spires); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (clear ice crystal glowing from inside) simplified, warm little deck lights and a soft neon glow in icy cyan like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-02.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-03",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (star-chart clipper: tiny sails with glowing constellation lines, a brass compass); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (midnight-blue wood and brass) simplified, warm little deck lights and a soft neon glow in starry blue like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-03.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-04",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (whale ship: the boat is a little whale-shaped tub with glowing spots, a tiny cabin on its back); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (smooth indigo whale skin and warm wood) simplified, warm little deck lights and a soft neon glow in warm amber like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-04.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-06",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (steampunk paddle-wheeler: a tiny paddle wheel and a little smoking brass chimney); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (brass, copper and dark wood) simplified, warm little deck lights and a soft neon glow in warm amber like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-06.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-07",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (neon cyber yacht: sleek tiny yacht traced with neon lines); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (glossy black hull) simplified, warm little deck lights and a soft neon glow in magenta and cyan neon like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-07.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-08",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (white-gold palace barge: a tiny dome and little columns); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (white marble and gold) simplified, warm little deck lights and a soft neon glow in soft gold like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-08.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-09",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (gothic black ship: a tiny rose window and little spires); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (black wood with violet glass) simplified, warm little deck lights and a soft neon glow in violet like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-09.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-10",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (coral and pearl mermaid ship: pink coral trim and strings of pearls, a seashell back); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (pink coral and mother-of-pearl) simplified, warm little deck lights and a soft neon glow in pink like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-10.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-11",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (sakura floating shrine: a mini vermilion torii and a little blossoming cherry tree); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (red lacquer and natural wood) simplified, warm little deck lights and a soft neon glow in warm coral like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-11.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-12",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (desert flying dhow: a little carved dhow on a puff of golden magic cloud, a tiny carpet); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (carved wood and gold) simplified, warm little deck lights and a soft neon glow in warm amber like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-12.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-13",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (jellyfish ship: a little glowing jellyfish dome over the deck with trailing light tentacles); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (translucent glowing jelly and dark wood) simplified, warm little deck lights and a soft neon glow in violet blue like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-13.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-14",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (dragon longship: a tiny dragon prow, round shields and little drums); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (dark carved wood and iron) simplified, warm little deck lights and a soft neon glow in fiery orange like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-14.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-16",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (pop party yacht: balloons, a tiny disco ball, pastel stripes); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (pastel pink and gold) simplified, warm little deck lights and a soft neon glow in pink like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-16.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-17",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (cloud dream ship: little white wings, the boat resting on a soft cloud); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (pearly white and gold) simplified, warm little deck lights and a soft neon glow in pale blue like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-17.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-18",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (aurora sailship: slender silver hull trailing little ribbons of aurora light); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (silver and glass) simplified, warm little deck lights and a soft neon glow in mint green like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-18.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-19",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (moon gondola: a crescent-moon prow and tiny candelabras); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (black lacquer and gold) simplified, warm little deck lights and a soft neon glow in warm gold like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-19.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-20",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (ancient ruins ship: little broken stone columns with glowing vines and a floating runestone); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (weathered stone and moss) simplified, warm little deck lights and a soft neon glow in lime green like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-20.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-21",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (art-deco jazz riverboat: tiny marquee bulbs and a gold sunburst); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (black lacquer and gold) simplified, warm little deck lights and a soft neon glow in warm gold like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-21.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-22",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (obsidian fire ship: a glassy black hull cracked with glowing magma veins); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (black obsidian glass) simplified, warm little deck lights and a soft neon glow in fiery orange like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-22.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "mini2-23",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs (origami crane ship: the boat is a little white-and-gold paper crane with tiny paper lanterns); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a small chibi character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (folded paper with gold edges) simplified, warm little deck lights and a soft neon glow in soft gold like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/sea/sea-23.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash2-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the FIRST reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth with a turntable, hands on the turntable, aboard a TINY CUTE DEFORMED VERSION of THIS ship (the SECOND reference picture) — keep its signature motifs (lantern junk: a tiny red battened sail, strings of paper lanterns, a little gold dragon prow). The character is big: about half the height of the whole picture; the boat only a LITTLE bigger than the character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (dark lacquered wood and gold) simplified, warm little deck lights and a soft neon glow in warm amber like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "art/review/saturn/gen-tests/look-photo1-chibi.png",
+    "apps/web/public/planets/mercury-ship/sea/sea-01.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "kmini2-fox",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big — about half the height of the whole picture — the boat only a little bigger than the character. Nothing is green or magenta except the background. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/mini2-01.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash2-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the FIRST reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth with a turntable, hands on the turntable, aboard a TINY CUTE DEFORMED VERSION of THIS ship (the SECOND reference picture) — keep its signature motifs (aurora sailship: slender silver hull trailing little ribbons of aurora light). The character is big: about half the height of the whole picture; the boat only a LITTLE bigger than the character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (silver and glass) simplified, warm little deck lights and a soft neon glow in mint green like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "art/review/saturn/gen-tests/look-photo2-chibi.png",
+    "apps/web/public/planets/mercury-ship/sea/sea-18.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "kmini2-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big — about half the height of the whole picture — the boat only a little bigger than the character. Nothing is green or magenta except the background. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/mini2-18.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash2-kimorin",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the FIRST reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth with a turntable, hands on the turntable, aboard a TINY CUTE DEFORMED VERSION of THIS ship (the SECOND reference picture) — keep its signature motifs (white-gold palace barge: a tiny dome and little columns). The character is big: about half the height of the whole picture; the boat only a LITTLE bigger than the character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (white marble and gold) simplified, warm little deck lights and a soft neon glow in soft gold like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kimorin.webp",
+    "apps/web/public/planets/mercury-ship/sea/sea-08.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "kmini2-kimorin",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big — about half the height of the whole picture — the boat only a little bigger than the character. Nothing is green or magenta except the background. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/mini2-08.jpg",
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash2-mikie",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the FIRST reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth with a turntable, hands on the turntable, aboard a TINY CUTE DEFORMED VERSION of THIS ship (the SECOND reference picture) — keep its signature motifs (pop party yacht: balloons, a tiny disco ball, pastel stripes). The character is big: about half the height of the whole picture; the boat only a LITTLE bigger than the character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (pastel pink and gold) simplified, warm little deck lights and a soft neon glow in pink like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-mikie.webp",
+    "apps/web/public/planets/mercury-ship/sea/sea-16.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "kmini2-mikie",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big — about half the height of the whole picture — the boat only a little bigger than the character. Nothing is green or magenta except the background. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/mini2-16.jpg",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash2-monban",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the FIRST reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth with a turntable, hands on the turntable, aboard a TINY CUTE DEFORMED VERSION of THIS ship (the SECOND reference picture) — keep its signature motifs (gothic black ship: a tiny rose window and little spires). The character is big: about half the height of the whole picture; the boat only a LITTLE bigger than the character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (black wood with violet glass) simplified, warm little deck lights and a soft neon glow in violet like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-monban.webp",
+    "apps/web/public/planets/mercury-ship/sea/sea-09.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "kmini2-monban",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big — about half the height of the whole picture — the boat only a little bigger than the character. Nothing is green or magenta except the background. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/mini2-09.jpg",
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash2-croco",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the FIRST reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth with a turntable, hands on the turntable, aboard a TINY CUTE DEFORMED VERSION of THIS ship (the SECOND reference picture) — keep its signature motifs (moon gondola: a crescent-moon prow and tiny candelabras). The character is big: about half the height of the whole picture; the boat only a LITTLE bigger than the character. Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel (black lacquer and gold) simplified, warm little deck lights and a soft neon glow in warm gold like the big ship, soft anime illustration quality, night lighting. Keep the big ship's own colours on every part (sails, hull, trim) — nothing is green or magenta. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-croco.webp",
+    "apps/web/public/planets/mercury-ship/sea/sea-19.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "kmini2-croco",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the character big — about half the height of the whole picture — the boat only a little bigger than the character. Nothing is green or magenta except the background. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure magenta (#FF00FF) background: NO water, NO sea, NO waves, NO sky, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/mini2-19.jpg",
+    "apps/web/public/planets/sample/chibi-croco.webp"
+   ],
+   "always": false
   }
  ]
 }

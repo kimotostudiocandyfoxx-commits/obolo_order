@@ -87,6 +87,36 @@ REPAINT = (
 )
 
 
+# round 2 (round 1: on the green the sails came out green, and the minis were hardly deformed): a magenta key, a much
+# stronger deformation, and the character bigger against the boat
+LOOK2 = (
+    'Strongly SUPER-DEFORMED like a chubby collectible toy boat: a big round bathtub-like hull, the boat only about 1.5 times '
+    'as long as the character is tall, very few details, big simple shapes, only the 1-2 signature motifs kept and made '
+    'cute — premium soft-vinyl toy look (NOT cheap plastic, NOT a realistic ship), the same material feel ({mat}) simplified, '
+    'warm little deck lights and a soft neon glow in {col} like the big ship, soft anime illustration quality, night lighting. '
+    'Keep the big ship\'s own colours on every part (sails, hull, trim) — nothing is green or magenta. '
+)
+END2 = END.replace('plain solid pure green (#00FF00)', 'plain solid pure magenta (#FF00FF)')
+MINI2 = (
+    'A TINY CUTE DEFORMED VERSION of THIS ship (the reference picture), with NOBODY aboard — keep its signature motifs '
+    '({motifs}); a small DJ booth with a turntable in the middle of the deck with clear empty space right behind it for a '
+    'small chibi character. ' + LOOK2 + END2
+)
+PER_MEMBER2 = (
+    'Draw THIS character (the FIRST reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a '
+    'tiny cute chibi DJ standing behind a small DJ booth with a turntable, hands on the turntable, aboard a TINY CUTE DEFORMED '
+    'VERSION of THIS ship (the SECOND reference picture) — keep its signature motifs ({motifs}). The character is big: about '
+    'half the height of the whole picture; the boat only a LITTLE bigger than the character. ' + LOOK2 + END2
+)
+REPAINT2 = (
+    'Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — '
+    'the same species and the same face) as a tiny cute chibi DJ standing behind the DJ booth of THIS mini boat (the FIRST '
+    'reference picture: keep the boat exactly the same shape, motifs, colours and lights), hands on the turntable; the '
+    'character big — about half the height of the whole picture — the boat only a little bigger than the character. '
+    'Nothing is green or magenta except the background. ' + END2
+)
+
+
 def words(ship: str) -> dict:
     m, mat, col = SHIPS[ship]
     return dict(motifs=m, mat=mat, col=col)
@@ -102,6 +132,12 @@ def main() -> None:
             items.append({'id': f'{mk}-{who}', 'model': model, 'prompt': PER_MEMBER.format(**w), 'w': 1024, 'h': 1024, 'size': [768, 768], 'refs': [ref, f'{SEA}/sea-{ship}.jpg'], 'always': False})
         # waits for mini-<ship> (paint.mjs paints an item after the queue items its refs name)
         items.append({'id': f'kmini-{who}', 'model': KLEIN, 'prompt': REPAINT, 'w': 1024, 'h': 1024, 'size': [768, 768], 'refs': [f'{DIR}/mini-{ship}.jpg', ref], 'always': False})
+    # round 2
+    for ship in SHIPS:
+        items.append({'id': f'mini2-{ship}', 'model': FLASH, 'prompt': MINI2.format(**words(ship)), 'w': 1024, 'h': 1024, 'size': [768, 768], 'refs': [f'{SEA}/sea-{ship}.jpg'], 'always': False})
+    for who, ref, ship in SAMPLES:
+        items.append({'id': f'flash2-{who}', 'model': FLASH, 'prompt': PER_MEMBER2.format(**words(ship)), 'w': 1024, 'h': 1024, 'size': [768, 768], 'refs': [ref, f'{SEA}/sea-{ship}.jpg'], 'always': False})
+        items.append({'id': f'kmini2-{who}', 'model': KLEIN, 'prompt': REPAINT2, 'w': 1024, 'h': 1024, 'size': [768, 768], 'refs': [f'{DIR}/mini2-{ship}.jpg', ref], 'always': False})
     q = {
         'note': '依頼主 2026-12-05：水星のホームの船を、ミニキャラより少し大きいだけのデフォルメした小さな船＋DJブースに。再生画面の船と無関係に見えないよう、色＋その船の目印（1〜2個）＋光の雰囲気＋素材感を引き継いで、かわいく簡単にする。比べるパターン（まだアプリにはつながない）：klein/flash=一人ずつ（ミニキャラ＋その人の船を参照）／mini=船ごとに一度だけ作る空のミニ船21隻（＋ミニキャラを合成）／kmini=そのミニ船を参照に klein で一人ずつ。実行：Actions の「UI art」を queue=design/home-miniboat-art-queue.json。',
         'dir': '../../../' + DIR, 'png': True, 'always': '', 'redo': [], 'ledger': f'{DIR}/costs.md', 'items': items,
