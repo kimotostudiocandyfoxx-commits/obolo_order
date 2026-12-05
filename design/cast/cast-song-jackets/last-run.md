@@ -1,0 +1,44 @@
+# UI art — 2026-12-05T07:06:23.742Z
+
+Seedream 5.0 Pro / 40枚 / 約116円
+
+- ✅ bossg-2
+- ✅ bossg-3
+- ✅ brother-2
+- ✅ brother-3
+- ✅ croco-2
+- ✅ croco-3
+- ✅ ebi-2
+- ✅ ebi-3
+- ✅ freezy-2
+- ✅ freezy-3
+- ✅ gari-2
+- ✅ gari-3
+- ✅ hatg-2
+- ✅ hatg-3
+- ✅ hipokin-2
+- ✅ hipokin-3
+- ✅ ika-2
+- ✅ ika-3
+- ✅ kaiser-2
+- ✅ kaiser-3
+- ✅ kani-2
+- ✅ kani-3
+- ✅ kimorin-2
+- ✅ kimorin-3
+- ✅ longg-2
+- ✅ longg-3
+- ✅ mikie-2
+- ✅ mikie-3
+- ✅ monban-2
+- ✅ monban-3
+- ✅ onimonk-2
+- ✅ onimonk-3
+- ✅ sapon-2
+- ✅ sapon-3
+- ✅ shari-2
+- ✅ shari-3
+- ✅ sister-2
+- ✅ sister-3
+- ✅ uni-2
+- ✅ uni-3
