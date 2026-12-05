@@ -16,6 +16,7 @@ import { coverBox, sceneOfSong, type SceneLook } from "@/lib/player/ship";
 import { TRACK_SETTLE_MS, TRACK_SPACING, dragOutcome, easeOut, rubber, slideAt, trackSlots } from "@/lib/player/shipTrack";
 import { DISC_SETTLE_MS, settleAt, spinOn } from "@/lib/player/disc";
 import { SHIP_KEYFRAMES } from "./ShipArt";
+import { CONTROL_KEYFRAMES, GlowProgress, MAGIC_ROUND, MAGIC_SERIF, TimeLabels, TransportButtons, tint } from "./controls";
 
 /**
  * Client 2026-12-05 (水星, decided: sail-less, painted with the sea, the jacket as a round record): the song player. The
@@ -28,11 +29,6 @@ import { SHIP_KEYFRAMES } from "./ShipArt";
  * line being sung big and lit, the chorus stronger; a line tapped plays from there), ⏮ ⏯ ⏭. 〔もどる〕 or a swipe down
  * closes it and the song goes on under the home's mini-bar (MercuryMiniBar, a tiny spinning record).
  */
-
-const fmt = (s: number | null) =>
-  s == null || !Number.isFinite(s)
-    ? "-:--"
-    : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** the lyrics in time, scrolled so the line being sung sits a little above the middle */
 export function SyncedLyrics({
@@ -113,8 +109,8 @@ export function SyncedLyrics({
                 items.current[i] = e;
               }}
               type="button"
-              className="max-w-full px-2 text-center font-black leading-snug transition-all duration-300"
-              style={st}
+              className="max-w-full px-2 text-center leading-snug transition-all duration-300"
+              style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, letterSpacing: "0.08em", ...st }}
               // no focus on a tap: a focused line would scroll the hidden-overflow boxes (and the whole player) to itself
               onMouseDown={(e) => e.preventDefault()}
               onClick={(e) => {
@@ -134,7 +130,7 @@ export function SyncedLyrics({
   );
 }
 
-/** ⏮ ⏯ ⏭ and the time */
+/** ⏮ ⏯ ⏭, the time and the bar (client 2026-12-05: the shared night-sea controls, components/player/controls) */
 function Buttons({
   playing,
   color,
@@ -146,53 +142,21 @@ function Buttons({
   sec: number;
   duration: number | null;
 }) {
-  const b =
-    "flex items-center justify-center rounded-full text-white active:scale-95";
-  const stop = (f: () => void) => (e: React.MouseEvent) => {
-    e.stopPropagation();
-    f();
-  };
-  const pct = duration ? Math.min(100, (sec / duration) * 100) : 0;
   return (
     <div className="w-full" data-testid="mercury-buttons">
-      <div className="mx-auto h-1 w-full max-w-[320px] overflow-hidden rounded-full bg-white/20">
-        <div
-          className="h-full rounded-full"
-          style={{ width: `${pct}%`, background: color }}
+      <div className="mx-auto w-full max-w-[320px]">
+        <GlowProgress sec={sec} duration={duration} color={color} onSeek={radio.seek} playing={playing} testId="mercury-progress" />
+        <TimeLabels sec={sec} duration={duration} className="-mt-1" />
+      </div>
+      <div className="mt-1">
+        <TransportButtons
+          playing={playing}
+          color={color}
+          onPrev={radio.prev}
+          onToggle={radio.toggle}
+          onNext={radio.next}
+          testIds={{ prev: "mercury-prev", toggle: "mercury-toggle", next: "mercury-next" }}
         />
-      </div>
-      <div className="mx-auto mt-1 flex max-w-[320px] justify-between text-[10px] font-bold text-white/60">
-        <span>{fmt(sec)}</span>
-        <span>{fmt(duration)}</span>
-      </div>
-      <div className="mt-1 flex items-center justify-center gap-7">
-        <button
-          type="button"
-          aria-label="前の曲"
-          className={`${b} h-11 w-11 text-xl`}
-          onClick={stop(radio.prev)}
-          data-testid="mercury-prev"
-        >
-          ⏮
-        </button>
-        <button
-          type="button"
-          aria-label={playing ? "止める" : "流す"}
-          className={`${b} h-14 w-14 bg-white text-2xl !text-black`}
-          onClick={stop(radio.toggle)}
-          data-testid="mercury-toggle"
-        >
-          {playing ? "❚❚" : "▶"}
-        </button>
-        <button
-          type="button"
-          aria-label="次の曲"
-          className={`${b} h-11 w-11 text-xl`}
-          onClick={stop(radio.next)}
-          data-testid="mercury-next"
-        >
-          ⏭
-        </button>
       </div>
     </div>
   );
@@ -521,13 +485,17 @@ export function MercuryPlayer() {
   const canProfile = radio.canOpenProfile();
   const info = (
     <div className="px-5 text-center">
-      <div className="truncate text-[22px] font-black text-white [text-shadow:0_2px_10px_rgba(0,0,0,.6)]" data-testid="mercury-title">
+      <div
+        className="truncate text-[24px] text-white"
+        style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, letterSpacing: "0.12em", textShadow: `0 0 14px ${tint(color, 0.65)}, 0 2px 8px rgba(0,0,0,.75)` }}
+        data-testid="mercury-title"
+      >
         {title}
       </div>
       <button
         type="button"
-        className="mt-0.5 max-w-full truncate text-[13px] font-bold text-white/75 underline-offset-2 active:opacity-70"
-        style={{ textDecoration: canProfile ? "underline" : "none" }}
+        className="mt-1 max-w-full truncate text-[12px] text-white/80 underline-offset-4 active:opacity-70"
+        style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.18em", textShadow: "0 1px 6px rgba(0,0,0,.8)", textDecoration: canProfile ? "underline" : "none", textDecorationColor: tint(color, 0.7) }}
         onClick={(e) => (e.stopPropagation(), canProfile && radio.profile(q.maker.id))}
         data-testid="mercury-maker"
       >
@@ -565,7 +533,7 @@ export function MercuryPlayer() {
       onPointerUp={onUp}
       onPointerCancel={onUp}
     >
-      <style>{SHIP_KEYFRAMES}</style>
+      <style>{SHIP_KEYFRAMES + CONTROL_KEYFRAMES}</style>
       {land ? (
         <div className="relative flex h-full">
           {/* the scene as a tall panel on the left, the song on the right */}
@@ -618,6 +586,7 @@ export function MercuryMiniBar() {
   if (r.open || !q) return null;
   const pic = r.song?.art ?? q.work.thumbUrl ?? null;
   const pct = r.duration ? Math.min(100, (r.sec / r.duration) * 100) : 0;
+  const glow = sceneOfSong(q).glow;
   return (
     <div
       className="absolute inset-x-2 bottom-2 z-[60] overflow-hidden rounded-2xl border border-white/15 bg-[#0b1830]/90 text-white shadow-[0_8px_30px_rgba(0,0,0,.5)] backdrop-blur"
@@ -629,46 +598,30 @@ export function MercuryMiniBar() {
       data-testid="mercury-minibar"
     >
       <div className="flex items-center gap-3 p-2">
-        <style>{SHIP_KEYFRAMES}</style>
+        <style>{SHIP_KEYFRAMES + CONTROL_KEYFRAMES}</style>
         {/* a tiny record turning while the song plays, in its ship's glow */}
         <div className="px-1.5">
-          <FloatingRecord pic={pic} glow={sceneOfSong(q).glow} playing={r.playing} size={36} />
+          <FloatingRecord pic={pic} glow={glow} playing={r.playing} size={36} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-black">
+          <div className="truncate text-[14px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, letterSpacing: "0.08em", textShadow: `0 0 10px ${tint(glow, 0.55)}` }}>
             {r.song?.title || q.work.title}
           </div>
-          <div className="truncate text-[11px] font-bold text-white/60">
+          <div className="truncate text-[11px] text-white/65" style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.12em" }}>
             {q.maker.name}
           </div>
         </div>
-        <button
-          type="button"
-          aria-label={r.playing ? "止める" : "流す"}
-          className="h-10 w-10 text-xl"
-          onClick={(e) => {
-            e.stopPropagation();
-            radio.toggle();
-          }}
-          data-testid="minibar-toggle"
-        >
-          {r.playing ? "❚❚" : "▶"}
-        </button>
-        <button
-          type="button"
-          aria-label="次の曲"
-          className="h-10 w-10 text-xl"
-          onClick={(e) => {
-            e.stopPropagation();
-            radio.next();
-          }}
-          data-testid="minibar-next"
-        >
-          ⏭
-        </button>
+        <TransportButtons
+          compact
+          playing={r.playing}
+          color={glow}
+          onToggle={radio.toggle}
+          onNext={radio.next}
+          testIds={{ toggle: "minibar-toggle", next: "minibar-next" }}
+        />
       </div>
       <div className="h-0.5 bg-white/10">
-        <div className="h-full bg-white/70" style={{ width: `${pct}%` }} />
+        <div className="h-full" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${tint(glow, 0.95)}, #f4f8ff)`, boxShadow: `0 0 6px ${tint(glow, 0.8)}` }} />
       </div>
     </div>
   );
