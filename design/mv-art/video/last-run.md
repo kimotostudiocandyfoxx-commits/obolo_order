@@ -1,6 +1,13 @@
-# MV video — 2026-11-28T05:29:32.772Z
+# MV video — 2026-12-05T01:09:22.036Z
 
-2 clips / about $0.07
+9 clips / about $0.48
 
-- ✅ mvr-r03-stop
-- ✅ mvr-r13-board
+- ✅ mk-test-cigar-pxv4
+- ✅ mk-test-cigar-pxv5
+- ✅ mk-test-cigar-s10pf
+- ✅ mk-test-dance-pxv4
+- ✅ mk-test-dance-pxv5
+- ✅ mk-test-dance-s10pf
+- ✅ mk-test-intro-pxv4
+- ✅ mk-test-intro-pxv5
+- ✅ mk-test-intro-s10pf
