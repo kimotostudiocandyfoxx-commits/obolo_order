@@ -165,9 +165,9 @@ export class MercuryShipService {
   protected async emptyMini(ship: string): Promise<GeneratedImage | null> {
     const base = this.cfg?.WEB_ORIGIN;
     if (!base) return null;
-    const res = await fetch(`${base.replace(/\/$/, '')}/planets/mercury-ship/mini/boat-${ship}.png`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    const res = await fetch(`${base.replace(/\/$/, '')}/planets/mercury-ship/mini/boat-${ship}.webp`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
     if (!res?.ok) return null;
-    return { data: Buffer.from(await res.arrayBuffer()), mime: 'image/png' };
+    return { data: Buffer.from(await res.arrayBuffer()), mime: 'image/webp' };
   }
 
   /**

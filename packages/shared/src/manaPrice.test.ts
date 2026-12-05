@@ -162,19 +162,21 @@ describe('the quoted mana', () => {
     // client 2026-12-04: + the Saturn MV's 7 poses on klein (at 864×1536: its price × the pixels against 1024²) and the member's own Mercury ship on Seedream Flash
     expect(MV_POSE_MODEL).toBe('runware:400@4');
     expect(MV_POSE_SIZE).toEqual([864, 1536]);
-    expect(profileLookPictures()).toBe(28);
+    expect(profileLookPictures()).toBe(29);
     expect(MERCURY_SHIP_MODEL).toBe('bytedance:seedream@5.0-flash');
     // M-R326: every cut-out picture is checked, always — the background-removal model's cut (shapes compared) and one look by
     // the cheap vision model: 18 cut pictures (the standee, the chibi, 3 expressions, 4 parts, the back view, 8 figures)
     expect(LOOK_CUT_PICTURES).toBe(18);
-    const checks = profileLookParts().filter((p) => (p.model === CUTOUT_CHECK_MODEL || p.model === CUTOUT_VISION_MODEL) && !p.label.includes('水星'));
+    const checks = profileLookParts().filter((p) => (p.model === CUTOUT_CHECK_MODEL || p.model === CUTOUT_VISION_MODEL) && !p.label.includes('水星') && !p.label.includes('ミニ船'));
     expect(checks.map((p) => p.count)).toEqual([18, 18]);
     const checksUsd = 18 * (0.0006 + CUTOUT_VISION_USD);
     expect(CUTOUT_VISION_USD).toBeCloseTo(0.000078, 6);
     const poses = 7 * pictureUsd('runware:400@4', true) * ((864 * 1536) / 1024 ** 2);
     const ship = pictureUsd('bytedance:seedream@5.0-flash', true) + CUTOUT_VISION_USD;
     const hands = 2 * textUsd('gemini-2.5-flash', { in: 400, out: 800 });
-    expect(e.usd).toBeCloseTo(13 * pictureUsd('runware:400@4', true) + 7 * 0.01413 + 0.0005 + checksUsd + poses + ship + hands, 6);
+    // client 2026-12-05: + the home mini (klein, the background-removal cut, one look by the vision model)
+    const mini = pictureUsd('runware:400@4', true) + 0.0006 + CUTOUT_VISION_USD;
+    expect(e.usd).toBeCloseTo(13 * pictureUsd('runware:400@4', true) + 7 * 0.01413 + 0.0005 + checksUsd + poses + ship + hands + mini, 6);
     // 25 pictures (2 candidates, 7 of the look's own set with the round icon, 8 figures, 7 MV poses, the ship), 4 small patches and —
     // M-R325 — the eight figures' paintings (kept so a later cut-out needs no painting), kept 12 months
     expect(e.storedBytes).toBe(25 * 1.5 * 1024 ** 2 + 4 * 0.125 * 1024 ** 2 + 8 * 0.25 * 1024 ** 2);
@@ -182,7 +184,7 @@ describe('the quoted mana', () => {
     expect(yen).toBeGreaterThan(28);
     expect(yen).toBeLessThan(30);
     expect(MAKE_COST.profileLook).toBe(manaFor10(yen));
-    expect(MAKE_COST.profileLook).toBe(33);
+    expect(MAKE_COST.profileLook).toBe(33.5);
     // {bati}'s dress-up keeps its own price
     expect(MAKE_COST.look).toBeLessThan(MAKE_COST.profileLook);
     // the figures follow their models (SATURN_CHIBI_MODEL / SATURN_BALL_MODEL / PLANET_CHIBI_MODEL)

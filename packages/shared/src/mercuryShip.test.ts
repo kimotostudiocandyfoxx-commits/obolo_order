@@ -18,7 +18,7 @@ describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
     expect(shipSceneOf('nope').disc).toHaveLength(3);
   });
 
-  it('the home mini (client 2026-12-05): made once per look, the player ship's mini, their painted one only for that look and ship', () => {
+  it("the home mini (client 2026-12-05): made once per look, the player ship's mini, their painted one only for that look and ship", () => {
     expect(mercuryMiniToMake(null, 'L')).toBe(true);
     expect(mercuryMiniToMake({ of: 'L', ship: '01', url: 'u' }, 'L')).toBe(false);
     expect(mercuryMiniToMake({ of: 'L', ship: '01', tries: MERCURY_MINI_TRIES }, 'L')).toBe(false);
