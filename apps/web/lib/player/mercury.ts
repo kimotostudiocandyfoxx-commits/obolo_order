@@ -56,6 +56,31 @@ export function songQueue(
   return [start, ...rest];
 }
 
+/** how many of the songs just played are kept out of the random pick (no immediate repeats) */
+export const RECENT_KEEP = 6;
+
+/**
+ * Client 2026-12-05 (production R48): ⏭, a swipe to the next and a song ending pick a RANDOM song from the OTHER people
+ * on the Mercury home — never the same maker as the one playing, and none of the songs just played. If nobody else has a
+ * song, the same maker's other songs; if there is nothing else at all, null (the song simply plays again).
+ * `rand` is Math.random by default (tests pass their own).
+ */
+export function pickNext(
+  pool: readonly QueueSong[],
+  current: QueueSong | null | undefined,
+  played: readonly QueueSong[],
+  rand: () => number = Math.random,
+): QueueSong | null {
+  const recent = new Set(played.slice(-RECENT_KEEP).map((s) => s.work.id));
+  if (current) recent.add(current.work.id);
+  const others = (fresh: boolean) =>
+    pool.filter((s) => s.maker.id !== current?.maker.id && (!fresh || !recent.has(s.work.id)));
+  const same = pool.filter((s) => s.maker.id === current?.maker.id && s.work.id !== current?.work.id);
+  const from = [others(true), others(false), same].find((l) => l.length > 0);
+  if (!from) return null;
+  return from[Math.min(from.length - 1, Math.floor(rand() * from.length))];
+}
+
 /** the next song (round again after the last) and the previous one (to the last from the first) */
 export const nextIndex = (i: number, n: number) => (n ? (i + 1) % n : 0);
 export const prevIndex = (i: number, n: number) => (n ? (i - 1 + n) % n : 0);

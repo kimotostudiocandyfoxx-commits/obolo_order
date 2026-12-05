@@ -126,6 +126,7 @@ export function Theater({
             lyrics={src.lyrics}
             seconds={src.seconds}
             heading={name}
+            accent="#ff7ad9"
             onBack={onBack}
             onEnded={() => {
               if (now) signalTheater(true, now.id);
@@ -135,7 +136,7 @@ export function Theater({
           />
           {tapHint && (
             <div className="pointer-events-none absolute inset-x-0 top-[calc(18%+env(safe-area-inset-top))] z-[5] text-center" data-testid="theater-tap-hint">
-              <span className="rounded-full bg-black/65 px-4 py-2 text-xs font-bold text-white">再生中にタップすると、止める・もどるが出ます</span>
+              <span className="rounded-full px-4 py-2 text-xs text-white" style={{ fontFamily: "'M PLUS Rounded 1c', sans-serif", fontWeight: 800, letterSpacing: "0.1em", background: "rgba(20,12,40,.55)", border: "1px solid rgba(255,122,217,.5)", boxShadow: "0 0 12px rgba(255,122,217,.3)", backdropFilter: "blur(6px)" }}>再生中にタップすると、止める・もどるが出ます</span>
             </div>
           )}
           {sign && (

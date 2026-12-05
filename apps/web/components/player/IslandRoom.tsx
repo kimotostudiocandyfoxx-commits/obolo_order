@@ -50,7 +50,38 @@ function IslandControls({ playing, color, sec, duration, onPrev, onToggle, onNex
  * behind it; upright on pause), with ⏮ ⏯ ⏭ across their songs, the line being sung, and 〔船で聴く〕 for the full ship
  * player. ← back or a swipe down: the page closes and the song stops.
  */
-export function IslandRoom({ personId, name, mine, works, onBack, discCenter = "spindle", discEffects = "themed" }: { personId: string; name: string; mine: boolean; works: readonly HomeWork[]; onBack: () => void; discCenter?: DiscCenter; discEffects?: DiscEffects }) {
+export interface IslandStripPerson {
+  id: string;
+  name: string;
+  figure: string | null;
+  works: HomeWork[];
+  mine?: boolean;
+  rest?: boolean;
+}
+
+export function IslandRoom({
+  personId,
+  name,
+  mine,
+  works,
+  onBack,
+  discCenter = "spindle",
+  discEffects = "themed",
+  strip,
+  heart,
+}: {
+  personId: string;
+  name: string;
+  mine: boolean;
+  works: readonly HomeWork[];
+  onBack: () => void;
+  discCenter?: DiscCenter;
+  discEffects?: DiscEffects;
+  /** the people on the home in a row at the top (client 2026-12-05: Mercury's person page is the island; tap → their island) */
+  strip?: { people: readonly IslandStripPerson[]; onPick: (id: string) => void };
+  /** the ♡ (推す) of a resident, as the common profile had it */
+  heart?: { on: boolean; toggle: () => void } | null;
+}) {
   const [mounted, setMounted] = useState(false);
   const [size, setSize] = useState({ w: 390, h: 844 });
   useEffect(() => {
@@ -80,6 +111,17 @@ export function IslandRoom({ personId, name, mine, works, onBack, discCenter = "
   const lyrics = q ? (r.song?.lyrics ?? []) : [];
   const cur = currentLine(lyrics, r.sec);
   const line = cur >= 0 ? lyrics[cur]?.text : "";
+  // client 2026-12-05: the song moved on to ANOTHER person's (⏭ / a song ending picks one at random) → the full ship
+  // player opens with them (the island stays this person's); its ← brings the island back with the mini-bar song going on
+  const wasOurs = useRef(false);
+  const nowMaker = r.queue[r.i]?.maker.id ?? null;
+  useEffect(() => {
+    if (ours) wasOurs.current = true;
+    else if (wasOurs.current && nowMaker && nowMaker !== personId) {
+      wasOurs.current = false;
+      radio.show();
+    }
+  }, [ours, nowMaker, personId]);
   // the record in front follows the song playing
   useEffect(() => {
     if (!q) return;
@@ -91,8 +133,10 @@ export function IslandRoom({ personId, name, mine, works, onBack, discCenter = "
     const w = songs[k];
     if (!w) return;
     const order = [...songs.slice(k), ...songs.slice(0, k)];
+    // client 2026-12-05: ⏭ picks a random song of ANOTHER person on the home (the pool), this person's own when alone
+    const others = (strip?.people ?? []).filter((p) => p.id !== personId).map((p) => ({ id: p.id, name: p.name, rel: (p.mine ? "own" : "stranger") as HomeRel, works: p.works }));
     radio.start(
-      songQueue([{ id: personId, name, rel, works: order }], { work: w, maker: { id: personId, name, rel } }),
+      songQueue([{ id: personId, name, rel, works: order }, ...others], { work: w, maker: { id: personId, name, rel } }),
       (x) => getApi().planetSong(x.id),
     );
     // the island shows the record itself; the full ship player opens only with 〔船で聴く〕
@@ -261,11 +305,45 @@ export function IslandRoom({ personId, name, mine, works, onBack, discCenter = "
           ←
         </button>
         {!land && (
-          <b className="flex-1 truncate pr-10 text-center text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 2px 10px #000, 0 0 18px ${tint(glow, 0.7)}` }} data-testid="island-title">
+          <b className={`flex-1 truncate text-center text-lg tracking-wide ${heart ? "" : "pr-10"}`} style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 2px 10px #000, 0 0 18px ${tint(glow, 0.7)}` }} data-testid="island-title">
             {title}
           </b>
         )}
+        {heart && (
+          <button
+            type="button"
+            onClick={heart.toggle}
+            aria-label={heart.on ? "推しをはずす" : "推す"}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[17px]"
+            style={{ color: heart.on ? "#ff7fb4" : "#fff", background: "rgba(255,255,255,.08)", border: `1px solid ${tint(glow, 0.55)}`, boxShadow: `0 0 12px ${tint(glow, heart.on ? 0.5 : 0.25)}`, backdropFilter: "blur(6px)" }}
+            data-testid="island-heart"
+            data-on={heart.on ? "1" : "0"}
+          >
+            {heart.on ? "♥" : "♡"}
+          </button>
+        )}
       </div>
+
+      {/* client 2026-12-05: the people on the home in a row (as the profile had it) — a tap opens their island */}
+      {strip && strip.people.length > 1 && (
+        <div
+          className="absolute z-30 flex gap-2 overflow-x-auto px-3 pb-1 transition-opacity duration-500"
+          style={{ left: 0, width: land ? areaW : size.w, top: `calc(max(12px, env(safe-area-inset-top)) + ${land ? 44 : 46}px)`, opacity: q ? 0 : 1, pointerEvents: q ? "none" : undefined, scrollbarWidth: "none" }}
+          onPointerDown={(e) => e.stopPropagation()}
+          data-testid="island-strip"
+        >
+          {strip.people.map((p) => (
+            <button key={p.id} type="button" className={`flex w-[54px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="island-strip-person">
+              <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${glow}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
+                {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
+              </span>
+              <span className="w-full truncate text-center text-[10px] text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }}>
+                {p.mine ? "じぶん" : p.name}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* upright: the song playing — its title and the line being sung under the record, the controls at the bottom */}
       {!land && q && (
@@ -309,25 +387,47 @@ export function IslandRoom({ personId, name, mine, works, onBack, discCenter = "
             </>
           ) : (
             <>
-              <span className="text-sm text-white/80" style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.1em" }}>
-                {songs.length ? `レコードをタップして聴こう（${songs.length}曲）` : "まだ曲がありません"}
-              </span>
-              {/* landscape: the same records in a row here too (the pier's far end is cropped in landscape) */}
-              <div className="-mx-2 flex gap-4 overflow-x-auto px-2 pt-1 pb-2" data-testid="island-panel-records">
-                {songs.map((w, k) => (
-                  <button key={w.id} type="button" className="flex w-[108px] shrink-0 flex-col items-center gap-1.5" onClick={() => (setFocus(k), play(k))} data-testid="island-panel-record">
-                    <span
-                      className="block h-[72px] w-[72px] rounded-full p-[5px]"
-                      style={{ background: "repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 0.6px, transparent 0.8px 2px), radial-gradient(circle, #16161b, #08080b)", boxShadow: `0 6px 14px rgba(0,0,0,.6), 0 0 12px ${tint(glow, 0.35)}, inset 0 0 0 1px rgba(255,255,255,.12)` }}
-                    >
-                      <span className="block h-full w-full overflow-hidden rounded-full">{w.thumbUrl ? <img src={w.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : null}</span>
-                    </span>
-                    <span className="w-full truncate text-center text-[12px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 8px ${tint(glow, 0.5)}` }}>
-                      {w.title}
-                    </span>
-                  </button>
-                ))}
+              {/* client 2026-12-05: the idle panel full and intentional — the owner on their boat, their newest song big, all records */}
+              <div className="flex items-center gap-3" data-testid="island-panel-owner">
+                <span className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-full" style={{ background: `radial-gradient(circle at 50% 70%, ${tint(glow, 0.45)}, rgba(255,255,255,.04) 70%)`, border: `1px solid ${tint(glow, 0.5)}`, boxShadow: `0 0 14px ${tint(glow, 0.35)}` }}>
+                  <img src={mini.src} alt="" className="absolute inset-0 h-full w-full object-contain p-0.5" draggable={false} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.14em" }}>
+                    {mine ? "あなたの島" : name}
+                  </span>
+                  <span className="block truncate text-[12px] text-white/60" style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.1em" }}>
+                    {songs.length ? `${songs.length}曲のレコード` : "まだ曲がありません"}
+                  </span>
+                </span>
               </div>
+              {songs.length > 0 && (
+                <button type="button" className="flex items-center gap-4 rounded-2xl p-2 text-left" style={{ background: "rgba(255,255,255,.05)", border: `1px solid ${tint(glow, 0.28)}` }} onClick={() => (setFocus(songs.length - 1), play(songs.length - 1))} data-testid="island-panel-latest">
+                  <span className="block h-[88px] w-[88px] shrink-0 rounded-full p-[6px]" style={{ background: "repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 0.6px, transparent 0.8px 2px), radial-gradient(circle, #16161b, #08080b)", boxShadow: `0 6px 16px rgba(0,0,0,.6), 0 0 16px ${tint(glow, 0.45)}, inset 0 0 0 1px rgba(255,255,255,.12)` }}>
+                    <span className="block h-full w-full overflow-hidden rounded-full">{songs[songs.length - 1].thumbUrl ? <img src={songs[songs.length - 1].thumbUrl!} alt="" className="h-full w-full object-cover" draggable={false} /> : null}</span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] text-white/65" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.2em" }}>いちばん新しい曲</span>
+                    <b className="mt-0.5 block truncate text-[19px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.05em", textShadow: `0 0 14px ${tint(glow, 0.6)}` }}>{songs[songs.length - 1].title}</b>
+                    <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px]" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.12em", background: "rgba(255,255,255,.08)", border: `1px solid ${tint(glow, 0.6)}`, boxShadow: `0 0 10px ${tint(glow, 0.3)}` }}>▶ 聴く</span>
+                  </span>
+                </button>
+              )}
+              {/* landscape: all the records (the pier's far end is cropped in landscape) */}
+              {songs.length > 1 && (
+                <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pt-1 pb-1" data-testid="island-panel-records">
+                  {songs.map((w, k) => (
+                    <button key={w.id} type="button" className="flex w-[84px] shrink-0 flex-col items-center gap-1.5" onClick={() => (setFocus(k), play(k))} data-testid="island-panel-record">
+                      <span className="block h-[66px] w-[66px] rounded-full p-[5px]" style={{ background: "repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 0.6px, transparent 0.8px 2px), radial-gradient(circle, #16161b, #08080b)", boxShadow: `0 6px 14px rgba(0,0,0,.6), 0 0 12px ${tint(glow, 0.35)}, inset 0 0 0 1px rgba(255,255,255,.12)` }}>
+                        <span className="block h-full w-full overflow-hidden rounded-full">{w.thumbUrl ? <img src={w.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : null}</span>
+                      </span>
+                      <span className="w-full truncate text-center text-[12px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 8px ${tint(glow, 0.5)}` }}>
+                        {w.title}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </>
           )}
         </div>

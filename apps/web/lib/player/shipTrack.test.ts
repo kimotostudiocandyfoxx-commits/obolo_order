@@ -2,16 +2,15 @@ import { describe, expect, it } from "vitest";
 import { dragOutcome, easeOut, rubber, slideAt, trackSlots } from "./shipTrack";
 
 describe("the ships' track (client 2026-12-05: smooth swipes)", () => {
-  it("keeps the middle song, its neighbours and ±2 for preloading, each song once", () => {
+  it("keeps the middle song, its neighbours and ±2 for preloading — a straight line (what was played, then the next pick)", () => {
     expect(trackSlots(0, 1)).toEqual([{ k: 0, at: 0 }]);
     expect(trackSlots(0, 2)).toEqual([{ k: 0, at: 0 }, { k: 1, at: 1 }]);
-    expect(trackSlots(0, 3).map((s) => s.at)).toEqual([-1, 0, 1]);
+    expect(trackSlots(0, 3).map((s) => s.at)).toEqual([0, 1, 2]);
     expect(trackSlots(4, 6)).toEqual([
       { k: 2, at: -2 },
       { k: 3, at: -1 },
       { k: 4, at: 0 },
       { k: 5, at: 1 },
-      { k: 0, at: 2 },
     ]);
   });
   it("a slide at rest: the middle one bright and on top, its neighbours shaded with their records faded", () => {

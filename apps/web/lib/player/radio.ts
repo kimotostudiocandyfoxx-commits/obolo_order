@@ -3,12 +3,14 @@
 import type { PlanetSongView } from "@obolo/shared";
 import { useSyncExternalStore } from "react";
 import { trackMedia } from "@/lib/planetTemplate/sfx";
-import { nextIndex, prevGoesBack, prevIndex, type QueueSong } from "./mercury";
+import { pickNext, prevGoesBack, type QueueSong } from "./mercury";
 
 /**
  * Mercury's song player (client 2026-12-04): one song playing at a time for the whole Mercury home, kept outside the
  * player screen so it goes on under the home's mini-bar when the player is closed; leaving Mercury stops it (stop()).
- * The queue (lib/player/mercury.ts songQueue) plays on by itself: a song that ends brings the next.
+ * Client 2026-12-05 (production R48): the queue is what has been played, plus the next song picked ahead (so its ship
+ * already peeks at the side): ⏭ / a swipe / a song ending go to a random song of ANOTHER person on the home (pickNext,
+ * from the pool songQueue gives), ⏮ goes back through what was played.
  */
 export interface RadioState {
   queue: QueueSong[];
@@ -22,6 +24,8 @@ export interface RadioState {
   duration: number | null;
   /** the full player is showing (else the mini-bar, when something is queued) */
   open: boolean;
+  /** every song the next one may be picked from (the songs on the home) */
+  pool: QueueSong[];
 }
 
 type Load = (w: QueueSong["work"]) => Promise<PlanetSongView | null>;
@@ -35,6 +39,7 @@ const EMPTY: RadioState = {
   sec: 0,
   duration: null,
   open: false,
+  pool: [],
 };
 let state: RadioState = EMPTY;
 const subs = new Set<() => void>();
@@ -74,10 +79,18 @@ function el(): HTMLAudioElement {
   return a;
 }
 
+/** the song after `i` picked ahead (once), so the next ship is already there */
+function ensureAhead(i: number) {
+  if (i < state.queue.length - 1 || !state.pool.length) return;
+  const pick = pickNext(state.pool, state.queue[i], state.queue);
+  if (pick) set({ queue: [...state.queue, pick] });
+}
+
 async function playAt(i: number) {
+  if (!state.queue.length) return;
+  const k = Math.max(0, Math.min(state.queue.length - 1, i));
+  ensureAhead(k);
   const n = state.queue.length;
-  if (!n) return;
-  const k = ((i % n) + n) % n;
   const my = ++token;
   const a = el();
   a.pause();
@@ -85,7 +98,7 @@ async function playAt(i: number) {
   const song = await songOf(state.queue[k]);
   if (my !== token) return;
   // the one after it, ready
-  void songOf(state.queue[nextIndex(k, n)]);
+  if (k + 1 < n) void songOf(state.queue[k + 1]);
   set({ song });
   const url = song?.url || state.queue[k].work.url;
   if (!url) return radio.next();
@@ -96,13 +109,20 @@ async function playAt(i: number) {
 
 export const radio = {
   /** play `queue` from its first song, the full player showing (the tap that opened it lets the sound play) */
-  start(queue: QueueSong[], loader: Load, openProfile?: (personId: string) => void) {
+  start(queue: QueueSong[], loader: Load, openProfile?: (personId: string) => void, pool?: QueueSong[]) {
     load = loader;
     profile = openProfile ?? null;
-    set({ queue, open: true });
+    // the first song, then random songs of the other people (the rest of `queue`, or `pool`, is what they are picked from)
+    set({ queue: queue.slice(0, 1), pool: pool ?? queue, open: true });
     void playAt(0);
   },
-  next: () => void playAt(nextIndex(state.i, state.queue.length)),
+  /** the song that ⏭ will play (picked ahead), or null */
+  upcoming: (): QueueSong | null => state.queue[state.i + 1] ?? null,
+  next() {
+    if (state.i + 1 < state.queue.length) return void playAt(state.i + 1);
+    // nothing else to play: the same song again
+    void playAt(state.i).then(() => undefined);
+  },
   /** a ship next to the middle one tapped: that song */
   goTo: (i: number) => void playAt(i),
   /** the maker's profile: the player closes (the song goes on under the mini-bar) and the profile opens */
@@ -114,7 +134,8 @@ export const radio = {
   canOpenProfile: () => !!profile,
   prev() {
     if (!prevGoesBack(state.sec)) return radio.seek(0);
-    void playAt(prevIndex(state.i, state.queue.length));
+    if (state.i === 0) return radio.seek(0);
+    void playAt(state.i - 1);
   },
   toggle() {
     const a = el();

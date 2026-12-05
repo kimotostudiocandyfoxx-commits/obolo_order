@@ -1,6 +1,7 @@
 'use client';
 
 import { demoGame, spellFrom, type GameView, type HomeWork } from '@obolo/shared';
+import { GlowButton, MAGIC_ROUND, MAGIC_SERIF, NextIcon, PlayPauseIcon, SeekBar, tint as glowTint } from './controls';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { GameFrame } from '@/components/atelier/GamePlay';
@@ -192,7 +193,8 @@ function PlaceBar({ name, onBack, glow }: { name: string; onBack: () => void; gl
     <div className="pt-safe absolute inset-x-0 top-0 z-[10] flex items-center gap-2 bg-gradient-to-b from-black/70 to-transparent px-3 pb-6 pt-3">
       <button
         type="button"
-        className="rounded-full border border-white/40 bg-black/50 px-4 py-1.5 text-sm font-black text-white"
+        className="rounded-full px-4 py-1.5 text-[13px] text-white"
+        style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.1em', background: 'rgba(255,255,255,.08)', border: `1px solid ${glowTint(glow, 0.55)}`, boxShadow: `0 0 12px ${glowTint(glow, 0.3)}, inset 0 0 8px rgba(255,255,255,.08)`, backdropFilter: 'blur(8px)' }}
         onClick={(e) => {
           e.stopPropagation();
           onBack();
@@ -201,7 +203,7 @@ function PlaceBar({ name, onBack, glow }: { name: string; onBack: () => void; gl
       >
         ← もどる
       </button>
-      <div className="min-w-0 flex-1 truncate pr-14 text-center text-sm font-black text-white" style={{ textShadow: `0 0 10px ${glow}` }}>
+      <div className="min-w-0 flex-1 truncate pr-14 text-center text-[15px] text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glow}, 0 1px 4px #000` }}>
         {name}
       </div>
     </div>
@@ -227,44 +229,33 @@ function RadioStation({ planet, list, maker, name, onBack }: { planet: PlacePlan
       tint="#2a1020"
       onBack={onBack}
       onEnded={() => next?.()}
+      accent={PLACES[planet].glow}
       controls={(c) => radioControls(c, next)}
     />
   );
 }
 
-/** Venus's controls on a tap: pause / go on in the middle, ⏭ the maker's next show */
+/** Venus's controls on a tap: pause / go on in the middle, ⏭ the maker's next show — the shared glass controls (client 2026-12-05) */
 function radioControls(c: PlayerControls, next: (() => void) | null): ReactNode {
-  const btn = 'flex items-center justify-center rounded-full border border-white/50 bg-black/55 text-white';
+  const color = c.accent ?? '#ffb3d9';
   return (
-    <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-5">
-      <button
-        type="button"
-        aria-label={c.ended ? 'もう一度' : c.playing ? '止める' : '続ける'}
-        className={`${btn} h-16 w-16 text-2xl`}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (c.ended) c.replay();
-          else c.toggle();
-        }}
-        data-testid="radio-toggle"
-      >
-        {c.ended ? '↻' : c.playing ? '❚❚' : '▶'}
-      </button>
-      {next && (
-        <button
-          type="button"
-          aria-label="次の番組"
-          className={`${btn} h-12 w-12 text-lg`}
-          onClick={(e) => {
-            e.stopPropagation();
-            next();
-          }}
-          data-testid="radio-next"
-        >
-          ⏭
-        </button>
-      )}
-    </div>
+    <>
+      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-5" onClick={(e) => e.stopPropagation()}>
+        <GlowButton label={c.ended ? 'もう一度' : c.playing ? '止める' : '続ける'} color={color} size={68} primary breathing={c.playing} onPress={() => (c.ended ? c.replay() : c.toggle())} testId="radio-toggle">
+          {c.ended ? <span className="text-2xl">↻</span> : <PlayPauseIcon playing={c.playing} size={28} />}
+        </GlowButton>
+        {next && (
+          <GlowButton label="次の番組" color={color} size={50} onPress={next} testId="radio-next">
+            <NextIcon />
+          </GlowButton>
+        )}
+      </div>
+      {c.duration ? (
+        <div className="pb-safe absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-5 pt-8 pb-4" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+          <SeekBar sec={c.sec} duration={c.duration} color={color} onSeek={c.seek} playing={c.playing} testId="radio-progress" />
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -344,6 +335,8 @@ function Library({ planet, list, name, onBack }: { planet: PlacePlanet; list: Ho
   const p = book.pages[Math.min(page, book.pages.length - 1)];
   const go = (d: 1 | -1) => setPage((x) => Math.max(0, Math.min(book.pages.length - 1, x + d)));
   const swipe = useRef<number | null>(null);
+  // the page arrows: a small round button in the book's gold (client 2026-12-05)
+  const pageBtn = { color: '#3a2a14', background: 'radial-gradient(circle at 35% 30%, #fff8e6, #ead6a6)', border: '1px solid #c9a75a', boxShadow: '0 1px 3px rgba(0,0,0,.25), 0 0 8px rgba(201,167,90,.35)' };
   return (
     <div className="absolute inset-0 overflow-hidden" data-testid="library">
       <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${def.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#0a1430' }} />
@@ -363,23 +356,23 @@ function Library({ planet, list, name, onBack }: { planet: PlacePlanet; list: Ho
         data-testid="book-reader"
         data-page={page + 1}
       >
-        <div className="truncate border-b border-[#c9a75a]/60 px-4 py-2 text-center text-[15px] font-black">{book.title}</div>
+        <div className="truncate border-b border-[#c9a75a]/60 px-4 py-2 text-center text-[16px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.06em' }}>{book.title}</div>
         {p.pic && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.pic} alt="" draggable={false} className="aspect-square w-full object-cover" />
         )}
-        <div className="min-h-[5.5em] overflow-y-auto whitespace-pre-wrap px-5 py-3 text-[15px] leading-relaxed" data-testid="book-text">
+        <div className="min-h-[5.5em] overflow-y-auto whitespace-pre-wrap px-5 py-3 text-[15px] leading-relaxed" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600 }} data-testid="book-text">
           {p.text}
         </div>
         <div className="flex items-center justify-between border-t border-[#c9a75a]/60 px-3 py-2 text-sm font-black">
-          <button type="button" className="rounded-full px-3 py-1 disabled:opacity-30" disabled={page === 0} onClick={() => go(-1)} aria-label="前のページ" data-testid="book-prev">
-            ◀
+          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-25" style={pageBtn} disabled={page === 0} onClick={() => go(-1)} aria-label="前のページ" data-testid="book-prev">
+            <span className="block rotate-180"><NextIcon size={14} /></span>
           </button>
-          <span className="text-xs">
+          <span className="text-xs tabular-nums" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700 }}>
             {page + 1} / {book.pages.length}
           </span>
-          <button type="button" className="rounded-full px-3 py-1 disabled:opacity-30" disabled={page >= book.pages.length - 1} onClick={() => go(1)} aria-label="次のページ" data-testid="book-next">
-            ▶
+          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-25" style={pageBtn} disabled={page >= book.pages.length - 1} onClick={() => go(1)} aria-label="次のページ" data-testid="book-next">
+            <NextIcon size={14} />
           </button>
         </div>
         {/* a cast member reads their own book aloud, page by page */}

@@ -110,6 +110,17 @@ export interface TemplateHooks {
   warm?: (w: HomeWork) => void;
   /** drawn over the home while it is open (Mercury: the song player and its mini-bar, client 2026-12-04) */
   overlay?: ReactNode;
+  /**
+   * the person's page in place of the common profile (client 2026-12-05, production R48: Mercury's person page IS their
+   * island — the old beach with records on stands must never show)
+   */
+  profileRoom?: (o: {
+    person: ProfilePerson;
+    people: ProfilePerson[];
+    onPick: (id: string) => void;
+    onBack: () => void;
+    heart: { on: boolean; toggle: () => void } | null;
+  }) => ReactNode;
   /** a person's own drawing on the home in place of their figure picture (Mercury: their ship with their DJ, client 2026-12-04); null: the usual figure */
   personFigure?: (p: HomePerson, i: number) => ReactNode | null;
 }
@@ -704,14 +715,17 @@ export function PlanetTemplateHome({
         {!firstVisit && (
           <button
             type="button"
-            className={s.place}
+            className={cfg.placeMark ? s.placeMark : s.place}
             style={{
               left: `${cfg.place.x * 100}%`,
               top: `${cfg.place.y * 100}%`,
             }}
             onClick={() => openProfile(own.id)}
             aria-label={`${own.name}の場所`}
-          />
+            data-testid="own-place"
+          >
+            {cfg.placeMark && <span className={s.placeLabel}>{cfg.placeMark.label}</span>}
+          </button>
         )}
         {!firstVisit && cfg.placeArm && (
           <button
@@ -883,7 +897,13 @@ export function PlanetTemplateHome({
           openProfile={openProfile}
         />
       )}
-      {profile && (
+      {profile && hooks.profileRoom && (() => {
+        const who = profilePeople.find((p) => p.id === profile) ?? profilePeople[0];
+        return who
+          ? hooks.profileRoom({ person: who, people: profilePeople, onPick: setProfile, onBack: closeProfile, heart: heart?.(who) ?? null })
+          : null;
+      })()}
+      {profile && !hooks.profileRoom && (
         <Profile
           planet={planet}
           people={profilePeople}

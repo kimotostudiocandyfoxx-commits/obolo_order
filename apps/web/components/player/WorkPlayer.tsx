@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { CONTROL_KEYFRAMES, GlowButton, MAGIC_ROUND, MAGIC_SERIF, PlayPauseIcon, SeekBar, tint as glowTint } from './controls';
 import { bandLayout, lyricWindow, type LyricLine, type Rect } from '@/lib/player/bands';
 
 /**
@@ -29,6 +30,10 @@ export interface PlayerControls {
   toggle: () => void;
   /** from the start again */
   replay: () => void;
+  /** jump to a second (the shared glowing bar; client 2026-12-05) */
+  seek?: (sec: number) => void;
+  /** the glow colour of the controls (the planet's / the work's) */
+  accent?: string;
 }
 export interface WorkPlayerProps {
   /** a film; with `loopVideo` a silent loop under `audio` */
@@ -65,6 +70,8 @@ export interface WorkPlayerProps {
   onSwipe?: (dir: 1 | -1) => void;
   /** the place's own picture behind the bands instead of the work blurred (Venus's radio booth, client 2026-12-04) */
   ground?: string | null;
+  /** the glow colour of the buttons, the bar and the titles (client 2026-12-05: every planet's player matches Mercury's) */
+  accent?: string;
 }
 
 /** the buttons hide again this long after a tap */
@@ -72,7 +79,7 @@ const UI_HIDE_MS = 3200;
 
 const box = (r: Rect): CSSProperties => ({ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h });
 
-export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, title, maker, lyrics = [], seconds, tint = '#1b1030', heading, onBack, onEnded, controls = marsControls, className = '', style, clock: outer, bandB, onSwipe, ground }: WorkPlayerProps) {
+export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, title, maker, lyrics = [], seconds, tint = '#1b1030', heading, onBack, onEnded, controls = marsControls, className = '', style, clock: outer, bandB, onSwipe, ground, accent }: WorkPlayerProps) {
   // with the sound kept outside, the player plays no song of its own (a film still loops under it)
   const audio = outer ? null : ownAudio;
   const root = useRef<HTMLDivElement>(null);
@@ -157,6 +164,14 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
       .catch(() => setBlocked(true));
   };
 
+  const seekIn = (t: number) => {
+    const els = [vid.current, aud.current].filter(Boolean) as HTMLMediaElement[];
+    els.forEach((e) => {
+      e.currentTime = t;
+    });
+    setSec(t);
+  };
+  const seek = outer ? outer.seek : seekIn;
   const toggle = outer ? outer.toggle : toggleIn;
   const replay = outer ? outer.replay : replayIn;
   // a swipe sideways (not a tap): previous / next
@@ -179,6 +194,8 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
     setEnded(true);
     onEnded?.();
   };
+  const accentC = accent ?? '#cdb8ff';
+  const pill: CSSProperties = { fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.1em', background: 'rgba(255,255,255,.08)', border: `1px solid ${glowTint(accentC, 0.55)}`, boxShadow: `0 0 12px ${glowTint(accentC, 0.3)}, inset 0 0 8px rgba(255,255,255,.08)`, backdropFilter: 'blur(8px)' };
   const sq = lay.square;
   const titleSize = Math.max(16, Math.min(28, (lay.a ? Math.min(lay.a.w, 600) : 390) / 14));
 
@@ -238,10 +255,10 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
       {/* band A: the title and who made it */}
       {lay.a && (
         <div style={box(lay.a)} className="pointer-events-none flex flex-col items-center justify-center gap-1 px-5 text-center text-white" data-testid="band-a">
-          <div className="line-clamp-2 font-black leading-tight [text-shadow:0_2px_8px_rgba(0,0,0,.7)]" style={{ fontSize: titleSize }}>
+          <div className="line-clamp-2 leading-tight" style={{ fontSize: titleSize, fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.05em', textShadow: `0 2px 8px rgba(0,0,0,.7), 0 0 16px ${glowTint(accentC, 0.55)}` }}>
             {title}
           </div>
-          {maker && <div className="text-[13px] font-bold opacity-80 [text-shadow:0_1px_4px_rgba(0,0,0,.8)]">{maker}</div>}
+          {maker && <div className="text-[12px] opacity-85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.16em', textShadow: '0 1px 4px rgba(0,0,0,.8)' }}>{maker}</div>}
         </div>
       )}
 
@@ -253,7 +270,7 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
           ) : (
             <div className="flex flex-col gap-1.5" data-testid="band-lyrics">
               {words.lines.map((l, i) => (
-                <div key={`${sec > 0 ? Math.floor(sec) : 0}-${i}-${l}`} className={`font-bold leading-snug [text-shadow:0_1px_6px_rgba(0,0,0,.8)] ${i === 0 ? 'text-[17px] opacity-100' : 'text-[14px] opacity-60'}`}>
+                <div key={`${sec > 0 ? Math.floor(sec) : 0}-${i}-${l}`} className={`leading-snug ${i === 0 ? 'text-[17px] opacity-100' : 'text-[14px] opacity-60'}`} style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, textShadow: i === 0 ? `0 1px 6px rgba(0,0,0,.8), 0 0 12px ${glowTint(accentC, 0.6)}` : '0 1px 6px rgba(0,0,0,.8)' }}>
                   {l}
                 </div>
               ))}
@@ -273,7 +290,7 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
           {onBack ? (
             <button
               type="button"
-              className="rounded-full border border-white/40 bg-black/50 px-4 py-1.5 text-sm font-black text-white"
+              className="rounded-full px-4 py-1.5 text-[13px] text-white" style={pill}
               onClick={(e) => {
                 e.stopPropagation();
                 onBack();
@@ -285,10 +302,10 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
           ) : (
             <span />
           )}
-          {heading && <div className="min-w-0 flex-1 truncate text-center text-sm font-black text-white/90">{heading}</div>}
+          {heading && <div className="min-w-0 flex-1 truncate text-center text-[14px] text-white/95" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glowTint(accentC, 0.6)}` }}>{heading}</div>}
           <button
             type="button"
-            className="rounded-full border border-white/40 bg-black/50 px-4 py-1.5 text-sm font-black text-white"
+            className="rounded-full px-4 py-1.5 text-[13px] text-white" style={pill}
             onClick={(e) => {
               e.stopPropagation();
               setBands((b) => !b);
@@ -298,20 +315,25 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
             {bands ? '絵だけ' : '帯つき'}
           </button>
         </div>
-        {(video || audio || outer) && controls({ playing, ended, blocked, sec, duration: seconds ?? clock()?.duration ?? null, toggle, replay })}
+        {(video || audio || outer) && controls({ playing, ended, blocked, sec, duration: seconds ?? clock()?.duration ?? null, toggle, replay, seek, accent: accentC })}
       </div>
+      <style>{CONTROL_KEYFRAMES}</style>
     </div>
   );
 }
 
-/** Mars (and the default): pause / play again in the middle, 〔もう一度〕 once it has ended — no other buttons */
+/**
+ * Mars (and the default): pause / play again in the middle, 〔もう一度〕 once it has ended — client 2026-12-05: the same
+ * glass controls as Mercury's (a glowing round ⏯, a slim glowing bar you can drag at the bottom)
+ */
 export function marsControls(c: PlayerControls): ReactNode {
-  const btn = 'absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/55 text-white';
+  const color = c.accent ?? '#cdb8ff';
   if (c.ended)
     return (
       <button
         type="button"
-        className={`${btn} px-6 py-3 text-base font-black`}
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full px-6 py-3 text-[15px] text-white"
+        style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.14em', background: 'rgba(255,255,255,.09)', border: `1px solid ${glowTint(color, 0.65)}`, boxShadow: `0 0 18px ${glowTint(color, 0.4)}, inset 0 0 10px rgba(255,255,255,.1)`, backdropFilter: 'blur(8px)' }}
         onClick={(e) => {
           e.stopPropagation();
           c.replay();
@@ -323,19 +345,21 @@ export function marsControls(c: PlayerControls): ReactNode {
     );
   return (
     <>
-      <button
-        type="button"
-        aria-label={c.playing ? '止める' : '続ける'}
-        className={`${btn} h-16 w-16 text-2xl`}
-        onClick={(e) => {
-          e.stopPropagation();
-          c.toggle();
-        }}
-        data-testid="player-toggle"
-      >
-        {c.playing ? '❚❚' : '▶'}
-      </button>
-      {c.blocked && <div className="absolute inset-x-0 top-[62%] text-center text-xs font-bold text-white/80">タップすると、音が出ます</div>}
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" onClick={(e) => e.stopPropagation()} data-testid="player-toggle-wrap">
+        <GlowButton label={c.playing ? '止める' : '続ける'} color={color} size={68} primary breathing={c.playing} onPress={c.toggle} testId="player-toggle">
+          <PlayPauseIcon playing={c.playing} size={28} />
+        </GlowButton>
+      </div>
+      {c.duration ? (
+        <div className="pb-safe absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-5 pt-8 pb-4" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+          <SeekBar sec={c.sec} duration={c.duration} color={color} onSeek={c.seek} playing={c.playing} testId="player-progress" />
+        </div>
+      ) : null}
+      {c.blocked && (
+        <div className="absolute inset-x-0 top-[62%] text-center text-xs text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: '0.1em' }}>
+          タップすると、音が出ます
+        </div>
+      )}
     </>
   );
 }

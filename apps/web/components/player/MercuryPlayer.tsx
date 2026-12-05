@@ -413,10 +413,8 @@ export function MercuryPlayer() {
       moved.current = null;
       return;
     }
-    const n = r.queue.length;
-    if (n < 2) return;
-    if (r.i === (prev + 1) % n) track.current?.from(1);
-    else if (r.i === (prev - 1 + n) % n) track.current?.from(-1);
+    if (r.i === prev + 1) track.current?.from(1);
+    else if (r.i === prev - 1) track.current?.from(-1);
   }, [r.i, r.queue.length]);
   if (!mounted || !r.open || !q) return null;
   const title = r.song?.title || q.work.title || "";
@@ -430,14 +428,15 @@ export function MercuryPlayer() {
   const trackW = land ? Math.min(size.w * 0.5, size.h * (9 / 16)) : size.w;
   // the track moves on to the next (+1) / previous (−1) song, then the song changes (its scene is already in place)
   const goStep = (dir: -1 | 1) => {
-    if (n < 2) return;
-    const k = (r.i + dir + n) % n;
+    const k = r.i + dir;
+    if (k < 0 || k >= n) return;
     track.current?.settle(dir, () => {
       moved.current = k;
       radio.goTo(k);
     });
   };
-  const canStep = (dir: -1 | 1) => n >= 3 || (n === 2 && dir === 1);
+  // client 2026-12-05: forward to the random next pick, back through what was played
+  const canStep = (dir: -1 | 1) => (dir === 1 ? r.i + 1 < n : r.i > 0);
   // a swipe: the scenes follow the finger left / right and ease on to the next / previous ship; down closes to the mini-bar
   const begin = (e: React.PointerEvent, lyrics = false) => {
     const t = performance.now();

@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   currentLine,
   nextIndex,
+  pickNext,
   prevGoesBack,
   prevIndex,
+  RECENT_KEEP,
   scrollFor,
   songQueue,
+  type QueueSong,
 } from "./mercury";
 
 const w = (id: string, url = `/s/${id}.mp3`) =>
@@ -68,5 +71,26 @@ describe("Mercury player: the lyrics in time", () => {
     expect(scrollFor([0, 40, 80], [30, 30, 50], 2, 200)).toBe(80 + 25 - 76);
     expect(scrollFor([0, 40], [30, 30], -1, 100)).toBe(15 - 38);
     expect(scrollFor([], [], 0, 100)).toBe(0);
+  });
+});
+
+describe("Mercury player: ⏭ picks another person's song at random (client 2026-12-05)", () => {
+  const q = (id: string, maker: string): QueueSong => ({ work: w(id), maker: { id: maker, name: maker, rel: "stranger" } });
+  const pool = [q("a1", "a"), q("a2", "a"), q("b1", "b"), q("b2", "b"), q("c1", "c")];
+  it("never the same maker as the one playing", () => {
+    for (let r = 0; r < 1; r += 0.05) expect(pickNext(pool, pool[0], [pool[0]], () => r)?.maker.id).not.toBe("a");
+  });
+  it("none of the songs just played", () => {
+    const played = [pool[2], pool[0]];
+    for (let r = 0; r < 1; r += 0.05) expect(pickNext(pool, pool[0], played, () => r)?.work.id).not.toBe("b1");
+  });
+  it("relaxes the no-repeat rule when every other song was just played, then falls back to the same maker", () => {
+    expect(pickNext(pool, pool[0], pool, () => 0)?.maker.id).not.toBe("a");
+    const solo = [q("s1", "s"), q("s2", "s")];
+    expect(pickNext(solo, solo[0], [solo[0]], () => 0)?.work.id).toBe("s2");
+    expect(pickNext([solo[0]], solo[0], [solo[0]], () => 0)).toBeNull();
+  });
+  it("keeps only the last few out", () => {
+    expect(RECENT_KEEP).toBeGreaterThan(2);
   });
 });

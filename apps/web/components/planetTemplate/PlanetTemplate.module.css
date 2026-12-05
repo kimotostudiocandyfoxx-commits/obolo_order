@@ -62,6 +62,61 @@
   animation: ring 2.4s ease-out infinite;
 }
 
+/* client 2026-12-05: your place as a lantern glow on the shore (Mercury) — a warm light that breathes, a small glass label */
+.placeMark {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.placeMark::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 228, 160, 0.95) 0%, rgba(255, 196, 110, 0.55) 35%, rgba(255, 170, 80, 0) 72%);
+  filter: blur(1px);
+  animation: placeBreath 2.8s ease-in-out infinite;
+}
+.placeLabel {
+  position: absolute;
+  right: 18px;
+  top: 100%;
+  transform: translateY(-8px);
+  white-space: nowrap;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #fff6e0;
+  background: rgba(20, 24, 48, 0.42);
+  border: 1px solid rgba(255, 220, 160, 0.45);
+  box-shadow: 0 0 10px rgba(255, 200, 120, 0.35);
+  backdrop-filter: blur(4px);
+  text-shadow: 0 0 6px rgba(255, 210, 140, 0.8);
+}
+@keyframes placeBreath {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .placeMark::before {
+    animation: none;
+  }
+}
+
 /* 3-1 the figures */
 .fig {
   position: absolute;

@@ -2,15 +2,16 @@
 
 import type { HomeWork, PlanetSongView } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { IslandRoom } from '@/components/player/IslandRoom';
 import { MercuryRadioLayer } from '@/components/player/MercuryPlayer';
 import { MiniBoat, SHIP_KEYFRAMES } from '@/components/player/ShipArt';
 import { miniLookOf } from '@/lib/player/ship';
+import { castMercuryWorks, castOfWork } from '@/lib/planetTemplate/castWorks';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { songQueue } from '@/lib/player/mercury';
 import { radio, useRadio } from '@/lib/player/radio';
 import { PIER_PATH, SHIP_FRONT } from '@/lib/planetTemplate/mercury';
 import type { TemplateHooks } from '../PlanetTemplateHome';
-import type { ProfileMiddleSlot } from '../Profile';
 import type { OpenWork, WorkOpener } from '../WorkView';
 import { SongStage } from './SongStage';
 import m from './Mercury.module.css';
@@ -111,24 +112,17 @@ export function mercuryOpener(load: (w: HomeWork) => Promise<PlanetSongView | nu
   return MercuryOpen;
 }
 
-/** 02 §4 the beach: the person's records standing on stands in a row (scroll sideways); the one playing spins */
-export const mercuryBeach: ProfileMiddleSlot = ({ person, open, current }) =>
-  person.works.length ? (
-    <div className={m.beach} data-testid="beach">
-      {person.works.map((w, j) => {
-        const d = 128 + (j % 3) * 20;
-        return (
-          <button key={w.id} type="button" className={`${m.rec} ${current === w.id ? m.on : ''}`} onClick={() => open(w)} aria-label={w.title || 'きょく'}>
-            <span className={m.dk} style={{ width: d, height: d, backgroundImage: w.thumbUrl ? `url(${w.thumbUrl})` : undefined }} />
-            <span className={m.stand} />
-            <span className={m.t2}>{w.title}</span>
-          </button>
-        );
-      })}
-    </div>
-  ) : (
-    <div className={m.none}>まだ、ここには曲がないよ</div>
-  );
+/**
+ * a resident's island has all their songs (client 2026-12-05: their first and the further DJ songs), even when the home
+ * only carries their newest one
+ */
+function islandWorks(works: HomeWork[]): HomeWork[] {
+  const c = castOfWork(works.find((w) => castOfWork(w)?.planet === 'mercury'))?.cast;
+  if (!c) return works;
+  const all = castMercuryWorks(c, works[0]?.rel ?? 'stranger', works[0]?.flownAt ?? new Date().toISOString());
+  const seen = new Set(works.map((w) => w.id));
+  return [...works, ...all.filter((w) => !seen.has(w.id))];
+}
 
 /**
  * 水星's hooks for the common template (handoff 02): the opener (§2 / §3 / §4) and the beach (§4); the sky (06) is
@@ -138,7 +132,19 @@ export const mercuryBeach: ProfileMiddleSlot = ({ person, open, current }) =>
 export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView | null> }): TemplateHooks {
   return {
     opener: mercuryOpener(o.load),
-    profileMiddle: mercuryBeach,
+    // client 2026-12-05 (production R48): a person's page on Mercury is their island (IslandRoom), never the old beach
+    profileRoom: ({ person, people, onPick, onBack, heart }) => (
+      <IslandRoom
+        key={person.id}
+        personId={person.id}
+        name={person.name}
+        mine={!!person.mine}
+        works={islandWorks(person.works)}
+        onBack={onBack}
+        strip={{ people: people.map((p) => ({ ...p, figure: miniLookOf(p.id, p.works[0]?.author, p.works[0] ?? null).src, works: islandWorks(p.works) })), onPick }}
+        heart={heart}
+      />
+    ),
     overlay: (
       <>
         <style>{SHIP_KEYFRAMES}</style>

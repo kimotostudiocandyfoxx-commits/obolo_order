@@ -37,6 +37,11 @@ export interface PlanetTemplateConfig {
   art: { home: string; view: string; profile: string };
   /** your place on the backdrop (fractions of the 9:16 picture), back right; tapped → your profile */
   place: { x: number; y: number };
+  /**
+   * how your place is shown: the default pulsing ring, or (client 2026-12-05, Mercury's night sea where the old house is
+   * gone) a soft lantern glow on the shore with a small glass label, so it reads as a place, not a stray ring
+   */
+  placeMark?: { label: string } | null;
   /** 3-1 / 3-2: how the figures move and how many float at once (Mercury: the ships' sea lanes, 02 §1) */
   motion: FigureMotion;
   /** 3-2: where a figure may stay (Mercury: the sea only) */
@@ -78,7 +83,8 @@ export interface PlanetTemplateConfig {
 const PLACE: Record<HomePlanet, [number, number]> = {
   saturn: [0.72, 0.52],
   jupiter: [0.74, 0.62],
-  mercury: [MHOUSE.x, MHOUSE.y],
+  // client 2026-12-05: the castle on the right shore of the night sea (the old house island is gone from the art)
+  mercury: [0.855, 0.425],
   mars: [0.79, 0.54],
   venus: [0.72, 0.38],
   uranus: [0.8, 0.48],
@@ -126,6 +132,7 @@ const OWN: Partial<Record<HomePlanet, Partial<Omit<PlanetTemplateConfig, 'planet
     openLook: { scale: 1.65, blur: 5, bright: 0.55 },
     play: { path: PIER_PATH, untilDone: true, night: true, fireworks: true, fireflies: false, dance: MHOUSE, danceAs: 'dance', doneLine: ALL_HEARD },
     sky: skyOf('mercury'),
+    placeMark: { label: 'じぶんの島' },
   },
   // 04 土星: not the rows — eight kororins hop on the record floor with depth (your own among them); a tap pops one where
   // it is (the home stays); ▶ you fall onto the record and the kororins ride its groove (the first talks at ~2.3 s)

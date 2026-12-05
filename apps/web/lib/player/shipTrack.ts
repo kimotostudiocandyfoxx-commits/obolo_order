@@ -15,16 +15,13 @@ export const TRACK_SETTLE_MS = 340;
 /** the slides kept on the track: the middle song (0), its neighbours (±1) and, for preloading, ±2 — each song once */
 export function trackSlots(i: number, n: number): { k: number; at: number }[] {
   if (n <= 0) return [];
-  const wrap = (x: number) => ((x % n) + n) % n;
+  // client 2026-12-05: the queue is what was played plus the next pick — a straight line, no wrapping round
   const out: { k: number; at: number }[] = [];
-  const seen = new Set<number>();
-  for (const at of [0, 1, -1, 2, -2]) {
-    const k = wrap(i + at);
-    if (seen.has(k)) continue;
-    seen.add(k);
-    out.push({ k, at });
+  for (const at of [-2, -1, 0, 1, 2]) {
+    const k = i + at;
+    if (k >= 0 && k < n) out.push({ k, at });
   }
-  return out.sort((a, b) => a.at - b.at);
+  return out;
 }
 
 /** one slide's look at a drag offset `dx` (px) on a track of spacing `s` (px) */
