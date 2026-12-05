@@ -3,8 +3,8 @@
 import type { HomeWork, PlanetSongView } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MercuryRadioLayer } from '@/components/player/MercuryPlayer';
-import { ShipArt, SHIP_KEYFRAMES } from '@/components/player/ShipArt';
-import { shipLookOf } from '@/lib/player/ship';
+import { MiniBoat, SHIP_KEYFRAMES } from '@/components/player/ShipArt';
+import { miniLookOf } from '@/lib/player/ship';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { songQueue } from '@/lib/player/mercury';
 import { radio, useRadio } from '@/lib/player/radio';
@@ -150,19 +150,19 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
 }
 
 /**
- * client 2026-12-04: a person on the Mercury home is their ship — the same as in the song player (their day-2 planet's
- * ship in their colour), small, with their DJ figure at the booth and their newest song's jacket on the sail; costs
- * nothing per song (no picture is painted for it)
+ * client 2026-12-05 (水星のホーム, decided): a person on the Mercury home is their MINI — a cute deformed version of their
+ * player ship with them DJing at its booth (lib/player/ship miniLookOf), bobbing with a small wake and a soft glow of the
+ * ship's light colour; the boat a little bigger than the chibi. Costs nothing per song.
  */
-/** a home ship's width against the home's figure slot (104 px): ×1.4 ≈ 145 px at the middle lane on a phone */
-export const HOME_SHIP_SCALE = 1.4;
+/** a home mini's width against the home's figure slot (104 px): ×1.3 ≈ 135 px at the middle lane on a phone */
+export const HOME_SHIP_SCALE = 1.3;
 
 export function mercuryShip(p: HomePerson): ReactNode {
   const w = p.works[0];
-  // client 2026-12-04: bigger than the home's figure slot (a few ships readable on a phone; the lanes' sizes keep the depth)
+  const delay = -((p.id.length * 7) % 30) / 10;
   return (
     <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2" style={{ width: `${HOME_SHIP_SCALE * 100}%` }}>
-      <ShipArt look={shipLookOf(p.id, w?.author, null, w)} jacket={w?.thumbUrl ?? null} className="w-full" testid="home-ship" />
+      <MiniBoat look={miniLookOf(p.id, w?.author, w)} className="w-full" testid="home-ship" delay={delay} />
     </div>
   );
 }

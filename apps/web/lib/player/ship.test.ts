@@ -1,18 +1,9 @@
-import { HOME_SHIPS, HOME_SHIP_SAILS, SHIP_CATALOG, SHIP_SCENES, shipOfLook, type HomeWork } from "@obolo/shared";
+import { SHIP_CATALOG, SHIP_SCENES, shipOfLook, type HomeWork } from "@obolo/shared";
 import { describe, expect, it } from "vitest";
-import { CAST_SCENES, CAST_SHIPS, castScenePicture, castShipPicture, catalogPicture, coverBox, nightTint, sceneOf, sceneOfSong, scenePicture, shipLookOf, shipsAround, squareToQuad } from "./ship";
+import { CAST_SCENES, castMiniPicture, castScenePicture, coverBox, miniLookOf, miniPicture, sceneOf, sceneOfSong, scenePicture, shipsAround, squareToQuad } from "./ship";
 
 const work = (id: string, author: Partial<HomeWork["author"]> = {}): HomeWork =>
   ({ id, kind: "planet_post", author: { id: author.id ?? "u1", name: "x", ...author }, rel: "stranger", text: "", url: null, flownAt: "2026-12-04T00:00:00Z" }) as HomeWork;
-
-const hslOf = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  const s = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1));
-  return { s, l };
-};
 
 describe("Mercury ship scenes (client 2026-12-05, 水星の船): each person's own painted scene in the player", () => {
   it("a member's own painted scene of their look (the feed's author.ship), its record's place and glow", () => {
@@ -42,25 +33,20 @@ describe("Mercury ship scenes (client 2026-12-05, 水星の船): each person's o
   });
 });
 
-describe("the Mercury home (for now: the ships of before, until the client picks the home pattern)", () => {
-  it("a member: their home catalog ship, empty (a painted scene is not a cut-out)", () => {
-    const a = shipLookOf("u1", { ship: { ship: "03", url: "https://m/ship.webp" }, shipColour: "pink" });
-    expect(HOME_SHIPS).toContain(a.ship);
-    expect(a).toMatchObject({ src: catalogPicture(a.ship), painted: false, sail: HOME_SHIP_SAILS[a.ship] });
-    expect(a.colour).toMatch(/^#[0-9a-f]{6}$/);
+describe("the Mercury home's minis (client 2026-12-05): a cute deformed mini of the player ship with them DJing", () => {
+  it("a member: their painted mini of their look, on the same ship as their player scene", () => {
+    const a = miniLookOf("u1", { ship: { ship: "03", url: "https://m/ship.webp" }, mini: { ship: "03", url: "https://m/mini.webp" } });
+    expect(a).toMatchObject({ ship: "03", src: "https://m/mini.webp", painted: true, colour: SHIP_SCENES["03"].glow });
   });
-  it("a resident's own painted home ship", () => {
-    for (const [k, v] of Object.entries(CAST_SHIPS)) expect(HOME_SHIPS, k).toContain(v.ship);
-    expect(shipLookOf("cast-gari", null)).toMatchObject({ ship: "11", src: castShipPicture("gari"), painted: true });
+  it("not painted yet: the empty mini of their ship (never a pasted figure, never someone else)", () => {
+    expect(miniLookOf("u2", { ship: { ship: "11", url: "https://m/s.webp" }, mini: { ship: "11", url: null } })).toMatchObject({ ship: "11", src: miniPicture("11"), painted: false });
+    const c = miniLookOf("u9", null);
+    expect(c).toMatchObject({ ship: shipOfLook("u9", null), src: miniPicture(shipOfLook("u9", null)), painted: false });
+    // a mini of another ship than the player scene is not shown
+    expect(miniLookOf("u3", { ship: { ship: "11", url: null }, mini: { ship: "03", url: "https://m/x.webp" } })).toMatchObject({ ship: "11", painted: false });
   });
-  it("a colour stays rich and readable at night; white and black stay neutral", () => {
-    for (const c of ["#F2C94C", "#6CC6EE", "#2F5BD3", "#ffeeff"]) {
-      const { s, l } = hslOf(nightTint(c));
-      if (c !== "#ffeeff") expect(s).toBeGreaterThanOrEqual(0.5);
-      expect(l).toBeGreaterThanOrEqual(0.29);
-      expect(l).toBeLessThanOrEqual(0.87);
-    }
-    expect(hslOf(nightTint("#000000")).l).toBeGreaterThanOrEqual(0.29);
+  it("a resident's / KIMORIN's / MIKIE's own mini, on their player ship", () => {
+    expect(miniLookOf("cast-gari", null)).toMatchObject({ ship: CAST_SCENES.gari, src: castMiniPicture("gari"), painted: true });
   });
   it("the jacket is warped onto the sail: the square's corners land on the sail patch's four corners", () => {
     const quad: [number, number][] = [[30, 40], [210, 55], [200, 240], [25, 215]];
