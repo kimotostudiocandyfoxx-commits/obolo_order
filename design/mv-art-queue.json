@@ -38323,19 +38323,1050 @@
       "always": false,
       "refs": [],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: the glass entrance of a modern entertainment-company audition building at night, wide stone steps, a tall pillar beside the doors, warm light spilling from the lobby, wet pavement reflecting city neon, no signs with letters. No text, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-01-wide",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind the judges' table (the backs of three judges' heads and their microphones blurred in the foreground): on the stage in a white spotlight circle, RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) sings and dances full out, mid-move, ponytail flying. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-02-sing",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, slight low angle: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) singing with all her strength into a headset microphone, sweat on her temples, eyes shining, stage lights flaring behind her. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-03-dance",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE FULL SHOT: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) hitting the last pose of her dance, one arm thrust up, breathing hard, the LED wall blazing behind her. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-04-table",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT from the stage toward the judges' table: the three judges seated at a long black table: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) in the middle, JUDGE B (an East Asian man in his mid-40s, black cap worn backwards, black round glasses, short beard, loose black blazer over a white T-shirt) on the left, JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) on the right; they watch closely, score sheets and water bottles on the table, blue and magenta rim light. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-05-judgeb",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: JUDGE B (an East Asian man in his mid-40s, black cap worn backwards, black round glasses, short beard, loose black blazer over a white T-shirt) at the judges' table, leaning back with an impressed little smile, nodding. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-06-rina",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) on the stage right after singing, out of breath, sweat shining, a huge earnest smile, hands pressed together in thanks. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-07-judgea",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) at the judges' table, arms folded, giving a single slow approving nod, stern face softening slightly. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-08-judgec",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) at the judges' table, speaking into his microphone with a friendly host smile, holding blank cue cards. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-10-09-bow",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) bowing deeply on the stage in the spotlight, her ponytail falling forward, desperate and determined. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-11-01-wait",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/ch-contestants.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-wait.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT in the dark contestants' waiting area: young audition contestants sitting on a row of black folding chairs; in the middle RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) sits stiffly, glancing sideways, a big blank monitor glowing blue on the wall. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-11-02-no5",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-passer-a.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE FULL SHOT on the audition stage: CONTESTANT No.5 (a strikingly handsome 20-year-old East Asian man with styled silver-ash hair, black sleeveless stage top, silver chain) dances flawlessly, frozen mid-spin in a sharp pose, sparkling sweat, light beams exploding behind him; overwhelming star aura. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-11-03-glance",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-wait.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) in the dim waiting area, eyes narrowed in a calculating side-glance, a tiny confident smirk, blue monitor light on her face. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-11-04-call",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) at the judges' table, turning toward the side of the stage and calling the next contestant into his microphone. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-11-05-door",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT of a tall black stage-side door slowly opening, bright white light pouring out through the gap and haze rolling in; inside the light, only the dark silhouette of a small figure in a long coat with a high bun. No face visible. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-12-01-walk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. DRAMATIC LOW-ANGLE TRACKING SHOT: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) walks slowly and coolly across the black stage toward the spotlight circle, the long coat swaying, haze and light beams behind her. There is only ONE woman in the picture. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-12-02-faces",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/ch-contestants.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-wait.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT in the waiting area: the young contestants on folding chairs all turn their heads at once, mouths falling open in disbelief; RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) among them, frozen. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-12-03-center",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL SHOT from the judges' side: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) stands perfectly still in the centre of the white spotlight circle on the huge black stage, hands in her coat pockets, small against the giant LED wall. There is only ONE woman on the stage. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-12-04-close",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage, speaking calmly with an amused confident half-smile, stage lights reflected in her sunglasses. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-12-05-stunned",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT: the three judges seated at a long black table: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) in the middle, JUDGE B (an East Asian man in his mid-40s, black cap worn backwards, black round glasses, short beard, loose black blazer over a white T-shirt) on the left, JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) on the right; all three frozen, staring, JUDGE C's cue cards slipping from his fingers. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-01-still",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER SHOT from behind JUDGE A's silver head at the judges' table: far away on the stage, MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) stands motionless in the spotlight while music plays, not moving at all. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-02-angry",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) half rising from his chair at the judges' table, pointing at the stage, shouting angrily. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-03-nolyrics",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage, chin slightly raised, answering with a cool, unbothered calm. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-04-judgeb",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: JUDGE B (an East Asian man in his mid-40s, black cap worn backwards, black round glasses, short beard, loose black blazer over a white T-shirt) at the judges' table pushing up his round glasses, baffled, leaning forward. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-05-nodance",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage, slowly shaking her head once, hands still in her coat pockets, a faint smile. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-06-judgec",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) at the judges' table, completely lost, holding his blank cue cards, sweat on his forehead. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-07-drop",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EPIC WIDE SHOT, THE DROP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) stands still in the centre of the stage while the whole hall explodes with sound: the LED wall flares white and magenta, every light beam fires at once, a visible shockwave of wind blasts outward from the stage, her long coat and the pearls whipping in the wind, haze blown away. Only ONE woman on the stage. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-08-blown",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT: the three judges seated at a long black table: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) in the middle, JUDGE B (an East Asian man in his mid-40s, black cap worn backwards, black round glasses, short beard, loose black blazer over a white T-shirt) on the left, JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) on the right, all three blown back in their chairs by a blast of sound wind, hair and ties flying, score sheets swirling into the air, eyes wide. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-13-09-shh",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage raising one finger to her lips, 'shh', calm and commanding, the blazing LED wall behind her. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-14-01-slam",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) standing up and slamming both palms on the judges' table, furious, water bottles jumping. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-14-02-push",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SLOW PUSH-IN CLOSE-UP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage, the stage lights moving across her sunglasses, speaking with quiet, sharp conviction. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-14-03-rina",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-wait.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) at the edge of the stage wings in the dark, eyes going wide as if struck, lips parted, a realisation dawning. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-14-04-profile",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PROFILE MEDIUM CLOSE-UP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage seen from the side, light beams crossing behind her, speaking, a glint on her pearls. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-14-05-studio",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WARM FLASHBACK SHOT at night: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) (without the coat, in the loose black knit top and pearls, sunglasses on) in her small home music studio, sitting at a desk full of synthesizers, a laptop and big monitor speakers, grinning happily, headphones around her neck, colourful glowing gear. Only ONE woman. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-14-06-smile",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage, a wide, warm, fearless smile, as if laughing at death itself. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-15-01-low",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME LOW-ANGLE SHOT from the stage floor: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) towering like a legend, the giant LED wall and a crown of light beams above her, coat edges glowing. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-15-02-silent",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT: the three judges seated at a long black table: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) in the middle, JUDGE B (an East Asian man in his mid-40s, black cap worn backwards, black round glasses, short beard, loose black blazer over a white T-shirt) on the left, JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) on the right, all three completely silent, mouths slightly open, papers scattered on the table. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-15-03-back",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage: her small figure in the long wine-red coat, seen from the back, facing the judges' table far away, a huge spotlight cone around her. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-15-04-idol",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, slight low angle: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage, declaring with absolute certainty, a single tear of light flaring on her sunglasses. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-16-01-host",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) snapping back to reality, fumbling his microphone, flustered. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-16-02-terms",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) on the stage calmly holding up one hand with her fingers spread, stating her terms with a deadpan smile. Only ONE woman. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-16-03-uproar",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT: the three judges seated at a long black table: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) in the middle, JUDGE B (an East Asian man in his mid-40s, black cap worn backwards, black round glasses, short beard, loose black blazer over a white T-shirt) on the left, JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) on the right in an uproar, JUDGE A red-faced, JUDGE B laughing in disbelief, JUDGE C clutching his head. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-17-01-empty",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-wait.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT in the waiting area: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) on a folding chair glancing at the EMPTY folding chair beside her, where nobody sits any more. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-17-02-announce",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) standing at the judges' table announcing the results into his microphone, holding a blank card up. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-17-03-shock",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-wait.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) frozen in disbelief, eyes wide, one hand rising to her mouth. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-17-04-two",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-passer-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT on the stage: CONTESTANT No.5 (a strikingly handsome 20-year-old East Asian man with styled silver-ash hair, black sleeveless stage top, silver chain) and RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) standing side by side in the spotlight facing a big TV camera in the foreground, confetti falling. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-17-05-resolve",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) on the stage speaking into the TV camera, eyes glistening, quiet steady resolve, a small honest smile. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-01-exit",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT at night: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) (grey hoodie zipped up, a sports bag on her shoulder) pushing out through the glass doors of the audition building onto wet stone steps, city neon reflected. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-02-pillar",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at night: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) leaning against the tall stone pillar beside the building entrance, hands in her coat pockets, wet pavement glowing with neon, waiting. Only ONE woman. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-03-glassesup",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-face-up.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP at night: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) slowly pushing her cat-eye sunglasses up onto her forehead, her bright sharp warm eyes visible for the first time, a knowing smile, neon light on her face. Only ONE woman. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-04-rina",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP at night: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) on the steps, stunned, looking at someone in front of her, city neon behind. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-05-envelope",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-face-up.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/pr-envelope.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP at night: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable), sunglasses on her forehead, holding out a blank silver envelope toward the camera with one hand, wet neon street behind. Only ONE woman. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-06-leave",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT at night from behind: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) walking away down the wet neon street, the long wine-red coat swaying, one hand touching a small earpiece at her ear. Only ONE woman. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-18-07-glow",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/pr-envelope.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP at night: the hands of RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) holding a blank silver envelope that glows with soft silver light, the light on her face. No text, no letters, no numbers, no logos."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p2-10-01-wide",
+    "mikiemv/d/p2-10-02-sing",
+    "mikiemv/d/p2-10-03-dance",
+    "mikiemv/d/p2-10-04-table",
+    "mikiemv/d/p2-10-05-judgeb",
+    "mikiemv/d/p2-10-06-rina",
+    "mikiemv/d/p2-10-07-judgea",
+    "mikiemv/d/p2-10-08-judgec",
+    "mikiemv/d/p2-10-09-bow",
+    "mikiemv/d/p2-11-01-wait",
+    "mikiemv/d/p2-11-02-no5",
+    "mikiemv/d/p2-11-03-glance",
+    "mikiemv/d/p2-11-04-call",
+    "mikiemv/d/p2-11-05-door",
+    "mikiemv/d/p2-12-01-walk",
+    "mikiemv/d/p2-12-02-faces",
+    "mikiemv/d/p2-12-03-center",
+    "mikiemv/d/p2-12-04-close",
+    "mikiemv/d/p2-12-05-stunned",
+    "mikiemv/d/p2-13-01-still",
+    "mikiemv/d/p2-13-02-angry",
+    "mikiemv/d/p2-13-03-nolyrics",
+    "mikiemv/d/p2-13-04-judgeb",
+    "mikiemv/d/p2-13-05-nodance",
+    "mikiemv/d/p2-13-06-judgec",
+    "mikiemv/d/p2-13-07-drop",
+    "mikiemv/d/p2-13-08-blown",
+    "mikiemv/d/p2-13-09-shh",
+    "mikiemv/d/p2-14-01-slam",
+    "mikiemv/d/p2-14-02-push",
+    "mikiemv/d/p2-14-03-rina",
+    "mikiemv/d/p2-14-04-profile",
+    "mikiemv/d/p2-14-05-studio",
+    "mikiemv/d/p2-14-06-smile",
+    "mikiemv/d/p2-15-01-low",
+    "mikiemv/d/p2-15-02-silent",
+    "mikiemv/d/p2-15-03-back",
+    "mikiemv/d/p2-15-04-idol",
+    "mikiemv/d/p2-16-01-host",
+    "mikiemv/d/p2-16-02-terms",
+    "mikiemv/d/p2-16-03-uproar",
+    "mikiemv/d/p2-17-01-empty",
+    "mikiemv/d/p2-17-02-announce",
+    "mikiemv/d/p2-17-03-shock",
+    "mikiemv/d/p2-17-04-two",
+    "mikiemv/d/p2-17-05-resolve",
+    "mikiemv/d/p2-18-01-exit",
+    "mikiemv/d/p2-18-02-pillar",
+    "mikiemv/d/p2-18-03-glassesup",
+    "mikiemv/d/p2-18-04-rina",
+    "mikiemv/d/p2-18-05-envelope",
+    "mikiemv/d/p2-18-06-leave",
+    "mikiemv/d/p2-18-07-glow"
+  ],
   "only": [
-    "mikiemv/d/ch-judge-a",
-    "mikiemv/d/ch-judge-b",
-    "mikiemv/d/ch-judge-c",
-    "mikiemv/d/ch-rina",
-    "mikiemv/d/ch-passer-a",
-    "mikiemv/d/ch-contestants",
-    "mikiemv/d/bg-aud-stage",
-    "mikiemv/d/bg-aud-table",
-    "mikiemv/d/bg-aud-wait",
-    "mikiemv/d/bg-aud-entrance"
+    "mikiemv/d/p2-10-01-wide",
+    "mikiemv/d/p2-10-02-sing",
+    "mikiemv/d/p2-10-03-dance",
+    "mikiemv/d/p2-10-04-table",
+    "mikiemv/d/p2-10-05-judgeb",
+    "mikiemv/d/p2-10-06-rina",
+    "mikiemv/d/p2-10-07-judgea",
+    "mikiemv/d/p2-10-08-judgec",
+    "mikiemv/d/p2-10-09-bow",
+    "mikiemv/d/p2-11-01-wait",
+    "mikiemv/d/p2-11-02-no5",
+    "mikiemv/d/p2-11-03-glance",
+    "mikiemv/d/p2-11-04-call",
+    "mikiemv/d/p2-11-05-door",
+    "mikiemv/d/p2-12-01-walk",
+    "mikiemv/d/p2-12-02-faces",
+    "mikiemv/d/p2-12-03-center",
+    "mikiemv/d/p2-12-04-close",
+    "mikiemv/d/p2-12-05-stunned",
+    "mikiemv/d/p2-13-01-still",
+    "mikiemv/d/p2-13-02-angry",
+    "mikiemv/d/p2-13-03-nolyrics",
+    "mikiemv/d/p2-13-04-judgeb",
+    "mikiemv/d/p2-13-05-nodance",
+    "mikiemv/d/p2-13-06-judgec",
+    "mikiemv/d/p2-13-07-drop",
+    "mikiemv/d/p2-13-08-blown",
+    "mikiemv/d/p2-13-09-shh",
+    "mikiemv/d/p2-14-01-slam",
+    "mikiemv/d/p2-14-02-push",
+    "mikiemv/d/p2-14-03-rina",
+    "mikiemv/d/p2-14-04-profile",
+    "mikiemv/d/p2-14-05-studio",
+    "mikiemv/d/p2-14-06-smile",
+    "mikiemv/d/p2-15-01-low",
+    "mikiemv/d/p2-15-02-silent",
+    "mikiemv/d/p2-15-03-back",
+    "mikiemv/d/p2-15-04-idol",
+    "mikiemv/d/p2-16-01-host",
+    "mikiemv/d/p2-16-02-terms",
+    "mikiemv/d/p2-16-03-uproar",
+    "mikiemv/d/p2-17-01-empty",
+    "mikiemv/d/p2-17-02-announce",
+    "mikiemv/d/p2-17-03-shock",
+    "mikiemv/d/p2-17-04-two",
+    "mikiemv/d/p2-17-05-resolve",
+    "mikiemv/d/p2-18-01-exit",
+    "mikiemv/d/p2-18-02-pillar",
+    "mikiemv/d/p2-18-03-glassesup",
+    "mikiemv/d/p2-18-04-rina",
+    "mikiemv/d/p2-18-05-envelope",
+    "mikiemv/d/p2-18-06-leave",
+    "mikiemv/d/p2-18-07-glow"
   ]
 }
