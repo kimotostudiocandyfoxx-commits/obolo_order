@@ -1775,3 +1775,9 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - She takes her sunglasses off at the very end (entrance scene), mirroring MIKIE.
 - Voice: a Fish Audio elderly female voice plus a demon effect added locally (pitch down, octave/fifth-down layers, echo), sample #2.
 - The old prj_* MV work folders were deleted from the scratchpad, as the user approved.
+
+## 広告 第8稿（第2部の追加）
+- オーディションは生配信されている設定にする。番組名は架空の「NEXT STAGE オーディション LIVE」。本物の配信サービスの名前・ロゴ・画面は使わない。コメント・視聴数・集計画面はプログラムで重ねる。
+- 結末：合格はNo.5とリナ。ただし最高同時視聴数とコメント数の1位は、歌わず踊らない98歳のミサコ。最後に急上昇1位の画面も入れる。
+- ミサコの台詞を追加：「若さを売りにしてるんじゃないわ。老いを売りにしてるのよ」（年齢を責められた返し）／「私は踊る側じゃないわ。踊らせる側よ」（→ 人差し指を天に向けてドロップ）／「歌う人は歌手よ。アーティストはアートをする人」（審査員Bの割り込みへの返し）／「若くて、顔が可愛くて…それで視聴者は夢を見れるのかしら」「歌うことも踊ることもできない98歳の私が、夢を見せるのよ」。
+- まず削らずに足した版（約9分30秒）で作る。
