@@ -2,7 +2,18 @@ import type { GeneratedImage, ImageProvider } from '@obolo/ai';
 import { MERCURY_MINI_KEY, MERCURY_MINI_STORED, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_STORED, MERCURY_SHIP_TRIES, SHIP_SCENES, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { miniStored, sceneStored, skyChanged } from './mercury-ship';
+import { miniPasses, miniStored, sceneStored, skyChanged } from './mercury-ship';
+
+describe('the mini check (client 2026-12-05: the boat must be kept, not swapped for a plain tub)', () => {
+  it('passes one front-facing DJ on the reference boat with no box; fails a lost boat, a box or no DJ; no answer passes', () => {
+    expect(miniPasses({ dj: true, box: false, boat: true })).toBe(true);
+    expect(miniPasses({ dj: true, box: false })).toBe(true);
+    expect(miniPasses({ dj: true, box: false, boat: false })).toBe(false);
+    expect(miniPasses({ dj: true, box: true, boat: true })).toBe(false);
+    expect(miniPasses({ dj: false, box: false, boat: true })).toBe(false);
+    expect(miniPasses(null)).toBe(true);
+  });
+});
 import { MercuryShipService } from './mercury-ship.service';
 
 const W = 576;

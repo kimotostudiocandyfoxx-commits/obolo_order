@@ -1,7 +1,7 @@
 import { PLANET_HOMES, type HomePlanet } from '@obolo/shared';
 import { anywhere, PLAY_HOLD_MS, PLAY_INTRO_MS, type AllowedArea } from './layout';
 import { ALL_SEEN, JTREE, PORCH_HOLD_MS, PORCH_INTRO_MS, PORCH_PATH } from './jupiter';
-import { ALL_HEARD, HOME_SEA, MHOUSE, PIER_PATH, sailMotion, seaOnly, shipStandIn } from './mercury';
+import { ALL_HEARD, harbourMotion, HOME_SEA, MHOUSE, PIER_PATH, seaOnly, shipStandIn } from './mercury';
 import { driftMotion, type FigureMotion } from './motion';
 import { ALL_SEEN_FIVE, FIVE_HOLD_MS, FIVE_PLANETS, type FivePlanet } from './five';
 import { ALL_HEARD as KORORIN_ALL_HEARD, DROP_MS, firstVoiceMs, floorMotion, NEEDLE, TONEARM } from './saturn';
@@ -120,7 +120,7 @@ const OWN: Partial<Record<HomePlanet, Partial<Omit<PlanetTemplateConfig, 'planet
   },
   // 02 水星: seven ships on the sea lanes (MSLOT), on the sea only; a song opens with a deep zoom; ▶ is the pier at night
   mercury: {
-    motion: sailMotion(HOME_SEA),
+    motion: harbourMotion(HOME_SEA),
     allowed: seaOnly(HOME_SEA),
     standIn: shipStandIn,
     openLook: { scale: 1.65, blur: 5, bright: 0.55 },

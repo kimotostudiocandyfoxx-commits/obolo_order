@@ -10,7 +10,7 @@ import type { JobPayloads, JobQueue } from '../infra/queue';
 import { CUTOUT_MODEL, MERCURY_MINI_IMAGES, MERCURY_SHIP_IMAGES, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { lookMini, lookShip, miniStored, sceneStored, skyChanged } from './mercury-ship';
+import { lookMini, lookShip, miniPasses, miniStored, sceneStored, skyChanged } from './mercury-ship';
 
 /** above this share of the record's patch of sky changed, something is where the record floats (or the framing moved) */
 const SKY_CHANGED_MAX = 0.12;
@@ -210,8 +210,8 @@ export class MercuryShipService {
         const img = await this.miniPainter.generate(MERCURY_MINI_PROMPT, n, [ref, who]);
         const cut = await this.cutModel.remove(img);
         const kept = await miniStored(cut.data);
-        const seen = kept ? await lookMini(kept, this.cfg?.GEMINI_API_KEY) : null;
-        if (!kept || (seen && (!seen.dj || seen.box))) {
+        const seen = kept ? await lookMini(kept, this.cfg?.GEMINI_API_KEY, undefined, boat.data) : null;
+        if (!kept || !miniPasses(seen)) {
           this.log.warn(`mini of ${p.userId} on ${ship}: check failed (${kept ? 'vision ' + JSON.stringify(seen) : 'not a clean cut'}) (${n + 1}/${MERCURY_MINI_TRIES})`);
           continue;
         }

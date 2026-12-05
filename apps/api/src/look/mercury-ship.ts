@@ -127,10 +127,20 @@ export async function miniStored(png: Buffer): Promise<Buffer | null> {
  * DJ booth ON a small boat, facing the viewer (client 2026-12-05: never DJing sideways), and no square box / background
  * patch around it. Never throws: null when it cannot answer.
  */
-export async function lookMini(pic: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL): Promise<{ dj: boolean; box: boolean } | null> {
+export interface MiniSeen {
+  dj: boolean;
+  box: boolean;
+  /** client 2026-12-05: the reference boat is kept (klein sometimes swaps it for a plain round tub or a bare booth) */
+  boat?: boolean;
+}
+/** a mini passes when one character DJs on it, no box is left and (when asked) the reference boat is kept; no answer: pass */
+export const miniPasses = (seen: MiniSeen | null): boolean => !seen || (seen.dj && !seen.box && seen.boat !== false);
+
+export async function lookMini(pic: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL, boatRef?: Buffer): Promise<MiniSeen | null> {
   if (!apiKey) return null;
   try {
     const jpg = await sharp(pic).flatten({ background: { r: 18, g: 32, b: 70 } }).resize(384, 384, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
+    const ref = boatRef ? await sharp(boatRef).flatten({ background: { r: 18, g: 32, b: 70 } }).resize(256, 256, { fit: 'inside' }).jpeg({ quality: 80 }).toBuffer() : null;
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
@@ -140,22 +150,30 @@ export async function lookMini(pic: Buffer, apiKey: string | undefined, model = 
             role: 'user',
             parts: [
               { inlineData: { mimeType: 'image/jpeg', data: jpg.toString('base64') } },
-              { text: 'A cut-out picture on a dark blue backdrop. dj: is there exactly one small cartoon character standing on a small boat behind a DJ booth / turntable, facing the viewer (its face toward the camera, not turned sideways along the boat)? box: is there a visible square or rectangular patch of a different background colour around the boat (a cut-out that kept its background)?' },
+              ...(ref ? [{ text: 'The reference boat (empty):' }, { inlineData: { mimeType: 'image/jpeg', data: ref.toString('base64') } }] : []),
+              {
+                text:
+                  'The first picture is a cut-out on a dark blue backdrop. dj: is there exactly one small cartoon character standing on a small boat behind a DJ booth / turntable, facing the viewer (its face toward the camera, not turned sideways along the boat)? box: is there a visible square or rectangular patch of a different background colour around the boat (a cut-out that kept its background)?' +
+                  (ref ? ' boat: is the boat in the first picture the same boat as the reference (the same hull shape, colours and decorations), not replaced by a plain round tub, a bare DJ booth or a different simpler boat?' : ''),
+              },
             ],
           },
         ],
         generationConfig: {
           temperature: 0,
           responseMimeType: 'application/json',
-          responseSchema: { type: 'OBJECT', properties: { dj: { type: 'BOOLEAN' }, box: { type: 'BOOLEAN' } }, required: ['dj', 'box'] },
+          responseSchema: ref
+            ? { type: 'OBJECT', properties: { dj: { type: 'BOOLEAN' }, box: { type: 'BOOLEAN' }, boat: { type: 'BOOLEAN' } }, required: ['dj', 'box', 'boat'] }
+            : { type: 'OBJECT', properties: { dj: { type: 'BOOLEAN' }, box: { type: 'BOOLEAN' } }, required: ['dj', 'box'] },
         },
       }),
       signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) return null;
     const j = meteredGemini(model, await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    const got = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null') as { dj?: unknown; box?: unknown } | null;
-    return got && typeof got.dj === 'boolean' && typeof got.box === 'boolean' ? { dj: got.dj, box: got.box } : null;
+    const got = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null') as { dj?: unknown; box?: unknown; boat?: unknown } | null;
+    if (!got || typeof got.dj !== 'boolean' || typeof got.box !== 'boolean') return null;
+    return { dj: got.dj, box: got.box, ...(typeof got.boat === 'boolean' ? { boat: got.boat } : {}) };
   } catch {
     return null;
   }

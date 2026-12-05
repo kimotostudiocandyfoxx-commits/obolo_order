@@ -100,6 +100,77 @@ export function sailMotion(sea: Sea = HOME_SEA, startX: (slot: number) => number
   };
 }
 
+/**
+ * Client 2026-12-05 (水星のホーム): the home's mini boats are big enough to read on a phone and spread over the sea with
+ * depth — nine places in three rows (front 2, middle 3, back 4; farther = smaller and higher), filled in an order that
+ * looks spread out with only a few, chosen so that neighbours' boats never overlap (each boat's picture is ~85 % wide and
+ * ~92 % tall of its square). The boats stay at their places and only drift a little (no wrapping round the edges, which
+ * made them bunch at the sides). More people than places wait in the queue and come in when one is opened.
+ * A spot: x (fraction of the width), the boat's bottom (fraction of the height), its size (× the figure slot).
+ */
+export type HarbourSpot = readonly [x: number, bottom: number, size: number, row: 0 | 1 | 2];
+export const HARBOUR_SPOTS: readonly HarbourSpot[] = [
+  [0.5, 0.75, 0.78, 1],
+  [0.27, 0.905, 1, 2],
+  [0.73, 0.905, 1, 2],
+  [0.37, 0.615, 0.58, 0],
+  [0.63, 0.615, 0.58, 0],
+  [0.16, 0.75, 0.78, 1],
+  [0.84, 0.75, 0.78, 1],
+  [0.12, 0.615, 0.58, 0],
+  [0.88, 0.615, 0.58, 0],
+];
+export const HARBOUR_MAX = HARBOUR_SPOTS.length;
+/** the home's figure slot (PlanetTemplateHome .fig: 104 × 120, its centre at the body, the mini 1.6× its width at the bottom) */
+const FIG_W = 104;
+const MINI_W = FIG_W * 1.6;
+/** the screen the spots were laid out for; other screens scale the boats (a landscape phone: smaller, never tiny) */
+export const harbourScale = (W: number, H: number): number => clamp(Math.min(W / 390, H / 844), 0.5, 1.25);
+/** a spot's body (centre y in px) for its boat's bottom: the mini's bottom sits 68 px under the centre, scaled about y + 8 */
+export function harbourPlace(slot: number, W: number, H: number): { x: number; y: number; size: number; row: 0 | 1 | 2 } {
+  const [x, bottom, size0, row] = HARBOUR_SPOTS[((slot % HARBOUR_MAX) + HARBOUR_MAX) % HARBOUR_MAX];
+  const size = size0 * harbourScale(W, H);
+  return { x: x * W, y: bottom * H - 8 - 60 * size, size, row };
+}
+/** a boat's visible box at a place (px), for the no-overlap test */
+export function harbourBox(slot: number, W: number, H: number): { l: number; r: number; t: number; b: number } {
+  const p = harbourPlace(slot, W, H);
+  const w = MINI_W * p.size;
+  const bottom = p.y + 8 + 60 * p.size;
+  return { l: p.x - w * 0.425, r: p.x + w * 0.425, t: bottom - w * 0.92, b: bottom };
+}
+/** how far (px) a boat drifts round its place */
+export const HARBOUR_DRIFT_PX = 7;
+export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
+  const base = sailMotion(sea);
+  return {
+    ...base,
+    max: HARBOUR_MAX,
+    slotRow: (slot) => HARBOUR_SPOTS[slot % HARBOUR_MAX][3],
+    slotSize: (slot) => HARBOUR_SPOTS[slot % HARBOUR_MAX][2],
+    spawn(slot, n, W, H) {
+      const p = harbourPlace(slot, W, H);
+      return makeBody({ x: p.x, y: p.y, cx: p.x / W, cy: p.y / H, lane: p.y / H, size: p.size, row: p.row, i: n, v: 0, flip: false });
+    },
+    step(b, dt, W, H, pace = 1) {
+      if (b.drag) return;
+      b.t += dt * pace;
+      b.x = b.cx * W + Math.sin(b.t * 0.35 + b.i * 1.7) * HARBOUR_DRIFT_PX;
+      b.y = b.cy * H;
+      b.rot = Math.sin(b.t * 0.9 + b.i * 2) * 1.2;
+      b.flip = false;
+    },
+    drop(b, W, H, allowed) {
+      base.drop(b, W, H, allowed);
+      b.size *= harbourScale(W, H) * 0.95;
+      b.cx = b.x / W;
+      b.cy = b.y / H;
+      b.v = 0;
+      b.flip = false;
+    },
+  };
+}
+
 // --- §2 a ship tapped: it comes to the front, the disc, the lyrics, the title --------------------------------------
 
 /** the ship's place in front (fractions of the screen) and its size there (popSh: W·.5, H·.84, ×2.15) */
