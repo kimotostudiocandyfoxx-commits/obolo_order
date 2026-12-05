@@ -561,11 +561,9 @@ export function PlanetTemplateHome({
     setOpened((o) => {
       if (o?.seatN != null) {
         const gone = o.person.id;
-        // Mercury keeps its number: the one opened sails away and the next sails in (sailAway)
-        if (hooks.useLeavers) {
-          setTimeout(() => sailAway([gone]), 200);
-          return null;
-        }
+        // Mercury keeps its number: who was played sails away once the player is closed (hooks.useLeavers → sailAway;
+        // its opener closes at once while the full player stays up, so nothing is done here)
+        if (hooks.useLeavers) return null;
         // the one opened leaves; the next in the queue comes into its slot (nobody left at all: all heard)
         setTimeout(
           () =>
@@ -587,7 +585,7 @@ export function PlanetTemplateHome({
       }
       return null;
     });
-  }, [cfg.play.doneLine, toast, floor, hooks.useLeavers, sailAway]);
+  }, [cfg.play.doneLine, toast, floor, hooks.useLeavers]);
 
   // --- the sky: pinch in (or ctrl + wheel on a computer) goes up; the first visit says how, once (M-R295) ---------
   // M-R395: the story's first Saturn visit flies up too, once the story allows it (story.sky)
