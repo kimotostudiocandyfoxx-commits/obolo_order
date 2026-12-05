@@ -1746,3 +1746,9 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - The popup runs up to 45.13.
 - The gatling stays at 47.63, with the cross-dissolve.
 - The lean cut uses material 1 s later (from 1.8 s into its clip).
+
+## OP v23 (2026-12-05)
+- The pose cuts move one beat earlier: freeze 44.87, fling 45.20, toe 45.53, lean 45.90. The gatling stays at 47.63.
+- Barrels lengthened to 48.70–49.50 and bottles to 49.50–50.27.
+- To make room, the next three cuts are shortened, in their original order: seasoning macro 50.27–51.40, splash 51.40–52.53, kitchen low 52.53–54.40.
+- The user asked to move the macro after the kitchen shot, then withdrew it.
