@@ -13,6 +13,7 @@ import { currentLine, scrollFor, type QueueSong } from "@/lib/player/mercury";
 import { radio, useRadio } from "@/lib/player/radio";
 import { usePersonaColor } from "@/lib/talk/personaColor";
 import { coverBox, sceneOfSong, type SceneLook } from "@/lib/player/ship";
+import { VinylDisc } from "./VinylDisc";
 import { TRACK_SETTLE_MS, TRACK_SPACING, dragOutcome, easeOut, rubber, slideAt, trackSlots } from "@/lib/player/shipTrack";
 import { DISC_SETTLE_MS, settleAt, spinOn } from "@/lib/player/disc";
 import { SHIP_KEYFRAMES } from "./ShipArt";
@@ -162,63 +163,6 @@ function Buttons({
 }
 
 /**
- * the floating record (disc ①): the jacket cut to a circle — no centre hole, no dotted ring, no dark border — spinning
- * while the song plays, a soft neon glow of `glow` behind it fading out
- */
-export function FloatingRecord({ pic, glow, playing, size, chorus = false }: { pic: string | null; glow: string; playing: boolean; size: number | string; chorus?: boolean }) {
-  // client 2026-12-05: spins while playing; on pause it eases back upright (never stops upside down), then spins on
-  const disc = useRef<HTMLDivElement>(null);
-  const angle = useRef(0);
-  useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
-    const from = angle.current;
-    const t0 = last;
-    const tick = (now: number) => {
-      if (playing) {
-        angle.current = spinOn(angle.current, now - last);
-      } else {
-        const t = (now - t0) / DISC_SETTLE_MS;
-        angle.current = settleAt(from, t);
-        if (t >= 1) angle.current = 0;
-      }
-      last = now;
-      if (disc.current) disc.current.style.transform = `rotate(${angle.current}deg)`;
-      if (playing || angle.current !== 0) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
-  return (
-    <div className="relative" style={{ width: size, height: size }} data-testid="mercury-record" data-spinning={playing ? "1" : "0"}>
-      {/* the neon glow behind it (the ship's light colour), breathing with the music */}
-      <div
-        className="pointer-events-none absolute rounded-full"
-        style={{
-          inset: "-34%",
-          background: `radial-gradient(closest-side, ${glow}cc 30%, ${glow}66 52%, ${glow}22 72%, transparent)`,
-          filter: "blur(10px)",
-          animation: playing ? `mercGlow ${chorus ? 1.1 : 2.4}s ease-in-out infinite` : undefined,
-          opacity: playing ? 1 : 0.75,
-        }}
-      />
-      <div
-        ref={disc}
-        className="absolute inset-0 overflow-hidden rounded-full"
-        data-testid="mercury-record-disc"
-        style={{
-          background: glow,
-          boxShadow: `0 0 18px ${glow}aa`,
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {pic && <img src={pic} alt="" className="h-full w-full object-cover" draggable={false} />}
-      </div>
-    </div>
-  );
-}
-
-/**
  * one song's scene on the track: the maker's scene drawn to cover the screen (w×h px), the record floating in its sky; on
  * the middle one a tap on the deck opens their profile. Its parts carry refs so the track can move them each frame.
  */
@@ -241,7 +185,7 @@ function Scene({ look, pic, playing, chorus, w, h, mid, onPerson, parts }: { loo
       </div>
       <div ref={record} className="absolute will-change-transform" style={{ left: box.left + cx * box.width - size / 2, top: box.top + cy * box.height - size / 2 }}>
         <div style={{ animation: "mercFloat 6s ease-in-out infinite" }}>
-          <FloatingRecord pic={pic} glow={look.glow} playing={mid && playing} size={size} chorus={chorus} />
+          <VinylDisc pic={pic} glow={look.glow} playing={mid && playing} size={size} chorus={chorus} ship={look.ship} />
         </div>
       </div>
       {/* the deck (where they DJ): a tap opens their profile */}
@@ -599,7 +543,7 @@ export function MercuryMiniBar() {
         <style>{SHIP_KEYFRAMES + CONTROL_KEYFRAMES}</style>
         {/* a tiny record turning while the song plays, in its ship's glow */}
         <div className="px-1.5">
-          <FloatingRecord pic={pic} glow={glow} playing={r.playing} size={36} />
+          <VinylDisc pic={pic} glow={glow} playing={r.playing} size={36} effects="none" center="spindle" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate text-[14px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, letterSpacing: "0.08em", textShadow: `0 0 10px ${tint(glow, 0.55)}` }}>
