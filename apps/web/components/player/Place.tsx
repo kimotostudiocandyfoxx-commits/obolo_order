@@ -296,7 +296,7 @@ function GameCenter({ planet, list, name, game, onBack }: { planet: PlacePlanet;
         </div>
         <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black ring-2 ring-black">
           {g && g !== 'none' ? (
-            <GameFrame game={g} own={false} className="absolute inset-0" />
+            <GameFrame game={g} own={false} className="h-full w-full" />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center text-center text-sm font-bold text-white/80">{g === 'none' ? 'このゲームは、いまは遊べないみたい' : 'じゅんびちゅう…'}</div>
           )}
