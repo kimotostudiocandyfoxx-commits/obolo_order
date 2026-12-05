@@ -1,25 +1,29 @@
-# UI art — 2026-12-05T02:32:36.901Z
+# UI art — 2026-12-05T02:37:52.456Z
 
-Seedream 5.0 Pro / 21枚 / 約60円
+Seedream 5.0 Pro / 25枚 / 約61円
 
-- ✅ boat-01
-- ✅ boat-02
-- ✅ boat-03
-- ✅ boat-04
-- ✅ boat-06
-- ✅ boat-07
-- ✅ boat-08
-- ✅ boat-09
-- ✅ boat-10
-- ✅ boat-11
-- ✅ boat-12
-- ✅ boat-13
-- ✅ boat-14
-- ✅ boat-16
-- ✅ boat-17
-- ✅ boat-18
-- ✅ boat-19
-- ✅ boat-21
-- ✅ boat-22
-- ✅ boat-23
-- ❌ boat-20: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"f5d1a16d-ede1-4a5e-8faa-c638489749bc"}]
+- ✅ boat-20
+- ✅ cast-bossg
+- ✅ cast-brother
+- ✅ cast-croco
+- ✅ cast-ebi
+- ✅ cast-freezy
+- ✅ cast-gari
+- ✅ cast-hatg
+- ✅ cast-hipokin
+- ✅ cast-ika
+- ✅ cast-kani
+- ✅ cast-kimorin
+- ✅ cast-longg
+- ✅ cast-mikie
+- ✅ cast-monban
+- ✅ cast-onimonk
+- ✅ cast-sapon
+- ✅ cast-shari
+- ✅ cast-sister
+- ✅ cast-uni
+- ✅ test-fox
+- ✅ test-fox18
+- ✅ test-rabbit
+- ✅ test-rabbit09
+- ❌ cast-kaiser: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"0f7f1683-a9c6-4c84-aceb-ae47248d919a"}]
