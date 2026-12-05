@@ -1752,3 +1752,10 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - Barrels lengthened to 48.70–49.50 and bottles to 49.50–50.27.
 - To make room, the next three cuts are shortened, in their original order: seasoning macro 50.27–51.40, splash 51.40–52.53, kitchen low 52.53–54.40.
 - The user asked to move the macro after the kitchen shot, then withdrew it.
+
+## OP v24 (2026-12-05)
+- Title cuts to black at 10.0 s, where MIKIE's "ho ho ho ho" starts.
+- Clock (66.5 s): frozen still; only a drawn red second hand ticks, once per second (local render, mk6/clock_tick.mp4).
+- 0.2 s cross-dissolve from the chorus close-up into the laughing kids shot.
+- Final rooftop: a new back view with the car and MIKIE in true scale (op-u82c), mirrored so the hook and drill sit on her right (op-u82e).
+  - The 720p video came out with only slight camera drift, so a slow digital pull-back (1.25× → 1×) is added on top.
