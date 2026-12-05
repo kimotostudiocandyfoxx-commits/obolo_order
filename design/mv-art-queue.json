@@ -40530,11 +40530,434 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: close view along the tall green chain-link fence of the SAME school rooftop as the reference, at NOON on a clear day: bright blue sky, white clouds, the town rooftops beyond the fence, the concrete floor and the fence's low concrete base in the foreground where someone could sit and lean, short crisp shadows."
+    },
+    {
+      "id": "mikiemv/d/p1-04-leave",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT in a classroom at lunch break: SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) alone, standing up from his desk with a tired face and a sigh, smartphone in one hand, a thin wisp of dark grey smoky haze hovering over his head, turning toward the door. Background empty desks, soft daylight. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-04-follow",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT from behind-side in the classroom: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) walking toward the open classroom door with long strides, her drill foot lifted mid-step, looking ahead toward the corridor, the foreground empty. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-01-wide",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE ESTABLISHING SHOT of the empty school rooftop exactly as the reference, bright noon sunlight, blue sky with white clouds, short crisp shadows; one small figure, SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet), sits alone on the low concrete base of the green fence on the far left, hunched over a smartphone, a thin wisp of dark grey smoky haze hovering over his head. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-02-door",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: the dark door of the grey stairwell hut on the rooftop swings open and MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) steps out onto the rooftop in the doorway, sunlight hitting her, deadpan, the drill foot planted on the threshold. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-03-souta-up",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame: SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) sitting by the rooftop fence, looking up and to the RIGHT with a surprised, wary face, smartphone lowered, the fence and blue sky behind him, bright noon sunlight, blue sky with white clouds, short crisp shadows. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-04-sit",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) dropping down to sit heavily on the low concrete base of the rooftop fence, the drill foot stretched out in front, a little dust puff, facing the camera, deadpan. Nobody else in the frame. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-05-souta-talk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame: SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) sitting by the rooftop fence, looking down at the smartphone in his hands while talking, uncertain and tired, a thin wisp of dark grey smoky haze hovering over his head, bright noon sunlight, blue sky with white clouds, short crisp shadows. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-06-mikie-side",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP in PROFILE facing LEFT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) sitting by the rooftop fence, looking left (off-screen), calm and serious, sunglasses on, the blue sky and the town beyond the fence, bright noon sunlight, blue sky with white clouds, short crisp shadows. Nobody else in the frame. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-07-souta-dream",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) sitting by the rooftop fence, eyes lifted to the sky, a small shy hopeful look while confessing, the haze over his head thinning, wind in his hair, bright noon sunlight, blue sky with white clouds, short crisp shadows. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-08-souta-down",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) sitting by the rooftop fence, head bowed, eyes on the ground, a bitter resigned half-smile, a thin wisp of dark grey smoky haze hovering over his head, bright noon sunlight, blue sky with white clouds, short crisp shadows. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-09-curry",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-bento.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OBJECT SHOT, imagination: a single plate of Japanese curry rice on a plain table in a soft white glowing void, steam rising, many thin glowing arrows from all sides pointing at the plate. No people, no hands. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-10-ramen",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-bento.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OBJECT SHOT, imagination: a steaming bowl of shoyu ramen with chashu, egg and green onion, chopsticks lifting noodles out of it, warm rebellious red-orange light, in a soft void. No faces, only the chopsticks and one hand holding them. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-11-souta-grin",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame: SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) sitting by the rooftop fence, looking to the RIGHT, blinking, surprised, lips parted, the beginning of a small grin, bright noon sunlight, blue sky with white clouds, short crisp shadows. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-12-mikie-front",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) sitting by the rooftop fence, facing the camera, sunglasses on, deadpan and cool, the green fence and blue sky behind, bright noon sunlight, blue sky with white clouds, short crisp shadows. Nobody else in the frame. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-13b-eyes",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) with her sunglasses REMOVED for the first time, her bare eyes visible: calm, warm, piercing dark eyes looking straight into the camera, the chrome hook holding the folded sunglasses down by her chin, bright noon sunlight, blue sky with white clouds, short crisp shadows. Nobody else in the frame. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-13-glasses",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: round black sunglasses being put onto the face of SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) by a chrome hook coming from the right edge of the frame; he blinks, surprised, bright noon sunlight, blue sky with white clouds, short crisp shadows. The chrome hook is the only unusual thing; any human hands are normal."
+    },
+    {
+      "id": "mikiemv/d/p1-05-14-city-fog",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. POV THROUGH DARK ROUND SUNGLASSES (dark vignette, lens rim visible at the edges): the town seen from the school rooftop at noon, and above every roof, street and tiny person, thick black smoky fog writhing and flowing like a river, ominous. No close people. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-15-souta-shock",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) wearing round black sunglasses, mouth open in shock, leaning back from the fence, dark smoky reflections in the lenses, bright noon sunlight, blue sky with white clouds, short crisp shadows. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-16-envelope",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-envelope.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP object shot: a chrome hook pressing a silver envelope flat against the chest of a navy school blazer with a red tie; the boy's hand rising to take it. Faces out of frame. The chrome hook is the only unusual thing; any human hands are normal."
+    },
+    {
+      "id": "mikiemv/d/p1-05-17-leave",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM-WIDE SHOT FROM BEHIND: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) walking away across the sunny rooftop toward the grey stairwell hut, the drill foot mid-step, her shadow short, bright noon sunlight, blue sky with white clouds, short crisp shadows. Nobody else in the frame. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-06-envelope",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/pr-envelope.jpg",
+        "design/mv-art/out/mikiemv/d/pr-notebook.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP object shot on a cafe table: a chrome hook placing a silver envelope on top of a closed sketch notebook, beside an iced drink, warm cafe light. No faces, no people other than the hook. The chrome hook is the only unusual thing; any human hands are normal."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-04-leave",
+    "mikiemv/d/p1-04-follow",
+    "mikiemv/d/p1-05-01-wide",
+    "mikiemv/d/p1-05-02-door",
+    "mikiemv/d/p1-05-03-souta-up",
+    "mikiemv/d/p1-05-04-sit",
+    "mikiemv/d/p1-05-05-souta-talk",
+    "mikiemv/d/p1-05-06-mikie-side",
+    "mikiemv/d/p1-05-07-souta-dream",
+    "mikiemv/d/p1-05-08-souta-down",
+    "mikiemv/d/p1-05-09-curry",
+    "mikiemv/d/p1-05-10-ramen",
+    "mikiemv/d/p1-05-11-souta-grin",
+    "mikiemv/d/p1-05-12-mikie-front",
+    "mikiemv/d/p1-05-13b-eyes",
+    "mikiemv/d/p1-05-13-glasses",
+    "mikiemv/d/p1-05-14-city-fog",
+    "mikiemv/d/p1-05-15-souta-shock",
+    "mikiemv/d/p1-05-16-envelope",
+    "mikiemv/d/p1-05-17-leave",
+    "mikiemv/d/p1-06-envelope"
+  ],
   "only": [
-    "mikiemv/d/bg-rooftop-noon",
-    "mikiemv/d/bg-rooftop-noon-fence"
+    "mikiemv/d/p1-04-leave",
+    "mikiemv/d/p1-04-follow",
+    "mikiemv/d/p1-05-01-wide",
+    "mikiemv/d/p1-05-02-door",
+    "mikiemv/d/p1-05-03-souta-up",
+    "mikiemv/d/p1-05-04-sit",
+    "mikiemv/d/p1-05-05-souta-talk",
+    "mikiemv/d/p1-05-06-mikie-side",
+    "mikiemv/d/p1-05-07-souta-dream",
+    "mikiemv/d/p1-05-08-souta-down",
+    "mikiemv/d/p1-05-09-curry",
+    "mikiemv/d/p1-05-10-ramen",
+    "mikiemv/d/p1-05-11-souta-grin",
+    "mikiemv/d/p1-05-12-mikie-front",
+    "mikiemv/d/p1-05-13b-eyes",
+    "mikiemv/d/p1-05-13-glasses",
+    "mikiemv/d/p1-05-14-city-fog",
+    "mikiemv/d/p1-05-15-souta-shock",
+    "mikiemv/d/p1-05-16-envelope",
+    "mikiemv/d/p1-05-17-leave",
+    "mikiemv/d/p1-06-envelope"
   ]
 }
