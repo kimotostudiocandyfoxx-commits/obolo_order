@@ -88,6 +88,8 @@ export const CAST_SCENES: Readonly<Record<string, string>> = {
   brother: "04",
   sister: "10",
   sapon: "03",
+  // client 2026-12-05: MISAKO⭐︎ (her design: design/cast/misako/ref.jpg) DJs the art-deco ship, like the Kaiser
+  misako: "21",
 };
 
 export const scenePicture = (ship: string) => `${SHIP_DIR}/sea/sea-${ship}.jpg`;
