@@ -1,0 +1,44 @@
+# UI art — 2026-12-05T00:59:09.205Z
+
+Seedream 5.0 Pro / 40枚 / 約61円
+
+- ✅ cel-flash-01-fox
+- ✅ cel-flash-09-rabbit
+- ✅ cel-flash-16-fox
+- ✅ cel-flash-18-rabbit
+- ✅ cel-flash-23-fox
+- ✅ cel-klein-01-fox
+- ✅ cel-klein-09-rabbit
+- ✅ cel-klein-16-fox
+- ✅ cel-klein-18-rabbit
+- ✅ cel-klein-23-fox
+- ✅ lantern-flash-01-fox
+- ✅ lantern-flash-09-rabbit
+- ✅ lantern-flash-16-fox
+- ✅ lantern-flash-18-rabbit
+- ✅ lantern-flash-23-fox
+- ✅ lantern-klein-01-fox
+- ✅ lantern-klein-09-rabbit
+- ✅ lantern-klein-16-fox
+- ✅ lantern-klein-18-rabbit
+- ✅ lantern-klein-23-fox
+- ✅ sd-flash-01-fox
+- ✅ sd-flash-09-rabbit
+- ✅ sd-flash-16-fox
+- ✅ sd-flash-18-rabbit
+- ✅ sd-flash-23-fox
+- ✅ sd-klein-01-fox
+- ✅ sd-klein-09-rabbit
+- ✅ sd-klein-16-fox
+- ✅ sd-klein-18-rabbit
+- ✅ sd-klein-23-fox
+- ✅ simple-flash-01-fox
+- ✅ simple-flash-09-rabbit
+- ✅ simple-flash-16-fox
+- ✅ simple-flash-18-rabbit
+- ✅ simple-flash-23-fox
+- ✅ simple-klein-01-fox
+- ✅ simple-klein-09-rabbit
+- ✅ simple-klein-16-fox
+- ✅ simple-klein-18-rabbit
+- ✅ simple-klein-23-fox
