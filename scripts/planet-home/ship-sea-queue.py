@@ -36,6 +36,7 @@ BASE = (
     "On the FRONT DECK, clearly visible, facing the viewer and not hidden: an open DJ stage with an EMPTY DJ booth with two turntables, lit by spotlights (no people). "
     "The sea is a dark navy with a fine glittering ripple pattern catching the colours of the ship's lights. The sky is deep night: blue-violet aurora along the horizon, a SMALL full moon in the top-left corner, distant softly lit pagoda and castle silhouettes low on the horizon on both sides (like the SECOND reference picture). "
     "Magic neon effects in the colour of the ship's own lights: glowing sound-wave lines from its speakers or portholes, a few floating music notes. The lower 30% of the picture is calm dark water with reflections only. "
+    "NO vinyl record, disc, gong or any big round object anywhere above the deck or behind the ship. "
     "No people, no characters, no animals other than the ship itself, no other ships, no text, no letters, no numbers, no logos, no UI, no border."
 )
 
@@ -64,15 +65,19 @@ def main() -> None:
         })
     if '--tests' in sys.argv:
         only = [a for a in sys.argv[1:] if a.isdigit()] or keys
+        skip_t = {k for a in sys.argv[1:] if a.startswith('notest=') for k in a[7:].split(',')}
+        only = [k for k in only if k not in skip_t]
         for k in only:
             for look, ref in LOOKS.items():
                 items.append({
                     'id': f'test-{k}-{look}', 'model': 'bytedance:seedream@5.0-flash', 'prompt': MEMBER_PROMPT, 'w': 1152, 'h': 2048, 'size': [864, 1536],
                     'refs': [f'design/cast/ship-sea/sea-{k}.jpg', ref], 'always': False,
                 })
+    redo = [a[5:] for a in sys.argv[1:] if a.startswith('redo=')]
+    redo = [f'sea-{k}' for r in redo for k in r.split(',') if k]
     q = {
         'note': '依頼主 2026-12-05：水星の船は「帆なし・海ごと描く・円盤①」に決定。帆のない船を、夜の海に浮かんだ場面ごと Seedream 5.0 Pro で1回ずつ描く（人は乗っていない＝フォールバックにも使う）。会員ごとの絵は Flash でこの場面にキャラを描き足す（test-*：サンプルの姿キツネ・ウサギだけ、会員の写真は使わない）。05 気球・15 スピーカーの塔・24 ソーラーパネルは空をふさぐので外す。実行：Actions の「UI art」を queue=design/ship-sea-art-queue.json。',
-        'dir': '../../../design/cast/ship-sea', 'png': True, 'always': '', 'redo': [], 'ledger': 'design/cast/ship-sea/costs.md', 'items': items,
+        'dir': '../../../design/cast/ship-sea', 'png': True, 'always': '', 'redo': redo, 'ledger': 'design/cast/ship-sea/costs.md', 'items': items,
     }
     OUT.write_text(json.dumps(q, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(len(items), 'items')
