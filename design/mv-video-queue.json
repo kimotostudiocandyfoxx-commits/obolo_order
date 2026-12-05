@@ -1540,7 +1540,5 @@
    "always": false
   }
  ],
- "redo": [
-  "mk-op-u82-back"
- ]
+ "redo": []
 }
