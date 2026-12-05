@@ -1,6 +1,6 @@
-# UI art — 2026-12-05T02:26:17.750Z
+# UI art — 2026-12-05T02:32:36.901Z
 
-Seedream 5.0 Pro / 21枚 / 約63円
+Seedream 5.0 Pro / 21枚 / 約60円
 
 - ✅ boat-01
 - ✅ boat-02
@@ -19,7 +19,7 @@ Seedream 5.0 Pro / 21枚 / 約63円
 - ✅ boat-17
 - ✅ boat-18
 - ✅ boat-19
-- ✅ boat-20
 - ✅ boat-21
 - ✅ boat-22
 - ✅ boat-23
+- ❌ boat-20: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"f5d1a16d-ede1-4a5e-8faa-c638489749bc"}]
