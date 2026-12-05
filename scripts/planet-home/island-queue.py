@@ -15,7 +15,7 @@ BASE = ("Paint ONE complete night-sea scene, vertical 9:16, a premium, richly de
         "{island} In the MIDDLE of the island there is an OPEN, pretty clearing or terrace (softly lit, a little garden or "
         "plaza) with NOTHING standing in its centre - no DJ booth, no turntables, no stage equipment, no statue, no tower in "
         "the centre: the space just above the island's middle (about 30% to 55% of the picture height) must stay fairly open "
-        "sky and soft glow, because a big round glowing record will float there later. On the island's front-right shore a "
+        "sky and soft glow. On the island's front-right shore a "
         "small wooden DOCK / landing with two mooring posts and a little lantern, where a small boat can moor (the dock is "
         "EMPTY, no boat). In the FOREGROUND, a wide, gently CURVED wooden boardwalk pier sweeps from the lower left to the "
         "lower right in front of the island, with small warm lanterns on short posts along it and nothing else on it "
