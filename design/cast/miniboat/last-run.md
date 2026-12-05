@@ -1,25 +1,25 @@
-# UI art — 2026-12-05T02:21:32.932Z
+# UI art — 2026-12-05T02:26:17.750Z
 
 Seedream 5.0 Pro / 21枚 / 約63円
 
-- ✅ mini-01
-- ✅ mini-02
-- ✅ mini-03
-- ✅ mini-04
-- ✅ mini-06
-- ✅ mini-07
-- ✅ mini-08
-- ✅ mini-09
-- ✅ mini-10
-- ✅ mini-11
-- ✅ mini-12
-- ✅ mini-13
-- ✅ mini-14
-- ✅ mini-16
-- ✅ mini-17
-- ✅ mini-18
-- ✅ mini-19
-- ✅ mini-20
-- ✅ mini-21
-- ✅ mini-22
-- ✅ mini-23
+- ✅ boat-01
+- ✅ boat-02
+- ✅ boat-03
+- ✅ boat-04
+- ✅ boat-06
+- ✅ boat-07
+- ✅ boat-08
+- ✅ boat-09
+- ✅ boat-10
+- ✅ boat-11
+- ✅ boat-12
+- ✅ boat-13
+- ✅ boat-14
+- ✅ boat-16
+- ✅ boat-17
+- ✅ boat-18
+- ✅ boat-19
+- ✅ boat-20
+- ✅ boat-21
+- ✅ boat-22
+- ✅ boat-23
