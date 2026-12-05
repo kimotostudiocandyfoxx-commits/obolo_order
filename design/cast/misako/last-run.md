@@ -1,8 +1,6 @@
-# UI art — 2026-12-05T11:04:42.754Z
+# UI art — 2026-12-05T11:09:08.320Z
 
-Seedream 5.0 Pro / 4枚 / 約31円
+Seedream 5.0 Pro / 2枚 / 約6円
 
-- ✅ misako-chibi
-- ✅ misako-fig-mars
-- ✅ misako-mv-thumb
-- ✅ misako-stand
+- ✅ misako-mini
+- ✅ misako-sea

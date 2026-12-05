@@ -6,3 +6,5 @@
 | 2026-12-05T11:03 | misako-fig-mars | 約7.8円 |
 | 2026-12-05T11:04 | misako-stand | 約7.8円 |
 | 2026-12-05T11:04 | misako-mv-thumb | 約7.7円 |
+| 2026-12-05T11:09 | misako-sea | 約2.9円 |
+| 2026-12-05T11:09 | misako-mini | 約3.0円 |
