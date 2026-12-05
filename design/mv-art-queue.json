@@ -40198,11 +40198,29 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EPIC FULL SHOT, THE DROP: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) stands still in the centre of the stage while a huge blast of sound hits: a white-hot flash on the LED wall behind her, every light beam firing outward, a ring-shaped shockwave of wind and haze bursting out along the floor, her long coat whipping violently sideways, pearls swinging. She stands ON the stage; no table, no microphones, no bottles. Only ONE woman. Setting: a glossy K-pop audition stage, LED wall blue and magenta, moving head lights. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/d/p2-17-05-resolve-st2",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-close2.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP CLOSE-UP, head and shoulders filling the frame: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) speaking straight into a TV camera, eyes glistening, quiet steady resolve, a small honest smile. Behind her only the out-of-focus LED wall and light beams of the stage, as in the reference plate. Only ONE person. No text, no letters, no numbers, no logos."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p2-17-05-resolve-st2"
+  ],
   "only": [
-    "mikiemv/d/p2-15-03-back-st2",
-    "mikiemv/d/p2-13-07-drop-st2"
+    "mikiemv/d/p2-17-05-resolve-st2"
   ]
 }
