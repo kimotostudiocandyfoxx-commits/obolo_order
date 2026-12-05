@@ -38325,18 +38325,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: the glass entrance of a modern entertainment-company audition building at night, wide stone steps, a tall pillar beside the doors, warm light spilling from the lobby, wet pavement reflecting city neon, no signs with letters. No text, no logos."
     }
   ],
-  "redo": [
-    "mikiemv/d/ch-judge-a",
-    "mikiemv/d/ch-judge-b",
-    "mikiemv/d/ch-judge-c",
-    "mikiemv/d/ch-rina",
-    "mikiemv/d/ch-passer-a",
-    "mikiemv/d/ch-contestants",
-    "mikiemv/d/bg-aud-stage",
-    "mikiemv/d/bg-aud-table",
-    "mikiemv/d/bg-aud-wait",
-    "mikiemv/d/bg-aud-entrance"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/ch-judge-a",
     "mikiemv/d/ch-judge-b",
