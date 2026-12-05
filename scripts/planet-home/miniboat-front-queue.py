@@ -30,15 +30,19 @@ BG = (
 )
 FRONT = (
     'The DJ booth stands ACROSS the deck, its FRONT PANEL FACING THE VIEWER (the camera), two turntables and a mixer on '
-    'top of it, seen from the front; the place for the DJ is right BEHIND the booth so that a DJ there faces the viewer. '
-    'The boat itself may stay in a slight three-quarter view, but the booth is turned to face the camera — never set '
-    'lengthwise along the boat, never seen from its side. '
+    'top of it, seen from the front, with an EMPTY open space of deck right behind it. The boat itself may stay in a slight '
+    'three-quarter view, but the booth is turned to face the camera — never set lengthwise along the boat, never seen from '
+    'its side. '
 )
+# round 1 (boatf-*): Flash drew a tiny DJ person at every booth and made the boats look like realistic small ships —
+# round 2 (boatg-*) forbids anyone aboard and asks for the chunky toy proportions of the reference
 REPAINT = (
-    'Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed shape, the same '
-    'motifs, the same colours, materials and warm little lights, NOBODY aboard — but give it a small DJ booth in the middle '
-    'of the deck. ' + FRONT + 'Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy '
-    'look. No record discs floating, no extra objects, no people. ' + BG
+    'Repaint THIS cute toy boat (the reference picture) — keep exactly the same chubby super-deformed toy shape and '
+    'proportions (big round hull, short and stubby, NOT a realistic ship), the same motifs, the same colours, materials and '
+    'warm little lights — and give it a fairly big, chunky DJ booth in the middle of the deck. ' + FRONT + 'The boat is '
+    'COMPLETELY EMPTY: absolutely NO person, NO figure, NO DJ, NO character, NO silhouette anywhere on it — the booth stands '
+    'alone, unattended. Sharp clean edges, clean details, high quality anime illustration, premium soft-vinyl toy look. No '
+    'record discs floating, no extra objects. ' + BG
 )
 DJ = (
     'Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly — '
@@ -85,14 +89,14 @@ def main() -> None:
     boats_only = '--stage' in sys.argv and sys.argv[sys.argv.index('--stage') + 1] == 'boats'
     items = []
     for s in SHIPS:
-        items.append({'id': f'boatf-{s}', 'model': FLASH, 'prompt': REPAINT, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boat-{s}.jpg'], 'always': False})
+        items.append({'id': f'boatg-{s}', 'model': FLASH, 'prompt': REPAINT, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boat-{s}.jpg'], 'always': False})
     if not boats_only:
         for who, ref, s in SAMPLES:
-            items.append({'id': f'testf-{who}', 'model': KLEIN, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boatf-{s}.jpg', ref], 'always': False})
+            items.append({'id': f'testf-{who}', 'model': KLEIN, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boatg-{s}.jpg', ref], 'always': False})
         for k, s in CAST.items():
-            items.append({'id': f'castf-{k}', 'model': FLASH, 'prompt': CAST_PROMPT, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boatf-{s}.jpg', chibi(k)], 'always': False})
+            items.append({'id': f'castf-{k}', 'model': FLASH, 'prompt': CAST_PROMPT, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boatg-{s}.jpg', chibi(k)], 'always': False})
             if k in CAST_KLEIN:
-                items.append({'id': f'castkf-{k}', 'model': KLEIN, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boatf-{s}.jpg', chibi(k)], 'always': False})
+                items.append({'id': f'castkf-{k}', 'model': KLEIN, 'prompt': MEMBER, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{DIR}/boatg-{s}.jpg', chibi(k)], 'always': False})
     q = {
         'note': '依頼主 2026-12-05（水星のホーム）：全員、船の正面（見る人のほう）を向いて DJ。DJ ブースは甲板に横向きに置き、前の面がカメラを向く。boatf=空のミニ船の描き直し（Flash）／testf=会員の作り方（klein）／castf=住人・KIMORIN・MIKIE（Flash・キャラを大きく）／castkf=klein 版。うすいグレーの背景で描き、背景を取るモデルで切り抜く。実行：Actions の「UI art」を queue=design/miniboat-front-art-queue.json。boatf を先に回してから、残りを回す（参照に boatf を使うため）。',
         'dir': '../../../' + DIR, 'png': False, 'cut': True, 'always': '', 'redo': [], 'ledger': f'{DIR}/costs.md', 'items': items,

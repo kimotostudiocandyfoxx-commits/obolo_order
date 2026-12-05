@@ -49,15 +49,16 @@ def square(im: Image.Image, side: int) -> Image.Image:
 CAST_KLEIN = {'kimorin', 'mikie', 'monban', 'uni', 'hatg', 'ika', 'gari'}
 
 
-# client 2026-12-05: everyone DJs facing the viewer — the front-facing repaints (boatf-*, castf-* / castkf-*:
+# client 2026-12-05: everyone DJs facing the viewer — the front-facing repaints (boatg-*, castf-* / castkf-*:
 # scripts/planet-home/miniboat-front-queue.py) replace the older pictures wherever they exist
 CAST_FRONT_KLEIN: set[str] = set()
 
 
 def pick(stem: str) -> Path:
     kind, k = stem.split('-', 1)
-    if kind == 'boat' and (SRC / f'boatf-{k}.png').exists():
-        return SRC / f'boatf-{k}.png'
+    # boatg-* (round 2 of the front-facing repaint: empty booth, toy proportions); boatf-* had a tiny DJ drawn in
+    if kind == 'boat' and (SRC / f'boatg-{k}.png').exists():
+        return SRC / f'boatg-{k}.png'
     if kind == 'cast':
         if k in CAST_FRONT_KLEIN and (SRC / f'castkf-{k}.png').exists():
             return SRC / f'castkf-{k}.png'
