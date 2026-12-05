@@ -1,14 +1,44 @@
-# UI art — 2026-12-05T07:11:02.890Z
+# UI art — 2026-12-05T07:18:31.513Z
 
-bytedance:seedream@5.0-flash / 10枚 / 約29円
+runware:400@4 / 40枚 / 約17円
 
-- ✅ mikiemv/d/bg-aud-entrance
-- ✅ mikiemv/d/bg-aud-stage
-- ✅ mikiemv/d/bg-aud-table
-- ✅ mikiemv/d/bg-aud-wait
-- ✅ mikiemv/d/ch-contestants
-- ✅ mikiemv/d/ch-judge-a
-- ✅ mikiemv/d/ch-judge-b
-- ✅ mikiemv/d/ch-judge-c
-- ✅ mikiemv/d/ch-passer-a
-- ✅ mikiemv/d/ch-rina
+- ✅ mikiemv/d/p2-10-01-wide
+- ✅ mikiemv/d/p2-10-02-sing
+- ✅ mikiemv/d/p2-10-03-dance
+- ✅ mikiemv/d/p2-10-04-table
+- ✅ mikiemv/d/p2-10-05-judgeb
+- ✅ mikiemv/d/p2-10-06-rina
+- ✅ mikiemv/d/p2-10-07-judgea
+- ✅ mikiemv/d/p2-10-08-judgec
+- ✅ mikiemv/d/p2-10-09-bow
+- ✅ mikiemv/d/p2-11-01-wait
+- ✅ mikiemv/d/p2-11-02-no5
+- ✅ mikiemv/d/p2-11-03-glance
+- ✅ mikiemv/d/p2-11-04-call
+- ✅ mikiemv/d/p2-11-05-door
+- ✅ mikiemv/d/p2-12-01-walk
+- ✅ mikiemv/d/p2-12-02-faces
+- ✅ mikiemv/d/p2-12-03-center
+- ✅ mikiemv/d/p2-12-04-close
+- ✅ mikiemv/d/p2-12-05-stunned
+- ✅ mikiemv/d/p2-13-01-still
+- ✅ mikiemv/d/p2-13-02-angry
+- ✅ mikiemv/d/p2-13-03-nolyrics
+- ✅ mikiemv/d/p2-13-04-judgeb
+- ✅ mikiemv/d/p2-13-05-nodance
+- ✅ mikiemv/d/p2-13-06-judgec
+- ✅ mikiemv/d/p2-13-07-drop
+- ✅ mikiemv/d/p2-13-08-blown
+- ✅ mikiemv/d/p2-13-09-shh
+- ✅ mikiemv/d/p2-14-01-slam
+- ✅ mikiemv/d/p2-14-02-push
+- ✅ mikiemv/d/p2-14-03-rina
+- ✅ mikiemv/d/p2-14-04-profile
+- ✅ mikiemv/d/p2-14-05-studio
+- ✅ mikiemv/d/p2-14-06-smile
+- ✅ mikiemv/d/p2-15-01-low
+- ✅ mikiemv/d/p2-15-02-silent
+- ✅ mikiemv/d/p2-15-03-back
+- ✅ mikiemv/d/p2-15-04-idol
+- ✅ mikiemv/d/p2-16-01-host
+- ✅ mikiemv/d/p2-16-02-terms
