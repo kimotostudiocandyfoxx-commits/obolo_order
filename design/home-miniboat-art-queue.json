@@ -1,0 +1,358 @@
+{
+ "note": "依頼主 2026-12-05：水星のホームの船を、ミニキャラより少し大きいだけのデフォルメした小さな船＋DJブースに。色だけ再生画面の船にそろえる。比べるパターン（まだアプリにはつながない）：klein=一人ずつ klein／flash=一人ずつ Flash／boat=一度だけ作る空の船（＋ミニキャラを合成）／kboat=その空の船を参照に klein で一人ずつ。実行：Actions の「UI art」を queue=design/home-miniboat-art-queue.json。",
+ "dir": "../../../design/cast/home-miniboat",
+ "png": true,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/home-miniboat/costs.md",
+ "items": [
+  {
+   "id": "klein-fox",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a round little tub boat painted mainly violet purple, with gold trim, two or three tiny glowing lanterns in violet purple, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing violet purple. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a round little tub boat painted mainly violet purple, with gold trim, two or three tiny glowing lanterns in violet purple, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing violet purple. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "boat-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A tiny cute deformed boat with NOBODY aboard, made for a small chibi DJ to stand on: a round little tub boat painted mainly violet purple, with gold trim, two or three tiny glowing lanterns in violet purple, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing violet purple. The DJ booth stands in the middle of the deck with clear empty space right behind it for a small character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "kboat-fox",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind the DJ booth of THIS boat (the FIRST reference picture: keep the boat exactly the same shape, colours, trim and lanterns), hands on the turntable; the character about half the height of the whole picture, the boat only a little bigger than the character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/boat-fox.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "klein-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a little swan boat painted mainly mint green, with gold trim, two or three tiny glowing lanterns in mint green, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing mint green. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a little swan boat painted mainly mint green, with gold trim, two or three tiny glowing lanterns in mint green, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing mint green. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "boat-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A tiny cute deformed boat with NOBODY aboard, made for a small chibi DJ to stand on: a little swan boat painted mainly mint green, with gold trim, two or three tiny glowing lanterns in mint green, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing mint green. The DJ booth stands in the middle of the deck with clear empty space right behind it for a small character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "kboat-rabbit",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind the DJ booth of THIS boat (the FIRST reference picture: keep the boat exactly the same shape, colours, trim and lanterns), hands on the turntable; the character about half the height of the whole picture, the boat only a little bigger than the character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/boat-rabbit.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
+   "always": false
+  },
+  {
+   "id": "klein-kimorin",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a tiny round-bellied yacht painted mainly warm gold, with gold trim, two or three tiny glowing lanterns in warm gold, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing warm gold. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-kimorin",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a tiny round-bellied yacht painted mainly warm gold, with gold trim, two or three tiny glowing lanterns in warm gold, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing warm gold. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "boat-kimorin",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A tiny cute deformed boat with NOBODY aboard, made for a small chibi DJ to stand on: a tiny round-bellied yacht painted mainly warm gold, with gold trim, two or three tiny glowing lanterns in warm gold, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing warm gold. The DJ booth stands in the middle of the deck with clear empty space right behind it for a small character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "kboat-kimorin",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind the DJ booth of THIS boat (the FIRST reference picture: keep the boat exactly the same shape, colours, trim and lanterns), hands on the turntable; the character about half the height of the whole picture, the boat only a little bigger than the character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/boat-kimorin.jpg",
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "klein-mikie",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a little rowboat painted mainly pink, with gold trim, two or three tiny glowing lanterns in pink, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing pink. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-mikie",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a little rowboat painted mainly pink, with gold trim, two or three tiny glowing lanterns in pink, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing pink. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "boat-mikie",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A tiny cute deformed boat with NOBODY aboard, made for a small chibi DJ to stand on: a little rowboat painted mainly pink, with gold trim, two or three tiny glowing lanterns in pink, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing pink. The DJ booth stands in the middle of the deck with clear empty space right behind it for a small character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "kboat-mikie",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind the DJ booth of THIS boat (the FIRST reference picture: keep the boat exactly the same shape, colours, trim and lanterns), hands on the turntable; the character about half the height of the whole picture, the boat only a little bigger than the character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/boat-mikie.jpg",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "klein-monban",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a round little raft with a canopy painted mainly sky blue, with gold trim, two or three tiny glowing lanterns in sky blue, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing sky blue. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-monban",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a round little raft with a canopy painted mainly sky blue, with gold trim, two or three tiny glowing lanterns in sky blue, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing sky blue. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "boat-monban",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A tiny cute deformed boat with NOBODY aboard, made for a small chibi DJ to stand on: a round little raft with a canopy painted mainly sky blue, with gold trim, two or three tiny glowing lanterns in sky blue, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing sky blue. The DJ booth stands in the middle of the deck with clear empty space right behind it for a small character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "kboat-monban",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind the DJ booth of THIS boat (the FIRST reference picture: keep the boat exactly the same shape, colours, trim and lanterns), hands on the turntable; the character about half the height of the whole picture, the boat only a little bigger than the character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/boat-monban.jpg",
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "klein-croco",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a tiny gondola painted mainly amber orange, with gold trim, two or three tiny glowing lanterns in amber orange, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing amber orange. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-croco.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "flash-croco",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw THIS character (the first reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind a small DJ booth on a tiny deformed boat, hands on the turntable. The boat is only a LITTLE bigger than the character (the character about half the height of the whole picture). The boat: a tiny gondola painted mainly amber orange, with gold trim, two or three tiny glowing lanterns in amber orange, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing amber orange. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-croco.webp"
+   ],
+   "always": false
+  },
+  {
+   "id": "boat-croco",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "A tiny cute deformed boat with NOBODY aboard, made for a small chibi DJ to stand on: a tiny gondola painted mainly amber orange, with gold trim, two or three tiny glowing lanterns in amber orange, a small DJ booth with a turntable on it; super-deformed, round and chunky like a premium collectible toy (NOT cheap plastic), soft anime illustration quality, gentle night lighting with its lights glowing amber orange. The DJ booth stands in the middle of the deck with clear empty space right behind it for a small character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false
+  },
+  {
+   "id": "kboat-croco",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture: keep the face, hood, ears, sunglasses, outfit and colours exactly) as a tiny cute chibi DJ standing behind the DJ booth of THIS boat (the FIRST reference picture: keep the boat exactly the same shape, colours, trim and lanterns), hands on the turntable; the character about half the height of the whole picture, the boat only a little bigger than the character. Seen from the side, three-quarter view. The WHOLE boat inside the picture with a clear margin on every side, centred. Alone on a plain solid pure green (#00FF00) background: NO water, NO sea, NO waves, NO reflection, NO shadow. No text, no letters, no logos, no other people.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "design/cast/home-miniboat/boat-croco.jpg",
+    "apps/web/public/planets/sample/chibi-croco.webp"
+   ],
+   "always": false
+  }
+ ]
+}
