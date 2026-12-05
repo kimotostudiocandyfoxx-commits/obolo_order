@@ -854,6 +854,33 @@
    "model": "pixverse:1@5",
    "duration": 5,
    "always": false
+  },
+  {
+   "id": "mk-test-intro-s10pf-480",
+   "image": "design/mv-art/out/mikiemv/d/op-u01-intro.jpg",
+   "prompt": "She walks slowly and coolly toward the camera from the car, mid-stride, hair moving in the night wind; the car headlights glow, rain reflections shimmer on the wet rooftop, the city lights twinkle. Camera static, low angle. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "bytedance:2@2",
+   "duration": 5,
+   "always": false,
+   "resolution": "480p"
+  },
+  {
+   "id": "mk-test-dance-s10pf-480",
+   "image": "design/mv-art/out/mikiemv/d/op-42-studio-wide.jpg",
+   "prompt": "The K-pop idol dancers behind her hit sharp synchronized choreography moves to the beat, arms snapping and bodies swaying in sync, while she stands centre and does a small cool shoulder groove; magenta and cyan beams sweep, haze drifts. Camera static. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "bytedance:2@2",
+   "duration": 5,
+   "always": false,
+   "resolution": "480p"
+  },
+  {
+   "id": "mk-test-cigar-s10pf-480",
+   "image": "design/mv-art/out/mikiemv/d/op-u66c-cigar.jpg",
+   "prompt": "The small flame flickers and dances at the end of the gatling barrel, slowly moving closer to the tip of the cigar but not lighting it yet; smoke haze drifts, string lights twinkle softly in the background, her face lit by the flickering orange light. Camera slowly pushes in a little. Keep her face, sunglasses, outfit, the chrome hook on her right forearm, the gatling on her left forearm and the drill on her right leg exactly as in the first frame; no hands appear, no new people, no text, no cuts.",
+   "model": "bytedance:2@2",
+   "duration": 5,
+   "always": false,
+   "resolution": "480p"
   }
  ],
  "redo": []
