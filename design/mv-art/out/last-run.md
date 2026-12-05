@@ -1,8 +1,7 @@
-# UI art — 2026-12-05T00:36:09.201Z
+# UI art — 2026-12-05T02:01:03.024Z
 
-bytedance:seedream@5.0-flash / 4枚 / 約12円
+bytedance:seedream@5.0-flash / 3枚 / 約9円
 
-- ✅ mikiemv/d/op-54c-towel-glasses
-- ✅ mikiemv/d/op-54d-towel-mouth
-- ✅ mikiemv/d/op-u88b-idols
-- ✅ mikiemv/d/op-u88c-idols
+- ✅ mikiemv/d/op-u12a-snow-low
+- ✅ mikiemv/d/op-u12b-snow-aerial
+- ✅ mikiemv/d/op-u30b-smile
