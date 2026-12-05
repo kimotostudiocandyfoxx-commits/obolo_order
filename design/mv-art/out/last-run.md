@@ -1,5 +1,9 @@
-# UI art — 2026-12-04T12:42:37.057Z
+# UI art — 2026-12-05T00:00:56.145Z
 
-bytedance:seedream@5.0-flash / 1枚 / 約3円
+bytedance:seedream@5.0-flash / 5枚 / 約14円
 
-- ✅ mikiemv/d/op-u61-run-garden
+- ✅ mikiemv/d/op-gs-walk-front
+- ✅ mikiemv/d/op-u09-sit
+- ✅ mikiemv/d/op-u27-hookface
+- ✅ mikiemv/d/op-u66-smoke
+- ✅ mikiemv/d/op-u88-idols
