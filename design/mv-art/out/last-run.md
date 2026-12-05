@@ -1,8 +1,6 @@
-# UI art — 2026-12-05T06:56:20.859Z
+# UI art — 2026-12-05T07:04:53.483Z
 
-bytedance:seedream@5.0-flash / 4枚 / 約12円
+bytedance:seedream@5.0-flash / 2枚 / 約6円
 
-- ✅ mikiemv/d/ch-misako-c1
-- ✅ mikiemv/d/ch-misako-c2
-- ✅ mikiemv/d/ch-misako-c3
-- ✅ mikiemv/d/ch-misako-c4
+- ✅ mikiemv/d/ch-misako-face
+- ✅ mikiemv/d/ch-misako-face-up
