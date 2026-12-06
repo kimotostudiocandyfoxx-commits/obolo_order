@@ -39,7 +39,8 @@ export const ROW_SPOTS_LAND: readonly RowSpot[] = [
 export const FIG_PX = 104;
 /** a figure's scale on this screen: by the short side and the shape (an iPad ≈ 1.7, a small Android ≈ 0.8) */
 export const figScale = (W: number, H: number): number =>
-  W > H ? clamp(H / 430, 0.62, 2) : clamp(Math.min(W / 390, H / 800), 0.8, 1.75);
+  // a computer screen may go a little bigger (2.6), so a 1080p / 1440p home is not an empty one
+  W > H ? clamp(H / 430, 0.62, H >= 700 ? 2.6 : 2) : clamp(Math.min(W / 390, H / 800), 0.8, 1.75);
 
 export const spotsFor = (W: number, H: number) => (W > H ? ROW_SPOTS_LAND : ROW_SPOTS);
 export const rowSpot = (slot: number, W = 390, H = 844): RowSpot => {

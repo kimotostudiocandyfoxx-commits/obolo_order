@@ -41,7 +41,7 @@ import {
   type HomePerson,
 } from "@/lib/planetTemplate/people";
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
-import { uiScale } from "@/lib/planetTemplate/viewport";
+import { stageSize, uiScale } from "@/lib/planetTemplate/viewport";
 import { SAMPLE_OWN_FIGURE } from "@/lib/planetTemplate/sample";
 import { nameFont, saturnHomeBox, shadesOf } from "@/lib/planetTemplate/saturn";
 import {
@@ -288,15 +288,24 @@ export function PlanetTemplateHome({
 
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ W: 390, H: 844 });
+  // client 2026-12-06 (パソコンの横長も): a very wide screen gets a centred stage (viewport.ts stageSize), its sides the
+  // planet's picture blurred — so the home lays itself out on the stage, not on the whole screen
+  const [stage, setStage] = useState<{ x: number; W: number } | null>(null);
   useLayoutEffect(() => {
     const el = root.current;
-    if (!el) return;
-    const fit = () =>
-      setSize({ W: el.clientWidth || 390, H: el.clientHeight || 844 });
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    const fit = () => {
+      const pw = box.clientWidth || el.clientWidth || 390;
+      const ph = box.clientHeight || el.clientHeight || 844;
+      const st = stageSize(pw, ph);
+      setStage(st.x > 0 ? { x: st.x, W: st.W } : null);
+      setSize({ W: st.W, H: st.H });
+    };
     fit();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(fit);
-    ro.observe(el);
+    ro.observe(box);
     return () => ro.disconnect();
   }, []);
 
@@ -753,10 +762,19 @@ export function PlanetTemplateHome({
   } as CSSProperties;
   const picOf = (p: HomePerson) => p.figure ?? cfg.standIn?.(p.id) ?? p.sprite;
   return (
+    <>
+    {stage && (
+      <div
+        className={s.wideBack}
+        style={{ backgroundImage: `url(${cfg.art.home})` }}
+        aria-hidden
+        data-testid="wide-back"
+      />
+    )}
     <div
       ref={root}
       className={`${s.root} ${opened ? `${cfg.openLook.dim === false ? "" : s.dim} ${s.opened}` : ""} ${sky ? s.skyUp : ""}`}
-      style={vars}
+      style={stage ? { ...vars, left: stage.x, right: "auto", width: stage.W } : vars}
       onPointerDownCapture={(e) =>
         pinch.current.down(e.pointerId, e.clientX, e.clientY)
       }
@@ -1189,5 +1207,6 @@ export function PlanetTemplateHome({
         </div>
       )}
     </div>
+    </>
   );
 }

@@ -1476,3 +1476,39 @@
   text-overflow: ellipsis;
   word-break: keep-all;
 }
+
+/* client 2026-12-06 (パソコンの横長も): a very wide screen — the planet's picture, blurred, on both sides of the stage */
+.wideBack {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(0.55) saturate(1.1);
+  transform: scale(1.08);
+}
+
+/* client 2026-12-06 (マウスとキーボードでも): a computer with a mouse — figures and buttons glow under the pointer, and
+   the keyboard shows where it is. Touch screens keep exactly what they had (no hover there). */
+@media (hover: hover) and (pointer: fine) {
+  .root button,
+  .fig {
+    cursor: pointer;
+  }
+  .fig img.body,
+  .fig :global(.mini-pic) {
+    transition: filter 0.18s ease;
+  }
+  .fig:hover img.body,
+  .fig:hover :global(.mini-pic) {
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)) brightness(1.12)
+      drop-shadow(0 0 12px color-mix(in srgb, var(--accent, #fff) 70%, transparent));
+  }
+  .root button:not(:disabled):hover {
+    filter: brightness(1.15);
+  }
+}
+.root button:focus-visible,
+.fig:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent, #fff) 80%, #fff);
+  outline-offset: 3px;
+}

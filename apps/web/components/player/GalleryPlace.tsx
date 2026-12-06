@@ -297,7 +297,7 @@ export function GalleryPlace({
       {/* ---- the room: the picture, the display, the panel, the shelf ---- */}
       <div className="absolute inset-0 touch-manipulation" {...roomG.bind}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={bg} alt="" draggable={false} className="absolute max-w-none object-cover" style={{ left: L.bg.left, top: L.bg.top, width: L.bg.width, height: L.bg.height, background: '#120a24' }} data-testid="gallery-bg" data-bg={bg} />
+        <img src={bg} alt="" draggable={false} className="absolute max-w-none object-cover" style={{ left: L.bg.left, top: L.bg.top, width: L.bg.width, height: L.bg.height, background: '#120a24', ...(portrait ? {} : { filter: 'blur(10px) brightness(.78)', transform: 'scale(1.04)' }) }} data-testid="gallery-bg" data-bg={bg} />
         <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at ${portrait ? '50% 38%' : '26% 52%'}, ${tint(glow, 0.16)}, transparent 60%), linear-gradient(rgba(10,6,24,.42), rgba(10,6,24,.05) 32%, rgba(10,6,24,.66))` }} />
         <Motes planet={planet} />
         <div className="absolute inset-x-0 z-[10] flex items-center gap-2 px-3" style={{ top: bar }}>

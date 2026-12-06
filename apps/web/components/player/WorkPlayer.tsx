@@ -191,6 +191,7 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
     onNext: onSwipe ? () => onSwipe(1) : undefined,
     onPrev: onSwipe ? () => onSwipe(-1) : undefined,
     onCheer: () => undefined,
+    onToggle: () => toggle(),
     onZoom: (p) => setBands(p === 'in'),
     onTap: () => setUi((u) => !u),
   });

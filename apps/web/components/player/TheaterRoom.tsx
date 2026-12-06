@@ -18,6 +18,8 @@ import { RoomButtons } from "./RoomButtons";
 import { BlurFill, EndCard, FullscreenChrome, FullscreenLine, IdleScreen, Leader, LEADER_MS, PlaceholderPoster, PooledMedia, Preload, SCREEN_KEYFRAMES, useChrome, useFullscreen, usePlaceAmbience } from "./stage";
 import { GestureHint, useGestures } from "./useGestures";
 import { installMediaPrimer } from "@/lib/player/mediaPool";
+import { stageSize } from "@/lib/planetTemplate/viewport";
+import { useWideStage } from "./stage/wide";
 
 // client 2026-12-06 (iPhone の音): the first tap on the page unlocks the theater's kept media elements for sound
 installMediaPrimer();
@@ -103,7 +105,8 @@ export function TheaterRoom({
   const [size, setSize] = useState({ w: 390, h: 844 });
   useEffect(() => {
     setMounted(true);
-    const f = () => setSize({ w: window.innerWidth, h: window.innerHeight });
+    // client 2026-12-06 (パソコンの横長も): an ultrawide screen lays the room out on its centred stage
+    const f = () => { const st = stageSize(window.innerWidth, window.innerHeight); setSize({ w: st.W, h: st.H }); };
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
@@ -133,7 +136,13 @@ export function TheaterRoom({
   const startRef = useRef<{ x: number; y: number; arc: boolean } | null>(null);
   // the shared gestures (lib/player/gestures.ts): a double tap cheers, two fingers apart show the film alone (together:
   // the words and the controls back; with no film: back out of the room); a tap on the film pauses / plays on
-  const cheers = useGestures({});
+  // client 2026-12-06 (マウスとキーボードでも): ← → / Space / Esc do what the swipes and the tap do
+  const cheers = useGestures({
+    onNext: now ? () => next() : undefined,
+    onPrev: now ? () => prev() : undefined,
+    onToggle: now ? () => toggle() : undefined,
+    onClose: () => (now ? stop() : onBack()),
+  });
   const pinch = useRef(new PinchTracker());
   const pinched = useRef(false);
   const taps = useRef(new DoubleTap());
@@ -321,6 +330,8 @@ export function TheaterRoom({
     onError: () => ended(),
   };
 
+  // client 2026-12-06 (パソコンの横長も): an ultrawide screen keeps the room a centred stage
+  const wide = useWideStage(roomPicture(room));
   if (!mounted) return null;
   const land = size.w > size.h;
   const box = roomBox(size.w, size.h);
@@ -360,10 +371,12 @@ export function TheaterRoom({
   );
 
   return createPortal(
+    <>
+    {wide.back}
     <div
       ref={rootRef}
       className="fixed inset-0 z-[1000] touch-none overflow-hidden bg-[#0b0618] text-white select-none"
-      style={{ animation: arrive && !leaving ? "theaterArrive .65s cubic-bezier(.2,.8,.2,1) both" : undefined, opacity: leaving ? 0 : 1, transform: leaving ? "scale(.94)" : undefined, transition: "opacity .35s, transform .35s" }}
+      style={{ ...wide.style, animation: arrive && !leaving ? "theaterArrive .65s cubic-bezier(.2,.8,.2,1) both" : undefined, opacity: leaving ? 0 : 1, transform: leaving ? "scale(.94)" : undefined, transition: "opacity .35s, transform .35s" }}
       data-testid="theater-room"
       data-room={room}
       data-zoomed={now ? "1" : "0"}
@@ -767,7 +780,8 @@ export function TheaterRoom({
         ${CONTROL_KEYFRAMES}
         ${SCREEN_KEYFRAMES}
       `}</style>
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }

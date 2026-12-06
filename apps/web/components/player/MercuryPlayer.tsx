@@ -349,7 +349,11 @@ export function MercuryPlayer() {
   const track = useRef<TrackApi | null>(null);
   // the shared gestures (lib/player/gestures.ts): a double tap cheers; two fingers apart: the scene alone (the words and
   // the buttons step away), together: they come back (or the player closes to the mini-bar)
-  const cheers = useGestures({});
+  // client 2026-12-06 (マウスとキーボードでも): ← → / Space / Esc do what the swipes and the tap do (only while it is open)
+  const cheers = useGestures(
+    { onNext: () => radio.next(), onPrev: () => radio.prev(), onToggle: () => radio.toggle(), onClose: () => radio.hide() },
+    { off: !r.open },
+  );
   const pinch = useRef(new PinchTracker());
   const pinched = useRef(false);
   const taps = useRef(new DoubleTap());

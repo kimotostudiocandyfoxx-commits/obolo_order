@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clearArea, figScale, ROW_SPOTS, ROW_SPOTS_LAND, rowBox, rowSizeAt } from './rows';
-import { SCREENS, uiScale } from './viewport';
+import { ALL_SCREENS, stageSize, uiScale } from './viewport';
 
 type Box = { l: number; r: number; t: number; b: number };
 /** how far a figure drifts and bobs on its spot (px) — the boxes are grown by it */
@@ -26,7 +26,8 @@ describe('client 2026-12-06: the drifting homes on every phone shape (Mars rules
     expect(uiScale(1024, 1366)).toBeGreaterThan(1.3);
   });
 
-  for (const [name, W, H] of SCREENS) {
+  for (const [name, SW, SH] of ALL_SCREENS) {
+    const { W, H } = stageSize(SW, SH);
     it(`${name} ${W}×${H}: no nearer figure covers a farther face or name, no name covers a face, nothing cut`, () => {
       const boxes = Array.from({ length: 8 }, (_, i) => rowBox(i, W, H));
       const clear = clearArea(W, H);

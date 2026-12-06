@@ -5,6 +5,8 @@ import { STRIP_FADE } from "@/lib/player/stripFade";
 import type { HomeRel, HomeWork } from "@obolo/shared";
 import { shipSceneOf } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useWideStage } from './stage/wide';
+import { stageSize } from '@/lib/planetTemplate/viewport';
 import { createPortal } from "react-dom";
 import { getApi } from "@/lib/api";
 import { RoomButtons } from "./RoomButtons";
@@ -96,7 +98,8 @@ export function IslandRoom({
   const [size, setSize] = useState({ w: 390, h: 844 });
   useEffect(() => {
     setMounted(true);
-    const f = () => setSize({ w: window.innerWidth, h: window.innerHeight });
+    // client 2026-12-06 (パソコンの横長も): an ultrawide screen lays the island out on its centred stage
+    const f = () => { const st = stageSize(window.innerWidth, window.innerHeight); setSize({ w: st.W, h: st.H }); };
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
@@ -179,6 +182,8 @@ export function IslandRoom({
     radio.hide();
   };
 
+  // client 2026-12-06 (パソコンの横長も): an ultrawide screen keeps the island a centred stage
+  const wide = useWideStage(null, 399);
   if (!mounted) return null;
   const land = size.w > size.h;
   const px = (fx: number) => box.left + fx * box.width;
@@ -201,8 +206,11 @@ export function IslandRoom({
   const title = roomLabel("mercury", name, mine);
 
   return createPortal(
+    <>
+    {wide.back}
     <div
       className="fixed inset-0 z-[400] touch-none overflow-hidden bg-[#050b1c] text-white select-none"
+      style={wide.style}
       data-testid="island-room"
       data-zoomed={q ? "1" : "0"}
       data-phase={phase}
@@ -561,7 +569,8 @@ export function IslandRoom({
       </div>
       {/* 〔船で聴く〕: the full ship player over the island (its ← brings the island back; the song goes on) */}
       <MercuryPlayer />
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }

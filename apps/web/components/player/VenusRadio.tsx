@@ -217,7 +217,7 @@ export function VenusRadio({
     const m = media.current;
     if (m) m.currentTime = s;
   };
-  const airG = useGestures({ onTap: chrome.show, onClose: toStation, onNext: next ?? undefined, onPrev: prev ?? undefined, onCheer: () => undefined }, { off: mode !== 'onair' || ended });
+  const airG = useGestures({ onTap: chrome.show, onClose: toStation, onNext: next ?? undefined, onPrev: prev ?? undefined, onCheer: () => undefined, onToggle: toggle }, { off: mode !== 'onair' || ended });
   const stationG = useGestures({ onClose: onBack, onCheer: () => undefined }, { off: mode === 'onair' });
   usePlaceAmbience(STAGE.venus.ambience, mode === 'station' || ended, null);
 
@@ -360,6 +360,7 @@ export function VenusRadio({
             </FullscreenChrome>
           )}
           {airG.hearts}
+          {stationG.hearts}
           {/* the first-time hint under the ON AIR light (never over the end card: gone once the show ends) */}
           {!ended && <GestureHint id="venus-onair" text="タップで操作・左右で次の番組・下にスワイプでもどる" top="calc(env(safe-area-inset-top, 0px) + 56px)" compact />}
           {ended && (

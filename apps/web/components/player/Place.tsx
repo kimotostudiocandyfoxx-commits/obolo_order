@@ -15,6 +15,7 @@ import { NeptuneArcade } from './NeptuneArcade';
 import { PlutoLibrary } from './PlutoLibrary';
 import { GalleryPlace } from './GalleryPlace';
 import { personRoom } from '@/lib/player/planetRooms';
+import { useWideStage } from './stage/wide';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
 const SIGN_MS = 2200;
@@ -116,9 +117,13 @@ export function Place({
   // client 2026-12-06: the maker's own room (one of the planet's room types in their member colour) behind their place
   const room = list[0]?.author?.id ? personRoom(planet, list[0].author.id, list[0]) : null;
   const roomBg = room?.src;
+  // client 2026-12-06 (パソコンの横長も): an ultrawide screen keeps the place a centred 16:9 stage
+  const wide = useWideStage(background ?? roomBg ?? null);
   if (!mounted || !list.length) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[1000] bg-black" data-testid="place" data-planet={planet} data-phase={phase} onClick={(e) => e.stopPropagation()}>
+    <>
+    {wide.back}
+    <div className="fixed inset-0 z-[1000] overflow-hidden bg-black" style={wide.style} data-testid="place" data-planet={planet} data-phase={phase} onClick={(e) => e.stopPropagation()}>
       <style>{PLACE_CSS + SCREEN_KEYFRAMES}</style>
       {phase === 'trip' && warp ? (
         <Warp dir="in" ms={ms} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="trip" onSkip={() => land.current()} testId={planet} />
@@ -156,7 +161,8 @@ export function Place({
           )}
         </>
       )}
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }

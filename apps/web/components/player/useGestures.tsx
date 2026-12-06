@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type WheelEvent as ReactWheelEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { CHEER_HEARTS, cheerHeart, DOUBLE_TAP_MS, DoubleTap, strokeOf } from '@/lib/player/gestures';
 import { PinchTracker, type Pinch } from '@/lib/planetTemplate/pinch';
@@ -30,13 +30,63 @@ export interface GestureHandlers {
   onZoom?: (p: Pinch) => void;
   /** a single tap on the screen itself */
   onTap?: () => void;
+  /** the Space key on a computer: play / pause (client 2026-12-06, マウスとキーボードでも) */
+  onToggle?: () => void;
 }
 
 const SKIP = 'button, a, input, textarea, select, label, [role="button"], [data-gesture-skip]';
 
+/**
+ * client 2026-12-06 (マウスとキーボードでも): on a computer the keys do what the fingers do — ← → next / previous, Esc
+ * closes (a swipe down), Space plays / pauses, the wheel zooms (a pinch); a double click cheers (the pointer's own double
+ * tap). Only the screen on top answers: the gesture screens open now, the newest last.
+ */
+const keyStack: number[] = [];
+let keySeq = 0;
+const isTop = (id: number) => keyStack[keyStack.length - 1] === id;
+const typing = (t: EventTarget | null) => {
+  const el = t as HTMLElement | null;
+  return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+};
+/** what a key does on a gesture screen (null: nothing) */
+export function keyAction(key: string, h: GestureHandlers): (() => void) | null {
+  if (key === 'ArrowRight') return h.onNext ?? null;
+  if (key === 'ArrowLeft') return h.onPrev ?? null;
+  if (key === 'Escape') return h.onClose ?? null;
+  if (key === ' ' || key === 'Spacebar') return h.onToggle ?? null;
+  return null;
+}
+const WHEEL_GAP_MS = 380;
+
 export function useGestures(h: GestureHandlers, opts: { off?: boolean } = {}) {
   const hand = useRef(h);
   hand.current = h;
+  const [keyId] = useState(() => ++keySeq);
+  const [top, setTop] = useState(false);
+  useEffect(() => {
+    if (opts.off || typeof window === 'undefined') return;
+    keyStack.push(keyId);
+    const sync = () => setTop(isTop(keyId));
+    window.dispatchEvent(new Event('obolo-gesture-stack'));
+    window.addEventListener('obolo-gesture-stack', sync);
+    sync();
+    const onKey = (e: KeyboardEvent) => {
+      if (!isTop(keyId) || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+      const run = keyAction(e.key, hand.current);
+      if (!run) return;
+      e.preventDefault();
+      run();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('obolo-gesture-stack', sync);
+      const i = keyStack.lastIndexOf(keyId);
+      if (i >= 0) keyStack.splice(i, 1);
+      window.dispatchEvent(new Event('obolo-gesture-stack'));
+    };
+  }, [opts.off, keyId]);
+  const lastWheel = useRef(0);
   const start = useRef<{ id: number; x: number; y: number } | null>(null);
   const pinch = useRef(new PinchTracker());
   const pinched = useRef(false);
@@ -111,11 +161,70 @@ export function useGestures(h: GestureHandlers, opts: { off?: boolean } = {}) {
       pinch.current.up(e.pointerId);
       start.current = null;
     },
+    // the wheel (or a trackpad's pinch, which arrives as ctrl + wheel) zooms like two fingers — once per turn
+    onWheel: (e: ReactWheelEvent) => {
+      const z = hand.current.onZoom;
+      if (opts.off || !z || Math.abs(e.deltaY) < 4) return;
+      const now = performance.now();
+      if (now - lastWheel.current < WHEEL_GAP_MS) return;
+      lastWheel.current = now;
+      z(e.deltaY < 0 ? 'out' : 'in');
+    },
   };
 
-  const hearts: ReactNode = bursts.length ? <CheerHearts bursts={bursts} /> : null;
+  const H = hand.current;
+  const edges: ReactNode =
+    top && !opts.off && (H.onNext || H.onPrev) ? <EdgeArrows onPrev={H.onPrev} onNext={H.onNext} /> : null;
+  const hearts: ReactNode = bursts.length || edges ? <>{bursts.length ? <CheerHearts bursts={bursts} /> : null}{edges}</> : null;
   return { bind, hearts, cheer };
 }
+
+/**
+ * client 2026-12-06 (マウスとキーボードでも): ‹ › at the screen's edges for the previous / next — only with a mouse
+ * (hover), never on a touch screen, where the swipe does it. Drawn over the page (or over the fullscreen element).
+ */
+function EdgeArrows({ onPrev, onNext }: { onPrev?: () => void; onNext?: () => void }) {
+  const [host, setHost] = useState<Element | null>(null);
+  useEffect(() => {
+    const pick = () => setHost(document.fullscreenElement ?? document.body);
+    pick();
+    document.addEventListener('fullscreenchange', pick);
+    return () => document.removeEventListener('fullscreenchange', pick);
+  }, []);
+  if (!host) return null;
+  const btn = (side: 'l' | 'r', run: () => void, label: string) => (
+    <button
+      type="button"
+      className={`obolo-edge obolo-edge-${side}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        run();
+      }}
+      aria-label={label}
+      data-testid={`edge-${side === 'l' ? 'prev' : 'next'}`}
+    >
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden>
+        <path d={side === 'l' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+  return createPortal(
+    <>
+      <style>{EDGE_CSS}</style>
+      {onPrev && btn('l', onPrev, 'まえへ')}
+      {onNext && btn('r', onNext, 'つぎへ')}
+    </>,
+    host,
+  );
+}
+
+const EDGE_CSS = `.obolo-edge{display:none}
+@media (hover:hover) and (pointer:fine){
+.obolo-edge{display:grid;place-items:center;position:fixed;top:50%;z-index:1500;width:52px;height:52px;margin-top:-26px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(10,8,24,.42);color:#fff;backdrop-filter:blur(8px);cursor:pointer;opacity:.35;transition:opacity .18s,transform .18s,background .18s}
+.obolo-edge-l{left:16px}.obolo-edge-r{right:16px}
+.obolo-edge:hover{opacity:1;background:rgba(10,8,24,.7);transform:scale(1.08)}
+.obolo-edge:focus-visible{opacity:1;outline:2px solid #fff;outline-offset:3px}
+body:hover .obolo-edge{opacity:.7}}`;
 
 /** the hearts of a cheer: they burst from where it was tapped and float up (drawn over the whole page) */
 function CheerHearts({ bursts }: { bursts: { id: number; x: number; y: number }[] }) {

@@ -38,7 +38,7 @@ export interface Floor {
 }
 /** a kororin's scale on a W×H screen: a phone 1.25× the prototype's, an iPad more, a small Android still easy to tap */
 export const kororinScale = (W: number, H: number): number =>
-  W > H ? clamp(H / 390, 0.8, 1.8) * 1.12 : clamp(Math.min(W / 390, H / 844), 0.85, 1.8) * 1.25;
+  W > H ? clamp(H / 390, 0.8, H >= 700 ? 2.8 : 1.8) * 1.12 : clamp(Math.min(W / 390, H / 844), 0.85, 1.8) * 1.25;
 /**
  * client 2026-12-06 (H2): a phone turned sideways — the 9:16 picture covering a wide screen puts the record below the
  * screen (only two kororins showed). Sideways the floor is the screen's lower part instead, and the picture is moved so

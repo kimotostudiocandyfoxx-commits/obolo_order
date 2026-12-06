@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { marsSpotBox } from './marsSky';
 import { harbourBox } from './mercury';
-import { SCREENS, TOP_BAR_PX, uiScale } from './viewport';
+import { ALL_SCREENS, stageSize, TOP_BAR_PX, uiScale } from './viewport';
 
 type Box = { l: number; r: number; t: number; b: number };
 const hits = (a: Box, b: Box, m = 0) => a.l - m < b.r && b.l - m < a.r && a.t - m < b.b && b.t - m < a.b;
 
 /** client 2026-12-06 (「どの形のスマホでもいい感じに」): Mars and Mercury on every phone shape, upright and sideways */
 describe('Mars and Mercury homes across every phone shape', () => {
-  for (const [name, W, H] of SCREENS) {
+  for (const [name, SW, SH] of ALL_SCREENS) {
+    const { W, H } = stageSize(SW, SH);
     it(`Mars ${name} ${W}×${H}: no nearer rider over a farther face or name; faces under the top bar; names on screen`, () => {
       const px = Array.from({ length: 8 }, (_, i) => marsSpotBox(i, W, H)).map((b) => ({
         row: b.row,

@@ -72,7 +72,7 @@ export function PlayShow({
     if (m >= items.length) setEnd(true);
     else setN(m);
   };
-  const g = useGestures({ onTap: chrome.show, onNext: () => go(1), onPrev: () => go(-1), onClose: () => onEnd(false), onCheer: () => undefined }, { off: end || !!visit });
+  const g = useGestures({ onTap: chrome.show, onNext: () => go(1), onPrev: () => go(-1), onClose: () => onEnd(false), onCheer: () => undefined, onToggle: () => setPaused((p) => !p) }, { off: end || !!visit });
 
   useEffect(() => {
     if (!items.length) onEnd(true);

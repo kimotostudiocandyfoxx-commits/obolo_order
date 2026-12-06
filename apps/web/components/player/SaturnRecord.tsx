@@ -2,6 +2,7 @@
 
 import type { HomeWork } from '@obolo/shared';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useWideStage } from './stage/wide';
 import { createPortal } from 'react-dom';
 import { planetRoomBox, personRoom } from '@/lib/player/planetRooms';
 import { signalTheater } from '@/lib/player/theater';
@@ -474,9 +475,13 @@ export function SaturnRecordPlace({
   usePlaceAmbience(STAGE.saturn.ambience, phase === 'in' && !talking);
   const g = useGestures({ onClose: leave, onCheer: () => undefined }, { off: phase !== 'in' });
   const name = recordName(person.name, mine);
+  // client 2026-12-06 (パソコンの横長も): an ultrawide screen keeps マイレコード a centred stage
+  const wide = useWideStage(null);
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[1000] bg-[#140a26] text-white touch-manipulation" {...g.bind} onClick={(e) => e.stopPropagation()} data-testid="record-place" data-phase={phase}>
+    <>
+    {wide.back}
+    <div className="fixed inset-0 z-[1000] overflow-hidden bg-[#140a26] text-white touch-manipulation" style={wide.style} {...g.bind} onClick={(e) => e.stopPropagation()} data-testid="record-place" data-phase={phase}>
       <style>{SCREEN_KEYFRAMES}</style>
       {phase === 'trip' ? (
         <Warp dir="in" ms={ms} from={from} picture={person.figure} glow={glow} shape="record" anchor={0.55} phase="trip" onSkip={() => setPhase('in')} testId="saturn" />
@@ -515,7 +520,8 @@ export function SaturnRecordPlace({
           <GestureHint id="saturn-record" text="タップで声・ドラッグで投げる・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />
         </>
       )}
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }
