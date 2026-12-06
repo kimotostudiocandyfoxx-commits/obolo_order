@@ -1,44 +1,32 @@
-# UI art — 2026-12-06T06:35:50.335Z
+# UI art — 2026-12-06T06:51:49.904Z
 
-Seedream 5.0 Pro / 40枚 / 約13円
+Seedream 5.0 Pro / 28枚 / 約9円
 
-- ✅ lay-05-pink
-- ✅ lay-05-purple
-- ✅ lay-05-red
-- ✅ lay-05-white
-- ✅ lay-05-yellow
-- ✅ lay-06-black
-- ✅ lay-06-green
-- ✅ lay-06-orange
-- ✅ lay-06-pink
-- ✅ lay-06-purple
-- ✅ lay-06-red
-- ✅ lay-06-sky
-- ✅ lay-06-white
-- ✅ lay-06-yellow
-- ✅ lay-07-black
-- ✅ lay-07-blue
-- ✅ lay-07-green
-- ✅ lay-07-orange
-- ✅ lay-07-pink
-- ✅ lay-07-red
-- ✅ lay-07-sky
-- ✅ lay-07-white
-- ✅ lay-07-yellow
-- ✅ lay-08-black
-- ✅ lay-08-blue
-- ✅ lay-08-green
-- ✅ lay-08-orange
-- ✅ lay-08-purple
-- ✅ lay-08-red
-- ✅ lay-08-sky
-- ✅ lay-08-white
-- ✅ lay-08-yellow
-- ✅ lay-09-black
-- ✅ lay-09-blue
-- ✅ lay-09-green
-- ✅ lay-09-orange
-- ✅ lay-09-pink
-- ✅ lay-09-purple
-- ✅ lay-09-red
-- ✅ lay-09-sky
+- ✅ lay-09-yellow
+- ✅ lay-10-blue
+- ✅ lay-10-green
+- ✅ lay-10-orange
+- ✅ lay-10-pink
+- ✅ lay-10-purple
+- ✅ lay-10-red
+- ✅ lay-10-sky
+- ✅ lay-10-white
+- ✅ lay-10-yellow
+- ✅ lay-11-black
+- ✅ lay-11-blue
+- ✅ lay-11-green
+- ✅ lay-11-orange
+- ✅ lay-11-pink
+- ✅ lay-11-purple
+- ✅ lay-11-sky
+- ✅ lay-11-white
+- ✅ lay-11-yellow
+- ✅ lay-12-black
+- ✅ lay-12-blue
+- ✅ lay-12-green
+- ✅ lay-12-pink
+- ✅ lay-12-purple
+- ✅ lay-12-red
+- ✅ lay-12-sky
+- ✅ lay-12-white
+- ✅ lay-12-yellow
