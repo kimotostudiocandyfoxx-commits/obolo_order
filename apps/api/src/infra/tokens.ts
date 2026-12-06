@@ -20,7 +20,6 @@ export const PLANET_CHIBI_IMAGES = Symbol('PLANET_CHIBI_IMAGES');
 export const MV_POSE_IMAGES = Symbol('MV_POSE_IMAGES');
 /** client 2026-12-04: a member's own Mercury ship (Seedream 5.0 Flash, shared mercuryShip.ts) */
 export const MERCURY_SHIP_IMAGES = Symbol('MERCURY_SHIP_IMAGES');
-export const MERCURY_MINI_IMAGES = Symbol('MERCURY_MINI_IMAGES');
 /** client 2026-12-06: a member's Mars rider (GPT-Image-2.5 Sunburst, medium) */
 export const MARS_RIDER_IMAGES = Symbol('MARS_RIDER_IMAGES');
 /** Bati's conversation: Claude Haiku 5.5 when its key is set, else the same chain as LLM */

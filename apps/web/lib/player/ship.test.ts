@@ -1,6 +1,6 @@
 import { SHIP_CATALOG, SHIP_SCENES, shipOfLook, type HomeWork } from "@obolo/shared";
 import { describe, expect, it } from "vitest";
-import { CAST_SCENES, castMiniPicture, castScenePicture, coverBox, miniLookOf, miniPicture, sceneOf, sceneOfSong, scenePicture, shipsAround, squareToQuad } from "./ship";
+import { CAST_DISC, CAST_SCENES, castMiniPicture, castScenePicture, coverBox, miniLookOf, miniPicture, sceneOf, sceneOfSong, scenePicture, shipsAround, squareToQuad } from "./ship";
 
 const work = (id: string, author: Partial<HomeWork["author"]> = {}): HomeWork =>
   ({ id, kind: "planet_post", author: { id: author.id ?? "u1", name: "x", ...author }, rel: "stranger", text: "", url: null, flownAt: "2026-12-04T00:00:00Z" }) as HomeWork;
@@ -35,6 +35,11 @@ describe("Mercury ship scenes (client 2026-12-05, 水星の船): each person's o
   it("a resident's / KIMORIN's / MIKIE's own painted scene, on a kept ship", () => {
     for (const [k, v] of Object.entries(CAST_SCENES)) expect(SHIP_CATALOG, k).toContain(v);
     expect(sceneOf("cast-gari", null)).toMatchObject({ ship: CAST_SCENES.gari, src: castScenePicture("gari"), painted: true });
+    // client 2026-12-06: いかチョロ's one-off protein-shaker ship keeps the record above his head (top 0.339)
+    const ika = sceneOf("cast-ika", null);
+    expect(ika.disc).toEqual(CAST_DISC.ika);
+    expect(ika.disc[1] + (ika.disc[2] / 2) * (9 / 16)).toBeLessThanOrEqual(0.339 - 0.03);
+    expect(ika.disc[1] - (ika.disc[2] / 2) * (9 / 16)).toBeGreaterThanOrEqual(0.08);
     expect(sceneOfSong({ work: work("cast-gari-mercury", { id: "cast-gari" }), maker: { id: "cast-gari", name: "ガリみ♡", rel: "oshi" } }).src).toBe(castScenePicture("gari"));
   });
   it("the scene covers the screen: a 9:16 box, centred, at least as big as the screen", () => {

@@ -71,7 +71,8 @@ describe('02 §1 Mercury’s ships: the sea lanes of MSLOT (back 2, middle 3, fr
       expect(b.size).toBe(MSLOT[slot][1]);
       expect(b.row).toBe(MSLOT[slot][2]);
       expect(Math.sign(b.v)).toBe(slot % 2 ? -1 : 1);
-      expect(b.flip).toBe(slot % 2 === 1);
+      // client 2026-12-06: the angled boats are drawn bow to the lower left — one sailing right is mirrored
+      expect(b.flip).toBe(slot % 2 === 0);
     }
     // the prototype's formula: (10 + ((i·7) mod 4)·4) · ±1 · (0.6 + size·0.5)
     expect(sailSpeed(0, 0)).toBeCloseTo(10 * (0.6 + 0.5 * 0.5));
@@ -97,11 +98,11 @@ describe('02 §1 Mercury’s ships: the sea lanes of MSLOT (back 2, middle 3, fr
     const right = { x: W + WRAP_PX - 1, y: 0, t: 0, i: 0, v: 20, lane: 0.7, rot: 0, flip: false };
     sailStep(right, 0.1, W, H);
     expect(right.x).toBe(-WRAP_PX);
-    expect(right.flip).toBe(false);
-    const left = { x: -WRAP_PX + 1, y: 0, t: 0, i: 1, v: -20, lane: 0.7, rot: 0, flip: true };
+    expect(right.flip).toBe(true);
+    const left = { x: -WRAP_PX + 1, y: 0, t: 0, i: 1, v: -20, lane: 0.7, rot: 0, flip: false };
     sailStep(left, 0.1, W, H);
     expect(left.x).toBe(W + WRAP_PX);
-    expect(left.flip).toBe(true);
+    expect(left.flip).toBe(false);
     // a long run never leaves the screen's band
     const b = sailMotion().spawn(5, 5, W, H);
     for (let k = 0; k < 2000; k++) {
