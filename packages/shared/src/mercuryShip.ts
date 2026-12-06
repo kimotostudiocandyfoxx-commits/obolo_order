@@ -236,7 +236,8 @@ export const shipSceneOf = (ship: string): ShipScene => SHIP_SCENES[ship] ?? { d
 export const MERCURY_MINI_MODEL = 'runware:400@4';
 /** painted square, stored smaller with its alpha (webp) */
 export const MERCURY_MINI_SIZE: readonly [number, number] = [1024, 1024];
-export const MERCURY_MINI_STORED: readonly [number, number] = [512, 512];
+/** stored square with its alpha (webp); 768 since the layered minis (the home's front boats are big: sharp on a phone) */
+export const MERCURY_MINI_STORED: readonly [number, number] = [768, 768];
 export const MERCURY_MINI_TRIES = 2;
 export const MERCURY_MINI_KEY = 'look.mini';
 /** the layered minis (2026-12-06); records without it were painted on klein and are made again */

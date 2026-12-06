@@ -280,9 +280,9 @@ describe('client 2026-12-05 (水星のホーム): the home mini', () => {
     expect(s.rec().url).toBeUndefined();
   });
 
-  it('the stored mini is a 512 square webp with alpha', async () => {
+  it('the stored mini is a square webp with alpha (MERCURY_MINI_STORED)', async () => {
     const out = await composeLayered(await boatFrame(), await chibi(), 'g03-sky', layerOf('g03-sky')!);
     const meta = await sharp(out!).metadata();
-    expect([meta.width, meta.height, meta.format, meta.hasAlpha]).toEqual([512, 512, 'webp', true]);
+    expect([meta.width, meta.height, meta.format, meta.hasAlpha]).toEqual([...MERCURY_MINI_STORED, 'webp', true]);
   });
 });

@@ -14,7 +14,9 @@ const require = createRequire(import.meta.url);
 const sharp = require('../../../apps/api/node_modules/sharp') as typeof import('sharp');
 
 const PUB = 'apps/web/public';
-const CHIBI = (key: string) => `${PUB}/planets/sample/chibi-${key}.webp`;
+// client 2026-12-06: イカチョロ's new muscular chibi (the other residents: their Saturn chibi)
+const CHIBI_OF: Record<string, string> = { ika: 'design/cast/ikachoro/chibi-flex.png' };
+const CHIBI = (key: string) => CHIBI_OF[key] ?? `${PUB}/planets/sample/chibi-${key}.webp`;
 // the residents' player ships (apps/web/lib/player/ship.ts CAST_SCENES)
 const shipTs = readFileSync('apps/web/lib/player/ship.ts', 'utf8');
 const CAST: Record<string, string> = Object.fromEntries(
@@ -56,7 +58,7 @@ async function main() {
         continue;
       }
       const r = await mini(CHIBI(key), ship, key);
-      await toSharp(r.out).resize(512, 512).webp({ quality: 86, alphaQuality: 90 }).toFile(`${PUB}/planets/mercury-ship/mini/cast-${key}.webp`);
+      await toSharp(r.out).resize(768, 768).webp({ quality: 86, alphaQuality: 90 }).toFile(`${PUB}/planets/mercury-ship/mini/cast-${key}.webp`);
       console.log(key, ship, `s=${r.p.s.toFixed(3)} face=${r.p.face.toFixed(3)}`);
     }
   } else if (cmd === 'one') {

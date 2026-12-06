@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LAYER_F, LAYER_RIGS, SHIP_DESIGNS, analyseChibi, composeMini, faceVisible, inPoly, layerBoatPath, layerOf, lineY, placeChibi, showsAt, shrinkAlpha, type Alpha, type Rgba } from './index';
+import { LAYER_F, LAYER_RIGS, SPECIAL_BOATS, SHIP_DESIGNS, analyseChibi, composeMini, faceVisible, inPoly, layerBoatPath, layerOf, lineY, placeChibi, showsAt, shrinkAlpha, type Alpha, type Rgba } from './index';
 
 /** a chibi alpha: a round head (r) on a body (bw wide, bh tall), optional raised arms */
 function chibi(w = 240, h = 300, o: { r?: number; bw?: number; arms?: boolean; wideBottom?: number } = {}): Alpha {
@@ -78,6 +78,16 @@ describe('client 2026-12-06 (水星のホーム): the layered minis', () => {
     expect(layerOf('g03-sky')).toEqual({ rig: LAYER_RIGS.g03, boat: layerBoatPath('g03-sky'), special: false });
     expect(layerBoatPath('g03-sky')).toBe('/planets/mercury-ship/lay/boat-g03-sky.webp');
     expect(layerOf('nope-red')).toBeNull();
+  });
+
+  it("client 2026-12-06: a character's own one-off boat overrides its ship (イカチョロ's protein shaker), with a rig that places like the others", () => {
+    const l = layerOf('g04-sky', 'ika')!;
+    expect(l.special).toBe(true);
+    expect(l.boat).toBe(SPECIAL_BOATS.ika.boat);
+    expect(layerOf('g04-sky', 'kimorin')!.special).toBe(false);
+    const al = chibi();
+    const { m, p } = placeChibi(l.rig, al, analyseChibi(al)!);
+    expect(faceVisible(l.rig, al, m, p.s, p.ox, p.oy)).toBeGreaterThanOrEqual(0.985);
   });
 
   it('big chibis are measured on a shrunk copy (the same shape)', () => {

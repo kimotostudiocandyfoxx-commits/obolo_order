@@ -130,16 +130,32 @@ export const HARBOUR_SPOTS: readonly HarbourSpot[] = [
   [0.12, 0.6, 0.6, 0],
 ];
 export const HARBOUR_MAX = HARBOUR_SPOTS.length;
+/**
+ * client 2026-12-06: a phone turned sideways — the same eight places (same rows, same order), spread over the wide sea
+ * so the boats can stay big: the back row between the front ones, the middle row out to the sides
+ */
+export const HARBOUR_SPOTS_WIDE: readonly HarbourSpot[] = [
+  [0.5, 0.74, 0.85, 1],
+  [0.3, 0.905, 1.25, 2],
+  [0.7, 0.905, 1.25, 2],
+  [0.3, 0.5, 0.6, 0],
+  [0.5, 0.5, 0.6, 0],
+  [0.1, 0.74, 0.85, 1],
+  [0.9, 0.74, 0.85, 1],
+  [0.7, 0.5, 0.6, 0],
+];
+const wide = (W: number, H: number) => W / H > 1.2;
+const spotsOf = (W: number, H: number) => (wide(W, H) ? HARBOUR_SPOTS_WIDE : HARBOUR_SPOTS);
 /** the home's figure slot (PlanetTemplateHome .fig: 104 × 120, its centre at the body, the mini HARBOUR_MINI_SCALE× its width at the bottom) */
 const FIG_W = 104;
 /** client 2026-12-06: the boats are detailed — bigger than other planets' residents (was 1.6), the front row big, the back row small */
 export const HARBOUR_MINI_SCALE = 1.75;
 const MINI_W = FIG_W * HARBOUR_MINI_SCALE;
 /** the screen the spots were laid out for; other screens scale the boats (a landscape phone: smaller, never tiny) */
-export const harbourScale = (W: number, H: number): number => clamp(Math.min(W / 390, H / 844), 0.5, 1.25);
+export const harbourScale = (W: number, H: number): number => (wide(W, H) ? clamp(H / 410, 0.5, 1.25) : clamp(Math.min(W / 390, H / 844), 0.5, 1.25));
 /** a spot's body (centre y in px) for its boat's bottom: the mini's bottom sits 68 px under the centre, scaled about y + 8 */
 export function harbourPlace(slot: number, W: number, H: number): { x: number; y: number; size: number; row: 0 | 1 | 2 } {
-  const [x, bottom, size0, row] = HARBOUR_SPOTS[((slot % HARBOUR_MAX) + HARBOUR_MAX) % HARBOUR_MAX];
+  const [x, bottom, size0, row] = spotsOf(W, H)[((slot % HARBOUR_MAX) + HARBOUR_MAX) % HARBOUR_MAX];
   const size = size0 * harbourScale(W, H);
   return { x: x * W, y: bottom * H - 8 - 60 * size, size, row };
 }
@@ -164,7 +180,7 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
     spawn(slot, n, W, H) {
       const p = harbourPlace(slot, W, H);
       const b = makeBody({ x: p.x, y: p.y, cx: p.x / W, cy: p.y / H, lane: p.y / H, size: p.size, row: p.row, i: n, v: 0, flip: harbourFlip(p.x / W), z: seaZ(p) });
-      HARBOUR_AT.set(b, { s0: p.size / harbourScale(W, H), bf: (p.y + 8 + 60 * p.size) / H });
+      HARBOUR_AT.set(b, { slot, s0: p.size / harbourScale(W, H), bf: (p.y + 8 + 60 * p.size) / H });
       return b;
     },
     step(b, dt, W, H, pace = 1) {
@@ -172,7 +188,14 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
       b.t += dt * pace;
       // the screen may change after the boats came (the first frame's size, a phone turned): size and place follow it
       const at = HARBOUR_AT.get(b);
-      if (at) {
+      if (at?.slot != null) {
+        // still at its place: the place of this screen (portrait or the wide layout)
+        const p = harbourPlace(at.slot, W, H);
+        b.size = p.size;
+        b.cx = p.x / W;
+        b.cy = p.y / H;
+        b.row = p.row;
+      } else if (at) {
         b.size = at.s0 * harbourScale(W, H);
         b.cy = (at.bf * H - 8 - 60 * b.size) / H;
       }
@@ -196,7 +219,7 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
 }
 
 /** a harbour boat's size before the screen's scale and its waterline (fraction of the height) */
-const HARBOUR_AT = new WeakMap<object, { s0: number; bf: number }>();
+const HARBOUR_AT = new WeakMap<object, { slot?: number; s0: number; bf: number }>();
 
 // --- §2 a ship tapped: it comes to the front, the disc, the lyrics, the title --------------------------------------
 

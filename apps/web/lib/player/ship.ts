@@ -1,4 +1,4 @@
-import { SHIP_SCENES, discAboveHead, layerEmptyPath, shipOfLook, shipSceneOf, type HomeWork, type ShipQuad } from "@obolo/shared";
+import { SHIP_SCENES, discAboveHead, SPECIAL_BOATS, layerEmptyPath, shipOfLook, shipSceneOf, type HomeWork, type ShipQuad } from "@obolo/shared";
 import { castByKey, castOfWork, isCastPerson } from "@/lib/planetTemplate/castWorks";
 import type { QueueSong } from "./mercury";
 
@@ -161,7 +161,7 @@ export function miniLookOf(personId: string, author: (Pick<HomeWork["author"], "
   const key = c?.key ?? (isCastPerson(personId) ? personId.slice(5) : null);
   if (key && CAST_SCENES[key]) {
     const ship = CAST_SCENES[key];
-    return { ship, src: castMiniPicture(key), painted: true, colour: shipSceneOf(ship).glow };
+    return { ship, src: castMiniPicture(key), painted: true, colour: SPECIAL_BOATS[key]?.glow ?? shipSceneOf(ship).glow };
   }
   const pick = [author?.ship?.ship, author?.mini?.ship].find((x): x is string => !!x && !!SHIP_SCENES[x]);
   const ship = pick ?? shipOfLook(personId, null, author?.shipColour);

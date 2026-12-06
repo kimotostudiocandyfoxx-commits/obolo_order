@@ -66,12 +66,18 @@ export interface SpecialBoat {
   rig: LayerRig;
   glow: string;
 }
-export const SPECIAL_BOATS: Readonly<Record<string, SpecialBoat>> = {};
+export const SPECIAL_BOATS: Readonly<Record<string, SpecialBoat>> = {
+  // client 2026-12-06: イカチョロ (the muscular gag character) on his one-off protein-shaker boat
+  // (design/cast/ikachoro/mini-shaker, traced like the 12 designs)
+  ika: {
+    boat: '/planets/mercury-ship/lay/special-ika.webp',
+    glow: '#ffb347',
+    rig: { edge: [[372, 338], [382, 334], [452, 312], [652, 372], [662, 392]], booth: [452, 652], span: [376, 656], front: [], bw: 974 },
+  },
+};
 
 /** per-character tuning of the head+chest size (all-head characters look huge at the common size) */
-export const LAYER_CHAR_SCALE: Readonly<Record<string, number>> = {
-  ika: 0.82,
-};
+export const LAYER_CHAR_SCALE: Readonly<Record<string, number>> = {};
 
 /** the public path of a design×colour's angled empty-booth boat (full frame, alpha) */
 export const layerBoatPath = (ship: string) => `/planets/mercury-ship/lay/boat-${ship}.webp`;
