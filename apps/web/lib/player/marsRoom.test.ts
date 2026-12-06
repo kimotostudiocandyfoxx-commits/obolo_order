@@ -34,23 +34,35 @@ describe('client 2026-12-06 (Mars on GPT): everyone on Mars is a rider on a disc
 describe('client 2026-12-06: the Mars home — eight riders in the open sky', () => {
   const W = 390;
   const H = 844;
-  it('eight spots, apart from each other on a phone; far ones smaller and higher', () => {
+  it('eight spots, big (client 2026-12-06): a nearer rider never covers a farther face or name; far ones smaller and higher', () => {
     expect(MARS_SPOTS).toHaveLength(8);
     expect(marsSkyMotion().max).toBe(8);
-    for (const [w, h] of [[390, 844], [360, 740], [430, 932], [844, 390], [1280, 720]]) {
+    const area = (a: { l: number; r: number; t: number; b: number }, b: { l: number; r: number; t: number; b: number }) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+    for (const [w, h] of [[390, 844], [360, 740], [430, 932], [844, 390], [932, 430], [1280, 720]]) {
       const boxes = Array.from({ length: 8 }, (_, i) => marsSpotBox(i, w, h));
       for (let i = 0; i < boxes.length; i++) {
         const a = boxes[i];
-        expect(a.l, `${i}`).toBeGreaterThan(0);
-        expect(a.r, `${i}`).toBeLessThan(1);
-        for (let j = i + 1; j < boxes.length; j++) {
+        expect(a.l, `${w}x${h} ${i}`).toBeGreaterThan(0);
+        expect(a.r, `${w}x${h} ${i}`).toBeLessThan(1);
+        expect(a.t, `${w}x${h} ${i} under the top bar`).toBeGreaterThan(0.075);
+        expect(a.name.b, `${w}x${h} ${i} name on the screen`).toBeLessThan(0.99);
+        for (let j = 0; j < boxes.length; j++) {
           const b = boxes[j];
-          const overlap = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
-          expect(overlap, `${w}x${h} ${i}/${j}`).toBe(0);
+          if (j === i) continue;
+          if (b.row === a.row) expect(area(a, b), `${w}x${h} ${i}/${j} same row`).toBe(0);
+          if (b.row > a.row) {
+            expect(area(a.face, b), `${w}x${h} ${i}'s face under ${j}`).toBe(0);
+            expect(area(a.name, b), `${w}x${h} ${i}'s name under ${j}`).toBe(0);
+          }
         }
       }
     }
     for (const [, y, size, row] of MARS_SPOTS) for (const [, y2, size2, row2] of MARS_SPOTS) if (row < row2) (expect(y).toBeLessThan(y2), expect(size).toBeLessThan(size2));
+    // big: the near ones about half the phone's width (they were 114 px), the far ones still clearly smaller
+    const near = marsSpotBox(6, 390, 844);
+    const far = marsSpotBox(0, 390, 844);
+    expect((near.r - near.l) * 390).toBeGreaterThan(140);
+    expect((near.r - near.l) / (far.r - far.l)).toBeGreaterThan(1.7);
   });
   it('a rider dropped above the top bar or under the screen is moved into the sky', () => {
     expect(marsSky(0.5, 0.02).y).toBeGreaterThanOrEqual(0.2);

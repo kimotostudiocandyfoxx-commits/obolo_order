@@ -28,6 +28,11 @@
   transition:
     transform 0.35s cubic-bezier(0.3, 0.9, 0.3, 1),
     opacity 0.3s;
+  /* client 2026-12-06: a tap on the figure opens their profile (the shared gestures) */
+  pointer-events: auto;
+  cursor: pointer;
+}
+.fly.gone {
   pointer-events: none;
 }
 .fly img {
@@ -46,12 +51,21 @@
   position: absolute;
   z-index: 16;
   transform: translateX(-50%);
-  font: 800 10px var(--font-sans);
+  font: 800 12px var(--font-sans);
+  letter-spacing: 0.06em;
   white-space: nowrap;
   color: #fff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-  opacity: 0.9;
-  pointer-events: none;
+  /* client 2026-12-06: the name is the way to their profile (a tap) — a wide reach, underlined in their colour */
+  background: none;
+  border: 0;
+  padding: 10px 12px;
+  margin-top: -10px;
+  text-decoration: underline;
+  text-decoration-color: var(--who, rgba(255, 255, 255, 0.6));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
   animation: fadein 0.25s both;
 }
 

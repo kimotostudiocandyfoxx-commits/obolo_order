@@ -1,6 +1,7 @@
 'use client';
 
 import { RoomButtons } from '@/components/player/RoomButtons';
+import { GestureHint, useGestures } from '@/components/player/useGestures';
 import type { HomePlanet, HomeWork } from '@obolo/shared';
 import type { ReactNode } from 'react';
 import { templateConfig } from '@/lib/planetTemplate/config';
@@ -81,11 +82,14 @@ export function Profile({
   openedId?: string | null;
 }) {
   const cfg = templateConfig(planet);
+  // client 2026-12-06 (the shared gestures): the profile is a sheet that came up from below — a swipe down closes it
+  // (not over the scrolling shelf, which scrolls), a double tap cheers
+  const g = useGestures({ onClose: onBack, onCheer: () => undefined });
   const who = people.find((p) => p.id === current) ?? people[0];
   if (!who) return null;
   const hearted = heart?.(who) ?? null;
   return (
-    <div className={s.prof} style={{ backgroundImage: `url(${cfg.art.profile})` }} data-testid="profile" data-planet={planet}>
+    <div className={`${s.prof} touch-manipulation`} style={{ backgroundImage: `url(${cfg.art.profile})` }} {...g.bind} data-testid="profile" data-planet={planet}>
       <div className={s.profTop}>
         {/* M-R344: one press always goes back — it answers the first touch (the click after it is swallowed so it cannot
             land on the home underneath), and the button's reach is wider than its circle; the click stays for keyboards */}
@@ -113,7 +117,7 @@ export function Profile({
           ))}
         </div>
       </div>
-      <div className={`${s.profMid} ${full ? s.profFull : ''}`}>{middle({ planet, person: who, open: (w) => onOpen(who, w), current: openedId })}</div>
+      <div className={`${s.profMid} ${full ? s.profFull : ''}`} data-gesture-skip>{middle({ planet, person: who, open: (w) => onOpen(who, w), current: openedId })}</div>
       {/* M-R352: one's own works — who may see each (みんな / ダチ / 自分だけ), changed here */}
       {who.mine && <ScopeChips works={who.works} />}
       <div className={s.profWho}>
@@ -138,6 +142,8 @@ export function Profile({
           </button>
         )}
       </div>
+      {g.hearts}
+      <GestureHint id="profile" text="下にスワイプで閉じる・ダブルタップで応援" top="calc(env(safe-area-inset-top) + 74px)" />
     </div>
   );
 }

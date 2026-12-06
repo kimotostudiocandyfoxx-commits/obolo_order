@@ -23,19 +23,32 @@ describe('the home’s mini boats (HARBOUR_SPOTS)', () => {
         }
   });
 
-  it.each(sizes)('no two boats overlap more than a sliver of box corner (%ix%i)', (W, H) => {
+  it.each(sizes)('client 2026-12-06 (bigger boats): a nearer boat may cover the lower hull of a farther one, never its DJ (the top half of its box); one row never piles up (%ix%i)', (W, H) => {
     const boxes = HARBOUR_SPOTS.map((_, i) => harbourBox(i, W, H));
     for (let i = 0; i < boxes.length; i++)
-      for (let j = i + 1; j < boxes.length; j++) {
-        const a = boxes[i];
-        const b = boxes[j];
-        const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
-        const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
-        if (ox <= 0 || oy <= 0) continue;
-        // a corner of the box (the clear sky round the boat) may touch: never more than a fifth of the smaller box
-        const smaller = Math.min(a.b - a.t, b.b - b.t);
-        expect(Math.min(ox, oy), `${i}x${j}`).toBeLessThan(smaller * 0.2);
+      for (let j = 0; j < boxes.length; j++) {
+        if (i === j) continue;
+        const near = boxes[i];
+        const far = boxes[j];
+        const ri = HARBOUR_SPOTS[i][3];
+        const rj = HARBOUR_SPOTS[j][3];
+        const ox = Math.min(near.r, far.r) - Math.max(near.l, far.l);
+        if (ox <= 0) continue;
+        if (ri === rj) {
+          // the same row: a sliver of the clear corner at most
+          expect(ox, `${i}x${j}`).toBeLessThan((far.r - far.l) * 0.12);
+        } else if (ri > rj) {
+          // the farther one's DJ (the top half of its box) stays clear of the nearer boat
+          const dj = far.t + 0.5 * (far.b - far.t);
+          expect(near.t, `${i} over ${j}`).toBeGreaterThanOrEqual(dj);
+        }
       }
+  });
+
+  it('client 2026-12-06: the front row clearly bigger, the back row smaller (stronger depth)', () => {
+    const size = (row: number) => HARBOUR_SPOTS.find((s) => s[3] === row)![2];
+    expect(size(2) / size(0)).toBeGreaterThanOrEqual(2);
+    expect(size(2)).toBeGreaterThan(1.2);
   });
 
   it.each(sizes)('every boat stays on the screen, under the header and above the mini-bar (%ix%i)', (W, H) => {
@@ -59,6 +72,10 @@ describe('the home’s mini boats (HARBOUR_SPOTS)', () => {
     const x0 = b.x;
     for (let k = 0; k < 600; k++) m.step(b, 1 / 30, 390, 844);
     expect(Math.abs(b.x - x0)).toBeLessThanOrEqual(HARBOUR_DRIFT_PX * 2 + 1);
-    expect(b.flip).toBe(false);
+    // client 2026-12-06: the angled boats face the middle — the left ones mirrored, the right ones as drawn
+    expect(b.flip).toBe(true);
+    const r = m.spawn(2, 2, 390, 844);
+    m.step(r, 1 / 30, 390, 844);
+    expect(r.flip).toBe(false);
   });
 });

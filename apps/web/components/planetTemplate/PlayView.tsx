@@ -9,6 +9,7 @@ import { musicOf } from '@/lib/planetTemplate/sound';
 import { defaultOpener, type FigureSlot, type WorkOpener } from './WorkView';
 import s from './PlanetTemplate.module.css';
 import { backFilter } from '@/lib/talk/ownBack';
+import { useGestures } from '@/components/player/useGestures';
 
 type Phase = 'in' | 'open' | 'out';
 
@@ -166,6 +167,8 @@ export function PlayView({
     };
   }, [people, cfg, path, dance, stage]);
 
+  // the shared gestures (client 2026-12-06): a tap or a swipe down stops it, a double tap cheers whoever is on
+  const g = useGestures({ onTap: () => end.current(false), onClose: () => end.current(false), onCheer: () => undefined });
   const p = k >= 0 ? people[k] : null;
   const work = p?.works[0];
   const fig = p ? (p.figure ?? cfg.standIn?.(p.id) ?? p.sprite) : null;
@@ -176,7 +179,7 @@ export function PlayView({
           <img src={dancer} alt="" draggable={false} />
         </div>
       )}
-      <div className={`${s.hv} ${on ? s.on : ''} ${phase === 'open' && !stage ? s.zoom : ''} ${cfg.play.night ? s.night : ''}`} onClick={() => end.current(false)} data-testid="play-view" data-planet={cfg.planet}>
+      <div className={`${s.hv} ${on ? s.on : ''} ${phase === 'open' && !stage ? s.zoom : ''} ${cfg.play.night ? s.night : ''} touch-manipulation`} {...g.bind} data-testid="play-view" data-planet={cfg.planet}>
         <div className={s.hvbg} style={{ backgroundImage: `url(${cfg.art.view})` }} />
         <div className={s.vig} />
         {cfg.play.night && <div className={s.glow} />}
@@ -205,6 +208,7 @@ export function PlayView({
           </div>
         )}
         {p && work && phase === 'open' && opener({ person: p, work, inPlay: true, where: 'play', figure: fig, close: () => undefined, onDone: () => done.current?.(), openProfile })}
+        {g.hearts}
       </div>
     </>
   );

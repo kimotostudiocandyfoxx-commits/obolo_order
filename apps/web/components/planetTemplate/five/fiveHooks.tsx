@@ -7,9 +7,10 @@ import { Place } from '@/components/player/Place';
 import { Theater } from '@/components/player/Theater';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { CONTROL_KEYFRAMES } from '@/components/player/controls';
+import { GestureHint, useGestures } from '@/components/player/useGestures';
 import { GlowPill, PillGlyph, type PillIcon } from '@/components/player/controls/GlowPill';
 import { marsColourHex } from '@obolo/shared';
-import { MARS_PLAYED_EVENT, marsColourOfWork, marsRiderPicture, reportMarsPlayed } from '@/lib/player/marsRoom';
+import { MARS_PLAYED_EVENT, marsColourOfWork, marsRiderPicture, memberColourOfWork, reportMarsPlayed } from '@/lib/player/marsRoom';
 import { MISAKO_WORK_ID } from '@/lib/player/theater';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { isPlacePlanet, PLACES } from '@/lib/player/places';
@@ -230,11 +231,11 @@ function useGame(planet: FivePlanet, deps: FiveDeps, w: HomeWork) {
   const start = planet === 'neptune' && deps.game ? () => void deps.game!(w).then((g) => g && setGame(g)) : undefined;
   // the game is portalled over everything; its taps must not close the work under it (React bubbles through portals)
   const full = game ? (
-    <div onClick={(e) => e.stopPropagation()}>
+    <div onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <GameFull game={game} own={w.rel === 'own'} onClose={() => setGame(null)} />
     </div>
   ) : null;
-  return { start, full };
+  return { start, full, open: !!game };
 }
 
 /** a tap closes only after a moment (popG5's 300 ms), then the viewer goes and the figure flies back to your place */
@@ -334,13 +335,22 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
   const [visit, setVisit] = useState(false);
   const acts = (theaterOk || !!spot) && !c.closing && !theater && !visit;
   // client 2026-12-06: the main button glows in their rider's colour on Mars, the place's light elsewhere
-  const actsColour = mars ? marsColourHex(marsColourOfWork(o.person.id, o.work)) : spot ? PLACES[spot].glow : FIVE[planet].glow;
+  // client 2026-12-06: Venus / Neptune / Pluto the same — the maker's member colour (the place's own light only when unknown)
+  const member = memberColourOfWork(o.work);
+  const actsColour = mars ? marsColourHex(marsColourOfWork(o.person.id, o.work)) : member ? marsColourHex(member) : spot ? PLACES[spot].glow : FIVE[planet].glow;
   const openRef = useRef<HTMLDivElement>(null);
   const actsPlace = useActsPlace(openRef, acts);
+  // the shared gestures: a tap outside or a swipe down closes, a double tap cheers (off while their place or a game is open
+  // over it — those are portals, and their touches bubble here through React)
+  const gest = useGestures({ onTap: c.close, onClose: c.close, onCheer: () => undefined }, { off: theater || visit || g.open || c.closing });
+  const toProfile = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    o.openProfile(o.person.id);
+  };
   const from = o.from ? `translate3d(${o.from.x}px, ${o.from.y}px, 0) scale(${o.from.size})` : `${at(WHO_CORNER)} scale(${WHO_CORNER.size})`;
   const pos = c.closing ? `${at(place)} scale(0.25)` : moved ? `${at(WHO_CORNER)} scale(${WHO_CORNER.size})` : from;
   return (
-    <div ref={openRef} className={f.open} onClick={c.close} data-testid="work-view" data-planet={planet} data-closing={c.closing ? '1' : '0'}>
+    <div ref={openRef} className={`${f.open} touch-manipulation`} {...gest.bind} data-testid="work-view" data-planet={planet} data-closing={c.closing ? '1' : '0'}>
       {/* the work as before; gone while the theater plays (its sound is the theater's then) */}
       {!theater && !visit && <FiveViewer planet={planet} work={o.work} closing={c.closing} onStart={spot ? undefined : g.start} onFinish={c.close} quiet={!!spot} />}
       {acts && (
@@ -366,18 +376,20 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
       {/* M-R412: that person's own theater — the work tapped, then their other films */}
       {theater && <Theater work={o.work} maker={o.person.name} personId={o.person.id} mine={o.person.rel === 'own'} rider={figure} more={o.person.works} pool={o.people ?? []} onBack={o.close} />}
       {/* client 2026-12-04: that person's own radio station / game center / library */}
-      {visit && spot && <Place planet={spot} work={o.work} maker={o.person.name} figure={o.figure} more={o.person.works} game={deps.game} onBack={o.close} />}
+      {visit && spot && <Place planet={spot} work={o.work} maker={o.person.name} figure={o.figure} more={o.person.works} game={deps.game} accent={actsColour} onBack={o.close} />}
       {figure && !theater && !visit && (
-        <div className={`${f.fly} ${c.closing ? f.gone : ''}`} style={{ transform: pos }} data-testid="front-figure">
+        <div className={`${f.fly} ${c.closing ? f.gone : ''}`} style={{ transform: pos }} role="button" aria-label={`${o.person.name}のプロフィール`} onClick={toProfile} data-testid="front-figure">
           <img src={figure} alt="" draggable={false} />
         </div>
       )}
       {named && !c.closing && (
-        <div className={f.who} style={{ left: `${WHO_NAME.x * 100}%`, top: `${WHO_NAME.y * 100}%` }} data-testid="five-who">
+        <button type="button" className={f.who} style={{ left: `${WHO_NAME.x * 100}%`, top: `${WHO_NAME.y * 100}%`, ['--who' as string]: actsColour }} onClick={toProfile} data-testid="five-who">
           {o.person.name}
-        </div>
+        </button>
       )}
       {g.full}
+      {gest.hearts}
+      {!c.closing && !theater && !visit && <GestureHint id="work-card" text="下にスワイプで閉じる・ダブルタップで応援" top="calc(env(safe-area-inset-top) + 10px)" />}
     </div>
   );
 }
@@ -395,10 +407,12 @@ function PlayOpen({ planet, o }: { planet: FivePlanet; o: OpenWork }) {
 function ProfileOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: FiveDeps }) {
   const c = useClose(o.close, OPEN_MS.viewerOut);
   const g = useGame(planet, deps, o.work);
+  const gest = useGestures({ onTap: c.close, onClose: c.close, onCheer: () => undefined }, { off: g.open || c.closing });
   return (
-    <div className={`${f.open} ${f.clear}`} onClick={c.close} data-testid="work-view" data-planet={planet}>
+    <div className={`${f.open} ${f.clear} touch-manipulation`} {...gest.bind} data-testid="work-view" data-planet={planet}>
       <FiveViewer planet={planet} work={o.work} closing={c.closing} onStart={g.start} onFinish={c.close} />
       {g.full}
+      {gest.hearts}
     </div>
   );
 }
@@ -459,6 +473,15 @@ export function fiveShelf(planet: FivePlanet): ProfileMiddleSlot {
 /** the five's hooks for the common template (handoff 05): their opener and the profile's shelf; the rest is the template's */
 export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHooks {
   const base: TemplateHooks = { opener: fiveOpener(planet, deps), profileMiddle: fiveShelf(planet) };
+  // client 2026-12-06: Venus / Neptune / Pluto, like Mars — each name glows in its maker's member colour
+  if (isPlacePlanet(planet))
+    return {
+      ...base,
+      nameColour: (p) => {
+        const c = memberColourOfWork(p.works[0] ?? null);
+        return c ? marsColourHex(c) : null;
+      },
+    };
   if (planet !== 'mars') return base;
   return {
     ...base,

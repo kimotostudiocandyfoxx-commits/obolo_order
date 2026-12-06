@@ -1,5 +1,8 @@
 "use client";
 
+import { DoubleTap, isSwipeDown } from "@/lib/player/gestures";
+import { PinchTracker } from "@/lib/planetTemplate/pinch";
+import { GestureHint, useGestures } from "./useGestures";
 import type { PlanetSongView, SongLyricLine } from "@obolo/shared";
 import {
   useEffect,
@@ -342,6 +345,16 @@ export function MercuryPlayer() {
   const jacketColor = usePersonaColor(pic, q?.work.id ?? "mercury");
   const start = useRef<{ x: number; y: number; t: number; lyrics?: boolean; axis?: "x" | "y"; lx: number; lt: number; vx: number } | null>(null);
   const track = useRef<TrackApi | null>(null);
+  // the shared gestures (lib/player/gestures.ts): a double tap cheers; two fingers apart: the scene alone (the words and
+  // the buttons step away), together: they come back (or the player closes to the mini-bar)
+  const cheers = useGestures({});
+  const pinch = useRef(new PinchTracker());
+  const pinched = useRef(false);
+  const taps = useRef(new DoubleTap());
+  const [bare, setBare] = useState(false);
+  useEffect(() => {
+    if (!r.open) setBare(false);
+  }, [r.open]);
   // the song the track moved to itself (its slide is already done): no slide-in for that change
   const moved = useRef<number | null>(null);
   const lastI = useRef(r.i);
@@ -391,9 +404,26 @@ export function MercuryPlayer() {
     start.current = { x: e.clientX, y: e.clientY, t, lyrics, lx: e.clientX, lt: t, vx: 0 };
   };
   const onDown = (e: React.PointerEvent) => {
+    pinch.current.down(e.pointerId, e.clientX, e.clientY);
+    if (pinch.current.count >= 2) {
+      pinched.current = true;
+      if (start.current?.axis === "x") track.current?.settle(0);
+      start.current = null;
+      return;
+    }
+    pinched.current = false;
     if (!start.current) begin(e);
   };
   const onMove = (e: React.PointerEvent) => {
+    if (pinch.current.count >= 2) {
+      const k = pinch.current.move(e.pointerId, e.clientX, e.clientY);
+      if (k === "out") setBare(true);
+      if (k === "in") {
+        if (bare) setBare(false);
+        else radio.hide();
+      }
+      return;
+    }
     const s = start.current;
     if (!s) return;
     const dx = e.clientX - s.x;
@@ -410,9 +440,10 @@ export function MercuryPlayer() {
     track.current?.drag(dx);
   };
   const onUp = (e: React.PointerEvent) => {
+    pinch.current.up(e.pointerId);
     const s = start.current;
     start.current = null;
-    if (!s) return;
+    if (!s || pinched.current) return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
     if (s.axis === "x") {
@@ -425,8 +456,10 @@ export function MercuryPlayer() {
       if (e.clientX > size.w * 0.94 && canStep(1)) return goStep(1);
       if (e.clientX < size.w * 0.06 && canStep(-1)) return goStep(-1);
     }
+    // a double tap (not on a button): a cheer
+    if (!s.axis && !(e.target as Element | null)?.closest?.("button") && taps.current.tap(performance.now(), e.clientX, e.clientY)) return cheers.cheer(e.clientX, e.clientY);
     // over the lyrics a vertical move scrolls them: only a sideways swipe changes the song there
-    if (!s.lyrics && s.axis === "y" && dy > 80) radio.hide();
+    if (!s.lyrics && s.axis === "y" && isSwipeDown(dx, dy, size.h)) radio.hide();
   };
   const canProfile = radio.canOpenProfile();
   const info = (
@@ -512,13 +545,15 @@ export function MercuryPlayer() {
               <div className="w-[72px]" />
             </div>
             <div className="min-h-0 flex-1" />
-            <div className="pointer-events-auto flex h-[35%] min-h-0 flex-col">
+            <div className="pointer-events-auto flex h-[35%] min-h-0 flex-col transition-opacity duration-300" style={bare ? { opacity: 0, pointerEvents: "none" } : undefined} data-testid="mercury-song">
               {info}
               {sea}
             </div>
           </div>
         </>
       )}
+      {cheers.hearts}
+      <GestureHint id="mercury-player" text="下にスワイプで小さく・左右で次の曲・ダブルタップで応援" bottom="40%" />
     </div>,
     document.body,
   );

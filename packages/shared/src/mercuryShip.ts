@@ -226,20 +226,22 @@ const round3 = (x: number) => Math.round(x * 1000) / 1000;
 export const shipSceneOf = (ship: string): ShipScene => SHIP_SCENES[ship] ?? { disc: [0.5, 0.2, 0.4], glow: '#ffc878' };
 
 /**
- * Client 2026-12-05 (水星のホーム, decided): the HOME's boats are cute deformed minis of the member's player ship (its 1–2
- * signature motifs, colours and lights kept, chunky like a premium toy) with the member's chibi big and cute at the DJ
- * booth — the boat only a little bigger than the chibi. One empty mini per kept player ship (since 2026-12-06: GPT made from each design's ship, recoloured on klein:
- * design/cast/merc-gpt mini2-*, bm-*), and per member ONE picture per look: FLUX.2 klein repaints the mini of their player ship
- * with their chibi DJing at its booth (references: that mini, their chibi), on a plain light-grey background, cut out
- * by the background-removal model and checked (no leftover background box, a character at the booth on the boat) — one
- * repaint, then the empty mini. Residents, KIMORIN⭐︎ and MIKIE⭐︎ have theirs painted once on Flash (cast-*).
+ * Client 2026-12-05 (水星のホーム, decided) → 2026-12-06 (the layered minis): the HOME's boats are the angled mini of the
+ * member's player ship (empty booth; mercuryLayer LAYER_RIGS) with their existing Saturn chibi standing big behind the
+ * booth and the boat's in-front parts over its lower body — baked once per look by mercuryLayerCompose (no model, no
+ * cost). Residents' minis are baked the same way (scripts/planet-home/merc-layer/bake.ts). A record of the painted minis
+ * before this (no `v`) no longer counts: the app shows the empty angled boat until the layered one is baked.
+ * MERCURY_MINI_MODEL is kept only for the old painted minis' history.
  */
 export const MERCURY_MINI_MODEL = 'runware:400@4';
 /** painted square, stored smaller with its alpha (webp) */
 export const MERCURY_MINI_SIZE: readonly [number, number] = [1024, 1024];
-export const MERCURY_MINI_STORED: readonly [number, number] = [512, 512];
+/** stored square with its alpha (webp); 768 since the layered minis (the home's front boats are big: sharp on a phone) */
+export const MERCURY_MINI_STORED: readonly [number, number] = [768, 768];
 export const MERCURY_MINI_TRIES = 2;
 export const MERCURY_MINI_KEY = 'look.mini';
+/** the layered minis (2026-12-06); records without it were painted on klein and are made again */
+export const MERCURY_MINI_VERSION = 2;
 
 export interface MercuryMiniRecord {
   /** the look (avatar URL) it was painted for */
@@ -250,6 +252,8 @@ export interface MercuryMiniRecord {
   url?: string;
   tries?: number;
   failed?: boolean;
+  /** MERCURY_MINI_VERSION of the way it was made */
+  v?: number;
 }
 
 /** the mini record kept in onboarding_json (null when none or unreadable) */
@@ -266,7 +270,7 @@ export function mercuryMiniRecordOf(json: Record<string, unknown> | null | undef
 
 /** whether a look's mini is still to paint */
 export function mercuryMiniToMake(r: MercuryMiniRecord | null, look: string): boolean {
-  const same = r && r.of === look && SHIP_SCENES[r.ship] ? r : null;
+  const same = r && r.of === look && SHIP_SCENES[r.ship] && r.v === MERCURY_MINI_VERSION ? r : null;
   return !same?.url && !same?.failed && (same?.tries ?? 0) < MERCURY_MINI_TRIES;
 }
 
@@ -274,5 +278,5 @@ export function mercuryMiniToMake(r: MercuryMiniRecord | null, look: string): bo
 export function mercuryMiniViewOf(userId: string, look: string | null | undefined, json: Record<string, unknown> | null | undefined): MercuryShipView {
   const ship = mercuryShipViewOf(userId, look, json).ship;
   const r = mercuryMiniRecordOf(json);
-  return { ship, url: r && look && r.of === look && r.ship === ship ? (r.url ?? null) : null };
+  return { ship, url: r && look && r.of === look && r.ship === ship && r.v === MERCURY_MINI_VERSION ? (r.url ?? null) : null };
 }

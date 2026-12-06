@@ -335,6 +335,8 @@ export function PlanetTemplateHome({
   const mo = useRef(new Map<number, Body>());
   const els = useRef(new Map<number, HTMLDivElement>());
   const shadows = useRef(new Map<number, HTMLElement>());
+  /** client 2026-12-06 (Mercury's bigger boats): the names ride on their own layer over every boat, following them */
+  const nameEls = useRef(new Map<number, HTMLDivElement>());
   const pinch = useRef(new PinchTracker());
   const wheel = useRef(new WheelPinch());
   for (const st of crowd.seats)
@@ -404,8 +406,16 @@ export function PlanetTemplateHome({
           sh.style.height = `${(b.shadow.w * 0.24).toFixed(1)}px`;
           sh.style.opacity = b.shadow.o.toFixed(3);
         }
-        if (b.drag) continue;
+        const ne = nameEls.current.get(n);
+        if (b.drag) {
+          if (ne) ne.style.transform = el.style.transform;
+          continue;
+        }
         el.style.transform = transformOf(b);
+        if (ne) {
+          ne.style.transform = el.style.transform;
+          if (ne.dataset.row !== String(b.row)) ne.dataset.row = String(b.row);
+        }
         if (el.dataset.row !== String(b.row)) el.dataset.row = String(b.row);
         const flip = b.flip ? "1" : "0";
         if (el.dataset.flip !== flip) el.dataset.flip = flip;
@@ -884,7 +894,7 @@ export function PlanetTemplateHome({
                     </span>
                   )}
                 </>
-              ) : (
+              ) : motion.kind === "sail" ? null : (
                 (() => {
                   const nc = hooks.nameColour?.(st.person) ?? null;
                   return (
@@ -901,6 +911,32 @@ export function PlanetTemplateHome({
             </div>
           );
         })}
+        {/* client 2026-12-06 (Mercury's bigger boats): a nearer boat may cover a farther one's hull — never its name */}
+        {motion.kind === "sail" &&
+          crowd.seats.map((st) => {
+            const b = mo.current.get(st.n);
+            return (
+              <div
+                key={`nm-${st.n}`}
+                ref={(el) => {
+                  if (el) nameEls.current.set(st.n, el);
+                  else nameEls.current.delete(st.n);
+                }}
+                className={`${s.fig} ${s.nmLayer}`}
+                data-row={b?.row ?? motion.slotRow(st.slot)}
+                data-motion={motion.kind}
+                aria-hidden
+                style={{
+                  transform: b ? transformOf(b) : undefined,
+                  visibility: opened?.seatN === st.n || leaving.has(st.n) || entering.has(st.n) ? "hidden" : undefined,
+                }}
+              >
+                <span className={s.nm} data-testid="home-ship-name">
+                  {st.person.name}
+                </span>
+              </div>
+            );
+          })}
       </div>
 
       <TopBar planet={planet} onSwitch={onSwitchPlanet} />

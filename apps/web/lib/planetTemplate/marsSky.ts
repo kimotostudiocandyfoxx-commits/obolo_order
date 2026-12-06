@@ -5,8 +5,10 @@ import { makeBody, type FigureMotion } from './motion';
 /**
  * Client 2026-12-06 (火星を GPT で): eight riders float in the open sky of the new home (design/cast/mars4 home: a low,
  * wide, cinematic angle over the red-violet crystal city, the upper two thirds open sky). Each rider is a person standing
- * on a thin glowing disc (a 2:3 picture, the disc at its bottom). Three rows for depth: three small and high (far), three
- * at mid height, two big and low (near, in front of the city) — sized for a phone so none overlaps another. Each hovers
+ * on a thin glowing disc (a 2:3 picture, the disc at its bottom). Three rows for depth: three high (far), three at mid
+ * height, two big and low (near, in front of the city). Client 2026-12-06: the riders are detailed — shown BIG (the near
+ * ones about half the phone's width), with a strong depth step (far 0.78 · mid 1.06 · near 1.45); a nearer rider may
+ * overlap a farther one's disc, but never its face or its name, and the nearer is always drawn in front. Each hovers
  * on its spot — a slow bob, a little sideways drift and tilt, every one on its own clock — and they fly in from the
  * nearer side.
  *
@@ -14,14 +16,14 @@ import { makeBody, type FigureMotion } from './motion';
  */
 export type MarsSpot = readonly [x: number, y: number, size: number, row: 0 | 1 | 2];
 export const MARS_SPOTS: readonly MarsSpot[] = [
-  [0.18, 0.25, 0.55, 0],
-  [0.5, 0.22, 0.55, 0],
-  [0.82, 0.26, 0.55, 0],
-  [0.17, 0.46, 0.75, 1],
-  [0.5, 0.43, 0.75, 1],
-  [0.83, 0.47, 0.75, 1],
-  [0.28, 0.69, 0.95, 2],
-  [0.72, 0.7, 0.95, 2],
+  [0.18, 0.22, 0.78, 0],
+  [0.5, 0.205, 0.78, 0],
+  [0.82, 0.22, 0.78, 0],
+  [0.17, 0.447, 1.06, 1],
+  [0.5, 0.44, 1.06, 1],
+  [0.83, 0.447, 1.06, 1],
+  [0.27, 0.757, 1.45, 2],
+  [0.73, 0.757, 1.45, 2],
 ];
 /** a rider's width at size 1 (px on a 390×844 phone); its picture is 2:3 */
 export const MARS_RIDER_PX = 120;
@@ -30,16 +32,16 @@ export const MARS_RIDER_ASPECT = 1.5;
 export const MARS_BOB_PX = 7;
 export const MARS_DRIFT_PX = 8;
 
-/** in landscape the sky is wide and low: four far ones in a row high up, two at mid height, two near and low */
+/** in landscape the sky is wide and low: three columns of a far one over a mid one (left, middle, right), the two near ones between them */
 export const MARS_SPOTS_LAND: readonly MarsSpot[] = [
-  [0.14, 0.3, 0.55, 0],
-  [0.38, 0.26, 0.55, 0],
-  [0.62, 0.3, 0.55, 0],
-  [0.86, 0.26, 0.55, 0],
-  [0.26, 0.56, 0.75, 1],
-  [0.74, 0.56, 0.75, 1],
-  [0.11, 0.74, 0.95, 2],
-  [0.89, 0.74, 0.95, 2],
+  [0.15, 0.31, 0.8, 0],
+  [0.5, 0.29, 0.8, 0],
+  [0.85, 0.31, 0.8, 0],
+  [0.15, 0.72, 1.1, 1],
+  [0.5, 0.705, 1.1, 1],
+  [0.85, 0.72, 1.1, 1],
+  [0.31, 0.69, 1.5, 2],
+  [0.69, 0.69, 1.5, 2],
 ];
 /** a rider's scale on this screen: a phone's (harbourScale) in portrait; in landscape by the height (a phone turned: ≈ 0.8) */
 export const riderScale = (W: number, H: number): number => (W > H ? clamp(H / 480, 0.6, 1.25) : harbourScale(W, H));
@@ -51,24 +53,31 @@ const spot = (slot: number, W = 390, H = 844) => {
 
 /** the home's figure box (px, PlanetTemplate .fig): the rider's disc stands on its bottom, its name under it */
 const FIG_H = 120;
-const NAME_H = 18;
+const NAME_H = 20;
+/** the painted rider fills about this much of its picture's width (clear air at the sides) */
+const RIDER_FILL = 0.82;
 
-/** a rider's box at a spot (fractions of the screen; the picture and its name under it), for the no-overlap test */
-export function marsSpotBox(slot: number, W: number, H: number): { l: number; r: number; t: number; b: number } {
-  const [x, y, size] = spot(slot, W, H);
+/**
+ * a rider at a spot (fractions of the screen): the rider (`l r t b`), its face (the top 40%, the middle 60% across) and
+ * its name under it — for the test that no nearer rider ever covers a farther one's face or name
+ */
+export function marsSpotBox(slot: number, W: number, H: number) {
+  const [x, y, size, row] = spot(slot, W, H);
   const k = size * riderScale(W, H);
-  const w = (MARS_RIDER_PX * k) / W;
+  const w = (MARS_RIDER_PX * RIDER_FILL * k) / W;
   const bottom = y + ((FIG_H / 2) * k) / H;
   const h = (MARS_RIDER_PX * MARS_RIDER_ASPECT * k) / H;
-  return { l: x - w / 2, r: x + w / 2, t: bottom - h, b: bottom + (NAME_H * k) / H };
+  const l = x - w / 2;
+  const t = bottom - h;
+  return { l, r: x + w / 2, t, b: bottom, row, face: { l: l + w * 0.2, r: l + w * 0.8, t, b: t + h * 0.4 }, name: { l, r: x + w / 2, t: bottom, b: bottom + (NAME_H * k) / H } };
 }
 
 /** a rider stays in the sky over the home — never above the top bar or under the screen */
 export const marsSky: AllowedArea = (x, y) => ({ x: clamp(x, 0.1, 0.9), y: clamp(y, 0.2, 0.8) });
 
-const rowOf = (y: number): 0 | 1 | 2 => (y < 0.35 ? 0 : y < 0.58 ? 1 : 2);
-/** smaller and higher = farther */
-const sizeOf = (y: number) => clamp(0.55 + (y - 0.24) * 0.9, 0.5, 1);
+const rowOf = (y: number): 0 | 1 | 2 => (y < 0.33 ? 0 : y < 0.6 ? 1 : 2);
+/** smaller and higher = farther (the rows' sizes: 0.78 high up, 1.06 in the middle, 1.45 low and near) */
+const sizeOf = (y: number) => clamp(0.78 + (y - 0.22) * 1.25, 0.7, 1.5);
 
 export function marsSkyMotion(): FigureMotion {
   return {
