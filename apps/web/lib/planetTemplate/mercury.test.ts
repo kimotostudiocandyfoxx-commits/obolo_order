@@ -21,6 +21,8 @@ import {
   letterKind,
   TITLE_MS,
   titleVoiceInTime,
+  harbourMotion,
+  HARBOUR_MAX,
 } from './mercury';
 import { driftMotion } from './motion';
 import { peopleOf } from './people';
@@ -228,5 +230,23 @@ describe('the song dips while the title is read (story chat 2026-11-25)', () => 
     expect(rampAt(1, DUCK.level, DUCK.downMs, 200)).toBe(0.6);
     expect(rampAt(0.6, 1, DUCK.upMs, 200)).toBeCloseTo(0.8, 6);
     expect(rampAt(0.6, 1, DUCK.upMs, 999)).toBe(1);
+  });
+});
+
+describe('02 §1 the home boats stack by depth (client 2026-12-06: a nearer boat was under a farther one)', () => {
+  it('a boat with a lower waterline is drawn over every boat behind it, while drifting and after a drop', () => {
+    const m = harbourMotion(HOME_SEA);
+    const W = 390;
+    const H = 844;
+    const boats = Array.from({ length: HARBOUR_MAX }, (_, slot) => m.spawn(slot, slot, W, H));
+    for (let k = 0; k < 30; k++) for (const b of boats) m.step(b, 0.1, W, H);
+    const bottom = (b: (typeof boats)[number]) => b.y + 8 + 60 * b.size;
+    const order = [...boats].sort((a, b) => bottom(a) - bottom(b));
+    for (let k = 1; k < order.length; k++) if (bottom(order[k]) > bottom(order[k - 1])) expect(order[k].z!).toBeGreaterThan(order[k - 1].z!);
+    const back = boats[3];
+    back.x = W * 0.5;
+    back.y = H * 0.89;
+    m.drop(back, W, H);
+    expect(back.z!).toBeGreaterThan(boats[1].z!);
   });
 });

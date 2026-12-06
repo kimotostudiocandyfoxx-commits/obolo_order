@@ -186,6 +186,10 @@
   height: 120px;
   margin: -90px 0 0 -46px;
 }
+/* a boat held by the finger rides over every boat (the boats stack by depth, 10…~1000 — mercury seaZ) */
+.crowd .fig[data-motion='sail'].dragging {
+  z-index: 5000 !important;
+}
 .fig[data-motion='sail'] img.body {
   position: absolute;
   left: -14px;

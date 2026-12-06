@@ -74,6 +74,13 @@ export function sailStep(b: { x: number; y: number; t: number; i: number; v: num
 }
 
 /** Mercury's layout (handoff 02 §1): seven ships on the lanes of MSLOT, sailing left and right; dragged, they stay on `sea` */
+/**
+ * client 2026-12-06 (a nearer boat was drawn under a farther one): the boats stack by depth — the lower a boat's
+ * waterline (its bottom: the body + 8 + 60 × size px, harbourPlace) the nearer it is and the higher it is drawn, every
+ * frame (drifting, sailing in / away, after a drag). The figures have their own stacking layer (.crowd).
+ */
+export const seaZ = (b: { y: number; size: number }): number => 10 + Math.max(0, Math.round(b.y + 8 + 60 * b.size));
+
 export function sailMotion(sea: Sea = HOME_SEA, startX: (slot: number) => number = (slot) => MSLOT_X[((slot % 7) + 7) % 7]): FigureMotion {
   return {
     kind: 'sail',
@@ -84,10 +91,11 @@ export function sailMotion(sea: Sea = HOME_SEA, startX: (slot: number) => number
       const L = laneOf(slot);
       const v = sailSpeed(n, slot);
       // the prototype's clock is the page's: a new ship starts mid-wave like the rest
-      return makeBody({ x: startX(slot) * W, y: L[0] * H, lane: L[0], size: L[1], row: L[2], i: n, v, flip: v < 0 });
+      return makeBody({ x: startX(slot) * W, y: L[0] * H, lane: L[0], size: L[1], row: L[2], i: n, v, flip: v < 0, z: seaZ({ y: L[0] * H, size: L[1] }) });
     },
     step(b, dt, W, H, pace = 1) {
       sailStep(b, dt, W, H, pace);
+      b.z = seaZ(b);
     },
     drop(b, W, H, allowed = seaOnly(sea)) {
       const p = allowed(b.x / W, b.y / H);
@@ -150,7 +158,7 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
     slotSize: (slot) => HARBOUR_SPOTS[slot % HARBOUR_MAX][2],
     spawn(slot, n, W, H) {
       const p = harbourPlace(slot, W, H);
-      return makeBody({ x: p.x, y: p.y, cx: p.x / W, cy: p.y / H, lane: p.y / H, size: p.size, row: p.row, i: n, v: 0, flip: false });
+      return makeBody({ x: p.x, y: p.y, cx: p.x / W, cy: p.y / H, lane: p.y / H, size: p.size, row: p.row, i: n, v: 0, flip: false, z: seaZ(p) });
     },
     step(b, dt, W, H, pace = 1) {
       if (b.drag) return;
@@ -159,6 +167,7 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
       b.y = b.cy * H;
       b.rot = Math.sin(b.t * 0.9 + b.i * 2) * 1.2;
       b.flip = false;
+      b.z = seaZ(b);
     },
     drop(b, W, H, allowed) {
       base.drop(b, W, H, allowed);
@@ -167,6 +176,7 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
       b.cy = b.y / H;
       b.v = 0;
       b.flip = false;
+      b.z = seaZ(b);
     },
   };
 }

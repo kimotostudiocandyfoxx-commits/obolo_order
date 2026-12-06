@@ -52,33 +52,35 @@ export interface ShipScene {
  * The kept designs (every one Seedream Flash reliably paints a member into: design/cast/merc-gpt test-*) and where the
  * record floats on each (measured on the empty scenes, just above the DJ booth).
  */
-// client 2026-12-05 rule kept: the record's lower edge just above the character's head (its top − 0.03), measured on
-// the Flash checks (design/cast/merc-gpt test-NN-fox / -rabbit)
+// client 2026-12-06 (the record covered a DJ's face — the dragon longship): the record's lower edge 0.04 above the
+// highest head top (ears, hats and the dragon prow counted) over the Flash checks (design/cast/merc-gpt test-NN-fox /
+// -rabbit) AND every cast scene of the design; its top kept below the header (>= 0.08), the record a little smaller
+// where the sky is short (g04, g08, g10)
 export const SHIP_DESIGNS: Readonly<Record<string, readonly [number, number, number]>> = {
   // 01 lantern junk with a pagoda cabin
-  g01: [0.5, 0.31, 0.38],
+  g01: [0.5, 0.273, 0.38],
   // 02 ice-crystal ship
-  g02: [0.5, 0.3, 0.38],
+  g02: [0.5, 0.213, 0.38],
   // 03 star-chart clipper
-  g03: [0.5, 0.31, 0.38],
+  g03: [0.5, 0.263, 0.38],
   // 04 a great whale with a deck on its back
-  g04: [0.5, 0.2, 0.38],
+  g04: [0.5, 0.166, 0.3],
   // 05 white marble palace barge
-  g05: [0.5, 0.29, 0.38],
+  g05: [0.5, 0.273, 0.38],
   // 06 shrine boat with a torii and cherry trees
-  g06: [0.5, 0.28, 0.38],
+  g06: [0.5, 0.243, 0.38],
   // 07 arabian-nights dhow
-  g07: [0.5, 0.27, 0.38],
+  g07: [0.5, 0.228, 0.38],
   // 08 dragon-prow longship
-  g08: [0.5, 0.34, 0.38],
+  g08: [0.5, 0.176, 0.3],
   // 09 party yacht with a disco ball
-  g09: [0.5, 0.26, 0.38],
+  g09: [0.5, 0.218, 0.38],
   // 10 baroque crescent-moon gondola barge
-  g10: [0.5, 0.28, 0.38],
+  g10: [0.5, 0.187, 0.33],
   // 11 gothic ship with rose windows
-  g11: [0.5, 0.26, 0.38],
+  g11: [0.5, 0.228, 0.38],
   // 12 a ship under a glowing jellyfish dome
-  g12: [0.5, 0.27, 0.38],
+  g12: [0.5, 0.238, 0.38],
 };
 /** the member colours a ship is painted in (GACHA_PALETTE ids) and the record's glow on it */
 export const SHIP_COLOURS: Readonly<Record<string, string>> = {
