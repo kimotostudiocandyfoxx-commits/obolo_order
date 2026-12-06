@@ -76,7 +76,8 @@ async function paint(x) {
         // pictures under `inputs` — `mask` (white = edit, the same size as the first ref) — and a quality tier
         ...(String(x.model ?? '').startsWith('openai:')
           ? {
-              inputs: { referenceImages: refsOf(x).map(dataUri), ...(x.mask ? { maskImage: dataUri(x.mask) } : {}) },
+              // a text-only picture sends no referenceImages (an empty list is refused, 2026-12-06)
+              inputs: { ...(refsOf(x).length ? { referenceImages: refsOf(x).map(dataUri) } : {}), ...(x.mask ? { maskImage: dataUri(x.mask) } : {}) },
               settings: { quality: x.quality ?? queue.quality ?? 'medium' },
             }
           : refsOf(x).length
