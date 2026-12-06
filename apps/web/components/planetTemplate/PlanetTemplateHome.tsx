@@ -124,6 +124,8 @@ export interface TemplateHooks {
   }) => ReactNode;
   /** a person's own drawing on the home in place of their figure picture (Mercury: their ship with their DJ, client 2026-12-04); null: the usual figure */
   personFigure?: (p: HomePerson, i: number) => ReactNode | null;
+  /** client 2026-12-06 (Mars): the name under a figure larger, glowing and underlined in this colour (their rider's) */
+  nameColour?: (p: HomePerson) => string | null;
   /**
    * client 2026-12-05 (水星のホーム): the home keeps its number — the people whose songs were played sail away and the
    * ones waiting longest sail in (layout rotate). The hook reports who was played (the player's ⏭ picks others too).
@@ -883,7 +885,18 @@ export function PlanetTemplateHome({
                   )}
                 </>
               ) : (
-                <span className={s.nm}>{st.person.name}</span>
+                (() => {
+                  const nc = hooks.nameColour?.(st.person) ?? null;
+                  return (
+                    <span
+                      className={nc ? `${s.nm} ${s.nmGlow}` : s.nm}
+                      style={nc ? ({ "--nm-c": nc } as CSSProperties) : undefined}
+                      data-testid={nc ? "home-name" : undefined}
+                    >
+                      {st.person.name}
+                    </span>
+                  );
+                })()
               )}
             </div>
           );

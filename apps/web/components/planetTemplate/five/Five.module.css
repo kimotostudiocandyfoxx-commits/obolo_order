@@ -562,52 +562,74 @@
   }
 }
 
-/* client 2026-12-04 (Mars): 〔シアターで観る〕〔とじる〕 under the work, right of the maker in the corner */
+/* client 2026-12-06: 〔シアターで観る〕/〔〇〇へ行く〕 large and centred, 〔とじる〕 quiet under it — placed by useActsPlace:
+   under the work (title included) on a standing phone, beside it and vertically centred on one on its side */
 .theaterActs {
   position: absolute;
   z-index: 17;
-  left: 30%;
-  right: 4%;
-  bottom: 7%;
+  left: 50%;
+  top: 70%;
   display: flex;
-  gap: 8px;
-  justify-content: center;
-  animation: theaterActsIn 0.35s 0.35s ease-out both;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
 }
-/* client 2026-12-06 (mars5): a phone on its side — the buttons beside the work (under it they sat on the picture) */
-@media (orientation: landscape) and (max-height: 600px) {
-  .theaterActs {
-    left: 72%;
-    right: 2%;
-    top: 50%;
-    bottom: auto;
-    margin-top: -46px;
-    flex-direction: column;
-    align-items: center;
-  }
+.theaterActs[data-ready='1'] {
+  animation: theaterActsIn 0.4s 0.3s ease-out both;
 }
 .theaterActs button {
   pointer-events: auto;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  background: rgba(10, 6, 20, 0.6);
-  color: #fff;
-  font: 900 14px var(--font-sans);
-  padding: 10px 16px;
-  white-space: nowrap;
-}
-.theaterActs .theaterGo {
-  border-color: #ff5fd2;
-  background: linear-gradient(180deg, #ff5fd2, #b02a8c);
-  box-shadow: 0 0 16px rgba(255, 95, 210, 0.6);
 }
 @keyframes theaterActsIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    translate: 0 10px;
   }
   to {
     opacity: 1;
-    transform: none;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theaterActs[data-ready='1'] {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* client 2026-12-06: a phone on its side — the work (picture and title) fits the height, vertically centred and a little
+   left, so its title is never cut off and the buttons sit beside it */
+@media (orientation: landscape) and (max-height: 600px) {
+  .open .vw {
+    top: 50% !important;
+    left: 42%;
+    translate: 0 -50%;
+  }
+  .open .scr {
+    width: min(64vh, 330px);
+  }
+  .open .thumb {
+    width: min(46vh, 280px);
+  }
+  .open .air {
+    margin-top: 8px;
+  }
+  .open .case {
+    width: min(48vh, 240px);
+  }
+  .open .book {
+    width: min(100vh, 360px);
+  }
+  .open .goods {
+    zoom: 0.7;
+  }
+  .open .ttl {
+    margin-top: 6px;
+    font-size: clamp(18px, 6vh, 28px);
+  }
+  .open .ttl.two {
+    width: 50vw;
   }
 }
