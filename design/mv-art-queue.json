@@ -42042,7 +42042,7 @@
       "always": false,
       "refs": [],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE in bright summer daylight: a small old wooden tea house with a tiled roof in a deep green garden of the estate, stepping stones and a stone path leading to it, a red paper parasol and a bench covered with red felt cloth on the right, dappled sunlight. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE in bright summer daylight: a small old wooden tea house with a tiled roof in a deep green garden of the estate, stepping stones and a stone path leading to it, a red paper parasol and a bench covered with red felt cloth on the right, dappled sunlight. Empty scene: no people, no animals, no fish anywhere, no pond in this view. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/bg-est-engawa",
@@ -42070,7 +42070,7 @@
       "always": false,
       "refs": [],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE at night: the grand old wooden gate of the estate with a heavy tiled roof, long white plaster walls with dark tiled tops stretching both ways, pine branches leaning over the wall, warm lanterns by the gate, a quiet residential lane of an ordinary town in front. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE at night: the grand old wooden gate of the estate with a heavy tiled roof, long white plaster walls with dark tiled tops stretching both ways, pine branches leaning over the wall, warm lanterns by the gate, a quiet residential lane of an ordinary town in front. Empty scene: no people, no animals, no fish anywhere, no pond in this view. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/bg-est-snow",
@@ -42101,14 +42101,12 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE at dusk: a small arched red-lacquered wooden bridge over the koi pond of the estate garden, maples and pines around, the lit mansion behind. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     }
   ],
-  "redo": [],
-  "only": [
-    "mikiemv/d/bg-est-pond-night",
-    "mikiemv/d/bg-est-garden-dusk",
+  "redo": [
     "mikiemv/d/bg-est-teahouse",
-    "mikiemv/d/bg-est-engawa",
-    "mikiemv/d/bg-est-gate",
-    "mikiemv/d/bg-est-snow",
-    "mikiemv/d/bg-est-bridge"
+    "mikiemv/d/bg-est-gate"
+  ],
+  "only": [
+    "mikiemv/d/bg-est-teahouse",
+    "mikiemv/d/bg-est-gate"
   ]
 }
