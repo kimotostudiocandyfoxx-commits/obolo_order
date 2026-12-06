@@ -13,6 +13,8 @@ import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { WorkPlayer, type PlayerControls } from './WorkPlayer';
 import { GestureHint, useGestures } from './useGestures';
 import { bookTextStep, BOOK_TEXT_SIZES } from '@/lib/player/gestures';
+import { STAGE } from '@/lib/player/stage';
+import { EndCard, Preload, SCREEN_KEYFRAMES, usePlaceAmbience } from './stage';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
 const SIGN_MS = 2200;
@@ -99,12 +101,12 @@ export function Place({
   if (!mounted || !list.length) return null;
   return createPortal(
     <div className="fixed inset-0 z-[1000] bg-black" data-testid="place" data-planet={planet} data-phase={phase} onClick={(e) => e.stopPropagation()}>
-      <style>{PLACE_CSS}</style>
+      <style>{PLACE_CSS + SCREEN_KEYFRAMES}</style>
       {phase === 'trip' ? (
         <Trip planet={planet} ms={ms} figure={figure ?? null} onSkip={() => land.current()} />
       ) : (
         <>
-          {def.kind === 'radio' && <RadioStation planet={planet} list={list} maker={maker} name={name} accent={glow} onBack={onBack} />}
+          {def.kind === 'radio' && <RadioStation planet={planet} list={list} maker={maker} name={name} accent={glow} figure={figure ?? null} onBack={onBack} />}
           {def.kind === 'game' && <GameCenter planet={planet} list={list} name={name} game={game ?? placeGame} glow={glow} onBack={onBack} />}
           {def.kind === 'book' && <Library planet={planet} list={list} name={name} glow={glow} onBack={onBack} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
@@ -231,30 +233,68 @@ function PlaceBar({ name, onBack, glow }: { name: string; onBack: () => void; gl
   );
 }
 
-/** Venus: the booth. The show plays by itself (no ▶ to press), its picture square in the middle, the booth behind it; a tap brings pause / the next show */
-function RadioStation({ planet, list, maker, name, accent, onBack }: { planet: PlacePlanet; list: HomeWork[]; maker: string; name: string; accent?: string; onBack: () => void }) {
+/**
+ * Venus: the booth. The show plays by itself (no ▶ to press), its picture square in the middle, the booth behind it; a
+ * tap brings pause / the next show. Client 2026-12-06 (step 2, the first planet on the shared stage): a show that ends
+ * brings the shared end card (〔次の番組〕 by itself after 5 s, 〔もう一度〕, 〔もどる〕) with the station's air under it
+ * (a light static), and the next show loads while this one plays.
+ */
+function RadioStation({ planet, list, maker, name, accent, figure, onBack }: { planet: PlacePlanet; list: HomeWork[]; maker: string; name: string; accent?: string; figure: string | null; onBack: () => void }) {
   const [at, setAt] = useState(0);
+  const [take, setTake] = useState(0);
+  const [end, setEnd] = useState(false);
   const now = list[Math.min(at, list.length - 1)];
   const src = radioOf(now);
-  const next = at + 1 < list.length ? () => setAt(at + 1) : null;
-  const prev = at > 0 ? () => setAt(at - 1) : null;
+  const go = (k: number) => {
+    setEnd(false);
+    setAt(k);
+  };
+  const next = at + 1 < list.length ? () => go(at + 1) : null;
+  const prev = at > 0 ? () => go(at - 1) : null;
+  const glow = accent ?? PLACES[planet].glow;
+  const up = at + 1 < list.length ? radioOf(list[at + 1]) : null;
+  usePlaceAmbience(STAGE.venus.ambience, end);
   return (
-    <WorkPlayer
-      key={now.id}
-      audio={src.audio}
-      pic={src.pic}
-      title={src.title}
-      maker={maker}
-      seconds={src.audio ? null : 6}
-      heading={name}
-      ground={PLACES[planet].bg}
-      tint="#2a1020"
-      onBack={onBack}
-      onEnded={() => next?.()}
-      onSwipe={list.length > 1 ? (d) => (d === 1 ? next?.() : prev?.()) : undefined}
-      accent={accent ?? PLACES[planet].glow}
-      controls={(c) => radioControls(c, next)}
-    />
+    <>
+      <WorkPlayer
+        key={`${now.id}-${take}`}
+        audio={src.audio}
+        pic={src.pic}
+        title={src.title}
+        maker={maker}
+        seconds={src.audio ? null : 6}
+        heading={name}
+        ground={PLACES[planet].bg}
+        tint="#2a1020"
+        onBack={onBack}
+        onEnded={() => setEnd(true)}
+        onSwipe={list.length > 1 ? (d) => (d === 1 ? next?.() : prev?.()) : undefined}
+        accent={glow}
+        controls={(c) => radioControls(c, next)}
+      />
+      {end && (
+        <div className="absolute inset-0 z-[30]" data-testid="radio-end-layer">
+          <EndCard
+            planet="venus"
+            testId="radio-end"
+            icon={figure}
+            maker={maker}
+            title={src.title}
+            jacket={src.pic}
+            glow={glow}
+            onAgain={() => {
+              setEnd(false);
+              setTake((t) => t + 1);
+            }}
+            onNext={next}
+            onVisit={null}
+            onBack={onBack}
+          />
+        </div>
+      )}
+      <Preload src={up?.audio} kind="audio" testId="radio-preload" />
+      <Preload src={up?.pic} kind="image" />
+    </>
   );
 }
 

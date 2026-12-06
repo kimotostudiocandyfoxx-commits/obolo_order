@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GlowPill } from "./controls/GlowPill";
-import { MAGIC_ROUND, MAGIC_SERIF, tint } from "./controls";
+import { END_NEXT_MS, type Motes, STAGE, type StagePlanet, visitLabel } from "@/lib/player/stage";
+import { GlowPill } from "../controls/GlowPill";
+import { MAGIC_ROUND, MAGIC_SERIF, tint } from "../controls";
 
+export { END_NEXT_MS };
 /** client 2026-12-06 (火星のシアター): the film leader before a film (3·2·1), in ms */
 export const LEADER_MS = 1350;
-/** the end card's wait before the next film plays by itself */
-export const END_NEXT_MS = 5000;
 
-/** a few motes of dust in the projector's light (fixed, so every render draws the same) */
-const DUST = Array.from({ length: 14 }, (_, i) => ({
+/** a few motes in the light (fixed, so every render draws the same) */
+const MOTES = Array.from({ length: 14 }, (_, i) => ({
   x: (i * 37) % 100,
   y: (i * 53) % 100,
   r: 1 + (i % 3) * 0.6,
@@ -18,15 +18,52 @@ const DUST = Array.from({ length: 14 }, (_, i) => ({
   delay: -((i * 1.3) % 7),
 }));
 
+/** one mote, drawn the planet's way (Mars's dust is a soft white dot; the others their own little shape) */
+function Mote({ kind, m }: { kind: Motes; m: (typeof MOTES)[number] }) {
+  const base = { left: `${m.x}%`, top: `${m.y}%`, animation: `idle${kind === "snow" ? "Snow" : kind === "bubbles" ? "Bubble" : "Dust"} ${m.d}s linear ${m.delay}s infinite` } as const;
+  if (kind === "dust") return <i className="absolute block rounded-full bg-white" style={{ ...base, width: m.r * 2, height: m.r * 2, opacity: 0.5 }} />;
+  if (kind === "bubbles") return <i className="absolute block rounded-full" style={{ ...base, width: m.r * 5, height: m.r * 5, border: "1px solid rgba(255,255,255,.7)", background: "radial-gradient(circle at 30% 30%, rgba(255,255,255,.6), transparent 60%)" }} />;
+  if (kind === "snow") return <i className="absolute block rounded-full bg-white" style={{ ...base, width: m.r * 2.6, height: m.r * 2.6, opacity: 0.8, filter: "blur(.4px)" }} />;
+  const ch = kind === "notes" ? (m.x % 2 ? "♪" : "♫") : kind === "petals" ? "❀" : "✦";
+  return (
+    <i className="absolute block not-italic leading-none text-white" style={{ ...base, fontSize: 6 + m.r * 4, opacity: 0.7, textShadow: "0 0 6px rgba(255,255,255,.8)" }}>
+      {ch}
+    </i>
+  );
+}
+
 /**
- * The big screen while no film plays (client 2026-12-06: never plain black): the film in front — its jacket blurred and
- * softly glowing, the projector's beam with dust drifting in it, a small marquee (NOW SHOWING · まもなく上映 · its title);
- * no films: a velvet curtain that sways a little (COMING SOON).
+ * The big screen while nothing plays (client 2026-12-06: never plain black): the item in front — its picture blurred
+ * and softly glowing, a beam of light with motes drifting in it, a small marquee (NOW SHOWING · まもなく上映 · its
+ * title); nothing yet: a velvet curtain that sways a little (COMING SOON). Mars's words and dust by default; a planet
+ * passes its own (`planet`, lib/player/stage.ts) or overrides any of them.
  */
-export function IdleScreen({ size, jacket, title, glow }: { size: number; jacket: string | null; title: string; glow: string }) {
+export function IdleScreen({
+  size,
+  jacket,
+  title,
+  glow,
+  planet = "mars",
+  motes,
+  beam = true,
+  testId = "theater",
+}: {
+  size: number;
+  jacket: string | null;
+  title: string;
+  glow: string;
+  planet?: StagePlanet;
+  motes?: Motes;
+  /** the projector's beam (Mars); a planet without one: only the glow */
+  beam?: boolean;
+  /** the test id prefix (Mars: theater-idle, theater-marquee, theater-idle-title) */
+  testId?: string;
+}) {
+  const look = STAGE[planet];
+  const kind = motes ?? look.motes;
   const fs = Math.max(9, size * 0.042);
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: "#12071f" }} data-testid="theater-idle" data-kind={jacket ? "jacket" : "curtain"}>
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: "#12071f" }} data-testid={`${testId}-idle`} data-kind={jacket ? "jacket" : "curtain"}>
       {jacket ? (
         <>
           <img src={jacket} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ filter: "blur(12px) saturate(1.25)", transform: "scale(1.25)", opacity: 0.6, animation: "idleDrift 18s ease-in-out infinite alternate" }} />
@@ -41,22 +78,24 @@ export function IdleScreen({ size, jacket, title, glow }: { size: number; jacket
       )}
       {/* the screen's own glow, the colour of the room */}
       <i className="absolute inset-0 block" style={{ background: `radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(10,4,24,.55) 100%), radial-gradient(circle at 50% 110%, ${tint(glow, 0.35)}, transparent 55%)` }} />
-      {/* the projector's beam from behind the seats, dust drifting in it */}
-      <i
-        className="absolute block"
-        style={{ left: "-10%", right: "-10%", bottom: "-5%", height: "120%", background: `linear-gradient(to top, rgba(255,240,220,.22), rgba(255,240,220,.04) 70%, transparent)`, clipPath: "polygon(44% 100%, 56% 100%, 100% 0, 0 0)", mixBlendMode: "screen", animation: "idleBeam 4.5s ease-in-out infinite" }}
-      />
-      {DUST.map((d, i) => (
-        <i key={i} className="absolute block rounded-full bg-white" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.r * 2, height: d.r * 2, opacity: 0.5, animation: `idleDust ${d.d}s linear ${d.delay}s infinite` }} />
+      {/* the beam of light from below, motes drifting in it */}
+      {beam && (
+        <i
+          className="absolute block"
+          style={{ left: "-10%", right: "-10%", bottom: "-5%", height: "120%", background: `linear-gradient(to top, rgba(255,240,220,.22), rgba(255,240,220,.04) 70%, transparent)`, clipPath: "polygon(44% 100%, 56% 100%, 100% 0, 0 0)", mixBlendMode: "screen", animation: "idleBeam 4.5s ease-in-out infinite" }}
+        />
+      )}
+      {MOTES.map((m, i) => (
+        <Mote key={i} kind={kind} m={m} />
       ))}
       {/* the marquee */}
-      <span className="absolute top-[5%] left-1/2 -translate-x-1/2 rounded-full px-[0.9em] py-[0.25em] whitespace-nowrap" style={{ fontSize: fs * 0.8, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.32em", color: "#ffe7a8", background: "rgba(10,4,24,.55)", border: `1px solid ${tint("#ffe7a8", 0.45)}`, boxShadow: `0 0 ${fs}px ${tint(glow, 0.45)}` }} data-testid="theater-marquee">
-        {jacket ? "NOW SHOWING" : "COMING SOON"}
+      <span className="absolute top-[5%] left-1/2 -translate-x-1/2 rounded-full px-[0.9em] py-[0.25em] whitespace-nowrap" style={{ fontSize: fs * 0.8, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.32em", color: "#ffe7a8", background: "rgba(10,4,24,.55)", border: `1px solid ${tint("#ffe7a8", 0.45)}`, boxShadow: `0 0 ${fs}px ${tint(glow, 0.45)}` }} data-testid={`${testId}-marquee`}>
+        {jacket ? look.kicker : look.emptyKicker}
       </span>
       <span className="absolute inset-x-[6%] bottom-[6%] flex flex-col items-center text-center" style={{ textShadow: `0 1px 4px #000, 0 0 ${fs}px ${tint(glow, 0.7)}` }}>
-        <span style={{ fontSize: fs * 0.78, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.3em", color: "#ffd9f3" }}>{jacket ? "まもなく上映" : "次の作品をおたのしみに"}</span>
+        <span style={{ fontSize: fs * 0.78, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.3em", color: "#ffd9f3" }}>{jacket ? look.soon : look.emptySoon}</span>
         {jacket && title ? (
-          <b className="max-w-full truncate" style={{ fontSize: fs * 1.35, fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em" }} data-testid="theater-idle-title">
+          <b className="max-w-full truncate" style={{ fontSize: fs * 1.35, fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em" }} data-testid={`${testId}-idle-title`}>
             {title}
           </b>
         ) : null}
@@ -65,11 +104,11 @@ export function IdleScreen({ size, jacket, title, glow }: { size: number; jacket
   );
 }
 
-/** the film leader just before a film: the old countdown (a sweeping hand, 3·2·1), a little flicker */
-export function FilmLeader({ size, glow }: { size: number; glow: string }) {
+/** the leader just before an item: the old film countdown (a sweeping hand, 3·2·1), a little flicker */
+export function Leader({ size, glow, testId = "theater" }: { size: number; glow: string; testId?: string }) {
   const step = LEADER_MS / 3;
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: "radial-gradient(circle, #d9cbb8, #8b7d6c 75%)", animation: "leaderFlicker .12s steps(2) infinite" }} data-testid="theater-leader">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: "radial-gradient(circle, #d9cbb8, #8b7d6c 75%)", animation: "leaderFlicker .12s steps(2) infinite" }} data-testid={`${testId}-leader`}>
       <i className="absolute top-1/2 left-0 block h-px w-full bg-black/50" />
       <i className="absolute top-0 left-1/2 block h-full w-px bg-black/50" />
       <i className="absolute top-1/2 left-1/2 block rounded-full border-black/60" style={{ width: size * 0.62, height: size * 0.62, borderWidth: Math.max(1.5, size * 0.008), transform: "translate(-50%,-50%)" }} />
@@ -86,8 +125,9 @@ export function FilmLeader({ size, glow }: { size: number; glow: string }) {
 }
 
 /**
- * The end of a film (client 2026-12-06, the agreed set): its maker's icon and name, the title, 〔もう一度〕〔次の作品〕
- * 〔この人のシアターへ〕〔もどる〕; with a next film it plays by itself after 5 s (the count shown on its button).
+ * The end of an item (client 2026-12-06, the agreed set): its maker's icon and name, the title, 〔次の…〕 (by itself
+ * after 5 s, the count on its button), 〔もう一度〕, 〔この人の〇〇へ〕, 〔もどる〕 — the words the planet's
+ * (lib/player/stage.ts; Mars: 次の作品 / この人のシアターへ).
  */
 export function EndCard({
   icon,
@@ -99,6 +139,8 @@ export function EndCard({
   onNext,
   onVisit,
   onBack,
+  planet = "mars",
+  testId = "theater-end",
 }: {
   icon: string | null;
   maker: string;
@@ -109,6 +151,9 @@ export function EndCard({
   onNext: (() => void) | null;
   onVisit: (() => void) | null;
   onBack: () => void;
+  planet?: StagePlanet;
+  /** the test id prefix (Mars: theater-end, theater-end-next, …) */
+  testId?: string;
 }) {
   const [left, setLeft] = useState(Math.round(END_NEXT_MS / 1000));
   useEffect(() => {
@@ -126,7 +171,7 @@ export function EndCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className="absolute inset-0 z-[80] flex flex-col items-center justify-center gap-3 px-6 text-white" style={{ animation: "theaterFade .5s both" }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} data-testid="theater-end">
+    <div className="absolute inset-0 z-[80] flex flex-col items-center justify-center gap-3 px-6 text-white" style={{ animation: "theaterFade .5s both" }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} data-testid={testId}>
       {jacket && <img src={jacket} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ filter: "blur(22px) brightness(.45) saturate(1.2)", transform: "scale(1.2)" }} />}
       <i className="absolute inset-0 block" style={{ background: `radial-gradient(circle at 50% 40%, ${tint(glow, 0.25)}, rgba(8,3,18,.82) 70%)` }} />
       <div className="relative flex flex-col items-center gap-1">
@@ -136,7 +181,7 @@ export function EndCard({
         <span className="mt-1 block h-[88px] w-[88px] overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.08)", border: `2px solid ${glow}`, boxShadow: `0 0 22px ${tint(glow, 0.6)}` }}>
           {icon ? <img src={icon} alt="" draggable={false} className="h-full w-full object-contain" /> : null}
         </span>
-        <b className="max-w-[80vw] truncate text-lg" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: `0 0 12px ${tint(glow, 0.6)}` }} data-testid="theater-end-maker">
+        <b className="max-w-[80vw] truncate text-lg" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: `0 0 12px ${tint(glow, 0.6)}` }} data-testid={`${testId}-maker`}>
           {maker}
         </b>
         {title && (
@@ -146,26 +191,27 @@ export function EndCard({
         )}
       </div>
       <div className="relative mt-3 flex flex-col items-center gap-2.5">
-        {onNext && <GlowPill label={`次の作品 ${left}`} color={glow} onPress={onNext} testId="theater-end-next" />}
+        {onNext && <GlowPill label={`${STAGE[planet].next} ${left}`} color={glow} onPress={onNext} testId={`${testId}-next`} />}
         <div className="flex flex-wrap justify-center gap-2.5">
-          <GlowPill label="もう一度" color={glow} ghost onPress={onAgain} testId="theater-end-again" />
-          {onVisit && <GlowPill label="この人のシアターへ" color={glow} ghost onPress={onVisit} testId="theater-end-visit" />}
+          <GlowPill label="もう一度" color={glow} ghost onPress={onAgain} testId={`${testId}-again`} />
+          {onVisit && <GlowPill label={visitLabel(planet)} color={glow} ghost onPress={onVisit} testId={`${testId}-visit`} />}
         </div>
-        <GlowPill label="もどる" color={glow} ghost onPress={onBack} testId="theater-end-back" />
+        <GlowPill label="もどる" color={glow} ghost onPress={onBack} testId={`${testId}-back`} />
       </div>
     </div>
   );
 }
 
-/** an empty frame on the arc in a theater with few films (client 2026-12-06): the next film will hang here */
-export function PlaceholderPoster({ d, glow }: { d: number; glow: string }) {
+/** an empty frame in a room with few works (client 2026-12-06): the next one will hang here */
+export function PlaceholderPoster({ d, glow, planet = "mars", testId = "theater-placeholder" }: { d: number; glow: string; planet?: StagePlanet; testId?: string }) {
+  const word = STAGE[planet].next.replace(/^次の/, "");
   return (
-    <span className="relative flex items-center justify-center text-center" style={{ width: d, height: d, borderRadius: d * 0.06, border: `${Math.max(1.5, d * 0.012)}px dashed ${tint(glow, 0.6)}`, background: `radial-gradient(circle at 50% 40%, ${tint(glow, 0.18)}, rgba(20,10,38,.55) 75%)`, boxShadow: `0 0 ${d * 0.12}px ${tint(glow, 0.25)}`, backdropFilter: "blur(3px)" }} data-testid="theater-placeholder">
+    <span className="relative flex items-center justify-center text-center" style={{ width: d, height: d, borderRadius: d * 0.06, border: `${Math.max(1.5, d * 0.012)}px dashed ${tint(glow, 0.6)}`, background: `radial-gradient(circle at 50% 40%, ${tint(glow, 0.18)}, rgba(20,10,38,.55) 75%)`, boxShadow: `0 0 ${d * 0.12}px ${tint(glow, 0.25)}`, backdropFilter: "blur(3px)" }} data-testid={testId}>
       <span className="px-[8%] leading-snug text-white/80" style={{ fontSize: Math.max(10, d * 0.085), fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }}>
         <span className="mb-[6%] block text-[1.6em] leading-none" style={{ color: tint(glow, 0.9), animation: "idleBreath 3s ease-in-out infinite" }}>
           ✦
         </span>
-        次の作品が
+        次の{word}が
         <br />
         ここに飾られる
       </span>
@@ -173,14 +219,18 @@ export function PlaceholderPoster({ d, glow }: { d: number; glow: string }) {
   );
 }
 
+/** the keyframes the screens use (drawn once by the place that shows them) */
 export const SCREEN_KEYFRAMES = `
 @keyframes idleDrift { from { transform: scale(1.25) translate3d(-2%, -1%, 0) } to { transform: scale(1.32) translate3d(2%, 1%, 0) } }
 @keyframes idleBreath { 0%,100% { opacity: .82; filter: brightness(1) } 50% { opacity: 1; filter: brightness(1.12) } }
 @keyframes idleBeam { 0%,100% { opacity: .75 } 50% { opacity: 1 } }
 @keyframes idleDust { 0% { transform: translate3d(0, 0, 0); opacity: 0 } 15% { opacity: .55 } 85% { opacity: .4 } 100% { transform: translate3d(14px, -40px, 0); opacity: 0 } }
+@keyframes idleBubble { 0% { transform: translate3d(0, 0, 0); opacity: 0 } 15% { opacity: .8 } 100% { transform: translate3d(6px, -70px, 0); opacity: 0 } }
+@keyframes idleSnow { 0% { transform: translate3d(0, -20px, 0); opacity: 0 } 15% { opacity: .85 } 100% { transform: translate3d(-10px, 50px, 0); opacity: 0 } }
 @keyframes idleCurtain { from { transform: skewX(-1deg) scaleX(1.01) } to { transform: skewX(1deg) scaleX(.99) } }
 @keyframes leaderFlicker { from { filter: brightness(1) } to { filter: brightness(.9) } }
 @keyframes leaderHand { from { transform: translate(-50%,-100%) rotate(0deg) } to { transform: translate(-50%,-100%) rotate(360deg) } }
 @keyframes leaderNum { 0% { opacity: 1 } 92% { opacity: 1 } 100% { opacity: 0 } }
 @keyframes theaterArrive { from { opacity: 0; transform: scale(1.14); filter: brightness(1.8) } to { opacity: 1; transform: none; filter: none } }
+@keyframes theaterFade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 `;

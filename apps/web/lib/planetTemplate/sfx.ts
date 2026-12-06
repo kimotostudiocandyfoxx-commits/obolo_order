@@ -1,4 +1,5 @@
 import type { HomePlanet } from '@obolo/shared';
+import type { AmbienceKind } from '@/lib/player/stage';
 import { audioCtx, isMicBusy, masterBus, MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
 import { BGM_LOOPS, bgmLevel, bgmUrl } from '@/lib/onboarding/media';
 import {
@@ -465,10 +466,34 @@ export function playSfx(s: Sfx): void {
  * fades it out (a film starts, the room closes).
  */
 export interface Ambience {
+  /** the start cue (Mars: the buzzer before a film) */
   buzzer(): void;
   stop(): void;
 }
-export function theaterAmbience(): Ambience {
+
+/**
+ * Client 2026-12-06 (step 2, every planet): each place's own air while nothing plays, the same way as Mars's theater —
+ * a soft bed of filtered noise breathing slowly, plus a start cue — tuned per place: Venus's radio a light static and a
+ * jingle, Neptune's arcade a low bubbly hum and a coin, Pluto's library a hush of wind, Jupiter's atelier a breeze and a
+ * chime, Uranus's shop a bright murmur and a bell, Saturn's / Mercury's records a vinyl crackle. Mars's is the
+ * theater's exactly (theaterAmbience).
+ */
+const BEDS: Record<AmbienceKind, { lp: number; peak: number; level: number; breath: number; cue: [number, number, number]; wave: OscillatorType }> = {
+  theater: { lp: 420, peak: 260, level: 0.09, breath: 0.13, cue: [392, 294, 523], wave: 'triangle' },
+  radio: { lp: 5200, peak: 2400, level: 0.035, breath: 0.21, cue: [659, 784, 988], wave: 'sine' },
+  arcade: { lp: 320, peak: 180, level: 0.08, breath: 0.3, cue: [988, 1319, 1568], wave: 'square' },
+  library: { lp: 900, peak: 600, level: 0.05, breath: 0.07, cue: [523, 659, 784], wave: 'sine' },
+  gallery: { lp: 1400, peak: 800, level: 0.045, breath: 0.09, cue: [784, 988, 1175], wave: 'sine' },
+  shop: { lp: 700, peak: 420, level: 0.07, breath: 0.17, cue: [1047, 1319, 1568], wave: 'triangle' },
+  record: { lp: 6000, peak: 3200, level: 0.03, breath: 0.5, cue: [196, 247, 330], wave: 'triangle' },
+  harbour: { lp: 520, peak: 300, level: 0.07, breath: 0.1, cue: [440, 554, 659], wave: 'sine' },
+};
+
+/** Mars's theater air (the murmur, the buzzer) */
+export const theaterAmbience = (): Ambience => placeAmbience('theater');
+
+export function placeAmbience(kind: AmbienceKind): Ambience {
+  const bed = BEDS[kind] ?? BEDS.theater;
   const c = ready();
   if (!c || !sfxBus || sfxBus.gain.value <= 0) return { buzzer: () => undefined, stop: () => undefined };
   const out = c.createGain();
@@ -481,15 +506,15 @@ export function theaterAmbience(): Ambience {
     src.loop = true;
     const lp = c.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 420;
+    lp.frequency.value = bed.lp;
     const bp = c.createBiquadFilter();
     bp.type = 'peaking';
-    bp.frequency.value = 260;
+    bp.frequency.value = bed.peak;
     bp.gain.value = 6;
     const breath = c.createGain();
     breath.gain.value = 0.75;
     lfo = c.createOscillator();
-    lfo.frequency.value = 0.13;
+    lfo.frequency.value = bed.breath;
     const depth = c.createGain();
     depth.gain.value = 0.25;
     lfo.connect(depth);
@@ -500,7 +525,7 @@ export function theaterAmbience(): Ambience {
     breath.connect(out);
     src.start();
     lfo.start();
-    out.gain.exponentialRampToValueAtTime(0.09, c.currentTime + 1.4);
+    out.gain.exponentialRampToValueAtTime(bed.level, c.currentTime + 1.4);
   } catch {
     // a node the browser does not have: no murmur
   }
@@ -510,9 +535,9 @@ export function theaterAmbience(): Ambience {
       if (done) return;
       try {
         const t0 = c.currentTime + 0.01;
-        tone(c, sfxBus!, t0, 392, 0.55, 0.06, 'triangle');
-        tone(c, sfxBus!, t0, 294, 0.55, 0.05, 'triangle');
-        tone(c, sfxBus!, t0 + 0.6, 523, 0.9, 0.05, 'triangle');
+        tone(c, sfxBus!, t0, bed.cue[0], 0.55, 0.06, bed.wave);
+        tone(c, sfxBus!, t0, bed.cue[1], 0.55, 0.05, bed.wave);
+        tone(c, sfxBus!, t0 + 0.6, bed.cue[2], 0.9, 0.05, bed.wave);
       } catch {
         // no sound
       }

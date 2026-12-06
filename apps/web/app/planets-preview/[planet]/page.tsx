@@ -11,6 +11,43 @@ import { Theater } from '@/components/player/Theater';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { marsColourOfWork, marsRiderPicture } from '@/lib/player/marsRoom';
 import { CAST_WORKS, castMercuryWorks, castWork } from '@/lib/planetTemplate/castWorks';
+import { Place } from '@/components/player/Place';
+import { EndCard, IdleScreen, SCREEN_KEYFRAMES, Warp } from '@/components/player/stage';
+import { STAGE, type StagePlanet, type WarpShape } from '@/lib/player/stage';
+import { useEffect, useState } from 'react';
+
+/** the shared stage's parts (step 2): a warp that loops in a planet's shape, the idle screen and the end card of every planet */
+function StagePreview({ part, shape, planet }: { part: string; shape: WarpShape; planet: StagePlanet }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (part !== 'warp') return;
+    const id = setInterval(() => setN((k) => k + 1), 1600);
+    return () => clearInterval(id);
+  }, [part]);
+  const fig = '/planets/sample/fig-venus-gari.webp';
+  if (part === 'warp') return <main className="fixed inset-0 bg-[#0b0618]"><Warp key={n} dir="in" ms={950} from={{ x: 30, y: 420, w: 140, h: 200 }} picture={fig} glow="#ff7ad9" shape={shape} testId="stage" /></main>;
+  const planets = Object.keys(STAGE) as StagePlanet[];
+  if (part === 'idle')
+    return (
+      <main className="grid min-h-svh grid-cols-2 gap-3 bg-[#070b1d] p-3 sm:grid-cols-4" data-testid="stage-idle">
+        <style>{SCREEN_KEYFRAMES}</style>
+        {planets.flatMap((p) => [true, false].map((j) => (
+          <div key={`${p}-${j}`} className="flex flex-col items-center gap-1 text-[11px] text-white/80">
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg">
+              <IdleScreen size={180} jacket={j ? '/planets/cast/gari/jacket.webp' : null} title="ガリガリ・ラブ" glow="#ff7ad9" planet={p} beam={p === 'mars'} testId={`idle-${p}`} />
+            </div>
+            {p}
+          </div>
+        )))}
+      </main>
+    );
+  return (
+    <main className="fixed inset-0 bg-black">
+      <style>{SCREEN_KEYFRAMES}</style>
+      <EndCard planet={planet} icon={fig} maker="ガリみ♡" title="ガリガリ・ラブ" jacket="/planets/cast/gari/jacket.webp" glow="#ffb36b" onAgain={() => undefined} onNext={() => undefined} onVisit={() => undefined} onBack={() => undefined} testId="stage-end" />
+    </main>
+  );
+}
 
 /**
  * /planets-preview/<planet> — the new common planet home (handoff 01 3章) with real data, for the story session to
@@ -33,6 +70,16 @@ function Preview() {
   const island = q.get('island');
   // ?discs=1 (client 2026-12-05): the island record's centre × effect variants side by side, for the client to pick
   if (q.get('discs') === '1') return <DiscVariants />;
+  // ?stage=warp|idle|end (client 2026-12-06, step 2): the shared stage's parts in each planet's look; &shape= / &planet=
+  const stage = q.get('stage');
+  if (stage) return <StagePreview part={stage} shape={(q.get('shape') as WarpShape) ?? 'disc'} planet={(q.get('look') as StagePlanet) ?? 'mars'} />;
+  // ?place=venus&cast=<key> (step 2): that resident's Venus radio station (the first planet on the shared stage)
+  const place = q.get('place');
+  if (place === 'venus') {
+    const who = CAST_WORKS.find((c) => c.key === q.get('cast')) ?? CAST_WORKS[0];
+    const w = castWork('venus', who, 'stranger', new Date().toISOString());
+    return <Place planet="venus" work={w} maker={who.name} more={[w, castWork('venus', CAST_WORKS[1], 'stranger', new Date().toISOString())]} figure={w.author?.figure ?? null} trip={q.get('trip') === '1'} onBack={() => history.back()} />;
+  }
   const theater = q.get('theater');
   if (theater) {
     const who = CAST_WORKS.find((c) => c.key === theater) ?? CAST_WORKS[0];
