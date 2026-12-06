@@ -1,0 +1,215 @@
+{
+ "note": "依頼主 2026-12-06：水星ホームのミニ船「重ねる案」のきちんとした試し。12デザインのななめ向き・ブース空っぽの船（GPT-2.5 Sunburst）。",
+ "dir": "../../../design/cast/merc-layer",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/merc-layer/costs.md",
+ "items": [
+  {
+   "id": "lay-01-red",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-01-red.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-02-orange",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-02-orange.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-03-yellow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-03-yellow.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-04-green",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-04-green.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-05-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-05-sky.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-06-blue",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-06-blue.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-07-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-07-purple.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-08-pink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-08-pink.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-09-white",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-09-white.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-10-black",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-10-black.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-11-red",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-11-red.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "lay-12-orange",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. The DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-12-orange.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  }
+ ]
+}
