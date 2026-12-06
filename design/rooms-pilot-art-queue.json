@@ -680,6 +680,342 @@
    "ja": "月明かりの洞窟の図書館"
   },
   {
+   "id": "saturn-c-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal RECORD ROOM (the owner's own music room) on Saturn: a round room standing on top of a gigantic vinyl turntable platter, a huge tonearm arching overhead, in a dreamy pastel kawaii space look: soft rainbow light, cotton-candy clouds, glowing pastel planet rings, iridescent shimmer, vinyl records. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE album-jacket display frame (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top; its inside BLANK, plain and dark, nothing on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "巨大ターンテーブルの部屋（v2）"
+  },
+  {
+   "id": "saturn-d-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal RECORD ROOM (the owner's own music room) on Saturn: a retro-future jukebox room, giant glowing jukebox arches, chrome and neon tubes, in a dreamy pastel kawaii space look: soft rainbow light, cotton-candy clouds, glowing pastel planet rings, iridescent shimmer, vinyl records. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE album-jacket display frame (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top; its inside BLANK, plain and dark, nothing on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "ネオンのジュークボックスルーム（v2）"
+  },
+  {
+   "id": "saturn-f-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal RECORD ROOM (the owner's own music room) on Saturn: a tall spiral tower whose walls are endless curving record shelves rising up into light, in a dreamy pastel kawaii space look: soft rainbow light, cotton-candy clouds, glowing pastel planet rings, iridescent shimmer, vinyl records. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE album-jacket display frame (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top; its inside BLANK, plain and dark, nothing on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "レコード棚の塔（v2）"
+  },
+  {
+   "id": "saturn-h-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal RECORD ROOM (the owner's own music room) on Saturn: a room inside a giant soap bubble, vinyl records floating in smaller bubbles around, in a dreamy pastel kawaii space look: soft rainbow light, cotton-candy clouds, glowing pastel planet rings, iridescent shimmer, vinyl records. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE album-jacket display frame (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top; its inside BLANK, plain and dark, nothing on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "シャボン玉のレコード部屋（v2）"
+  },
+  {
+   "id": "jupiter-b-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal ART GALLERY / ATELIER (the owner's own picture room) on Jupiter: a treetop canopy gallery high in the trees, rope bridges and wooden platforms, in a lush storybook fantasy forest look: giant ancient trees, mossy green, warm golden sunbeams, fireflies, glowing butterflies, picture-book warmth. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big empty picture FRAME (about 3:4, portrait) on the wall facing the viewer straight on, about 46% of the picture width, its top edge about 15% from the top; its inside BLANK plain warm canvas, nothing painted on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "森の天空ギャラリー（v2）"
+  },
+  {
+   "id": "jupiter-c-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal ART GALLERY / ATELIER (the owner's own picture room) on Jupiter: a glass greenhouse gallery full of flowers and glowing butterflies, in a lush storybook fantasy forest look: giant ancient trees, mossy green, warm golden sunbeams, fireflies, glowing butterflies, picture-book warmth. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big empty picture FRAME (about 3:4, portrait) on the wall facing the viewer straight on, about 46% of the picture width, its top edge about 15% from the top; its inside BLANK plain warm canvas, nothing painted on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "蝶の温室ギャラリー（v2）"
+  },
+  {
+   "id": "jupiter-e-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal ART GALLERY / ATELIER (the owner's own picture room) on Jupiter: a hidden gallery cave behind a shining waterfall, light through falling water, in a lush storybook fantasy forest look: giant ancient trees, mossy green, warm golden sunbeams, fireflies, glowing butterflies, picture-book warmth. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big empty picture FRAME (about 3:4, portrait) on the wall facing the viewer straight on, about 46% of the picture width, its top edge about 15% from the top; its inside BLANK plain warm canvas, nothing painted on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "滝の裏のギャラリー（v2）"
+  },
+  {
+   "id": "jupiter-h-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal ART GALLERY / ATELIER (the owner's own picture room) on Jupiter: an open-air exhibition in a night forest under falling stars, paper lanterns hanging from branches, in a lush storybook fantasy forest look: giant ancient trees, mossy green, warm golden sunbeams, fireflies, glowing butterflies, picture-book warmth. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big empty picture FRAME (about 3:4, portrait) on the wall facing the viewer straight on, about 46% of the picture width, its top edge about 15% from the top; its inside BLANK plain warm canvas, nothing painted on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "星降る森の野外展示（v2）"
+  },
+  {
+   "id": "uranus-b-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal GOODS SHOP (the owner's own merch shop) on Uranus: a capsule-toy shop with walls of giant gacha machines and capsules, in a bright pastel candy-pop sky look: mint and pink pastels, fluffy clouds, floating pastel rings and stars, glossy toy-like shapes, sweets. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big empty display STAGE / showcase niche in the upper middle facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top, a clean empty spot-lit pedestal inside with NOTHING on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "宇宙のガチャガチャ屋（v2）"
+  },
+  {
+   "id": "uranus-c-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal GOODS SHOP (the owner's own merch shop) on Uranus: a shop inside a carousel, pastel horses and mirrors around the edge, in a bright pastel candy-pop sky look: mint and pink pastels, fluffy clouds, floating pastel rings and stars, glossy toy-like shapes, sweets. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big empty display STAGE / showcase niche in the upper middle facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top, a clean empty spot-lit pedestal inside with NOTHING on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "回転木馬のショップ（v2）"
+  },
+  {
+   "id": "uranus-e-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal GOODS SHOP (the owner's own merch shop) on Uranus: a market stall hanging under a giant pastel hot-air balloon in the sky, in a bright pastel candy-pop sky look: mint and pink pastels, fluffy clouds, floating pastel rings and stars, glossy toy-like shapes, sweets. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big empty display STAGE / showcase niche in the upper middle facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top, a clean empty spot-lit pedestal inside with NOTHING on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "浮かぶ気球マーケット（v2）"
+  },
+  {
+   "id": "uranus-g-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal GOODS SHOP (the owner's own merch shop) on Uranus: a ring-shaped glass showcase room following the planet's pastel rings, in a bright pastel candy-pop sky look: mint and pink pastels, fluffy clouds, floating pastel rings and stars, glossy toy-like shapes, sweets. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big empty display STAGE / showcase niche in the upper middle facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top, a clean empty spot-lit pedestal inside with NOTHING on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "ドーナツ型ショーケース（v2）"
+  },
+  {
+   "id": "venus-b-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal RADIO STATION on-air booth (the owner's own radio station) on Venus: a radio studio in the cabin of a big hot-air balloon drifting in the sunset, in a warm cinematic sunset look: golden-orange light, glowing clouds, rose and amber sky, film-like warmth, cosy lights. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE window / on-air screen (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top; its inside BLANK, plain and dark, nothing in it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "気球のスタジオ（v2）"
+  },
+  {
+   "id": "venus-d-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal RADIO STATION on-air booth (the owner's own radio station) on Venus: a radio room at the top of a lighthouse by a glittering sunset sea, in a warm cinematic sunset look: golden-orange light, glowing clouds, rose and amber sky, film-like warmth, cosy lights. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE window / on-air screen (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top; its inside BLANK, plain and dark, nothing in it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "灯台のラジオ（v2）"
+  },
+  {
+   "id": "venus-e-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal RADIO STATION on-air booth (the owner's own radio station) on Venus: a cosy studio inside a retro tram car riding a bridge in the clouds, in a warm cinematic sunset look: golden-orange light, glowing clouds, rose and amber sky, film-like warmth, cosy lights. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE window / on-air screen (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top; its inside BLANK, plain and dark, nothing in it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "路面電車スタジオ（v2）"
+  },
+  {
+   "id": "venus-h-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal RADIO STATION on-air booth (the owner's own radio station) on Venus: a rooftop radio booth over a city at dusk, neon sign shapes (no letters), antennas, in a warm cinematic sunset look: golden-orange light, glowing clouds, rose and amber sky, film-like warmth, cosy lights. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE window / on-air screen (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top; its inside BLANK, plain and dark, nothing in it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "屋上のネオン放送局（v2）"
+  },
+  {
+   "id": "neptune-b-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal GAME CENTER (the owner's own arcade) under the sea of Neptune: a game center inside a sunken pirate ship, wooden beams and lanterns, in a magical deep-sea look: deep indigo and violet water, bioluminescent glows, bubbles, light rays from above, coral and pearls. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE game screen (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top, set in a grand arcade-cabinet frame; the screen BLANK, unlit and near-black, nothing on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "沈没船のゲームセンター（v2）"
+  },
+  {
+   "id": "neptune-d-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal GAME CENTER (the owner's own arcade) under the sea of Neptune: a dome room lit by giant floating glowing jellyfish, in a magical deep-sea look: deep indigo and violet water, bioluminescent glows, bubbles, light rays from above, coral and pearls. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE game screen (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top, set in a grand arcade-cabinet frame; the screen BLANK, unlit and near-black, nothing on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "クラゲのドーム（v2）"
+  },
+  {
+   "id": "neptune-e-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal GAME CENTER (the owner's own arcade) under the sea of Neptune: an arcade inside a brass submarine, round portholes, in a magical deep-sea look: deep indigo and violet water, bioluminescent glows, bubbles, light rays from above, coral and pearls. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE game screen (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top, set in a grand arcade-cabinet frame; the screen BLANK, unlit and near-black, nothing on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "潜水艦のアーケード（v2）"
+  },
+  {
+   "id": "neptune-h-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal GAME CENTER (the owner's own arcade) under the sea of Neptune: a cosy arcade inside the belly of a gentle giant whale, ribs like arches, in a magical deep-sea look: deep indigo and violet water, bioluminescent glows, bubbles, light rays from above, coral and pearls. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big perfectly SQUARE game screen (exactly 1:1) facing the viewer straight on, about 46% of the picture width, its top edge about 16% from the top, set in a grand arcade-cabinet frame; the screen BLANK, unlit and near-black, nothing on it. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "クジラのお腹のアーケード（v2）"
+  },
+  {
+   "id": "pluto-a-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal LIBRARY (the owner's own library) on Pluto: a library of floating spiral staircases and book towers in the air, in a quiet painterly night look: icy blue and silver, crystal, snow, moonlight, warm golden lamp light for contrast. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big reading lectern with a large OPEN BOOK in the upper middle facing the viewer, about 46% of the picture width, its top edge about 18% from the top; both pages BLANK and plain, nothing written or drawn. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "浮かぶ螺旋階段の図書館（v2）"
+  },
+  {
+   "id": "pluto-c-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal LIBRARY (the owner's own library) on Pluto: a library built inside a gigantic open book, its pages rising as walls, in a quiet painterly night look: icy blue and silver, crystal, snow, moonlight, warm golden lamp light for contrast. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big reading lectern with a large OPEN BOOK in the upper middle facing the viewer, about 46% of the picture width, its top edge about 18% from the top; both pages BLANK and plain, nothing written or drawn. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "巨大な本の中の図書館（v2）"
+  },
+  {
+   "id": "pluto-d-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal LIBRARY (the owner's own library) on Pluto: a library in an observatory under a starry dome with a telescope, in a quiet painterly night look: icy blue and silver, crystal, snow, moonlight, warm golden lamp light for contrast. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big reading lectern with a large OPEN BOOK in the upper middle facing the viewer, about 46% of the picture width, its top edge about 18% from the top; both pages BLANK and plain, nothing written or drawn. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "天文台の図書館（v2）"
+  },
+  {
+   "id": "pluto-e-v2-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A breathtaking personal LIBRARY (the owner's own library) on Pluto: a glass library standing on a frozen lake under the moon, in a quiet painterly night look: icy blue and silver, crystal, snow, moonlight, warm golden lamp light for contrast. Show the PLACE itself boldly - its unique architecture and shape clearly recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a memorable game location. The room's accent lights, glow, trims and highlights are clear sky blue - the owner's colour, the main accent colour. Built naturally into this place, in the upper middle, ONE big reading lectern with a large OPEN BOOK in the upper middle facing the viewer, about 46% of the picture width, its top edge about 18% from the top; both pages BLANK and plain, nothing written or drawn. Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. No people, no characters, no animals. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "ja": "凍った湖のガラス図書館（v2）"
+  },
+  {
    "id": "saturn-a-pink",
    "model": "runware:400@4",
    "w": 864,
@@ -826,6 +1162,36 @@
    "always": false,
    "refs": [
     "design/cast/rooms-pilot/neptune-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to obsidian black with cool silver-white edge light; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "pluto-a-pink",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/pluto-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to soft candy pink; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "pluto-a-black",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/pluto-a-sky.jpg"
    ],
    "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to obsidian black with cool silver-white edge light; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
   }

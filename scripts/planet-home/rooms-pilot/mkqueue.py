@@ -91,6 +91,21 @@ for pl, d in P.items():
         i = f'{pl}-{t}-sky'
         items.append(dict(id=i, model='openai:gpt-image@2.5-sunburst', prompt=pr, w=864, h=1536, size=[864, 1536], quality='medium', always=False, ja=name))
         ja[i] = name
+# v2 (looser): the place itself leads — a wide establishing view, the frame smaller and built into the concept, so the
+# types of one planet look clearly different (the strict v1 composition made them too alike)
+V2 = {'saturn': 'cdfh', 'jupiter': 'bceh', 'uranus': 'bceg', 'venus': 'bdeh', 'neptune': 'bdeh', 'pluto': 'acde'}
+for pl, d in P.items():
+    for t, name, desc in d['types']:
+        if t not in V2[pl]:
+            continue
+        pr = (f"A breathtaking {d['room']}: {desc}, {d['style']}. Show the PLACE itself boldly - its unique architecture and shape clearly "
+              f"recognisable at first glance, a wide dramatic establishing view with strong depth and a distinctive silhouette, like a "
+              f"memorable game location. The room's accent lights, glow, trims and highlights are {COL} - the owner's colour, the main "
+              f"accent colour. Built naturally into this place, in the upper middle, {d['focal'].replace('about 58% of the picture width', 'about 46% of the picture width').replace('about 55% of the picture width', 'about 46% of the picture width')}. "
+              f"Leave some calm open space in the lower third (small items will be placed there later, so draw none). Vertical 9:16. {END}")
+        i = f'{pl}-{t}-v2-sky'
+        items.append(dict(id=i, model='openai:gpt-image@2.5-sunburst', prompt=pr, w=864, h=1536, size=[864, 1536], quality='medium', always=False, ja=name + '（v2）'))
+        ja[i] = name + '（v2）'
 # colour variants of type A per planet (klein recolour of the painted sky one; the colour system demo)
 VAR = {'pink': 'soft candy pink', 'black': 'obsidian black with cool silver-white edge light'}
 for pl in P:
