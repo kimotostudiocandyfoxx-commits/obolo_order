@@ -94,6 +94,15 @@ export const CAST_SCENES: Readonly<Record<string, string>> = {
   sapon: "g09-orange",
 };
 
+/**
+ * a resident whose ship is a one-off of their own (not the design's hull), so the record has its own place: いかチョロ's
+ * protein-shaker ship (client 2026-12-06: the gag character's ship clearly unlike the other sushi-mon's; his head top
+ * measured at 0.339 of the scene, the record's lower edge kept 0.03 above it)
+ */
+export const CAST_DISC: Readonly<Record<string, readonly [number, number, number]>> = {
+  ika: [0.5, 0.2, 0.38],
+};
+
 export const scenePicture = (ship: string) => `${SHIP_DIR}/sea/sea-${ship}.jpg`;
 export const castScenePicture = (key: string) => `${SHIP_DIR}/sea/cast-${key}.webp`;
 
@@ -103,7 +112,8 @@ export function sceneOf(personId: string, author: (Pick<HomeWork["author"], "shi
   const key = c?.key ?? (isCastPerson(personId) ? personId.slice(5) : null);
   if (key && CAST_SCENES[key]) {
     const ship = CAST_SCENES[key];
-    return { ship, src: castScenePicture(key), painted: true, ...shipSceneOf(ship) };
+    const sc = shipSceneOf(ship);
+    return { ship, src: castScenePicture(key), painted: true, ...sc, disc: CAST_DISC[key] ?? sc.disc };
   }
   const ship = author?.ship?.ship && SHIP_SCENES[author.ship.ship] ? author.ship.ship : shipOfLook(personId, null, author?.shipColour);
   const url = author?.ship?.ship === ship ? author.ship.url : null;

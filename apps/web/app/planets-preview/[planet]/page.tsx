@@ -7,6 +7,7 @@ import { VinylDisc } from '@/components/player/VinylDisc';
 import type { DiscCenter, DiscEffects } from '@/lib/player/vinyl';
 import { LivePlanetHome } from '@/components/planetTemplate/LivePlanetHome';
 import { IslandRoom } from '@/components/player/IslandRoom';
+import { Theater } from '@/components/player/Theater';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { marsColourOfWork, marsRiderPicture } from '@/lib/player/marsRoom';
 import { CAST_WORKS, castMercuryWorks, castWork } from '@/lib/planetTemplate/castWorks';
@@ -39,7 +40,12 @@ function Preview() {
     const own = castWork('mars', who, 'stranger', now);
     const others = CAST_WORKS.filter((c) => c.key !== who.key).map((c) => ({ id: `cast-${c.key}`, name: c.name, works: [castWork('mars', c, 'stranger', now)] }));
     const films = [own, ...others.slice(0, 4).map((o) => ({ ...o.works[0], id: `${o.works[0].id}-as-${who.key}` }))];
-    return <TheaterRoom personId={`cast-${who.key}`} name={who.name} mine={false} works={films} rider={marsRiderPicture(`cast-${who.key}`, own)} colour={marsColourOfWork(`cast-${who.key}`, own)} pool={others} onBack={() => history.back()} />;
+    // &mine=1 (client 2026-12-06): as their own マイシアター with only their first film (the empty frames for the next ones);
+    // &warp=1: opened from the home through the warp, their film playing at once
+    const mine = q.get('mine') === '1';
+    const list = mine ? [own] : films;
+    if (q.get('warp') === '1') return <Theater work={own} maker={who.name} personId={`cast-${who.key}`} more={list} mine={mine} pool={others} onBack={() => history.back()} />;
+    return <TheaterRoom personId={`cast-${who.key}`} name={who.name} mine={mine} works={list} rider={marsRiderPicture(`cast-${who.key}`, own)} colour={marsColourOfWork(`cast-${who.key}`, own)} pool={others} onBack={() => history.back()} />;
   }
   if (island) {
     const who = CAST_WORKS.find((c) => c.key === island) ?? CAST_WORKS[0];

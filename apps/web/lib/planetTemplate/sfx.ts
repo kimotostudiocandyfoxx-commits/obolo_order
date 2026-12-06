@@ -459,6 +459,81 @@ export function playSfx(s: Sfx): void {
   }
 }
 
+/**
+ * Client 2026-12-06 (火星のシアター): the theater's air while no film plays — a soft crowd murmur (low noise, breathing
+ * slowly), the start buzzer before a film, both on the effects bus (silent when muted / before the first tap). stop()
+ * fades it out (a film starts, the room closes).
+ */
+export interface Ambience {
+  buzzer(): void;
+  stop(): void;
+}
+export function theaterAmbience(): Ambience {
+  const c = ready();
+  if (!c || !sfxBus || sfxBus.gain.value <= 0) return { buzzer: () => undefined, stop: () => undefined };
+  const out = c.createGain();
+  out.gain.value = 0.0001;
+  out.connect(sfxBus);
+  let src: AudioBufferSourceNode | null = null;
+  let lfo: OscillatorNode | null = null;
+  try {
+    src = noise(c, 4, flat);
+    src.loop = true;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 420;
+    const bp = c.createBiquadFilter();
+    bp.type = 'peaking';
+    bp.frequency.value = 260;
+    bp.gain.value = 6;
+    const breath = c.createGain();
+    breath.gain.value = 0.75;
+    lfo = c.createOscillator();
+    lfo.frequency.value = 0.13;
+    const depth = c.createGain();
+    depth.gain.value = 0.25;
+    lfo.connect(depth);
+    depth.connect(breath.gain);
+    src.connect(lp);
+    lp.connect(bp);
+    bp.connect(breath);
+    breath.connect(out);
+    src.start();
+    lfo.start();
+    out.gain.exponentialRampToValueAtTime(0.09, c.currentTime + 1.4);
+  } catch {
+    // a node the browser does not have: no murmur
+  }
+  let done = false;
+  return {
+    buzzer() {
+      if (done) return;
+      try {
+        const t0 = c.currentTime + 0.01;
+        tone(c, sfxBus!, t0, 392, 0.55, 0.06, 'triangle');
+        tone(c, sfxBus!, t0, 294, 0.55, 0.05, 'triangle');
+        tone(c, sfxBus!, t0 + 0.6, 523, 0.9, 0.05, 'triangle');
+      } catch {
+        // no sound
+      }
+    },
+    stop() {
+      if (done) return;
+      done = true;
+      try {
+        const t = c.currentTime;
+        out.gain.cancelScheduledValues(t);
+        out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), t);
+        out.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+        src?.stop(t + 0.9);
+        lfo?.stop(t + 0.9);
+      } catch {
+        // already stopped
+      }
+    },
+  };
+}
+
 // --- the music: ▶'s (Jupiter's made here, Saturn's club a file) and the home's own (a file) -----------------------
 
 /** a music playing: its own gain (its level × the ducking) under the music bus, made on a timer or a file's looped source */
