@@ -678,6 +678,156 @@
    "quality": "medium",
    "always": false,
    "ja": "月明かりの洞窟の図書館"
+  },
+  {
+   "id": "saturn-a-pink",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/saturn-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to soft candy pink; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "saturn-a-black",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/saturn-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to obsidian black with cool silver-white edge light; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "jupiter-a-pink",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/jupiter-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to soft candy pink; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "jupiter-a-black",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/jupiter-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to obsidian black with cool silver-white edge light; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "uranus-a-pink",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/uranus-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to soft candy pink; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "uranus-a-black",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/uranus-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to obsidian black with cool silver-white edge light; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "venus-a-pink",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/venus-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to soft candy pink; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "venus-a-black",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/venus-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to obsidian black with cool silver-white edge light; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "neptune-a-pink",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/neptune-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to soft candy pink; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
+  },
+  {
+   "id": "neptune-a-black",
+   "model": "runware:400@4",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/cast/rooms-pilot/neptune-a-sky.jpg"
+   ],
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the sky-blue accent lights, glow, light ribbons, trims and highlights to obsidian black with cool silver-white edge light; keep every shape, the empty frame and everything else exactly as it is. No people, no text."
   }
  ]
 }

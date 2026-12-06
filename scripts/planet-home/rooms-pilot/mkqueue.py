@@ -91,6 +91,18 @@ for pl, d in P.items():
         i = f'{pl}-{t}-sky'
         items.append(dict(id=i, model='openai:gpt-image@2.5-sunburst', prompt=pr, w=864, h=1536, size=[864, 1536], quality='medium', always=False, ja=name))
         ja[i] = name
+# colour variants of type A per planet (klein recolour of the painted sky one; the colour system demo)
+VAR = {'pink': 'soft candy pink', 'black': 'obsidian black with cool silver-white edge light'}
+for pl in P:
+    if not os.path.exists(f'design/cast/rooms-pilot/{pl}-a-sky.jpg'):
+        continue
+    for c, words in VAR.items():
+        items.append(dict(id=f'{pl}-a-{c}', model='runware:400@4', w=864, h=1536, size=[864, 1536], always=False,
+                          refs=[f'design/cast/rooms-pilot/{pl}-a-sky.jpg'],
+                          prompt=("Repaint THIS picture exactly: the same composition, camera, shapes, room design and every object in the same "
+                                  "place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the "
+                                  f"sky-blue accent lights, glow, light ribbons, trims and highlights to {words}; keep every shape, the empty frame "
+                                  "and everything else exactly as it is. No people, no text.")))
 q = dict(note='依頼主 2026-12-06：各惑星の個人の部屋（マイレコード／ギャラリー／グッズ屋／ラジオ局／ゲームセンター／図書館）を火星のシアターのように「何タイプか×メンバーカラー」で割り当てる案の試し。1惑星8タイプ、空色1色。',
          dir='../../../design/cast/rooms-pilot', png=False, always='', quality='medium', redo=[], ledger='design/cast/rooms-pilot/costs.md', items=items)
 os.makedirs('design/cast/rooms-pilot', exist_ok=True)
