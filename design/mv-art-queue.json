@@ -42916,10 +42916,55 @@
         "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. KEEP the plain wall calendar hanging on the wall at the upper left and KEEP her shocked expression with mouth wide open and sunglasses slipping down her nose. She is MIKIE: she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. The calendar is a blank grid with one day circled in red, no numbers, no letters. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bgm-garden",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER BACKGROUND, wide cinematic establishing view, music-video spectacular: the breathtaking private Japanese garden of a legendary grand estate at blue-hour night. A vast mirror-like pond full of large glowing red, white and gold koi; a graceful vermilion arched bridge; a small waterfall over mossy boulders; giant sculpted black pines and a huge weeping cherry in full pale-pink bloom lit from below; blazing red maples; dozens of stone lanterns and paper lanterns glowing gold; stepping stones across the water; and behind it all a magnificent two-storey traditional wooden mansion with layered curved tile roofs, every shoji and glass wall glowing warm amber and reflected in the pond. Floating petals, light mist on the water, rich deep teal night sky with a few stars, luxurious and dramatic lighting. Empty scene: no people, no animals except the koi in the pond. No signboards, no letters, no logos."
+    },
+    {
+      "id": "mikiemv/d/bgm-interior",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER BACKGROUND, wide cinematic view inside the same legendary grand Japanese mansion in the morning: a vast, luxurious tatami hall of forty mats with polished dark wood pillars, a high coffered ceiling with gold-leaf panels, sliding fusuma doors painted with gold clouds, pink cherry blossoms and cranes, an elegant tokonoma alcove with a hanging scroll of plain ink brush strokes (no letters) and a large ikebana arrangement; along one whole side, the shoji and glass doors are slid open onto a wide polished veranda and the spectacular koi-pond garden beyond; golden morning sunlight streams in across the tatami in long beams; a plain wall calendar hangs on a pillar (blank grid, one day circled in red, no numbers, no letters). Empty scene: no people, no animals. No signboards, no letters, no logos."
+    },
+    {
+      "id": "mikiemv/d/bgm-gate",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER BACKGROUND, wide cinematic view at blue-hour night: the monumental old wooden main gate (nagaya-mon style) of the same legendary grand Japanese estate, with a massive layered curved tile roof, heavy dark timber doors with black iron studs standing half open showing a glimpse of the lantern-lit garden and the glowing mansion inside; long white plaster walls with dark tile caps stretching away on both sides, giant black pines leaning over the wall, a big pale-pink weeping cherry peeking above; two tall stone lanterns and hanging paper lanterns glowing warm gold; a wide stone-paved approach in front, wet and reflective; across the lane, small ordinary houses of a quiet town. Empty scene: no people, no animals. No signboards, no letters, no logos."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/bgm-garden",
+    "mikiemv/d/bgm-interior",
+    "mikiemv/d/bgm-gate"
+  ],
   "only": [
-    "mikiemv/d/op5-b1-calendar"
+    "mikiemv/d/bgm-garden",
+    "mikiemv/d/bgm-interior",
+    "mikiemv/d/bgm-gate"
   ]
 }
