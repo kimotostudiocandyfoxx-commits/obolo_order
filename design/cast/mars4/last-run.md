@@ -1,44 +1,6 @@
-# UI art — 2026-12-06T02:17:50.556Z
+# UI art — 2026-12-06T02:35:25.203Z
 
-Seedream 5.0 Pro / 40枚 / 約61円
+Seedream 5.0 Pro / 2枚 / 約3円
 
-- ✅ room-b-black
-- ✅ room-b-blue
-- ✅ room-b-green
-- ✅ room-b-pink
-- ✅ room-b-purple
-- ✅ room-b-sky
-- ✅ room-b-white
-- ✅ room-c-black
-- ✅ room-c-blue
-- ✅ room-c-green
-- ✅ room-c-orange
-- ✅ room-c-pink
-- ✅ room-c-purple
-- ✅ room-c-red
-- ✅ room-c-sky
-- ✅ room-c-white
-- ✅ room-c-yellow
-- ✅ room-d-black
-- ✅ room-d-blue
-- ✅ room-d-green
-- ✅ room-d-orange
-- ✅ room-d-pink
-- ✅ room-d-purple
-- ✅ room-d-red
-- ✅ room-d-sky
-- ✅ room-d-white
-- ✅ room-d-yellow
-- ✅ room-e-black
-- ✅ room-e-blue
 - ✅ room-e-green
-- ✅ room-e-orange
-- ✅ room-e-pink
-- ✅ room-e-purple
-- ✅ room-e-red
 - ✅ room-e-sky
-- ✅ room-e-white
-- ✅ room-e-yellow
-- ✅ room-f-orange
-- ✅ room-f-red
-- ✅ room-f-yellow

@@ -25,6 +25,12 @@ describe('R17: each picture use paints on the model of its config', () => {
     const words = runwareImageTask('runware:z-image@turbo', 't3', 'p', 1024, [ref]);
     expect(words.referenceImages).toBeUndefined();
     expect(runwareRefMode('bytedance:seedream@5.0-pro')).toEqual({ mode: 'refs', max: 10 });
+    // GPT-Image on Runware: the references under inputs, a quality tier, never an empty reference list
+    const gpt = runwareImageTask('openai:gpt-image@2.5-sunburst', 't4', 'p', [1024, 1536], [ref]);
+    expect(gpt.referenceImages).toBeUndefined();
+    expect((gpt.inputs as { referenceImages: string[] }).referenceImages).toHaveLength(1);
+    expect(gpt.settings).toEqual({ quality: 'medium' });
+    expect(runwareImageTask('openai:gpt-image@2.5-sunburst', 't5', 'p', 1024, []).inputs).toEqual({});
   });
 });
 

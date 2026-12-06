@@ -17,7 +17,7 @@ import { LOOK_GACHA_MODEL, LOOK_GACHA_PULL } from './lookGacha';
 import { BATI_BIRTH_FORMS } from './batiForms';
 import { MV_HAND_POSES, MV_POSE_MODEL, MV_POSE_SIZE, MV_POSES } from './mvPoses';
 import { MERCURY_MINI_MODEL, MERCURY_SHIP_MODEL } from './mercuryShip';
-import { MARS_UFO_MODEL } from './marsUfo';
+import { MARS_RIDER_MODEL } from './marsRider';
 /** client 2026-12-01: the one call that picks and names the four forms of a {bati}'s birth (packages/ai decideBatiForms) */
 export const BATI_FORMS_PICK_TOKENS = { in: 1_200, out: 500 } as const;
 
@@ -159,6 +159,9 @@ export const RUNWARE_PRICES: Record<string, number> = {
   'runware:ace-step@v1.5-xl-sft': 0.009, // ACE-Step 1.5 XL SFT, ≈ 60 s of song at 50 steps, scales with the length (Music lab: $0.009)
   'runware:109@1': 0.0006, // RemBG 1.4 background removal (M-R325: the cut-out's last resort; Runware's "from" price, not measured yet — the real cost is metered from each response)
   'minimax:music@2.6': 0.15, // MiniMax Music 2.6, one clip (Music lab: $0.15)
+  // OpenAI GPT-Image-2.5 Sunburst at medium quality (client 2026-12-06: Mars / Mercury), words only, 864×1536 — measured
+  // ¥1.4–1.5 a picture on Runware (design/cast/gpt-pilot/costs.md)
+  'openai:gpt-image@2.5-sunburst': 0.0092,
 };
 
 /**
@@ -178,6 +181,8 @@ export const RUNWARE_REF_PRICES: Record<string, number> = {
   'runware:400@2': 0.0035,
   'bfl:flux@3-image-klein': 0.004,
   'bytedance:seedream@5.0-pro': 0.048,
+  // GPT-Image-2.5 Sunburst (medium) with the look as reference, 1024×1536: measured ¥3.1 with its cut (≈ ¥3.0 without)
+  'openai:gpt-image@2.5-sunburst': 0.0188,
 };
 /** a community SDXL checkpoint (Animagine / Illustrious, civitai:…) with Runware's IP-Adapter: ≈ ¥0.3–0.5 a picture */
 export const SDXL_PICTURE_USD = 0.003;
@@ -557,7 +562,7 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     look('後ろ姿', LOOK_BACK_PICTURES),
     { label: '土星のちびキャラ', model: s.saturnChibiModel, count: 1, usd: pictureUsd(s.saturnChibiModel, true) },
     { label: '土星のボール', model: s.saturnBallModel, count: 1, usd: pictureUsd(s.saturnBallModel, true) },
-    { label: '5つの星のちびキャラ（水星は自分の船、火星は自分のUFO：下の行）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
+    { label: '5つの星のちびキャラ（水星は自分の船、火星は自分のライダー：下の行）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
     // client 2026-12-05 (水星の船): the member's own ship scene — a sail-less ship in the night sea with them painted in as
     // a DJ, one picture per look on Seedream Flash (MercuryShipService); checked once by the cheap vision model (a DJ at
     // the booth). A repaint after a failed check is not counted (in the daily p90).
@@ -568,11 +573,12 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     { label: '水星のホームのミニ船（DJをする姿）', model: MERCURY_MINI_MODEL, count: 1, usd: pictureUsd(MERCURY_MINI_MODEL, true) },
     { label: 'ミニ船の切り抜き（背景を取るモデル）', model: CUTOUT_CHECK_MODEL, count: 1, usd: RUNWARE_PRICES[CUTOUT_CHECK_MODEL] },
     { label: 'ミニ船の確かめ（DJがいるか・箱が残っていないか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
-    // client 2026-12-05 (火星のホーム): the member's own UFO — the empty catalog UFO repainted with their chibi performing on
-    // its stage (klein, MercuryShipService 'look.ufo'), cut by the background-removal model and checked by the vision model
-    { label: '火星の自分のUFO（ステージで歌う姿）', model: MARS_UFO_MODEL, count: 1, usd: pictureUsd(MARS_UFO_MODEL, true) },
-    { label: 'UFOの切り抜き（背景を取るモデル）', model: CUTOUT_CHECK_MODEL, count: 1, usd: RUNWARE_PRICES[CUTOUT_CHECK_MODEL] },
-    { label: 'UFOの確かめ（ステージに立っているか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
+    // client 2026-12-06 (火星を GPT で): the member's Mars rider — them near-realistic on a thin glowing disc of their colour,
+    // painted on GPT-Image-2.5 Sunburst (medium) with their standee as reference (MarsRiderService 'look.rider'), cut by
+    // the background-removal model (the disc's rim kept from the painting) and checked once by the vision model
+    { label: '火星の自分のライダー（光る円盤に立つ姿・GPT）', model: MARS_RIDER_MODEL, count: 1, usd: pictureUsd(MARS_RIDER_MODEL, true) },
+    { label: 'ライダーの切り抜き（背景を取るモデル）', model: CUTOUT_CHECK_MODEL, count: 1, usd: RUNWARE_PRICES[CUTOUT_CHECK_MODEL] },
+    { label: 'ライダーの確かめ（一人・円盤の上・同じ人か）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
     // client 2026-12-04: the Saturn MV's poses are painted with the look too (MvPosesService, recorded under profileLook) —
     // on the cheap klein (MV_POSE_MODEL), its price grown with the pixels of MV_POSE_SIZE; cut out by the green key (no
     // check model), the pompom poses' hands found by Gemini. A pose painted again after a failure is not counted.
@@ -606,7 +612,7 @@ export const profileLookPictures = (s: MakeSetup = DEFAULT_MAKE_SETUP): number =
 
 /** client 2026-11-25: the figures of one look — the Saturn chibi, the Saturn ball and the seven other planets' chibis */
 /** client 2026-12-04: 8 — Mercury's figure is no longer painted (the member's own ship instead: mercuryShip.ts) */
-/** client 2026-12-05: 7 — nor Mars's (the member's own UFO instead: marsUfo.ts) */
+/** client 2026-12-05: 7 — nor Mars's (the member's own rider instead: marsRider.ts) */
 export const PLANET_FIGURE_COUNT = 7;
 /** what the figures of one look cost (USD), each painted with the look as reference */
 export function planetFiguresUsd(s: Pick<MakeSetup, 'saturnChibiModel' | 'saturnBallModel' | 'planetChibiModel'> = DEFAULT_MAKE_SETUP): number {

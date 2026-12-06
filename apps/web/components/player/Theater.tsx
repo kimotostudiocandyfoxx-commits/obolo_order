@@ -3,12 +3,13 @@
 import type { HomeWork } from '@obolo/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { marsUfoPicture } from '@/lib/player/marsRoom';
+import { marsColourHex } from '@obolo/shared';
+import { marsColourOfWork, marsRiderPicture } from '@/lib/player/marsRoom';
 import { markWarpSeen, warpMs } from '@/lib/player/theater';
 import { TheaterRoom, type TheaterPoolPerson } from './TheaterRoom';
 
 /**
- * Client 2026-12-04 (the Mars home): 〔シアターで観る〕 → the UFO shoots off at great speed (streaks, the UFO shrinking
+ * Client 2026-12-04 (the Mars home): 〔シアターで観る〕 → the rider (client 2026-12-06; the UFO before) shoots off at great speed (streaks, the UFO shrinking
  * away up the screen; ~0.7 s the first time, ~0.3 s after, a tap skips it) → the maker's theater. Client 2026-12-05
  * (phase 2): the theater is their flying theater room (TheaterRoom) — the work tapped plays on its square screen at
  * once, their other films float as posters. From a profile (〔マイシアター〕/〔〇〇のシアター〕): no warp, the room as it is.
@@ -18,7 +19,7 @@ export function Theater({
   work,
   maker,
   personId,
-  ufo,
+  rider,
   onBack,
   more = [],
   warp = true,
@@ -30,8 +31,8 @@ export function Theater({
   maker: string;
   /** whose theater (their room is fixed per person); none: the maker's name stands for them */
   personId?: string;
-  /** the UFO's picture as it flies off, and hovering in the room (none: theirs from their works) */
-  ufo?: string | null;
+  /** the rider's picture as it flies off, and hovering in the room (none: theirs from their works) */
+  rider?: string | null;
   onBack: () => void;
   /** M-R412: the maker's other films */
   more?: readonly HomeWork[];
@@ -42,7 +43,8 @@ export function Theater({
   pool?: readonly TheaterPoolPerson[];
 }) {
   const id = personId ?? work?.author?.id ?? maker;
-  const pic = useMemo(() => ufo ?? marsUfoPicture(id, work ?? more[0] ?? null), [ufo, id, work, more]);
+  const pic = useMemo(() => rider ?? marsRiderPicture(id, work ?? more[0] ?? null), [rider, id, work, more]);
+  const colour = marsColourOfWork(id, work ?? more[0] ?? null);
   const [ms] = useState(() => warpMs());
   const [phase, setPhase] = useState<'warp' | 'room'>(warp ? 'warp' : 'room');
   const [mounted, setMounted] = useState(false);
@@ -57,7 +59,7 @@ export function Theater({
     if (phase === 'room') markWarpSeen();
   }, [phase]);
   if (!mounted) return null;
-  if (phase === 'room') return <TheaterRoom personId={id} name={maker} mine={mine} works={more} start={work} ufo={pic} pool={pool} onBack={onBack} />;
+  if (phase === 'room') return <TheaterRoom personId={id} name={maker} mine={mine} works={more} start={work} rider={pic} colour={colour} pool={pool} onBack={onBack} />;
   return createPortal(
     <div className="fixed inset-0 z-[1000] bg-black" data-testid="theater" data-phase="warp" onClick={(e) => e.stopPropagation()}>
       <style>{`
@@ -78,7 +80,7 @@ export function Theater({
         />
         {pic && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={pic} alt="" draggable={false} className="absolute left-1/2 top-1/2 w-40" style={{ animation: `warpUfo ${ms}ms cubic-bezier(.6,0,.9,.4) both`, filter: 'drop-shadow(0 0 18px #ff5fd2)' }} />
+          <img src={pic} alt="" draggable={false} className="absolute left-1/2 top-1/2 w-40" style={{ animation: `warpUfo ${ms}ms cubic-bezier(.6,0,.9,.4) both`, filter: `drop-shadow(0 0 18px ${marsColourHex(colour)})` }} />
         )}
         <div aria-hidden className="absolute inset-0 bg-white" style={{ animation: `warpFlash ${ms}ms linear both` }} />
       </div>

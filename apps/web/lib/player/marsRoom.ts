@@ -1,97 +1,99 @@
-import { roomOfPerson, ufoOfLook, type HomeWork } from '@obolo/shared';
+import { MARS_COLOURS, MARS_ROOM_DESIGNS, marsColourOf, roomOfPerson, type HomeWork } from '@obolo/shared';
 import { castOfWork } from '../planetTemplate/castWorks';
+import SCREENS from './marsRoomScreens.json';
 import { MISAKO_WORK_ID } from './theater';
 
 /**
- * Client 2026-12-05 (火星の作り直し, phase 2). On the Mars home everyone rides their own UFO — a flying stage with them
- * performing on top: the member's painted one (author.ufo.url, packages/shared marsUfo.ts), else their catalog UFO empty
- * (one of sixteen, fixed per member and look); the residents, KIMORIN⭐︎, MIKIE⭐︎ and MISAKO⭐︎ their own painted once
- * (public/planets/mars-ufo/cast-*.webp). Never a demo person's picture.
+ * Client 2026-12-06 (火星を GPT-Image-2.5 Sunburst で一から). On the Mars home everyone is a RIDER — drawn near-realistic on a
+ * thin semi-transparent disc glowing in their member colour, seen from below: the member's painted one (author.rider.url,
+ * packages/shared marsRider.ts), else an empty glowing disc of their colour (public/planets/mars-rider/disc-<colour>.webp);
+ * the residents, KIMORIN⭐︎, MIKIE⭐︎ and MISAKO⭐︎ their own painted once (public/planets/mars-rider/cast-*.webp,
+ * design/cast/mars4). Never a demo person's picture. (Phase 2's 16 UFOs and the klein UFO are retired.)
  *
- * Their theater room (= Mercury's island): one of the painted flying theater rooms (public/planets/mars-room/room-NN.webp,
- * design/cast/mars3, scripts/planet-home/mars3-queue.py), fixed per person. Each room has a big blank square screen
- * facing us (found on the picture: scripts/planet-home/mars-room-measure.py), their works float in front of it as square
- * framed posters along an arc, and their UFO hovers beside it.
+ * Their theater room (= Mercury's island): one of the 8 room designs, fixed per person, painted in their colour
+ * (public/planets/mars-room/room-<design>-<colour>.webp, scripts/planet-home/mars4-queue.py). Each room has a big blank
+ * square screen facing us (measured on each picture: mars4-export.py → marsRoomScreens.json), their works float in front
+ * of it as square framed posters along an arc, and their rider hovers beside it.
  */
-export const MARS_UFO_DIR = '/planets/mars-ufo';
+export const MARS_RIDER_DIR = '/planets/mars-rider';
 export const MARS_ROOM_DIR = '/planets/mars-room';
 
-/** the cast whose UFO was painted (design/cast/mars3 cast-*) */
-export const MARS_CAST_UFOS = ['kimorin', 'mikie', 'misako', 'monban', 'croco', 'onimonk', 'freezy', 'kaiser', 'bossg', 'longg', 'hatg', 'hipokin', 'gari', 'ebi', 'uni', 'ika', 'shari', 'kani', 'brother', 'sister', 'sapon'] as const;
+/** the cast's riders (design/cast/mars4 rider-*) and their fixed colours (the disc's glow) */
+export const MARS_CAST_COLOURS: Readonly<Record<string, string>> = {
+  kimorin: 'yellow', mikie: 'pink', misako: 'red', monban: 'purple', croco: 'yellow', onimonk: 'orange', freezy: 'sky', kaiser: 'green', bossg: 'orange', longg: 'blue',
+  hatg: 'pink', hipokin: 'purple', gari: 'pink', ebi: 'red', uni: 'orange', ika: 'white', shari: 'white', kani: 'red', brother: 'orange', sister: 'pink', sapon: 'sky',
+};
+export const MARS_CAST_RIDERS = Object.keys(MARS_CAST_COLOURS);
 
-export const emptyUfoPicture = (ufo: string) => `${MARS_UFO_DIR}/ufo-${ufo}.webp`;
+export const emptyDiscPicture = (colour: string) => `${MARS_RIDER_DIR}/disc-${MARS_COLOURS.includes(colour) ? colour : 'red'}.webp`;
 
-/** a person's UFO on Mars (with them on it when painted), from one of their works */
-export function marsUfoPicture(personId: string, w: Pick<HomeWork, 'id' | 'author'> | null | undefined): string {
-  if (w?.id === MISAKO_WORK_ID) return `${MARS_UFO_DIR}/cast-misako.webp`;
+const castKeyOf = (w: Pick<HomeWork, 'id' | 'author'> | null | undefined): string | null => {
+  if (w?.id === MISAKO_WORK_ID) return 'misako';
   const cast = castOfWork(w)?.cast.key;
-  if (cast && (MARS_CAST_UFOS as readonly string[]).includes(cast)) return `${MARS_UFO_DIR}/cast-${cast}.webp`;
-  const u = w?.author?.ufo;
-  if (u?.url) return u.url;
-  return emptyUfoPicture(u?.ufo ?? ufoOfLook(personId, w?.author?.pic ?? null));
+  return cast && cast in MARS_CAST_COLOURS ? cast : null;
+};
+
+/** a person's colour on Mars (the disc's glow, their room's colour), from one of their works */
+export function marsColourOfWork(personId: string, w: Pick<HomeWork, 'id' | 'author'> | null | undefined): string {
+  const cast = castKeyOf(w);
+  if (cast) return MARS_CAST_COLOURS[cast];
+  return w?.author?.rider?.colour ?? marsColourOf({ id: personId });
 }
 
-/** the room's picture of a person */
-export const roomPicture = (personId: string) => `${MARS_ROOM_DIR}/room-${roomOfPerson(personId)}.webp`;
+/** a person's rider on Mars (an empty glowing disc of their colour until painted), from one of their works */
+export function marsRiderPicture(personId: string, w: Pick<HomeWork, 'id' | 'author'> | null | undefined): string {
+  const cast = castKeyOf(w);
+  if (cast) return `${MARS_RIDER_DIR}/cast-${cast}.webp`;
+  const r = w?.author?.rider;
+  if (r?.url) return r.url;
+  return emptyDiscPicture(marsColourOfWork(personId, w));
+}
 
-/** the rooms' names (shown small under the theater's name; the numbered sheet scratchpad theater-rooms.png) */
+/** a person's room (design-colour) and its picture */
+export const roomOf = (personId: string, colour: string) => roomOfPerson(personId, colour);
+export const roomPicture = (room: string) => `${MARS_ROOM_DIR}/room-${room}.webp`;
+
+/** the room designs' names (shown small under the theater's name) */
 export const MARS_ROOM_NAMES: Readonly<Record<string, string>> = {
-  '01': '水晶の円形劇場',
-  '02': '雲の上の輪のシネマ',
-  '03': '星の天文ドーム',
-  '04': 'ネオンの空中クラブ',
-  '05': '浮かぶ庭のシアター',
-  '06': '鏡の湖のステージ',
-  '07': '軌道のガラスの泡',
-  '08': 'ホログラムのパビリオン',
-  '09': '金のオペラ桟敷',
-  '10': '赤い砂の峡谷アリーナ',
-  '11': '光の花びらの舞台',
-  '12': '月の銀細工ホール',
-  '13': 'オーロラのテラス',
-  '14': '宇宙船の展望デッキ',
-  '15': 'プラズマの塔',
-  '16': '音の波の円盤',
-  '17': '火と黒曜石の神殿',
-  '18': 'クラゲの浮遊劇場',
+  a: '水晶の円形劇場',
+  b: 'ガラスの軌道ラウンジ',
+  c: '星の天文ドーム',
+  d: '光の輪のステージ',
+  e: '黒曜石の神殿',
+  f: '鏡の湖のテラス',
+  g: '空中庭園のシアター',
+  h: 'ネオンのスカイデッキ',
 };
 
 /** where things are on a room picture, as fractions of its 9:16 box */
 export interface MarsRoomLayout {
   /** the square screen's inside: centre x, centre y (of the height), side (of the width) */
   screen: readonly [number, number, number];
-  /** the UFO's hover spot: centre x, centre y, width (of the box width) */
-  ufo: readonly [number, number, number];
+  /** the rider's hover spot: centre x, centre y, width (of the box width) */
+  rider: readonly [number, number, number];
   /** the posters' arc: the y (of the height) where the poster in front stands; the side ones rise along the arc */
   arc: number;
 }
 
-/**
- * measured on the 18 rooms (screens: mars-room-measure.py; the arc and the UFO by eye on a 0.05 grid): the arc sits on
- * the room's light rail / walkway in front of the screen, the UFO in the open air beside the screen's lower corner
- */
-export const MARS_ROOM_LAYOUTS: Readonly<Record<string, MarsRoomLayout>> = {
-  '01': { screen: [0.512, 0.466, 0.421], ufo: [0.84, 0.62, 0.3], arc: 0.76 },
-  '02': { screen: [0.501, 0.438, 0.443], ufo: [0.85, 0.6, 0.3], arc: 0.77 },
-  '03': { screen: [0.501, 0.491, 0.433], ufo: [0.84, 0.64, 0.3], arc: 0.78 },
-  '04': { screen: [0.5, 0.423, 0.483], ufo: [0.85, 0.6, 0.3], arc: 0.76 },
-  '05': { screen: [0.51, 0.429, 0.386], ufo: [0.84, 0.6, 0.3], arc: 0.76 },
-  '06': { screen: [0.51, 0.503, 0.499], ufo: [0.85, 0.66, 0.3], arc: 0.79 },
-  '07': { screen: [0.501, 0.459, 0.425], ufo: [0.84, 0.62, 0.3], arc: 0.77 },
-  '08': { screen: [0.507, 0.386, 0.39], ufo: [0.84, 0.56, 0.3], arc: 0.74 },
-  '09': { screen: [0.501, 0.262, 0.339], ufo: [0.83, 0.44, 0.3], arc: 0.62 },
-  '10': { screen: [0.511, 0.417, 0.372], ufo: [0.84, 0.58, 0.3], arc: 0.75 },
-  '11': { screen: [0.506, 0.489, 0.417], ufo: [0.85, 0.64, 0.3], arc: 0.78 },
-  '12': { screen: [0.514, 0.498, 0.412], ufo: [0.85, 0.65, 0.3], arc: 0.79 },
-  '13': { screen: [0.504, 0.441, 0.414], ufo: [0.84, 0.6, 0.3], arc: 0.77 },
-  '14': { screen: [0.511, 0.395, 0.404], ufo: [0.84, 0.57, 0.3], arc: 0.75 },
-  '15': { screen: [0.496, 0.473, 0.376], ufo: [0.84, 0.63, 0.3], arc: 0.78 },
-  '16': { screen: [0.501, 0.395, 0.429], ufo: [0.84, 0.57, 0.3], arc: 0.75 },
-  '17': { screen: [0.496, 0.441, 0.268], ufo: [0.82, 0.58, 0.28], arc: 0.74 },
-  '18': { screen: [0.501, 0.52, 0.442], ufo: [0.85, 0.67, 0.3], arc: 0.8 },
+/** per design (by eye on its 10 colours, a 0.05 grid): the rider in the open air right of the screen, the arc on the walkway */
+export const MARS_ROOM_DESIGN_LAYOUT: Readonly<Record<string, Pick<MarsRoomLayout, 'rider' | 'arc'>>> = {
+  a: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
+  b: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
+  c: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
+  d: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
+  e: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
+  f: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
+  g: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
+  h: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
 };
-export const MARS_ROOM_DEFAULT: MarsRoomLayout = { screen: [0.5, 0.44, 0.44], ufo: [0.84, 0.62, 0.3], arc: 0.77 };
-export const marsRoomLayoutOf = (room: string): MarsRoomLayout => MARS_ROOM_LAYOUTS[room] ?? MARS_ROOM_DEFAULT;
+/** each picture's screen, measured (mars4-export.py measure_screen) */
+export const MARS_ROOM_SCREENS = SCREENS as unknown as Readonly<Record<string, readonly [number, number, number]>>;
+export const MARS_ROOM_DEFAULT: MarsRoomLayout = { screen: [0.5, 0.3, 0.5], rider: [0.84, 0.57, 0.28], arc: 0.76 };
+export function marsRoomLayoutOf(room: string): MarsRoomLayout {
+  const d = MARS_ROOM_DESIGN_LAYOUT[room.split('-')[0]] ?? MARS_ROOM_DEFAULT;
+  return { screen: MARS_ROOM_SCREENS[room] ?? MARS_ROOM_DEFAULT.screen, rider: d.rider, arc: d.arc };
+}
+export { MARS_ROOM_DESIGNS };
 
 /** a poster's side (of the box width) in front; the neighbours are smaller */
 export const POSTER_SIZE = 0.24;
@@ -102,7 +104,7 @@ export const POSTER_STEP = 0.26;
 
 /**
  * a poster `d` places from the one in front (fractional while dragging): along a gentle arc — the one in front in the
- * middle and biggest, the others smaller, curving down toward the sides (under the UFO beside the screen, never on it);
+ * middle and biggest, the others smaller, curving down toward the sides (under the rider beside the screen, never on it);
  * a little over two either side, the farther ones fade
  */
 export function posterAt(d: number, arc: number): { x: number; y: number; scale: number; opacity: number; z: number } {
@@ -121,8 +123,8 @@ export function posterAfterDrag(focus: number, steps: number, n: number): number
 }
 
 /** the 9:16 box the room is drawn in: covering a portrait screen; in landscape the room large on the left (cropped top and bottom) */
-export const ROOM_LAND_TOP = 0.2;
-export const ROOM_LAND_SPAN = 0.66;
+export const ROOM_LAND_TOP = 0.08;
+export const ROOM_LAND_SPAN = 0.8;
 export function roomBox(w: number, h: number): { left: number; top: number; width: number; height: number } {
   if (w > h) {
     const width = Math.min((h / ROOM_LAND_SPAN) * (9 / 16), w * 0.6);

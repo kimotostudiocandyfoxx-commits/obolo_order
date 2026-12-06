@@ -1,13 +1,13 @@
 "use client";
 
 import type { HomeWork } from "@obolo/shared";
-import { roomOfPerson } from "@obolo/shared";
+import { marsColourHex, marsColourOf } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { holdMusic } from "@/lib/planetTemplate/sfx";
 import { lyricWindow } from "@/lib/player/bands";
 import { isSwipeDown } from "@/lib/player/island";
-import { firstPoster, MARS_ROOM_NAMES, marsRoomLayoutOf, otherWork, POSTER_SIZE, POSTER_STEP, posterAfterDrag, posterAt, reportMarsPlayed, roomBox, roomPicture, screenZoom } from "@/lib/player/marsRoom";
+import { firstPoster, MARS_ROOM_NAMES, marsRoomLayoutOf, otherWork, POSTER_SIZE, POSTER_STEP, posterAfterDrag, posterAt, reportMarsPlayed, roomBox, roomOf, roomPicture, screenZoom } from "@/lib/player/marsRoom";
 import { roomLabel } from "@/lib/player/rooms";
 import { signalTheater, theaterOf } from "@/lib/player/theater";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
@@ -37,7 +37,7 @@ interface Now {
 
 /**
  * 〔マイシアター〕/〔〇〇のシアター〕 (client 2026-12-05, 火星の作り直し phase 2 — Mercury's island for Mars): the person's
- * flying theater room (one of the painted rooms, fixed per person), their UFO hovering beside the big square screen,
+ * flying theater room (one of the painted rooms, fixed per person), their rider (client 2026-12-06: them on their glowing disc; the room in their colour) hovering beside the big square screen,
  * their films as square framed posters floating on an arc in front of it (swipe left/right). A poster tapped: the camera
  * moves in on the screen and the film plays there, square (its poster while it loads), with the shared glass controls —
  * ⏮ ⏯ ⏭ (⏭: a random film of ANOTHER person; theirs plays on in this room), the seek bar, the line being sung. ← or a
@@ -49,7 +49,8 @@ export function TheaterRoom({
   name,
   mine,
   works,
-  ufo,
+  rider,
+  colour: colourIn,
   start = null,
   pool = [],
   onBack,
@@ -60,9 +61,11 @@ export function TheaterRoom({
   name: string;
   mine: boolean;
   works: readonly HomeWork[];
-  /** their UFO (with them on it when painted) */
-  ufo: string | null;
-  /** a film to play at once (the UFO tapped on the home → 〔シアターで観る〕) */
+  /** their rider (them on their glowing disc when painted, else the empty disc) */
+  rider: string | null;
+  /** their member colour (the room's colour, the disc's glow); none: the stable one of their id */
+  colour?: string | null;
+  /** a film to play at once (the rider tapped on the home → 〔シアターで観る〕) */
   start?: HomeWork | null;
   /** the people ⏭ may pick from (the home's) */
   pool?: readonly TheaterPoolPerson[];
@@ -80,7 +83,9 @@ export function TheaterRoom({
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
   }, []);
-  const room = roomOfPerson(personId);
+  const colour = colourIn ?? marsColourOf({ id: personId });
+  const room = roomOf(personId, colour);
+  const glowHex = marsColourHex(colour);
   const lay = marsRoomLayoutOf(room);
   const films = useMemo(() => {
     const out: HomeWork[] = start ? [start] : [];
@@ -217,7 +222,7 @@ export function TheaterRoom({
   const ease = "cubic-bezier(.22,.8,.18,1)";
   const move = `.75s ${ease}`;
   const posterD = POSTER_SIZE * box.width;
-  const ufoW = lay.ufo[2] * box.width;
+  const riderW = lay.rider[2] * box.width;
   const title = roomLabel("mars", name, mine);
   const roomName = MARS_ROOM_NAMES[room] ?? "";
   const lyrics = src?.lyrics ?? [];
@@ -265,18 +270,18 @@ export function TheaterRoom({
         if (now && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next() : prev());
       }}
     >
-      {land && <img src={roomPicture(personId)} alt="" className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-110 object-cover opacity-45 blur-2xl" draggable={false} />}
+      {land && <img src={roomPicture(room)} alt="" className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-110 object-cover opacity-45 blur-2xl" draggable={false} />}
 
-      {/* the room: its picture, the UFO and the posters move together with the camera */}
+      {/* the room: its picture, the rider and the posters move together with the camera */}
       <div className="absolute top-0 left-0 overflow-hidden" style={{ width: areaW, height: size.h, ...(land ? { WebkitMaskImage: "linear-gradient(90deg, #000 88%, transparent)", maskImage: "linear-gradient(90deg, #000 88%, transparent)" } : {}) }}>
         <div className="absolute top-0 left-0" style={{ width: size.w, height: size.h, transformOrigin: "0 0", transform: `translate3d(${z.x}px, ${z.y}px, 0) scale(${z.scale})`, transition: `transform ${move}`, willChange: "transform" }} data-testid="theater-stage">
-          <img src={roomPicture(personId)} alt="" className="pointer-events-none absolute max-w-none object-cover" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} draggable={false} data-testid="theater-picture" />
+          <img src={roomPicture(room)} alt="" className="pointer-events-none absolute max-w-none object-cover" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} draggable={false} data-testid="theater-picture" />
 
-          {/* their UFO, hovering in the open air beside the screen (it bobs; its light glows under it) */}
-          {ufo && (
-            <div className="pointer-events-none absolute" style={{ left: px(lay.ufo[0]) - ufoW / 2, top: py(lay.ufo[1]) - ufoW / 2, width: ufoW, animation: "theaterHover 5.5s ease-in-out infinite" }} data-testid="theater-ufo">
-              <i className="absolute inset-x-[18%] bottom-[-6%] block h-[16%] rounded-[50%] blur-md" style={{ background: tint(GLOW, 0.45) }} />
-              <img src={ufo} alt="" className="relative block w-full" style={{ filter: `drop-shadow(0 0 10px ${tint(GLOW, 0.5)})` }} draggable={false} />
+          {/* their rider, hovering in the open air beside the screen (it bobs; their colour glows under the disc) */}
+          {rider && (
+            <div className="pointer-events-none absolute" style={{ left: px(lay.rider[0]) - riderW / 2, top: py(lay.rider[1]) - riderW * 0.75, width: riderW, aspectRatio: "2 / 3", animation: "theaterHover 5.5s ease-in-out infinite" }} data-testid="theater-rider">
+              <i className="absolute inset-x-[16%] bottom-[2%] block h-[9%] rounded-[50%] blur-md" style={{ background: `${glowHex}73` }} />
+              <img src={rider} alt="" className="relative block h-full w-full object-contain" style={{ filter: `drop-shadow(0 0 8px ${glowHex}66)` }} draggable={false} />
             </div>
           )}
 

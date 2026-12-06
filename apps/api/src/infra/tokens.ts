@@ -21,6 +21,8 @@ export const MV_POSE_IMAGES = Symbol('MV_POSE_IMAGES');
 /** client 2026-12-04: a member's own Mercury ship (Seedream 5.0 Flash, shared mercuryShip.ts) */
 export const MERCURY_SHIP_IMAGES = Symbol('MERCURY_SHIP_IMAGES');
 export const MERCURY_MINI_IMAGES = Symbol('MERCURY_MINI_IMAGES');
+/** client 2026-12-06: a member's Mars rider (GPT-Image-2.5 Sunburst, medium) */
+export const MARS_RIDER_IMAGES = Symbol('MARS_RIDER_IMAGES');
 /** Bati's conversation: Claude Haiku 5.5 when its key is set, else the same chain as LLM */
 export const BUDDY_LLM = Symbol('BUDDY_LLM');
 /** client 2026-11-25: a book's chapters (NOVEL_MODEL) and a game's code (GAME_MODEL), each its own provider chain */

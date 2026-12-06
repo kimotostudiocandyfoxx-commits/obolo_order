@@ -1,6 +1,6 @@
 import { Controller, Get, Headers, HttpCode, Inject, Ip, Logger, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { MARS_UFO_KEY, MERCURY_MINI_KEY, MERCURY_SHIP_KEY, MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
+import { MARS_RIDER_KEY, MERCURY_MINI_KEY, MERCURY_SHIP_KEY, MV_POSES_KEY, PAINTED_PLANET_FIGURES, PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { and, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { assertAdmin } from '../admin/admin.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -16,6 +16,7 @@ import { costScope } from '../wallet/cost-scope';
 import { testerUserIds } from '../wallet/testers';
 import { LookService } from './look.service';
 import { MvPosesService } from './mv-poses.service';
+import { MarsRiderService } from './mars-rider.service';
 import { MercuryShipService } from './mercury-ship.service';
 
 /** a figure of the look worn now that is not made and still has tries left */
@@ -47,6 +48,7 @@ export class ChibiBackfillController {
     private readonly figures: PlanetFiguresService,
     private readonly mvPoses: MvPosesService,
     private readonly ships: MercuryShipService,
+    private readonly riders: MarsRiderService,
   ) {}
 
   @Post(['chibi-backfill', 'figures-backfill'])
@@ -148,14 +150,15 @@ export class ChibiBackfillController {
   }
 
   /**
-   * Client 2026-12-05 (火星のホーム) backfill (admin token only; never run on its own): the Mars UFO of members who have none
-   * yet — `limit` at a time (default 10, at most 100), oldest first; ?testers=1 for the testers only (existing members are
-   * not backfilled). About ¥0.4 a member (one klein picture, the cut and the check; twice at worst).
-   *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/mars-ufos-backfill?testers=1"
+   * Client 2026-12-06 (火星を GPT で) backfill (admin token only; never run on its own): the Mars rider of members who have
+   * none yet — `limit` at a time (default 10, at most 100), oldest first; ?testers=1 for the testers only (other members are
+   * not backfilled: client decision). About ¥3.1 a member (one GPT-Image-2.5 Sunburst picture, the cut and the check;
+   * twice at worst), logged.
+   *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/mars-riders-backfill?testers=1"
    */
-  @Post('mars-ufos-backfill')
+  @Post('mars-riders-backfill')
   @HttpCode(200)
-  async ufosBackfill(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Req() req: Request, @Query('limit') limit?: string, @Query('testers') testers?: string) {
+  async ridersBackfill(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Req() req: Request, @Query('limit') limit?: string, @Query('testers') testers?: string) {
     await rateLimit(this.kv, `admin:${ip}`, 120, 600);
     assertAdmin(this.cfg, token);
     const n = Math.max(1, Math.min(100, Number(limit) || 10));
@@ -164,12 +167,12 @@ export class ChibiBackfillController {
     const rows = await this.db.read
       .select({ id: users.id, look: users.avatarUrl })
       .from(users)
-      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MARS_UFO_KEY}) IS NULL`, only ? inArray(users.id, only) : undefined))
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MARS_RIDER_KEY}) IS NULL`, only ? inArray(users.id, only) : undefined))
       .orderBy(users.createdAt)
       .limit(n);
     const origin = `${req.protocol}://${req.get('host')}`;
-    for (const r of rows) if (r.look) await this.ships.enqueue(r.id, origin, r.look, undefined, true, 'ufo');
-    new Logger('MarsUfo').log(`ufo backfill: ${rows.length} queued (limit ${n}${only ? ', testers only' : ''})`);
+    for (const r of rows) if (r.look) await this.riders.enqueue(r.id, origin, r.look, undefined, true);
+    new Logger('MarsRider').log(`rider backfill: ${rows.length} queued (limit ${n}${only ? ', testers only' : ''}): ${rows.map((r) => r.id).join(', ')}`);
     return { queued: rows.length };
   }
 

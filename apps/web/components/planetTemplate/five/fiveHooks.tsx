@@ -6,7 +6,8 @@ import { GameFull } from '@/components/atelier/GamePlay';
 import { Place } from '@/components/player/Place';
 import { Theater } from '@/components/player/Theater';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
-import { MARS_PLAYED_EVENT, marsUfoPicture, reportMarsPlayed } from '@/lib/player/marsRoom';
+import { marsColourHex } from '@obolo/shared';
+import { MARS_PLAYED_EVENT, marsColourOfWork, marsRiderPicture, reportMarsPlayed } from '@/lib/player/marsRoom';
 import { MISAKO_WORK_ID } from '@/lib/player/theater';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { isPlacePlanet, PLACES } from '@/lib/player/places';
@@ -261,10 +262,10 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
     return () => clearTimeout(id);
   }, []);
   const g = useGame(planet, deps, o.work);
-  // client 2026-12-05 (Mars phase 2): the figure is their UFO (never the old painted Mars figure); whoever was watched flies
+  // client 2026-12-06 (Mars on GPT): the figure is their rider (never the old painted Mars figure); whoever was watched flies
   // away when it closes and the next flies in (the story's MISAKO⭐︎ stays for the story)
   const mars = planet === 'mars';
-  const figure = mars ? marsUfoPicture(o.person.id, o.work) : o.figure;
+  const figure = mars ? marsRiderPicture(o.person.id, o.work) : o.figure;
   useEffect(() => {
     if (!mars || o.work.id === MISAKO_WORK_ID) return;
     const id = o.person.id;
@@ -310,7 +311,7 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
         </div>
       )}
       {/* M-R412: that person's own theater — the work tapped, then their other films */}
-      {theater && <Theater work={o.work} maker={o.person.name} personId={o.person.id} mine={o.person.rel === 'own'} ufo={figure} more={o.person.works} pool={o.people ?? []} onBack={o.close} />}
+      {theater && <Theater work={o.work} maker={o.person.name} personId={o.person.id} mine={o.person.rel === 'own'} rider={figure} more={o.person.works} pool={o.people ?? []} onBack={o.close} />}
       {/* client 2026-12-04: that person's own radio station / game center / library */}
       {visit && spot && <Place planet={spot} work={o.work} maker={o.person.name} figure={o.figure} more={o.person.works} game={deps.game} onBack={o.close} />}
       {figure && !theater && !visit && (
@@ -416,29 +417,33 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
         name={person.name}
         mine={!!person.mine}
         works={person.works}
-        ufo={marsUfoPicture(person.id, person.works[0] ?? null)}
+        rider={marsRiderPicture(person.id, person.works[0] ?? null)}
+        colour={marsColourOfWork(person.id, person.works[0] ?? null)}
         pool={people}
         onBack={onBack}
-        strip={{ people: people.map((p) => ({ ...p, figure: marsUfoPicture(p.id, p.works[0] ?? null) })), onPick }}
+        strip={{ people: people.map((p) => ({ ...p, figure: marsRiderPicture(p.id, p.works[0] ?? null) })), onPick }}
         heart={heart}
       />
     ),
-    personFigure: marsUfo,
+    personFigure: marsRider,
     useLeavers: useMarsLeave,
   };
 }
 
 /**
- * client 2026-12-05 (火星のホーム): a person on the Mars home is their own UFO — them performing on its stage when it is
- * painted, else their catalog UFO; the residents', KIMORIN⭐︎'s, MIKIE⭐︎'s, MISAKO⭐︎'s painted once. It hovers (the
- * motion: lib/planetTemplate/marsSky.ts); a soft pink light glows under it.
+ * client 2026-12-06 (火星を GPT で): a person on the Mars home is their rider — them standing on a thin disc glowing in
+ * their colour (painted on GPT), else the empty glowing disc of their colour; the residents', KIMORIN⭐︎'s, MIKIE⭐︎'s,
+ * MISAKO⭐︎'s painted once. It hovers (the motion: lib/planetTemplate/marsSky.ts, 2:3, MARS_RIDER_PX); a soft light of
+ * their colour glows under the disc.
  */
-export function marsUfo(p: HomePerson): ReactNode {
-  const src = marsUfoPicture(p.id, p.works[0] ?? null);
+export function marsRider(p: HomePerson): ReactNode {
+  const w = p.works[0] ?? null;
+  const src = marsRiderPicture(p.id, w);
+  const hex = marsColourHex(marsColourOfWork(p.id, w));
   return (
-    <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: '160%' }} data-testid="home-ufo">
-      <i className="absolute inset-x-[22%] bottom-[2%] block h-[14%] rounded-[50%] bg-[rgba(255,122,217,.45)] blur-md" />
-      <img src={src} alt="" className="relative block w-full" draggable={false} style={{ filter: 'drop-shadow(0 0 8px rgba(255,122,217,.45))' }} />
+    <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2" style={{ width: '115%', aspectRatio: '2 / 3' }} data-testid="home-rider">
+      <i className="absolute inset-x-[16%] bottom-[3%] block h-[9%] rounded-[50%] blur-md" style={{ background: `${hex}66` }} />
+      <img src={src} alt="" className="relative block h-full w-full object-contain" draggable={false} style={{ filter: `drop-shadow(0 0 6px ${hex}55)` }} />
     </div>
   );
 }
