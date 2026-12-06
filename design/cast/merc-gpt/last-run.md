@@ -1,44 +1,44 @@
-# UI art — 2026-12-06T02:22:42.452Z
+# UI art — 2026-12-06T02:32:59.979Z
 
-Seedream 5.0 Pro / 40枚 / 約31円
+Seedream 5.0 Pro / 40枚 / 約58円
 
-- ✅ kmini-01-fox
-- ✅ kmini-01-rabbit
-- ✅ kmini-02-fox
-- ✅ kmini-03-fox
-- ✅ kmini-03-rabbit
-- ✅ kmini-04-fox
-- ✅ kmini-05-fox
-- ✅ kmini-05-rabbit
-- ✅ kmini-06-fox
-- ✅ kmini-06-rabbit
-- ✅ kmini-07-fox
-- ✅ kmini-08-fox
-- ✅ kmini-08-rabbit
-- ✅ kmini-09-fox
-- ✅ kmini-09-rabbit
-- ✅ kmini-10-fox
-- ✅ kmini-10-rabbit
-- ✅ kmini-11-fox
-- ✅ kmini-11-rabbit
-- ✅ kmini-12-fox
-- ✅ kmini-12-rabbit
-- ✅ rhalf-island-01-sky
-- ✅ rhalf-island-06-green
-- ✅ rklein-mini-01-sky
-- ✅ rklein-mini-06-green
-- ✅ ship-01-black
-- ✅ ship-01-blue
-- ✅ ship-01-green
-- ✅ ship-01-orange
-- ✅ ship-01-pink
-- ✅ ship-01-purple
-- ✅ ship-01-sky
-- ✅ ship-01-white
-- ✅ ship-01-yellow
-- ✅ ship-02-green
-- ✅ ship-02-red
-- ✅ ship-02-yellow
-- ❌ kmini-02-rabbit: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"1278cad7-3ffd-4630-863b-9bb1dfb4e356"}]
-- ❌ kmini-04-rabbit: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"d87e0572-0b44-4b14-a1ac-7f0caabec8fa"}]
-- ❌ kmini-07-rabbit: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"c3f63a13-0889-4548-ac18-ae9c725b0f4a"}]
+- ✅ ship-02-black
+- ✅ ship-02-blue
+- ✅ ship-02-pink
+- ✅ ship-02-purple
+- ✅ ship-02-sky
+- ✅ ship-02-white
+- ✅ ship-03-black
+- ✅ ship-03-blue
+- ✅ ship-03-green
+- ✅ ship-03-orange
+- ✅ ship-03-pink
+- ✅ ship-03-purple
+- ✅ ship-03-red
+- ✅ ship-03-sky
+- ✅ ship-03-white
+- ✅ ship-04-black
+- ✅ ship-04-blue
+- ✅ ship-04-orange
+- ✅ ship-04-pink
+- ✅ ship-04-purple
+- ✅ ship-04-red
+- ✅ ship-04-sky
+- ✅ ship-04-white
+- ✅ ship-04-yellow
+- ✅ ship-05-black
+- ✅ ship-05-blue
+- ✅ ship-05-green
+- ✅ ship-05-orange
+- ✅ ship-05-pink
+- ✅ ship-05-purple
+- ✅ ship-05-red
+- ✅ ship-05-white
+- ✅ ship-05-yellow
+- ✅ ship-06-green
+- ✅ ship-06-orange
+- ✅ ship-06-pink
+- ✅ ship-06-purple
+- ✅ ship-06-red
+- ✅ ship-06-sky
+- ✅ ship-06-yellow
