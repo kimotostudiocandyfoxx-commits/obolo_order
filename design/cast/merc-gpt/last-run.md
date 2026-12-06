@@ -1,44 +1,44 @@
-# UI art — 2026-12-06T02:12:41.737Z
+# UI art — 2026-12-06T02:22:42.452Z
 
-Seedream 5.0 Pro / 40枚 / 約111円
+Seedream 5.0 Pro / 40枚 / 約31円
 
-- ✅ mini2-01-red
-- ✅ mini2-02-orange
-- ✅ mini2-03-yellow
-- ✅ mini2-04-green
-- ✅ mini2-05-sky
-- ✅ mini2-06-blue
-- ✅ mini2-07-purple
-- ✅ mini2-08-pink
-- ✅ mini2-09-white
-- ✅ mini2-10-black
-- ✅ mini2-11-red
-- ✅ mini2-12-orange
-- ✅ rgpt-island-01-sky
-- ✅ rgpt-ship-01-sky
-- ✅ rklein-island-01-sky
-- ✅ rklein-ship-01-sky
-- ✅ test-01-fox
-- ✅ test-01-rabbit
-- ✅ test-02-fox
-- ✅ test-02-rabbit
-- ✅ test-03-fox
-- ✅ test-03-rabbit
-- ✅ test-04-fox
-- ✅ test-04-rabbit
-- ✅ test-05-fox
-- ✅ test-05-rabbit
-- ✅ test-06-fox
-- ✅ test-06-rabbit
-- ✅ test-07-fox
-- ✅ test-07-rabbit
-- ✅ test-08-fox
-- ✅ test-08-rabbit
-- ✅ test-09-fox
-- ✅ test-09-rabbit
-- ✅ test-10-fox
-- ✅ test-10-rabbit
-- ✅ test-11-fox
-- ✅ test-11-rabbit
-- ✅ test-12-fox
-- ✅ test-12-rabbit
+- ✅ kmini-01-fox
+- ✅ kmini-01-rabbit
+- ✅ kmini-02-fox
+- ✅ kmini-03-fox
+- ✅ kmini-03-rabbit
+- ✅ kmini-04-fox
+- ✅ kmini-05-fox
+- ✅ kmini-05-rabbit
+- ✅ kmini-06-fox
+- ✅ kmini-06-rabbit
+- ✅ kmini-07-fox
+- ✅ kmini-08-fox
+- ✅ kmini-08-rabbit
+- ✅ kmini-09-fox
+- ✅ kmini-09-rabbit
+- ✅ kmini-10-fox
+- ✅ kmini-10-rabbit
+- ✅ kmini-11-fox
+- ✅ kmini-11-rabbit
+- ✅ kmini-12-fox
+- ✅ kmini-12-rabbit
+- ✅ rhalf-island-01-sky
+- ✅ rhalf-island-06-green
+- ✅ rklein-mini-01-sky
+- ✅ rklein-mini-06-green
+- ✅ ship-01-black
+- ✅ ship-01-blue
+- ✅ ship-01-green
+- ✅ ship-01-orange
+- ✅ ship-01-pink
+- ✅ ship-01-purple
+- ✅ ship-01-sky
+- ✅ ship-01-white
+- ✅ ship-01-yellow
+- ✅ ship-02-green
+- ✅ ship-02-red
+- ✅ ship-02-yellow
+- ❌ kmini-02-rabbit: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"1278cad7-3ffd-4630-863b-9bb1dfb4e356"}]
+- ❌ kmini-04-rabbit: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"d87e0572-0b44-4b14-a1ac-7f0caabec8fa"}]
+- ❌ kmini-07-rabbit: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"c3f63a13-0889-4548-ac18-ae9c725b0f4a"}]
