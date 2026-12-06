@@ -1,0 +1,320 @@
+{
+ "note": "依頼主 2026-12-06：水星と火星の絵を GPT-Image-2.5 Sunburst で一から作る前の試し（本当の値段と質を見る。medium と high の差も）。サンプルの姿はキツネとウサギだけ。アプリには入れない。",
+ "dir": "../../../design/cast/gpt-pilot",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/gpt-pilot/costs.md",
+ "items": [
+  {
+   "id": "mars-home-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A dramatic LOW, WIDE, CINEMATIC camera angle looking slightly up across a near-future city on Mars at dusk-into-night: a dark red-violet sky with stars and drifting crimson clouds, a huge red ringed planet low on the horizon, slender glowing crystal spires and needle towers, layered terraces of a city glittering with violet and pink light lines, red rock cliffs at the sides. The camera is low over the city so the spires tower up dramatically. The upper two thirds is open dark sky with depth and a few faint glowing rings far away, kept calm and uncluttered so performers on floating discs can be placed there later; the city and cliffs fill the lower third and the sides. No people, no vehicles, no UFOs. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "mars-home-a-high",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A dramatic LOW, WIDE, CINEMATIC camera angle looking slightly up across a near-future city on Mars at dusk-into-night: a dark red-violet sky with stars and drifting crimson clouds, a huge red ringed planet low on the horizon, slender glowing crystal spires and needle towers, layered terraces of a city glittering with violet and pink light lines, red rock cliffs at the sides. The camera is low over the city so the spires tower up dramatically. The upper two thirds is open dark sky with depth and a few faint glowing rings far away, kept calm and uncluttered so performers on floating discs can be placed there later; the city and cliffs fill the lower third and the sides. No people, no vehicles, no UFOs. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "high",
+   "always": false
+  },
+  {
+   "id": "mars-home-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A dramatic LOW, WIDE, CINEMATIC angle from a dark rocky ridge looking out over a near-future city on Mars at dusk-into-night: a dark red-violet sky with stars and drifting crimson clouds, a huge red ringed planet low on the horizon, slender glowing crystal spires and needle towers, layered terraces of a city glittering with violet and pink light lines, red rock cliffs at the sides, a wide boulevard of light running toward a central crystal tower, mist in the valleys, the big red planet rising behind the tower. The upper sky is open and calm for performers on floating discs to be placed later. No people, no vehicles, no UFOs. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "mars-rider-fox-red",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing bright strawberry red rim and a faint bright strawberry red light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-rider-fox-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing clear sky blue rim and a faint clear sky blue light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-rider-fox-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing rich violet purple rim and a faint rich violet purple light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-rider-fox-yellow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing sunny lemon yellow rim and a faint sunny lemon yellow light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-rider-rabbit-pink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing soft candy pink rim and a faint soft candy pink light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-rider-rabbit-blue",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing deep royal blue rim and a faint deep royal blue light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-rider-rabbit-green",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing fresh leaf green rim and a faint fresh leaf green light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-rider-rabbit-white",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing pure snowy white rim and a faint pure snowy white light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-rider-fox-red-high",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi) standing confidently and performing (one arm raised, a cool stage pose) on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim translucent glass-like platform only a few centimetres thick with a softly glowing bright strawberry red rim and a faint bright strawberry red light underneath, minimal and elegant, NOT a big saucer. Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams). Seen from a LOW camera angle slightly below and in front (looking up a little, three-quarter view), full body and the whole disc in frame, centred, with empty margin around. Plain flat light-grey background, nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "high",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "mars-room-a-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A personal sky theater room on Mars: a floating crystal amphitheater high above a near-future city on Mars at dusk-into-night: a dark red-violet sky with stars and drifting crimson clouds, a huge red ringed planet low on the horizon, slender glowing crystal spires and needle towers, layered terraces of a city glittering with violet and pink light lines, red rock cliffs at the sides: curved tiers of translucent crystal seats, slender crystal arches, light ribbons. In the centre, facing the viewer straight on, ONE large perfectly SQUARE blank dark screen in a refined frame (the screen surface itself is plain dark, nothing on it). The room's accent lights, frame glow, light ribbons and trims are rich violet purple (the owner's colour), woven naturally into the design together with the warm Mars glow. Around the lower half, empty air along a gentle arc where small square framed posters will float later (keep it clear, no posters drawn). On one side, an empty glowing spot in the air where a small disc can hover. No people. Vertical portrait composition, straight-on, the square screen in the upper middle. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "mars-room-a-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A personal sky theater room on Mars: a floating crystal amphitheater high above a near-future city on Mars at dusk-into-night: a dark red-violet sky with stars and drifting crimson clouds, a huge red ringed planet low on the horizon, slender glowing crystal spires and needle towers, layered terraces of a city glittering with violet and pink light lines, red rock cliffs at the sides: curved tiers of translucent crystal seats, slender crystal arches, light ribbons. In the centre, facing the viewer straight on, ONE large perfectly SQUARE blank dark screen in a refined frame (the screen surface itself is plain dark, nothing on it). The room's accent lights, frame glow, light ribbons and trims are clear sky blue (the owner's colour), woven naturally into the design together with the warm Mars glow. Around the lower half, empty air along a gentle arc where small square framed posters will float later (keep it clear, no posters drawn). On one side, an empty glowing spot in the air where a small disc can hover. No people. Vertical portrait composition, straight-on, the square screen in the upper middle. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "mars-room-b-red",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A personal sky theater room on Mars: an orbital glass lounge drifting above a near-future city on Mars at dusk-into-night: a dark red-violet sky with stars and drifting crimson clouds, a huge red ringed planet low on the horizon, slender glowing crystal spires and needle towers, layered terraces of a city glittering with violet and pink light lines, red rock cliffs at the sides: a sleek open deck with a low curved glass railing, floating light orbs, elegant futuristic architecture. In the centre, facing the viewer straight on, ONE large perfectly SQUARE blank dark screen in a refined frame (the screen surface itself is plain dark, nothing on it). The room's accent lights, frame glow, light ribbons and trims are bright strawberry red (the owner's colour), woven naturally into the design together with the warm Mars glow. Around the lower half, empty air along a gentle arc where small square framed posters will float later (keep it clear, no posters drawn). On one side, an empty glowing spot in the air where a small disc can hover. No people. Vertical portrait composition, straight-on, the square screen in the upper middle. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "mars-room-b-green",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A personal sky theater room on Mars: an orbital glass lounge drifting above a near-future city on Mars at dusk-into-night: a dark red-violet sky with stars and drifting crimson clouds, a huge red ringed planet low on the horizon, slender glowing crystal spires and needle towers, layered terraces of a city glittering with violet and pink light lines, red rock cliffs at the sides: a sleek open deck with a low curved glass railing, floating light orbs, elegant futuristic architecture. In the centre, facing the viewer straight on, ONE large perfectly SQUARE blank dark screen in a refined frame (the screen surface itself is plain dark, nothing on it). The room's accent lights, frame glow, light ribbons and trims are fresh leaf green (the owner's colour), woven naturally into the design together with the warm Mars glow. Around the lower half, empty air along a gentle arc where small square framed posters will float later (keep it clear, no posters drawn). On one side, an empty glowing spot in the air where a small disc can hover. No people. Vertical portrait composition, straight-on, the square screen in the upper middle. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "merc-home",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A wide calm view across a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars. The open sea in the middle and lower half is calm and empty so small boats can be placed later; castles on the left and right shores, the moon and aurora above. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "merc-island-pink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars. The island has an elegant open plaza in its middle that is EMPTY (nothing on it, a clear open space - a big glowing disc will appear above it later), lanterns and decorations whose lights and trims are soft candy pink (the owner's colour) together with warm gold, a small wooden dock on one side with open water beside it where a little boat can moor, and a curved lantern-lit wooden pier / boardwalk sweeping across the lower part of the picture in front. No boats, no people, no text. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "merc-island-blue",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars. The island has an elegant open plaza in its middle that is EMPTY (nothing on it, a clear open space - a big glowing disc will appear above it later), lanterns and decorations whose lights and trims are deep royal blue (the owner's colour) together with warm gold, a small wooden dock on one side with open water beside it where a little boat can moor, and a curved lantern-lit wooden pier / boardwalk sweeping across the lower part of the picture in front. No boats, no people, no text. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "merc-ship-yellow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel) sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer, nobody there. The ship's lanterns, light lines, speaker glow and trims are sunny lemon yellow (the owner's colour) with warm gold accents, glowing sound-wave lines and a few music notes in sunny lemon yellow. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "merc-ship-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel) sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer, nobody there. The ship's lanterns, light lines, speaker glow and trims are rich violet purple (the owner's colour) with warm gold accents, glowing sound-wave lines and a few music notes in rich violet purple. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false
+  }
+ ]
+}
