@@ -1,10 +1,6 @@
-# UI art — 2026-12-06T06:03:14.818Z
+# UI art — 2026-12-06T06:10:10.778Z
 
-bytedance:seedream@5.0-flash / 6枚 / 約17円
+bytedance:seedream@5.0-flash / 2枚 / 約6円
 
-- ✅ mikiemv/d/op10-bust-t
-- ✅ mikiemv/d/op10-bust-w
-- ✅ mikiemv/d/op10-gym-t
-- ✅ mikiemv/d/op10-gym-w
-- ✅ mikiemv/d/op10-solo-t
-- ✅ mikiemv/d/op10-solo-w
+- ✅ mikiemv/d/op9-g05-sit-eye
+- ✅ mikiemv/d/op9-g09-gateout
