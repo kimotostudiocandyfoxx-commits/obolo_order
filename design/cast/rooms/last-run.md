@@ -1,44 +1,12 @@
-# UI art — 2026-12-06T10:54:41.588Z
+# UI art — 2026-12-06T10:58:30.687Z
 
-Seedream 5.0 Pro / 40枚 / 約151円
+Seedream 5.0 Pro / 8枚 / 約30円
 
-- ✅ pluto-a-black
-- ✅ pluto-a-pink
-- ✅ pluto-a-white
-- ✅ pluto-b-black
-- ✅ pluto-b-blue
-- ✅ pluto-b-green
-- ✅ pluto-b-orange
-- ✅ pluto-b-pink
-- ✅ pluto-b-purple
-- ✅ pluto-b-red
-- ✅ pluto-b-white
-- ✅ pluto-b-yellow
-- ✅ pluto-c-black
-- ✅ pluto-c-blue
-- ✅ pluto-c-green
-- ✅ pluto-c-orange
-- ✅ pluto-c-pink
-- ✅ pluto-c-purple
-- ✅ pluto-c-red
-- ✅ pluto-c-white
-- ✅ pluto-c-yellow
-- ✅ pluto-d-black
-- ✅ pluto-d-blue
-- ✅ pluto-d-green
-- ✅ pluto-d-orange
-- ✅ pluto-d-pink
-- ✅ pluto-d-purple
-- ✅ pluto-d-red
-- ✅ pluto-d-white
-- ✅ pluto-d-yellow
-- ✅ pluto-e-black
-- ✅ pluto-e-blue
-- ✅ pluto-e-green
-- ✅ pluto-e-orange
-- ✅ pluto-e-pink
-- ✅ pluto-e-purple
-- ✅ pluto-e-red
-- ✅ pluto-e-white
-- ✅ pluto-e-yellow
-- ✅ pluto-f-red
+- ✅ pluto-f-black
+- ✅ pluto-f-blue
+- ✅ pluto-f-green
+- ✅ pluto-f-orange
+- ✅ pluto-f-pink
+- ✅ pluto-f-purple
+- ✅ pluto-f-white
+- ✅ pluto-f-yellow
