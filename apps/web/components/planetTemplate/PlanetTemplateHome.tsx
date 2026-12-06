@@ -291,6 +291,8 @@ export function PlanetTemplateHome({
   // client 2026-12-06 (パソコンの横長も): a very wide screen gets a centred stage (viewport.ts stageSize), its sides the
   // planet's picture blurred — so the home lays itself out on the stage, not on the whole screen
   const [stage, setStage] = useState<{ x: number; W: number } | null>(null);
+  // client 2026-12-06 (audit H1): nothing is placed before the real screen is measured — the first frame is already right
+  const [measured, setMeasured] = useState(false);
   useLayoutEffect(() => {
     const el = root.current;
     const box = el?.parentElement;
@@ -301,6 +303,7 @@ export function PlanetTemplateHome({
       const st = stageSize(pw, ph);
       setStage(st.x > 0 ? { x: st.x, W: st.W } : null);
       setSize({ W: st.W, H: st.H });
+      setMeasured(true);
     };
     fit();
     if (typeof ResizeObserver === "undefined") return;
@@ -360,9 +363,21 @@ export function PlanetTemplateHome({
   const nameEls = useRef(new Map<number, HTMLDivElement>());
   const pinch = useRef(new PinchTracker());
   const wheel = useRef(new WheelPinch());
-  for (const st of crowd.seats)
-    if (!mo.current.has(st.n))
-      mo.current.set(st.n, motion.spawn(st.slot, st.n, size.W, size.H));
+  // the first figures are already on their spots on the first frame (audit H1: no fly-in from a guessed screen size,
+  // no jump 2-4 s later); the ones coming later fly in as before
+  const firstSpawn = useRef(true);
+  if (measured) {
+    for (const st of crowd.seats)
+      if (!mo.current.has(st.n)) {
+        const b = motion.spawn(st.slot, st.n, size.W, size.H);
+        if (firstSpawn.current && motion.kind === "drift") {
+          b.x = b.cx * size.W;
+          b.y = b.cy * size.H;
+        }
+        mo.current.set(st.n, b);
+      }
+    if (crowd.seats.length) firstSpawn.current = false;
+  }
   useEffect(() => {
     const live = new Set(crowd.seats.map((x) => x.n));
     for (const n of [...mo.current.keys()])
@@ -648,7 +663,7 @@ export function PlanetTemplateHome({
     }
     if (seen) return;
     const id = setTimeout(
-      () => toast("✌️ 2本の指でつまむと、空から探せるよ"),
+      () => toast("2本の指でつまむと、空から探せるよ"),
       900,
     );
     return () => clearTimeout(id);
@@ -901,7 +916,7 @@ export function PlanetTemplateHome({
               aria-label={st.person.name}
               style={{
                 transform: b ? transformOf(b) : undefined,
-                visibility: opened?.seatN === st.n ? "hidden" : undefined,
+                visibility: !b || opened?.seatN === st.n ? "hidden" : undefined,
                 animationDelay: dropOf(st.n)?.delay,
               }}
               onKeyDown={(e) =>
@@ -988,7 +1003,7 @@ export function PlanetTemplateHome({
                 aria-hidden={hooks.nameTag ? undefined : true}
                 style={{
                   transform: b ? transformOf(b) : undefined,
-                  visibility: opened?.seatN === st.n ? "hidden" : undefined,
+                  visibility: !b || opened?.seatN === st.n ? "hidden" : undefined,
                 }}
               >
                 <div className={s.nmRide}>

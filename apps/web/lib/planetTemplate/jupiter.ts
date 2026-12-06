@@ -205,7 +205,7 @@ export const PORCH_INTRO_MS = 1700;
 export const PORCH_HOLD_MS = 3050;
 /** the fireflies over the porch at night */
 export const FIREFLIES = 18;
-export const ALL_SEEN = '🌳 今日のアート、全部見たね！';
+export const ALL_SEEN = '✦ 今日のアート、全部見たね！';
 
 // --- §4 the atelier: the arts in gold frames on the wall --------------------------------------------------------------
 

@@ -126,7 +126,7 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
       setTimeout(() => {
         setScene({ kind: 'trip', list });
         setBusy(false);
-        if (once(TRIP_HINT_KEY)) toast('✈ ← でじぶんの空にもどれるよ');
+        if (once(TRIP_HINT_KEY)) toast('← でじぶんの空にもどれるよ');
       }, 600);
     } catch {
       setBusy(false);
@@ -148,7 +148,7 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
     if (slot != null) setPopped(slot);
     if (want) snd.cue(planet, 'skyKeep');
     if (!want) toast(`☆ ${c.name} をはずしたよ`);
-    else if (old && old !== c.key) toast(`🔁 ${byKey.get(old)?.name ?? ''} → ${c.name}`);
+    else if (old && old !== c.key) toast(`${byKey.get(old)?.name ?? ''} → ${c.name}`);
     else toast(`☆ ${c.name} をじぶんの空に追加`);
   };
   const [popped, setPopped] = useState<number | null>(null);
@@ -244,7 +244,7 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
               <b>じぶんの島</b>
             </button>
           )}
-          {scene.kind === 'trip' && <div className={x.tlabel}>✈ 旅の空</div>}
+          {scene.kind === 'trip' && <div className={x.tlabel}>旅の空</div>}
           {busy && <div className={x.tcloud} />}
         </div>
       )}
@@ -841,7 +841,7 @@ function WorkOpen({
               setOshi(true);
               snd.cue(planet, 'skyOshi');
               setHearts((n) => n + 1);
-              toast(`💗 ${w.author.name} を推しにしたよ。これから${sp.home}にも来てくれるよ`);
+              toast(`♥ ${w.author.name} を推しにしたよ。これから${sp.home}にも来てくれるよ`);
             }}
           >
             <svg viewBox="0 0 24 24" aria-hidden>
@@ -853,7 +853,7 @@ function WorkOpen({
       {hearts > 0 &&
         Array.from({ length: 12 }, (_, k) => (
           <i key={`${hearts}-${k}`} className={x.heart} style={{ ['--dx' as string]: `${((k * 53) % 160) - 80}px`, ['--dy' as string]: `${-60 - ((k * 37) % 120)}px` }}>
-            💗
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="currentColor"><path d="M12 20.3s-7.6-4.6-7.6-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.6-7.6 10.2-7.6 10.2z" /></svg>
           </i>
         ))}
       {!mine && (
@@ -876,21 +876,21 @@ function WorkOpen({
             type="button"
             onClick={async () => {
               await source.hidePerson(w.author.id).catch(() => undefined);
-              toast(`🙈 ${w.author.name} は表示しないよ`);
+              toast(`${w.author.name} は表示しないよ`);
               onHide(w.author.id);
             }}
           >
-            🙈 この人を表示しない
+            この人を表示しない
           </button>
           <button
             type="button"
             onClick={async () => {
               await source.report(w).catch(() => undefined);
-              toast('⚑ 通報したよ。もう表示されないよ');
+              toast('通報したよ。もう表示されないよ');
               onHide(w.author.id);
             }}
           >
-            ⚑ 通報する
+            通報する
           </button>
         </div>
       )}

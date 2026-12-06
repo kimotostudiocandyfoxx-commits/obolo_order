@@ -37,7 +37,7 @@ export const SEARCH_PLACEHOLDER = '大陸の名前・ジャンル';
 export const SKY_ART_ONLY: readonly string[] = ['mercury'];
 
 export const SKY_COUNT_UNIT: Record<HomePlanet, string> = { mercury: '曲', jupiter: '作品', saturn: '人', mars: '本', venus: '番組', uranus: '個', pluto: '冊', neptune: 'こ' };
-export const countLine = (planet: HomePlanet, n: number | null | undefined) => `🌊 ${n ?? 0}${SKY_COUNT_UNIT[planet]}`;
+export const countLine = (planet: HomePlanet, n: number | null | undefined) => `${n ?? 0}${SKY_COUNT_UNIT[planet]}`;
 
 /** じぶんの空: the five islands' places (x, y, width — fractions) and your own island's (ESLOT / EME) */
 export const SKY_SLOTS: readonly (readonly [number, number, number])[] = [

@@ -319,7 +319,7 @@ export const PIER_PATH = {
   /** the title after the ship stops (ms) */
   titleMs: 1500,
 } as const;
-export const ALL_HEARD = '🏝 今日の曲、全部聴いたね！';
+export const ALL_HEARD = '♪ 今日の曲、全部聴いたね！';
 
 // --- the sample (the preview's demo cast: the prototype's songs) ---------------------------------------------------
 

@@ -46,7 +46,7 @@ export const RADIO_VOICE_MS = 500;
 /** ▶: one work stays this long (05: 5〜7 s; the prototype's 5.2 s); Mars: the whole MV (untilDone) */
 export const FIVE_HOLD_MS = 5200;
 /** said when ▶ has shown every work (playG5) */
-export const ALL_SEEN_FIVE = '✨ 今日の作品、全部見たね！';
+export const ALL_SEEN_FIVE = '✦ 今日の作品、全部見たね！';
 
 /** the radio's wave: 15 bars, their heights and delays (the prototype's .wave b) */
 export const waveBars = (n = 15) => Array.from({ length: n }, (_, i) => ({ h: 10 + ((i * 7) % 5) * 6, delay: (i % 5) * 0.08 }));

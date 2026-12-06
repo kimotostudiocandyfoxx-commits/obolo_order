@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import { getApi } from "@/lib/api";
 import { RoomButtons } from "./RoomButtons";
 import { firstFocus, focusAfterDrag, islandBackLabel, islandBox, islandLayoutOf, islandPicture, islandZoom, isSwipeDown, recordAt, RECORD_SIZE, RECORD_STEP, ISLAND_ENTER_MS, ISLAND_LEAVE_MS, type IslandFrom } from "@/lib/player/island";
-import { GestureHint } from "./useGestures";
+import { GestureHint, useGestures } from "./useGestures";
 import type { DiscCenter, DiscEffects } from "@/lib/player/vinyl";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
 import { MiniBoat, SHIP_KEYFRAMES } from "./ShipArt";
@@ -43,7 +43,7 @@ function IslandControls({ playing, color, sec, duration, onPrev, onToggle, onNex
         onClick={onShip}
         data-testid="island-ship"
       >
-        ⛵ 船で聴く
+        船で聴く
       </button>
     </div>
   );
@@ -182,8 +182,17 @@ export function IslandRoom({
     radio.hide();
   };
 
+  // client 2026-12-06 (audit M6, マウスとキーボードでも): Esc does what a swipe down does, ← → what a sideways swipe does
+  useGestures(
+    {
+      onClose: () => (q && from !== "player" ? radio.stop() : leave()),
+      onNext: () => (ours ? radio.next() : setFocus((f) => Math.min(songs.length - 1, f + 1))),
+      onPrev: () => (ours ? radio.prev() : setFocus((f) => Math.max(0, f - 1))),
+    },
+    { off: !mounted },
+  );
   // client 2026-12-06 (パソコンの横長も): an ultrawide screen keeps the island a centred stage
-  const wide = useWideStage(null, 399);
+  const wide = useWideStage(islandPicture(ship), 399);
   if (!mounted) return null;
   const land = size.w > size.h;
   const px = (fx: number) => box.left + fx * box.width;
@@ -367,7 +376,7 @@ export function IslandRoom({
           type="button"
           onClick={q && from !== "player" ? () => radio.stop() : leave}
           aria-label={islandBackLabel(from, !!q).replace("← ", "")}
-          className="shrink-0 whitespace-nowrap rounded-full border border-white/20 bg-black/45 px-3.5 py-2 text-[13px] backdrop-blur-sm active:scale-95"
+          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border border-white/20 bg-black/45 px-4 text-[13px] backdrop-blur-sm active:scale-95"
           style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.06em", boxShadow: `0 0 10px ${tint(glow, 0.25)}` }}
           data-testid="island-back"
         >

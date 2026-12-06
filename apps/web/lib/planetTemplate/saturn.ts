@@ -499,7 +499,7 @@ export function leadRider<W extends { id: string }>(order: readonly Rider<W>[], 
   return w ? order.findIndex((x) => x.p === p && x.w.id === w.id) : -1;
 }
 
-export const ALL_HEARD = '🎉 今日のコロリン、全部聞いたね！';
+export const ALL_HEARD = '♪ 今日のコロリン、全部聞いたね！';
 
 // --- §3 the profile: the 2D stage ---------------------------------------------------------------------------------
 

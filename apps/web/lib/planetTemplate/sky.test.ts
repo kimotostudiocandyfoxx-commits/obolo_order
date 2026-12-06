@@ -78,9 +78,9 @@ describe('a work’s song', () => {
 
 describe('the search shows no tags (M-R310)', () => {
   it("counts the drifted works the planet's way, and asks for a name or genre only", () => {
-    expect(countLine('mercury', 8)).toBe('🌊 8曲');
-    expect(countLine('jupiter', 3)).toBe('🌊 3作品');
-    expect(countLine('saturn', null)).toBe('🌊 0人');
+    expect(countLine('mercury', 8)).toBe('8曲');
+    expect(countLine('jupiter', 3)).toBe('3作品');
+    expect(countLine('saturn', null)).toBe('0人');
     expect(Object.keys(SKY_COUNT_UNIT)).toHaveLength(8);
     expect(SEARCH_PLACEHOLDER).toBe('大陸の名前・ジャンル');
   });
@@ -139,7 +139,7 @@ describe('07 the five skies: ten continents each, their works drift there, count
     expect((await sampleSky('pluto', seq()).land('fantasy')).works.map((w) => w.title)).toContain('月の図書館と魔法の鍵');
     expect((await sampleSky('uranus', seq()).land('mug')).works.every((w) => w.tags?.main === 'マグカップ' || (w.tags?.moods ?? []).length > 0)).toBe(true);
   });
-  it('🌊 counts 本・番組・個・冊・こ', () => {
-    expect(FIVE.map((p) => countLine(p, 3))).toEqual(['🌊 3本', '🌊 3番組', '🌊 3個', '🌊 3冊', '🌊 3こ']);
+  it('counts 本・番組・個・冊・こ', () => {
+    expect(FIVE.map((p) => countLine(p, 3))).toEqual(['3本', '3番組', '3個', '3冊', '3こ']);
   });
 });

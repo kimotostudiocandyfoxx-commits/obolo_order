@@ -138,9 +138,10 @@ export function TheaterRoom({
   // the words and the controls back; with no film: back out of the room); a tap on the film pauses / plays on
   // client 2026-12-06 (マウスとキーボードでも): ← → / Space / Esc do what the swipes and the tap do
   const cheers = useGestures({
-    onNext: now ? () => next() : undefined,
-    onPrev: now ? () => prev() : undefined,
-    onToggle: now ? () => toggle() : undefined,
+    // client 2026-12-06 (audit M6): on the idle screen too — ← → choose the film in front, Space starts it
+    onNext: now ? () => next() : films.length > 1 ? () => setFocus((f) => (f + 1) % films.length) : undefined,
+    onPrev: now ? () => prev() : films.length > 1 ? () => setFocus((f) => (f - 1 + films.length) % films.length) : undefined,
+    onToggle: now ? () => toggle() : films.length ? () => playOwn(focus) : undefined,
     onClose: () => (now ? stop() : onBack()),
   });
   const pinch = useRef(new PinchTracker());
@@ -627,7 +628,7 @@ export function TheaterRoom({
 
       {/* header: ← back; the theater's name (upright: centred; landscape: in the panel) */}
       <div className="absolute top-0 left-0 z-30 flex items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]" style={{ right: land ? undefined : 0 }} onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" onClick={now ? stop : onBack} aria-label="もどる" className="rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-sm font-bold backdrop-blur-sm" data-testid="theater-back">
+        <button type="button" onClick={now ? stop : onBack} aria-label="もどる" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/15 bg-black/45 px-3.5 text-sm font-bold backdrop-blur-sm" data-testid="theater-back">
           ←
         </button>
         {!land && (

@@ -476,7 +476,7 @@ export function SaturnRecordPlace({
   const g = useGestures({ onClose: leave, onCheer: () => undefined }, { off: phase !== 'in' });
   const name = recordName(person.name, mine);
   // client 2026-12-06 (パソコンの横長も): an ultrawide screen keeps マイレコード a centred stage
-  const wide = useWideStage(null);
+  const wide = useWideStage(personRoom('saturn', person.id, works[0] ?? null).src);
   if (!mounted) return null;
   return createPortal(
     <>

@@ -612,6 +612,8 @@
   pointer-events: none;
   font-size: 20px;
   font-style: normal;
+  color: #ff6fae;
+  filter: drop-shadow(0 0 6px rgba(255, 111, 174, 0.7));
   animation: hp 1s ease-out forwards;
 }
 .repb {

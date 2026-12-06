@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { marsSpotBox } from './marsSky';
+import { marsSkyMotion, marsSpotBox } from './marsSky';
+import { driftMotion, ROW_DRIFT_PX } from './motion';
 import { harbourBox } from './mercury';
 import { ALL_SCREENS, stageSize, TOP_BAR_PX, uiScale } from './viewport';
 
@@ -37,5 +38,32 @@ describe('Mars and Mercury homes across every phone shape', () => {
         expect(b.b, `${i} bottom`).toBeLessThanOrEqual(H);
       }
     });
+  }
+});
+
+/**
+ * client 2026-12-06 (audit H1): the home places its first figures on their spots on the very first frame, from the
+ * measured screen (PlanetTemplateHome: spawn only once measured, the first ones put straight on cx/cy) — so on every
+ * shape a first-frame figure is already inside the screen, never piled at a side and jumping later
+ */
+describe('first frame: the first figures are on their spots on every shape', () => {
+  for (const [name, SW, SH] of ALL_SCREENS) {
+    const { W, H } = stageSize(SW, SH);
+    for (const [label, motion] of [['rows', driftMotion], ['Mars', marsSkyMotion()]] as const)
+      it(`${label} ${name} ${W}×${H}`, () => {
+        for (let slot = 0; slot < motion.max; slot++) {
+          const b = motion.spawn(slot, slot, W, H);
+          b.x = b.cx * W;
+          b.y = b.cy * H;
+          expect(b.x, `${slot} x`).toBeGreaterThan(0);
+          expect(b.x, `${slot} x`).toBeLessThan(W);
+          expect(b.y, `${slot} y`).toBeGreaterThan(0);
+          expect(b.y, `${slot} y`).toBeLessThan(H);
+          // one frame later it is still there (no pull back to a side)
+          const x0 = b.x;
+          motion.step(b, 1 / 60, W, H);
+          expect(Math.abs(b.x - x0), `${slot} stays`).toBeLessThan(ROW_DRIFT_PX + 2);
+        }
+      });
   }
 });
