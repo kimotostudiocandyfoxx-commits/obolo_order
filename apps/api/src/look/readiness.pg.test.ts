@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AppConfig } from '../config';
+import { PAINTED_PLANET_FIGURES } from '@obolo/shared';
 import { Database } from '../db/db';
 import { ChibiBackfillController } from './chibi-backfill.controller';
 
@@ -34,7 +35,9 @@ describe.skipIf(!URL)('GET /admin/planets-readiness on Postgres (M-R326)', () =>
   const ALL = (extra: Record<string, string> = {}) => ({
     ...Object.fromEntries(['saturnChibi', 'saturnBall', 'jupiter', 'mercury', 'mars', 'venus', 'uranus', 'pluto', 'neptune'].flatMap((f) => [[f, `https://x/${f}.png`], [`${f}#cut`, '3:colour']])),
     'jupiter#wings': '20,76',
-    'mars#v': '2',
+    // the figures painted on a newer prompt carry its version (PLANET_FIGURE_PROMPT_VERSION: the Saturn chibi and ball, v2)
+    'saturnChibi#v': '2',
+    'saturnBall#v': '2',
     ...extra,
   });
 
@@ -55,13 +58,13 @@ describe.skipIf(!URL)('GET /admin/planets-readiness on Postgres (M-R326)', () =>
     await user('ready', 'https://x/a.png', { 'https://x/a.png': ALL() });
     // a look but no figures at all
     await user('none', 'https://x/b.png', null);
-    // figures of before: no cut mark, no wing cut, Mars with the light beam; and an older look kept the same way
+    // figures of before: no cut mark, no wing cut, the Saturn chibi on the prompt of before; and an older look kept the same way
     const old = await user('old', 'https://x/c.png', {
       'https://x/c.png': Object.fromEntries(['saturnChibi', 'saturnBall', 'jupiter', 'mercury', 'mars', 'venus', 'uranus', 'pluto', 'neptune'].map((f) => [f, `https://x/${f}.png`])),
-      'https://x/c0.png': { mars: 'https://x/m0.png', 'mars#cut': 'r2' },
+      'https://x/c0.png': { saturnChibi: 'https://x/s0.png', 'saturnChibi#cut': 'r2' },
     });
-    // a re-cut that failed its checks, a painting whose cut failed every retry (not shown), a Mars repaint that failed
-    await user('marked', 'https://x/d.png', { 'https://x/d.png': ALL({ 'venus#cut': 'x2:area+shape', 'pluto#cutfail': 'colour:shape|model:area', 'mars#v': '2x' }) });
+    // a re-cut that failed its checks, a painting whose cut failed every retry (not shown), a Saturn chibi repaint that failed
+    await user('marked', 'https://x/d.png', { 'https://x/d.png': ALL({ 'venus#cut': 'x2:area+shape', 'pluto#cutfail': 'colour:shape|model:area', 'saturnChibi#v': '2x' }) });
     // client 2026-11-29: Uranus and Mercury cut before the paper-gap check (CUT_VERSION 3) are cut again
     const gapOld = await user('gapold', 'https://x/f.png', { 'https://x/f.png': ALL({ 'uranus#cut': '2:colour', 'mercury#cut': 'r2', 'pluto#cut': '2:colour' }) });
     const noPluto = ALL({ 'pluto#cutfail': 'colour:shape|model:area|repaint:vision|repaint2:area' });
@@ -81,14 +84,16 @@ describe.skipIf(!URL)('GET /admin/planets-readiness on Postgres (M-R326)', () =>
     expect(r.membersWithLook - before.membersWithLook).toBe(6);
     expect(d('membersMissing')).toBe(2); // none, hidden (its Pluto)
     expect(d('membersWithNone')).toBe(1);
-    // client 2026-11-29: the figures missing (none: all nine; hidden: its Pluto), who would come without a face, the cost
-    expect(d('figuresMissing')).toBe(10);
+    // client 2026-11-29: the figures missing (none: every painted one; hidden: its Pluto), who would come without a face, the cost
+    // (client 2026-12-04: Mercury and Mars are no longer painted figures — their ship and rider are their own jobs — so seven, not nine)
+    const N = PAINTED_PLANET_FIGURES.length;
+    expect(d('figuresMissing')).toBe(N + 1);
     expect(d('membersWithoutFace')).toBe(2);
-    expect(d('paintEstimateYen')).toBe(Math.round((before.figures.membersWithNone + 1) * 19 + Math.max(0, before.figures.figuresMissing + 10 - (before.figures.membersWithNone + 1) * 9) * 2.4) - before.figures.paintEstimateYen);
+    expect(d('paintEstimateYen')).toBe(Math.round((before.figures.membersWithNone + 1) * 19 + Math.max(0, before.figures.figuresMissing + N + 1 - (before.figures.membersWithNone + 1) * N) * 2.4) - before.figures.paintEstimateYen);
     expect(d('membersToRecut')).toBe(2); // old, gapold (its Uranus and Mercury; Pluto has no gap check)
     expect(d('figuresToRepaint')).toBe(1); // marked: venus x2
     expect(d('cutFailures')).toBe(1); // hidden's Pluto (marked's Pluto is shown: an older failure)
-    expect(d('oldPrompt')).toBe(1); // old's Mars (marked's '2x' was tried)
+    expect(d('oldPrompt')).toBe(1); // old's Saturn chibi and ball (marked's '2x' was tried)
     expect(d('oldPromptOtherLooks')).toBe(1); // old's other look
     expect(d('wingsNotMeasured')).toBe(1);
     expect(r.worksWithoutTags.game - before.worksWithoutTags.game).toBe(1);

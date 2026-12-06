@@ -1,6 +1,6 @@
 import { VOICE_MOODS, VOICE_SOUND_PARTS, VOICE_TUNE_DEFAULT } from '@obolo/shared';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -158,6 +158,27 @@ describe.skipIf(!FFMPEG)('the chain run for real (ffmpeg on this machine)', () =
 
   it('a take that is all silence is no message (the web says 「もう少し長く、話してね」)', async () => {
     await expect(cleanVoice(take(false))).rejects.toBeInstanceOf(NoVoiceError);
+  }, 30_000);
+
+  it('an ffmpeg that fails (EINVAL) when the cut leaves no sound: silence is still no message, a voiced take still fails as it did', async () => {
+    // the CI runner's ffmpeg: "[aost#1:0/pcm_s16le] Task finished with error code: -22" instead of an empty file. Stood in
+    // for by a wrapper on PATH that fails every run with the silence cut in it and runs the real ffmpeg otherwise.
+    const real = spawnSync('sh', ['-c', 'command -v ffmpeg']).stdout.toString().trim();
+    const dir = mkdtempSync(join(tmpdir(), 'obolo-ff-'));
+    const path = process.env.PATH;
+    try {
+      writeFileSync(join(dir, 'ffmpeg'), `#!/bin/sh\ncase "$*" in *silenceremove*) echo "Task finished with error code: -22 (Invalid argument)" >&2; exit 234;; esac\nexec "${real}" "$@"\n`);
+      chmodSync(join(dir, 'ffmpeg'), 0o755);
+      process.env.PATH = `${dir}:${path}`;
+      await expect(cleanVoice(take(false), VOICE_TUNE_DEFAULT, { model: null })).rejects.toBeInstanceOf(NoVoiceError);
+      await expect(cleanVoice(take(false), VOICE_TUNE_DEFAULT, { model: CLEAN_MODEL })).rejects.toBeInstanceOf(NoVoiceError);
+      const voiced = cleanVoice(take(true), { ...VOICE_TUNE_DEFAULT, tune: 0 }, { model: null });
+      await expect(voiced).rejects.toThrow(/-22/);
+      await expect(voiced).rejects.not.toBeInstanceOf(NoVoiceError);
+    } finally {
+      process.env.PATH = path;
+      rmSync(dir, { recursive: true, force: true });
+    }
   }, 30_000);
 
   it.skipIf(!ARNNDN)('the approved clean-up runs with the committed model — also from a path full of characters a filter graph reads', async () => {
