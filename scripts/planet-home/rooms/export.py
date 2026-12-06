@@ -98,7 +98,7 @@ def main():
                 src = SRC / f'{base}-{c}.jpg'
                 if not src.exists():
                     continue
-                Image.open(src).convert('RGB').resize(STORED, Image.LANCZOS).save(PUB / pl / f'{t}-{c}.webp', quality=82, method=6)
+                Image.open(src).convert('RGB').resize(STORED, Image.LANCZOS).save(PUB / pl / f'{t}-{c}.webp', quality=76, method=6)
                 have.add(f'{base}-{c}')
                 if pl == 'saturn':
                     continue

@@ -6,7 +6,7 @@ import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons,
 import { FitText } from './controls/FitText';
 import { GlowPill, PillGlyph } from './controls/GlowPill';
 import { GestureHint, useGestures } from './useGestures';
-import { BlurFill, EndCard, FullscreenChrome, IdleScreen, PooledMedia, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale } from './stage';
+import { BlurFill, EndCard, FullscreenChrome, IdleScreen, PooledMedia, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea } from './stage';
 import { PLACES, radioOf } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
 import { installMediaPrimer } from '@/lib/player/mediaPool';
@@ -84,6 +84,7 @@ export function VenusRadio({
   onBack,
   autoStart = true,
   bg = PLACES.venus.bg,
+  area = null,
 }: {
   list: HomeWork[];
   maker: string;
@@ -95,6 +96,8 @@ export function VenusRadio({
   autoStart?: boolean;
   /** client 2026-12-06: the maker's own room (a Venus room type in their member colour); none: the shared station */
   bg?: string;
+  /** where the room picture's own display is (planetRoomsRig.json): it shows the show now on, never blank */
+  area?: BackdropArea | null;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const air = useRef<HTMLDivElement>(null);
@@ -232,7 +235,7 @@ export function VenusRadio({
       <style>{VENUS_CSS + CONTROL_KEYFRAMES}</style>
       {/* ---- the station ---- */}
       <div className="absolute inset-0 touch-manipulation" {...stationG.bind}>
-        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#2a1020' }} />
+        <RoomBackdrop src={bg} area={area} w={size.w} h={size.h} fill={src.pic} glow={glow} base="#2a1020" testId="radio-room" />
         <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 38%, ${tint(glow, 0.22)}, transparent 60%), linear-gradient(rgba(10,4,16,.55), rgba(10,4,16,.15) 35%, rgba(10,4,16,.7))` }} />
         <div className="absolute inset-x-0 z-[10] flex items-center gap-2 px-3" style={{ top: barTop }}>
           <button

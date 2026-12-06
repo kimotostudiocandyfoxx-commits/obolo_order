@@ -12,4 +12,5 @@ export { Warp, warpFromEl, type WarpFrom } from "./Warp";
 export { BlurFill, FullscreenChrome, FullscreenLine, stageScale, useChrome, useFullscreen, useStageScale } from "./fullscreen";
 export { EndCard, END_NEXT_MS, IdleScreen, Leader, LEADER_MS, PlaceholderPoster, SCREEN_KEYFRAMES } from "./screens";
 export { Preload, usePlaceAmbience } from "./media";
+export { RoomBackdrop, coverBox, areaInCover, type BackdropArea } from "./RoomBackdrop";
 export { PooledMedia } from "../PooledMedia";

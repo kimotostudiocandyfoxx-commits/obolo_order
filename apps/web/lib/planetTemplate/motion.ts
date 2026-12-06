@@ -24,6 +24,8 @@ export interface FloorState {
   wv: number;
   /** its radius at scale 1 (px) */
   R: number;
+  /** client 2026-12-06 (before R52): how high its hops go on this screen (lib/planetTemplate/saturn.ts hopScale; none: 1) */
+  hs?: number;
 }
 export interface Body {
   /** where it is now (px) */

@@ -123,6 +123,40 @@ async function removeBackground(src, dst) {
 
 const log = [];
 let yen = 0;
+// client 2026-12-06 (the rooms ran ¥1,325 against ¥750): a hard stop on what a run may spend.
+//  - MAX_YEN (env; else the queue's maxYen): no new picture starts once this run's real cost (plus the pictures already
+//    in flight at the average so far) would reach it
+//  - the queue's budgetYen with its ledger: the same stop across runs — what the ledger already holds for this queue's
+//    pictures counts too
+//  - EXPECT_YEN (env; else the queue's expectYen): after the first 3 pictures, an average more than 30% over it stops
+//    the run and says so (the price was not what was quoted)
+//  - the running cost is printed every PROGRESS_EVERY pictures (default 10)
+const MAX_YEN = Number(process.env.MAX_YEN || queue.maxYen || 0) || Infinity;
+const EXPECT_YEN = Number(process.env.EXPECT_YEN || queue.expectYen || 0) || 0;
+const PROGRESS_EVERY = Number(process.env.PROGRESS_EVERY || 10);
+const ids = new Set(queue.items.map((x) => x.id));
+const before =
+  queue.budgetYen && queue.ledger && existsSync(queue.ledger)
+    ? readFileSync(queue.ledger, 'utf8')
+        .split('\n')
+        .map((l) => l.match(/^\|[^|]*\|\s*([^|]+?)\s*\|\s*約?([\d.]+)円/))
+        .filter((m) => m && ids.has(m[1]))
+        .reduce((a, m) => a + Number(m[2]), 0)
+    : 0;
+const BUDGET = queue.budgetYen ? Number(queue.budgetYen) - before : Infinity;
+const cap = Math.min(MAX_YEN, BUDGET);
+let done = 0;
+let flying = 0;
+let stopped = '';
+const avg = () => (done ? yen / done : EXPECT_YEN);
+const stopFor = () => {
+  if (stopped) return stopped;
+  if (yen + flying * avg() >= cap) stopped = `費用の上限で止めました（この回 約${Math.round(yen)}円 / 上限 約${Math.round(cap)}円${before ? `、これまで 約${Math.round(before)}円` : ''}）`;
+  else if (EXPECT_YEN && done >= 3 && avg() > EXPECT_YEN * 1.3) stopped = `1枚の費用が見込みより高いので止めました（平均 約${avg().toFixed(1)}円 / 見込み 約${EXPECT_YEN}円）`;
+  if (stopped) console.log(`STOP: ${stopped}`);
+  return stopped;
+};
+if (cap <= 0) stopped = `予算をもう使い切っています（これまで 約${Math.round(before)}円 / 予算 約${queue.budgetYen}円）`;
 // the job is stopped at 30 minutes and then saves nothing it had not finished: stop starting new pictures at
 // 22 minutes; what is left (and what failed) stays in redo for the next run (2026-10-27: a stuck task ate a run)
 const START = Date.now();
@@ -149,14 +183,24 @@ while (left.length) {
           log.push(`- ⏸ ${x.id}: 時間切れ、次回`);
           continue;
         }
+        if (stopFor()) {
+          failed.add(x.id);
+          log.push(`- ⏹ ${x.id}: 止めたので次回`);
+          continue;
+        }
+        flying++;
         try {
           const y = (await retry(x, 1)) * 150;
           yen += y;
+          done++;
+          if (done % PROGRESS_EVERY === 0) console.log(`… ${done}枚 / 約${Math.round(yen)}円（平均 約${avg().toFixed(1)}円）`);
           spent.push(`| ${new Date().toISOString().slice(0, 16)} | ${x.id} | 約${y.toFixed(1)}円 |`);
           log.push(`- ✅ ${x.id}`);
         } catch (e) {
           failed.add(x.id);
           log.push(`- ❌ ${x.id}: ${String(e).slice(0, 300)}`);
+        } finally {
+          flying--;
         }
       }
     }),
@@ -169,10 +213,11 @@ for (const x of left) {
 }
 // redo is done once: keep only what was not painted (failed, waiting, out of time)
 if ((queue.redo ?? []).length) writeFileSync(QUEUE, JSON.stringify({ ...queue, redo: (queue.redo ?? []).filter((id) => failed.has(id)) }, null, 2) + '\n');
-const report = [`# UI art — ${new Date().toISOString()}`, '', `Seedream 5.0 Pro / ${todo.length}枚 / 約${Math.round(yen)}円`, '', ...log.sort(), ''].join('\n');
+const report = [`# UI art — ${new Date().toISOString()}`, '', `Seedream 5.0 Pro / ${todo.length}枚 / 約${Math.round(yen)}円`, ...(stopped ? ['', `**${stopped}**`] : []), '', ...log.sort(), ''].join('\n');
 writeFileSync(join(OUT, 'last-run.md'), report);
 if (queue.ledger && spent.length) {
   const head = existsSync(queue.ledger) ? readFileSync(queue.ledger, 'utf8') : '# 止め絵の費用（1枚ごと）\n\n| 日時 (UTC) | 絵 | 費用 |\n|---|---|---|\n';
   writeFileSync(queue.ledger, `${head.trimEnd()}\n${spent.join('\n')}\n`);
 }
+if (stopped) console.log(`::warning::${stopped}`);
 console.log(report);

@@ -6,7 +6,7 @@ import { MAGIC_ROUND, MAGIC_SERIF, NextIcon, tint } from './controls';
 import { FitText } from './controls/FitText';
 import { GlowPill, PillGlyph } from './controls/GlowPill';
 import { GestureHint, useGestures } from './useGestures';
-import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale } from './stage';
+import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea } from './stage';
 import { bookOf, PLACES } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
 import { BOOK_TEXT_SIZES, bookTextStep } from '@/lib/player/gestures';
@@ -70,6 +70,7 @@ export function PlutoLibrary({
   glow,
   figure,
   background = null,
+  area = null,
   autoOpen = true,
   onBack,
 }: {
@@ -80,6 +81,8 @@ export function PlutoLibrary({
   figure: string | null;
   /** the library's picture (a member's room art); none: the place's own */
   background?: string | null;
+  /** where the room picture's own open book is (planetRoomsRig.json): the book now picked, printed on its pages */
+  area?: BackdropArea | null;
   /** the first book opens by itself after a moment in front of the lectern */
   autoOpen?: boolean;
   onBack: () => void;
@@ -218,7 +221,7 @@ export function PlutoLibrary({
       <style>{LIBRARY_CSS}</style>
       {/* ---- the library: the lectern, the panel, the shelf ---- */}
       <div className="absolute inset-0 touch-manipulation" {...libG.bind}>
-        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#0a1430' }} data-testid="library-bg" data-bg={bg} />
+        <RoomBackdrop src={bg} area={background ? area : null} w={size.w} h={size.h} fill={cover} glow={glow} paper base="#0a1430" testId="library" />
         <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at ${portrait ? '50% 36%' : '28% 52%'}, ${tint(glow, 0.2)}, transparent 60%), linear-gradient(rgba(6,10,32,.5), rgba(6,10,32,.1) 35%, rgba(6,10,32,.7))` }} />
         {FLAKES.map((f, i) => (
           <i key={i} aria-hidden className="pointer-events-none absolute top-0 block rounded-full bg-white/80" style={{ left: `${f.x}%`, width: f.s, height: f.s, boxShadow: '0 0 6px rgba(255,255,255,.8)', animation: `libSnow ${f.d}s ${f.delay}s linear infinite` }} />
@@ -320,7 +323,7 @@ export function PlutoLibrary({
             </span>
           </div>
           {/* a cast member reads their own book aloud, page by page */}
-          {p.voice && !end && <audio key={`${now.id}-${page}`} src={p.voice} autoPlay />}
+          {p.voice && !end && <audio key={`voice-${now.id}-${page}`} src={p.voice} autoPlay />}
           {readG.hearts}
           {chrome.shown && !end && (
             <FullscreenChrome title={title} maker={maker} glow={glow} blocked={false} onBack={toLibrary} onPlay={() => undefined} testId="book">

@@ -77,7 +77,7 @@ function Drops({ x, y, r }: { x: number; y: number; r: number }) {
  */
 function KororinPop({ o, deps }: { o: OpenWork; deps?: SaturnDeps }) {
   const [phase, setPhase] = useState<'pop' | 'talk' | 'away'>('pop');
-  // client 2026-12-06 (Saturn as good as Mars): under the words, 〔マイレコードへ行く〕 — into that person's マイレコード
+  // client 2026-12-06 (Saturn as good as Mars): under the words, 〔レコードへ行く〕 (your own: 〔マイレコードへ行く〕, as the other planets' 〔アトリエへ行く〕) — into that person's マイレコード
   // (the record warp from where the kororin popped). While it is open nothing here closes by itself.
   const [visit, setVisit] = useState<WarpFrom | null | false>(false);
   const visiting = useRef(false);
@@ -174,7 +174,7 @@ function KororinPop({ o, deps }: { o: OpenWork; deps?: SaturnDeps }) {
         >
           <style>{CONTROL_KEYFRAMES}</style>
           <GlowPill
-            label="マイレコードへ行く"
+            label={o.person.rel === 'own' ? 'マイレコードへ行く' : 'レコードへ行く'}
             color={glowOf(o.work)}
             icon={<PillGlyph kind="record" />}
             onPress={() => {

@@ -128,6 +128,15 @@ export const FLOOR_LIMIT = 0.9;
 export const radiusOf = (i: number) => 25 + ((((i * 7) % 3) + 3) % 3) * 4;
 export const RADIUS_BASE = 29;
 
+/**
+ * client 2026-12-06 (before R52): how high a hop goes on this screen. The hop speeds were tuned on an 844-px-tall phone;
+ * a phone turned sideways (390 px) sent the kororins up to the top bar. The height a hop reaches follows the screen's
+ * height (the speed by its square root), and `floorStep` never lets one rise into the top band (HOP_CEILING).
+ */
+export const hopScale = (f: Pick<Floor, 'H'>): number => clamp(f.H / 844, 0.42, 1.25);
+/** the top band a hopping kororin never enters (the planet's bar, ▶, the マイ〇〇 pill), px under the screen's top */
+export const HOP_CEILING = 76;
+
 /** the hop the kororin `i` takes at its own time t (direction in radians, along speed, up speed, the wait to the next) */
 export function hopOf(i: number, t: number, gx: number, gz: number): { dir: number; along: number; up: number; next: number } {
   const a = (((i * 97 + Math.floor(t * 7)) % 360) * Math.PI) / 180;
@@ -172,7 +181,7 @@ export function beatHop(st: FloorState, i: number, t: number, beat: number): boo
   st.h = 0;
   st.vgx = Math.cos(hp.dir) * hp.along;
   st.vgz = Math.sin(hp.dir) * hp.along * 0.8;
-  st.vh = hp.up;
+  st.vh = hp.up * Math.sqrt(st.hs ?? 1);
   st.wv -= 2.6;
   st.hopT = t + hp.next;
   return true;
@@ -180,13 +189,14 @@ export function beatHop(st: FloorState, i: number, t: number, beat: number): boo
 
 /** one kororin's step on the floor (t: its own clock after this step) */
 export function floorStep(st: FloorState, i: number, t: number, dt: number, f: Floor): void {
+  st.hs = hopScale(f);
   if (st.h <= 0.5) {
     st.h = 0;
     if (st.hopT && t > st.hopT) {
       const hp = hopOf(i, t, st.gx, st.gz);
       st.vgx = Math.cos(hp.dir) * hp.along;
       st.vgz = Math.sin(hp.dir) * hp.along * 0.8;
-      st.vh = hp.up;
+      st.vh = hp.up * Math.sqrt(st.hs);
       st.wv -= 2.6;
       st.hopT = t + hp.next;
     } else if (!st.hopT) st.hopT = t + 0.4 + (i % 5) * 0.3;
@@ -197,6 +207,13 @@ export function floorStep(st: FloorState, i: number, t: number, dt: number, f: F
   }
   st.vh -= GRAVITY * dt;
   st.h += st.vh * dt;
+  // never into the top band: the top of the ball (its drawn radius at this depth) stays under HOP_CEILING
+  const s = depthScale(st.gz);
+  const room = (f.cy + st.gz * f.ry * FLOOR_SQUEEZE - st.R * s * (f.k ?? 1) - HOP_CEILING) / s;
+  if (st.h > room) {
+    st.h = Math.max(0, room);
+    if (st.vh > 0) st.vh = 0;
+  }
   if (st.h < 0) {
     // landing squashes it (the spring brings it back)
     if (st.vh < -200) st.wv += Math.min(4, -st.vh / 300);

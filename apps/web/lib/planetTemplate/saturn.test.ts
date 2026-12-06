@@ -17,6 +17,8 @@ import {
   hopOf,
   HOP_ALONG,
   HOP_UP,
+  HOP_CEILING,
+  hopScale,
   keepInside,
   pileStart,
   pileStep,
@@ -303,5 +305,28 @@ describe('the pop’s bubble (story 2026-11-28: the prototype’s .bub)', () => 
     const w = 390 * 0.62;
     expect(bubbleX(10, w, 390) - w / 2).toBeGreaterThanOrEqual(0);
     expect(bubbleX(380, w, 390) + w / 2).toBeLessThanOrEqual(390);
+  });
+});
+
+describe('client 2026-12-06 (before R52): hops follow the screen height and never reach the top bar', () => {
+  for (const [W, H] of [[844, 390], [667, 375], [915, 412], [393, 852], [1366, 1024]] as const) {
+    it(`${W}×${H}`, () => {
+      const f = floorOf(W, H, REC);
+      for (let i = 0; i < 12; i++) {
+        const st = floorStart(i, H);
+        let t = 0;
+        let top = Infinity;
+        for (let n = 0; n < 1800; n++) {
+          t += 1 / 60;
+          floorStep(st, i, t, 1 / 60, f);
+          const p = toScreen(f, st.gx, st.gz, st.h);
+          top = Math.min(top, p.y - st.R * p.s * (f.k ?? 1));
+        }
+        expect(top).toBeGreaterThanOrEqual(HOP_CEILING - 0.5);
+      }
+    });
+  }
+  it('a sideways phone hops lower than an upright one', () => {
+    expect(hopScale({ H: 390 })).toBeLessThan(hopScale({ H: 844 }));
   });
 });
