@@ -149,7 +149,7 @@ export const AMBIENT: Record<Planet, Ambient> = {
       { kind: 'haze', color: '#ffb070', y0: 0, y1: 0.6, alpha: 0.07 }, // story team 2026-11-23: 14% tinted skin, keep it 6–8%
     ],
   },
-  // 火星：背景＝赤い砂の霞、ときどき遠い空をUFOの光が横切る。前景＝横に流れる赤い砂粒、ネオンの光がわずかに揺らぐ。
+  // 火星：背景＝赤い砂の霞、ときどき遠い空を光の円盤の光が横切る。前景＝横に流れる赤い砂粒、ネオンの光がわずかに揺らぐ。
   mars: {
     skyMask: { y: 0.55, keep: 'notdark', t: 0.14 },
     drift: 0,

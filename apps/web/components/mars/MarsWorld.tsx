@@ -19,14 +19,14 @@ import { LineIcon } from '@/components/LineIcon';
 
 /**
  * Mars — the planet of video (client design 2026-10-05, docs/mars.md).
- *  星図 (timeline): friends' videos of the last 88 hours arrive as UFOs with their cards. Tap one to
+ *  星図 (timeline): friends' videos of the last 88 hours arrive as light discs with their cards. Tap one to
  *     watch. 全部 / フォロー / ダチ, 「今 N人がライブ中」.
- *  スタジオ (profile): every user has a studio; released videos land there after 88 hours. Your own
- *     studio has a locker of unreleased videos; 公開 sends one off as a UFO.
+ *  シアター (profile): every user has a studio; released videos land there after 88 hours. Your own
+ *     studio has a locker of unreleased videos; 公開 sends one off as a light disc.
  *  撮影: talk to KIMORIN (Bati once you have one) and they make a video (placeholder chat).
- *  Two looks — 郊外 (canyon) / 街中 (city) — chosen with 「スタジオを飾る」.
+ *  Two looks — 郊外 (canyon) / 街中 (city) — chosen with 「シアターを飾る」.
  * `live` (the /mars page, client decision 2026-10-07): like Saturn / Jupiter — real movies (square)
- * fly as UFOs in the slots of the sample ones; posting = talk to Bati → pick a video from your
+ * fly as light discs in the slots of the sample ones; posting = talk to Bati → pick a video from your
  * 裏スタジオ → it is cut square and flies for 88 hours, then stays in your studio. Without it (the
  * Day 7 tutorial) everything stays on this device with the sample movies.
  */
@@ -44,7 +44,7 @@ type View =
   | { v: 'studio'; who: 'me' | Creator }
   | { v: 'live-studio'; who: 'me' | Person }
   | { v: 'play'; crew: Crew[]; start: number; video: number; back: View };
-/** A UFO in the player: whose it is (for「スタジオへ」). */
+/** A light disc in the player: whose it is (for「シアターへ」). */
 type Crew = CrewMember & { creator?: Creator; person?: Person };
 
 const hash = (t: string) => [...t].reduce((n, c) => n + c.charCodeAt(0), 0);
@@ -97,7 +97,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
   const neo = neoForm(me?.neoForm);
   const myFlying = live ? myLive.map((video) => ({ video, at: Date.now() - (video.hoursAgo ?? 0) * 3600_000 })) : mine.released.filter((r) => flying(r.at));
   const myWorks = mine.released.filter((r) => !flying(r.at)).map((r) => r.video);
-  // live: real UFOs take the first slots; samples fill the rest of the みんな sky only
+  // live: real light discs take the first slots; samples fill the rest of the みんな sky only
   const visible = (c: Creator) => {
     // M-R213: under 15 (or no birth year) only dachi — the sample creators are strangers
     if (live) return !seesOnlyDachi(me?.birthYear) && CREATORS.indexOf(c) >= realOthers.length && tab === 'all';
@@ -105,7 +105,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
   };
   const liveCount = CREATORS.filter((c) => visible(c) && c.live).length;
 
-  // the UFOs in the sky, in the player's order: you first, then real UFOs, then samples (みんな)
+  // the light discs in the sky, in the player's order: you first, then real light discs, then samples (みんな)
   const crew: Crew[] = [
     ...(myFlying.length ? [{ key: 'me', name: myHandle, isMe: true, videos: myFlying.map((r) => r.video), img: me?.puniPic ?? me?.avatarUrl, emoji: neo?.emoji ?? '🦊' }] : []),
     ...realOthers.map((f) => {
@@ -126,7 +126,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
     if (next.v === 'studio' && next.who === 'me') ev.current?.onStudio?.();
   };
   const back = view.v === 'play' ? view.back : view;
-  /** from the sky: every UFO, starting at this one */
+  /** from the sky: every light disc, starting at this one */
   const playCrew = (key: string) => go({ v: 'play', crew, start: Math.max(0, crew.findIndex((m) => m.key === key)), video: 0, back });
   /** from a studio / a preview: that person's movies */
   const play = (videos: Video[], owner: string, creator?: Creator, start = 0, person?: Person) => {
@@ -174,7 +174,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
                       style={{ left: `${at.x}%`, top: `${at.y}%`, width: `${at.w}%`, transform: 'translate(-50%, -100%)', zIndex: Math.round(at.y) }}
                       aria-label={`${r.name}の映像`}
                     >
-                      {/* M-R208: your own UFO among everyone's, with a soft glow */}
+                      {/* M-R208: your own light disc among everyone's, with a soft glow */}
                       <span className={`flex w-full items-end gap-[3%] ${r.mine ? 'drop-shadow-[0_0_14px_rgba(255,206,120,0.95)]' : ''}`} style={{ animation: `ufo ${3 + (i % 3) * 0.7}s ease-in-out ${i * 0.4}s infinite` }}>
                         <span className="w-[50%] shrink-0">
                           <Vessel ride={pickUfo(r.key)} img={r.img} emoji={r.emoji} />
@@ -219,7 +219,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
           onPlay={(videos, i, owner, person) => play(videos, owner, undefined, i, person)}
           onTheme={(t) => {
             mine.setTheme(t);
-            say(`スタジオを「${THEMES.find((x) => x.id === t)!.label}」にしました`);
+            say(`シアターを「${THEMES.find((x) => x.id === t)!.label}」にしました`);
           }}
           onPosted={() => {
             setSkyKey(Date.now());
@@ -241,7 +241,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
           onPlay={(videos, i) => play(videos, view.who === 'me' ? myHandle : (view.who as Creator).handle, view.who === 'me' ? undefined : view.who, i)}
           onTheme={(t) => {
             mine.setTheme(t);
-            say(`スタジオを「${THEMES.find((x) => x.id === t)!.label}」にしました`);
+            say(`シアターを「${THEMES.find((x) => x.id === t)!.label}」にしました`);
           }}
           onLocker={() => ev.current?.onLocker?.()}
           onRelease={(id) => {
@@ -269,7 +269,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
         />
       )}
 
-      {/* controls: 星図 / 撮影 / スタジオ */}
+      {/* controls: 星図 / 撮影 / シアター */}
       <nav className="relative z-20 mx-auto mb-[calc(10px+env(safe-area-inset-bottom))] flex w-[min(94%,560px)] items-center justify-around rounded-[2rem] border border-white/10 bg-black/60 px-6 py-2.5 backdrop-blur">
         <button onClick={() => go({ v: 'sky' })} className={`flex flex-col items-center text-xs ${view.v === 'sky' ? 'text-amber-200' : 'text-white/60'}`}>
           星図
@@ -284,7 +284,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
           </button>
         )}
         <button onClick={() => go(live ? { v: 'live-studio', who: 'me' } : { v: 'studio', who: 'me' })} className={`flex flex-col items-center text-xs ${view.v === 'studio' || view.v === 'live-studio' ? 'text-amber-200' : 'text-white/60'}`}>
-          myスタジオ
+          マイシアター
         </button>
       </nav>
 
@@ -298,7 +298,7 @@ export function MarsWorld({ events, overlay, live = false }: { events?: MarsEven
   );
 }
 
-/** Where UFOs hover in the painted sky (4:3), front first: bottom-centre of UFO + its movie card, width — in %. */
+/** Where light discs hover in the painted sky (4:3), front first: bottom-centre of light disc + its movie card, width — in %. */
 const UFO_SLOTS = [
   { x: 50, y: 97, w: 31 },
   { x: 17, y: 92, w: 30 },
@@ -343,7 +343,7 @@ function StudioView({
   /** live: the real follow state and toggle */
   followed?: boolean;
   onFollow?: (on: boolean) => void;
-  /** live: a 裏スタジオ video was sent out as a UFO */
+  /** live: a 裏スタジオ video was sent out as a light disc */
   onPublished?: () => void;
   /** live: the Art workshop studio, with its owner standing on the stage */
   layout?: typeof LIVE_STUDIO;
@@ -380,7 +380,7 @@ function StudioView({
         )}
         {/* our title + stats over the ones drawn on the art */}
         <div className="absolute flex flex-col items-center justify-center rounded-2xl border border-amber-400/60 bg-[#1c0d08]/95 text-center shadow-[0_0_24px_rgba(255,150,60,0.35)]" style={{ ...pct(st.title), containerType: 'inline-size' }}>
-          <p className="truncate px-2 text-[clamp(14px,9cqw,44px)] font-black tracking-wide text-amber-50">{isMe ? 'myスタジオ' : `${title.toUpperCase()} STUDIO`}</p>
+          <p className="truncate px-2 text-[clamp(14px,9cqw,44px)] font-black tracking-wide text-amber-50">{isMe ? 'マイシアター' : `${title.toUpperCase()} THEATER`}</p>
           <p className="text-[clamp(9px,3.4cqw,15px)] text-white/75">
             {flyingCount ? 'いま映像がとんでいます' : 'ようこそ'}
           </p>
@@ -410,8 +410,8 @@ function StudioView({
                 }} className={`flex-1 rounded-full text-[clamp(8px,1.3vw,13px)] whitespace-nowrap ${following ? 'border border-white/30 bg-[#1c0d08]/95' : 'bg-violet-600'}`}>
                 {following ? 'フォロー中' : 'フォロー'}
               </button>
-              <button onClick={() => say('スタジオを飾るのは本人だけです')} className="flex-1 rounded-full border border-amber-400/50 bg-[#1c0d08]/95 text-[clamp(8px,1.3vw,13px)] whitespace-nowrap text-amber-200/70">
-                スタジオ
+              <button onClick={() => say('シアターを飾るのは本人だけです')} className="flex-1 rounded-full border border-amber-400/50 bg-[#1c0d08]/95 text-[clamp(8px,1.3vw,13px)] whitespace-nowrap text-amber-200/70">
+                シアター
               </button>
             </>
           )}
@@ -453,8 +453,8 @@ function StudioView({
       )}
 
       {decor && (
-        <Sheet onClose={() => setDecor(false)} title="スタジオを飾る">
-          <p className="mb-3 text-center text-[11px] text-white/55">星図とスタジオの見た目を選べます</p>
+        <Sheet onClose={() => setDecor(false)} title="シアターを飾る">
+          <p className="mb-3 text-center text-[11px] text-white/55">星図とシアターの見た目を選べます</p>
           <div className="grid grid-cols-2 gap-3">
             {THEMES.map((t) => (
               <button
@@ -488,7 +488,7 @@ function StudioView({
             }
           />
           <p className="mb-2 text-xs font-bold text-amber-100">撮影した映像（未公開）</p>
-          <p className="mb-3 text-center text-[11px] text-white/55">公開すると、UFOになって88時間、ダチや推してくれる人の星図をとびます。</p>
+          <p className="mb-3 text-center text-[11px] text-white/55">公開すると、光の円盤になって88時間、ダチや推してくれる人の星図をとびます。</p>
           <div className="space-y-3">
             {locker.map((v) => (
               <div key={v.id} className="flex items-center gap-3 rounded-2xl bg-black/30 p-2">

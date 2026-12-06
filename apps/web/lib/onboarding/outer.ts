@@ -620,7 +620,7 @@ export const M_END: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '……祭りが、開く日まで。調査は、続けます。' },
   { t: 'sprite', image: null },
-  // 窓の外。土星のコロリン、木星の蝶、水星の船、火星のUFO、金星の電波、天王星の店の窓、冥王星の空の灯り、海王星のネオン
+  // 窓の外。土星のコロリン、木星の蝶、水星の船、火星の光の円盤、金星の電波、天王星の店の窓、冥王星の空の灯り、海王星のネオン
   { t: 'still', image: 's/mend-window-works', fade: 1.2 }, // 窓の外の、星ごとの作品の灯り（client 2026-12-03）
   { t: 'motes', count: 60 },
   // 〔テロップ：最初の旅、おわり〕 only for those who did not see it at D08-S005

@@ -378,7 +378,7 @@ function MarsFolder({ empty }: { empty: string }) {
   const [videos, reload] = useLoad<MarsBackstageVideo[]>(() => getApi().marsBackstage());
   const [sent, setSent] = useState<Set<string>>(new Set());
   const toast = useToast();
-  // the same projection as Mars's backstage: cut square and flying as a UFO for 88 hours; the original stays here
+  // the same projection as Mars's backstage: cut square and flying as a light disc for 88 hours; the original stays here
   const publish = async (v: MarsBackstageVideo) => {
     try {
       await getApi().createPlanetPost('mars', { sourceId: v.id, title: v.title, text: '', via: 'moon' });

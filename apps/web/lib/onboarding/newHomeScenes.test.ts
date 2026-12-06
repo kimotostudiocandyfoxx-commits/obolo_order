@@ -53,7 +53,7 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
     for (const d of [DAY7_BEFORE_MR403]) {
       const notes = d.flatMap((s) => (s.t === 'notice' ? [s.text] : []));
       expect(notes.some((t) => t.includes('2本の指でつまむと') && t.includes('♡を押すと'))).toBe(true);
-      expect(d.some((s) => s.t === 'action' && /自分の(蝶|船|UFO|ラジオ)/.test(s.label))).toBe(false);
+      expect(d.some((s) => s.t === 'action' && /自分の(蝶|船|UFO|光の円盤|ラジオ)/.test(s.label))).toBe(false);
     }
   });
 
