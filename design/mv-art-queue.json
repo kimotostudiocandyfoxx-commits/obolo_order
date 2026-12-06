@@ -38325,23 +38325,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, empty, no people: the glass entrance of a modern entertainment-company audition building at night, wide stone steps, a tall pillar beside the doors, warm light spilling from the lobby, wet pavement reflecting city neon, no signs with letters. No text, no logos."
     },
     {
-      "id": "mikiemv/d/p2-10-01-wide",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
-        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind the judges' table (the backs of three judges' heads and their microphones blurred in the foreground): on the stage in a white spotlight circle, RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) sings and dances full out, mid-move, ponytail flying. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
-    },
-    {
       "id": "mikiemv/d/p2-10-02-sing",
       "model": "runware:400@4",
       "w": 1024,
@@ -45765,12 +45748,48 @@
         "design/mv-art/out/mikiemv/d/c6-yui-alone.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep Yui sitting alone on the booth seat in the middle, smiling and waving, the table, the chairs, the cafe and lighting exactly. Change the two friends: BOTH friends walk away together toward the LEFT side of the frame (toward the counter and the exit), one behind the other, each glancing back over her shoulder and waving goodbye, each carrying her own drink cup and school bag. NOBODY is on the right side near the windows. Only ONE drink cup (Yui's) remains on the table."
+    },
+    {
+      "id": "mikiemv/d/c6-leave-g",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/c6-leave.jpg",
+        "design/mv-art/out/mikiemv/d/c6-yui-alone.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep EVERYTHING the same — Yui sitting in the CENTER of the booth seat exactly where she is, smiling and waving, the table, the two chairs, the cafe, the window and lighting. Change only the two friends: the friend on the right is no longer near the window; BOTH friends walk away together toward the LEFT edge of the frame (toward the counter and the exit), one behind the other, glancing back over their shoulders and waving, each carrying her own drink cup and school bag. The right side near the windows is empty. Only Yui's one drink cup remains on the table, in front of her."
+    },
+    {
+      "id": "mikiemv/d/p2-10-01-wide",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-10-01-wide.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the stage, the LED wall, the lights, the spotlight circle and RINA singing and dancing exactly. Change ONLY the blurred foreground: the backs of the heads and shoulders of THREE MEN sitting at the judges' table — on the left a man wearing a black cap backwards and a black blazer, in the middle a man with slicked-back SILVER hair in a black suit, on the right a man with short neatly parted black hair in a navy suit. No long hair, no women in the foreground. Their microphones and papers on the table."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/c6-leave-g",
+    "mikiemv/d/p2-10-01-wide"
+  ],
   "only": [
-    "mikiemv/d/p2-11-05-door",
-    "mikiemv/d/p2-12-01-walk-pk",
-    "mikiemv/d/c6-leave-f"
+    "mikiemv/d/c6-leave-g",
+    "mikiemv/d/p2-10-01-wide"
   ]
 }
