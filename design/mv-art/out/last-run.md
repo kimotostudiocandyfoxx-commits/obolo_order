@@ -1,7 +1,6 @@
-# UI art — 2026-12-06T05:37:53.502Z
+# UI art — 2026-12-06T05:40:49.637Z
 
-bytedance:seedream@5.0-flash / 3枚 / 約9円
+bytedance:seedream@5.0-flash / 2枚 / 約6円
 
 - ✅ mikiemv/d/op9-g01-car-aerial
-- ✅ mikiemv/d/op9-g01-car-lowwide
 - ✅ mikiemv/d/op9-g01-car-wide
