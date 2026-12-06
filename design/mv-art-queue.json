@@ -42957,11 +42957,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER BACKGROUND, wide cinematic view at blue-hour night: the monumental old wooden main gate (nagaya-mon style) of the same legendary grand Japanese estate, with a massive layered curved tile roof, heavy dark timber doors with black iron studs standing half open showing a glimpse of the lantern-lit garden and the glowing mansion inside; long white plaster walls with dark tile caps stretching away on both sides, giant black pines leaning over the wall, a big pale-pink weeping cherry peeking above; two tall stone lanterns and hanging paper lanterns glowing warm gold; a wide stone-paved approach in front, wet and reflective; across the lane, small ordinary houses of a quiet town. Empty scene: no people, no animals. No signboards, no letters, no logos."
     }
   ],
-  "redo": [
-    "mikiemv/d/bgm-garden",
-    "mikiemv/d/bgm-interior",
-    "mikiemv/d/bgm-gate"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/bgm-garden",
     "mikiemv/d/bgm-interior",
