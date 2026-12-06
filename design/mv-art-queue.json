@@ -45064,10 +45064,129 @@
         "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE SHOT on the sunny school rooftop at noon: SOUTA (the boy from the first reference: messy black hair, navy blazer, white shirt, red tie) sitting alone by the green fence, now wearing ROUND BLACK SUNGLASSES (the same ones from the second reference), holding a shiny SILVER envelope in both hands and staring down at it, quiet and moved, lips slightly parted. Wind in his hair, blue sky with white clouds, the town beyond the fence. Nobody else. No letters on the envelope."
+    },
+    {
+      "id": "mikiemv/d/s7-03-friendA-b",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s7-03-friendA.jpg",
+        "design/mv-art/out/mikiemv/d/s7-22-drink.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the girl, her face, pose, uniform and the cafe exactly the same, but replace the orange drink in her hands with a tall clear cup of the trendy layered drink: pink on top fading to purple and blue at the bottom, with a straw. No letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-06-hook-point-b",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-hook-point.jpg",
+        "design/mv-art/out/mikiemv/d/p1-06-monster.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP from above of an open sketchbook on a cafe table: on the page, a cute hand-drawn pencil-and-marker doodle of a sour-faced drink-cup MONSTER (the same character as in the second reference: a pink-to-blue layered cup with a grimacing face and a straw). A chrome hook enters from the top edge and its tip points at the drawing. Yui's two normal hands rest at the bottom edges of the sketchbook. Warm cafe light. No other letters. The chrome hook is the only unusual thing; any human hands are normal."
+    },
+    {
+      "id": "mikiemv/d/p1-06-mikie-back-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT in the cafe from the reference, early evening: two booths placed BACK TO BACK with one shared high backrest. In the near booth, YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits facing the camera drawing in a sketchbook, a tall clear cup of the trendy layered drink: pink on top fading to purple and blue at the bottom, with a straw almost untouched beside it. In the far booth directly behind her, back to back with her, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, floral skirt, sparkling necklace; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, her right leg ends in a big gunmetal drill, as in the gear reference) sits facing AWAY from Yui toward the window, only her head, sunglasses and shoulders visible above the shared backrest, speaking without turning around. Yui pauses, eyes going wide. Nobody else nearby. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/s7-17-mikieside-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/s7-24-mikiefront.jpg",
+        "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT in the cafe from the reference: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, floral skirt, sparkling necklace; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, her right leg ends in a big gunmetal drill, as in the gear reference) SITTING in the booth, turned halfway around over the high backrest to look at the girl behind her, one arm resting on top of the backrest, her face calm and deadpan behind her sunglasses, in three-quarter view. Warm early-evening cafe light, windows behind. She is the only person in frame. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/s7-14-sitdown-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT from the side of a small cafe table: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, floral skirt, sparkling necklace; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, her right leg ends in a big gunmetal drill, as in the gear reference) on the LEFT sliding into the chair ACROSS the table from YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) on the RIGHT, the two FACING EACH OTHER across the table. Yui, flustered, slams her sketchbook shut with both hands; a tall clear cup of the trendy layered drink: pink on top fading to purple and blue at the bottom, with a straw on the table between them. Warm early-evening cafe light, windows behind. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/s7-32-door-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM WIDE SHOT inside the cafe toward the glass entrance door: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, floral skirt, sparkling necklace; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, her right leg ends in a big gunmetal drill, as in the gear reference) walks out through the door with long strides, seen from behind, her drill leg mid-step, the evening street outside. In the foreground on the right, YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) remains SEATED at her table, looking after her, her sketchbook and a tall clear cup of the trendy layered drink: pink on top fading to purple and blue at the bottom, with a straw on the table. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/s7-03-friendA-b",
+    "mikiemv/d/p1-06-hook-point-b",
+    "mikiemv/d/p1-06-mikie-back-b",
+    "mikiemv/d/s7-17-mikieside-b",
+    "mikiemv/d/s7-14-sitdown-b",
+    "mikiemv/d/s7-32-door-b"
+  ],
   "only": [
-    "mikiemv/d/p1-05-18-souta-envelope"
+    "mikiemv/d/s7-03-friendA-b",
+    "mikiemv/d/p1-06-hook-point-b",
+    "mikiemv/d/p1-06-mikie-back-b",
+    "mikiemv/d/s7-17-mikieside-b",
+    "mikiemv/d/s7-14-sitdown-b",
+    "mikiemv/d/s7-32-door-b"
   ]
 }
