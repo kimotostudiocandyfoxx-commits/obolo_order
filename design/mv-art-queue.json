@@ -42690,14 +42690,262 @@
         "design/mv-art/out/mikiemv/d/bg-est-pond-night.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW costume design shot at blue-hour night in her estate garden by the koi pond, the lit mansion behind: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing a pink satin blouse, a huge diamond necklace and a black mini skirt with pink rose print (exactly as the THIRD reference), and over them a glossy black satin kimono-collar souvenir jacket (sukajan style) with wide sleeves, a large embroidered golden koi and pink cherry blossoms on it, sparkling stitching; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker), standing in a cool confident pose. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g01-gate",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g01-gate.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. She is MIKIE: she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g05-engawa",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g05-engawa-f.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. She is MIKIE: she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g07-snow",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g07-snow.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. She is MIKIE: she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g08-bench",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g08-bench.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. She is MIKIE: she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g10-rock",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g10-rock.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. She is MIKIE: she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g12-party",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g12-party.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. She is MIKIE: she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-b1-calendar",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-b1-calendar.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. She is MIKIE: she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker. On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, point on the ground. Only her LEFT foot has a white sneaker. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g02-bust",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g02-bust-f.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. Bust-up portrait of MIKIE, round black sunglasses. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g03-low",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g03-low-f.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. Bust-up portrait of MIKIE, round black sunglasses. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g04-bridge",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g04-bridge-f.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. Bust-up portrait of MIKIE, round black sunglasses. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g09-parasol",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g09-parasol-f.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "/tmp/mv-mikie-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. Bust-up portrait of MIKIE, round black sunglasses. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g11-necklace",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g11-necklace-f.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. Extreme close-up of the chest: the diamond necklace on the pink satin blouse, framed by the ivory haori collar with pink plum embroidery; face cut off at the nose, no hands. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op5-g00-aerial",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op3-g00-aerial-f.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the FIRST reference image: keep EXACTLY the same composition, camera angle, framing, pose, face, background and lighting, but replace her black rhinestone blazer with a long ivory-white silk HAORI with wide sleeves, embroidered with sparkling pink plum blossoms and gold branches, pink lining at the sleeves, exactly the garment worn in the SECOND reference image. Keep the pink satin blouse, the diamond necklace and the black rose-print skirt unchanged. High aerial night view of the estate; the one tiny woman on the red bridge now wears the ivory-white haori. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/op5-g01-gate",
+    "mikiemv/d/op5-g05-engawa",
+    "mikiemv/d/op5-g07-snow",
+    "mikiemv/d/op5-g08-bench",
+    "mikiemv/d/op5-g10-rock",
+    "mikiemv/d/op5-g12-party",
+    "mikiemv/d/op5-b1-calendar",
+    "mikiemv/d/op5-g02-bust",
+    "mikiemv/d/op5-g03-low",
+    "mikiemv/d/op5-g04-bridge",
+    "mikiemv/d/op5-g09-parasol",
+    "mikiemv/d/op5-g11-necklace",
+    "mikiemv/d/op5-g00-aerial"
+  ],
   "only": [
-    "mikiemv/d/op4-haori-a-crane",
-    "mikiemv/d/op4-haori-b-koi",
-    "mikiemv/d/op4-haori-c-wave",
-    "mikiemv/d/op4-haori-d-plum",
-    "mikiemv/d/op4-haori-e-sukajan"
+    "mikiemv/d/op5-g01-gate",
+    "mikiemv/d/op5-g05-engawa",
+    "mikiemv/d/op5-g07-snow",
+    "mikiemv/d/op5-g08-bench",
+    "mikiemv/d/op5-g10-rock",
+    "mikiemv/d/op5-g12-party",
+    "mikiemv/d/op5-b1-calendar",
+    "mikiemv/d/op5-g02-bust",
+    "mikiemv/d/op5-g03-low",
+    "mikiemv/d/op5-g04-bridge",
+    "mikiemv/d/op5-g09-parasol",
+    "mikiemv/d/op5-g11-necklace",
+    "mikiemv/d/op5-g00-aerial"
   ]
 }
