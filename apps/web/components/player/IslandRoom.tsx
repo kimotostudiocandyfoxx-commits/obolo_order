@@ -1,5 +1,7 @@
 "use client";
 
+import { FitText } from "./controls/FitText";
+import { STRIP_FADE } from "@/lib/player/stripFade";
 import type { HomeRel, HomeWork } from "@obolo/shared";
 import { shipSceneOf } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -334,12 +336,16 @@ export function IslandRoom({
                 </span>
                 {/* its shadow on the boards */}
                 <i className="pointer-events-none -mt-[6%] block h-[10%] w-[70%] rounded-[50%] bg-black/45 blur-[3px]" />
-                <span
-                  className="mt-1 block max-w-[190%] truncate text-center leading-tight text-white"
-                  style={{ fontSize: Math.max(12, Math.min(15, d * 0.17)), fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.04em", textShadow: `0 1px 3px #000, 0 0 8px #000, 0 0 12px ${tint(glow, 0.55)}`, opacity: front ? 1 : 0.85 }}
-                  data-testid="island-record-title"
-                >
-                  {w.title}
+                {/* client 2026-12-06 (M9): the title no wider than the record's own room on the pier (it shrinks, then an ellipsis) — no overlap with the next */}
+                <span className="mt-1 block" style={{ width: d * 1.18 }}>
+                  <FitText
+                    text={w.title ?? ""}
+                    max={Math.max(12, Math.min(15, d * 0.17))}
+                    min={9.5}
+                    className="text-center leading-tight text-white"
+                    style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.04em", textShadow: `0 1px 3px #000, 0 0 8px #000, 0 0 12px ${tint(glow, 0.55)}`, opacity: front ? 1 : 0.85 }}
+                    testId="island-record-title"
+                  />
                 </span>
               </button>
             );
@@ -398,19 +404,17 @@ export function IslandRoom({
       {strip && strip.people.length > 1 && (
         <div
           className="island-ui absolute z-30 flex gap-2 overflow-x-auto px-3 pb-1 transition-opacity duration-500"
-          style={{ left: 0, width: land ? areaW : size.w, top: `calc(max(12px, env(safe-area-inset-top)) + ${land ? 60 : 94}px)`, opacity: q ? 0 : 1, pointerEvents: q ? "none" : undefined, scrollbarWidth: "none" }}
+          style={{ left: 0, width: land ? areaW : size.w, top: `calc(max(12px, env(safe-area-inset-top)) + ${land ? 60 : 94}px)`, opacity: q ? 0 : 1, pointerEvents: q ? "none" : undefined, scrollbarWidth: "none", ...STRIP_FADE }}
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="island-strip"
         >
           {strip.people.map((p) => (
-            <button key={p.id} type="button" className={`flex w-[58px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => { if (p.id === personId) return; keepSong.current = true; strip.onPick(p.id); }} aria-current={p.id === personId} data-testid="island-strip-person">
+            <button key={p.id} type="button" className={`flex w-[62px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => { if (p.id === personId) return; keepSong.current = true; strip.onPick(p.id); }} aria-current={p.id === personId} data-testid="island-strip-person">
               <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${glow}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
                 {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
               </span>
-              {/* client 2026-12-05: long names (MIKIE⭐︎DRILL) on two lines, not cut to 「MIKIE★D…」 */}
-              <span className="line-clamp-2 w-full text-center text-[10px] leading-[1.15] break-all text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }}>
-                {p.mine ? "じぶん" : p.name}
-              </span>
+              {/* client 2026-12-06 (H10): the name on one line, shrinking to fit (MIKIE⭐︎DRILL, クロコパトラ) — never cut mid-word */}
+              <FitText text={p.mine ? "じぶん" : p.name} max={10.5} min={7.5} className="w-full text-center leading-[1.2] text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }} />
             </button>
           ))}
         </div>

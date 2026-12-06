@@ -41,8 +41,9 @@ import {
   type HomePerson,
 } from "@/lib/planetTemplate/people";
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
+import { uiScale } from "@/lib/planetTemplate/viewport";
 import { SAMPLE_OWN_FIGURE } from "@/lib/planetTemplate/sample";
-import { nameFont, shadesOf } from "@/lib/planetTemplate/saturn";
+import { nameFont, saturnStageTop, shadesOf } from "@/lib/planetTemplate/saturn";
 import {
   pinchGoes,
   PinchTracker,
@@ -412,12 +413,20 @@ export function PlanetTemplateHome({
           sh.style.opacity = b.shadow.o.toFixed(3);
         }
         const ne = nameEls.current.get(n);
+        const na = ne && motion.nameAt ? motion.nameAt(b, W, H) : null;
+        if (ne && na) {
+          // the name floats over every figure, its own size (not scaled with the figure)
+          ne.style.transform = `translate3d(${na.x.toFixed(1)}px,${na.y.toFixed(1)}px,0)`;
+          const f = `${na.font}px`;
+          if (ne.style.getPropertyValue("--nm-f") !== f) ne.style.setProperty("--nm-f", f);
+          if (ne.dataset.row !== String(b.row)) ne.dataset.row = String(b.row);
+        }
         if (b.drag) {
-          if (ne) ne.style.transform = el.style.transform;
+          if (ne && !na) ne.style.transform = el.style.transform;
           continue;
         }
         el.style.transform = transformOf(b);
-        if (ne) {
+        if (ne && !na) {
           ne.style.transform = el.style.transform;
           if (ne.dataset.row !== String(b.row)) ne.dataset.row = String(b.row);
         }
@@ -725,11 +734,14 @@ export function PlanetTemplateHome({
     );
 
   const box = coverBox(size.W, size.H);
+  const stageTop = planet === "saturn" ? saturnStageTop(size.W, size.H) : null;
   const vars = {
     "--accent": cfg.accent,
     "--open-scale": cfg.openLook.scale,
     "--open-blur": `${cfg.openLook.blur}px`,
     "--open-bright": cfg.openLook.bright,
+    // client 2026-12-06: the top bar, ▶, the pill and the hints by the screen's short side and shape (viewport.ts)
+    "--ui": uiScale(size.W, size.H),
   } as CSSProperties;
   const picOf = (p: HomePerson) => p.figure ?? cfg.standIn?.(p.id) ?? p.sprite;
   return (
@@ -769,7 +781,13 @@ export function PlanetTemplateHome({
     >
       {/* client 2026-12-06 (Mars): your place as a glowing pill in the top right corner, clear of the riders */}
       {!firstVisit && cfg.placeMark?.corner && (
-        <button type="button" className={s.placeCorner} onClick={() => openProfile(own.id)} aria-label={`${own.name}の場所`} data-testid="own-place">
+        <button
+          type="button"
+          className={`${s.placeCorner}${hasPlayShow(planet) ? ` ${s.placeUnderPlay}` : ""}`}
+          onClick={() => openProfile(own.id)}
+          aria-label={cfg.placeMark.label}
+          data-testid="own-place"
+        >
           {cfg.placeMark.label}
         </button>
       )}
@@ -779,6 +797,8 @@ export function PlanetTemplateHome({
           width: box.w,
           height: box.h,
           backgroundImage: `url(${cfg.art.home})`,
+          // client 2026-12-06 (H2): Saturn sideways — the record's back half under the floor, not below the screen
+          ...(stageTop != null ? { top: stageTop + box.h / 2 } : {}),
         }}
       >
         {!firstVisit && !cfg.placeMark?.corner && (
@@ -790,7 +810,7 @@ export function PlanetTemplateHome({
               top: `${cfg.place.y * 100}%`,
             }}
             onClick={() => openProfile(own.id)}
-            aria-label={`${own.name}の場所`}
+            aria-label={cfg.placeMark?.label ?? `${own.name}の場所`}
             data-testid="own-place"
           >
             {cfg.placeMark && <span className={s.placeLabel}>{cfg.placeMark.label}</span>}
@@ -905,7 +925,7 @@ export function PlanetTemplateHome({
                     </span>
                   )}
                 </>
-              ) : motion.kind === "sail" ? null : (
+              ) : motion.kind === "sail" || motion.nameAt ? null : (
                 (() => {
                   const nc = hooks.nameColour?.(st.person) ?? null;
                   return (
@@ -968,6 +988,44 @@ export function PlanetTemplateHome({
                     </span>
                   )}
                 </div>
+              </div>
+            );
+          })}
+        {/* client 2026-12-06 (Mars rules on every planet): each name on its own top layer, readable at every size — a tap opens the profile */}
+        {motion.nameAt &&
+          crowd.seats.map((st) => {
+            const b = mo.current.get(st.n);
+            const na = b ? motion.nameAt!(b, size.W, size.H) : null;
+            const nc = hooks.nameColour?.(st.person) ?? null;
+            return (
+              <div
+                key={`nf-${st.n}`}
+                ref={(el) => {
+                  if (el) nameEls.current.set(st.n, el);
+                  else nameEls.current.delete(st.n);
+                }}
+                className={s.nmFloat}
+                data-row={b?.row ?? motion.slotRow(st.slot)}
+                style={{
+                  transform: na ? `translate3d(${na.x}px,${na.y}px,0)` : undefined,
+                  visibility: opened?.seatN === st.n ? "hidden" : undefined,
+                  ...(na ? { "--nm-f": `${na.font}px` } : {}),
+                  ...(nc ? { "--nm-c": nc } : {}),
+                } as CSSProperties}
+              >
+                <button
+                  type="button"
+                  className={nc ? `${s.nmPlate} ${s.nmPlateGlow}` : s.nmPlate}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openProfile(st.person.id);
+                  }}
+                  aria-label={`${st.person.name}のプロフィール`}
+                  data-testid={nc ? "home-name" : "home-name-plate"}
+                >
+                  <span className={s.nmText}>{st.person.name}</span>
+                </button>
               </div>
             );
           })}

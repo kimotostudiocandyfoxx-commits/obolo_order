@@ -33,16 +33,37 @@ export interface Floor {
   ry: number;
   W: number;
   H: number;
+  /** client 2026-12-06 (M7, H1): the kororins' size on this screen (bigger than the prototype's; an iPad ≈ 1.7×) */
+  k?: number;
+}
+/** a kororin's scale on a W×H screen: a phone 1.25× the prototype's, an iPad more, a small Android still easy to tap */
+export const kororinScale = (W: number, H: number): number =>
+  W > H ? clamp(H / 390, 0.8, 1.8) * 1.12 : clamp(Math.min(W / 390, H / 844), 0.85, 1.8) * 1.25;
+/**
+ * client 2026-12-06 (H2): a phone turned sideways — the 9:16 picture covering a wide screen puts the record below the
+ * screen (only two kororins showed). Sideways the floor is the screen's lower part instead, and the picture is moved so
+ * the record's back half lies under it (the stage's `top`, saturnStageTop)
+ */
+export const SATURN_LAND_FLOOR = { cx: 0.5, cy: 0.68, rx: 0.43, ry: 0.27 } as const;
+/** sideways: the record's back edge (picture y 0.5135) at 40% of the screen's height (the stage's top, px) */
+export function saturnStageTop(W: number, H: number): number | null {
+  if (W <= H) return null;
+  const bh = 16 * Math.max(W / 9, H / 16);
+  return H * 0.4 - (REC.cy - REC.ry) * bh;
 }
 /** a record floor on a 9:16 picture (fractions): the home's REC, or a plaza's landed scene (06) */
 export type FloorRec = { cx: number; cy: number; rx: number; ry: number };
 export function floorOf(W: number, H: number, rec: FloorRec = REC): Floor {
+  if (W > H && rec === REC) {
+    const L = SATURN_LAND_FLOOR;
+    return { cx: L.cx * W, cy: L.cy * H, rx: L.rx * W, ry: L.ry * H, W, H, k: kororinScale(W, H) };
+  }
   const k = Math.max(W / 9, H / 16);
   const bw = 9 * k;
   const bh = 16 * k;
   const x0 = (W - bw) / 2;
   const y0 = (H - bh) / 2;
-  return { cx: x0 + rec.cx * bw, cy: y0 + rec.cy * bh, rx: rec.rx * bw, ry: rec.ry * bh, W, H };
+  return { cx: x0 + rec.cx * bw, cy: y0 + rec.cy * bh, rx: rec.rx * bw, ry: rec.ry * bh, W, H, k: rec === REC ? kororinScale(W, H) : 1 };
 }
 
 /** the size by depth: the back of the record (gz −1) 0.58×, the front (gz +1) 1.18× */
@@ -96,8 +117,10 @@ export function keepInside(st: FloorState, f: Floor): void {
     st.vgz *= -0.4;
   }
   const sx = f.cx + st.gx * f.rx;
-  const lo = f.W * 0.05 + st.R * 0.6;
-  const hi = f.W * 0.95 - st.R * 0.6;
+  // client 2026-12-06: the whole ball on the screen (its drawn half-width at this depth, not 0.6 R — one was cut at the edge)
+  const half = st.R * depthScale(st.gz) * (f.k ?? 1);
+  const lo = f.W * 0.03 + half;
+  const hi = f.W * 0.97 - half;
   if (sx < lo) {
     st.gx = (lo - f.cx) / f.rx;
     st.vgx = Math.abs(st.vgx) * 0.4;
@@ -167,7 +190,7 @@ export function pushApart(p: FloorState, q: FloorState, f: Floor, pHeld = false,
   const dx = (q.gx - p.gx) * f.rx;
   const dz = (q.gz - p.gz) * f.ry * PUSH_DEPTH;
   const d = Math.hypot(dx, dz) || 1;
-  const m = (p.R * sp + q.R * sq) * 0.95;
+  const m = (p.R * sp + q.R * sq) * 0.95 * (f.k ?? 1);
   if (d >= m || Math.abs(p.h - q.h) >= (p.R + q.R) * 0.6) return false;
   const o = (m - d) / 2;
   const nx = dx / d;
@@ -195,7 +218,7 @@ export function springStep(st: FloorState, dt: number): void {
 /** its shadow on the floor under it: smaller and fainter the higher it is (px) */
 export function shadowOf(f: Floor, st: FloorState): { x: number; y: number; w: number; o: number } {
   const g = toScreen(f, st.gx, st.gz, 0);
-  const w = st.R * 2 * g.s * (1 - Math.min(0.5, st.h / 400));
+  const w = st.R * 2 * g.s * (f.k ?? 1) * (1 - Math.min(0.5, st.h / 400));
   return { x: g.x - w / 2, y: g.y - w * 0.12, w, o: 0.45 * (1 - Math.min(0.7, st.h / 300)) };
 }
 
@@ -207,9 +230,9 @@ const rowOf = (gz: number): 0 | 1 | 2 => (gz < -1 / 3 ? 0 : gz < 1 / 3 ? 1 : 2);
 function place(b: Body, f: Floor): void {
   const st = b.floor!;
   const P = toScreen(f, st.gx, st.gz, st.h);
-  const k = st.R / RADIUS_BASE;
+  const k = (st.R / RADIUS_BASE) * (f.k ?? 1);
   b.x = P.x;
-  b.y = P.y - st.R * P.s * 0.7;
+  b.y = P.y - st.R * P.s * 0.7 * (f.k ?? 1);
   b.size = P.s * k;
   const s = clamp(st.ws, -0.16, 0.16) + (st.h < 1 ? Math.sin(b.t * 2.4 + b.i) * 0.02 : 0);
   b.qx = 1 + s;
@@ -276,7 +299,7 @@ export function floorMotionOn(rec: FloorRec, max: number = HOME_MAX): FigureMoti
     st.gz = g.gz;
     st.h = 0;
     st.vh = 0;
-    b.size = depthScale(st.gz) * (st.R / RADIUS_BASE);
+    b.size = depthScale(st.gz) * (st.R / RADIUS_BASE) * (f.k ?? 1);
     b.z = 95;
     b.shadow = shadowOf(f, st);
   },

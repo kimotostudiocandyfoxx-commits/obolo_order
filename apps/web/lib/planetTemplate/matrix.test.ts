@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { marsSpotBox } from './marsSky';
+import { harbourBox } from './mercury';
+import { SCREENS, TOP_BAR_PX, uiScale } from './viewport';
+
+type Box = { l: number; r: number; t: number; b: number };
+const hits = (a: Box, b: Box, m = 0) => a.l - m < b.r && b.l - m < a.r && a.t - m < b.b && b.t - m < a.b;
+
+/** client 2026-12-06 (「どの形のスマホでもいい感じに」): Mars and Mercury on every phone shape, upright and sideways */
+describe('Mars and Mercury homes across every phone shape', () => {
+  for (const [name, W, H] of SCREENS) {
+    it(`Mars ${name} ${W}×${H}: no nearer rider over a farther face or name; faces under the top bar; names on screen`, () => {
+      const px = Array.from({ length: 8 }, (_, i) => marsSpotBox(i, W, H)).map((b) => ({
+        row: b.row,
+        all: { l: b.l * W, r: b.r * W, t: b.t * H, b: b.b * H },
+        face: { l: b.face.l * W, r: b.face.r * W, t: b.face.t * H, b: b.face.b * H },
+        name: { l: b.name.l * W, r: b.name.r * W, t: b.name.t * H, b: b.name.b * H },
+      }));
+      for (const [i, a] of px.entries()) {
+        // under the 火星 logo (top left) and the マイシアター pill (top right); the top middle is open sky
+        const k = uiScale(W, H);
+        if (a.face.l < 150 * k || a.face.r > W - 170 * k) expect(a.face.t, `${i} face under the bar`).toBeGreaterThanOrEqual(TOP_BAR_PX * k * 0.8);
+        expect(a.name.b, `${i} name on screen`).toBeLessThanOrEqual(H);
+        for (const [j, b] of px.entries())
+          if (i !== j && a.row > b.row) {
+            expect(hits(a.all, b.face, 2), `${i} over face ${j}`).toBe(false);
+            expect(hits(a.all, b.name), `${i} over name ${j}`).toBe(false);
+          }
+      }
+    });
+    it(`Mercury ${name} ${W}×${H}: every boat on screen`, () => {
+      for (let i = 0; i < 8; i++) {
+        const b = harbourBox(i, W, H);
+        expect(b.l, `${i} left`).toBeGreaterThanOrEqual(-4);
+        expect(b.r, `${i} right`).toBeLessThanOrEqual(W + 4);
+        expect(b.b, `${i} bottom`).toBeLessThanOrEqual(H);
+      }
+    });
+  }
+});

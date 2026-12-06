@@ -15,7 +15,7 @@ import { GestureHint, useGestures } from './useGestures';
 import { bookTextStep, BOOK_TEXT_SIZES } from '@/lib/player/gestures';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
-const SIGN_MS = 1600;
+const SIGN_MS = 2200;
 
 /** a game to play (the home's own loader, else GET /moon/games/:id, else the Moon's demo game made from its title) */
 export async function placeGame(w: HomeWork): Promise<GameView> {
@@ -107,9 +107,25 @@ export function Place({
           {def.kind === 'radio' && <RadioStation planet={planet} list={list} maker={maker} name={name} accent={glow} onBack={onBack} />}
           {def.kind === 'game' && <GameCenter planet={planet} list={list} name={name} game={game ?? placeGame} glow={glow} onBack={onBack} />}
           {def.kind === 'book' && <Library planet={planet} list={list} name={name} glow={glow} onBack={onBack} />}
+          {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
           {sign && (
-            <div className="pointer-events-none absolute inset-x-0 top-1/2 z-[20] -translate-y-1/2 bg-black/55 py-4 text-center text-[22px] font-black text-white" style={{ animation: 'placeSign .6s ease-out both', textShadow: `0 0 16px ${glow}, 0 2px 6px #000` }} data-testid="place-sign">
-              {name}
+            <div className="pointer-events-none absolute inset-x-0 z-[20] flex justify-center" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 58px)' }} data-testid="place-sign">
+              <div
+                className="max-w-[86vw] truncate rounded-full px-5 py-1.5 text-center text-[15px] text-white"
+                style={{
+                  fontFamily: MAGIC_SERIF,
+                  fontWeight: 800,
+                  letterSpacing: '0.18em',
+                  background: 'linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03)), rgba(8,8,22,.55)',
+                  border: `1px solid ${glowTint(glow, 0.6)}`,
+                  boxShadow: `0 0 18px ${glowTint(glow, 0.35)}, inset 0 0 10px rgba(255,255,255,.08)`,
+                  backdropFilter: 'blur(8px)',
+                  textShadow: `0 0 12px ${glow}, 0 1px 4px #000`,
+                  animation: `placeMarquee ${SIGN_MS}ms ease both`,
+                }}
+              >
+                {name}
+              </div>
             </div>
           )}
         </>
@@ -121,6 +137,7 @@ export function Place({
 
 const PLACE_CSS = `
 @keyframes placeSign{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.2em}}
+@keyframes placeMarquee{0%{opacity:0;transform:translateY(-8px)}14%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 @keyframes tripRise{from{transform:translateY(-40%)}to{transform:translateY(40%)}}
 @keyframes tripUp{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-320%) scale(.25);opacity:0}}
 @keyframes tripDown{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,260%) scale(.35);opacity:0}}
@@ -179,9 +196,7 @@ function Trip({ planet, ms, figure, onSkip }: { planet: PlacePlanet; ms: number;
         <div aria-hidden className="absolute inset-0 bg-[#0a1430]" />
         {def.tripPic && <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${def.tripPic})`, backgroundSize: 'cover', backgroundPosition: 'center', animation: `doorZoom ${t} cubic-bezier(.6,0,.9,.6) both` }} />}
         {dots(30, 7).map((b, i) => (
-          <span key={i} aria-hidden className="absolute top-0 text-white/80" style={{ left: `${b.x}%`, fontSize: b.s, animation: `snow ${ms * 1.2}ms ${b.d * ms * 0.3}ms linear both` }}>
-            ❄
-          </span>
+          <span key={i} aria-hidden className="absolute top-0 rounded-full bg-white/80" style={{ left: `${b.x}%`, width: b.s * 0.45, height: b.s * 0.45, boxShadow: '0 0 6px rgba(255,255,255,.8)', animation: `snow ${ms * 1.2}ms ${b.d * ms * 0.3}ms linear both` }} />
         ))}
         <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 50%, #ffe9b8 0%, rgba(255,233,184,.6) 30%, transparent 70%)', animation: `doorGlow ${t} ease-in both` }} />
       </>
@@ -381,7 +396,7 @@ function Library({ planet, list, name, glow, onBack }: { planet: PlacePlanet; li
         {p.voice && <audio key={`${now.id}-${page}`} src={p.voice} autoPlay />}
       </div>
       {g.hearts}
-      <GestureHint id="library" text="左右でページをめくる・2本指で文字を大きく" bottom="22%" />
+      <GestureHint id="library" text="左右でページをめくる・2本指で文字を大きく" />
       {list.length > 1 && (
         <div className="pb-safe absolute inset-x-0 bottom-0 z-[5] flex gap-2 overflow-x-auto px-4 pb-4 pt-2" data-testid="library-shelf">
           {list.map((w, i) => (

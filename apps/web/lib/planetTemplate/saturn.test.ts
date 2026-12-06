@@ -28,6 +28,8 @@ import {
   shadowOf,
   stageBox,
   throwOf,
+  kororinScale,
+  saturnStageTop,
   toGround,
   toScreen,
   zOf,
@@ -110,14 +112,37 @@ describe('04 §1 the record floor (startSim3D, M-R308)', () => {
     expect(sx).toBeLessThanOrEqual(W * 0.95);
     expect(sx).toBeGreaterThanOrEqual(W * 0.05);
   });
+  it('client 2026-12-06 (M7, H1, H2): bigger kororins, by the screen; sideways the floor is the screen\'s lower part (all eight on screen)', () => {
+    expect(kororinScale(390, 844)).toBeCloseTo(1.25, 2);
+    expect(kororinScale(1024, 1366)).toBeGreaterThan(1.9);
+    expect(kororinScale(360, 640)).toBeGreaterThanOrEqual(0.85 * 1.25 - 1e-9);
+    for (const [w, h] of [[844, 390], [667, 375], [1366, 1024], [800, 360]] as const) {
+      const fl = floorOf(w, h);
+      const bs = Array.from({ length: 8 }, (_, n) => floorMotion.spawn(n, n, w, h));
+      for (let k = 0; k < 300; k++) {
+        for (const b of bs) floorMotion.step(b, 1 / 60, w, h);
+        floorMotion.settle!(bs, 1 / 60, w, h);
+      }
+      for (const b of bs) {
+        expect(b.x).toBeGreaterThan(0);
+        expect(b.x).toBeLessThan(w);
+        // the ball (58 px × size) wholly under the top bar and over the bottom
+        expect(b.y - 29 * b.size).toBeGreaterThan(70);
+        expect(b.y + 29 * b.size).toBeLessThan(h);
+      }
+      expect(fl.cy + fl.ry * 0.86).toBeLessThan(h);
+      expect(saturnStageTop(w, h)).not.toBeNull();
+    }
+    expect(saturnStageTop(390, 844)).toBeNull();
+  });
   it('pushing: two on one spot move apart; the near pair needs more room (screen size); one in the air passes; a held one stays', () => {
     const a = st({ gx: 0, gz: 0.5 });
     const b = st({ gx: 0.02, gz: 0.5 });
     expect(pushApart(a, b, f)).toBe(true);
     expect(a.gx).toBeLessThan(0);
     expect(b.gx).toBeGreaterThan(0.02);
-    // near vs far: the same floor gap is "touching" at the front but not at the back
-    const gap = 0.14;
+    // near vs far: the same floor gap is "touching" at the front but not at the back (client 2026-12-06: bigger kororins, f.k)
+    const gap = 0.14 * (f.k ?? 1);
     expect(pushApart(st({ gx: 0, gz: 0.9 }), st({ gx: gap, gz: 0.9 }), f)).toBe(true);
     expect(pushApart(st({ gx: 0, gz: -0.9 }), st({ gx: gap, gz: -0.9 }), f)).toBe(false);
     expect(pushApart(st({ gx: 0 }), st({ gx: 0.01, h: 200 }), f)).toBe(false);
@@ -152,8 +177,8 @@ describe('04 §1 the record floor (startSim3D, M-R308)', () => {
     }
     for (const b of bs) {
       const s = b.floor!;
-      expect(b.size / (s.R / 29)).toBeGreaterThanOrEqual(0.58 - 1e-9);
-      expect(b.size / (s.R / 29)).toBeLessThanOrEqual(1.18 + 1e-9);
+      expect(b.size / (s.R / 29) / (f.k ?? 1)).toBeGreaterThanOrEqual(0.58 - 1e-9);
+      expect(b.size / (s.R / 29) / (f.k ?? 1)).toBeLessThanOrEqual(1.18 + 1e-9);
       expect(b.z).toBe(zOf(s.gz));
       expect(b.shadow).not.toBeNull();
     }

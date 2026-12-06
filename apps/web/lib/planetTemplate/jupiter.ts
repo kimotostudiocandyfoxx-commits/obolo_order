@@ -101,10 +101,12 @@ export interface ScrollLayout {
  */
 export function scrollLayout(k: Kakejiku, W: number, H: number): ScrollLayout {
   const [bx, by, bw, bh] = k.box;
-  const width = (ART_WIDTH / bw) * W;
+  // client 2026-12-06 (M3): sideways the art fits the height (the whole art, centred) — not 95% of the width, cut off
+  const land = W > H;
+  const aw = land ? Math.min(ART_WIDTH * W, 0.84 * H) : ART_WIDTH * W;
+  const width = aw / bw;
   const sh = width * k.ar;
-  const aw = ART_WIDTH * W;
-  const top = ART_TOP * H - (by * sh + (bh * sh - aw) / 2);
+  const top = (land ? (H - aw) / 2 : ART_TOP * H) - (by * sh + (bh * sh - aw) / 2);
   return { width, top, art: { left: bx * 100, top: (by + (bh - bw / k.ar) / 2) * 100, width: bw * 100, height: (bw / k.ar) * 100 } };
 }
 

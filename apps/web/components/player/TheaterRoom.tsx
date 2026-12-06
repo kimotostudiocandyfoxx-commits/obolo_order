@@ -1,5 +1,7 @@
 "use client";
 
+import { FitText } from "./controls/FitText";
+import { STRIP_FADE } from "@/lib/player/stripFade";
 import type { HomeWork } from "@obolo/shared";
 import { marsColourHex, marsColourOf } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -736,18 +738,17 @@ export function TheaterRoom({
       {strip && strip.people.length > 1 && (
         <div
           className="absolute z-30 flex gap-2 overflow-x-auto px-3 pb-1 transition-opacity duration-500"
-          style={{ left: 0, width: land ? areaW : size.w, top: `calc(max(12px, env(safe-area-inset-top)) + ${land ? 44 : 58}px)`, opacity: now ? 0 : 1, pointerEvents: now ? "none" : undefined, scrollbarWidth: "none" }}
+          style={{ left: 0, width: land ? areaW : size.w, top: `calc(max(12px, env(safe-area-inset-top)) + ${land ? 44 : 58}px)`, opacity: now ? 0 : 1, pointerEvents: now ? "none" : undefined, scrollbarWidth: "none", ...STRIP_FADE }}
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="theater-strip"
         >
           {strip.people.map((p) => (
-            <button key={p.id} type="button" className={`flex w-[58px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="theater-strip-person">
+            <button key={p.id} type="button" className={`flex w-[62px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="theater-strip-person">
               <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${GLOW}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(GLOW, 0.6)}` : undefined }}>
                 {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
               </span>
-              <span className="line-clamp-2 w-full text-center text-[10px] leading-[1.15] break-all text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }}>
-                {p.mine ? "じぶん" : p.name}
-              </span>
+              {/* client 2026-12-06 (H10): the name on one line, shrinking to fit (MIKIE⭐︎DRILL, クロコパトラ) — never cut mid-word */}
+              <FitText text={p.mine ? "じぶん" : p.name} max={10.5} min={7.5} className="w-full text-center leading-[1.2] text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }} />
             </button>
           ))}
         </div>

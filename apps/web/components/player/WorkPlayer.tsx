@@ -204,7 +204,8 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
   const accentC = accent ?? '#cdb8ff';
   const pill: CSSProperties = { fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.1em', background: 'rgba(255,255,255,.08)', border: `1px solid ${glowTint(accentC, 0.55)}`, boxShadow: `0 0 12px ${glowTint(accentC, 0.3)}, inset 0 0 8px rgba(255,255,255,.08)`, backdropFilter: 'blur(8px)' };
   const sq = lay.square;
-  const titleSize = Math.max(16, Math.min(28, (lay.a ? Math.min(lay.a.w, 600) : 390) / 14));
+  // client 2026-12-06 (M5): sideways the title band is narrow but tall — the title larger there (it used to be 16 px at the edge)
+  const titleSize = lay.orient === 'landscape' && lay.a ? Math.max(18, Math.min(30, lay.a.w / 8.5)) : Math.max(16, Math.min(28, (lay.a ? Math.min(lay.a.w, 600) : 390) / 14));
 
   return (
     <div
@@ -235,7 +236,12 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pic} alt="" draggable={false} className="relative h-full w-full object-contain" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-5xl">🎬</div>
+          <div className="flex h-full w-full items-center justify-center" aria-hidden>
+            <svg viewBox="0 0 24 24" className="h-14 w-14 opacity-60" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round">
+              <rect x="3" y="8" width="18" height="12" rx="2" />
+              <path d="M3 8l2.5-4 4 1-2.5 4M9.5 5l4 1-2.5 4M15.5 6.5l4 1-2.5 3" />
+            </svg>
+          </div>
         )}
       </div>
       {audio && <audio ref={aud} src={audio} onEnded={end} onTimeUpdate={(e) => setSec(e.currentTarget.currentTime)} />}

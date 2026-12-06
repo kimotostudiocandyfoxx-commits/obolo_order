@@ -153,7 +153,13 @@ const HINT_MS = 3400;
  * 「はじめての人への教え方」: the first time a screen opens (per `id`, on this device), one short line about its gestures,
  * then never again. Nothing is shown when the device cannot remember (private window): better none than every time.
  */
-export function GestureHint({ id, text, bottom = '18%', top, left, times = 1, delayMs = 0, compact = false }: { id: string; text: string; bottom?: string; top?: string; /** the hint's centre (default: the middle of the screen) */ left?: string; times?: number; delayMs?: number; /** smaller letters (a busy screen: the Mercury ship) */ compact?: boolean }) {
+/**
+ * client 2026-12-06 (M1): one shared place for the first-time hint — the band just under the top bar (under ← and the
+ * title, over the top of the content for 3 s; never over the middle of the art or the controls at the bottom). A screen
+ * with a row of people there gives its own `top` / `bottom`.
+ */
+export const HINT_TOP_SLOT = 'calc(env(safe-area-inset-top, 0px) + 56px)';
+export function GestureHint({ id, text, bottom, top = bottom ? undefined : HINT_TOP_SLOT, left, times = 1, delayMs = 0, compact = false }: { id: string; text: string; bottom?: string; top?: string; /** the hint's centre (default: the middle of the screen) */ left?: string; times?: number; delayMs?: number; /** smaller letters (a busy screen: the Mercury ship) */ compact?: boolean }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const key = `obolo.hint.${id}`;

@@ -82,6 +82,21 @@ export interface PlanetTemplateConfig {
   sky: { sea: string; me: string } | null;
 }
 
+/**
+ * client 2026-12-06 (惑星の UI を火星の水準に, H5 / L2): your place on every planet is the glass pill in the top right
+ * corner (no empty ring over the art), named as the rooms are (lib/player/rooms.ts, the story's words)
+ */
+export const OWN_PLACE: Record<HomePlanet, string> = {
+  saturn: 'マイレコード',
+  jupiter: 'マイアトリエ',
+  uranus: 'マイショップ',
+  mercury: 'マイアイランド',
+  mars: 'マイシアター',
+  venus: 'マイラジオ局',
+  pluto: 'マイ図書館',
+  neptune: 'マイゲームセンター',
+};
+
 /** the prototype's places (G5[pl].home, JTREE, MHOUSE, the record's label) */
 const PLACE: Record<HomePlanet, [number, number]> = {
   saturn: [0.72, 0.52],
@@ -120,7 +135,7 @@ const skyOf = (p: HomePlanet) => ({ sea: `/planets/continents/${p}/sea.webp`, me
 const OWN: Partial<Record<HomePlanet, Partial<Omit<PlanetTemplateConfig, 'planet'>>>> = {
   ...Object.fromEntries(FIVE_PLANETS.map((p) => [p, fiveOwn(p)])),
   // client 2026-12-05 (火星の作り直し phase 2): eight UFOs hover in the open sky, clear of the painted ring stages (marsSky.ts)
-  mars: { ...fiveOwn('mars'), motion: marsSkyMotion(), allowed: marsSky, placeMark: { label: 'マイシアター', corner: true } },
+  mars: { ...fiveOwn('mars'), motion: marsSkyMotion(), allowed: marsSky },
   // 03 木星: the butterflies drift on JSLOT (the template's own); an art opens with a deep zoom (zoomart); ▶ is the porch at night
   jupiter: {
     openLook: { scale: 1.65, blur: 5, bright: 0.55 },
@@ -137,7 +152,6 @@ const OWN: Partial<Record<HomePlanet, Partial<Omit<PlanetTemplateConfig, 'planet
     openLook: { scale: 1.65, blur: 5, bright: 0.55 },
     play: { path: PIER_PATH, untilDone: true, night: true, fireworks: true, fireflies: false, dance: MHOUSE, danceAs: 'dance', doneLine: ALL_HEARD },
     sky: skyOf('mercury'),
-    placeMark: { label: 'じぶんの島' },
   },
   // 04 土星: not the rows — eight kororins hop on the record floor with depth (your own among them); a tap pops one where
   // it is (the home stays); ▶ you fall onto the record and the kororins ride its groove (the first talks at ~2.3 s)
@@ -171,6 +185,7 @@ export function templateConfig(planet: HomePlanet, over: Partial<Omit<PlanetTemp
     holdMs: planet === 'mars' ? PLAY_HOLD_MS.long : PLAY_HOLD_MS.default,
     play: { path: DEFAULT_PLAY_PATH, untilDone: false, night: false, fireworks: false, fireflies: false, dance: null, danceAs: 'dance', doneLine: null },
     sky: null,
+    placeMark: { label: OWN_PLACE[planet], corner: true },
     ...OWN[planet],
     ...over,
   };

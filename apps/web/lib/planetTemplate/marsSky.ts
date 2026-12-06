@@ -33,18 +33,20 @@ export const MARS_BOB_PX = 7;
 export const MARS_DRIFT_PX = 8;
 
 /** in landscape the sky is wide and low: three columns of a far one over a mid one (left, middle, right), the two near ones between them */
+// client 2026-12-06 (every phone shape): the far row a little lower and smaller, its faces clear of the 火星 logo and the
+// マイシアター pill (both grow with the screen now), the middle row a little lower so it still never covers their names
 export const MARS_SPOTS_LAND: readonly MarsSpot[] = [
-  [0.15, 0.31, 0.8, 0],
-  [0.5, 0.29, 0.8, 0],
-  [0.85, 0.31, 0.8, 0],
-  [0.15, 0.72, 1.1, 1],
-  [0.5, 0.705, 1.1, 1],
-  [0.85, 0.72, 1.1, 1],
+  [0.15, 0.335, 0.72, 0],
+  [0.5, 0.315, 0.72, 0],
+  [0.85, 0.335, 0.72, 0],
+  [0.15, 0.735, 1.1, 1],
+  [0.5, 0.72, 1.1, 1],
+  [0.85, 0.735, 1.1, 1],
   [0.31, 0.69, 1.5, 2],
   [0.69, 0.69, 1.5, 2],
 ];
 /** a rider's scale on this screen: a phone's (harbourScale) in portrait; in landscape by the height (a phone turned: ≈ 0.8) */
-export const riderScale = (W: number, H: number): number => (W > H ? clamp(H / 480, 0.6, 1.25) : harbourScale(W, H));
+export const riderScale = (W: number, H: number): number => (W > H ? clamp(Math.min(H / 480, W / 1000), 0.6, 1.9) : harbourScale(W, H));
 
 const spot = (slot: number, W = 390, H = 844) => {
   const all = W > H ? MARS_SPOTS_LAND : MARS_SPOTS;
@@ -95,7 +97,8 @@ export function marsSkyMotion(): FigureMotion {
       if (b.drag) return;
       // the screen turned (or was first measured after the spawn): back to its spot of this orientation, unless moved by hand
       const m = b as typeof b & { slot?: number; land?: boolean; moved?: boolean };
-      if (m.slot !== undefined && !m.moved && m.land !== W > H) {
+      // client 2026-12-06 (every phone shape): also when the screen's size changes its scale (first measured on an iPad)
+      if (m.slot !== undefined && !m.moved && (m.land !== W > H || Math.abs(spot(m.slot, W, H)[2] * riderScale(W, H) - b.size) > 0.001)) {
         const [x, y, size, row] = spot(m.slot, W, H);
         Object.assign(m, { cx: x, cy: y, size: size * riderScale(W, H), row, land: W > H });
       }

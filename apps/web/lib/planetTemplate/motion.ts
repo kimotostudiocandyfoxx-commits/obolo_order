@@ -1,4 +1,5 @@
-import { anywhere, clamp, dropAt, HOME_MAX, JSLOT, lerpPts, swayAt, type AllowedArea } from './layout';
+import { clamp, lerpPts, type AllowedArea } from './layout';
+import { centreForFeet, feetOf, figScale, nameFontPx, ROW_MAX, rowArea, rowSizeAt, rowSpot } from './rows';
 
 /**
  * How a planet's figures move — the template's per-planet layout (handoff 01 3-1 / 3-2). Every planet but Mercury: the
@@ -78,6 +79,11 @@ export interface FigureMotion {
   drag?(b: Body, W: number, H: number): void;
   /** a beat of the music on ▶ (Saturn's club: the kororins hop on it); none: the music does not move them */
   beat?(b: Body, beat: number): void;
+  /**
+   * client 2026-12-06: the names on their own top layer (never hidden by a nearer figure), not scaled with the figure —
+   * where a figure's name stands (px: its centre across, its top) and its type size on this screen
+   */
+  nameAt?(b: Body, W: number, H: number): { x: number; y: number; font: number };
 }
 
 const body = (o: Partial<Body>): Body => ({
@@ -106,35 +112,71 @@ const body = (o: Partial<Body>): Body => ({
   ...o,
 });
 
-const slotJ = (i: number) => JSLOT[((i % JSLOT.length) + JSLOT.length) % JSLOT.length];
-
-/** the common template: JSLOT, drifting around each place (the prototype's G5 / Jupiter step()) */
+/**
+ * the common template (Jupiter, Venus, Uranus, Pluto, Neptune). Client 2026-12-06: Mars's rules on every shape of
+ * phone (lib/planetTemplate/rows.ts) — three rows sized to the screen, a gentle drift on each spot (small enough that a
+ * nearer figure never comes over a farther one's face or name), back to its spot when the screen turns
+ */
+type RowBody = Body & { slot?: number; land?: boolean; moved?: boolean };
+const placeRow = (b: RowBody, slot: number, W: number, H: number) => {
+  const [x, feet, size, row] = rowSpot(slot, W, H);
+  const k = size * figScale(W, H);
+  b.cx = x;
+  b.cy = centreForFeet(feet * H, k) / H;
+  b.size = k;
+  b.row = row;
+  b.land = W > H;
+};
 export const driftMotion: FigureMotion = {
   kind: 'drift',
-  max: HOME_MAX,
-  slotRow: (slot) => slotJ(slot)[5],
-  slotSize: (slot) => slotJ(slot)[2],
+  max: ROW_MAX,
+  slotRow: (slot) => rowSpot(slot)[3],
+  slotSize: (slot) => rowSpot(slot)[2],
   spawn(slot, n, W, H) {
-    const S = slotJ(slot);
+    const b: RowBody = body({ i: n });
+    placeRow(b, slot, W, H);
+    b.slot = slot;
     // they fly in from either side
-    return body({ cx: S[0], cy: S[1], size: S[2], row: S[5], sx: S[3], sy: S[4], x: W * (n % 2 ? 1.1 : -0.1), y: H * 0.6, i: n });
+    b.x = W * (n % 2 ? 1.1 : -0.1);
+    b.y = b.cy * H;
+    return b;
   },
-  step(b, dt, W, H) {
-    b.t += dt;
-    const sw = swayAt(b.t, b.i, b.sx, b.sy, W, H);
-    b.x += (b.cx * W + sw.dx - b.x) * Math.min(1, dt * 3);
-    b.y += (b.cy * H + sw.dy - b.y) * Math.min(1, dt * 3);
+  step(b, dt, W, H, pace = 1) {
+    if (b.drag) return;
+    const m = b as RowBody;
+    // the screen turned (or was first measured after the spawn): back to its spot of this shape, unless moved by hand
+    if (m.slot !== undefined && !m.moved && m.land !== W > H) placeRow(m, m.slot, W, H);
+    else if (m.slot !== undefined && !m.moved) {
+      const k = rowSpot(m.slot, W, H)[2] * figScale(W, H);
+      if (Math.abs(k - b.size) > 0.001) placeRow(m, m.slot, W, H);
+    }
+    b.t += dt * pace;
+    const tx = b.cx * W + Math.sin(b.t * 0.37 + b.i * 1.7) * ROW_DRIFT_PX;
+    const ty = b.cy * H + Math.sin(b.t * 1.05 + b.i * 2.3) * ROW_BOB_PX;
+    const k = Math.min(1, dt * 3);
+    b.x += (tx - b.x) * k;
+    b.y += (ty - b.y) * k;
   },
-  drop(b, W, H, allowed = anywhere) {
-    const r = dropAt(b.x / W, b.y / H, allowed);
-    const sw = swayAt(b.t, b.i, b.sx, b.sy, W, H);
-    b.cx = r.x - sw.dx / W;
-    b.cy = r.y - sw.dy / H;
-    b.size = r.size;
+  nameAt: (b, W, H) => ({ x: b.x, y: feetOf(b.y, b.size) + 2, font: nameFontPx(b.row, W, H) }),
+  drop(b, W, H, allowed = rowArea) {
+    const m = b as RowBody;
+    m.moved = true;
+    const feet = feetOf(b.y, b.size) / H;
+    const p = allowed(b.x / W, feet);
+    const fx = clamp(p.x, 0.08, 0.92);
+    const fy = clamp(p.y, 0.42, 0.9);
+    const r = rowSizeAt(fy, W, H);
+    const k = r.size * figScale(W, H);
+    b.size = k;
     b.row = r.row;
-    b.x = r.x * W;
-    b.y = r.y * H;
+    b.cx = fx;
+    b.cy = centreForFeet(fy * H, k) / H;
+    b.x = fx * W;
+    b.y = b.cy * H;
   },
 };
+/** how far a figure drifts and bobs on its spot (px; rows.test.ts grows the boxes by this) */
+export const ROW_DRIFT_PX = 6;
+export const ROW_BOB_PX = 5;
 
 export { body as makeBody, clamp, lerpPts };
