@@ -12,6 +12,7 @@ export * from './prompts/lyrics';
 export * from './prompts/artTitle';
 export * from './prompts/mvPose';
 export * from './prompts/mercuryShip';
+export * from './prompts/marsRider';
 export * from './prompts/spell';
 export * from './prompts/songTweak';
 export * from './prompts/story';

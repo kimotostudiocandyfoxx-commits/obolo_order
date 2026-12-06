@@ -87,6 +87,7 @@ export function runwareImageTask(model: string, taskUUID: string, prompt: string
   const uri = (r: GeneratedImage) => `data:${r.mime};base64,${r.data.toString('base64')}`;
   const how = runwareRefMode(model);
   const sdxl = how.mode === 'ip';
+  const openai = /^openai:/i.test(model);
   return {
     taskType: 'imageInference',
     taskUUID,
@@ -99,7 +100,10 @@ export function runwareImageTask(model: string, taskUUID: string, prompt: string
     outputFormat: 'JPG',
     includeCost: true,
     ...(sdxl ? { negativePrompt: SDXL_NEGATIVE, steps: 28, CFGScale: 5 } : {}),
-    ...(refs.length && how.mode === 'refs' ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}),
+    // OpenAI's GPT-Image models on Runware (client 2026-12-06: Mars / Mercury on GPT-Image-2.5 Sunburst, medium) take
+    // their references under `inputs` (never an empty list: refused) and a quality tier
+    ...(openai ? { inputs: refs.length ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}, settings: { quality: 'medium' } } : {}),
+    ...(refs.length && how.mode === 'refs' && !openai ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}),
     ...(refs.length && how.mode === 'ip' ? { ipAdapters: [{ model: IP_ADAPTER, guideImage: uri(refs[0]), weight: 0.6 }] } : {}),
   };
 }

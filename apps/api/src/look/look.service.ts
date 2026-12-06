@@ -28,6 +28,7 @@ import { canUseMedia } from '../voice/media-consent';
 import { costScope } from '../wallet/cost-scope';
 import { PlanetFiguresService } from './figures.service';
 import { MvPosesService } from './mv-poses.service';
+import { MarsRiderService } from './mars-rider.service';
 import { MercuryShipService } from './mercury-ship.service';
 import type { FigureStore } from './figures';
 import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
@@ -178,6 +179,8 @@ export class LookService {
     @Optional() private readonly mvPoses?: MvPosesService,
     /** client 2026-12-04 (水星の船): the member's own Mercury ship, painted once for the look confirmed on day 2 */
     @Optional() private readonly ships?: MercuryShipService,
+    /** client 2026-12-06 (火星を GPT で): the member's Mars rider, painted once for the look confirmed on day 2 */
+    @Optional() private readonly riders?: MarsRiderService,
   ) {
     this.queue.register('bati.lines', ({ userId, batiId }) => this.writeLines(userId, batiId));
     this.queue.register('bati.paint', ({ userId, origin }) => this.paintBati(userId, origin).then(() => undefined));
@@ -641,6 +644,11 @@ export class LookService {
     if (origin && confirmed && isNew && this.ships) {
       const job = await this.kv.get(`look:paid:${url}`).catch(() => null);
       await this.ships.enqueue(userId, origin, url, job ? { kind: 'profileLook', job } : undefined);
+    }
+    // client 2026-12-06: and a new Mars rider (them on their glowing disc)
+    if (origin && confirmed && isNew && this.riders) {
+      const job = await this.kv.get(`look:paid:${url}`).catch(() => null);
+      await this.riders.enqueue(userId, origin, url, job ? { kind: 'profileLook', job } : undefined);
     }
     return toMe(nu);
   }

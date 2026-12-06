@@ -8,7 +8,7 @@ import type { DiscCenter, DiscEffects } from '@/lib/player/vinyl';
 import { LivePlanetHome } from '@/components/planetTemplate/LivePlanetHome';
 import { IslandRoom } from '@/components/player/IslandRoom';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
-import { marsUfoPicture } from '@/lib/player/marsRoom';
+import { marsColourOfWork, marsRiderPicture } from '@/lib/player/marsRoom';
 import { CAST_WORKS, castMercuryWorks, castWork } from '@/lib/planetTemplate/castWorks';
 
 /**
@@ -39,7 +39,7 @@ function Preview() {
     const own = castWork('mars', who, 'stranger', now);
     const others = CAST_WORKS.filter((c) => c.key !== who.key).map((c) => ({ id: `cast-${c.key}`, name: c.name, works: [castWork('mars', c, 'stranger', now)] }));
     const films = [own, ...others.slice(0, 4).map((o) => ({ ...o.works[0], id: `${o.works[0].id}-as-${who.key}` }))];
-    return <TheaterRoom personId={`cast-${who.key}`} name={who.name} mine={false} works={films} ufo={marsUfoPicture(`cast-${who.key}`, own)} pool={others} onBack={() => history.back()} />;
+    return <TheaterRoom personId={`cast-${who.key}`} name={who.name} mine={false} works={films} rider={marsRiderPicture(`cast-${who.key}`, own)} colour={marsColourOfWork(`cast-${who.key}`, own)} pool={others} onBack={() => history.back()} />;
   }
   if (island) {
     const who = CAST_WORKS.find((c) => c.key === island) ?? CAST_WORKS[0];

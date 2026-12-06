@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { MARS_UFO_PROMPT, MERCURY_MINI_PROMPT, MERCURY_SHIP_PROMPT, type BackgroundRemover, type GeneratedImage, type ImageProvider } from '@obolo/ai';
-import { MARS_UFO_KEY, MARS_UFO_TRIES, marsUfoRecordOf, marsUfoToMake, ufoOfLook, type MarsUfoRecord, MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
+import { MERCURY_MINI_PROMPT, MERCURY_SHIP_PROMPT, type BackgroundRemover, type GeneratedImage, type ImageProvider } from '@obolo/ai';
+import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { AppConfig, CONFIG } from '../config';
@@ -10,7 +10,7 @@ import type { JobPayloads, JobQueue } from '../infra/queue';
 import { CUTOUT_MODEL, MERCURY_MINI_IMAGES, MERCURY_SHIP_IMAGES, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { lookMini, lookShip, lookUfo, miniPasses, miniStored, sceneStored, skyChanged, ufoPasses } from './mercury-ship';
+import { lookMini, lookShip, miniPasses, miniStored, sceneStored, skyChanged } from './mercury-ship';
 
 /** above this share of the record's patch of sky changed, something is where the record floats (or the framing moved) */
 const SKY_CHANGED_MAX = 0.12;
@@ -43,20 +43,17 @@ export class MercuryShipService {
   ) {
     this.queue.register('look.ship', (p) => this.make(p));
     this.queue.register('look.mini', (p) => this.makeMini(p));
-    this.queue.register('look.ufo', (p) => this.makeUfo(p));
   }
 
   /**
    * queue the ship of a look and its home mini (`again`: the backfill — a new key so a finished job of the same look does
    * not swallow it; `only`: one of the two)
    */
-  async enqueue(userId: string, origin: string, look: string, paid?: JobPayloads['look.ship']['paid'], again = false, only?: 'ship' | 'mini' | 'ufo'): Promise<void> {
+  async enqueue(userId: string, origin: string, look: string, paid?: JobPayloads['look.ship']['paid'], again = false, only?: 'ship' | 'mini'): Promise<void> {
     const tail = `${userId}-${look}${again ? `-${Date.now()}` : ''}`;
     const body = { userId, origin, look, ...(paid ? { paid } : {}) };
     if (this.painter && (!only || only === 'ship')) await this.queue.enqueue('look.ship', body, { dedupeKey: `ship-${tail}` }).catch(() => undefined);
     if (this.miniPainter && this.cutModel && (!only || only === 'mini')) await this.queue.enqueue('look.mini', body, { dedupeKey: `mini-${tail}` }).catch(() => undefined);
-    // client 2026-12-05 (火星のホーム): their own UFO, on the same cheap painter and cut as the mini
-    if (this.miniPainter && this.cutModel && (!only || only === 'ufo')) await this.queue.enqueue('look.ufo', body, { dedupeKey: `ufo-${tail}` }).catch(() => undefined);
   }
 
   protected async row(userId: string) {
@@ -228,85 +225,6 @@ export class MercuryShipService {
         return;
       } catch (e) {
         this.log.warn(`mini of ${p.userId} failed (${n + 1}/${MERCURY_MINI_TRIES}): ${String(e)}`);
-      }
-    }
-  }
-
-  /** change the UFO record in one UPDATE of its key only, inside a row lock */
-  protected async saveUfo(userId: string, look: string, ufo: string, change: (r: MarsUfoRecord) => MarsUfoRecord): Promise<void> {
-    await this.db.write.transaction(async (tx) => {
-      const [u] = await tx.select({ j: users.onboardingJson }).from(users).where(eq(users.id, userId)).for('update');
-      const cur = marsUfoRecordOf(u?.j as Record<string, unknown> | null);
-      const next = change(cur && cur.of === look ? cur : { of: look, ufo, tries: 0 });
-      await tx
-        .update(users)
-        .set({ onboardingJson: sql`jsonb_set(coalesce(${users.onboardingJson}, '{}'::jsonb), ARRAY[${MARS_UFO_KEY}]::text[], to_jsonb(${JSON.stringify(next)}::text), true)`, updatedAt: new Date() })
-        .where(eq(users.id, userId));
-    });
-  }
-
-  /** an empty catalog UFO (cut, alpha), served by the web app */
-  protected async emptyUfo(ufo: string): Promise<GeneratedImage | null> {
-    const base = this.cfg?.WEB_ORIGIN;
-    if (!base) return null;
-    const res = await fetch(`${base.replace(/\/$/, '')}/planets/mars-ufo/ufo-${ufo}.webp`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
-    if (!res?.ok) return null;
-    return { data: Buffer.from(await res.arrayBuffer()), mime: 'image/webp' };
-  }
-
-  /**
-   * Client 2026-12-05 (火星のホーム): the member's own UFO for the look worn now — their catalog UFO (ufoOfLook) repainted on
-   * klein with their chibi performing on its stage (MARS_UFO_PROMPT), cut by the background-removal model, checked (a clean
-   * cut: miniStored; one character on the stage, no box, the UFO kept: lookUfo) — one repaint (MARS_UFO_TRIES, counted
-   * before the painting), then given up: the app shows the empty UFO. 'look.ufo', under the profileLook making.
-   */
-  async makeUfo(p: JobPayloads['look.ufo']): Promise<void> {
-    if (!this.miniPainter || !this.cutModel) return;
-    if (p.paid) costScope.tag({ kind: p.paid.kind, job: p.paid.job, paid: true });
-    const u = await this.row(p.userId);
-    const of = p.look ?? u?.avatarUrl;
-    if (!u || !of || u.avatarUrl !== of) return;
-    const j = (u.onboardingJson ?? {}) as Record<string, string>;
-    const rec = marsUfoRecordOf(j);
-    if (!marsUfoToMake(rec, of)) return;
-    const ufo = rec && rec.of === of ? rec.ufo : ufoOfLook(p.userId, of);
-    const empty = await this.emptyUfo(ufo);
-    const who = await this.bytesOf(p.userId, j['look.chibi'] || of);
-    if (!empty || !who) {
-      this.log.warn(`ufo of ${p.userId}: ${!empty ? 'ufo ' + ufo + ' not reachable' : 'no picture of the look'}`);
-      return;
-    }
-    const ref: GeneratedImage = { data: await sharp(empty.data).flatten({ background: { r: 200, g: 200, b: 200 } }).png().toBuffer(), mime: 'image/png' };
-    for (;;) {
-      const r = marsUfoRecordOf((await this.row(p.userId))?.onboardingJson as Record<string, unknown> | null);
-      const cur = r && r.of === of ? r : null;
-      if (cur?.url || cur?.failed) return;
-      const n = cur?.tries ?? 0;
-      if (n >= MARS_UFO_TRIES) {
-        await this.saveUfo(p.userId, of, ufo, (x) => ({ ...x, failed: true }));
-        this.log.warn(`ufo of ${p.userId}: every try failed a check — the empty ufo ${ufo} is shown`);
-        return;
-      }
-      await this.saveUfo(p.userId, of, ufo, (x) => ({ ...x, ufo, tries: n + 1 }));
-      try {
-        const img = await this.miniPainter.generate(MARS_UFO_PROMPT, n, [ref, who]);
-        const cut = await this.cutModel.remove(img);
-        const kept = await miniStored(cut.data);
-        const seen = kept ? await lookUfo(kept, this.cfg?.GEMINI_API_KEY, undefined, empty.data) : null;
-        if (!kept || !ufoPasses(seen)) {
-          this.log.warn(`ufo of ${p.userId} on ${ufo}: check failed (${kept ? 'vision ' + JSON.stringify(seen) : 'not a clean cut'}) (${n + 1}/${MARS_UFO_TRIES})`);
-          continue;
-        }
-        const m = await this.media.storeImage(p.userId, 'avatar', 'image/webp', kept, p.origin);
-        const now = await this.row(p.userId);
-        if (now?.avatarUrl !== of) {
-          await this.media.removeByUrl(p.userId, m.url).catch(() => undefined);
-          return;
-        }
-        await this.saveUfo(p.userId, of, ufo, (x) => ({ ...x, ufo, url: m.url }));
-        return;
-      } catch (e) {
-        this.log.warn(`ufo of ${p.userId} failed (${n + 1}/${MARS_UFO_TRIES}): ${String(e)}`);
       }
     }
   }

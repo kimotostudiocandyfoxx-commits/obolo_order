@@ -1,4 +1,4 @@
-import { marsUfoPicture } from '../player/marsRoom';
+import { marsRiderPicture } from '../player/marsRoom';
 import { figureFor, PLANET_HOMES, type FigureWings, type HomePlanet, type HomeRel, type HomeWork, type PlanetFigures, type PlanetHomeView } from '@obolo/shared';
 
 /** one ダチ・推し on the home: their riding figure on this planet and the works they flew here (newest first) */
@@ -82,7 +82,7 @@ export function peopleOf(view: PlanetHomeView | null | undefined): HomePerson[] 
   for (const w of works) {
     let p = by.get(w.author.id);
     if (!p) {
-      p = { id: w.author.id, name: w.author.name, rel: w.rel, figure: planet === 'mars' ? marsUfoPicture(w.author.id, w) : figureOfAuthor(w.author, planet), wings: w.author.wings ?? null, chibi: planet === 'saturn' ? (w.author.figure ?? w.author.chibi ?? null) : null, sprite: PLANET_HOMES[planet].art.sprite, face: w.author.pic ?? null, works: [] };
+      p = { id: w.author.id, name: w.author.name, rel: w.rel, figure: planet === 'mars' ? marsRiderPicture(w.author.id, w) : figureOfAuthor(w.author, planet), wings: w.author.wings ?? null, chibi: planet === 'saturn' ? (w.author.figure ?? w.author.chibi ?? null) : null, sprite: PLANET_HOMES[planet].art.sprite, face: w.author.pic ?? null, works: [] };
       by.set(w.author.id, p);
     }
     p.works.push(w);

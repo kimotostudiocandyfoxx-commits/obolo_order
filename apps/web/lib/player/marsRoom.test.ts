@@ -1,85 +1,92 @@
-import { MARS_ROOMS, MARS_UFO_CATALOG, ufoOfLook, type HomeWork } from '@obolo/shared';
+import { MARS_COLOURS, MARS_ROOM_DESIGNS, type HomeWork } from '@obolo/shared';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MARS_RINGS, MARS_SPOTS, marsSky, marsSkyMotion, marsSpotBox } from '../planetTemplate/marsSky';
-import { MARS_CAST_UFOS, MARS_ROOM_LAYOUTS, MARS_ROOM_NAMES, marsUfoPicture, firstPoster, otherWork, posterAfterDrag, posterAt, roomBox, roomPicture, screenZoom } from './marsRoom';
+import { MARS_SPOTS, marsSky, marsSkyMotion, marsSpotBox } from '../planetTemplate/marsSky';
+import { MARS_CAST_RIDERS, MARS_ROOM_NAMES, MARS_ROOM_SCREENS, marsColourOfWork, marsRiderPicture, marsRoomLayoutOf, firstPoster, otherWork, posterAfterDrag, posterAt, roomBox, roomOf, roomPicture, screenZoom } from './marsRoom';
 import { MISAKO_WORK_ID } from './theater';
 
 const PUB = join(__dirname, '../../public');
 const work = (o: Partial<HomeWork> & { id: string }): HomeWork => ({ kind: 'planet_post', author: { id: 'u1', name: 'A' }, rel: 'stranger', text: '', title: 't', url: null, thumbUrl: null, flownAt: '2026-12-05T00:00:00Z', ...o }) as HomeWork;
 
-describe('client 2026-12-05 (Mars phase 2): everyone on Mars rides their own UFO', () => {
-  it('a member: their painted UFO when made, else their catalog UFO empty (never the old Mars figure, never a demo person)', () => {
-    expect(marsUfoPicture('u1', work({ id: 'w1', author: { id: 'u1', name: 'A', figure: 'https://x/old-mars-figure.png', ufo: { ufo: '07', url: 'https://x/ufo-me.png' } } }))).toBe('https://x/ufo-me.png');
-    expect(marsUfoPicture('u1', work({ id: 'w1', author: { id: 'u1', name: 'A', figure: 'https://x/old-mars-figure.png', ufo: { ufo: '07', url: null } } }))).toBe('/planets/mars-ufo/ufo-07.webp');
-    // no UFO in the feed (an older server, a preview): the same pick the server makes
-    expect(marsUfoPicture('u1', work({ id: 'w1', author: { id: 'u1', name: 'A', pic: 'https://x/look.png' } }))).toBe(`/planets/mars-ufo/ufo-${ufoOfLook('u1', 'https://x/look.png')}.webp`);
+describe('client 2026-12-06 (Mars on GPT): everyone on Mars is a rider on a disc of their colour', () => {
+  it('a member: their painted rider when made, else the empty glowing disc of their colour (never the old Mars figure)', () => {
+    expect(marsRiderPicture('u1', work({ id: 'w1', author: { id: 'u1', name: 'A', figure: 'https://x/old-mars-figure.png', rider: { colour: 'sky', url: 'https://x/rider-me.png' } } }))).toBe('https://x/rider-me.png');
+    expect(marsRiderPicture('u1', work({ id: 'w1', author: { id: 'u1', name: 'A', rider: { colour: 'pink', url: null } } }))).toBe('/planets/mars-rider/disc-pink.webp');
+    expect(marsColourOfWork('u1', work({ id: 'w1', author: { id: 'u1', name: 'A', rider: { colour: 'pink', url: null } } }))).toBe('pink');
+    // no rider in the feed (an older server, a preview): the stable colour of the id
+    const c = marsColourOfWork('u1', work({ id: 'w1' }));
+    expect(MARS_COLOURS).toContain(c);
+    expect(marsRiderPicture('u1', work({ id: 'w1' }))).toBe(`/planets/mars-rider/disc-${c}.webp`);
   });
-  it('the cast and the story\'s MISAKO⭐︎: theirs painted once', () => {
-    expect(marsUfoPicture('cast-kimorin', work({ id: 'cast-kimorin-mars' }))).toBe('/planets/mars-ufo/cast-kimorin.webp');
-    expect(marsUfoPicture('story-MISAKO⭐︎', work({ id: MISAKO_WORK_ID }))).toBe('/planets/mars-ufo/cast-misako.webp');
+  it("the cast and the story's MISAKO⭐︎: theirs painted once, in their fixed colour", () => {
+    expect(marsRiderPicture('cast-kimorin', work({ id: 'cast-kimorin-mars' }))).toBe('/planets/mars-rider/cast-kimorin.webp');
+    expect(marsRiderPicture('story-MISAKO⭐︎', work({ id: MISAKO_WORK_ID }))).toBe('/planets/mars-rider/cast-misako.webp');
+    expect(marsColourOfWork('story-MISAKO⭐︎', work({ id: MISAKO_WORK_ID }))).toBe('red');
   });
-  it('every UFO picture is in the app', () => {
-    for (const u of MARS_UFO_CATALOG) expect(existsSync(join(PUB, `planets/mars-ufo/ufo-${u}.webp`)), u).toBe(true);
-    for (const k of MARS_CAST_UFOS) expect(existsSync(join(PUB, `planets/mars-ufo/cast-${k}.webp`)), k).toBe(true);
+  it('every rider and empty disc picture is in the app; the retired UFOs are gone', () => {
+    for (const k of MARS_CAST_RIDERS) expect(existsSync(join(PUB, `planets/mars-rider/cast-${k}.webp`)), k).toBe(true);
+    for (const c of MARS_COLOURS) expect(existsSync(join(PUB, `planets/mars-rider/disc-${c}.webp`)), c).toBe(true);
+    expect(existsSync(join(PUB, 'planets/mars-ufo'))).toBe(false);
   });
 });
 
-describe('client 2026-12-05: the Mars home — eight UFOs in the open sky', () => {
+describe('client 2026-12-06: the Mars home — eight riders in the open sky', () => {
   const W = 390;
   const H = 844;
-  it('eight spots, apart from each other and off the painted ring stages', () => {
+  it('eight spots, apart from each other on a phone; far ones smaller and higher', () => {
     expect(MARS_SPOTS).toHaveLength(8);
     expect(marsSkyMotion().max).toBe(8);
-    const boxes = MARS_SPOTS.map((_, i) => marsSpotBox(i, W, H));
-    for (let i = 0; i < boxes.length; i++)
-      for (let j = i + 1; j < boxes.length; j++) {
+    for (const [w, h] of [[390, 844], [360, 740], [430, 932], [844, 390], [1280, 720]]) {
+      const boxes = Array.from({ length: 8 }, (_, i) => marsSpotBox(i, w, h));
+      for (let i = 0; i < boxes.length; i++) {
         const a = boxes[i];
-        const b = boxes[j];
-        const overlap = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
-        expect(overlap, `${i}/${j}`).toBeLessThan(0.002);
+        expect(a.l, `${i}`).toBeGreaterThan(0);
+        expect(a.r, `${i}`).toBeLessThan(1);
+        for (let j = i + 1; j < boxes.length; j++) {
+          const b = boxes[j];
+          const overlap = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+          expect(overlap, `${w}x${h} ${i}/${j}`).toBe(0);
+        }
       }
-    for (const [i, b] of boxes.entries())
-      for (const [cx, cy, hw, hh] of MARS_RINGS) {
-        // the UFO's lower half (the saucer) never sits on a ring
-        const inX = b.r > cx - hw && b.l < cx + hw;
-        const inY = b.b > cy - hh && (b.t + b.b) / 2 < cy + hh;
-        expect(inX && inY, `spot ${i} on the ring at ${cx},${cy}`).toBe(false);
-      }
+    }
+    for (const [, y, size, row] of MARS_SPOTS) for (const [, y2, size2, row2] of MARS_SPOTS) if (row < row2) (expect(y).toBeLessThan(y2), expect(size).toBeLessThan(size2));
   });
-  it('a UFO dropped on a ring stage or above the top bar is moved into the open sky', () => {
-    const [cx, cy] = MARS_RINGS[0];
-    expect(Math.abs(marsSky(cx, cy).y - cy)).toBeGreaterThan(0.04);
-    expect(marsSky(0.5, 0.02).y).toBeGreaterThanOrEqual(0.16);
+  it('a rider dropped above the top bar or under the screen is moved into the sky', () => {
+    expect(marsSky(0.5, 0.02).y).toBeGreaterThanOrEqual(0.2);
+    expect(marsSky(0.5, 0.98).y).toBeLessThanOrEqual(0.8);
   });
   it('they hover: a little bob and drift around their spot, flying in from the nearer side', () => {
     const m = marsSkyMotion();
-    const b = m.spawn(0, 0, W, H);
+    const b = m.spawn(2, 0, W, H);
     expect(b.x).toBeGreaterThan(W);
     for (let k = 0; k < 400; k++) m.step(b, 1 / 30, W, H);
-    expect(Math.abs(b.x - MARS_SPOTS[0][0] * W)).toBeLessThan(14);
-    expect(Math.abs(b.y - MARS_SPOTS[0][1] * H)).toBeLessThan(12);
+    expect(Math.abs(b.x - MARS_SPOTS[2][0] * W)).toBeLessThan(14);
+    expect(Math.abs(b.y - MARS_SPOTS[2][1] * H)).toBeLessThan(12);
   });
 });
 
-describe('client 2026-12-05: the theater rooms', () => {
-  it('18 rooms, each painted, measured and named; a person\'s room is fixed', () => {
-    expect(MARS_ROOMS).toHaveLength(18);
-    for (const r of MARS_ROOMS) {
-      expect(existsSync(join(PUB, `planets/mars-room/room-${r}.webp`)), r).toBe(true);
-      const l = MARS_ROOM_LAYOUTS[r];
-      expect(l, r).toBeTruthy();
-      expect(MARS_ROOM_NAMES[r], r).toBeTruthy();
-      const [cx, cy, s] = l.screen;
-      // a big square screen in the upper-middle; the posters' arc under it; the UFO beside it, inside the picture
-      expect(s, r).toBeGreaterThan(0.25);
-      expect(cx - s / 2, r).toBeGreaterThan(0.05);
-      expect(cx + s / 2, r).toBeLessThan(0.95);
-      expect(cy + (s * 9) / 16 / 2, r).toBeLessThan(l.arc);
-      expect(l.ufo[0] + l.ufo[2] / 2, r).toBeLessThanOrEqual(1.01);
+describe('client 2026-12-06: the theater rooms (8 designs × 10 colours)', () => {
+  it('every room is painted, measured and named; a person\'s room is their colour in a fixed design', () => {
+    for (const d of MARS_ROOM_DESIGNS) {
+      expect(MARS_ROOM_NAMES[d], d).toBeTruthy();
+      for (const c of MARS_COLOURS) {
+        const r = `${d}-${c}`;
+        expect(existsSync(join(PUB, `planets/mars-room/room-${r}.webp`)), r).toBe(true);
+        expect(MARS_ROOM_SCREENS[r], r).toBeTruthy();
+        const l = marsRoomLayoutOf(r);
+        const [cx, cy, s] = l.screen;
+        // a big square screen in the upper part; the posters' arc under it; the rider beside it, inside the picture
+        expect(s, r).toBeGreaterThan(0.3);
+        expect(cx - s / 2, r).toBeGreaterThan(0.03);
+        expect(cx + s / 2, r).toBeLessThan(0.97);
+        expect(cy + (s * 9) / 16 / 2, r).toBeLessThan(l.arc - 0.1);
+        expect(l.rider[0] + l.rider[2] / 2, r).toBeLessThanOrEqual(1.01);
+      }
     }
-    expect(roomPicture('p1')).toBe(roomPicture('p1'));
+    expect(roomOf('p1', 'red')).toBe(roomOf('p1', 'red'));
+    expect(roomPicture(roomOf('p1', 'red'))).toMatch(/^\/planets\/mars-room\/room-[a-h]-red\.webp$/);
+    expect(existsSync(join(PUB, 'planets/mars-room/room-01.webp'))).toBe(false);
   });
   it('the posters: the one in front biggest in the middle, the others smaller, curving down to the sides, far ones gone', () => {
     const f = posterAt(0, 0.77);
