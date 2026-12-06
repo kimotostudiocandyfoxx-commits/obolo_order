@@ -7,16 +7,19 @@ const work = (id: string, author: Partial<HomeWork["author"]> = {}): HomeWork =>
 
 describe("Mercury ship scenes (client 2026-12-05, 水星の船): each person's own painted scene in the player", () => {
   it("a member's own painted scene of their look (the feed's author.ship), its record's place and glow", () => {
-    const a = sceneOf("u1", { ship: { ship: "03", url: "https://m/ship.webp" } });
-    expect(a).toMatchObject({ ship: "03", src: "https://m/ship.webp", painted: true, disc: SHIP_SCENES["03"].disc, glow: SHIP_SCENES["03"].glow });
+    const a = sceneOf("u1", { ship: { ship: "g03-sky", url: "https://m/ship.webp" } });
+    expect(a).toMatchObject({ ship: "g03-sky", src: "https://m/ship.webp", painted: true, disc: SHIP_SCENES["g03-sky"].disc, glow: SHIP_SCENES["g03-sky"].glow });
   });
   it("not painted yet: the assigned scene with nobody aboard (never a pasted figure, never someone else)", () => {
-    expect(sceneOf("u2", { ship: { ship: "11", url: null } })).toMatchObject({ ship: "11", src: scenePicture("11"), painted: false });
+    expect(sceneOf("u2", { ship: { ship: "g11-red", url: null } })).toMatchObject({ ship: "g11-red", src: scenePicture("g11-red"), painted: false });
     const c = sceneOf("u9", null);
     expect(SHIP_CATALOG).toContain(c.ship);
     expect(c.ship).toBe(shipOfLook("u9", null));
     // a record of a ship no longer kept: the assigned scene instead
     expect(sceneOf("u9", { ship: { ship: "99", url: "https://m/x.webp" } }).src).toBe(scenePicture(c.ship));
+    // client 2026-12-06: with no record yet, the ship is in the member's day-2 colour (the feed's shipColour)
+    expect(sceneOf("u9", { ship: null, shipColour: "pink" }).ship).toMatch(/-pink$/);
+    expect(miniLookOf("u9", { ship: null, mini: null, shipColour: "pink" }).ship).toBe(sceneOf("u9", { ship: null, shipColour: "pink" }).ship);
   });
   it("a resident's / KIMORIN's / MIKIE's own painted scene, on a kept ship", () => {
     for (const [k, v] of Object.entries(CAST_SCENES)) expect(SHIP_CATALOG, k).toContain(v);
@@ -35,15 +38,15 @@ describe("Mercury ship scenes (client 2026-12-05, 水星の船): each person's o
 
 describe("the Mercury home's minis (client 2026-12-05): a cute deformed mini of the player ship with them DJing", () => {
   it("a member: their painted mini of their look, on the same ship as their player scene", () => {
-    const a = miniLookOf("u1", { ship: { ship: "03", url: "https://m/ship.webp" }, mini: { ship: "03", url: "https://m/mini.webp" } });
-    expect(a).toMatchObject({ ship: "03", src: "https://m/mini.webp", painted: true, colour: SHIP_SCENES["03"].glow });
+    const a = miniLookOf("u1", { ship: { ship: "g03-sky", url: "https://m/ship.webp" }, mini: { ship: "g03-sky", url: "https://m/mini.webp" } });
+    expect(a).toMatchObject({ ship: "g03-sky", src: "https://m/mini.webp", painted: true, colour: SHIP_SCENES["g03-sky"].glow });
   });
   it("not painted yet: the empty mini of their ship (never a pasted figure, never someone else)", () => {
-    expect(miniLookOf("u2", { ship: { ship: "11", url: "https://m/s.webp" }, mini: { ship: "11", url: null } })).toMatchObject({ ship: "11", src: miniPicture("11"), painted: false });
+    expect(miniLookOf("u2", { ship: { ship: "g11-red", url: "https://m/s.webp" }, mini: { ship: "g11-red", url: null } })).toMatchObject({ ship: "g11-red", src: miniPicture("g11-red"), painted: false });
     const c = miniLookOf("u9", null);
     expect(c).toMatchObject({ ship: shipOfLook("u9", null), src: miniPicture(shipOfLook("u9", null)), painted: false });
     // a mini of another ship than the player scene is not shown
-    expect(miniLookOf("u3", { ship: { ship: "11", url: null }, mini: { ship: "03", url: "https://m/x.webp" } })).toMatchObject({ ship: "11", painted: false });
+    expect(miniLookOf("u3", { ship: { ship: "g11-red", url: null }, mini: { ship: "g03-sky", url: "https://m/x.webp" } })).toMatchObject({ ship: "g11-red", painted: false });
   });
   it("a resident's / KIMORIN's / MIKIE's own mini, on their player ship", () => {
     expect(miniLookOf("cast-gari", null)).toMatchObject({ ship: CAST_SCENES.gari, src: castMiniPicture("gari"), painted: true });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_CATALOG, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, mercuryMiniToMake, mercuryMiniViewOf, shipOfLook, shipSceneOf } from './mercuryShip';
+import { DAY2_COLOUR_KEY } from './recordColour';
+import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_CATALOG, SHIP_DESIGNS, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, mercuryMiniToMake, mercuryMiniViewOf, shipOfLook, shipParts, shipSceneOf } from './mercuryShip';
 
 describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
   it('every kept scene has its record in the open sky (inside the picture, above the ship) and a glow colour', () => {
@@ -21,9 +22,9 @@ describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
 
   it("the home mini (client 2026-12-05): made once per look, the player ship's mini, their painted one only for that look and ship", () => {
     expect(mercuryMiniToMake(null, 'L')).toBe(true);
-    expect(mercuryMiniToMake({ of: 'L', ship: '01', url: 'u' }, 'L')).toBe(false);
-    expect(mercuryMiniToMake({ of: 'L', ship: '01', tries: MERCURY_MINI_TRIES }, 'L')).toBe(false);
-    expect(mercuryMiniToMake({ of: 'OLD', ship: '01', url: 'u' }, 'L')).toBe(true);
+    expect(mercuryMiniToMake({ of: 'L', ship: 'g01-red', url: 'u' }, 'L')).toBe(false);
+    expect(mercuryMiniToMake({ of: 'L', ship: 'g01-red', tries: MERCURY_MINI_TRIES }, 'L')).toBe(false);
+    expect(mercuryMiniToMake({ of: 'OLD', ship: 'g01-red', url: 'u' }, 'L')).toBe(true);
     const ship = shipOfLook('u1', 'L');
     expect(mercuryMiniViewOf('u1', 'L', null)).toEqual({ ship, url: null });
     expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_MINI_KEY]: JSON.stringify({ of: 'L', ship, url: 'm' }) })).toEqual({ ship, url: 'm' });
@@ -41,22 +42,36 @@ describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
     expect(seen.size).toBeGreaterThan(SHIP_CATALOG.length * 0.8);
   });
 
+  it('client 2026-12-06: the ship is in the member’s day-2 colour, the design random but fixed; no colour → a stable one', () => {
+    expect(SHIP_CATALOG).toHaveLength(Object.keys(SHIP_DESIGNS).length * 10);
+    expect(shipParts(shipOfLook('u1', 'L', 'sky'))?.colour).toBe('sky');
+    expect(shipParts(shipOfLook('u1', 'L', 'omakase'))?.colour).toBe(shipParts(shipOfLook('u1', 'L'))?.colour);
+    // the colour changes, the design stays
+    expect(shipParts(shipOfLook('u1', 'L', 'red'))?.design).toBe(shipParts(shipOfLook('u1', 'L', 'pink'))?.design);
+    expect(mercuryShipViewOf('u1', 'L', { [DAY2_COLOUR_KEY]: 'green' }).ship).toMatch(/^g\d\d-green$/);
+    const designs = new Set(Array.from({ length: 300 }, (_, i) => shipParts(shipOfLook(`m-${i}`, 'look', 'red'))?.design));
+    expect(designs.size).toBe(Object.keys(SHIP_DESIGNS).length);
+    // a record of a retired ship is painted again
+    expect(mercuryShipToMake({ of: 'L', ship: '08', url: 'u' }, 'L')).toBe(true);
+    expect(shipParts('08')).toBeNull();
+  });
+
   it('the record: made once per look, given up after the tries, read safely', () => {
     expect(mercuryShipToMake(null, 'L')).toBe(true);
-    expect(mercuryShipToMake({ of: 'L', ship: '01', url: 'u' }, 'L')).toBe(false);
-    expect(mercuryShipToMake({ of: 'L', ship: '01', tries: MERCURY_SHIP_TRIES }, 'L')).toBe(false);
-    expect(mercuryShipToMake({ of: 'L', ship: '01', failed: true }, 'L')).toBe(false);
-    expect(mercuryShipToMake({ of: 'OLD', ship: '01', url: 'u' }, 'L')).toBe(true);
+    expect(mercuryShipToMake({ of: 'L', ship: 'g01-red', url: 'u' }, 'L')).toBe(false);
+    expect(mercuryShipToMake({ of: 'L', ship: 'g01-red', tries: MERCURY_SHIP_TRIES }, 'L')).toBe(false);
+    expect(mercuryShipToMake({ of: 'L', ship: 'g01-red', failed: true }, 'L')).toBe(false);
+    expect(mercuryShipToMake({ of: 'OLD', ship: 'g01-red', url: 'u' }, 'L')).toBe(true);
     expect(mercuryShipRecordOf({ [MERCURY_SHIP_KEY]: '{bad' })).toBeNull();
   });
 
   it('the view: the painted scene for the look worn now, else the assigned scene empty', () => {
-    const j = { [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: '03', url: 'https://m/ship.webp' }) };
-    expect(mercuryShipViewOf('u', 'L', j)).toEqual({ ship: '03', url: 'https://m/ship.webp' });
+    const j = { [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: 'g03-sky', url: 'https://m/ship.webp' }) };
+    expect(mercuryShipViewOf('u', 'L', j)).toEqual({ ship: 'g03-sky', url: 'https://m/ship.webp' });
     expect(mercuryShipViewOf('u', 'L2', j)).toEqual({ ship: shipOfLook('u', 'L2'), url: null });
     expect(mercuryShipViewOf('u', 'L', null)).toEqual({ ship: shipOfLook('u', 'L'), url: null });
     // a ship no longer kept counts as none
-    const old = { [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: '99', url: 'https://m/x.webp' }) };
+    const old = { [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: '08', url: 'https://m/x.webp' }) };
     expect(mercuryShipViewOf('u', 'L', old)).toEqual({ ship: shipOfLook('u', 'L'), url: null });
   });
 });
