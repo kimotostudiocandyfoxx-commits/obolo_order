@@ -38549,22 +38549,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE-UP: JUDGE C (an East Asian man in his mid-40s, neatly parted hair, navy suit, bright yellow tie, holding a microphone and blank cue cards) at the judges' table, turning toward the side of the stage and calling the next contestant into his microphone. No text, no letters, no numbers, no logos."
     },
     {
-      "id": "mikiemv/d/p2-11-05-door",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT of a tall black stage-side door slowly opening, bright white light pouring out through the gap and haze rolling in; inside the light, only the dark silhouette of a small figure in a long coat with a high bun. No face visible. Setting: a glossy K-pop audition hall: black stage, huge LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
-    },
-    {
       "id": "mikiemv/d/p2-12-01-walk",
       "model": "runware:400@4",
       "w": 1024,
@@ -40215,24 +40199,6 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP CLOSE-UP, head and shoulders filling the frame: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) speaking straight into a TV camera, eyes glistening, quiet steady resolve, a small honest smile. Behind her only the out-of-focus LED wall and light beams of the stage, as in the reference plate. Only ONE person. No text, no letters, no numbers, no logos."
-    },
-    {
-      "id": "mikiemv/d/p2-12-01-walk-pk",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
-        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
-        "design/mv-art/out/mikiemv/d/bg-stage-diag.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL SHOT, diagonal angle: MISAKO (a 98-year-old Japanese woman, same face as her reference sheet: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool and unshakeable) walks slowly and coolly across the black stage toward the spotlight circle, the long coat swaying. BOTH of her hands are pushed deep into her coat pockets the whole time; no hands visible outside the pockets. Only ONE woman. She stands ON the stage itself; NO table, no microphones, no bottles, no papers. Setting: a glossy K-pop audition stage, LED wall glowing deep blue and magenta, moving head lights, haze. No text, no letters, no numbers, no logos."
     },
     {
       "id": "mikiemv/d/p2-13-07-drop-pk",
@@ -45748,11 +45714,67 @@
         "design/mv-art/out/mikiemv/d/p1-06-oishii-cv.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. This image has a sharp picture in the lower middle and a blurry grey frame around it. Keep the sharp picture pixel-for-pixel in the SAME position and SAME size — do NOT zoom in, do NOT enlarge the girl. Only paint over the blurry grey frame: continue the cafe (upper wall, pendant lamps, ceiling, shelves on the left, big street windows on the right) seamlessly. The girl stays small in the lower part of the image with lots of empty wall above her head."
+    },
+    {
+      "id": "mikiemv/d/p2-11-05-door",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-10-01-wide.jpg",
+        "design/mv-art/out/mikiemv/d/p2-12-03-center.jpg",
+        "design/mv-art/out/mikiemv/d/p2-11-05-door.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT of the same glossy K-pop audition stage as the stage reference: black glossy floor, curved LED wall glowing deep blue and magenta, moving head lights, haze, seen from the judges' side. The LED wall stays intact and unbroken in the back. At the far LEFT SIDE of the stage, in the dark studio side wall next to the edge of the LED wall, a tall black stage-side door has just swung open: bright white light pours out of the doorway onto the glossy floor and haze rolls out. In the doorway stands only the dark silhouette of a small figure in a long coat with a high hair bun. The rest of the stage is empty; a white spotlight circle waits in the center. NO door standing in the middle of the stage. Nobody else."
+    },
+    {
+      "id": "mikiemv/d/p2-12-01-walk-pk",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-12-01-walk-pk.jpg",
+        "design/mv-art/out/mikiemv/d/p2-12-04-close-st.jpg",
+        "design/mv-art/out/mikiemv/d/p2-10-01-wide.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT of the same glossy K-pop audition stage as the stage reference: black glossy floor, curved LED wall glowing deep blue and magenta, moving head lights, haze, seen from the judges' side: MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool), both hands deep in her coat pockets walks slowly and coolly from the open side door at the far LEFT of the stage (white light and haze still spilling from it behind her) toward the white spotlight circle in the center, her long coat swaying. She is small in the frame, about one third of the way across. Only ONE woman, nobody else, no audience."
+    },
+    {
+      "id": "mikiemv/d/c6-leave-f",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/c6-leave.jpg",
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/c6-yui-alone.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep Yui sitting alone on the booth seat in the middle, smiling and waving, the table, the chairs, the cafe and lighting exactly. Change the two friends: BOTH friends walk away together toward the LEFT side of the frame (toward the counter and the exit), one behind the other, each glancing back over her shoulder and waving goodbye, each carrying her own drink cup and school bag. NOBODY is on the right side near the windows. Only ONE drink cup (Yui's) remains on the table."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p2-11-05-door",
+    "mikiemv/d/p2-12-01-walk-pk",
+    "mikiemv/d/c6-leave-f"
+  ],
   "only": [
-    "mikiemv/d/p1-06-yui-forced-w2",
-    "mikiemv/d/p1-06-oishii-w2"
+    "mikiemv/d/p2-11-05-door",
+    "mikiemv/d/p2-12-01-walk-pk",
+    "mikiemv/d/c6-leave-f"
   ]
 }
