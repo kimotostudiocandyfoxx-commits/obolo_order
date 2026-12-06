@@ -129,6 +129,19 @@ KLEIN_SAME = ('Repaint THIS picture exactly: the same composition, camera, shape
               'light lines, glow and coloured trims to {c}; keep the gold, the sky, the sea and everything else as it is.')
 
 
+CAST_MINI = (
+    'Draw THIS character (the SECOND reference picture) EXACTLY as it is: the same species, creature or body (an animal, '
+    'a sushi, an object stays the same thing), the same face, hair, clothes, accessories and colours. Do NOT add a hood, '
+    'animal ears or sunglasses it does not have, and do not remove the ones it has. Draw it as a cute chibi DJ standing '
+    'BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, '
+    'colours and lights), FACING THE VIEWER, both hands on the turntables; the booth in front of it with its front panel '
+    'facing the camera. The character big and cute - about half the height of the whole picture - the boat only a little '
+    'bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain '
+    'flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow, NO glow on the background. '
+    'No text, no letters, no logos.'
+)
+
+
 def it(id, prompt, w, h, refs=None, cut=False):
     x = {'id': id, 'model': SB, 'prompt': prompt, 'w': w, 'h': h, 'size': [w, h], 'quality': 'medium', 'always': False}
     if refs:
@@ -226,8 +239,8 @@ elif mode == 'production':
         who = dj if os.path.exists(dj) else f'apps/web/public/planets/sample/chibi-{key}.webp'
         items.append({'id': f'cast-{key}', 'model': FLASH, 'prompt': _prompt('MERCURY_SHIP_PROMPT'), 'w': 1152, 'h': 2048,
                       'size': [864, 1536], 'refs': [scene, who], 'always': False})
-        items.append({'id': f'cmini-{key}', 'model': KLEIN, 'prompt': _prompt('MERCURY_MINI_PROMPT') + ' Keep a non-human character '
-                      'exactly the same creature (the same animal / food / object body).', 'w': 1024, 'h': 1024, 'size': [512, 512],
+        # cmini-*: the member's words gave most of the cast a hood and sunglasses — cmini2-* says to keep them as they are
+        items.append({'id': f'cmini2-{key}', 'model': KLEIN, 'prompt': CAST_MINI, 'w': 1024, 'h': 1024, 'size': [512, 512],
                       'refs': [mini_ref, f'apps/web/public/planets/sample/chibi-{key}.webp'], 'always': False, 'cut': True})
 elif mode in ('colours', 'reftest'):
     only = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(1, len(D) + 1)
@@ -243,13 +256,16 @@ elif mode in ('colours', 'reftest'):
                 fn, w, h, cut = KINDS[kind]
                 ref = f'{OUT}/{kind}-{n:02d}-{b}.jpg'
                 items.append(it(f'{kind}-{n:02d}-{c}', SAME.format(c=COL[c]) + fn(d, c), w, h, refs=[ref], cut=cut))
+import os  # noqa: E402
+# a cut-out whose cut failed (Runware's background removal answered 500: the .jpg is there, the .png not) is painted again
+redo = [x['id'] for x in items if x.get('cut') and os.path.exists(f"{OUT}/{x['id']}.jpg") and not os.path.exists(f"{OUT}/{x['id']}.png")]
 q = {
     'note': '依頼主 2026-12-06：水星の絵を GPT-Image-2.5 Sunburst（medium）で一から。12デザイン × メンバーカラー10色（船の場面・島・ホームのボート）。',
     'dir': '../../../' + OUT,
     'png': False,
     'always': '',
     'quality': 'medium',
-    'redo': [],
+    'redo': redo,
     'ledger': OUT + '/costs.md',
     'items': items,
 }
