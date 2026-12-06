@@ -44735,11 +44735,283 @@
         "design/mv-art/out/mikiemv/d/ch-yui.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the classroom, the seated classmates in the back, SOUTA on the LEFT and YUI on the RIGHT, their faces, uniforms and lighting the same. Change: slide their two desks APART so there is a clear empty GAP between the two desks, about one shoulder-width wide, with the floor visible down the gap. Remove the chrome hook. Instead, from the lower-LEFT foreground, the thick gunmetal multi-barrel GATLING GUN gauntlet (exactly like the gatling in the second reference, worn on an arm that is off-screen) reaches into frame and its barrels POINT straight at the empty gap between the two desks. Souta and Yui both glance down at the gap, stiff and uneasy. No other weapon anywhere. Camera slightly lower and wider so both desks and the whole gap are clearly visible."
+    },
+    {
+      "id": "mikiemv/d/p1-03-gap-g3",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-03-gap-g2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the classroom, seated classmates in the back, the gatling in the lower-left foreground, SOUTA and YUI, their faces, uniforms and lighting. Change ONLY the seating: SOUTA and his desk move far to the LEFT and YUI and her desk move far to the RIGHT, leaving a WIDE EMPTY SPACE between their two desks, as wide as one whole desk, with bare floor visible — nothing in that space. The gatling barrels point exactly into the middle of that empty space. Souta and Yui both glance down at the empty space, stiff and uneasy."
+    },
+    {
+      "id": "mikiemv/d/p1-03-gap-g4",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-03-gap-g2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the classroom, seated classmates in the back, the gatling in the lower-left foreground, SOUTA and YUI, their faces, uniforms and lighting. Change ONLY the seating: SOUTA and his desk move far to the LEFT and YUI and her desk move far to the RIGHT, leaving a WIDE EMPTY SPACE between their two desks, as wide as one whole desk, with bare floor visible — nothing in that space. The gatling barrels point exactly into the middle of that empty space. Souta and Yui both glance down at the empty space, stiff and uneasy. Slightly higher camera so the floor of the empty space is clearly visible."
+    },
+    {
+      "id": "mikiemv/d/p1-03-deskdrop",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-03-gap-g2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. DYNAMIC MEDIUM SHOT in the classroom from the front: a school desk with its chair is SLAMMED DOWN hard into the empty space between SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) on the left and YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) on the right, landing with a heavy impact: a burst of dust, small debris and manga-style impact lines around its legs, the desk still shaking. Souta and Yui jerk back in their seats, startled, eyes wide. Seated classmates in the back flinch. Only the gunmetal gatling gauntlet and chrome hook of MIKIE are visible at the top edge, just letting go of the desk. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-03-sm-bust",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP TWO-SHOT from a DIAGONAL front-side angle (camera about 35 degrees off to the left), in a classroom during a lesson: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) on the near side and MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) right beside him, sitting shoulder to shoulder at desks pushed together. Mikie faces forward, completely deadpan, sitting very upright. Souta sits stiffly, a bead of sweat on his temple, eyes cutting sideways toward her. Uneasy, ominous mood. Blurred classmates behind. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-03-my-bust",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP TWO-SHOT from a DIAGONAL front-side angle (camera about 35 degrees off to the right), in a classroom during a lesson: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) on the near side and YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) right beside her, sitting shoulder to shoulder at desks pushed together. Mikie faces forward, completely deadpan. Yui sits stiffly with a forced straight face, a bead of sweat, eyes cutting sideways toward Mikie's gatling arm. Uneasy, ominous mood. Blurred classmates behind. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-03-teacher-scold",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d12-teacher.jpg",
+        "design/mv-art/out/mikiemv/d/s1-d17-teacher-turn.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT: the teacher (the grey-haired man from the reference, cream sweater vest, white shirt, brown tie) standing at the blackboard, holding chalk, pointing it straight at the camera with an annoyed frown, calling out a student. Classroom daylight."
+    },
+    {
+      "id": "mikiemv/d/p1-03-souta-startled",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) sitting at his desk during a lesson, jolting upright as if just snapped out of a daydream, eyes wide, mouth open, one hand half raised in apology. Beside him at the edge of frame, part of MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) sitting deadpan. Classroom daylight. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-04-yui-bento",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/pr-bento.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-lunch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE SHOT at lunch break in the classroom: YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) at her desk has just opened a simple bento box (rice, rolled egg, broccoli, mini tomatoes) and lifts a bite of rice with chopsticks to her mouth, relaxed. Midday daylight."
+    },
+    {
+      "id": "mikiemv/d/p1-04-pan",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/pr-bento.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE PANORAMIC SIDE-BY-SIDE SHOT at lunch break, three students at desks pushed together in a row, seen from the front, framed at chest height: on the LEFT, SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) with an open bento, frozen, mouth half open, eyes turned sideways toward Mikie; in the MIDDLE, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) sitting upright with an open bento box in front of her, aiming her gatling gauntlet barrels down at her own bento, deadpan; on the RIGHT, YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) eating rice from her bento with chopsticks. Midday classroom, classmates eating in the background. No logos, no brand names, no letters on any bottle or object. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-04-mayo",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/pr-bento.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP from above: the muzzle of a gunmetal multi-barrel gatling gauntlet hovering over an open bento box (rice, rolled egg, broccoli), one barrel slowly squeezing out a thick glossy squiggle of creamy white MAYONNAISE that coils down onto the rice. Comic, deadpan. Midday light. No logos, no brand names, no letters on any bottle or object."
+    },
+    {
+      "id": "mikiemv/d/p1-04-soy",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/pr-bento.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP from the side: a gunmetal multi-barrel gatling gauntlet blasting a big GUSH of dark brown SOY SAUCE onto an open bento box already topped with white mayonnaise, splashing everywhere, droplets frozen in the air, the rice soaking dark. Comic action shot. Midday light. No logos, no brand names, no letters on any bottle or object."
+    },
+    {
+      "id": "mikiemv/d/p1-04-yui-stop",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-lunch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP: YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) at lunch, her chopsticks frozen in mid-air halfway to her mouth with a bite of rice, her face deadpan and stunned, eyes slid all the way sideways toward something off-screen to the LEFT, a tiny sweat drop. Midday classroom."
+    },
+    {
+      "id": "mikiemv/d/p1-04-haze-watch",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/p1-04-leave.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at lunch break: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) slumped at his desk scrolling his glowing smartphone with a dull, glazed face, a thick dark grey smoky HAZE swelling and swirling above his head. In the near foreground on the right, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) seen from a three-quarter back angle, silently watching him and the haze through her sunglasses. Midday classroom. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-04-sigh",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/p1-04-leave.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-lunch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE SHOT at lunch break: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) at his desk letting out a long tired sigh, eyes half closed, turning his smartphone face-down onto the desk with one hand, the dark haze above his head. An untouched bento in front of him. Midday classroom."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-03-gap-g3",
+    "mikiemv/d/p1-03-gap-g4",
+    "mikiemv/d/p1-03-deskdrop",
+    "mikiemv/d/p1-03-sm-bust",
+    "mikiemv/d/p1-03-my-bust",
+    "mikiemv/d/p1-03-teacher-scold",
+    "mikiemv/d/p1-03-souta-startled",
+    "mikiemv/d/p1-04-yui-bento",
+    "mikiemv/d/p1-04-pan",
+    "mikiemv/d/p1-04-mayo",
+    "mikiemv/d/p1-04-soy",
+    "mikiemv/d/p1-04-yui-stop",
+    "mikiemv/d/p1-04-haze-watch",
+    "mikiemv/d/p1-04-sigh"
+  ],
   "only": [
-    "mikiemv/d/p1-03-gap-g",
-    "mikiemv/d/p1-03-gap-g2"
+    "mikiemv/d/p1-03-gap-g3",
+    "mikiemv/d/p1-03-gap-g4",
+    "mikiemv/d/p1-03-deskdrop",
+    "mikiemv/d/p1-03-sm-bust",
+    "mikiemv/d/p1-03-my-bust",
+    "mikiemv/d/p1-03-teacher-scold",
+    "mikiemv/d/p1-03-souta-startled",
+    "mikiemv/d/p1-04-yui-bento",
+    "mikiemv/d/p1-04-pan",
+    "mikiemv/d/p1-04-mayo",
+    "mikiemv/d/p1-04-soy",
+    "mikiemv/d/p1-04-yui-stop",
+    "mikiemv/d/p1-04-haze-watch",
+    "mikiemv/d/p1-04-sigh"
   ]
 }
