@@ -2,15 +2,17 @@
  * Client 2026-12-05 (水星の船, decided: sail-less, painted with the sea, the jacket as a round record — disc ①): every
  * member sails their own ship in Mercury's song player — ONE picture per look, painted on Seedream 5.0 Flash when the
  * look is confirmed (with the other pictures of the profile look): a kept ship SCENE (a sail-less ship already sitting
- * in the night sea, its DJ booth empty — Seedream Pro paintings, design/cast/ship-sea) with the member drawn in as a
+ * in the night sea, its DJ booth empty — since 2026-12-06 GPT-Image-2.5 Sunburst paintings, design/cast/merc-gpt, each
+ * design in all ten member colours) with the member drawn in as a
  * chibi DJing at the booth (packages/ai MERCURY_SHIP_PROMPT; the painter keeps the scene's framing). The whole picture
  * is the player's background; the song's jacket floats in the open sky above the ship as a round spinning record with a
  * soft neon glow of the ship's light colour behind it (SHIP_SCENES: where the record goes and its glow), at no cost per
  * song. A figure composited onto a ship looked pasted on (design/cast/ship-userfit); a ship painted alone and set on the
  * sea floated (design/cast/ship-blend) — hence one painted scene.
  *
- * Which ship: chosen at random among all kept ships, whatever planet the member chose on day 2 (client: more variety),
- * fixed per member and look (a stable hash) — it never changes on a reload; a new look may sail another ship.
+ * Which ship (client 2026-12-06): the member's day-2 colour and a design at random among the kept ones, whatever planet
+ * the member chose on day 2, fixed per member and look (a stable hash) — it never changes on a reload; a new look may
+ * sail another design. A record of a ship no longer kept (the Seedream ships of before) counts as none.
  * Until a member's picture is painted (members of before, or every try failed) the app shows the assigned scene with
  * nobody aboard — never a figure pasted on it, never another person.
  *
@@ -182,8 +184,8 @@ export const shipSceneOf = (ship: string): ShipScene => SHIP_SCENES[ship] ?? { d
 /**
  * Client 2026-12-05 (水星のホーム, decided): the HOME's boats are cute deformed minis of the member's player ship (its 1–2
  * signature motifs, colours and lights kept, chunky like a premium toy) with the member's chibi big and cute at the DJ
- * booth — the boat only a little bigger than the chibi. One empty mini per kept player ship (Seedream Flash, made once:
- * design/cast/miniboat boat-*), and per member ONE picture per look: FLUX.2 klein repaints the mini of their player ship
+ * booth — the boat only a little bigger than the chibi. One empty mini per kept player ship (since 2026-12-06: GPT made from each design's ship, recoloured on klein:
+ * design/cast/merc-gpt mini2-*, bm-*), and per member ONE picture per look: FLUX.2 klein repaints the mini of their player ship
  * with their chibi DJing at its booth (references: that mini, their chibi), on a plain light-grey background, cut out
  * by the background-removal model and checked (no leftover background box, a character at the booth on the boat) — one
  * repaint, then the empty mini. Residents, KIMORIN⭐︎ and MIKIE⭐︎ have theirs painted once on Flash (cast-*).

@@ -104,6 +104,8 @@ export class ChibiBackfillController {
     assertAdmin(this.cfg, token);
     const n = Math.max(1, Math.min(100, Number(limit) || 10));
     // client 2026-12-05: existing members are not backfilled — ?testers=1 limits it to the testers (TESTER_EMAILS / _ACCOUNT_IDS)
+    // client 2026-12-06 (the GPT redesign): every tester is queued — a ship of before (no longer kept) is painted again on
+    // their new ship; one already painted on a kept ship is left as it is (the job checks)
     const only = testers === '1' ? await testerUserIds(this.db) : null;
     if (only && !only.length) return { queued: 0 };
     const rows = await this.db.read
