@@ -45588,11 +45588,82 @@
         "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the round black sunglasses, the rooftop and the blurred background. Add ONLY a shiny CHROME HOOK (like the hook in the second reference) entering from the top-right edge, its curved tip hooked through the sunglasses' bridge, so the hook is holding the glasses up and offering them toward the camera. Behind the hook only a bit of navy blazer sleeve at the very edge. No human hand, no face, no person."
+    },
+    {
+      "id": "mikiemv/d/p1-06-oishii-hz",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-oishii.jpg",
+        "design/mv-art/out/mikiemv/d/p1-04-haze-watch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep EVERYTHING exactly the same — the girl, her face, expression, pose, hair, uniform, the drink, the cafe and lighting. Add ONLY a thin, faint, semi-transparent wisp of dark grey-black smoke (like the smoke in the second reference, but much smaller and lighter) that starts just above the top of her head and slowly curls upward and drifts sideways out of the frame, like a quiet stream. It must NOT cover her face or hair; it stays in the empty space above her head. Subtle and eerie, not dramatic."
+    },
+    {
+      "id": "mikiemv/d/p1-06-oishii-hz2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-oishii.jpg",
+        "design/mv-art/out/mikiemv/d/p1-04-haze-watch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep EVERYTHING exactly the same — the girl, her face, expression, pose, hair, uniform, the drink, the cafe and lighting. Add ONLY a thin, faint, semi-transparent wisp of dark grey-black smoke (like the smoke in the second reference, but much smaller and lighter) that starts just above the top of her head and slowly curls upward and drifts sideways out of the frame, like a quiet stream. It must NOT cover her face or hair; it stays in the empty space above her head. Subtle and eerie, not dramatic. Slightly more visible, with two thin strands twisting together."
+    },
+    {
+      "id": "mikiemv/d/p1-06-yui-forced-hz",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-yui-forced.jpg",
+        "design/mv-art/out/mikiemv/d/p1-04-haze-watch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep EVERYTHING exactly the same — the girl, her face, expression, pose, hair, uniform, the drink, the cafe and lighting. Add ONLY a thin, faint, semi-transparent wisp of dark grey-black smoke (like the smoke in the second reference, but much smaller and lighter) that starts just above the top of her head and slowly curls upward and drifts sideways out of the frame, like a quiet stream. It must NOT cover her face or hair; it stays in the empty space above her head. Subtle and eerie, not dramatic."
+    },
+    {
+      "id": "mikiemv/d/p1-06-yui-forced-hz2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-yui-forced.jpg",
+        "design/mv-art/out/mikiemv/d/p1-04-haze-watch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep EVERYTHING exactly the same — the girl, her face, expression, pose, hair, uniform, the drink, the cafe and lighting. Add ONLY a thin, faint, semi-transparent wisp of dark grey-black smoke (like the smoke in the second reference, but much smaller and lighter) that starts just above the top of her head and slowly curls upward and drifts sideways out of the frame, like a quiet stream. It must NOT cover her face or hair; it stays in the empty space above her head. Subtle and eerie, not dramatic. Slightly more visible, with two thin strands twisting together."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-06-oishii-hz",
+    "mikiemv/d/p1-06-oishii-hz2",
+    "mikiemv/d/p1-06-yui-forced-hz",
+    "mikiemv/d/p1-06-yui-forced-hz2"
+  ],
   "only": [
-    "mikiemv/d/p1-06-monster-g",
-    "mikiemv/d/p1-05-13-glasses-crop-g"
+    "mikiemv/d/p1-06-oishii-hz",
+    "mikiemv/d/p1-06-oishii-hz2",
+    "mikiemv/d/p1-06-yui-forced-hz",
+    "mikiemv/d/p1-06-yui-forced-hz2"
   ]
 }
