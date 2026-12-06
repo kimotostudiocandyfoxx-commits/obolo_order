@@ -752,6 +752,12 @@ export function PlanetTemplateHome({
       data-motion={motion.kind}
       data-playing={playing ? "1" : undefined}
     >
+      {/* client 2026-12-06 (Mars): your place as a glowing pill in the top right corner, clear of the riders */}
+      {!firstVisit && cfg.placeMark?.corner && (
+        <button type="button" className={s.placeCorner} onClick={() => openProfile(own.id)} aria-label={`${own.name}の場所`} data-testid="own-place">
+          {cfg.placeMark.label}
+        </button>
+      )}
       <div
         className={s.stage}
         style={{
@@ -760,7 +766,7 @@ export function PlanetTemplateHome({
           backgroundImage: `url(${cfg.art.home})`,
         }}
       >
-        {!firstVisit && (
+        {!firstVisit && !cfg.placeMark?.corner && (
           <button
             type="button"
             className={cfg.placeMark ? s.placeMark : s.place}

@@ -4,7 +4,7 @@ import type { GameView, HomeWork, WorkTags } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { GameFull } from '@/components/atelier/GamePlay';
 import { Place } from '@/components/player/Place';
-import { Theater } from '@/components/player/Theater';
+import { Theater, type WarpFrom } from '@/components/player/Theater';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { CONTROL_KEYFRAMES } from '@/components/player/controls';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
@@ -330,6 +330,13 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
   // client 2026-12-04 (Mars): under the work, 〔シアターで観る〕〔とじる〕; the theater (a warp, then the maker's theater)
   const theaterOk = planet === 'mars';
   const [theater, setTheater] = useState(false);
+  // client 2026-12-06: where the rider is on the page as 〔シアターで観る〕 is tapped (the warp dives into its disc there)
+  const [warpFrom, setWarpFrom] = useState<WarpFrom | null>(null);
+  const goTheater = () => {
+    const r = openRef.current?.querySelector('[data-testid="front-figure"]')?.getBoundingClientRect();
+    setWarpFrom(r && r.width > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null);
+    setTheater(true);
+  };
   // client 2026-12-04: Venus / Neptune / Pluto the same way — the work shown (not started), 〔<place>へ行く〕〔とじる〕
   const spot = isPlacePlanet(planet) ? planet : null;
   const [visit, setVisit] = useState(false);
@@ -367,14 +374,14 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
             label={spot ? PLACES[spot].go : 'シアターで観る'}
             color={actsColour}
             icon={<PillGlyph kind={spot ? (PLACES[spot].kind as PillIcon) : 'theater'} />}
-            onPress={() => (spot ? setVisit(true) : setTheater(true))}
+            onPress={() => (spot ? setVisit(true) : goTheater())}
             testId={spot ? 'place-go' : 'theater-go'}
           />
           <GlowPill label="とじる" color={actsColour} ghost onPress={c.close} testId="theater-close" />
         </div>
       )}
       {/* M-R412: that person's own theater — the work tapped, then their other films */}
-      {theater && <Theater work={o.work} maker={o.person.name} personId={o.person.id} mine={o.person.rel === 'own'} rider={figure} more={o.person.works} pool={o.people ?? []} onBack={o.close} />}
+      {theater && <Theater work={o.work} maker={o.person.name} personId={o.person.id} mine={o.person.rel === 'own'} rider={figure} more={o.person.works} pool={o.people ?? []} from={warpFrom} onBack={o.close} />}
       {/* client 2026-12-04: that person's own radio station / game center / library */}
       {visit && spot && <Place planet={spot} work={o.work} maker={o.person.name} figure={o.figure} more={o.person.works} game={deps.game} accent={actsColour} onBack={o.close} />}
       {figure && !theater && !visit && (
