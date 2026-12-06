@@ -574,6 +574,18 @@
   justify-content: center;
   animation: theaterActsIn 0.35s 0.35s ease-out both;
 }
+/* client 2026-12-06 (mars5): a phone on its side — the buttons beside the work (under it they sat on the picture) */
+@media (orientation: landscape) and (max-height: 600px) {
+  .theaterActs {
+    left: 72%;
+    right: 2%;
+    top: 50%;
+    bottom: auto;
+    margin-top: -46px;
+    flex-direction: column;
+    align-items: center;
+  }
+}
 .theaterActs button {
   pointer-events: auto;
   border-radius: 999px;
