@@ -184,6 +184,8 @@ export class PlanetFiguresService {
             if (f === 'saturnChibi') {
               const now = await this.row(p.userId);
               if (now?.avatarUrl === of) await this.setChibi(p.userId, m.url);
+              // client 2026-12-06: the Mercury home mini is this chibi layered on their boat (MercuryShipService.makeMini)
+              if (now?.avatarUrl === of) await this.queue.enqueue('look.mini', { userId: p.userId, origin: p.origin, look: of }, { dedupeKey: `mini-chibi-${p.userId}-${of}` }).catch(() => undefined);
             }
             return;
           } catch (e) {
@@ -196,6 +198,7 @@ export class PlanetFiguresService {
     const after = await this.row(p.userId);
     const chibi = figuresOf(after?.planetFigures, of).saturnChibi;
     if (after?.avatarUrl === of && chibi && after.chibiPicUrl !== chibi) await this.setChibi(p.userId, chibi);
+    if (after?.avatarUrl === of && chibi) await this.queue.enqueue('look.mini', { userId: p.userId, origin: p.origin, look: of }, { dedupeKey: `mini-chibi-${p.userId}-${of}` }).catch(() => undefined);
   }
 
   /**

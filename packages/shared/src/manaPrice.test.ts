@@ -162,7 +162,8 @@ describe('the quoted mana', () => {
     // client 2026-12-04: + the Saturn MV's 7 poses on klein (at 864×1536: its price × the pixels against 1024²) and the member's own Mercury ship on Seedream Flash
     expect(MV_POSE_MODEL).toBe('runware:400@4');
     expect(MV_POSE_SIZE).toEqual([864, 1536]);
-    expect(profileLookPictures()).toBe(29);
+    // client 2026-12-06: the home mini is layered (no painting): 28
+    expect(profileLookPictures()).toBe(28);
     expect(MERCURY_SHIP_MODEL).toBe('bytedance:seedream@5.0-flash');
     // M-R326: every cut-out picture is checked, always — the background-removal model's cut (shapes compared) and one look by
     // the cheap vision model: 17 cut pictures (the standee, the chibi, 3 expressions, 4 parts, the back view, 7 figures)
@@ -174,8 +175,8 @@ describe('the quoted mana', () => {
     const poses = 7 * pictureUsd('runware:400@4', true) * ((864 * 1536) / 1024 ** 2);
     const ship = pictureUsd('bytedance:seedream@5.0-flash', true) + CUTOUT_VISION_USD;
     const hands = 2 * textUsd('gemini-2.5-flash', { in: 400, out: 800 });
-    // client 2026-12-05: + the home mini (klein, the background-removal cut, one look by the vision model)
-    const mini = pictureUsd('runware:400@4', true) + 0.0006 + CUTOUT_VISION_USD;
+    // client 2026-12-06: the home mini is the chibi layered on the boat (mercuryLayerCompose): nothing to pay
+    const mini = 0;
     // client 2026-12-06: + the member's Mars rider (GPT-Image-2.5 Sunburst medium with the standee, the background-removal
     // cut, one look by the vision model) — it replaced the klein UFO
     expect(pictureUsd('openai:gpt-image@2.5-sunburst', true)).toBe(0.0188);
@@ -185,8 +186,8 @@ describe('the quoted mana', () => {
     // M-R325 — the seven figures' paintings (kept so a later cut-out needs no painting), kept 12 months
     expect(e.storedBytes).toBe(24 * 1.5 * 1024 ** 2 + 4 * 0.125 * 1024 ** 2 + 7 * 0.25 * 1024 ** 2);
     const yen = estimateJpy(e, DEFAULT_COST_RATES);
-    // client 2026-12-06: the cap is ¥31 now (≈ ¥30.5 accepted, over the old ¥30)
-    expect(yen).toBeGreaterThan(30);
+    // client 2026-12-06: the cap is ¥31 now (≈ ¥30.5 accepted; ≈ ¥30.1 since the layered mini)
+    expect(yen).toBeGreaterThan(29.5);
     expect(yen).toBeLessThan(31);
     expect(MAKE_COST.profileLook).toBe(manaFor10(yen));
     // {bati}'s dress-up keeps its own price

@@ -218,8 +218,34 @@
 .fig[data-flip='1'] img.body {
   transform: scaleX(-1);
 }
+/* client 2026-12-06: Mercury's angled boats face the middle — the left ones (and those sailing right) mirrored */
+.fig[data-flip='1'] :global(.mini-pic) {
+  transform: scaleX(-1);
+}
 .fig[data-motion='sail'] .nm {
   top: 116px;
+}
+/* client 2026-12-06: Mercury's names on their own layer over every boat (never hidden by a nearer one) */
+.crowd .fig.nmLayer {
+  pointer-events: none;
+  z-index: 4000 !important;
+  cursor: default;
+  filter: none;
+}
+.crowd .fig.nmLayer[data-row='0'] .nm {
+  display: none;
+}
+.crowd .fig.nmLayer .nm,
+.crowd .fig.nmLayer[data-row='2'] .nm {
+  top: 118px;
+  padding: 1px 7px 2px;
+  border-radius: 999px;
+  background: rgba(6, 12, 30, 0.62);
+  font: 900 11px/1.2 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
+  color: #fff;
+}
+.crowd .fig.nmLayer[data-row='2'] .nm {
+  font-size: 10px;
 }
 .fig[data-motion='sail'][data-row='2'] .nm {
   font-size: 8px;

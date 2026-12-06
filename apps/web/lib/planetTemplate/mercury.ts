@@ -70,7 +70,8 @@ export function sailStep(b: { x: number; y: number; t: number; i: number; v: num
   if (b.x < -WRAP_PX) b.x = W + WRAP_PX;
   b.y = b.lane * H + Math.sin(b.t * 1.6 + b.i) * 4;
   b.rot = Math.sin(b.t * 1.3 + b.i * 2) * 4;
-  b.flip = b.v < 0;
+  // client 2026-12-06: the angled boats are drawn bow to the lower left — one sailing right is mirrored
+  b.flip = b.v > 0;
 }
 
 /** Mercury's layout (handoff 02 §1): seven ships on the lanes of MSLOT, sailing left and right; dragged, they stay on `sea` */
@@ -91,7 +92,7 @@ export function sailMotion(sea: Sea = HOME_SEA, startX: (slot: number) => number
       const L = laneOf(slot);
       const v = sailSpeed(n, slot);
       // the prototype's clock is the page's: a new ship starts mid-wave like the rest
-      return makeBody({ x: startX(slot) * W, y: L[0] * H, lane: L[0], size: L[1], row: L[2], i: n, v, flip: v < 0, z: seaZ({ y: L[0] * H, size: L[1] }) });
+      return makeBody({ x: startX(slot) * W, y: L[0] * H, lane: L[0], size: L[1], row: L[2], i: n, v, flip: v > 0, z: seaZ({ y: L[0] * H, size: L[1] }) });
     },
     step(b, dt, W, H, pace = 1) {
       sailStep(b, dt, W, H, pace);
@@ -119,19 +120,21 @@ export function sailMotion(sea: Sea = HOME_SEA, startX: (slot: number) => number
  */
 export type HarbourSpot = readonly [x: number, bottom: number, size: number, row: 0 | 1 | 2];
 export const HARBOUR_SPOTS: readonly HarbourSpot[] = [
-  [0.5, 0.75, 0.78, 1],
-  [0.27, 0.905, 1, 2],
-  [0.73, 0.905, 1, 2],
-  [0.39, 0.615, 0.58, 0],
-  [0.66, 0.615, 0.58, 0],
-  [0.16, 0.75, 0.78, 1],
-  [0.84, 0.75, 0.78, 1],
-  [0.12, 0.615, 0.58, 0],
+  [0.5, 0.72, 0.85, 1],
+  [0.25, 0.905, 1.25, 2],
+  [0.75, 0.905, 1.25, 2],
+  [0.39, 0.6, 0.6, 0],
+  [0.66, 0.6, 0.6, 0],
+  [0.18, 0.72, 0.85, 1],
+  [0.82, 0.72, 0.85, 1],
+  [0.12, 0.6, 0.6, 0],
 ];
 export const HARBOUR_MAX = HARBOUR_SPOTS.length;
-/** the home's figure slot (PlanetTemplateHome .fig: 104 × 120, its centre at the body, the mini 1.6× its width at the bottom) */
+/** the home's figure slot (PlanetTemplateHome .fig: 104 × 120, its centre at the body, the mini HARBOUR_MINI_SCALE× its width at the bottom) */
 const FIG_W = 104;
-const MINI_W = FIG_W * 1.6;
+/** client 2026-12-06: the boats are detailed — bigger than other planets' residents (was 1.6), the front row big, the back row small */
+export const HARBOUR_MINI_SCALE = 1.75;
+const MINI_W = FIG_W * HARBOUR_MINI_SCALE;
 /** the screen the spots were laid out for; other screens scale the boats (a landscape phone: smaller, never tiny) */
 export const harbourScale = (W: number, H: number): number => clamp(Math.min(W / 390, H / 844), 0.5, 1.25);
 /** a spot's body (centre y in px) for its boat's bottom: the mini's bottom sits 68 px under the centre, scaled about y + 8 */
@@ -147,6 +150,8 @@ export function harbourBox(slot: number, W: number, H: number): { l: number; r: 
   const bottom = p.y + 8 + 60 * p.size;
   return { l: p.x - w * 0.425, r: p.x + w * 0.425, t: bottom - w * 0.92, b: bottom };
 }
+/** client 2026-12-06: an angled boat faces the middle of the sea — those on the left mirrored, the others as drawn */
+export const harbourFlip = (cx: number): boolean => cx < 0.45;
 /** how far (px) a boat drifts round its place */
 export const HARBOUR_DRIFT_PX = 7;
 export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
@@ -158,7 +163,7 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
     slotSize: (slot) => HARBOUR_SPOTS[slot % HARBOUR_MAX][2],
     spawn(slot, n, W, H) {
       const p = harbourPlace(slot, W, H);
-      return makeBody({ x: p.x, y: p.y, cx: p.x / W, cy: p.y / H, lane: p.y / H, size: p.size, row: p.row, i: n, v: 0, flip: false, z: seaZ(p) });
+      return makeBody({ x: p.x, y: p.y, cx: p.x / W, cy: p.y / H, lane: p.y / H, size: p.size, row: p.row, i: n, v: 0, flip: harbourFlip(p.x / W), z: seaZ(p) });
     },
     step(b, dt, W, H, pace = 1) {
       if (b.drag) return;
@@ -166,7 +171,7 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
       b.x = b.cx * W + Math.sin(b.t * 0.35 + b.i * 1.7) * HARBOUR_DRIFT_PX;
       b.y = b.cy * H;
       b.rot = Math.sin(b.t * 0.9 + b.i * 2) * 1.2;
-      b.flip = false;
+      b.flip = harbourFlip(b.cx);
       b.z = seaZ(b);
     },
     drop(b, W, H, allowed) {
@@ -175,7 +180,7 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
       b.cx = b.x / W;
       b.cy = b.y / H;
       b.v = 0;
-      b.flip = false;
+      b.flip = harbourFlip(b.cx);
       b.z = seaZ(b);
     },
   };

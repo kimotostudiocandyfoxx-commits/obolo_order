@@ -15,7 +15,7 @@ export function MiniBoat({ look, className = "", style, testid, delay = 0 }: { l
       <div className="pointer-events-none absolute" style={{ left: "12%", right: "12%", bottom: "6%", height: "16%", borderRadius: "50%", background: look.colour, opacity: 0.5, filter: "blur(12px)", animation: `mercSea 3.2s ease-in-out ${delay}s infinite` }} />
       <div className="absolute inset-0" style={{ animation: `mercBob 3.2s ease-in-out ${delay}s infinite`, transformOrigin: "50% 80%" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={look.src} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
+        <img src={look.src} alt="" className="mini-pic absolute inset-0 h-full w-full object-contain" draggable={false} />
       </div>
       {/* a small wake at the waterline */}
       <div className="pointer-events-none absolute" style={{ left: "20%", right: "20%", bottom: "8%", height: "5%", borderRadius: "50%", border: "2px solid rgba(235,245,255,.55)", borderTopColor: "transparent", filter: "blur(1px)", animation: `mercWake 3.2s ease-in-out ${delay}s infinite` }} />

@@ -82,4 +82,6 @@ export * from './externalBrowser';
 export * from './magics';
 export * from './mvPoses';
 export * from './mercuryShip';
+export * from './mercuryLayer';
+export * from './mercuryLayerCompose';
 export * from './marsRider';

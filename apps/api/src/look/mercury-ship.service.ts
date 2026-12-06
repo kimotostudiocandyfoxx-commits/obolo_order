@@ -1,16 +1,17 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { MERCURY_MINI_PROMPT, MERCURY_SHIP_PROMPT, type BackgroundRemover, type GeneratedImage, type ImageProvider } from '@obolo/ai';
-import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipColourOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
+import { MERCURY_SHIP_PROMPT, type GeneratedImage, type ImageProvider } from '@obolo/ai';
+import { MERCURY_MINI_KEY, MERCURY_MINI_STORED, MERCURY_MINI_TRIES, MERCURY_MINI_VERSION, MERCURY_SHIP_KEY, composeMini, layerOf, shipSceneOf, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipColourOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
 import { users } from '../db/schema';
 import type { JobPayloads, JobQueue } from '../infra/queue';
-import { CUTOUT_MODEL, MERCURY_MINI_IMAGES, MERCURY_SHIP_IMAGES, QUEUE } from '../infra/tokens';
+import { MERCURY_SHIP_IMAGES, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { lookMini, lookShip, miniPasses, miniStored, sceneStored, skyChanged } from './mercury-ship';
+import { figuresOf, type FigureStore } from './figures';
+import { lookShip, sceneStored, skyChanged } from './mercury-ship';
 
 /** above this share of the record's patch of sky changed, something is where the record floats (or the framing moved) */
 const SKY_CHANGED_MAX = 0.12;
@@ -38,8 +39,6 @@ export class MercuryShipService {
     @Inject(QUEUE) private readonly queue: JobQueue,
     @Optional() @Inject(MERCURY_SHIP_IMAGES) private readonly painter?: ImageProvider,
     @Optional() @Inject(CONFIG) private readonly cfg?: AppConfig,
-    @Optional() @Inject(MERCURY_MINI_IMAGES) private readonly miniPainter?: ImageProvider,
-    @Optional() @Inject(CUTOUT_MODEL) private readonly cutModel?: BackgroundRemover | null,
   ) {
     this.queue.register('look.ship', (p) => this.make(p));
     this.queue.register('look.mini', (p) => this.makeMini(p));
@@ -53,7 +52,7 @@ export class MercuryShipService {
     const tail = `${userId}-${look}${again ? `-${Date.now()}` : ''}`;
     const body = { userId, origin, look, ...(paid ? { paid } : {}) };
     if (this.painter && (!only || only === 'ship')) await this.queue.enqueue('look.ship', body, { dedupeKey: `ship-${tail}` }).catch(() => undefined);
-    if (this.miniPainter && this.cutModel && (!only || only === 'mini')) await this.queue.enqueue('look.mini', body, { dedupeKey: `mini-${tail}` }).catch(() => undefined);
+    if (!only || only === 'mini') await this.queue.enqueue('look.mini', body, { dedupeKey: `mini-${tail}` }).catch(() => undefined);
   }
 
   protected async row(userId: string) {
@@ -74,7 +73,7 @@ export class MercuryShipService {
     });
   }
 
-  private async bytesOf(userId: string, url: string): Promise<GeneratedImage | null> {
+  protected async bytesOf(userId: string, url: string): Promise<GeneratedImage | null> {
     const data = await this.media.bytesByUrl(userId, url).catch(() => null);
     if (!data) return null;
     return { data, mime: data[0] === 0x89 ? 'image/png' : data[0] === 0xff ? 'image/jpeg' : 'image/webp' };
@@ -153,7 +152,7 @@ export class MercuryShipService {
     await this.db.write.transaction(async (tx) => {
       const [u] = await tx.select({ j: users.onboardingJson }).from(users).where(eq(users.id, userId)).for('update');
       const cur = mercuryMiniRecordOf(u?.j as Record<string, unknown> | null);
-      const next = change(cur && cur.of === look && SHIP_SCENES[cur.ship] ? cur : { of: look, ship, tries: 0 });
+      const next = change(cur && cur.of === look && SHIP_SCENES[cur.ship] && cur.v === MERCURY_MINI_VERSION ? cur : { of: look, ship, tries: 0, v: MERCURY_MINI_VERSION });
       await tx
         .update(users)
         .set({ onboardingJson: sql`jsonb_set(coalesce(${users.onboardingJson}, '{}'::jsonb), ARRAY[${MERCURY_MINI_KEY}]::text[], to_jsonb(${JSON.stringify(next)}::text), true)`, updatedAt: new Date() })
@@ -161,71 +160,77 @@ export class MercuryShipService {
     });
   }
 
-  /** the empty mini of a player ship (cut, alpha), served by the web app */
-  protected async emptyMini(ship: string): Promise<GeneratedImage | null> {
+  /** the member's Saturn chibi of this look (cut out, alpha) — null until the figures job has made it */
+  protected async chibiOf(userId: string, look: string): Promise<string | null> {
+    const [u] = await this.db.write.select({ figures: users.planetFigures }).from(users).where(eq(users.id, userId));
+    return figuresOf(u?.figures as FigureStore | null, look).saturnChibi ?? null;
+  }
+
+  /** a picture of the web app's public folder (the angled boats) */
+  protected async publicPicture(path: string): Promise<Buffer | null> {
     const base = this.cfg?.WEB_ORIGIN;
     if (!base) return null;
-    const res = await fetch(`${base.replace(/\/$/, '')}/planets/mercury-ship/mini/boat-${ship}.webp`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    const res = await fetch(`${base.replace(/\/$/, '')}${path}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
     if (!res?.ok) return null;
-    return { data: Buffer.from(await res.arrayBuffer()), mime: 'image/webp' };
+    return Buffer.from(await res.arrayBuffer());
   }
 
   /**
-   * Client 2026-12-05 (水星のホーム): the home mini of the look worn now — the empty mini of their player ship repainted on
-   * klein with their chibi DJing at its booth (MERCURY_MINI_PROMPT), cut by the background-removal model, checked (no
-   * background box left, the boat whole: miniStored; a character DJing on the boat and no box: lookMini) — one repaint
-   * (MERCURY_MINI_TRIES, counted before the painting), then given up: the app shows the empty mini. 'look.mini'.
+   * Client 2026-12-06 (水星のホーム, the layered minis): the home mini of the look worn now — the angled empty-booth boat of
+   * their player ship, their Saturn chibi of this look placed by rule behind the booth, the boat's in-front parts over it
+   * (packages/shared mercuryLayerCompose: no model, no cost). Waits for the chibi: the figures job queues this again when
+   * it has made it. A failure is retried by the queue (MERCURY_MINI_TRIES counted before), then given up: the app shows the
+   * empty boat. 'look.mini'.
    */
   async makeMini(p: JobPayloads['look.mini']): Promise<void> {
-    if (!this.miniPainter || !this.cutModel) return;
-    if (p.paid) costScope.tag({ kind: p.paid.kind, job: p.paid.job, paid: true });
     const u = await this.row(p.userId);
     const of = p.look ?? u?.avatarUrl;
     if (!u || !of || u.avatarUrl !== of) return;
     const j = (u.onboardingJson ?? {}) as Record<string, string>;
     const rec = mercuryMiniRecordOf(j);
     if (!mercuryMiniToMake(rec, of)) return;
-    // the mini of the member's player ship for this look
-    const ship = rec && rec.of === of && SHIP_SCENES[rec.ship] ? rec.ship : mercuryShipViewOf(p.userId, of, j).ship;
-    const boat = await this.emptyMini(ship);
-    const who = await this.bytesOf(p.userId, j['look.chibi'] || of);
-    if (!boat || !who) {
-      this.log.warn(`mini of ${p.userId}: ${!boat ? 'mini ' + ship + ' not reachable' : 'no picture of the look'}`);
-      return;
-    }
-    // the mini on the painter's light grey (its alpha flattened): the reference shows the boat as it is
-    const ref: GeneratedImage = { data: await sharp(boat.data).flatten({ background: { r: 200, g: 200, b: 200 } }).png().toBuffer(), mime: 'image/png' };
-    for (;;) {
-      const r = mercuryMiniRecordOf((await this.row(p.userId))?.onboardingJson as Record<string, unknown> | null);
-      const cur = r && r.of === of && SHIP_SCENES[r.ship] ? r : null;
-      if (cur?.url || cur?.failed) return;
-      const n = cur?.tries ?? 0;
-      if (n >= MERCURY_MINI_TRIES) {
+    const chibiUrl = await this.chibiOf(p.userId, of);
+    if (!chibiUrl) return;
+    const ship = mercuryShipViewOf(p.userId, of, j).ship;
+    const layer = layerOf(ship);
+    if (!layer) return;
+    const n = rec && rec.of === of && rec.v === MERCURY_MINI_VERSION ? (rec.tries ?? 0) : 0;
+    await this.saveMini(p.userId, of, ship, (x) => ({ ...x, ship, tries: n + 1 }));
+    try {
+      const [boatBytes, who] = await Promise.all([this.publicPicture(layer.boat), this.bytesOf(p.userId, chibiUrl)]);
+      if (!boatBytes || !who) throw new Error(!boatBytes ? `boat ${ship} not reachable` : 'chibi not readable');
+      const out = await composeLayered(boatBytes, who.data, ship, layer);
+      if (!out) throw new Error('no character in the chibi picture');
+      const m = await this.media.storeImage(p.userId, 'avatar', 'image/webp', out, p.origin);
+      const now = await this.row(p.userId);
+      if (now?.avatarUrl !== of) {
+        await this.media.removeByUrl(p.userId, m.url).catch(() => undefined);
+        return;
+      }
+      await this.saveMini(p.userId, of, ship, (x) => ({ ...x, ship, url: m.url }));
+    } catch (e) {
+      this.log.warn(`mini of ${p.userId} on ${ship} failed (${n + 1}/${MERCURY_MINI_TRIES}): ${String(e)}`);
+      if (n + 1 >= MERCURY_MINI_TRIES) {
         await this.saveMini(p.userId, of, ship, (x) => ({ ...x, failed: true }));
-        this.log.warn(`mini of ${p.userId}: every try failed a check — the empty mini ${ship} is shown`);
         return;
       }
-      await this.saveMini(p.userId, of, ship, (x) => ({ ...x, ship, tries: n + 1 }));
-      try {
-        const img = await this.miniPainter.generate(MERCURY_MINI_PROMPT, n, [ref, who]);
-        const cut = await this.cutModel.remove(img);
-        const kept = await miniStored(cut.data);
-        const seen = kept ? await lookMini(kept, this.cfg?.GEMINI_API_KEY, undefined, boat.data) : null;
-        if (!kept || !miniPasses(seen)) {
-          this.log.warn(`mini of ${p.userId} on ${ship}: check failed (${kept ? 'vision ' + JSON.stringify(seen) : 'not a clean cut'}) (${n + 1}/${MERCURY_MINI_TRIES})`);
-          continue;
-        }
-        const m = await this.media.storeImage(p.userId, 'avatar', 'image/webp', kept, p.origin);
-        const now = await this.row(p.userId);
-        if (now?.avatarUrl !== of) {
-          await this.media.removeByUrl(p.userId, m.url).catch(() => undefined);
-          return;
-        }
-        await this.saveMini(p.userId, of, ship, (x) => ({ ...x, ship, url: m.url }));
-        return;
-      } catch (e) {
-        this.log.warn(`mini of ${p.userId} failed (${n + 1}/${MERCURY_MINI_TRIES}): ${String(e)}`);
-      }
+      throw e;
     }
   }
+}
+
+/** decode, compose (packages/shared mercuryLayerCompose) and size a layered mini for storing */
+export async function composeLayered(boatBytes: Buffer, chibiBytes: Buffer, ship: string, layer: NonNullable<ReturnType<typeof layerOf>>): Promise<Buffer | null> {
+  const raw = async (b: Buffer, size?: number) => {
+    let im = sharp(b).ensureAlpha();
+    if (size) im = im.resize(size, size, { fit: 'fill' });
+    const { data, info } = await im.raw().toBuffer({ resolveWithObject: true });
+    return { w: info.width, h: info.height, data: new Uint8Array(data.buffer, data.byteOffset, data.length) };
+  };
+  const r = composeMini(await raw(boatBytes, 1024), await raw(chibiBytes), layer.rig, shipSceneOf(ship).glow);
+  if (!r) return null;
+  return sharp(Buffer.from(r.out.data), { raw: { width: r.out.w, height: r.out.h, channels: 4 } })
+    .resize(MERCURY_MINI_STORED[0], MERCURY_MINI_STORED[1])
+    .webp({ quality: 86, alphaQuality: 90 })
+    .toBuffer();
 }

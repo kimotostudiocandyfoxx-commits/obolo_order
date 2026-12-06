@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAY2_COLOUR_KEY } from './recordColour';
-import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_CATALOG, SHIP_DESIGNS, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, mercuryMiniToMake, mercuryMiniViewOf, shipOfLook, shipParts, shipSceneOf } from './mercuryShip';
+import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_MINI_VERSION, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_CATALOG, SHIP_DESIGNS, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, mercuryMiniToMake, mercuryMiniViewOf, shipOfLook, shipParts, shipSceneOf } from './mercuryShip';
 
 describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
   it('every kept scene has its record in the open sky (inside the picture, above the ship) and a glow colour', () => {
@@ -20,19 +20,23 @@ describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
     expect(shipSceneOf('nope').disc).toHaveLength(3);
   });
 
-  it("the home mini (client 2026-12-05): made once per look, the player ship's mini, their painted one only for that look and ship", () => {
+  it("the home mini (client 2026-12-06: layered): made once per look, the player ship's mini, their own only for that look and ship, painted ones of before made again", () => {
+    const v = MERCURY_MINI_VERSION;
     expect(mercuryMiniToMake(null, 'L')).toBe(true);
-    expect(mercuryMiniToMake({ of: 'L', ship: 'g01-red', url: 'u' }, 'L')).toBe(false);
-    expect(mercuryMiniToMake({ of: 'L', ship: 'g01-red', tries: MERCURY_MINI_TRIES }, 'L')).toBe(false);
-    expect(mercuryMiniToMake({ of: 'OLD', ship: 'g01-red', url: 'u' }, 'L')).toBe(true);
+    expect(mercuryMiniToMake({ of: 'L', ship: 'g01-red', url: 'u', v }, 'L')).toBe(false);
+    expect(mercuryMiniToMake({ of: 'L', ship: 'g01-red', tries: MERCURY_MINI_TRIES, v }, 'L')).toBe(false);
+    expect(mercuryMiniToMake({ of: 'OLD', ship: 'g01-red', url: 'u', v }, 'L')).toBe(true);
+    // a klein-painted mini of before (no version) is made again
+    expect(mercuryMiniToMake({ of: 'L', ship: 'g01-red', url: 'u' }, 'L')).toBe(true);
     const ship = shipOfLook('u1', 'L');
     expect(mercuryMiniViewOf('u1', 'L', null)).toEqual({ ship, url: null });
-    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_MINI_KEY]: JSON.stringify({ of: 'L', ship, url: 'm' }) })).toEqual({ ship, url: 'm' });
+    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_MINI_KEY]: JSON.stringify({ of: 'L', ship, url: 'm', v }) })).toEqual({ ship, url: 'm' });
+    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_MINI_KEY]: JSON.stringify({ of: 'L', ship, url: 'm' }) }).url).toBeNull();
     // a mini of another look or another ship is not shown
-    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_MINI_KEY]: JSON.stringify({ of: 'X', ship, url: 'm' }) }).url).toBeNull();
+    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_MINI_KEY]: JSON.stringify({ of: 'X', ship, url: 'm', v }) }).url).toBeNull();
     // the player ship painted for the look decides the mini's ship
     const other = SHIP_CATALOG.find((s) => s !== ship)!;
-    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: other, url: 's' }), [MERCURY_MINI_KEY]: JSON.stringify({ of: 'L', ship: other, url: 'm' }) })).toEqual({ ship: other, url: 'm' });
+    expect(mercuryMiniViewOf('u1', 'L', { [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: other, url: 's' }), [MERCURY_MINI_KEY]: JSON.stringify({ of: 'L', ship: other, url: 'm', v }) })).toEqual({ ship: other, url: 'm' });
   });
 
   it('the ship of a look: among the kept ships, the same every time, spread over them, regardless of the planet', () => {

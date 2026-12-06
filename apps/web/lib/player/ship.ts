@@ -1,4 +1,4 @@
-import { SHIP_SCENES, shipOfLook, shipSceneOf, type HomeWork, type ShipQuad } from "@obolo/shared";
+import { SHIP_SCENES, layerEmptyPath, shipOfLook, shipSceneOf, type HomeWork, type ShipQuad } from "@obolo/shared";
 import { castByKey, castOfWork, isCastPerson } from "@/lib/planetTemplate/castWorks";
 import type { QueueSong } from "./mercury";
 
@@ -146,7 +146,8 @@ export interface MiniLook {
   colour: string;
 }
 
-export const miniPicture = (ship: string) => `${SHIP_DIR}/mini/boat-${ship}.webp`;
+/** the empty angled boat of a ship (client 2026-12-06: the layered minis), shown until a member's own is baked */
+export const miniPicture = (ship: string) => layerEmptyPath(ship);
 export const castMiniPicture = (key: string) => `${SHIP_DIR}/mini/cast-${key}.webp`;
 
 /**

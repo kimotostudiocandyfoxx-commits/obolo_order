@@ -16,7 +16,7 @@ import { BATI_BIRTH_MODEL, LOOK_STEP_MODEL } from './lookSteps';
 import { LOOK_GACHA_MODEL, LOOK_GACHA_PULL } from './lookGacha';
 import { BATI_BIRTH_FORMS } from './batiForms';
 import { MV_HAND_POSES, MV_POSE_MODEL, MV_POSE_SIZE, MV_POSES } from './mvPoses';
-import { MERCURY_MINI_MODEL, MERCURY_SHIP_MODEL } from './mercuryShip';
+import { MERCURY_SHIP_MODEL } from './mercuryShip';
 import { MARS_RIDER_MODEL } from './marsRider';
 /** client 2026-12-01: the one call that picks and names the four forms of a {bati}'s birth (packages/ai decideBatiForms) */
 export const BATI_FORMS_PICK_TOKENS = { in: 1_200, out: 500 } as const;
@@ -568,11 +568,8 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     // the booth). A repaint after a failed check is not counted (in the daily p90).
     { label: '水星の自分の船（海に浮かぶ船でDJをする姿）', model: MERCURY_SHIP_MODEL, count: 1, usd: pictureUsd(MERCURY_SHIP_MODEL, true) },
     { label: '水星の船の確かめ（DJがいるか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
-    // client 2026-12-05 (水星のホーム): the member's home mini — the mini of their player ship repainted with their chibi
-    // DJing (klein, MercuryShipService), cut by the background-removal model and checked by the cheap vision model
-    { label: '水星のホームのミニ船（DJをする姿）', model: MERCURY_MINI_MODEL, count: 1, usd: pictureUsd(MERCURY_MINI_MODEL, true) },
-    { label: 'ミニ船の切り抜き（背景を取るモデル）', model: CUTOUT_CHECK_MODEL, count: 1, usd: RUNWARE_PRICES[CUTOUT_CHECK_MODEL] },
-    { label: 'ミニ船の確かめ（DJがいるか・箱が残っていないか）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
+    // client 2026-12-06 (水星のホーム): the member's home mini is their chibi layered on their boat (mercuryLayerCompose):
+    // no model, nothing to count
     // client 2026-12-06 (火星を GPT で): the member's Mars rider — them near-realistic on a thin glowing disc of their colour,
     // painted on GPT-Image-2.5 Sunburst (medium) with their standee as reference (MarsRiderService 'look.rider'), cut by
     // the background-removal model (the disc's rim kept from the painting) and checked once by the vision model
