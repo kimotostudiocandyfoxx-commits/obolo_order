@@ -1,0 +1,1738 @@
+{
+ "note": "依頼主 2026-12-06：重ねる案をアプリへ。ななめ向き・ブース空っぽの船12デザイン×10色（klein で色ちがい、形はそのまま）。",
+ "dir": "../../../design/cast/merc-layer",
+ "png": false,
+ "always": "",
+ "redo": [],
+ "ledger": "design/cast/merc-layer/costs.md",
+ "items": [
+  {
+   "id": "lay-01-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-01-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-01-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-01-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-01-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-01-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-01-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-01-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-01-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-02-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-02-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-03-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-03-yellow.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-04-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-04-green.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-05-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-05-sky.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-06-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-06-blue.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-07-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-07-purple.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-08-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-08-pink.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-09-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-09-white.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-10-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-10-black.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-orange",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to warm tangerine orange; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-11-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-11-red.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-black",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep ink black with silver; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-blue",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to deep royal blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to fresh leaf green; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-pink",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to soft candy pink; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-purple",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to rich violet purple; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-red",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to glowing ruby red; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to clear sky blue; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-white",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to pure snowy white; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "lay-12-yellow",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place and the same size, the same polished anime illustration style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims (and the main coloured paint of the hull) to sunny lemon yellow; keep the gold, the outline, every shape and everything else exactly as it is. Nobody on the boat. Plain flat light-grey background (#C8C8C8).",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-12-orange.jpg"
+   ],
+   "always": false,
+   "cut": false
+  }
+ ]
+}
