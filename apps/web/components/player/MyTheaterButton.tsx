@@ -4,6 +4,7 @@ import type { HomeWork } from '@obolo/shared';
 import { useState } from 'react';
 import { getApi } from '@/lib/api';
 import { Theater } from './Theater';
+import { PillGlyph } from './controls/GlowPill';
 
 /**
  * M-R412 (client 2026-12-04): everyone has one theater on their profile — 「〇〇のシアター」 (one's own: マイシアター).
@@ -40,7 +41,7 @@ export function MyTheaterButton({ personId, name, mine = false, works, className
     <>
       <button
         type="button"
-        className={className || 'rounded-full border border-pink-300/60 bg-pink-500/20 px-4 py-1.5 text-xs font-black text-pink-100'}
+        className={className || 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-pink-300/60 bg-pink-500/20 px-3.5 py-1.5 text-xs font-black text-pink-100'}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation();
@@ -48,7 +49,8 @@ export function MyTheaterButton({ personId, name, mine = false, works, className
         }}
         data-testid="my-theater"
       >
-        🎬 {label}
+        <PillGlyph kind="theater" size={15} />
+        <span>{label}</span>
       </button>
       {empty && (
         <span className="ml-2 text-xs text-white/70" data-testid="my-theater-empty">

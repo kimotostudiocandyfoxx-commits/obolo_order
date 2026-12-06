@@ -18,7 +18,8 @@ export const ROOM_NAME: Record<RoomPlanet, string> = {
   neptune: 'ゲームセンター',
 };
 
-export const ROOM_ICON: Record<RoomPlanet, string> = { mercury: '🏝️', mars: '🎬', venus: '📻', pluto: '📚', neptune: '🕹️' };
+/** client 2026-12-06: drawn icons, no emoji (PillGlyph's kinds) */
+export const ROOM_ICON: Record<RoomPlanet, 'island' | 'theater' | 'radio' | 'book' | 'game'> = { mercury: 'island', mars: 'theater', venus: 'radio', pluto: 'book', neptune: 'game' };
 
 /** the button's words: 〔マイシアター〕 for one's own, 〔MISAKO⭐︎のシアター〕 for someone else's */
 export const roomLabel = (planet: RoomPlanet, name: string, mine: boolean) => (mine ? `マイ${ROOM_NAME[planet]}` : `${name}の${ROOM_NAME[planet]}`);

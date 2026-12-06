@@ -7,6 +7,7 @@ import { ROOM_ICON, roomLabel, roomsToShow, type RoomPlanet, ROOM_PLANETS } from
 import { IslandRoom } from './IslandRoom';
 import { MyPlaceButton } from './MyPlaceButton';
 import { MyTheaterButton } from './MyTheaterButton';
+import { PillGlyph } from './controls/GlowPill';
 
 function IslandButton({ personId, name, mine, works, className }: { personId: string; name: string; mine: boolean; works: readonly HomeWork[]; className: string }) {
   const [open, setOpen] = useState(false);
@@ -22,19 +23,22 @@ function IslandButton({ personId, name, mine, works, className }: { personId: st
         }}
         data-testid="my-island"
       >
-        {ROOM_ICON.mercury} {roomLabel('mercury', name, mine)}
+        <PillGlyph kind={ROOM_ICON.mercury} size={15} />
+        <span>{roomLabel('mercury', name, mine)}</span>
       </button>
       {open && <IslandRoom personId={personId} name={name} mine={mine} works={works} onBack={() => setOpen(false)} />}
     </>
   );
 }
 
+/** client 2026-12-06: one line each (no 〔えびすけのラジオ / 局〕), a drawn icon before the words; the row scrolls sideways */
+const PILL = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-black';
 const BTN: Record<RoomPlanet, string> = {
-  mercury: 'rounded-full border border-cyan-300/60 bg-cyan-500/20 px-4 py-1.5 text-xs font-black text-cyan-100',
-  mars: 'rounded-full border border-pink-300/60 bg-pink-500/20 px-4 py-1.5 text-xs font-black text-pink-100',
-  venus: 'rounded-full border border-amber-300/60 bg-amber-500/20 px-4 py-1.5 text-xs font-black text-amber-100',
-  pluto: 'rounded-full border border-sky-300/60 bg-sky-500/20 px-4 py-1.5 text-xs font-black text-sky-100',
-  neptune: 'rounded-full border border-teal-300/60 bg-teal-500/20 px-4 py-1.5 text-xs font-black text-teal-100',
+  mercury: `${PILL} border-cyan-300/60 bg-cyan-500/20 text-cyan-100`,
+  mars: `${PILL} border-pink-300/60 bg-pink-500/20 text-pink-100`,
+  venus: `${PILL} border-amber-300/60 bg-amber-500/20 text-amber-100`,
+  pluto: `${PILL} border-sky-300/60 bg-sky-500/20 text-sky-100`,
+  neptune: `${PILL} border-teal-300/60 bg-teal-500/20 text-teal-100`,
 };
 
 /**

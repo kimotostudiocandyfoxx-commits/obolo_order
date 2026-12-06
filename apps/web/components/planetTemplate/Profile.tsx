@@ -1,5 +1,6 @@
 'use client';
 
+import { FitText } from '@/components/player/controls/FitText';
 import { RoomButtons } from '@/components/player/RoomButtons';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
 import type { HomePlanet, HomeWork } from '@obolo/shared';
@@ -112,7 +113,7 @@ export function Profile({
           {people.map((p) => (
             <button key={p.id} type="button" className={`${p.id === who.id ? s.cur : ''} ${p.rest ? s.rest : ''}`} onClick={() => onPick(p.id)} aria-current={p.id === who.id} data-rest={p.rest ? '1' : undefined}>
               {p.figure ? <img src={p.figure} alt="" draggable={false} /> : <i className={s.blank} />}
-              <span>{p.mine ? 'じぶん' : p.name}</span>
+              <FitText text={p.mine ? 'じぶん' : p.name} max={9} min={6} className={s.listName} />
             </button>
           ))}
         </div>
@@ -122,10 +123,13 @@ export function Profile({
       {who.mine && <ScopeChips works={who.works} />}
       <div className={s.profWho}>
         {who.figure ? <img src={who.figure} alt="" draggable={false} /> : null}
-        <span>{who.name}</span>
-        {/* M-R412 追記2・3 (client 2026-12-04): the person's rooms — 〔マイアイランド〕… or 〔〇〇のシアター〕…, in the trip's order,
-            each once they have a work of its kind */}
-        <RoomButtons personId={who.id} name={who.name} mine={!!who.mine} known={{ planet, works: who.works }} />
+        {/* client 2026-12-06: the name on its own line (never 〔えびす / け〕), the rooms in one row under it */}
+        <div className={s.whoText}>
+          <FitText text={who.name} max={18} min={12} className={s.whoName} testId="profile-name" />
+          {/* M-R412 追記2・3 (client 2026-12-04): the person's rooms — 〔マイアイランド〕… or 〔〇〇のシアター〕…, in the trip's order,
+              each once they have a work of its kind */}
+          <RoomButtons personId={who.id} name={who.name} mine={!!who.mine} known={{ planet, works: who.works }} className={s.whoRooms} />
+        </div>
         {hearted && (
           <button
             type="button"

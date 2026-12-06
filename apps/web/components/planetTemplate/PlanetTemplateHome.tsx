@@ -938,6 +938,10 @@ export function PlanetTemplateHome({
             setPlaying(null);
             if (finished && cfg.play.doneLine) toast(cfg.play.doneLine);
           }}
+          onProfile={({ person }) => {
+            setPlaying(null);
+            openProfile(person.id);
+          }}
         />
       )}
       {playing && planet !== "uranus" && (

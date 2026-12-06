@@ -10,9 +10,9 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MAGIC_ROUND, tint } from './index';
 
-export type PillIcon = 'theater' | 'radio' | 'game' | 'book';
+export type PillIcon = 'theater' | 'radio' | 'game' | 'book' | 'island';
 
-/** the small drawn icons (no emoji): a clapperboard, a radio, a game pad, an open book */
+/** the small drawn icons (no emoji): a clapperboard, a radio, a game pad, an open book, an island with a palm */
 export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }) {
   const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   if (kind === 'theater')
@@ -40,6 +40,15 @@ export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }
         <path d="M8 10.5v3.5M6.25 12.25h3.5" />
         <circle cx="15.5" cy="11.2" r=".9" fill="currentColor" stroke="none" />
         <circle cx="17.6" cy="13.3" r=".9" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  if (kind === 'island')
+    return (
+      <svg {...p} data-icon="island">
+        <path d="M2.5 19.5c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 3-1" />
+        <path d="M5 16.5c1.5-1.7 4-2.5 7-2.5s5.5.8 7 2.5" />
+        <path d="M12.5 14c-.2-3.4.4-6.4 2-8.8" />
+        <path d="M14.5 5.2c-1.6-1.4-4-1.6-6-.5 2 .1 3.6.8 4.6 2M14.5 5.2c1.9-.9 4.2-.5 5.7 1-1.9-.3-3.6 0-4.8 1M14.5 5.2c.3 2-.4 4-1.9 5.3" />
       </svg>
     );
   return (

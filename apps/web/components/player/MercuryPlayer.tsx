@@ -553,7 +553,9 @@ export function MercuryPlayer() {
         </>
       )}
       {cheers.hearts}
-      <GestureHint id="mercury-player" text="下にスワイプで小さく・左右で次の曲・ダブルタップで応援" bottom="40%" />
+      {/* client 2026-12-06: up in the sky, clear of the ship's rail and the DJ (upright: between the header and the disc;
+          sideways: in the song panel, between the maker's name and the lyrics) */}
+      <GestureHint id="mercury-player" text="下にスワイプで小さく・左右で次の曲・ダブルタップで応援" top={land ? "calc(env(safe-area-inset-top) + 116px)" : "calc(env(safe-area-inset-top) + 50px)"} compact />
     </div>,
     document.body,
   );

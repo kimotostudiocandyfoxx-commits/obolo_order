@@ -306,6 +306,12 @@ function useActsPlace(box: RefObject<HTMLDivElement | null>, on: boolean) {
 }
 
 const at = (p: { x: number; y: number }) => `translate3d(${p.x * 100}cqw, ${p.y * 100}cqh, 0)`;
+/**
+ * client 2026-12-06: the corner figure and its name stay on screen on a short (sideways) screen — the figure no lower than
+ * 72px from the bottom, its name under it no lower than 30px from the bottom (upright: as before, 92% / 95.5%)
+ */
+const CORNER_AT = `translate3d(${WHO_CORNER.x * 100}cqw, min(${WHO_CORNER.y * 100}cqh, calc(100cqh - 72px)), 0)`;
+const NAME_TOP = `min(${WHO_NAME.y * 100}%, calc(100% - 30px))`;
 
 /** popG5: the figure tapped goes to the bottom left with its name; the viewer opens; a tap closes and it flies home */
 function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: FiveDeps }) {
@@ -347,8 +353,8 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
     e.stopPropagation();
     o.openProfile(o.person.id);
   };
-  const from = o.from ? `translate3d(${o.from.x}px, ${o.from.y}px, 0) scale(${o.from.size})` : `${at(WHO_CORNER)} scale(${WHO_CORNER.size})`;
-  const pos = c.closing ? `${at(place)} scale(0.25)` : moved ? `${at(WHO_CORNER)} scale(${WHO_CORNER.size})` : from;
+  const from = o.from ? `translate3d(${o.from.x}px, ${o.from.y}px, 0) scale(${o.from.size})` : `${CORNER_AT} scale(${WHO_CORNER.size})`;
+  const pos = c.closing ? `${at(place)} scale(0.25)` : moved ? `${CORNER_AT} scale(${WHO_CORNER.size})` : from;
   return (
     <div ref={openRef} className={`${f.open} touch-manipulation`} {...gest.bind} data-testid="work-view" data-planet={planet} data-closing={c.closing ? '1' : '0'}>
       {/* the work as before; gone while the theater plays (its sound is the theater's then) */}
@@ -383,7 +389,7 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
         </div>
       )}
       {named && !c.closing && (
-        <button type="button" className={f.who} style={{ left: `${WHO_NAME.x * 100}%`, top: `${WHO_NAME.y * 100}%`, ['--who' as string]: actsColour }} onClick={toProfile} data-testid="five-who">
+        <button type="button" className={f.who} style={{ left: `${WHO_NAME.x * 100}%`, top: NAME_TOP, ['--who' as string]: actsColour }} onClick={toProfile} data-testid="five-who">
           {o.person.name}
         </button>
       )}

@@ -153,7 +153,7 @@ const HINT_MS = 3400;
  * 「はじめての人への教え方」: the first time a screen opens (per `id`, on this device), one short line about its gestures,
  * then never again. Nothing is shown when the device cannot remember (private window): better none than every time.
  */
-export function GestureHint({ id, text, bottom = '18%', top }: { id: string; text: string; bottom?: string; top?: string }) {
+export function GestureHint({ id, text, bottom = '18%', top, compact = false }: { id: string; text: string; bottom?: string; top?: string; /** smaller letters (a busy screen: the Mercury ship) */ compact?: boolean }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const key = `obolo.hint.${id}`;
@@ -170,7 +170,7 @@ export function GestureHint({ id, text, bottom = '18%', top }: { id: string; tex
   if (!on) return null;
   return (
     <div
-      className="pointer-events-none absolute left-1/2 z-[60] whitespace-nowrap rounded-full px-4 py-2 text-[12px] font-bold text-white"
+      className={`pointer-events-none absolute left-1/2 z-[60] whitespace-nowrap rounded-full font-bold text-white ${compact ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-[12px]'}`}
       style={{ ...(top ? { top } : { bottom }), background: 'rgba(10,8,24,.72)', border: '1px solid rgba(255,255,255,.22)', backdropFilter: 'blur(8px)', letterSpacing: '0.08em', animation: `gestureHint ${HINT_MS}ms ease-out both` }}
       data-testid="gesture-hint"
     >

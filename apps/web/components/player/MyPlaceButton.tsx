@@ -6,8 +6,10 @@ import { getApi } from '@/lib/api';
 import { memberColourOfWork } from '@/lib/player/marsRoom';
 import { placeLabel, type PlacePlanet } from '@/lib/player/places';
 import { Place } from './Place';
+import { PillGlyph } from './controls/GlowPill';
 
-const ICON: Record<PlacePlanet, string> = { venus: '📻', neptune: '🕹️', pluto: '📚' };
+/** client 2026-12-06: drawn icons, no emoji */
+const ICON: Record<PlacePlanet, 'radio' | 'game' | 'book'> = { venus: 'radio', neptune: 'game', pluto: 'book' };
 const NONE: Record<PlacePlanet, string> = { venus: 'まだ、放送する番組がありません', neptune: 'まだ、遊べるゲームがありません', pluto: 'まだ、並べる本がありません' };
 
 /**
@@ -43,7 +45,7 @@ export function MyPlaceButton({ planet, personId, name, mine = false, works, cla
     <>
       <button
         type="button"
-        className={className || 'rounded-full border border-sky-300/60 bg-sky-500/20 px-4 py-1.5 text-xs font-black text-sky-100'}
+        className={className || 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-300/60 bg-sky-500/20 px-3.5 py-1.5 text-xs font-black text-sky-100'}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation();
@@ -51,7 +53,8 @@ export function MyPlaceButton({ planet, personId, name, mine = false, works, cla
         }}
         data-testid={`my-place-${planet}`}
       >
-        {ICON[planet]} {placeLabel(planet, name, mine)}
+        <PillGlyph kind={ICON[planet]} size={15} />
+        <span>{placeLabel(planet, name, mine)}</span>
       </button>
       {empty && (
         <span className="ml-2 text-xs text-white/70" data-testid="my-place-empty">
