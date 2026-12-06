@@ -10,6 +10,7 @@ import {
   castByName,
   castDayOfMember,
   castGamePicture,
+  castGameCover,
   castMv,
   castOfWork,
   castOn,
@@ -144,6 +145,15 @@ describe('a cast member’s work on each planet, as a home shows it', () => {
     for (const c of CAST_WORKS) {
       const sushi = c.key === 'sapon' || ['gari', 'ebi', 'uni', 'ika', 'shari', 'kani'].includes(c.key);
       expect(castGamePicture(c), c.key).toBe(sushi ? `/planets/cast/${c.key}/game.webp` : `/planets/sample/chibi-${c.key}.webp`);
+    }
+  });
+
+  it('Neptune (client 2026-12-06): every cast game has a real cover in the arcade (a painted cover, or the Sushimon’s own picture), never only a chibi', () => {
+    for (const c of CAST_WORKS) {
+      const cover = castGameCover(c);
+      expect(cover, c.key).not.toMatch(/\/planets\/sample\/chibi-/);
+      expect(castPicture(c, 'neptune'), c.key).toBe(cover);
+      expect(existsSync(file(cover)), cover).toBe(true);
     }
   });
 

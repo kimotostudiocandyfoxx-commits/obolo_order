@@ -850,7 +850,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "sister",
@@ -908,7 +909,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "kaiser",
@@ -990,7 +992,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "freezy",
@@ -1048,7 +1051,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "hipokin",
@@ -1118,7 +1122,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "bossg",
@@ -1180,7 +1185,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "longg",
@@ -1242,7 +1248,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "hatg",
@@ -1324,7 +1331,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "croco",
@@ -1382,7 +1390,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "onimonk",
@@ -1464,7 +1473,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "monban",
@@ -1522,7 +1532,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "kimorin",
@@ -1600,7 +1611,8 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  },
  {
   "key": "mikie",
@@ -1678,6 +1690,7 @@
   "hasJacket": false,
   "hasRadioPic": false,
   "hasGamePic": false,
-  "hasMv": false
+  "hasMv": false,
+  "hasGameCover": true
  }
 ]
