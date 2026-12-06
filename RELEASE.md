@@ -53,3 +53,4 @@
 - R49 2026-12-05T11:35Z d37dbe02 — R49: 水星のホームは8人で入れかわる・⏭はほかの人の曲をランダムに・新しい島の画面に統一・船の再生画面もレコードのふち・幻想的なボタンを全部の星に・MISAKOの絵・サーぽんの歌詞・古い画面の片づけ
 - R50 2026-12-06T03:55Z 03e3480a — R50: 火星と水星を GPT で作り直し（メンバーカラー入り）・火星は光の円盤に乗るリアル寄りの人とシアタールーム8デザイン×10色・水星は船/島/ボート12デザイン×10色・土星のレコードの色は自動
 - R51 2026-12-06T08:04Z a48172a8 — R51: Mars theater fullscreen/warp/end card, Mercury layered minis + island navigation, gestures on all planets, member colours, Ikachoro muscular art, UI polish
+- R52 2026-12-06T11:58Z 9818c5ab — Every planet at Mars level (warp, fullscreen, end cards, idle screens, ambience), per-member rooms on 6 planets, Neptune covers, Saturn マイレコード, phone-shape layouts, lighter pictures
