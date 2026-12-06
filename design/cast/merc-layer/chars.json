@@ -1,0 +1,485 @@
+{
+ "bossg": {
+  "headTop": 33,
+  "cut": 181,
+  "file": "chibi-bossg.webp",
+  "size": [
+   225,
+   300
+  ],
+  "top": 1,
+  "bot": 299,
+  "cx": 107,
+  "headY": 100,
+  "headW": 191,
+  "neck": 176,
+  "waist": 276,
+  "headH": 175,
+  "bbox": [
+   0,
+   1,
+   224,
+   299
+  ]
+ },
+ "brother": {
+  "headTop": 45,
+  "cut": 187,
+  "file": "chibi-brother.webp",
+  "size": [
+   239,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 135,
+  "headY": 106,
+  "headW": 159,
+  "neck": 181,
+  "waist": 275,
+  "headH": 181,
+  "bbox": [
+   0,
+   0,
+   238,
+   299
+  ]
+ },
+ "croco": {
+  "headTop": 0,
+  "cut": 167,
+  "file": "chibi-croco.webp",
+  "size": [
+   211,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 118,
+  "headY": 91,
+  "headW": 145,
+  "neck": 185,
+  "waist": 275,
+  "headH": 185,
+  "bbox": [
+   0,
+   0,
+   210,
+   299
+  ]
+ },
+ "ebi": {
+  "headTop": 4,
+  "cut": 169,
+  "file": "chibi-ebi.webp",
+  "size": [
+   289,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 163,
+  "headY": 116,
+  "headW": 204,
+  "neck": 177,
+  "waist": 275,
+  "headH": 177,
+  "bbox": [
+   0,
+   0,
+   288,
+   299
+  ]
+ },
+ "freezy": {
+  "headTop": 10,
+  "cut": 171,
+  "file": "chibi-freezy.webp",
+  "size": [
+   248,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 119,
+  "headY": 125,
+  "headW": 233,
+  "neck": 178,
+  "waist": 275,
+  "headH": 178,
+  "bbox": [
+   0,
+   0,
+   247,
+   299
+  ]
+ },
+ "gari": {
+  "headTop": 0,
+  "cut": 167,
+  "file": "chibi-gari.webp",
+  "size": [
+   271,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 140,
+  "headY": 129,
+  "headW": 266,
+  "neck": 176,
+  "waist": 275,
+  "headH": 176,
+  "bbox": [
+   0,
+   0,
+   270,
+   299
+  ]
+ },
+ "hatg": {
+  "headTop": 2,
+  "cut": 168,
+  "file": "chibi-hatg.webp",
+  "size": [
+   252,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 130,
+  "headY": 104,
+  "headW": 223,
+  "neck": 158,
+  "waist": 275,
+  "headH": 158,
+  "bbox": [
+   0,
+   0,
+   251,
+   299
+  ]
+ },
+ "hipokin": {
+  "headTop": 9,
+  "cut": 171,
+  "file": "chibi-hipokin.webp",
+  "size": [
+   239,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 104,
+  "headY": 83,
+  "headW": 175,
+  "neck": 141,
+  "waist": 253,
+  "headH": 141,
+  "bbox": [
+   0,
+   0,
+   238,
+   299
+  ]
+ },
+ "ika": {
+  "headTop": 21,
+  "cut": 143,
+  "file": "chibi-ika.webp",
+  "size": [
+   300,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 136,
+  "headY": 113,
+  "headW": 167,
+  "neck": 152,
+  "waist": 273,
+  "headH": 152,
+  "bbox": [
+   0,
+   0,
+   299,
+   299
+  ]
+ },
+ "kaiser": {
+  "headTop": 0,
+  "cut": 167,
+  "file": "chibi-kaiser.webp",
+  "size": [
+   191,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 101,
+  "headY": 46,
+  "headW": 98,
+  "neck": 76,
+  "waist": 136,
+  "headH": 76,
+  "bbox": [
+   0,
+   0,
+   190,
+   299
+  ]
+ },
+ "kani": {
+  "headTop": 87,
+  "cut": 187,
+  "file": "chibi-kani.webp",
+  "size": [
+   300,
+   268
+  ],
+  "top": 0,
+  "bot": 267,
+  "cx": 147,
+  "headY": 119,
+  "headW": 189,
+  "neck": 162,
+  "waist": 246,
+  "headH": 162,
+  "bbox": [
+   0,
+   0,
+   299,
+   267
+  ]
+ },
+ "kimorin": {
+  "headTop": 7,
+  "cut": 135,
+  "file": "chibi-kimorin.webp",
+  "size": [
+   284,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 144,
+  "headY": 91,
+  "headW": 175,
+  "neck": 165,
+  "waist": 275,
+  "headH": 165,
+  "bbox": [
+   0,
+   0,
+   283,
+   299
+  ]
+ },
+ "longg": {
+  "headTop": 53,
+  "cut": 190,
+  "file": "chibi-longg.webp",
+  "size": [
+   222,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 114,
+  "headY": 127,
+  "headW": 189,
+  "neck": 179,
+  "waist": 275,
+  "headH": 179,
+  "bbox": [
+   0,
+   0,
+   221,
+   299
+  ]
+ },
+ "mikie": {
+  "headTop": 17,
+  "cut": 174,
+  "file": "chibi-mikie.webp",
+  "size": [
+   265,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 101,
+  "headY": 100,
+  "headW": 207,
+  "neck": 185,
+  "waist": 275,
+  "headH": 185,
+  "bbox": [
+   0,
+   0,
+   264,
+   299
+  ]
+ },
+ "misako": {
+  "headTop": 1,
+  "cut": 167,
+  "file": "chibi-misako.webp",
+  "size": [
+   153,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 90,
+  "headY": 103,
+  "headW": 83,
+  "neck": 103,
+  "waist": 185,
+  "headH": 103,
+  "bbox": [
+   0,
+   0,
+   152,
+   299
+  ]
+ },
+ "monban": {
+  "headTop": 0,
+  "cut": 167,
+  "file": "chibi-monban.webp",
+  "size": [
+   254,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 142,
+  "headY": 97,
+  "headW": 218,
+  "neck": 185,
+  "waist": 275,
+  "headH": 185,
+  "bbox": [
+   0,
+   0,
+   253,
+   299
+  ]
+ },
+ "onimonk": {
+  "headTop": 21,
+  "cut": 176,
+  "file": "chibi-onimonk.webp",
+  "size": [
+   272,
+   300
+  ],
+  "top": 0,
+  "bot": 298,
+  "cx": 150,
+  "headY": 73,
+  "headW": 223,
+  "neck": 184,
+  "waist": 275,
+  "headH": 184,
+  "bbox": [
+   0,
+   0,
+   271,
+   298
+  ]
+ },
+ "sapon": {
+  "headTop": 0,
+  "cut": 167,
+  "file": "chibi-sapon.webp",
+  "size": [
+   279,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 130,
+  "headY": 70,
+  "headW": 228,
+  "neck": 156,
+  "waist": 275,
+  "headH": 156,
+  "bbox": [
+   0,
+   0,
+   278,
+   299
+  ]
+ },
+ "shari": {
+  "headTop": 0,
+  "cut": 161,
+  "file": "chibi-shari.webp",
+  "size": [
+   264,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 127,
+  "headY": 76,
+  "headW": 219,
+  "neck": 154,
+  "waist": 275,
+  "headH": 154,
+  "bbox": [
+   0,
+   0,
+   263,
+   299
+  ]
+ },
+ "sister": {
+  "headTop": 0,
+  "cut": 167,
+  "file": "chibi-sister.webp",
+  "size": [
+   239,
+   300
+  ],
+  "top": 0,
+  "bot": 299,
+  "cx": 124,
+  "headY": 62,
+  "headW": 166,
+  "neck": 174,
+  "waist": 275,
+  "headH": 174,
+  "bbox": [
+   0,
+   0,
+   238,
+   299
+  ]
+ },
+ "uni": {
+  "headTop": 0,
+  "cut": 138,
+  "file": "chibi-uni.webp",
+  "size": [
+   300,
+   248
+  ],
+  "top": 0,
+  "bot": 247,
+  "cx": 153,
+  "headY": 78,
+  "headW": 265,
+  "neck": 152,
+  "waist": 228,
+  "headH": 152,
+  "bbox": [
+   0,
+   0,
+   299,
+   247
+  ]
+ }
+}
