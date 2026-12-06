@@ -1,8 +1,7 @@
-# UI art — 2026-12-06T02:10:08.673Z
+# UI art — 2026-12-06T02:13:08.750Z
 
-runware:400@4 / 8枚 / 約4円
+runware:400@4 / 7枚 / 約3円
 
-- ✅ mikiemv/d/op3-c4-bust
 - ✅ mikiemv/d/op3-g01-gate
 - ✅ mikiemv/d/op3-g05-engawa
 - ✅ mikiemv/d/op3-g06-stones
