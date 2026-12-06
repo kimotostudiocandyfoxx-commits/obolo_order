@@ -1,5 +1,5 @@
 import { clamp, lerpPts, type AllowedArea } from './layout';
-import { centreForFeet, feetOf, figScale, nameFontPx, ROW_MAX, rowArea, rowSizeAt, rowSpot } from './rows';
+import { centreForFeet, feetOf, figScale, nameFontPx, ROW_MAX, rowArea, rowSizeAt, rowSpot, spotX } from './rows';
 
 /**
  * How a planet's figures move — the template's per-planet layout (handoff 01 3-1 / 3-2). Every planet but Mercury: the
@@ -123,7 +123,7 @@ type RowBody = Body & { slot?: number; land?: boolean; moved?: boolean };
 const placeRow = (b: RowBody, slot: number, W: number, H: number) => {
   const [x, feet, size, row] = rowSpot(slot, W, H);
   const k = size * figScale(W, H);
-  b.cx = x;
+  b.cx = spotX(x, k, W);
   b.cy = centreForFeet(feet * H, k) / H;
   b.size = k;
   b.row = row;

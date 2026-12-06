@@ -6,6 +6,8 @@ import { GameFull } from '@/components/atelier/GamePlay';
 import { Place } from '@/components/player/Place';
 import { Theater, type WarpFrom } from '@/components/player/Theater';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
+import { CoverCard } from '@/components/player/NeptuneArcade';
+import { coverOf } from '@/lib/player/neptuneArcade';
 import { CONTROL_KEYFRAMES } from '@/components/player/controls';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
 import { GlowPill, PillGlyph, type PillIcon } from '@/components/player/controls/GlowPill';
@@ -467,18 +469,21 @@ export function fiveShelf(planet: FivePlanet): ProfileMiddleSlot {
         {person.works.map((w) => {
           const pic = picOf(w);
           const title = fiveTitleOf(w);
-          const face = kind === 'game' && !pic ? caseFace(w.id, title) : null;
+          const card = kind === 'game' && coverOf(w).kind === 'card';
+          const face = kind === 'game' && !pic && !card ? caseFace(w.id, title) : null;
           return (
             <button
               key={w.id}
               type="button"
               className={`${f.fr} ${current === w.id ? f.cur : ''}`}
-              style={{ aspectRatio: String(SHELF_ASPECT[kind]), backgroundImage: kind === 'goods' ? undefined : pic ? `url(${pic})` : face ? `radial-gradient(circle at 30% 25%, ${face.a}, ${face.b} 70%)` : undefined }}
+              style={{ aspectRatio: String(SHELF_ASPECT[kind]), backgroundImage: kind === 'goods' || card ? undefined : pic ? `url(${pic})` : face ? `radial-gradient(circle at 30% 25%, ${face.a}, ${face.b} 70%)` : undefined }}
               onClick={() => open(w)}
               aria-label={title || SHELF[kind].label}
             >
               {kind === 'goods' && <GoodsMock kind={goodsKindOfWork(w)} art={pic} width={118} />}
-              {(kind === 'book' || kind === 'game') && !pic && <em>{face?.glyph ?? title}</em>}
+              {kind === 'book' && !pic && <em>{title}</em>}
+              {/* audit H3: a game with no cover (or only its maker's chibi) is the arcade's drawn card, never one kana */}
+              {kind === 'game' && coverOf(w).kind === 'card' && <CoverCard id={w.id} title={title} figure={(coverOf(w) as { figure: string | null }).figure} size={120} glow={(() => { const c = memberColourOfWork(w); return c ? marsColourHex(c) : '#7fe3ff'; })()} />}
             </button>
           );
         })}

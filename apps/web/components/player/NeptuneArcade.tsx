@@ -21,7 +21,7 @@ const ARCADE_CSS = `
 `;
 
 /** a game with no painted cover yet: a card drawn in code — the title big on the sea's colours, the maker's figure if any */
-function CoverCard({ id, title, figure, size, glow }: { id: string; title: string; figure: string | null; size: number; glow: string }) {
+export function CoverCard({ id, title, figure, size, glow }: { id: string; title: string; figure: string | null; size: number; glow: string }) {
   const c = cardColours(id);
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: `radial-gradient(circle at 30% 20%, ${c.a}, ${c.b} 72%)` }} data-testid="arcade-cover-card">
@@ -189,10 +189,8 @@ export function NeptuneArcade({
             data-testid="arcade-game"
           >
             <span className="relative block h-[84px] w-[64px] overflow-hidden rounded-lg bg-cover bg-center" style={{ backgroundImage: c.kind === 'art' ? `url(${c.src})` : `radial-gradient(circle at 30% 20%, ${col.a}, ${col.b} 72%)`, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
-              {c.kind === 'card' && c.figure && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={c.figure} alt="" draggable={false} className="absolute bottom-0 left-1/2 h-[70%] -translate-x-1/2 object-contain" />
-              )}
+              {/* audit L4: a game with no cover is the drawn card here too (its title, the maker's figure), never a plain tile */}
+              {c.kind === 'card' && <CoverCard id={w.id} title={w.title ?? ''} figure={c.figure} size={64} glow={glow} />}
             </span>
             <FitText text={w.title || 'ゲーム'} max={10} min={8} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
           </button>

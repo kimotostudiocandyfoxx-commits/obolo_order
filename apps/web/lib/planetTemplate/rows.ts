@@ -43,6 +43,16 @@ export const figScale = (W: number, H: number): number =>
   W > H ? clamp(H / 430, 0.62, H >= 700 ? 2.6 : 2) : clamp(Math.min(W / 390, H / 800), 0.8, 1.75);
 
 export const spotsFor = (W: number, H: number) => (W > H ? ROW_SPOTS_LAND : ROW_SPOTS);
+/** how far a figure drifts sideways on its spot (px; motion.ts ROW_DRIFT_PX) */
+const DRIFT_X = 6;
+/**
+ * client 2026-12-06 (audit H6): a spot's centre across (fraction), moved in from the side so the whole picture — a
+ * Neptune bubble fills all of it — and its drift stay on the screen (a narrow phone: the side spots come in a little)
+ */
+export const spotX = (x: number, k: number, W: number): number => {
+  const half = (FIG_PX / 2) * k + DRIFT_X + 3;
+  return half * 2 >= W ? 0.5 : clamp(x * W, half, W - half) / W;
+};
 export const rowSpot = (slot: number, W = 390, H = 844): RowSpot => {
   const all = spotsFor(W, H);
   return all[((slot % all.length) + all.length) % all.length];
@@ -69,8 +79,9 @@ const FILL = { l: 0.14, r: 0.86, t: 0.06 };
  * feet — for the test that no nearer figure covers a farther one's face or name, and nothing is cut by the edges
  */
 export function rowBox(slot: number, W: number, H: number) {
-  const [x, feet, size, row] = rowSpot(slot, W, H);
+  const [x0, feet, size, row] = rowSpot(slot, W, H);
   const k = size * figScale(W, H);
+  const x = spotX(x0, k, W);
   const cx = x * W;
   const fb = feet * H;
   const top = fb - FIG_PX * k;
@@ -86,6 +97,8 @@ export function rowBox(slot: number, W: number, H: number) {
     b: fb,
     row,
     k,
+    /** the whole 104 px picture (a Neptune bubble fills it) */
+    pic: { l: cx - (FIG_PX / 2) * k, r: cx + (FIG_PX / 2) * k },
     face: { l: l + fw * 0.22, r: r - fw * 0.22, t, b: t + h * 0.45 },
     name: nameBox(cx, fb + 2, nameFontPx(row, W, H)),
   };

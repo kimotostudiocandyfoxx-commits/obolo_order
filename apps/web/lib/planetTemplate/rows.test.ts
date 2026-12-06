@@ -35,6 +35,9 @@ describe('client 2026-12-06: the drifting homes on every phone shape (Mars rules
         // the face under the top bar, the name over the home indicator, both on the screen
         expect(a.face.t - SWAY, `${i} face under the top bar`).toBeGreaterThanOrEqual(clear.top);
         expect(a.name.b + SWAY, `${i} name over the bottom`).toBeLessThanOrEqual(clear.bottom);
+        // audit H6: the whole picture (a Neptune bubble fills it) and its drift stay on the screen
+        expect(a.pic.l - SWAY, `${i} picture left`).toBeGreaterThanOrEqual(0);
+        expect(a.pic.r + SWAY, `${i} picture right`).toBeLessThanOrEqual(W);
         expect(a.face.l, `${i} face left`).toBeGreaterThanOrEqual(0);
         expect(a.face.r, `${i} face right`).toBeLessThanOrEqual(W);
         expect(a.name.l, `${i} name left`).toBeGreaterThanOrEqual(2);

@@ -4,6 +4,8 @@ import { marsColourHex, type HomeWork, type RoomTypePlanet } from '@obolo/shared
 import { useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react';
 import { memberColourOfWork } from '@/lib/player/marsRoom';
 import { areaOnScreen, planetRoomBox, type PersonRoom } from '@/lib/player/planetRooms';
+import { CoverCard } from '@/components/player/NeptuneArcade';
+import { coverOf } from '@/lib/player/neptuneArcade';
 
 /** a work's picture for the room's display (a jacket, a cover, an artwork, the goods' art) */
 const picOfWork = (w: HomeWork | null | undefined) => (w ? w.thumbUrl || (w.kind === 'jupiter_post' ? w.url : null) : null);
@@ -51,7 +53,25 @@ export function ProfileRoom({ planet, room, size, work, onOpen }: { planet: Room
         <i className="absolute inset-0 block" style={{ backgroundImage: `url(${room.src})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(18px) brightness(.55) saturate(1.1)', transform: 'scale(1.1)' }} />
       )}
       <img src={room.src} alt="" draggable={false} className="absolute max-w-none select-none" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} />
-      {a && work && pic && (
+      {/* audit H3: with no picture (a game with no cover yet), the room's painted display is never left black */}
+      {a && (!work || !pic || (planet === 'neptune' && coverOf(work).kind === 'card')) && (
+        <button
+          type="button"
+          disabled={!work}
+          onClick={() => work && onOpen(work)}
+          aria-label={work ? work.title || work.text || 'さくひん' : 'まだ作品がないよ'}
+          className="absolute overflow-hidden"
+          style={{ left: a.left, top: a.top, width: a.width, height: a.height, borderRadius: book ? 4 : Math.min(a.width, a.height) * 0.04, boxShadow: `0 0 ${Math.round(Math.min(a.width, a.height) * 0.18)}px ${glow}66` }}
+          data-testid="profile-room-fill"
+        >
+          {planet === 'neptune' && work ? (
+            <CoverCard id={work.id} title={work.title ?? ''} figure={(coverOf(work) as { figure?: string | null }).figure ?? null} size={Math.min(a.width, a.height)} glow={glow} />
+          ) : (
+            <i className="absolute inset-0 block" style={{ background: book ? 'radial-gradient(circle at 50% 50%, #fffaf0, #e9dcb8)' : `radial-gradient(circle at 50% 45%, ${glow}77, #0c0816 75%)` }} />
+          )}
+        </button>
+      )}
+      {a && work && pic && !(planet === 'neptune' && coverOf(work).kind === 'card') && (
         <button
           type="button"
           onClick={() => onOpen(work)}
