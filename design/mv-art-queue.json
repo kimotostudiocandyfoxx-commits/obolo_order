@@ -44980,23 +44980,46 @@
         "design/mv-art/out/mikiemv/d/bg-class-lunch.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE SHOT at lunch break: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) at his desk letting out a long tired sigh, eyes half closed, turning his smartphone face-down onto the desk with one hand, the dark haze above his head. An untouched bento in front of him. Midday classroom."
+    },
+    {
+      "id": "mikiemv/d/s1-d24-calm",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d24-gulp.jpg",
+        "design/mv-art/out/mikiemv/d/s1-d12-teacher.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP of the teacher from the first reference (the same grey-haired Japanese man, cream sweater vest, white shirt, brown tie) in front of the blackboard, classroom daylight. He now faces toward the RIGHT side of the frame (his head and body turned to the right, looking off to the right at the class), with a calm, ordinary, neutral face, mouth slightly open as if speaking normally — NOT nervous: no sweat, no frown, relaxed eyebrows."
+    },
+    {
+      "id": "mikiemv/d/s1-d24-calm2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d24-gulp.jpg",
+        "design/mv-art/out/mikiemv/d/s1-d12-teacher.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP of the teacher from the first reference (the same grey-haired Japanese man, cream sweater vest, white shirt, brown tie) in front of the blackboard, classroom daylight. He now faces toward the RIGHT side of the frame (his head and body turned to the right, looking off to the right at the class), with a calm, ordinary, neutral face, mouth slightly open as if speaking normally — NOT nervous: no sweat, no frown, relaxed eyebrows. Slightly wider framing, chest-up."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/s1-d24-calm",
+    "mikiemv/d/s1-d24-calm2"
+  ],
   "only": [
-    "mikiemv/d/p1-03-gap-g3",
-    "mikiemv/d/p1-03-gap-g4",
-    "mikiemv/d/p1-03-deskdrop",
-    "mikiemv/d/p1-03-sm-bust",
-    "mikiemv/d/p1-03-my-bust",
-    "mikiemv/d/p1-03-teacher-scold",
-    "mikiemv/d/p1-03-souta-startled",
-    "mikiemv/d/p1-04-yui-bento",
-    "mikiemv/d/p1-04-pan",
-    "mikiemv/d/p1-04-mayo",
-    "mikiemv/d/p1-04-soy",
-    "mikiemv/d/p1-04-yui-stop",
-    "mikiemv/d/p1-04-haze-watch",
-    "mikiemv/d/p1-04-sigh"
+    "mikiemv/d/s1-d24-calm",
+    "mikiemv/d/s1-d24-calm2"
   ]
 }
