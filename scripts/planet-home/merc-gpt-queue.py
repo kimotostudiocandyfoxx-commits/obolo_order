@@ -176,6 +176,23 @@ elif mode == 'round2':
             items.append(it(f'rgpt-{kind}-{n:02d}-{c}', SAME.format(c=COL[c]) + fn(n - 1, c), w, h, refs=[ref]))
             items.append({'id': f'rklein-{kind}-{n:02d}-{c}', 'model': KLEIN, 'prompt': KLEIN_SAME.format(c=COL[c]), 'w': w,
                           'h': h, 'size': [w, h], 'refs': [ref], 'always': False})
+elif mode == 'round3':
+    # tests first (a run paints at most 40): klein's member mini on every new mini, klein recolouring a mini, an island
+    # repainted from a half-size reference (cheaper input); then every ship in its other colours, text only
+    for d in range(len(D)):
+        b = base_col(d)
+        for look, ref in LOOKS.items():
+            items.append({'id': f'kmini-{d+1:02d}-{look}', 'model': KLEIN, 'prompt': _prompt('MERCURY_MINI_PROMPT'), 'w': 1024,
+                          'h': 1024, 'size': [512, 512], 'refs': [f'{OUT}/mini2-{d+1:02d}-{b}.jpg', ref], 'always': False, 'cut': True})
+    for n, c in ((1, 'sky'), (6, 'green')):
+        b = base_col(n - 1)
+        items.append({'id': f'rklein-mini-{n:02d}-{c}', 'model': KLEIN, 'prompt': KLEIN_SAME.format(c=COL[c]) + ' Plain flat light-grey background.',
+                      'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{OUT}/mini2-{n:02d}-{b}.jpg'], 'always': False, 'cut': True})
+        items.append(it(f'rhalf-island-{n:02d}-{c}', SAME.format(c=COL[c]) + island(n - 1, c), 864, 1536, refs=[f'{OUT}/ref/island-{n:02d}-{b}.jpg']))
+    for d in range(len(D)):
+        for c in COLS:
+            if c != base_col(d):
+                items.append(it(f'ship-{d+1:02d}-{c}', ship(d, c), 864, 1536))
 elif mode in ('colours', 'reftest'):
     only = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(1, len(D) + 1)
     cols = ['sky', 'green'] if mode == 'reftest' else COLS
