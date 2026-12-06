@@ -45718,11 +45718,44 @@
         "design/mv-art/out/mikiemv/d/c6-3girls.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OUTPAINT the first reference image: the sharp picture in the lower middle must stay EXACTLY as it is (same girl, same face and expression, pose, drink, table). Replace the blurry grey border around it (top, left and right) with a natural, sharp continuation of the same cafe interior in the same style and lighting — the upper wall, pendant lamps, ceiling, shelves on the left and the big windows with the street on the right — so the whole image becomes one seamless wider shot. The area above her head is empty cafe wall and window: nothing floating there, no other people. Square image."
+    },
+    {
+      "id": "mikiemv/d/p1-06-yui-forced-w2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-yui-forced-cv.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. This image has a sharp picture in the lower middle and a blurry grey frame around it. Keep the sharp picture pixel-for-pixel in the SAME position and SAME size — do NOT zoom in, do NOT enlarge the girl. Only paint over the blurry grey frame: continue the cafe (upper wall, pendant lamps, ceiling, shelves on the left, big street windows on the right) seamlessly. The girl stays small in the lower part of the image with lots of empty wall above her head."
+    },
+    {
+      "id": "mikiemv/d/p1-06-oishii-w2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-oishii-cv.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. This image has a sharp picture in the lower middle and a blurry grey frame around it. Keep the sharp picture pixel-for-pixel in the SAME position and SAME size — do NOT zoom in, do NOT enlarge the girl. Only paint over the blurry grey frame: continue the cafe (upper wall, pendant lamps, ceiling, shelves on the left, big street windows on the right) seamlessly. The girl stays small in the lower part of the image with lots of empty wall above her head."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-06-yui-forced-w2",
+    "mikiemv/d/p1-06-oishii-w2"
+  ],
   "only": [
-    "mikiemv/d/p1-06-oishii-w",
-    "mikiemv/d/p1-06-yui-forced-w"
+    "mikiemv/d/p1-06-yui-forced-w2",
+    "mikiemv/d/p1-06-oishii-w2"
   ]
 }
