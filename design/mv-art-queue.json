@@ -41996,18 +41996,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SIDE VIEW TRACKING SHOT, full body in PROFILE facing RIGHT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) striding fast past a small local train station front at night, bicycles parked, warm shop windows, hair and blazer swinging with motion, wet road reflections. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     }
   ],
-  "redo": [
-    "mikiemv/d/op2-02-bust",
-    "mikiemv/d/op2-03-bust-low",
-    "mikiemv/d/op2-06-crossing",
-    "mikiemv/d/op2-07-river",
-    "mikiemv/d/op2-09-vending",
-    "mikiemv/d/op2-12-bridge",
-    "mikiemv/d/op2-13-alley",
-    "mikiemv/d/op2-24-bust",
-    "mikiemv/d/op2-08-walk",
-    "mikiemv/d/op2-11-station"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/op2-02-bust",
     "mikiemv/d/op2-03-bust-low",
