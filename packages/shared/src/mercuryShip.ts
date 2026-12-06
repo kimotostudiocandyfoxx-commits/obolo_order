@@ -2,15 +2,17 @@
  * Client 2026-12-05 (水星の船, decided: sail-less, painted with the sea, the jacket as a round record — disc ①): every
  * member sails their own ship in Mercury's song player — ONE picture per look, painted on Seedream 5.0 Flash when the
  * look is confirmed (with the other pictures of the profile look): a kept ship SCENE (a sail-less ship already sitting
- * in the night sea, its DJ booth empty — Seedream Pro paintings, design/cast/ship-sea) with the member drawn in as a
+ * in the night sea, its DJ booth empty — since 2026-12-06 GPT-Image-2.5 Sunburst paintings, design/cast/merc-gpt, each
+ * design in all ten member colours) with the member drawn in as a
  * chibi DJing at the booth (packages/ai MERCURY_SHIP_PROMPT; the painter keeps the scene's framing). The whole picture
  * is the player's background; the song's jacket floats in the open sky above the ship as a round spinning record with a
  * soft neon glow of the ship's light colour behind it (SHIP_SCENES: where the record goes and its glow), at no cost per
  * song. A figure composited onto a ship looked pasted on (design/cast/ship-userfit); a ship painted alone and set on the
  * sea floated (design/cast/ship-blend) — hence one painted scene.
  *
- * Which ship: chosen at random among all kept ships, whatever planet the member chose on day 2 (client: more variety),
- * fixed per member and look (a stable hash) — it never changes on a reload; a new look may sail another ship.
+ * Which ship (client 2026-12-06): the member's day-2 colour and a design at random among the kept ones, whatever planet
+ * the member chose on day 2, fixed per member and look (a stable hash) — it never changes on a reload; a new look may
+ * sail another design. A record of a ship no longer kept (the Seedream ships of before) counts as none.
  * Until a member's picture is painted (members of before, or every try failed) the app shows the assigned scene with
  * nobody aboard — never a figure pasted on it, never another person.
  *
@@ -34,46 +36,76 @@ export type ShipQuad = readonly [ShipPt, ShipPt, ShipPt, ShipPt];
 
 /**
  * where the round record floats on a scene (the open sky above the ship) and the colour of its glow (the ship's own
- * light): `disc` = [centre x, centre y, diameter], fractions of the picture's width, height and width. Measured on the
- * empty scene (scripts/planet-home/ship-sea.py: the main hue of the ship's lights, art-directed where the sky's aurora
- * misled it); a member's picture keeps the scene's framing (the painter is told to; the check after painting makes
- * sure the record's sky is still open).
+ * light): `disc` = [centre x, centre y, diameter], fractions of the picture's width, height and width. Measured per
+ * design on the empty scenes (every colour of a design keeps its composition); a member's picture keeps the scene's
+ * framing (the painter is told to; the check after painting makes sure the record's sky is still open).
  */
-// client 2026-12-05: the record floats just a little above the character (lower than the first shared 0.2), set per
-// scene by eye from the cast scenes on each ship (the character's head top − 0.03); on 06, 08, 10, 16 and 20 the empty
-// scene has a record painted in the sky, so there the circle is placed (and a little bigger) to cover it
 export interface ShipScene {
   disc: readonly [number, number, number];
   glow: string;
 }
 
 /**
- * the kept ship scenes (client 2026-12-05: every good sail-less design that Seedream Flash reliably paints a member
- * into — the character at the booth, the ship and the sky above it unchanged; design/cast/ship-sea, test-*).
+ * Client 2026-12-06 (redesign, GPT-Image-2.5 Sunburst: design/cast/merc-gpt, scripts/planet-home/merc-gpt-queue.py):
+ * every ship design is painted in all ten member colours (GACHA_PALETTE — the day-2 favourite colour
+ * `d2.f_d03_colour`), its lights, glow and trims in that colour. A ship id is `<design>-<colour>` (e.g. `g03-sky`).
+ * The kept designs (every one Seedream Flash reliably paints a member into: design/cast/merc-gpt test-*) and where the
+ * record floats on each (measured on the empty scenes, just above the DJ booth).
  */
-export const SHIP_SCENES: Readonly<Record<string, ShipScene>> = {
-  '01': { disc: [0.5, 0.3, 0.38], glow: '#f5a746' },
-  '02': { disc: [0.5, 0.28, 0.38], glow: '#5cc8ff' },
-  '03': { disc: [0.5, 0.32, 0.38], glow: '#5c9dff' },
-  '04': { disc: [0.5, 0.25, 0.38], glow: '#ffa04f' },
-  '06': { disc: [0.5, 0.29, 0.4], glow: '#f5ad46' },
-  '07': { disc: [0.5, 0.24, 0.38], glow: '#ff4fd8' },
-  '08': { disc: [0.5, 0.29, 0.42], glow: '#f5c46a' },
-  '09': { disc: [0.5, 0.38, 0.38], glow: '#a35cff' },
-  '10': { disc: [0.49, 0.285, 0.44], glow: '#ff7fb0' },
-  '11': { disc: [0.5, 0.33, 0.38], glow: '#ff9a6a' },
-  '12': { disc: [0.5, 0.33, 0.38], glow: '#f5a346' },
-  '13': { disc: [0.5, 0.25, 0.38], glow: '#8a6dff' },
-  '14': { disc: [0.5, 0.25, 0.38], glow: '#ff9346' },
-  '16': { disc: [0.55, 0.275, 0.46], glow: '#ff9ad1' },
-  '17': { disc: [0.5, 0.36, 0.38], glow: '#a9c8ff' },
-  '18': { disc: [0.5, 0.38, 0.38], glow: '#5ff0b0' },
-  '19': { disc: [0.5, 0.28, 0.38], glow: '#f5b24f' },
-  '20': { disc: [0.51, 0.28, 0.48], glow: '#a8e36b' },
-  '21': { disc: [0.5, 0.28, 0.38], glow: '#f5b84f' },
-  '22': { disc: [0.5, 0.31, 0.38], glow: '#ff7a3a' },
-  '23': { disc: [0.5, 0.34, 0.38], glow: '#f5c16a' },
+// client 2026-12-05 rule kept: the record's lower edge just above the character's head (its top − 0.03), measured on
+// the Flash checks (design/cast/merc-gpt test-NN-fox / -rabbit)
+export const SHIP_DESIGNS: Readonly<Record<string, readonly [number, number, number]>> = {
+  // 01 lantern junk with a pagoda cabin
+  g01: [0.5, 0.31, 0.38],
+  // 02 ice-crystal ship
+  g02: [0.5, 0.3, 0.38],
+  // 03 star-chart clipper
+  g03: [0.5, 0.31, 0.38],
+  // 04 a great whale with a deck on its back
+  g04: [0.5, 0.2, 0.38],
+  // 05 white marble palace barge
+  g05: [0.5, 0.29, 0.38],
+  // 06 shrine boat with a torii and cherry trees
+  g06: [0.5, 0.28, 0.38],
+  // 07 arabian-nights dhow
+  g07: [0.5, 0.27, 0.38],
+  // 08 dragon-prow longship
+  g08: [0.5, 0.34, 0.38],
+  // 09 party yacht with a disco ball
+  g09: [0.5, 0.26, 0.38],
+  // 10 baroque crescent-moon gondola barge
+  g10: [0.5, 0.28, 0.38],
+  // 11 gothic ship with rose windows
+  g11: [0.5, 0.26, 0.38],
+  // 12 a ship under a glowing jellyfish dome
+  g12: [0.5, 0.27, 0.38],
 };
+/** the member colours a ship is painted in (GACHA_PALETTE ids) and the record's glow on it */
+export const SHIP_COLOURS: Readonly<Record<string, string>> = {
+  red: '#e03a45',
+  orange: '#f28a2e',
+  yellow: '#f2c94c',
+  green: '#3fa65b',
+  sky: '#6cc6ee',
+  blue: '#2f5bd3',
+  purple: '#9b72f0',
+  pink: '#f28db8',
+  white: '#f5f2ea',
+  // a black ship's lights are silver
+  black: '#c8d0e0',
+};
+const COLOUR_IDS = Object.keys(SHIP_COLOURS);
+export const shipId = (design: string, colour: string): string => `${design}-${colour}`;
+/** the design and colour of a kept ship id (null for any other) */
+export function shipParts(ship: string): { design: string; colour: string } | null {
+  const m = /^(g\d\d)-([a-z]+)$/.exec(ship);
+  return m && SHIP_DESIGNS[m[1]] && SHIP_COLOURS[m[2]] ? { design: m[1], colour: m[2] } : null;
+}
+
+/** every kept ship scene: each design in each colour */
+export const SHIP_SCENES: Readonly<Record<string, ShipScene>> = Object.fromEntries(
+  Object.entries(SHIP_DESIGNS).flatMap(([d, disc]) => COLOUR_IDS.map((c) => [shipId(d, c), { disc, glow: SHIP_COLOURS[c] }] as const)),
+);
 /** the ships a member may sail (every kept scene) */
 export const SHIP_CATALOG: readonly string[] = Object.keys(SHIP_SCENES);
 
@@ -96,10 +128,24 @@ export interface MercuryShipRecord {
 /** a number from a string, the same every time */
 export const stableHash = (s: string): number => [...s].reduce((x, c) => (Math.imul(x, 31) + c.charCodeAt(0)) >>> 0, 7);
 
-/** the ship of a member's look (random among the kept ships, fixed per member and look) */
-export function shipOfLook(userId: string, look: string | null | undefined, catalog: readonly string[] = SHIP_CATALOG): string {
-  return catalog[stableHash(`${userId}|${look ?? ''}`) % catalog.length];
+/** where the day-2 favourite colour is kept (recordColour.ts DAY2_COLOUR_KEY) */
+const COLOUR_KEY = 'd2.f_d03_colour';
+
+/**
+ * the ship of a member's look (client 2026-12-06): in their colour (the day-2 favourite; none or おまかせ → one picked
+ * by a stable hash of their id), the design at random among the kept ones — fixed per member and look
+ */
+export function shipOfLook(userId: string, look: string | null | undefined, colour?: string | null): string {
+  const designs = Object.keys(SHIP_DESIGNS);
+  const c = colour && SHIP_COLOURS[colour] ? colour : COLOUR_IDS[(stableHash(`colour|${userId}`) >>> 5) % COLOUR_IDS.length];
+  return shipId(designs[stableHash(`${userId}|${look ?? ''}`) % designs.length], c);
 }
+
+/** the member's colour as kept in their story answers (null when none) */
+export const shipColourOf = (json: Record<string, unknown> | null | undefined): string | null => {
+  const c = json?.[COLOUR_KEY];
+  return typeof c === 'string' && SHIP_COLOURS[c] ? c : null;
+};
 
 /** the record kept in onboarding_json (null when none or unreadable) */
 export function mercuryShipRecordOf(json: Record<string, unknown> | null | undefined): MercuryShipRecord | null {
@@ -115,7 +161,7 @@ export function mercuryShipRecordOf(json: Record<string, unknown> | null | undef
 
 /** whether a look's ship is still to paint (none for this look, or painted for another, tries left, not given up) */
 export function mercuryShipToMake(r: MercuryShipRecord | null, look: string): boolean {
-  const same = r && r.of === look ? r : null;
+  const same = r && r.of === look && SHIP_SCENES[r.ship] ? r : null;
   return !same?.url && !same?.failed && (same?.tries ?? 0) < MERCURY_SHIP_TRIES;
 }
 
@@ -129,7 +175,7 @@ export interface MercuryShipView {
 export function mercuryShipViewOf(userId: string, look: string | null | undefined, json: Record<string, unknown> | null | undefined): MercuryShipView {
   const r = mercuryShipRecordOf(json);
   if (r && look && r.of === look && SHIP_SCENES[r.ship]) return { ship: r.ship, url: r.url ?? null };
-  return { ship: shipOfLook(userId, look), url: null };
+  return { ship: shipOfLook(userId, look, shipColourOf(json)), url: null };
 }
 
 /** the record and glow of a scene (a default for an unknown one) */
@@ -138,8 +184,8 @@ export const shipSceneOf = (ship: string): ShipScene => SHIP_SCENES[ship] ?? { d
 /**
  * Client 2026-12-05 (水星のホーム, decided): the HOME's boats are cute deformed minis of the member's player ship (its 1–2
  * signature motifs, colours and lights kept, chunky like a premium toy) with the member's chibi big and cute at the DJ
- * booth — the boat only a little bigger than the chibi. One empty mini per kept player ship (Seedream Flash, made once:
- * design/cast/miniboat boat-*), and per member ONE picture per look: FLUX.2 klein repaints the mini of their player ship
+ * booth — the boat only a little bigger than the chibi. One empty mini per kept player ship (since 2026-12-06: GPT made from each design's ship, recoloured on klein:
+ * design/cast/merc-gpt mini2-*, bm-*), and per member ONE picture per look: FLUX.2 klein repaints the mini of their player ship
  * with their chibi DJing at its booth (references: that mini, their chibi), on a plain light-grey background, cut out
  * by the background-removal model and checked (no leftover background box, a character at the booth on the boat) — one
  * repaint, then the empty mini. Residents, KIMORIN⭐︎ and MIKIE⭐︎ have theirs painted once on Flash (cast-*).
@@ -176,7 +222,7 @@ export function mercuryMiniRecordOf(json: Record<string, unknown> | null | undef
 
 /** whether a look's mini is still to paint */
 export function mercuryMiniToMake(r: MercuryMiniRecord | null, look: string): boolean {
-  const same = r && r.of === look ? r : null;
+  const same = r && r.of === look && SHIP_SCENES[r.ship] ? r : null;
   return !same?.url && !same?.failed && (same?.tries ?? 0) < MERCURY_MINI_TRIES;
 }
 

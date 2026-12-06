@@ -53,10 +53,10 @@ function Preview() {
 /** the island record variants: a few ships (their scene's glow, a cast jacket) × centre none / spindle × effects none / themed */
 function DiscVariants() {
   const ships = [
-    { ship: '11', key: 'kimorin' },
-    { ship: '02', key: 'freezy' },
-    { ship: '22', key: 'kaiser' },
-    { ship: '16', key: 'gari' },
+    { ship: 'g01-red', key: 'kimorin' },
+    { ship: 'g12-purple', key: 'freezy' },
+    { ship: 'g05-white', key: 'kaiser' },
+    { ship: 'g06-pink', key: 'gari' },
   ];
   const variants: { center: DiscCenter; effects: DiscEffects; label: string }[] = [
     { center: 'none', effects: 'none', label: '中心なし・演出なし' },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHIP_SCENES } from "@obolo/shared";
+import { SHIP_SCENES, shipParts } from "@obolo/shared";
 import { ISLAND_DEFAULT, ISLAND_LAYOUTS, focusAfterDrag, islandBox, islandLayoutOf, islandZoom, islandPicture, isSwipeDown, pierFront, pierLength, pierPoint, recordAt, RECORD_STEP } from "./island";
 
 const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, ((a.y - b.y) * 16) / 9);
@@ -8,11 +8,12 @@ describe("the Mercury island page (client 2026-12-05, way (b))", () => {
   it("every kept ship has its island picture and its measured pier and water spot", () => {
     for (const k of Object.keys(SHIP_SCENES)) {
       expect(islandPicture(k)).toBe(`/planets/mercury-ship/island/island-${k}.webp`);
-      const m = ISLAND_LAYOUTS[k];
+      const m = ISLAND_LAYOUTS[shipParts(k)!.design];
       expect(m?.pier?.length, k).toBeGreaterThanOrEqual(3);
       expect(m?.dock, k).toBeDefined();
     }
-    expect(islandPicture("99")).toBe("/planets/mercury-ship/island/island-11.webp");
+    expect(islandPicture("99")).toBe("/planets/mercury-ship/island/island-g01-red.webp");
+    expect(islandLayoutOf("g04-sky")).toEqual(islandLayoutOf("g04-red"));
   });
   it("the records stand ON the pier, one step apart along the boards; nearer boards give bigger records", () => {
     for (const k of Object.keys(ISLAND_LAYOUTS)) {

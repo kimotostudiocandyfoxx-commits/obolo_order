@@ -9,26 +9,22 @@ export type DiscCenter = 'none' | 'spindle';
 export type DiscEffects = 'none' | 'themed';
 export type DiscEffect = 'petals' | 'snow' | 'embers' | 'sparkles' | 'confetti' | 'bubbles' | 'notes';
 
-/** the ship (catalog number) → its motes: sakura → petals, ice → snow glints, obsidian / lanterns → embers, … */
-const EFFECT_OF_SHIP: Readonly<Record<string, DiscEffect>> = {
-  '11': 'petals', // 桜の浮き神社
-  '23': 'petals', // 折り鶴の船 (paper-light petals)
-  '02': 'snow', // 水晶と氷の船
-  '22': 'embers', // 黒曜石と火の船
-  '01': 'embers', // ちょうちんの神秘の帆船 (warm lantern sparks)
-  '14': 'embers', // 竜の頭のロングシップ (braziers)
-  '03': 'sparkles', // 星図の快速船
-  '09': 'sparkles', // ゴシックの黒帆船
-  '17': 'sparkles', // 雲の帆の夢の船
-  '18': 'sparkles', // オーロラの帆船
-  '19': 'sparkles', // 月夜のゴンドラ
-  '20': 'sparkles', // 古代遺跡の石の船 (glowing motes)
-  '16': 'confetti', // パーティーのポップな船
-  '04': 'bubbles', // くじらの船
-  '10': 'bubbles', // サンゴと真珠の人魚の船
-  '13': 'bubbles', // クラゲの光る船
+/** the ship's design (client 2026-12-06: g01–g12, every colour alike) → its motes: sakura → petals, ice → snow glints, … */
+const EFFECT_OF_DESIGN: Readonly<Record<string, DiscEffect>> = {
+  g01: 'embers', // ちょうちんのジャンク船 (warm lantern sparks)
+  g02: 'snow', // 氷の結晶の船
+  g03: 'sparkles', // 星図の快速船
+  g04: 'bubbles', // くじらの船
+  g05: 'sparkles', // 白い宮殿の船
+  g06: 'petals', // 桜の浮き神社
+  g07: 'embers', // アラビアンナイトのダウ船 (brass lamps)
+  g08: 'embers', // 竜の頭のロングシップ (braziers)
+  g09: 'confetti', // パーティーのヨット
+  g10: 'sparkles', // 三日月のゴンドラ
+  g11: 'sparkles', // ゴシックの船
+  g12: 'bubbles', // クラゲのドームの船
 };
-export const discEffectOf = (ship: string): DiscEffect => EFFECT_OF_SHIP[ship] ?? 'notes';
+export const discEffectOf = (ship: string): DiscEffect => EFFECT_OF_DESIGN[ship.slice(0, 3)] ?? 'notes';
 
 export interface DiscMote {
   /** position in % of the motes' box (the record's box grown by 30% on each side) */

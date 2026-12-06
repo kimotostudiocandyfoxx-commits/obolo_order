@@ -3,11 +3,11 @@ import { discEffectOf, discParticles } from './vinyl';
 
 describe('the island record: themed motes (client 2026-12-05)', () => {
   it('picks the motes by ship', () => {
-    expect(discEffectOf('11')).toBe('petals');
-    expect(discEffectOf('02')).toBe('snow');
-    expect(discEffectOf('22')).toBe('embers');
-    expect(discEffectOf('16')).toBe('confetti');
-    expect(discEffectOf('18')).toBe('sparkles');
+    expect(discEffectOf('g06-pink')).toBe('petals');
+    expect(discEffectOf('g02-sky')).toBe('snow');
+    expect(discEffectOf('g08-red')).toBe('embers');
+    expect(discEffectOf('g09-white')).toBe('confetti');
+    expect(discEffectOf('g03-black')).toBe('sparkles');
     expect(discEffectOf('99')).toBe('notes');
   });
   it('keeps them sparse and stable', () => {

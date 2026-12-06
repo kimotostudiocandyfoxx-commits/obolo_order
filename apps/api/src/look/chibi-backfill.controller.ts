@@ -106,12 +106,14 @@ export class ChibiBackfillController {
     assertAdmin(this.cfg, token);
     const n = Math.max(1, Math.min(100, Number(limit) || 10));
     // client 2026-12-05: existing members are not backfilled — ?testers=1 limits it to the testers (TESTER_EMAILS / _ACCOUNT_IDS)
+    // client 2026-12-06 (the GPT redesign): every tester is queued — a ship of before (no longer kept) is painted again on
+    // their new ship; one already painted on a kept ship is left as it is (the job checks)
     const only = testers === '1' ? await testerUserIds(this.db) : null;
     if (only && !only.length) return { queued: 0 };
     const rows = await this.db.read
       .select({ id: users.id, look: users.avatarUrl })
       .from(users)
-      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NULL`, only ? inArray(users.id, only) : undefined))
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, only ? inArray(users.id, only) : sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NULL`))
       .orderBy(users.createdAt)
       .limit(n);
     const origin = `${req.protocol}://${req.get('host')}`;
@@ -138,7 +140,7 @@ export class ChibiBackfillController {
     const rows = await this.db.read
       .select({ id: users.id, look: users.avatarUrl })
       .from(users)
-      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NOT NULL`, sql`(${users.onboardingJson} ->> ${MERCURY_MINI_KEY}) IS NULL`, only ? inArray(users.id, only) : undefined))
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, only ? inArray(users.id, only) : and(sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NOT NULL`, sql`(${users.onboardingJson} ->> ${MERCURY_MINI_KEY}) IS NULL`)))
       .orderBy(users.createdAt)
       .limit(n);
     const origin = `${req.protocol}://${req.get('host')}`;

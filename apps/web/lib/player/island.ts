@@ -1,13 +1,14 @@
-import { SHIP_SCENES } from "@obolo/shared";
+import { shipParts } from "@obolo/shared";
 import { SHIP_DIR } from "./ship";
 
 /**
- * Client 2026-12-05 (way (b), decided): a person's Mercury island page (〔マイアイランド〕/〔〇〇のアイランド〕). The
- * background is the island painted once for their player ship (design/cast/island, scripts/planet-home/island-queue.py):
- * the island in the centre-back with an open middle — the big spinning record of the song being played rises there —
- * their mini boat floating on the water by the dock (it bobs and drifts a little), and the pier in front where their
- * songs stand as round records along the boards, swiped left/right. Nothing is painted per member, so the page costs
- * nothing.
+ * Client 2026-12-05 (way (b), decided) / 2026-12-06 (redesign): a person's Mercury island page (〔マイアイランド〕/
+ * 〔〇〇のアイランド〕). The background is the island of their player ship's design in their colour (GPT-Image-2.5
+ * Sunburst, design/cast/merc-gpt island-*, scripts/planet-home/merc-gpt-queue.py — each design's island painted once and
+ * repainted in the other colours from it, so one layout per design): the island in the centre-back with an open plaza
+ * — the big spinning record of the song being played rises there — their mini boat floating on the water by the dock
+ * (it bobs and drifts a little), and the curved lantern pier in front where their songs stand as round records along
+ * the boards, swiped left/right. Nothing is painted per member, so the page costs nothing.
  */
 
 /** where things sit on an island picture, as fractions of its 9:16 box */
@@ -32,35 +33,28 @@ export const ISLAND_DEFAULT: IslandLayout = {
 };
 
 /**
- * measured per painted island (client 2026-12-05: the records follow each pier; the boat floats on open water near the
- * dock — measured on sheets of the 21 pictures with a 0.05 grid): the pier's front run as a polyline, the water spot
+ * measured per island design (client 2026-12-06: the records follow each pier; the boat floats on open water by the
+ * dock; the record rises over the plaza — measured on sheets of the 12 designs with a 0.05 grid): the pier's boards as
+ * a polyline, the water spot, the record
  */
 export const ISLAND_LAYOUTS: Readonly<Record<string, Partial<IslandLayout>>> = {
-  "01": { pier: [[0.08, 0.71], [0.2, 0.8], [0.45, 0.85], [0.7, 0.88], [0.97, 0.92]], dock: [0.55, 0.72, 0.22] },
-  "02": { pier: [[0.05, 0.62], [0.3, 0.67], [0.55, 0.73], [0.66, 0.8], [0.55, 0.88], [0.35, 0.97]], dock: [0.84, 0.71, 0.22] },
-  "03": { pier: [[0.15, 0.65], [0.4, 0.7], [0.65, 0.75], [0.85, 0.8], [0.8, 0.86], [0.5, 0.92], [0.2, 0.99]], dock: [0.25, 0.8, 0.24] },
-  "04": { pier: [[0.12, 0.66], [0.1, 0.72], [0.25, 0.8], [0.5, 0.87], [0.75, 0.93], [0.95, 0.98]], dock: [0.6, 0.75, 0.22] },
-  "06": { pier: [[0.25, 0.6], [0.15, 0.67], [0.25, 0.75], [0.5, 0.82], [0.75, 0.9], [0.95, 0.95]], dock: [0.65, 0.73, 0.22] },
-  "07": { pier: [[0.0, 0.7], [0.4, 0.76], [0.7, 0.8], [1.0, 0.84]], dock: [0.58, 0.69, 0.22] },
-  "08": { pier: [[0.3, 0.6], [0.15, 0.68], [0.2, 0.77], [0.45, 0.85], [0.75, 0.92], [0.98, 0.98]], dock: [0.62, 0.73, 0.22] },
-  "09": { pier: [[0.0, 0.7], [0.3, 0.73], [0.6, 0.77], [0.9, 0.82], [1.0, 0.84]], dock: [0.58, 0.67, 0.22] },
-  "10": { pier: [[0.0, 0.68], [0.3, 0.73], [0.6, 0.79], [0.85, 0.85], [1.0, 0.9]], dock: [0.58, 0.68, 0.22] },
-  "11": { pier: [[0.75, 0.64], [0.55, 0.73], [0.3, 0.79], [0.05, 0.86]], dock: [0.8, 0.81, 0.24] },
-  "12": { pier: [[0.15, 0.6], [0.3, 0.7], [0.5, 0.8], [0.75, 0.92], [0.85, 0.98]], dock: [0.8, 0.71, 0.22] },
-  "13": { pier: [[0.05, 0.7], [0.3, 0.75], [0.6, 0.8], [0.85, 0.85], [1.0, 0.88]], dock: [0.55, 0.7, 0.2] },
-  "14": { pier: [[0.15, 0.68], [0.05, 0.73], [0.2, 0.8], [0.45, 0.86], [0.7, 0.92], [0.95, 0.98]], dock: [0.6, 0.77, 0.22] },
-  "16": { pier: [[0.05, 0.95], [0.25, 0.88], [0.5, 0.82], [0.75, 0.77], [1.0, 0.73]], dock: [0.45, 0.71, 0.22] },
-  "17": { pier: [[0.0, 0.66], [0.3, 0.71], [0.6, 0.76], [0.9, 0.81], [1.0, 0.83]], dock: [0.55, 0.63, 0.2] },
-  "18": { pier: [[0.12, 0.7], [0.3, 0.76], [0.6, 0.79], [0.98, 0.81]], dock: [0.6, 0.72, 0.2] },
-  "19": { pier: [[0.92, 0.72], [0.6, 0.8], [0.3, 0.86], [0.02, 0.92]], dock: [0.4, 0.71, 0.22] },
-  "20": { pier: [[0.03, 0.75], [0.3, 0.79], [0.6, 0.8], [0.9, 0.77], [1.0, 0.74]], dock: [0.42, 0.7, 0.2] },
-  "21": { pier: [[0.0, 0.67], [0.3, 0.72], [0.6, 0.79], [0.85, 0.84], [1.0, 0.88]], dock: [0.55, 0.65, 0.2] },
-  "22": { pier: [[0.4, 0.65], [0.15, 0.7], [0.1, 0.74], [0.3, 0.78], [0.6, 0.83], [0.95, 0.88]], dock: [0.62, 0.74, 0.22] },
-  "23": { pier: [[0.35, 0.68], [0.15, 0.74], [0.25, 0.79], [0.55, 0.84], [0.85, 0.88], [1.0, 0.9]], dock: [0.66, 0.76, 0.22] },
+  g01: { disc: [0.42, 0.33, 0.38], pier: [[0.03, 0.72], [0.3, 0.78], [0.6, 0.85], [0.97, 0.93]], dock: [0.74, 0.57, 0.2] },
+  g02: { disc: [0.48, 0.3, 0.38], pier: [[0.05, 0.7], [0.3, 0.76], [0.55, 0.84], [0.72, 0.92], [0.8, 0.99]], dock: [0.8, 0.56, 0.2] },
+  g03: { disc: [0.47, 0.31, 0.38], pier: [[0.03, 0.71], [0.35, 0.77], [0.65, 0.83], [0.97, 0.91]], dock: [0.82, 0.53, 0.2] },
+  g04: { disc: [0.5, 0.33, 0.38], pier: [[0.02, 0.68], [0.2, 0.76], [0.4, 0.84], [0.6, 0.92], [0.75, 0.99]], dock: [0.82, 0.55, 0.2] },
+  g05: { disc: [0.45, 0.28, 0.38], pier: [[0.03, 0.68], [0.35, 0.76], [0.65, 0.82], [0.97, 0.88]], dock: [0.8, 0.53, 0.2] },
+  g06: { disc: [0.5, 0.29, 0.36], pier: [[0.03, 0.64], [0.2, 0.72], [0.4, 0.81], [0.6, 0.9], [0.75, 0.98]], dock: [0.8, 0.52, 0.2] },
+  g07: { disc: [0.53, 0.32, 0.38], pier: [[0.03, 0.7], [0.3, 0.81], [0.6, 0.87], [0.95, 0.9]], dock: [0.72, 0.57, 0.2] },
+  g08: { disc: [0.6, 0.32, 0.38], pier: [[0.03, 0.69], [0.35, 0.78], [0.65, 0.84], [0.97, 0.88]], dock: [0.82, 0.58, 0.2] },
+  g09: { disc: [0.5, 0.33, 0.4], pier: [[0.05, 0.72], [0.3, 0.8], [0.55, 0.84], [0.8, 0.86]], dock: [0.8, 0.56, 0.2] },
+  g10: { disc: [0.55, 0.34, 0.4], pier: [[0.05, 0.68], [0.3, 0.76], [0.55, 0.84], [0.8, 0.91], [0.95, 0.96]], dock: [0.8, 0.6, 0.2] },
+  g11: { disc: [0.45, 0.35, 0.36], pier: [[0.03, 0.72], [0.35, 0.8], [0.65, 0.87], [0.95, 0.95]], dock: [0.82, 0.62, 0.2] },
+  g12: { disc: [0.55, 0.33, 0.38], pier: [[0.03, 0.7], [0.35, 0.78], [0.65, 0.84], [0.97, 0.89]], dock: [0.82, 0.56, 0.2] },
 };
 
-export const islandPicture = (ship: string) => `${SHIP_DIR}/island/island-${SHIP_SCENES[ship] ? ship : "11"}.webp`;
-export const islandLayoutOf = (ship: string): IslandLayout => ({ ...ISLAND_DEFAULT, ...(ISLAND_LAYOUTS[ship] ?? {}) });
+/** the island of a player ship (its design in its colour); an unknown ship shows the first design in red */
+export const islandPicture = (ship: string) => `${SHIP_DIR}/island/island-${shipParts(ship) ? ship : "g01-red"}.webp`;
+export const islandLayoutOf = (ship: string): IslandLayout => ({ ...ISLAND_DEFAULT, ...(ISLAND_LAYOUTS[shipParts(ship)?.design ?? ""] ?? {}) });
 
 /** landscape: the part of the 9:16 island shown — from 26% down (below most of the sky) over 62% of its height */
 export const ISLAND_LAND_TOP = 0.26;

@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { MERCURY_MINI_PROMPT, MERCURY_SHIP_PROMPT, type BackgroundRemover, type GeneratedImage, type ImageProvider } from '@obolo/ai';
-import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
+import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipColourOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { AppConfig, CONFIG } from '../config';
@@ -66,7 +66,7 @@ export class MercuryShipService {
     await this.db.write.transaction(async (tx) => {
       const [u] = await tx.select({ j: users.onboardingJson }).from(users).where(eq(users.id, userId)).for('update');
       const cur = mercuryShipRecordOf(u?.j as Record<string, unknown> | null);
-      const next = change(cur && cur.of === look ? cur : { of: look, ship, tries: 0 });
+      const next = change(cur && cur.of === look && SHIP_SCENES[cur.ship] ? cur : { of: look, ship, tries: 0 });
       await tx
         .update(users)
         .set({ onboardingJson: sql`jsonb_set(coalesce(${users.onboardingJson}, '{}'::jsonb), ARRAY[${MERCURY_SHIP_KEY}]::text[], to_jsonb(${JSON.stringify(next)}::text), true)`, updatedAt: new Date() })
@@ -99,7 +99,7 @@ export class MercuryShipService {
     const j = (u.onboardingJson ?? {}) as Record<string, string>;
     const rec = mercuryShipRecordOf(j);
     if (!mercuryShipToMake(rec, of)) return;
-    const ship = rec && rec.of === of ? rec.ship : shipOfLook(p.userId, of);
+    const ship = rec && rec.of === of && SHIP_SCENES[rec.ship] ? rec.ship : shipOfLook(p.userId, of, shipColourOf(j));
     const scene = SHIP_SCENES[ship];
     const cat = await this.catalogShip(ship);
     // their chibi of this look (the talk set), else the look itself
@@ -110,7 +110,7 @@ export class MercuryShipService {
     }
     for (;;) {
       const r = mercuryShipRecordOf((await this.row(p.userId))?.onboardingJson as Record<string, unknown> | null);
-      const cur = r && r.of === of ? r : null;
+      const cur = r && r.of === of && SHIP_SCENES[r.ship] ? r : null;
       if (cur?.url || cur?.failed) return;
       const n = cur?.tries ?? 0;
       if (n >= MERCURY_SHIP_TRIES) {
@@ -153,7 +153,7 @@ export class MercuryShipService {
     await this.db.write.transaction(async (tx) => {
       const [u] = await tx.select({ j: users.onboardingJson }).from(users).where(eq(users.id, userId)).for('update');
       const cur = mercuryMiniRecordOf(u?.j as Record<string, unknown> | null);
-      const next = change(cur && cur.of === look ? cur : { of: look, ship, tries: 0 });
+      const next = change(cur && cur.of === look && SHIP_SCENES[cur.ship] ? cur : { of: look, ship, tries: 0 });
       await tx
         .update(users)
         .set({ onboardingJson: sql`jsonb_set(coalesce(${users.onboardingJson}, '{}'::jsonb), ARRAY[${MERCURY_MINI_KEY}]::text[], to_jsonb(${JSON.stringify(next)}::text), true)`, updatedAt: new Date() })
@@ -186,7 +186,7 @@ export class MercuryShipService {
     const rec = mercuryMiniRecordOf(j);
     if (!mercuryMiniToMake(rec, of)) return;
     // the mini of the member's player ship for this look
-    const ship = rec && rec.of === of ? rec.ship : mercuryShipViewOf(p.userId, of, j).ship;
+    const ship = rec && rec.of === of && SHIP_SCENES[rec.ship] ? rec.ship : mercuryShipViewOf(p.userId, of, j).ship;
     const boat = await this.emptyMini(ship);
     const who = await this.bytesOf(p.userId, j['look.chibi'] || of);
     if (!boat || !who) {
@@ -197,7 +197,7 @@ export class MercuryShipService {
     const ref: GeneratedImage = { data: await sharp(boat.data).flatten({ background: { r: 200, g: 200, b: 200 } }).png().toBuffer(), mime: 'image/png' };
     for (;;) {
       const r = mercuryMiniRecordOf((await this.row(p.userId))?.onboardingJson as Record<string, unknown> | null);
-      const cur = r && r.of === of ? r : null;
+      const cur = r && r.of === of && SHIP_SCENES[r.ship] ? r : null;
       if (cur?.url || cur?.failed) return;
       const n = cur?.tries ?? 0;
       if (n >= MERCURY_MINI_TRIES) {
