@@ -10,7 +10,7 @@ import { castMercuryWorks, castOfWork } from '@/lib/planetTemplate/castWorks';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { songQueue } from '@/lib/player/mercury';
 import { radio, useRadio } from '@/lib/player/radio';
-import { PIER_PATH } from '@/lib/planetTemplate/mercury';
+import { HARBOUR_MINI_SCALE, PIER_PATH } from '@/lib/planetTemplate/mercury';
 import type { TemplateHooks } from '../PlanetTemplateHome';
 import type { OpenWork, WorkOpener } from '../WorkView';
 import { SongStage } from './SongStage';
@@ -151,8 +151,8 @@ function usePlayedLeave(leave: (ids: string[]) => void) {
  * player ship with them DJing at its booth (lib/player/ship miniLookOf), bobbing with a small wake and a soft glow of the
  * ship's light colour; the boat a little bigger than the chibi. Costs nothing per song.
  */
-/** a home mini's width against the home's figure slot (104 px): ×1.6 ≈ 130 px at the middle lane (×0.78) on a phone */
-export const HOME_SHIP_SCALE = 1.6;
+/** a home mini's width against the home's figure slot (104 px): HARBOUR_MINI_SCALE (client 2026-12-06: bigger than other planets' residents) */
+export const HOME_SHIP_SCALE = HARBOUR_MINI_SCALE;
 
 export function mercuryShip(p: HomePerson): ReactNode {
   const w = p.works[0];

@@ -100,6 +100,40 @@
   backdrop-filter: blur(4px);
   text-shadow: 0 0 6px rgba(255, 210, 140, 0.8);
 }
+/* client 2026-12-06 (Mars): your place as a glass pill in the top right corner (a soft pink light breathing in it) */
+.placeCorner {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  font-family: 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 140, 220, 0.55);
+  box-shadow: 0 0 14px rgba(255, 110, 210, 0.35), inset 0 0 10px rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+  text-shadow: 0 0 8px rgba(255, 130, 220, 0.8);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.placeCorner::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff8ae0;
+  box-shadow: 0 0 8px #ff6fd6;
+  animation: placeBreath 2.8s ease-in-out infinite;
+}
 @keyframes placeBreath {
   0%,
   100% {
@@ -218,8 +252,34 @@
 .fig[data-flip='1'] img.body {
   transform: scaleX(-1);
 }
+/* client 2026-12-06: Mercury's angled boats face the middle — the left ones (and those sailing right) mirrored */
+.fig[data-flip='1'] :global(.mini-pic) {
+  transform: scaleX(-1);
+}
 .fig[data-motion='sail'] .nm {
   top: 116px;
+}
+/* client 2026-12-06: Mercury's names on their own layer over every boat (never hidden by a nearer one) */
+.crowd .fig.nmLayer {
+  pointer-events: none;
+  z-index: 4000 !important;
+  cursor: default;
+  filter: none;
+}
+.crowd .fig.nmLayer[data-row='0'] .nm {
+  display: none;
+}
+.crowd .fig.nmLayer .nm,
+.crowd .fig.nmLayer[data-row='2'] .nm {
+  top: 118px;
+  padding: 1px 7px 2px;
+  border-radius: 999px;
+  background: rgba(6, 12, 30, 0.62);
+  font: 900 11px/1.2 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
+  color: #fff;
+}
+.crowd .fig.nmLayer[data-row='2'] .nm {
+  font-size: 10px;
 }
 .fig[data-motion='sail'][data-row='2'] .nm {
   font-size: 8px;

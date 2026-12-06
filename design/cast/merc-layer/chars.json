@@ -184,26 +184,26 @@
   ]
  },
  "ika": {
-  "headTop": 21,
-  "cut": 143,
-  "file": "chibi-ika.webp",
+  "headTop": 7,
+  "cut": 568,
+  "file": "design/cast/ikachoro/chibi-flex.png",
   "size": [
-   300,
-   300
+   1024,
+   1024
   ],
-  "top": 0,
-  "bot": 299,
-  "cx": 136,
-  "headY": 113,
-  "headW": 167,
-  "neck": 152,
-  "waist": 273,
-  "headH": 152,
+  "top": 7,
+  "bot": 1009,
+  "cx": 513,
+  "headY": 451,
+  "headW": 644,
+  "neck": 627,
+  "waist": 929,
+  "headH": 620,
   "bbox": [
-   0,
-   0,
-   299,
-   299
+   162,
+   7,
+   853,
+   1009
   ]
  },
  "kaiser": {

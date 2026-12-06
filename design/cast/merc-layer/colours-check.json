@@ -1,0 +1,902 @@
+{
+ "g01-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.9,
+  "ok": true
+ },
+ "g01-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.908,
+  "ok": true
+ },
+ "g01-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.697,
+  "ok": true
+ },
+ "g01-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.687,
+  "ok": true
+ },
+ "g01-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.596,
+  "ok": true
+ },
+ "g01-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.877,
+  "ok": true
+ },
+ "g01-red": {
+  "base": true
+ },
+ "g01-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.643,
+  "ok": true
+ },
+ "g01-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.554,
+  "ok": true
+ },
+ "g01-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.583,
+  "ok": true
+ },
+ "g02-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.65,
+  "ok": true
+ },
+ "g02-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.695,
+  "ok": true
+ },
+ "g02-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.782,
+  "ok": true
+ },
+ "g02-orange": {
+  "base": true
+ },
+ "g02-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.714,
+  "ok": true
+ },
+ "g02-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.715,
+  "ok": true
+ },
+ "g02-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.705,
+  "ok": true
+ },
+ "g02-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.731,
+  "ok": true
+ },
+ "g02-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.673,
+  "ok": true
+ },
+ "g02-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.674,
+  "ok": true
+ },
+ "g03-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.901,
+  "ok": true
+ },
+ "g03-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.923,
+  "ok": true
+ },
+ "g03-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.804,
+  "ok": true
+ },
+ "g03-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.752,
+  "ok": true
+ },
+ "g03-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.626,
+  "ok": true
+ },
+ "g03-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.937,
+  "ok": true
+ },
+ "g03-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.907,
+  "ok": true
+ },
+ "g03-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.646,
+  "ok": true
+ },
+ "g03-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.56,
+  "ok": true
+ },
+ "g03-yellow": {
+  "base": true
+ },
+ "g04-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.886,
+  "ok": true
+ },
+ "g04-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.856,
+  "ok": true
+ },
+ "g04-green": {
+  "base": true
+ },
+ "g04-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.738,
+  "ok": true
+ },
+ "g04-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.692,
+  "ok": true
+ },
+ "g04-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.856,
+  "ok": true
+ },
+ "g04-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.854,
+  "ok": true
+ },
+ "g04-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.657,
+  "ok": true
+ },
+ "g04-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.54,
+  "ok": true
+ },
+ "g04-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.668,
+  "ok": true
+ },
+ "g05-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.72,
+  "ok": true
+ },
+ "g05-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.721,
+  "ok": true
+ },
+ "g05-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.855,
+  "ok": true
+ },
+ "g05-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.886,
+  "ok": true
+ },
+ "g05-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.8,
+  "ok": true
+ },
+ "g05-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.777,
+  "ok": true
+ },
+ "g05-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.765,
+  "ok": true
+ },
+ "g05-sky": {
+  "base": true
+ },
+ "g05-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.869,
+  "ok": true
+ },
+ "g05-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.816,
+  "ok": true
+ },
+ "g06-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.756,
+  "ok": true
+ },
+ "g06-blue": {
+  "base": true
+ },
+ "g06-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.773,
+  "ok": true
+ },
+ "g06-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.741,
+  "ok": true
+ },
+ "g06-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.563,
+  "ok": true
+ },
+ "g06-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.914,
+  "ok": true
+ },
+ "g06-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.83,
+  "ok": true
+ },
+ "g06-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.61,
+  "ok": true
+ },
+ "g06-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.564,
+  "ok": true
+ },
+ "g06-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.511,
+  "ok": true
+ },
+ "g07-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.879,
+  "ok": true
+ },
+ "g07-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.907,
+  "ok": true
+ },
+ "g07-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.733,
+  "ok": true
+ },
+ "g07-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.783,
+  "ok": true
+ },
+ "g07-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.669,
+  "ok": true
+ },
+ "g07-purple": {
+  "base": true
+ },
+ "g07-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.889,
+  "ok": true
+ },
+ "g07-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.718,
+  "ok": true
+ },
+ "g07-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.632,
+  "ok": true
+ },
+ "g07-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.605,
+  "ok": true
+ },
+ "g08-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.899,
+  "ok": true
+ },
+ "g08-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.931,
+  "ok": true
+ },
+ "g08-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.754,
+  "ok": true
+ },
+ "g08-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.785,
+  "ok": true
+ },
+ "g08-pink": {
+  "base": true
+ },
+ "g08-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.913,
+  "ok": true
+ },
+ "g08-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.957,
+  "ok": true
+ },
+ "g08-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.677,
+  "ok": true
+ },
+ "g08-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.636,
+  "ok": true
+ },
+ "g08-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.634,
+  "ok": true
+ },
+ "g09-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.646,
+  "ok": true
+ },
+ "g09-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.663,
+  "ok": true
+ },
+ "g09-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.811,
+  "ok": true
+ },
+ "g09-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.871,
+  "ok": true
+ },
+ "g09-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.899,
+  "ok": true
+ },
+ "g09-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.704,
+  "ok": true
+ },
+ "g09-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.674,
+  "ok": true
+ },
+ "g09-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.877,
+  "ok": true
+ },
+ "g09-white": {
+  "base": true
+ },
+ "g09-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.853,
+  "ok": true
+ },
+ "g10-black": {
+  "base": true
+ },
+ "g10-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.816,
+  "ok": true
+ },
+ "g10-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.727,
+  "ok": true
+ },
+ "g10-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.708,
+  "ok": true
+ },
+ "g10-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.629,
+  "ok": true
+ },
+ "g10-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.846,
+  "ok": true
+ },
+ "g10-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.876,
+  "ok": true
+ },
+ "g10-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.658,
+  "ok": true
+ },
+ "g10-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.606,
+  "ok": true
+ },
+ "g10-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.667,
+  "ok": true
+ },
+ "g11-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.952,
+  "ok": true
+ },
+ "g11-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.95,
+  "ok": true
+ },
+ "g11-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.792,
+  "ok": true
+ },
+ "g11-orange": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.742,
+  "ok": true
+ },
+ "g11-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.64,
+  "ok": true
+ },
+ "g11-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.927,
+  "ok": true
+ },
+ "g11-red": {
+  "base": true
+ },
+ "g11-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.718,
+  "ok": true
+ },
+ "g11-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.622,
+  "ok": true
+ },
+ "g11-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.635,
+  "ok": true
+ },
+ "g12-black": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.864,
+  "ok": true
+ },
+ "g12-blue": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.887,
+  "ok": true
+ },
+ "g12-green": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.782,
+  "ok": true
+ },
+ "g12-orange": {
+  "base": true
+ },
+ "g12-pink": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.713,
+  "ok": true
+ },
+ "g12-purple": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.892,
+  "ok": true
+ },
+ "g12-red": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.888,
+  "ok": true
+ },
+ "g12-sky": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.7,
+  "ok": true
+ },
+ "g12-white": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.653,
+  "ok": true
+ },
+ "g12-yellow": {
+  "shift": [
+   0,
+   0
+  ],
+  "edge": 0.71,
+  "ok": true
+ }
+}

@@ -4,16 +4,30 @@ import type { HomeWork } from "@obolo/shared";
 import { marsColourHex, marsColourOf } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { holdMusic } from "@/lib/planetTemplate/sfx";
+import { type Ambience, holdMusic, theaterAmbience } from "@/lib/planetTemplate/sfx";
 import { lyricWindow } from "@/lib/player/bands";
 import { DOUBLE_TAP_MS, DoubleTap, isSwipeDown, sideOf, TAP_SLOP } from "@/lib/player/gestures";
 import { PinchTracker } from "@/lib/planetTemplate/pinch";
-import { firstPoster, MARS_ROOM_NAMES, marsRoomLayoutOf, otherWork, POSTER_SIZE, POSTER_STEP, posterAfterDrag, posterAt, reportMarsPlayed, roomBox, roomOf, roomPicture, screenZoom } from "@/lib/player/marsRoom";
+import { firstPoster, MARS_ROOM_NAMES, marsRiderPicture, marsRoomLayoutOf, otherWork, POSTER_SIZE, POSTER_STEP, posterAfterDrag, posterAt, reportMarsPlayed, roomBox, roomOf, roomPicture, screenZoom } from "@/lib/player/marsRoom";
 import { roomLabel } from "@/lib/player/rooms";
 import { signalTheater, theaterOf } from "@/lib/player/theater";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
 import { RoomButtons } from "./RoomButtons";
+import { EndCard, FilmLeader, IdleScreen, LEADER_MS, PlaceholderPoster, SCREEN_KEYFRAMES } from "./TheaterScreen";
 import { GestureHint, useGestures } from "./useGestures";
+
+/** client 2026-12-06: how the film shows — the leader on the room's screen, then the film over the whole screen, then out */
+type Stage = "leader" | "full" | "out";
+/** the film's layer going back onto the room's screen (← / swipe down) before the lights come back */
+const OUT_MS = 420;
+/** a tap on the fullscreen film shows the thin controls for this long */
+const CHROME_MS = 3000;
+/** a theater with fewer films than this shows empty frames for the next ones (their own theater) */
+const FEW_FILMS = 3;
+
+type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+type FsEl = HTMLElement & { webkitRequestFullscreen?: () => void };
+const fsElement = () => (typeof document === "undefined" ? null : document.fullscreenElement ?? (document as FsDoc).webkitFullscreenElement ?? null);
 
 /** the theater's light: the Mars pink of the old theater */
 const GLOW = "#ff7ad9";
@@ -58,6 +72,9 @@ export function TheaterRoom({
   onBack,
   strip,
   heart,
+  onVisit,
+  arrive = false,
+  leaving = false,
 }: {
   personId: string;
   name: string;
@@ -75,6 +92,12 @@ export function TheaterRoom({
   /** the people on the home in a row at the top (the person page): a tap opens their theater */
   strip?: { people: readonly TheaterStripPerson[]; onPick: (id: string) => void };
   heart?: { on: boolean; toggle: () => void } | null;
+  /** the end card's 〔この人のシアターへ〕 (none: the strip's pick, else no button) */
+  onVisit?: (id: string) => void;
+  /** came in through the warp: the room comes out of the light */
+  arrive?: boolean;
+  /** the warp back is drawn over it: the room fades away */
+  leaving?: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
   const [size, setSize] = useState({ w: 390, h: 844 });
@@ -97,6 +120,19 @@ export function TheaterRoom({
   const [focus, setFocus] = useState(() => (start ? 0 : firstPoster(works.length)));
   const [drag, setDrag] = useState(0);
   const [now, setNow] = useState<Now | null>(() => (start ? { work: start, makerId: personId, maker: name } : null));
+  const [stage, setStage] = useState<Stage | null>(() => (start ? "leader" : null));
+  const stageRef = useRef(stage);
+  stageRef.current = stage;
+  /** the film just ended and what plays after it (the end card) */
+  const [end, setEnd] = useState<{ cur: Now; next: Now | null } | null>(null);
+  /** the thin controls over the fullscreen film (a tap shows them a moment) */
+  const [chrome, setChrome] = useState(false);
+  const chromeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** the browser held the film back until a tap (no sound without one): a big ▶ asks for it */
+  const [blocked, setBlocked] = useState(false);
+  const outTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const fsMine = useRef(false);
   const startRef = useRef<{ x: number; y: number; arc: boolean } | null>(null);
   // the shared gestures (lib/player/gestures.ts): a double tap cheers, two fingers apart show the film alone (together:
   // the words and the controls back; with no film: back out of the room); a tap on the film pauses / plays on
@@ -106,7 +142,12 @@ export function TheaterRoom({
   const taps = useRef(new DoubleTap());
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [bare, setBare] = useState(false);
-  useEffect(() => () => void (tapTimer.current && clearTimeout(tapTimer.current)), []);
+  useEffect(
+    () => () => {
+      for (const t of [tapTimer.current, chromeTimer.current, outTimer.current]) if (t) clearTimeout(t);
+    },
+    [],
+  );
 
   // the story's home waits while the theater is open; the music goes down while open, silent while a film plays
   const played = useRef(new Set<string>());
@@ -141,9 +182,92 @@ export function TheaterRoom({
     setSec(0);
     setDuration(src?.seconds ?? null);
     setReady(false);
-    // the media say when they really play (a browser may hold back sound until a tap: ⏯ then starts it)
-    setPlaying(!!src && !src.video && !src.audio);
+    // the media say when they really play (a browser may hold back sound until a tap: the big ▶ then starts it)
+    setPlaying(false);
   }, [src]);
+
+  // client 2026-12-06 (没入感): the leader counts down on the room's screen, then the film fills the whole screen
+  useEffect(() => {
+    if (stage !== "leader") return;
+    const t = setTimeout(() => setStage("full"), LEADER_MS);
+    return () => clearTimeout(t);
+  }, [stage, now]);
+  // the film starts once it is over the whole screen (it loaded behind the leader)
+  useEffect(() => {
+    if (stage !== "full" || !src) return;
+    if (held) return setPlaying(true);
+    const c = src.audio ? aud.current : vid.current;
+    if (!c) return;
+    try {
+      c.currentTime = 0;
+    } catch {
+      // not loaded yet: it starts at 0 anyway
+    }
+    c.play().then(
+      () => setBlocked(false),
+      () => setBlocked(true),
+    );
+    if (src.audio && vid.current) void vid.current.play().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, src]);
+  // the real fullscreen where the browser has it (desktop, Android, iPad); an iPhone keeps the layer over the page
+  useEffect(() => {
+    const el = rootRef.current as FsEl | null;
+    if (stage === "full" && el && !fsElement()) {
+      try {
+        const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : (el.webkitRequestFullscreen?.(), Promise.resolve());
+        void Promise.resolve(p).then(
+          () => void (fsMine.current = !!fsElement()),
+          () => undefined,
+        );
+      } catch {
+        // not allowed (no tap just before): the layer alone
+      }
+    }
+    if (stage !== "full" && fsMine.current) leaveFullscreen();
+  }, [stage]);
+  useEffect(() => {
+    const f = () => {
+      if (fsElement() || !fsMine.current) return;
+      fsMine.current = false;
+      // the browser's own way out (Esc, the iPad's gesture): back to the theater
+      if (stageRef.current === "full") stopRef.current();
+    };
+    document.addEventListener("fullscreenchange", f);
+    document.addEventListener("webkitfullscreenchange", f);
+    return () => {
+      document.removeEventListener("fullscreenchange", f);
+      document.removeEventListener("webkitfullscreenchange", f);
+      if (fsMine.current) leaveFullscreen();
+    };
+  }, []);
+  function leaveFullscreen() {
+    fsMine.current = false;
+    try {
+      if (document.exitFullscreen && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+      else (document as FsDoc).webkitExitFullscreen?.();
+    } catch {
+      // already out
+    }
+  }
+
+  // the theater's air (a murmur; the buzzer as the leader starts), gone while a film plays
+  const amb = useRef<Ambience | null>(null);
+  useEffect(() => {
+    if (leaving) {
+      amb.current?.stop();
+      amb.current = null;
+      return;
+    }
+    if (stage === null || stage === "leader") {
+      if (!amb.current) amb.current = theaterAmbience();
+      if (stage === "leader") amb.current.buzzer();
+    } else {
+      amb.current?.stop();
+      amb.current = null;
+    }
+  }, [stage, now, leaving]);
+  useEffect(() => () => amb.current?.stop(), []);
   useEffect(() => {
     if (!held || !playing) return;
     const t0 = performance.now() - sec * 1000;
@@ -157,7 +281,13 @@ export function TheaterRoom({
   }, [held, playing, src]);
 
   const playFilm = (n: Now) => {
-    setNow(n);
+    if (outTimer.current) clearTimeout(outTimer.current);
+    outTimer.current = null;
+    setEnd(null);
+    setBlocked(false);
+    // already over the whole screen (⏭, the next on the end card): straight on; else the leader first
+    setStage((s) => (s === "full" ? "full" : "leader"));
+    setNow({ ...n });
     const k = films.findIndex((w) => w.id === n.work.id);
     if (k >= 0) setFocus(k);
   };
@@ -165,13 +295,41 @@ export function TheaterRoom({
     const w = films[(k + films.length) % films.length];
     if (w) playFilm({ work: w, makerId: personId, maker: name });
   };
+  /** ← / swipe down: the film goes back onto the room's screen, the lights come back, the camera moves out */
   const stop = () => {
     vid.current?.pause();
     aud.current?.pause();
-    setNow(null);
-    setPlaying(false);
-    setBare(false);
+    setEnd(null);
+    setChrome(false);
+    setBlocked(false);
+    if (!now || stage === "out") return;
+    setStage("out");
+    if (outTimer.current) clearTimeout(outTimer.current);
+    outTimer.current = setTimeout(() => {
+      outTimer.current = null;
+      setNow(null);
+      setStage(null);
+      setPlaying(false);
+      setBare(false);
+    }, OUT_MS);
   };
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
+  const showChrome = () => {
+    setChrome(true);
+    if (chromeTimer.current) clearTimeout(chromeTimer.current);
+    chromeTimer.current = setTimeout(() => setChrome(false), CHROME_MS);
+  };
+  /** what plays after `cur`: the person's next film, else someone else's (a random one), else none */
+  const nextOf = (cur: Now): Now | null => {
+    const k = films.findIndex((w) => w.id === cur.work.id);
+    if (cur.makerId === personId && k >= 0 && k + 1 < films.length) return { work: films[k + 1], makerId: personId, maker: name };
+    const o = otherWork(pool, personId);
+    if (o) return { work: o.work, makerId: o.id, maker: o.name };
+    if (cur.makerId !== personId && films[0]) return { work: films[0], makerId: personId, maker: name };
+    return null;
+  };
+  const visit = onVisit ?? (strip ? strip.onPick : null);
   const next = () => {
     const o = otherWork(pool, personId);
     if (o) playFilm({ work: o.work, makerId: o.id, maker: o.name });
@@ -204,11 +362,12 @@ export function TheaterRoom({
     setSec(s);
   };
   function ended() {
-    if (now) signalTheater(true, now.work.id);
-    // the person's next film plays on (each once); after their last one the camera moves back out
-    const k = films.findIndex((w) => w.id === now?.work.id);
-    if (now?.makerId === personId && k >= 0 && k + 1 < films.length) playOwn(k + 1);
-    else stop();
+    if (!now) return;
+    signalTheater(true, now.work.id);
+    // client 2026-12-06: the end card (もう一度 / 次の作品 / この人のシアターへ / もどる; the next by itself after 5 s)
+    setPlaying(false);
+    setChrome(false);
+    setEnd({ cur: now, next: nextOf(now) });
   }
   const media = {
     onPlay: () => setPlaying(true),
@@ -244,6 +403,9 @@ export function TheaterRoom({
   // the line being sung (timed words), or the words going by with the time (untimed)
   const line = lyricWindow(lyrics, sec, 1, duration).lines[0] ?? "";
   const nowTitle = src?.title || now?.work.title || "";
+  // the film that comes next (the person's next one while theirs plays; the one in front while none plays): it loads early
+  const upWork = now ? (now.makerId === personId ? films[films.findIndex((w) => w.id === now.work.id) + 1] : undefined) : films[focus];
+  const upcoming = upWork && upWork.id !== now?.work.id ? (theaterOf(upWork, name).video ?? null) : null;
 
   const controls = (
     <div className="flex w-full max-w-[340px] flex-col items-stretch gap-1" data-testid="theater-controls" onPointerDown={(e) => e.stopPropagation()}>
@@ -256,10 +418,13 @@ export function TheaterRoom({
 
   return createPortal(
     <div
+      ref={rootRef}
       className="fixed inset-0 z-[1000] touch-none overflow-hidden bg-[#0b0618] text-white select-none"
+      style={{ animation: arrive && !leaving ? "theaterArrive .65s cubic-bezier(.2,.8,.2,1) both" : undefined, opacity: leaving ? 0 : 1, transform: leaving ? "scale(.94)" : undefined, transition: "opacity .35s, transform .35s" }}
       data-testid="theater-room"
       data-room={room}
       data-zoomed={now ? "1" : "0"}
+      data-stage={stage ?? "room"}
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => {
         e.stopPropagation();
@@ -305,19 +470,22 @@ export function TheaterRoom({
           return;
         }
         setDrag(0);
+        if (end) return;
         if (isSwipeDown(dx, dy, size.h)) return now ? stop() : onBack();
-        const side = now ? sideOf(dx, dy) : null;
+        const side = now && stage === "full" ? sideOf(dx, dy) : null;
         if (side) return side === 1 ? next() : prev();
         if (Math.hypot(dx, dy) >= TAP_SLOP) return;
-        // a tap: the second of two is a cheer; one alone on the film pauses / plays on (after waiting for a second tap)
+        // a tap: the second of two is a cheer; one alone on the film pauses / plays on and shows the thin controls
+        // (after waiting for a second tap); on the leader it starts the film at once
         if (tapTimer.current) clearTimeout(tapTimer.current);
         tapTimer.current = null;
         if (taps.current.tap(performance.now(), e.clientX, e.clientY)) return cheers.cheer(e.clientX, e.clientY);
-        const onFilm = !!now && e.clientX >= shown.left && e.clientX <= shown.left + shown.s && e.clientY >= shown.top && e.clientY <= shown.top + shown.s;
-        if (onFilm)
+        if (stage === "leader") return setStage("full");
+        if (stage === "full")
           tapTimer.current = setTimeout(() => {
             tapTimer.current = null;
             toggle();
+            showChrome();
           }, DOUBLE_TAP_MS);
       }}
     >
@@ -333,6 +501,35 @@ export function TheaterRoom({
             <div className="pointer-events-none absolute" style={{ left: riderLeft, top: py(lay.rider[1]) - riderW * 0.75, width: riderW, aspectRatio: "2 / 3", animation: "theaterHover 5.5s ease-in-out infinite", opacity: now ? 0 : 1, transition: "opacity .5s" }} data-testid="theater-rider">
               <i className="absolute inset-x-[16%] bottom-[2%] block h-[9%] rounded-[50%] blur-md" style={{ background: `${glowHex}73` }} />
               <img src={rider} alt="" className="relative block h-full w-full object-contain" style={{ filter: `drop-shadow(0 0 8px ${glowHex}66)` }} draggable={false} />
+            </div>
+          )}
+
+          {/* their own theater with few films: empty frames on the arc where the next ones will hang */}
+          {mine &&
+            films.length < FEW_FILMS &&
+            // on both sides of the films, so the arc stays balanced (one film: an empty frame left and right of it)
+            Array.from({ length: FEW_FILMS - films.length }, (_, i) => (i % 2 === 0 ? films.length + i / 2 : -1 - (i - 1) / 2)).map((k) => {
+              const at = posterAt(k - focus + drag, lay.arc);
+              if (at.opacity <= 0) return null;
+              const d = posterD * at.scale;
+              return (
+                <span
+                  key={`empty-${k}`}
+                  className="pointer-events-none absolute"
+                  style={{ left: Math.min(Math.max(px(at.x) - d / 2, 4), areaW - d - 4), top: Math.min(py(at.y) - d / 2, size.h - d - 34), width: d, opacity: at.opacity * (now ? 0 : 0.92), zIndex: at.z, transition: drag ? "none" : "left .35s, top .35s, width .35s, opacity .45s", animation: `theaterFloat ${5 + (k % 3) * 0.6}s ease-in-out ${-(k % 4) * 1.1}s infinite` }}
+                >
+                  <PlaceholderPoster d={d} glow={glowHex} />
+                </span>
+              );
+            })}
+
+          {/* the dark that falls over the room as a film begins (the screen stays lit) */}
+          <i className="pointer-events-none absolute inset-0 block bg-[#05020c]" style={{ opacity: now && stage !== "out" ? 0.72 : 0, transition: "opacity .6s ease" }} data-testid="theater-dim" />
+
+          {/* the big screen itself while no film is over the page: the film in front glowing, or the leader counting down */}
+          {stage !== "full" && (
+            <div className="pointer-events-none absolute overflow-hidden" style={{ left: scr.cx - scr.s / 2 + scr.s * 0.012, top: scr.cy - scr.s / 2 + scr.s * 0.012, width: scr.s * 0.976, height: scr.s * 0.976, borderRadius: scr.s * 0.008 }} data-testid="theater-screen-idle">
+              {stage === "leader" ? <FilmLeader key={now?.work.id} size={scr.s} glow={glowHex} /> : <IdleScreen size={scr.s} jacket={films[focus]?.thumbUrl ?? null} title={films[focus]?.title || films[focus]?.text || ""} glow={glowHex} />}
             </div>
           )}
 
@@ -396,31 +593,108 @@ export function TheaterRoom({
       </div>
 
       {/* the film on the square screen (drawn on the page at the screen's place, moving with the camera) */}
+      {/* client 2026-12-06 (没入感): the film — loading unseen on the room's screen behind the leader, then over the whole
+          screen with nothing else on it (← / swipe down: back onto the room's screen, the lights come back) */}
       {now && src && (
         <div
           key={now.work.id}
-          className="absolute z-10 overflow-hidden bg-black"
-          style={{ left: shown.left, top: shown.top, width: shown.s, height: shown.s, transition: `left ${move}, top ${move}, width ${move}, height ${move}`, boxShadow: `0 0 0 1px ${tint("#ffffff", 0.18)}, 0 0 34px ${tint(GLOW, 0.45)}`, animation: "theaterOn .6s ease-out both" }}
+          className="absolute overflow-hidden bg-black"
+          style={{
+            ...(stage === "full" ? { left: 0, top: 0, width: size.w, height: size.h } : { left: shown.left, top: shown.top, width: shown.s, height: shown.s }),
+            zIndex: stage === "full" ? 60 : 10,
+            opacity: stage === "full" ? 1 : 0,
+            transition: `left .55s ${ease}, top .55s ${ease}, width .55s ${ease}, height .55s ${ease}, opacity ${stage === "out" ? ".42s" : ".25s"}`,
+            boxShadow: stage === "full" ? undefined : `0 0 0 1px ${tint("#ffffff", 0.18)}, 0 0 34px ${tint(GLOW, 0.45)}`,
+          }}
           data-testid="theater-screen"
+          data-full={stage === "full" ? "1" : "0"}
         >
-          {src.pic && <img src={src.pic} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: ready && src.video ? 0 : 1, transition: "opacity .4s" }} draggable={false} data-testid="theater-jacket" />}
+          {/* around a square film on a tall or wide screen: its own picture, blurred, instead of black bars */}
+          {src.pic && <img src={src.pic} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-55 blur-2xl" draggable={false} />}
+          {src.pic && <img src={src.pic} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: ready && src.video ? 0 : 1, transition: "opacity .4s" }} draggable={false} data-testid="theater-jacket" />}
           {src.video && (
             <video
               ref={vid}
               src={src.video}
               poster={src.pic ?? undefined}
-              autoPlay
+              preload="auto"
               playsInline
               muted={src.loopVideo}
               loop={src.loopVideo}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-contain"
               onCanPlay={() => setReady(true)}
               {...(src.audio ? { onError: () => undefined } : media)}
             />
           )}
-          {src.audio && <audio ref={aud} src={src.audio} autoPlay {...media} />}
+          {src.audio && <audio ref={aud} src={src.audio} preload="auto" {...media} />}
         </div>
       )}
+
+      {/* over the fullscreen film: the thin controls a tap shows (and while paused), the big ▶ when the browser held the
+          sound back, the end card */}
+      {now && stage === "full" && !end && (chrome || blocked || (!playing && !held && ready)) && (
+        <div className="pointer-events-none absolute inset-0 z-[70]" style={{ animation: "theaterFade .25s both" }} data-testid="theater-chrome">
+          <div className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-8" style={{ background: "linear-gradient(rgba(5,2,12,.7), transparent)" }} onPointerDown={(e) => e.stopPropagation()}>
+            <button type="button" onClick={stop} aria-label="もどる" className="rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-sm font-bold backdrop-blur-sm" data-testid="theater-full-back">
+              ←
+            </button>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <b className="truncate text-base" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 1px 6px #000, 0 0 12px ${tint(glowHex, 0.6)}` }}>
+                {nowTitle}
+              </b>
+              <span className="truncate text-[11px] text-white/75" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
+                {now.maker}
+              </span>
+            </span>
+          </div>
+          {blocked ? (
+            <button
+              type="button"
+              className="pointer-events-auto absolute top-1/2 left-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-3xl"
+              style={{ background: "rgba(255,255,255,.12)", border: `2px solid ${glowHex}`, boxShadow: `0 0 26px ${tint(glowHex, 0.6)}`, backdropFilter: "blur(8px)" }}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => {
+                // inside the tap itself, so the browser lets the sound play
+                const c = clock();
+                if (!c) return;
+                void c.play().then(() => setBlocked(false), () => undefined);
+                if (src?.audio && vid.current) void vid.current.play().catch(() => undefined);
+              }}
+              aria-label="上映する"
+              data-testid="theater-full-play"
+            >
+              ▶
+            </button>
+          ) : null}
+          <div className="pointer-events-auto absolute inset-x-0 bottom-0 flex justify-center px-6 pt-10 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(transparent, rgba(5,2,12,.75) 50%)" }} onPointerDown={(e) => e.stopPropagation()}>
+            {controls}
+          </div>
+        </div>
+      )}
+      {/* the line being sung, under the fullscreen film like a subtitle (always, the controls or not) */}
+      {now && stage === "full" && !end && line ? (
+        <div className="pointer-events-none absolute inset-x-0 z-[65] flex justify-center px-6" style={{ bottom: chrome || blocked || !playing ? "calc(max(14px, env(safe-area-inset-bottom)) + 118px)" : "calc(max(14px, env(safe-area-inset-bottom)) + 26px)", transition: "bottom .3s" }}>
+          <span className="max-w-full truncate rounded-xl px-3 py-1 text-[17px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, background: "rgba(5,2,12,.35)", textShadow: `0 0 12px ${glowHex}, 0 1px 6px #000` }} data-testid="theater-full-line">
+            {line}
+          </span>
+        </div>
+      ) : null}
+      {now && stage === "full" && end && (
+        <EndCard
+          key={end.cur.work.id + (end.next?.work.id ?? "")}
+          icon={end.cur.makerId === personId ? rider : marsRiderPicture(end.cur.makerId, end.cur.work)}
+          maker={end.cur.maker}
+          title={src?.title || end.cur.work.title || ""}
+          jacket={src?.pic ?? end.cur.work.thumbUrl ?? null}
+          glow={glowHex}
+          onAgain={() => playFilm(end.cur)}
+          onNext={end.next ? () => playFilm(end.next!) : null}
+          onVisit={visit && end.cur.makerId !== personId ? () => (stop(), visit(end.cur.makerId)) : null}
+          onBack={stop}
+        />
+      )}
+      {/* the next film loads quietly while this one plays (or while its poster is in front) */}
+      {upcoming && <video key={upcoming} src={upcoming} preload="auto" muted playsInline className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden data-testid="theater-preload" />}
 
       {/* header: ← back; the theater's name (upright: centred; landscape: in the panel) */}
       <div className="absolute top-0 left-0 z-30 flex items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]" style={{ right: land ? undefined : 0 }} onPointerDown={(e) => e.stopPropagation()}>
@@ -488,7 +762,7 @@ export function TheaterRoom({
       )}
 
       {/* upright: the film playing — its title, its maker when it is someone else's, the line, the controls */}
-      {!land && now && !bare && (
+      {!land && now && !bare && stage === "leader" && (
         <div className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center gap-1 px-6" style={{ top: target.y + target.s / 2 + 14, animation: "theaterFade .5s .3s both" }}>
           <b className="max-w-full truncate text-xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000, 0 0 16px ${tint(GLOW, 0.6)}` }} data-testid="theater-now">
             {nowTitle}
@@ -503,11 +777,6 @@ export function TheaterRoom({
               {line}
             </span>
           ) : null}
-        </div>
-      )}
-      {!land && now && !bare && (
-        <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center px-6 pt-14 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(transparent, rgba(10,4,24,.8) 45%)", animation: "theaterFade .5s .25s both" }}>
-          {controls}
         </div>
       )}
 
@@ -568,7 +837,7 @@ export function TheaterRoom({
           ← 左右にスワイプして作品をえらぶ →
         </div>
       )}
-      {!films.length && !land && (
+      {!films.length && !land && !mine && (
         <div className="absolute inset-x-0 text-center text-sm [text-shadow:0_1px_6px_#000]" style={{ top: py(lay.arc), fontFamily: MAGIC_SERIF, fontWeight: 700 }}>
           まだ作品がありません
         </div>
@@ -582,6 +851,7 @@ export function TheaterRoom({
         @keyframes theaterOn { from { opacity: 0; filter: brightness(2.2) } to { opacity: 1; filter: none } }
         @keyframes theaterFade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
         ${CONTROL_KEYFRAMES}
+        ${SCREEN_KEYFRAMES}
       `}</style>
     </div>,
     document.body,

@@ -42,7 +42,9 @@ export interface PlanetTemplateConfig {
    * how your place is shown: the default pulsing ring, or (client 2026-12-05, Mercury's night sea where the old house is
    * gone) a soft lantern glow on the shore with a small glass label, so it reads as a place, not a stray ring
    */
-  placeMark?: { label: string } | null;
+  /** your place as a small glass label (Mercury: a lantern glow on the shore); corner: a pill in the screen's top right corner
+   * instead (Mars, client 2026-12-06: the big riders fill the sky, a ring there sat over one of them) */
+  placeMark?: { label: string; corner?: boolean } | null;
   /** 3-1 / 3-2: how the figures move and how many float at once (Mercury: the ships' sea lanes, 02 §1) */
   motion: FigureMotion;
   /** 3-2: where a figure may stay (Mercury: the sea only) */
@@ -118,7 +120,7 @@ const skyOf = (p: HomePlanet) => ({ sea: `/planets/continents/${p}/sea.webp`, me
 const OWN: Partial<Record<HomePlanet, Partial<Omit<PlanetTemplateConfig, 'planet'>>>> = {
   ...Object.fromEntries(FIVE_PLANETS.map((p) => [p, fiveOwn(p)])),
   // client 2026-12-05 (火星の作り直し phase 2): eight UFOs hover in the open sky, clear of the painted ring stages (marsSky.ts)
-  mars: { ...fiveOwn('mars'), motion: marsSkyMotion(), allowed: marsSky },
+  mars: { ...fiveOwn('mars'), motion: marsSkyMotion(), allowed: marsSky, placeMark: { label: 'マイシアター', corner: true } },
   // 03 木星: the butterflies drift on JSLOT (the template's own); an art opens with a deep zoom (zoomart); ▶ is the porch at night
   jupiter: {
     openLook: { scale: 1.65, blur: 5, bright: 0.55 },
