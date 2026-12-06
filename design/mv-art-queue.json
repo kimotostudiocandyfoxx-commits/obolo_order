@@ -44515,10 +44515,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: REMOVE exactly TWO people. On the LEFT group (a tall boy in front, then three girls behind him), remove the girl in the MIDDLE of the three girls (the second from the back). On the RIGHT group (a tall boy in front, a second boy, then two girls at the back), remove the girl nearer to the front of the two girls (the second from the back). Each side then has three students. Keep EVERYTHING else exactly identical to the first reference image: the same composition, camera, MIKIE in the centre with her hook, gatling and drill, all the other people, their poses, the background, colours and lighting. Fill the freed space with the background that would be behind. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     }
   ],
-  "redo": [
-    "mikiemv/d/op9-c6-gym-wide-b",
-    "mikiemv/d/op9-c10-pose-b"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/op9-c6-gym-wide-b",
     "mikiemv/d/op9-c10-pose-b"
