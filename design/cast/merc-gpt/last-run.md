@@ -1,44 +1,44 @@
-# UI art — 2026-12-06T03:02:24.206Z
+# UI art — 2026-12-06T03:08:20.958Z
 
-Seedream 5.0 Pro / 40枚 / 約55円
+Seedream 5.0 Pro / 40枚 / 約87円
 
-- ✅ bm-10-blue
-- ✅ bm-10-green
-- ✅ bm-10-orange
-- ✅ bm-10-pink
-- ✅ bm-10-purple
-- ✅ bm-10-yellow
-- ✅ bm-11-black
-- ✅ bm-11-white
-- ✅ bm-12-black
-- ✅ bm-12-blue
-- ✅ bm-12-green
-- ✅ bm-12-pink
-- ✅ bm-12-purple
-- ✅ bm-12-red
-- ✅ bm-12-sky
-- ✅ bm-12-white
-- ✅ bm-12-yellow
-- ✅ island-01-black
-- ✅ island-01-blue
-- ✅ island-01-green
-- ✅ island-01-orange
-- ✅ island-01-pink
-- ✅ island-01-purple
-- ✅ island-01-sky
-- ✅ island-01-white
-- ✅ island-01-yellow
-- ✅ island-02-black
-- ✅ island-02-blue
-- ✅ island-02-green
-- ✅ island-02-pink
-- ✅ island-02-purple
-- ✅ island-02-red
-- ✅ island-02-sky
-- ✅ island-02-white
-- ✅ island-02-yellow
-- ✅ island-03-green
-- ✅ island-03-orange
-- ✅ island-03-red
-- ✅ island-03-sky
-- ❌ bm-10-sky: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"aac32dcc-45c6-42c7-a570-9ccf61750b0a"}]
+- ✅ island-03-black
+- ✅ island-03-blue
+- ✅ island-03-pink
+- ✅ island-03-purple
+- ✅ island-03-white
+- ✅ island-04-black
+- ✅ island-04-blue
+- ✅ island-04-orange
+- ✅ island-04-pink
+- ✅ island-04-purple
+- ✅ island-04-red
+- ✅ island-04-sky
+- ✅ island-04-white
+- ✅ island-04-yellow
+- ✅ island-05-black
+- ✅ island-05-blue
+- ✅ island-05-green
+- ✅ island-05-orange
+- ✅ island-05-pink
+- ✅ island-05-purple
+- ✅ island-05-red
+- ✅ island-05-white
+- ✅ island-05-yellow
+- ✅ island-06-black
+- ✅ island-06-green
+- ✅ island-06-orange
+- ✅ island-06-pink
+- ✅ island-06-purple
+- ✅ island-06-red
+- ✅ island-06-sky
+- ✅ island-06-white
+- ✅ island-06-yellow
+- ✅ island-07-blue
+- ✅ island-07-green
+- ✅ island-07-orange
+- ✅ island-07-pink
+- ✅ island-07-red
+- ✅ island-07-sky
+- ✅ island-07-white
+- ✅ island-07-yellow
