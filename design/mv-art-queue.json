@@ -43021,22 +43021,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of a grand Japanese estate garden at blue-hour night: koi pond with red-gold koi, vermilion arched bridge, small waterfall, giant black pines, a huge pale-pink weeping cherry, red maples, glowing stone and paper lanterns, and a glowing two-storey wooden mansion. BIRD'S-EYE VIEW from a drone forty metres high, looking steeply DOWN at about 60 degrees: the whole garden with the pond, bridge, waterfall and the mansion roofs seen from far above, roofs seen from the top, the whole layout like a map with depth; the horizon is near the top edge or out of frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
-      "id": "mikiemv/d/bga-garden-low",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/bgm-garden.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of a grand Japanese estate garden at blue-hour night: koi pond with red-gold koi, vermilion arched bridge, small waterfall, giant black pines, a huge pale-pink weeping cherry, red maples, glowing stone and paper lanterns, and a glowing two-storey wooden mansion. WORM'S-EYE VIEW from the ground looking steeply UP at about 60 degrees: the giant weeping cherry branches, black pine and the mansion's curved eaves against the night sky tower overhead, converging vertical lines, mostly sky or ceiling in the upper two thirds of the frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
-    },
-    {
       "id": "mikiemv/d/bga-interior-front",
       "model": "runware:400@4",
       "w": 1024,
@@ -43099,22 +43083,6 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of a vast luxurious tatami hall of a grand Japanese mansion in golden morning light: dark wood pillars, gold-leaf coffered ceiling, gold fusuma painted with cherry blossoms and cranes, tokonoma with an ink scroll and ikebana, open shoji to a veranda and garden. BIRD'S-EYE VIEW from a drone forty metres high, looking steeply DOWN at about 60 degrees: the tatami hall from the ceiling: the mat pattern, pillars and sunbeams below seen from far above, roofs seen from the top, the whole layout like a map with depth; the horizon is near the top edge or out of frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/bga-interior-low",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/bgm-interior.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of a vast luxurious tatami hall of a grand Japanese mansion in golden morning light: dark wood pillars, gold-leaf coffered ceiling, gold fusuma painted with cherry blossoms and cranes, tokonoma with an ink scroll and ikebana, open shoji to a veranda and garden. WORM'S-EYE VIEW from the ground looking steeply UP at about 60 degrees: the gold-leaf coffered ceiling and dark wood pillars and beams tower overhead, converging vertical lines, mostly sky or ceiling in the upper two thirds of the frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/bga-gate-front",
@@ -43181,38 +43149,59 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of the monumental wooden gate of a grand Japanese estate at blue-hour night: massive curved tile roof, heavy timber doors half open, long white plaster walls with tile caps, black pines and a pink weeping cherry over the wall, stone lanterns, wet stone paving. BIRD'S-EYE VIEW from a drone forty metres high, looking steeply DOWN at about 60 degrees: the gate roof from above, the long walls, the estate roofs and garden inside and the town lane outside seen from far above, roofs seen from the top, the whole layout like a map with depth; the horizon is near the top edge or out of frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
-      "id": "mikiemv/d/bga-gate-low",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
+      "id": "mikiemv/d/bga-garden-low",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
       "size": [
-        1024,
-        1024
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-garden.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of a grand Japanese estate garden at blue-hour night: koi pond with red-gold koi, vermilion arched bridge, small waterfall, giant black pines, a huge pale-pink weeping cherry, red maples, glowing stone and paper lanterns, and a glowing two-storey wooden mansion, the SAME place as the reference. WORM'S-EYE VIEW from the ground looking steeply UP at about 60 degrees: the giant weeping cherry branches, black pine and the mansion's curved eaves against the night sky tower overhead, converging vertical lines, mostly sky or ceiling in the upper two thirds of the frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters."
+    },
+    {
+      "id": "mikiemv/d/bga-interior-low",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-interior.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of a vast luxurious tatami hall of a grand Japanese mansion in golden morning light: dark wood pillars, gold-leaf coffered ceiling, gold fusuma painted with cherry blossoms and cranes, tokonoma with an ink scroll and ikebana, open shoji to a veranda and garden, the SAME place as the reference. WORM'S-EYE VIEW from the ground looking steeply UP at about 60 degrees: the gold-leaf coffered ceiling and dark wood pillars and beams tower overhead, converging vertical lines, mostly sky or ceiling in the upper two thirds of the frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters."
+    },
+    {
+      "id": "mikiemv/d/bga-gate-low",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
       ],
       "always": false,
       "refs": [
         "design/mv-art/out/mikiemv/d/bgm-gate.jpg"
       ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of the monumental wooden gate of a grand Japanese estate at blue-hour night: massive curved tile roof, heavy timber doors half open, long white plaster walls with tile caps, black pines and a pink weeping cherry over the wall, stone lanterns, wet stone paving. WORM'S-EYE VIEW from the ground looking steeply UP at about 60 degrees: the massive gate roof with its brackets and the leaning pine against the night sky tower overhead, converging vertical lines, mostly sky or ceiling in the upper two thirds of the frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of the monumental wooden gate of a grand Japanese estate at blue-hour night: massive curved tile roof, heavy timber doors half open, long white plaster walls with tile caps, black pines and a pink weeping cherry over the wall, stone lanterns, wet stone paving, the SAME place as the reference. WORM'S-EYE VIEW from the ground looking steeply UP at about 60 degrees: the massive gate roof with its brackets and the leaning pine against the night sky tower overhead, converging vertical lines, mostly sky or ceiling in the upper two thirds of the frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters."
     }
   ],
-  "redo": [],
-  "only": [
-    "mikiemv/d/bga-garden-front",
-    "mikiemv/d/bga-garden-diag",
-    "mikiemv/d/bga-garden-side",
-    "mikiemv/d/bga-garden-aerial",
+  "redo": [
     "mikiemv/d/bga-garden-low",
-    "mikiemv/d/bga-interior-front",
-    "mikiemv/d/bga-interior-diag",
-    "mikiemv/d/bga-interior-side",
-    "mikiemv/d/bga-interior-aerial",
     "mikiemv/d/bga-interior-low",
-    "mikiemv/d/bga-gate-front",
-    "mikiemv/d/bga-gate-diag",
-    "mikiemv/d/bga-gate-side",
-    "mikiemv/d/bga-gate-aerial",
+    "mikiemv/d/bga-gate-low"
+  ],
+  "only": [
+    "mikiemv/d/bga-garden-low",
+    "mikiemv/d/bga-interior-low",
     "mikiemv/d/bga-gate-low"
   ]
 }
