@@ -11,6 +11,8 @@ import { signalTheater } from '@/lib/player/theater';
 import { caseFace } from '@/lib/planetTemplate/five';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { WorkPlayer, type PlayerControls } from './WorkPlayer';
+import { GestureHint, useGestures } from './useGestures';
+import { bookTextStep, BOOK_TEXT_SIZES } from '@/lib/player/gestures';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
 const SIGN_MS = 1600;
@@ -44,6 +46,7 @@ export function Place({
   figure,
   trip = true,
   game,
+  accent = null,
   onBack,
 }: {
   planet: PlacePlanet;
@@ -57,9 +60,12 @@ export function Place({
   /** the trip in (from a profile: none) */
   trip?: boolean;
   game?: (w: HomeWork) => Promise<GameView | null>;
+  /** client 2026-12-06: the maker's member colour (the buttons, the bar, the glow); none: the place's own light */
+  accent?: string | null;
   onBack: () => void;
 }) {
   const def = PLACES[planet];
+  const glow = accent || def.glow;
   const list = useMemo(() => placeList(work, more), [work, more]);
   const [ms] = useState(() => tripMs(planet));
   const [phase, setPhase] = useState<'trip' | 'in'>(trip ? 'trip' : 'in');
@@ -98,11 +104,11 @@ export function Place({
         <Trip planet={planet} ms={ms} figure={figure ?? null} onSkip={() => land.current()} />
       ) : (
         <>
-          {def.kind === 'radio' && <RadioStation planet={planet} list={list} maker={maker} name={name} onBack={onBack} />}
-          {def.kind === 'game' && <GameCenter planet={planet} list={list} name={name} game={game ?? placeGame} onBack={onBack} />}
-          {def.kind === 'book' && <Library planet={planet} list={list} name={name} onBack={onBack} />}
+          {def.kind === 'radio' && <RadioStation planet={planet} list={list} maker={maker} name={name} accent={glow} onBack={onBack} />}
+          {def.kind === 'game' && <GameCenter planet={planet} list={list} name={name} game={game ?? placeGame} glow={glow} onBack={onBack} />}
+          {def.kind === 'book' && <Library planet={planet} list={list} name={name} glow={glow} onBack={onBack} />}
           {sign && (
-            <div className="pointer-events-none absolute inset-x-0 top-1/2 z-[20] -translate-y-1/2 bg-black/55 py-4 text-center text-[22px] font-black text-white" style={{ animation: 'placeSign .6s ease-out both', textShadow: `0 0 16px ${def.glow}, 0 2px 6px #000` }} data-testid="place-sign">
+            <div className="pointer-events-none absolute inset-x-0 top-1/2 z-[20] -translate-y-1/2 bg-black/55 py-4 text-center text-[22px] font-black text-white" style={{ animation: 'placeSign .6s ease-out both', textShadow: `0 0 16px ${glow}, 0 2px 6px #000` }} data-testid="place-sign">
               {name}
             </div>
           )}
@@ -211,11 +217,12 @@ function PlaceBar({ name, onBack, glow }: { name: string; onBack: () => void; gl
 }
 
 /** Venus: the booth. The show plays by itself (no ▶ to press), its picture square in the middle, the booth behind it; a tap brings pause / the next show */
-function RadioStation({ planet, list, maker, name, onBack }: { planet: PlacePlanet; list: HomeWork[]; maker: string; name: string; onBack: () => void }) {
+function RadioStation({ planet, list, maker, name, accent, onBack }: { planet: PlacePlanet; list: HomeWork[]; maker: string; name: string; accent?: string; onBack: () => void }) {
   const [at, setAt] = useState(0);
   const now = list[Math.min(at, list.length - 1)];
   const src = radioOf(now);
   const next = at + 1 < list.length ? () => setAt(at + 1) : null;
+  const prev = at > 0 ? () => setAt(at - 1) : null;
   return (
     <WorkPlayer
       key={now.id}
@@ -229,7 +236,8 @@ function RadioStation({ planet, list, maker, name, onBack }: { planet: PlacePlan
       tint="#2a1020"
       onBack={onBack}
       onEnded={() => next?.()}
-      accent={PLACES[planet].glow}
+      onSwipe={list.length > 1 ? (d) => (d === 1 ? next?.() : prev?.()) : undefined}
+      accent={accent ?? PLACES[planet].glow}
       controls={(c) => radioControls(c, next)}
     />
   );
@@ -260,7 +268,7 @@ function radioControls(c: PlayerControls, next: (() => void) | null): ReactNode 
 }
 
 /** Neptune: the shell-house arcade. The game runs in a cabinet in the middle; the maker's other games below to switch */
-function GameCenter({ planet, list, name, game, onBack }: { planet: PlacePlanet; list: HomeWork[]; name: string; game: (w: HomeWork) => Promise<GameView | null>; onBack: () => void }) {
+function GameCenter({ planet, list, name, game, glow, onBack }: { planet: PlacePlanet; list: HomeWork[]; name: string; game: (w: HomeWork) => Promise<GameView | null>; glow: string; onBack: () => void }) {
   const def = PLACES[planet];
   const [at, setAt] = useState(0);
   const now = list[Math.min(at, list.length - 1)];
@@ -279,9 +287,9 @@ function GameCenter({ planet, list, name, game, onBack }: { planet: PlacePlanet;
     <div className="absolute inset-0 overflow-hidden" data-testid="game-center">
       <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${def.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#141a52' }} />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
-      <PlaceBar name={name} onBack={onBack} glow={def.glow} />
+      <PlaceBar name={name} onBack={onBack} glow={glow} />
       {/* the cabinet: a marquee with the game's name, the screen, a little control deck */}
-      <div className="absolute left-1/2 top-[13%] w-[min(86vw,460px,46dvh)] -translate-x-1/2 rounded-[22px] p-3 pb-4" style={{ background: 'linear-gradient(180deg,#3a1f6e,#1d0f3f)', boxShadow: `0 0 0 3px #0c0624, 0 0 26px ${def.glow}, inset 0 0 18px rgba(0,0,0,.6)` }} data-testid="arcade-cabinet">
+      <div className="absolute left-1/2 top-[13%] w-[min(86vw,460px,46dvh)] -translate-x-1/2 rounded-[22px] p-3 pb-4" style={{ background: 'linear-gradient(180deg,#3a1f6e,#1d0f3f)', boxShadow: `0 0 0 3px #0c0624, 0 0 26px ${glow}, inset 0 0 18px rgba(0,0,0,.6)` }} data-testid="arcade-cabinet">
         <div className="mb-2 truncate rounded-lg px-3 py-1.5 text-center text-sm font-black text-white" style={{ background: 'linear-gradient(90deg,#ff5fd2,#5ff0ff)', textShadow: '0 1px 3px #000' }} data-testid="arcade-marquee">
           {now.title || 'GAME'}
         </div>
@@ -325,7 +333,7 @@ function GameCenter({ planet, list, name, game, onBack }: { planet: PlacePlanet;
 }
 
 /** Pluto: the crystal library. The book opens in the middle, page by page (a swipe or the arrows); the maker's other books on a shelf below */
-function Library({ planet, list, name, onBack }: { planet: PlacePlanet; list: HomeWork[]; name: string; onBack: () => void }) {
+function Library({ planet, list, name, glow, onBack }: { planet: PlacePlanet; list: HomeWork[]; name: string; glow: string; onBack: () => void }) {
   const def = PLACES[planet];
   const [at, setAt] = useState(0);
   const now = list[Math.min(at, list.length - 1)];
@@ -334,25 +342,19 @@ function Library({ planet, list, name, onBack }: { planet: PlacePlanet; list: Ho
   useEffect(() => setPage(0), [now]);
   const p = book.pages[Math.min(page, book.pages.length - 1)];
   const go = (d: 1 | -1) => setPage((x) => Math.max(0, Math.min(book.pages.length - 1, x + d)));
-  const swipe = useRef<number | null>(null);
+  // the shared gestures: sideways turns the page, down goes back, a double tap cheers, two fingers make the letters bigger / smaller
+  const [textAt, setTextAt] = useState(1);
+  const g = useGestures({ onNext: () => go(1), onPrev: () => go(-1), onClose: onBack, onCheer: () => undefined, onZoom: (z) => setTextAt((i) => bookTextStep(i, z)) });
   // the page arrows: a small round button in the book's gold (client 2026-12-05)
   const pageBtn = { color: '#3a2a14', background: 'radial-gradient(circle at 35% 30%, #fff8e6, #ead6a6)', border: '1px solid #c9a75a', boxShadow: '0 1px 3px rgba(0,0,0,.25), 0 0 8px rgba(201,167,90,.35)' };
   return (
-    <div className="absolute inset-0 overflow-hidden" data-testid="library">
+    <div className="absolute inset-0 touch-manipulation overflow-hidden" data-testid="library" {...g.bind}>
       <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${def.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#0a1430' }} />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
-      <PlaceBar name={name} onBack={onBack} glow={def.glow} />
+      <PlaceBar name={name} onBack={onBack} glow={glow} />
       <div
         className="absolute left-1/2 top-[12%] flex max-h-[82%] w-[min(86vw,460px,42dvh)] -translate-x-1/2 flex-col overflow-hidden rounded-[14px] text-[#3a2a14]"
         style={{ background: 'linear-gradient(180deg,#fbf3df,#f1e3c2)', boxShadow: '0 0 0 6px #1e2a5a, 0 0 0 8px #c9a75a, 0 18px 40px rgba(0,0,0,.6)' }}
-        onPointerDown={(e) => {
-          swipe.current = e.clientX;
-        }}
-        onPointerUp={(e) => {
-          const x0 = swipe.current;
-          swipe.current = null;
-          if (x0 !== null && Math.abs(e.clientX - x0) > 50) go(e.clientX < x0 ? 1 : -1);
-        }}
         data-testid="book-reader"
         data-page={page + 1}
       >
@@ -361,7 +363,7 @@ function Library({ planet, list, name, onBack }: { planet: PlacePlanet; list: Ho
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.pic} alt="" draggable={false} className="aspect-square w-full object-cover" />
         )}
-        <div className="min-h-[5.5em] overflow-y-auto whitespace-pre-wrap px-5 py-3 text-[15px] leading-relaxed" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600 }} data-testid="book-text">
+        <div className="min-h-[5.5em] overflow-y-auto whitespace-pre-wrap px-5 py-3 leading-relaxed" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: BOOK_TEXT_SIZES[textAt] }} data-testid="book-text" data-size={BOOK_TEXT_SIZES[textAt]} data-gesture-skip>
           {p.text}
         </div>
         <div className="flex items-center justify-between border-t border-[#c9a75a]/60 px-3 py-2 text-sm font-black">
@@ -378,6 +380,8 @@ function Library({ planet, list, name, onBack }: { planet: PlacePlanet; list: Ho
         {/* a cast member reads their own book aloud, page by page */}
         {p.voice && <audio key={`${now.id}-${page}`} src={p.voice} autoPlay />}
       </div>
+      {g.hearts}
+      <GestureHint id="library" text="左右でページをめくる・2本指で文字を大きく" bottom="22%" />
       {list.length > 1 && (
         <div className="pb-safe absolute inset-x-0 bottom-0 z-[5] flex gap-2 overflow-x-auto px-4 pb-4 pt-2" data-testid="library-shelf">
           {list.map((w, i) => (

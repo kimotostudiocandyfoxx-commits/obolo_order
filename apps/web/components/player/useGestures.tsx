@@ -1,0 +1,181 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { CHEER_HEARTS, cheerHeart, DOUBLE_TAP_MS, DoubleTap, strokeOf } from '@/lib/player/gestures';
+import { PinchTracker, type Pinch } from '@/lib/planetTemplate/pinch';
+
+/**
+ * The gestures every planet shares (lib/player/gestures.ts): spread `bind` on the screen's outer element and draw
+ * `hearts` anywhere in it. Each handler is optional — a screen without "next" simply ignores a sideways swipe.
+ *
+ * - A tap on a button, a link or a field inside (or anything marked data-gesture-skip) is that element's own: it never
+ *   counts as a tap, a swipe or a double tap of the screen.
+ * - With `onCheer`, a single tap waits a moment (DOUBLE_TAP_MS) to see whether a second follows; a double tap cheers
+ *   (hearts fly where it was tapped) and the single tap's own action does not run.
+ * - Two fingers: a pinch (apart: 'out', together: 'in') once per gesture; nothing else counts while they are down.
+ */
+export interface GestureHandlers {
+  /** a swipe down: close what is open on top */
+  onClose?: () => void;
+  /** a swipe to the left */
+  onNext?: () => void;
+  /** a swipe to the right */
+  onPrev?: () => void;
+  /** a swipe up (the profile's sheet to the full screen) */
+  onUp?: () => void;
+  /** a double tap: hearts fly (and this runs, e.g. a light buzz or a count) */
+  onCheer?: () => void;
+  /** two fingers apart ('out': bigger / the picture alone) or together ('in': smaller / the bands back) */
+  onZoom?: (p: Pinch) => void;
+  /** a single tap on the screen itself */
+  onTap?: () => void;
+}
+
+const SKIP = 'button, a, input, textarea, select, label, [role="button"], [data-gesture-skip]';
+
+export function useGestures(h: GestureHandlers, opts: { off?: boolean } = {}) {
+  const hand = useRef(h);
+  hand.current = h;
+  const start = useRef<{ id: number; x: number; y: number } | null>(null);
+  const pinch = useRef(new PinchTracker());
+  const pinched = useRef(false);
+  const taps = useRef(new DoubleTap());
+  const single = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const seq = useRef(0);
+  useEffect(() => () => void (single.current && clearTimeout(single.current)), []);
+
+  const cheer = useCallback((x?: number, y?: number) => {
+    const id = ++seq.current;
+    const px = x ?? (typeof window !== 'undefined' ? window.innerWidth / 2 : 195);
+    const py = y ?? (typeof window !== 'undefined' ? window.innerHeight / 2 : 422);
+    setBursts((b) => [...b.slice(-3), { id, x: px, y: py }]);
+    setTimeout(() => setBursts((b) => b.filter((q) => q.id !== id)), 1300);
+    try {
+      navigator.vibrate?.(12);
+    } catch {
+      // no buzz on this device
+    }
+    hand.current.onCheer?.();
+  }, []);
+
+  const skip = (e: ReactPointerEvent) => {
+    const t = e.target as Element | null;
+    const hit = t?.closest?.(SKIP);
+    return !!hit && hit !== e.currentTarget && (e.currentTarget as Element).contains(hit);
+  };
+
+  const bind = {
+    onPointerDown: (e: ReactPointerEvent) => {
+      if (opts.off) return;
+      pinch.current.down(e.pointerId, e.clientX, e.clientY);
+      if (pinch.current.count >= 2) {
+        pinched.current = true;
+        start.current = null;
+        return;
+      }
+      pinched.current = false;
+      start.current = skip(e) ? null : { id: e.pointerId, x: e.clientX, y: e.clientY };
+    },
+    onPointerMove: (e: ReactPointerEvent) => {
+      if (opts.off || pinch.current.count < 2) return;
+      const p = pinch.current.move(e.pointerId, e.clientX, e.clientY);
+      if (p) hand.current.onZoom?.(p);
+    },
+    onPointerUp: (e: ReactPointerEvent) => {
+      pinch.current.up(e.pointerId);
+      const s = start.current;
+      start.current = null;
+      if (opts.off || pinched.current || !s || s.id !== e.pointerId) return;
+      const st = strokeOf(e.clientX - s.x, e.clientY - s.y, typeof window !== 'undefined' ? window.innerHeight : 844);
+      const H = hand.current;
+      if (st === 'down') return H.onClose?.();
+      if (st === 'up') return H.onUp?.();
+      if (st === 'next') return H.onNext?.();
+      if (st === 'prev') return H.onPrev?.();
+      if (st !== 'tap') return;
+      if (!H.onCheer) return H.onTap?.();
+      if (taps.current.tap(performance.now(), e.clientX, e.clientY)) {
+        if (single.current) clearTimeout(single.current);
+        single.current = null;
+        return cheer(e.clientX, e.clientY);
+      }
+      if (single.current) clearTimeout(single.current);
+      single.current = setTimeout(() => {
+        single.current = null;
+        hand.current.onTap?.();
+      }, DOUBLE_TAP_MS);
+    },
+    onPointerCancel: (e: ReactPointerEvent) => {
+      pinch.current.up(e.pointerId);
+      start.current = null;
+    },
+  };
+
+  const hearts: ReactNode = bursts.length ? <CheerHearts bursts={bursts} /> : null;
+  return { bind, hearts, cheer };
+}
+
+/** the hearts of a cheer: they burst from where it was tapped and float up (drawn over the whole page) */
+function CheerHearts({ bursts }: { bursts: { id: number; x: number; y: number }[] }) {
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div className="pointer-events-none fixed inset-0 z-[2000]" aria-hidden data-testid="cheer-hearts">
+      <style>{CHEER_CSS}</style>
+      {bursts.map((b) =>
+        Array.from({ length: CHEER_HEARTS }, (_, k) => {
+          const c = cheerHeart(k);
+          return (
+            <i
+              key={`${b.id}-${k}`}
+              className="absolute block"
+              style={{ left: b.x, top: b.y, width: c.size, height: c.size, ['--dx' as string]: `${c.dx}px`, ['--dy' as string]: `${c.dy}px`, animation: `cheerUp 1.1s cubic-bezier(.2,.7,.3,1) ${c.delay}s both` }}
+            >
+              <svg viewBox="0 0 24 24" width="100%" height="100%">
+                <path d="M12 20.3s-7.6-4.6-7.6-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.6-7.6 10.2-7.6 10.2z" fill="#ff7fb4" stroke="#fff" strokeWidth="1.2" style={{ filter: 'drop-shadow(0 0 6px #ff7fb4)' }} />
+              </svg>
+            </i>
+          );
+        }),
+      )}
+    </div>,
+    document.body,
+  );
+}
+
+const CHEER_CSS = `@keyframes cheerUp{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.8);opacity:0}}
+@keyframes gestureHint{0%{opacity:0;transform:translate(-50%,8px)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-4px)}}`;
+
+const HINT_MS = 3400;
+
+/**
+ * 「はじめての人への教え方」: the first time a screen opens (per `id`, on this device), one short line about its gestures,
+ * then never again. Nothing is shown when the device cannot remember (private window): better none than every time.
+ */
+export function GestureHint({ id, text, bottom = '18%', top }: { id: string; text: string; bottom?: string; top?: string }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const key = `obolo.hint.${id}`;
+    try {
+      if (window.localStorage.getItem(key)) return;
+      window.localStorage.setItem(key, '1');
+    } catch {
+      return;
+    }
+    setOn(true);
+    const t = setTimeout(() => setOn(false), HINT_MS);
+    return () => clearTimeout(t);
+  }, [id]);
+  if (!on) return null;
+  return (
+    <div
+      className="pointer-events-none absolute left-1/2 z-[60] whitespace-nowrap rounded-full px-4 py-2 text-[12px] font-bold text-white"
+      style={{ ...(top ? { top } : { bottom }), background: 'rgba(10,8,24,.72)', border: '1px solid rgba(255,255,255,.22)', backdropFilter: 'blur(8px)', letterSpacing: '0.08em', animation: `gestureHint ${HINT_MS}ms ease-out both` }}
+      data-testid="gesture-hint"
+    >
+      <style>{CHEER_CSS}</style>
+      {text}
+    </div>
+  );
+}

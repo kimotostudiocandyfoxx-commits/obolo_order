@@ -6,12 +6,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { holdMusic } from "@/lib/planetTemplate/sfx";
 import { lyricWindow } from "@/lib/player/bands";
-import { isSwipeDown } from "@/lib/player/island";
+import { DOUBLE_TAP_MS, DoubleTap, isSwipeDown, sideOf, TAP_SLOP } from "@/lib/player/gestures";
+import { PinchTracker } from "@/lib/planetTemplate/pinch";
 import { firstPoster, MARS_ROOM_NAMES, marsRoomLayoutOf, otherWork, POSTER_SIZE, POSTER_STEP, posterAfterDrag, posterAt, reportMarsPlayed, roomBox, roomOf, roomPicture, screenZoom } from "@/lib/player/marsRoom";
 import { roomLabel } from "@/lib/player/rooms";
 import { signalTheater, theaterOf } from "@/lib/player/theater";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
 import { RoomButtons } from "./RoomButtons";
+import { GestureHint, useGestures } from "./useGestures";
 
 /** the theater's light: the Mars pink of the old theater */
 const GLOW = "#ff7ad9";
@@ -96,6 +98,15 @@ export function TheaterRoom({
   const [drag, setDrag] = useState(0);
   const [now, setNow] = useState<Now | null>(() => (start ? { work: start, makerId: personId, maker: name } : null));
   const startRef = useRef<{ x: number; y: number; arc: boolean } | null>(null);
+  // the shared gestures (lib/player/gestures.ts): a double tap cheers, two fingers apart show the film alone (together:
+  // the words and the controls back; with no film: back out of the room); a tap on the film pauses / plays on
+  const cheers = useGestures({});
+  const pinch = useRef(new PinchTracker());
+  const pinched = useRef(false);
+  const taps = useRef(new DoubleTap());
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [bare, setBare] = useState(false);
+  useEffect(() => () => void (tapTimer.current && clearTimeout(tapTimer.current)), []);
 
   // the story's home waits while the theater is open; the music goes down while open, silent while a film plays
   const played = useRef(new Set<string>());
@@ -159,6 +170,7 @@ export function TheaterRoom({
     aud.current?.pause();
     setNow(null);
     setPlaying(false);
+    setBare(false);
   };
   const next = () => {
     const o = otherWork(pool, personId);
@@ -251,16 +263,40 @@ export function TheaterRoom({
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => {
         e.stopPropagation();
+        pinch.current.down(e.pointerId, e.clientX, e.clientY);
+        if (pinch.current.count >= 2) {
+          pinched.current = true;
+          startRef.current = null;
+          setDrag(0);
+          return;
+        }
+        pinched.current = false;
         startRef.current = { x: e.clientX, y: e.clientY, arc: !now && e.clientY > py(lay.arc) - posterD * 1.3 && e.clientX < areaW };
       }}
       onPointerMove={(e) => {
+        if (pinch.current.count >= 2) {
+          const k = pinch.current.move(e.pointerId, e.clientX, e.clientY);
+          if (k === "out" && now) setBare(true);
+          if (k === "in") {
+            if (!now) onBack();
+            else if (bare) setBare(false);
+            else stop();
+          }
+          return;
+        }
         const s = startRef.current;
         if (s?.arc && Math.abs(e.clientX - s.x) > Math.abs(e.clientY - s.y)) setDrag((e.clientX - s.x) / (box.width * POSTER_STEP));
       }}
+      onPointerCancel={(e) => {
+        pinch.current.up(e.pointerId);
+        startRef.current = null;
+        setDrag(0);
+      }}
       onPointerUp={(e) => {
+        pinch.current.up(e.pointerId);
         const s = startRef.current;
         startRef.current = null;
-        if (!s) return;
+        if (!s || pinched.current) return;
         const dx = e.clientX - s.x;
         const dy = e.clientY - s.y;
         if (s.arc && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
@@ -270,7 +306,19 @@ export function TheaterRoom({
         }
         setDrag(0);
         if (isSwipeDown(dx, dy, size.h)) return now ? stop() : onBack();
-        if (now && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next() : prev());
+        const side = now ? sideOf(dx, dy) : null;
+        if (side) return side === 1 ? next() : prev();
+        if (Math.hypot(dx, dy) >= TAP_SLOP) return;
+        // a tap: the second of two is a cheer; one alone on the film pauses / plays on (after waiting for a second tap)
+        if (tapTimer.current) clearTimeout(tapTimer.current);
+        tapTimer.current = null;
+        if (taps.current.tap(performance.now(), e.clientX, e.clientY)) return cheers.cheer(e.clientX, e.clientY);
+        const onFilm = !!now && e.clientX >= shown.left && e.clientX <= shown.left + shown.s && e.clientY >= shown.top && e.clientY <= shown.top + shown.s;
+        if (onFilm)
+          tapTimer.current = setTimeout(() => {
+            tapTimer.current = null;
+            toggle();
+          }, DOUBLE_TAP_MS);
       }}
     >
       {land && <img src={roomPicture(room)} alt="" className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-110 object-cover opacity-45 blur-2xl" draggable={false} />}
@@ -354,11 +402,6 @@ export function TheaterRoom({
           className="absolute z-10 overflow-hidden bg-black"
           style={{ left: shown.left, top: shown.top, width: shown.s, height: shown.s, transition: `left ${move}, top ${move}, width ${move}, height ${move}`, boxShadow: `0 0 0 1px ${tint("#ffffff", 0.18)}, 0 0 34px ${tint(GLOW, 0.45)}`, animation: "theaterOn .6s ease-out both" }}
           data-testid="theater-screen"
-          onPointerDown={(e) => e.stopPropagation()}
-          onPointerUp={(e) => {
-            e.stopPropagation();
-            toggle();
-          }}
         >
           {src.pic && <img src={src.pic} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: ready && src.video ? 0 : 1, transition: "opacity .4s" }} draggable={false} data-testid="theater-jacket" />}
           {src.video && (
@@ -445,7 +488,7 @@ export function TheaterRoom({
       )}
 
       {/* upright: the film playing — its title, its maker when it is someone else's, the line, the controls */}
-      {!land && now && (
+      {!land && now && !bare && (
         <div className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center gap-1 px-6" style={{ top: target.y + target.s / 2 + 14, animation: "theaterFade .5s .3s both" }}>
           <b className="max-w-full truncate text-xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000, 0 0 16px ${tint(GLOW, 0.6)}` }} data-testid="theater-now">
             {nowTitle}
@@ -462,7 +505,7 @@ export function TheaterRoom({
           ) : null}
         </div>
       )}
-      {!land && now && (
+      {!land && now && !bare && (
         <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center px-6 pt-14 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(transparent, rgba(10,4,24,.8) 45%)", animation: "theaterFade .5s .25s both" }}>
           {controls}
         </div>
@@ -531,6 +574,8 @@ export function TheaterRoom({
         </div>
       )}
 
+      {cheers.hearts}
+      {now ? <GestureHint id="theater-film" text="下にスワイプで戻る・左右で次へ・ダブルタップで応援" bottom="30%" /> : films.length > 0 ? <GestureHint id="theater-room" text="作品をタップで上映・下にスワイプで閉じる" bottom="12%" /> : null}
       <style>{`
         @keyframes theaterHover { 0%,100% { transform: translate3d(0,0,0) rotate(-1.5deg) } 50% { transform: translate3d(-4%,-6%,0) rotate(1.5deg) } }
         @keyframes theaterFloat { 0%,100% { translate: 0 0 } 50% { translate: 0 -5px } }

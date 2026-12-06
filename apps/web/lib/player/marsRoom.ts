@@ -33,6 +33,18 @@ const castKeyOf = (w: Pick<HomeWork, 'id' | 'author'> | null | undefined): strin
   return cast && cast in MARS_CAST_COLOURS ? cast : null;
 };
 
+/**
+ * client 2026-12-06: a person's member colour on ANY planet (the pop-up's main button, their place's glow on Venus,
+ * Neptune and Pluto — the same as Mars): the cast's fixed one, else the home's author.colour (or their Mars rider's);
+ * null when the home did not say (then the planet's own light is used)
+ */
+export function memberColourOfWork(w: Pick<HomeWork, 'id' | 'author'> | null | undefined): string | null {
+  const cast = castKeyOf(w);
+  if (cast) return MARS_CAST_COLOURS[cast];
+  const c = w?.author?.colour ?? w?.author?.rider?.colour ?? null;
+  return c && MARS_COLOURS.includes(c) ? c : null;
+}
+
 /** a person's colour on Mars (the disc's glow, their room's colour), from one of their works */
 export function marsColourOfWork(personId: string, w: Pick<HomeWork, 'id' | 'author'> | null | undefined): string {
   const cast = castKeyOf(w);

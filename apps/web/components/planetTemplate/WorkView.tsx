@@ -3,6 +3,7 @@
 import type { FigureWings, HomeWork } from '@obolo/shared';
 import type { ReactNode } from 'react';
 import type { HomePerson } from '@/lib/planetTemplate/people';
+import { useGestures } from '@/components/player/useGestures';
 import s from './PlanetTemplate.module.css';
 
 /** what a planet's opener gets: the person tapped, the work to show, how to close it, how to go to their profile */
@@ -40,10 +41,14 @@ const playable = (w: HomeWork) => !!w.url && !w.url.startsWith('tts:') && !isPic
  * The default opener (until the planet's own comes): the work's picture or words big in the middle, its title, and
  * 「by 名前」 — tapping the name opens that person's profile (3-5). Anywhere else closes it. A voice / song / show plays.
  */
-export const defaultOpener: WorkOpener = ({ person, work, inPlay, close, openProfile }) => {
+export const defaultOpener: WorkOpener = (o) => <DefaultOpen key={o.work.id} {...o} />;
+
+function DefaultOpen({ person, work, inPlay, close, openProfile }: OpenWork) {
   const pic = work.thumbUrl || (isPicture(work) ? work.url : null);
+  // the shared gestures (client 2026-12-06): a tap or a swipe down closes, a double tap cheers; in ▶ it closes by itself
+  const g = useGestures({ onTap: close, onClose: close, onCheer: () => undefined }, { off: !!inPlay });
   return (
-    <div className={`${s.work} ${inPlay ? s.inPlay : ''}`} onClick={inPlay ? undefined : close} data-testid="work-view">
+    <div className={`${s.work} ${inPlay ? s.inPlay : ''} touch-manipulation`} {...g.bind} data-testid="work-view">
       {pic && <div className={s.workArt} style={{ backgroundImage: `url(${pic})` }} />}
       {work.title && <div className={s.workTitle}>{work.title}</div>}
       {!pic && work.text && <div className={s.workWords}>{work.text}</div>}
@@ -59,6 +64,7 @@ export const defaultOpener: WorkOpener = ({ person, work, inPlay, close, openPro
       </button>
       {playable(work) && <audio src={work.url!} autoPlay />}
       {!inPlay && person.figure && <img className={s.whoFig} src={person.figure} alt="" draggable={false} />}
+      {g.hearts}
     </div>
   );
-};
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useGestures } from '@/components/player/useGestures';
 import type { FigureWings, HomeWork, WorkTags } from '@obolo/shared';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
@@ -149,19 +150,27 @@ function HomeOpen({ o }: { o: OpenWork }) {
   }, []);
   const from = o.from ? `translate3d(${o.from.x}px, ${o.from.y}px, 0) scale(${o.from.size})` : `${px(BF_CORNER)} scale(${BF_CORNER.size})`;
   const pos = s.closing ? `${px(JTREE)} scale(0.25)` : moved ? `${px(BF_CORNER)} scale(${BF_CORNER.size})` : from;
+  // the shared gestures (client 2026-12-06): a tap or a swipe down rolls it up, a double tap cheers; the name or the
+  // butterfly opens their profile
+  const g = useGestures({ onTap: s.close, onClose: s.close, onCheer: () => undefined }, { off: s.closing });
+  const toProfile = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    o.openProfile(o.person.id);
+  };
   return (
-    <div className={j.open} onClick={s.close} data-testid="work-view" data-closing={s.closing ? '1' : '0'}>
+    <div className={`${j.open} touch-manipulation`} {...g.bind} data-testid="work-view" data-closing={s.closing ? '1' : '0'}>
       {s.shown && <ScrollArt art={artOf(o.work)} title={artTitleOf(o.work)} tags={o.work.tags} closing={s.closing} />}
       {o.figure && (
-        <div className={`${j.fly} ${s.closing ? j.gone : ''}`} style={{ transform: pos }} data-testid="front-butterfly">
+        <div className={`${j.fly} ${s.closing ? j.gone : ''}`} style={{ transform: pos, pointerEvents: s.closing ? 'none' : 'auto', cursor: 'pointer' }} role="button" aria-label={`${o.person.name}のプロフィール`} onClick={toProfile} data-testid="front-butterfly">
           <Wings src={o.figure} i={0} wings={o.person.figure === o.figure ? o.person.wings : null} />
         </div>
       )}
       {named && !s.closing && (
-        <div className={j.who} style={{ left: `${BF_NAME.x * 100}%`, top: `${BF_NAME.y * 100}%` }} data-testid="art-who">
+        <button type="button" className={j.who} style={{ left: `${BF_NAME.x * 100}%`, top: `${BF_NAME.y * 100}%`, pointerEvents: 'auto', background: 'none', border: 0, padding: '10px 12px', marginTop: -10, textDecoration: 'underline', textUnderlineOffset: 4, cursor: 'pointer' }} onClick={toProfile} data-testid="art-who">
           {o.person.name}
-        </div>
+        </button>
       )}
+      {g.hearts}
     </div>
   );
 }
@@ -190,9 +199,11 @@ function PlayOpen({ o }: { o: OpenWork }) {
 function ProfileOpen({ o }: { o: OpenWork }) {
   useCastVoice('jupiter', o.work);
   const s = useScroll(o.close, SCROLL_MS.roll);
+  const g = useGestures({ onTap: s.close, onClose: s.close, onCheer: () => undefined }, { off: s.closing });
   return (
-    <div className={`${j.open} ${j.clear}`} onClick={s.close} data-testid="work-view">
+    <div className={`${j.open} ${j.clear} touch-manipulation`} {...g.bind} data-testid="work-view">
       <ScrollArt art={artOf(o.work)} title={artTitleOf(o.work)} tags={o.work.tags} closing={s.closing} />
+      {g.hearts}
     </div>
   );
 }
