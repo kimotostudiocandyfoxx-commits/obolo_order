@@ -10,6 +10,7 @@ import { CUP_MS } from '@/lib/planetTemplate/sound';
 import c from './Cast.module.css';
 import { PictureBook } from './PictureBook';
 import { TapGame } from './TapGame';
+import { PooledMedia } from '@/components/player/PooledMedia';
 
 /**
  * The line a cast member says as their work opens (Jupiter: the art's title; Uranus: the goods; Neptune: the game's
@@ -76,7 +77,7 @@ export function CastViewer({ planet, cast, className, screenClass, style, playin
         <div className={screenClass} data-testid="mv-screen">
           {mv ? <video src={mv} poster={art} muted loop playsInline autoPlay data-testid="cast-mv" /> : <i className={c.kb} style={{ backgroundImage: `url(${art})` }} data-testid="cast-mv-still" />}
         </div>
-        <audio src={castAsset(cast.key, 'song.mp3')} autoPlay loop={!playing} onEnded={() => done.current?.()} onError={() => done.current?.()} />
+        <PooledMedia kind="audio" src={castAsset(cast.key, 'song.mp3')} autoPlay loop={!playing} onEnded={() => done.current?.()} onError={() => done.current?.()} />
         {title}
       </div>
     );

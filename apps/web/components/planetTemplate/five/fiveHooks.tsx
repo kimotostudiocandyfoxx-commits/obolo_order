@@ -45,6 +45,7 @@ import type { ProfileMiddleSlot } from '../Profile';
 import type { OpenWork, WorkOpener } from '../WorkView';
 import f from './Five.module.css';
 import { GoodsMock } from './GoodsMock';
+import { PooledMedia } from '@/components/player/PooledMedia';
 
 /** after two frames (so a transition runs from where it was placed) */
 function useNextFrame() {
@@ -147,7 +148,7 @@ export function FiveViewer({
         <div className={f.scr} data-testid="mv-screen">
           {audio || !work.url ? <i style={{ backgroundImage: pic ? `url(${pic})` : undefined }} /> : <video src={work.url} poster={pic ?? undefined} autoPlay playsInline loop={!playing} onEnded={() => done.current?.()} onError={() => done.current?.()} />}
         </div>
-        {audio && work.url && <audio src={work.url} autoPlay loop={!playing} onEnded={() => done.current?.()} onError={() => done.current?.()} />}
+        {audio && work.url && <PooledMedia kind="audio" src={work.url} autoPlay loop={!playing} onEnded={() => done.current?.()} onError={() => done.current?.()} />}
         <FiveTitle kind="mv" title={title} tags={work.tags} />
       </div>
     );
@@ -163,7 +164,7 @@ export function FiveViewer({
           ))}
         </div>
         <FiveTitle kind="radio" title={title} tags={work.tags} />
-        {voice && work.url && <audio src={work.url} autoPlay />}
+        {voice && work.url && <PooledMedia kind="audio" src={work.url} autoPlay />}
       </div>
     );
   if (def.kind === 'goods')

@@ -11,6 +11,7 @@ import { bookOf, PLACES } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
 import { BOOK_TEXT_SIZES, bookTextStep } from '@/lib/player/gestures';
 import { coverOfBook, libraryLayout, OPEN_FIRST_MS, pageBox, readingSize, spreadOfPage, spreadsOf, turn, type Side } from '@/lib/player/plutoLibrary';
+import { PooledMedia } from './PooledMedia';
 
 const LIBRARY_CSS = `
 @keyframes libIn { from { opacity: 0; transform: scale(1.03) } to { opacity: 1; transform: none } }
@@ -323,7 +324,7 @@ export function PlutoLibrary({
             </span>
           </div>
           {/* a cast member reads their own book aloud, page by page */}
-          {p.voice && !end && <audio key={`voice-${now.id}-${page}`} src={p.voice} autoPlay />}
+          {p.voice && !end && <PooledMedia key={`voice-${now.id}-${page}`} kind="audio" src={p.voice} autoPlay />}
           {readG.hearts}
           {chrome.shown && !end && (
             <FullscreenChrome title={title} maker={maker} glow={glow} blocked={false} onBack={toLibrary} onPlay={() => undefined} testId="book">

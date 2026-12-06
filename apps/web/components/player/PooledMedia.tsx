@@ -1,7 +1,10 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
-import { borrow, release, type MediaKind } from '@/lib/player/mediaPool';
+import { borrow, installMediaPrimer, release, type MediaKind } from '@/lib/player/mediaPool';
+
+// audit L3: any screen that plays through a kept element unlocks it on the page's first tap
+installMediaPrimer();
 
 type MediaEv = { currentTarget: HTMLMediaElement };
 type Handler = (e: MediaEv) => void;
@@ -26,6 +29,7 @@ export function PooledMedia({
   poster,
   loop,
   muted,
+  autoPlay,
   className,
   mediaRef,
   ...on
@@ -35,6 +39,8 @@ export function PooledMedia({
   poster?: string;
   loop?: boolean;
   muted?: boolean;
+  /** starts as soon as its source is set (audit L3: the plain <audio autoPlay> of the cast's voices, through the pool) */
+  autoPlay?: boolean;
   className?: string;
   mediaRef?: { current: HTMLMediaElement | null };
 } & Handlers) {
@@ -68,6 +74,8 @@ export function PooledMedia({
     const m = el.current;
     if (!m) return;
     if (m.getAttribute('src') !== src) m.src = src;
+    if (autoPlay) void Promise.resolve(m.play()).catch(() => handlers.current.onError?.({ currentTarget: m }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
   useLayoutEffect(() => {
     const m = el.current;

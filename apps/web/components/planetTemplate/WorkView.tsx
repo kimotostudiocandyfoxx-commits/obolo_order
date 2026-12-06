@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { useGestures } from '@/components/player/useGestures';
 import s from './PlanetTemplate.module.css';
+import { PooledMedia } from '@/components/player/PooledMedia';
 
 /** what a planet's opener gets: the person tapped, the work to show, how to close it, how to go to their profile */
 export interface OpenWork {
@@ -62,7 +63,7 @@ function DefaultOpen({ person, work, inPlay, close, openProfile }: OpenWork) {
       >
         by {person.name}
       </button>
-      {playable(work) && <audio src={work.url!} autoPlay />}
+      {playable(work) && <PooledMedia kind="audio" src={work.url!} autoPlay />}
       {!inPlay && person.figure && <img className={s.whoFig} src={person.figure} alt="" draggable={false} />}
       {g.hearts}
     </div>
