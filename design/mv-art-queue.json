@@ -45231,13 +45231,182 @@
         "design/mv-art/out/mikiemv/d/bg-cafe.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EMPTY cafe interior, NO PEOPLE at all, in exactly the same style, colours, early-evening golden light, teal leather booths, wooden tables, dark wooden chairs, big street window and coffee bar as the reference. FIXED LAYOUT: one window-side BOOTH SEAT — a teal leather bench sofa with a HIGH backrest — and directly in front of it ONE square wooden table with a single central pedestal leg, and on the OTHER side of the table, facing the booth, TWO dark wooden chairs side by side. Directly BEHIND the booth's high backrest there is a SECOND identical booth facing the opposite way (the two booths are BACK TO BACK, sharing one tall backrest). The big street window runs along the RIGHT side. CAMERA: eye level, view from the booth seat looking ACROSS the table toward the two empty dark wooden chairs on the far side, the street window on the left, the coffee bar and the glass entrance door in the background."
+    },
+    {
+      "id": "mikiemv/d/c6-3girls",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-friends.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits in the MIDDLE of the booth seat facing the camera, smiling politely; two school friends in the same navy uniform (one with a black bob, one with long brown hair) sit on the two wooden chairs on the near side, seen from behind and in three-quarter view, chatting and laughing. Each girl has a tall clear cup of a pink-to-purple-to-blue layered drink with a straw on the table."
+    },
+    {
+      "id": "mikiemv/d/c6-leave",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-friends.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) still sits in the middle of the booth seat facing the camera, waving a little with a forced smile; two school friends in the same navy uniform (one with a black bob, one with long brown hair) have stood up from the two wooden chairs and are walking away to the left with their bags, waving back. Three cups of a tall clear cup of a pink-to-purple-to-blue layered drink with a straw on the table, Yui's still almost full."
+    },
+    {
+      "id": "mikiemv/d/c6-yui-alone",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits alone in the middle of the booth seat facing the camera, her smile gone, a tired empty expression, staring at a tall clear cup of a pink-to-purple-to-blue layered drink with a straw in front of her, which is almost full. The two wooden chairs are empty and pushed back."
+    },
+    {
+      "id": "mikiemv/d/c6-yui-sketch",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits alone in the middle of the booth seat facing the camera, pulling out a small sketchbook from her bag and opening it on the table, a tall clear cup of a pink-to-purple-to-blue layered drink with a straw almost full beside it. The two wooden chairs are empty."
+    },
+    {
+      "id": "mikiemv/d/c6-mikie-back",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits in the middle of the booth seat facing the camera, drawing in a sketchbook, a tall clear cup of a pink-to-purple-to-blue layered drink with a straw beside it; she freezes, eyes wide. Directly BEHIND her, in the second booth on the other side of the shared tall backrest, MIKIE (the woman in the photo reference drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, floral skirt, sparkling necklace; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet, her LEFT hand a chrome hook, her right leg ends in a big gunmetal drill) sits facing AWAY from the camera: only the back of her head with wavy black hair and her shoulders show above the backrest. The two wooden chairs are empty. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-mikie-turn",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits in the middle of the booth seat facing the camera, startled, looking up and back over her shoulder. Directly behind her, MIKIE (the woman in the photo reference drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, floral skirt, sparkling necklace; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet, her LEFT hand a chrome hook, her right leg ends in a big gunmetal drill) has turned around in the second booth and leans her forearms on top of the shared tall backrest, looking down at Yui through her sunglasses, deadpan. A sketchbook and a tall clear cup of a pink-to-purple-to-blue layered drink with a straw on the table. The two wooden chairs are empty. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-sit-side",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-S.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits on the booth seat on the RIGHT, facing LEFT, quickly closing her sketchbook; MIKIE (the woman in the photo reference drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, floral skirt, sparkling necklace; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet, her LEFT hand a chrome hook, her right leg ends in a big gunmetal drill) sits on the wooden chair on the LEFT, facing RIGHT toward Yui across the square table, calm and deadpan. a tall clear cup of a pink-to-purple-to-blue layered drink with a straw on the table between them. The two face each other across the table. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-mikie-exit",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits in the middle of the booth seat facing the camera, a silver envelope lying on her sketchbook on the table, looking after someone. On the LEFT side of the frame, MIKIE (the woman in the photo reference drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, floral skirt, sparkling necklace; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet, her LEFT hand a chrome hook, her right leg ends in a big gunmetal drill) is walking away from the table toward the left edge, seen from behind in three-quarter view, her drill leg mid-step. The two wooden chairs are empty. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-yui-resolve",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits alone in the middle of the booth seat facing the camera, smiling softly and drawing eagerly in a wide-open sketchbook, a silver envelope beside it and a tall clear cup of a pink-to-purple-to-blue layered drink with a straw pushed aside. The two wooden chairs are empty."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/c6-3girls",
+    "mikiemv/d/c6-leave",
+    "mikiemv/d/c6-yui-alone",
+    "mikiemv/d/c6-yui-sketch",
+    "mikiemv/d/c6-mikie-back",
+    "mikiemv/d/c6-mikie-turn",
+    "mikiemv/d/c6-sit-side",
+    "mikiemv/d/c6-mikie-exit",
+    "mikiemv/d/c6-yui-resolve"
+  ],
   "only": [
-    "mikiemv/d/bg-cafe-A",
-    "mikiemv/d/bg-cafe-A2",
-    "mikiemv/d/bg-cafe-S",
-    "mikiemv/d/bg-cafe-B"
+    "mikiemv/d/c6-3girls",
+    "mikiemv/d/c6-leave",
+    "mikiemv/d/c6-yui-alone",
+    "mikiemv/d/c6-yui-sketch",
+    "mikiemv/d/c6-mikie-back",
+    "mikiemv/d/c6-mikie-turn",
+    "mikiemv/d/c6-sit-side",
+    "mikiemv/d/c6-mikie-exit",
+    "mikiemv/d/c6-yui-resolve"
   ]
 }
