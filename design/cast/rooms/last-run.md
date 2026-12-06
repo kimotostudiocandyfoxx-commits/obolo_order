@@ -1,32 +1,44 @@
-# UI art — 2026-12-06T09:55:06.001Z
+# UI art — 2026-12-06T10:03:37.456Z
 
-Seedream 5.0 Pro / 28枚 / 約63円
+Seedream 5.0 Pro / 40枚 / 約146円
 
-- ✅ jupiter-c-sky
-- ✅ jupiter-d-sky
-- ✅ jupiter-e-sky
-- ✅ jupiter-f-sky
-- ✅ neptune-c-sky
-- ✅ neptune-d-sky
-- ✅ neptune-e-sky
-- ✅ neptune-f-sky
-- ✅ pluto-c-sky
-- ✅ pluto-d-sky
-- ✅ pluto-e-sky
-- ✅ pluto-f-sky
-- ✅ saturn-a-sky
+- ✅ saturn-a-black
+- ✅ saturn-a-blue
+- ✅ saturn-a-green
+- ✅ saturn-a-orange
+- ✅ saturn-a-pink
+- ✅ saturn-a-purple
+- ✅ saturn-a-red
+- ✅ saturn-a-white
+- ✅ saturn-a-yellow
+- ✅ saturn-b-black
+- ✅ saturn-b-blue
+- ✅ saturn-b-green
+- ✅ saturn-b-orange
+- ✅ saturn-b-pink
+- ✅ saturn-b-purple
+- ✅ saturn-b-red
 - ✅ saturn-b-sky
+- ✅ saturn-b-white
+- ✅ saturn-b-yellow
+- ✅ saturn-c-black
+- ✅ saturn-c-blue
+- ✅ saturn-c-green
+- ✅ saturn-c-orange
+- ✅ saturn-c-pink
+- ✅ saturn-c-purple
+- ✅ saturn-c-red
 - ✅ saturn-c-sky
+- ✅ saturn-c-white
+- ✅ saturn-c-yellow
+- ✅ saturn-d-black
+- ✅ saturn-d-blue
+- ✅ saturn-d-green
+- ✅ saturn-d-orange
+- ✅ saturn-d-pink
+- ✅ saturn-d-purple
+- ✅ saturn-d-red
 - ✅ saturn-d-sky
-- ✅ saturn-e-sky
-- ✅ saturn-f-sky
-- ✅ uranus-c-sky
-- ✅ uranus-d-sky
-- ✅ uranus-e-sky
-- ✅ uranus-f-sky
-- ✅ venus-a-sky
-- ✅ venus-b-sky
-- ✅ venus-c-sky
-- ✅ venus-d-sky
-- ✅ venus-e-sky
-- ✅ venus-f-sky
+- ✅ saturn-d-white
+- ✅ saturn-d-yellow
+- ✅ saturn-e-red
