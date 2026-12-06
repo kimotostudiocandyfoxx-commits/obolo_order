@@ -1,16 +1,44 @@
-# UI art — 2026-12-06T05:58:44.899Z
+# UI art — 2026-12-06T06:30:09.240Z
 
-Seedream 5.0 Pro / 12枚 / 約42円
+Seedream 5.0 Pro / 40枚 / 約13円
 
-- ✅ lay-01-red
-- ✅ lay-02-orange
-- ✅ lay-03-yellow
-- ✅ lay-04-green
-- ✅ lay-05-sky
-- ✅ lay-06-blue
-- ✅ lay-07-purple
-- ✅ lay-08-pink
-- ✅ lay-09-white
-- ✅ lay-10-black
-- ✅ lay-11-red
-- ✅ lay-12-orange
+- ✅ lay-01-black
+- ✅ lay-01-blue
+- ✅ lay-01-green
+- ✅ lay-01-orange
+- ✅ lay-01-pink
+- ✅ lay-01-purple
+- ✅ lay-01-sky
+- ✅ lay-01-white
+- ✅ lay-01-yellow
+- ✅ lay-02-black
+- ✅ lay-02-blue
+- ✅ lay-02-green
+- ✅ lay-02-pink
+- ✅ lay-02-purple
+- ✅ lay-02-red
+- ✅ lay-02-sky
+- ✅ lay-02-white
+- ✅ lay-02-yellow
+- ✅ lay-03-black
+- ✅ lay-03-blue
+- ✅ lay-03-green
+- ✅ lay-03-orange
+- ✅ lay-03-pink
+- ✅ lay-03-purple
+- ✅ lay-03-red
+- ✅ lay-03-sky
+- ✅ lay-03-white
+- ✅ lay-04-black
+- ✅ lay-04-blue
+- ✅ lay-04-orange
+- ✅ lay-04-pink
+- ✅ lay-04-purple
+- ✅ lay-04-red
+- ✅ lay-04-sky
+- ✅ lay-04-white
+- ✅ lay-04-yellow
+- ✅ lay-05-black
+- ✅ lay-05-blue
+- ✅ lay-05-green
+- ✅ lay-05-orange
