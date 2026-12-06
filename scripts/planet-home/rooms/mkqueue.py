@@ -32,6 +32,11 @@ CASE = "ONE big empty SQUARE display case with a BLANK plain near-black back pan
 BOOK = "ONE big OPEN BOOK (about 50% of the width) in the upper middle, facing the viewer, both pages BLANK"
 
 
+def floor(finish):
+    """the record floor in its own finish (round 1 had the same black vinyl on every type)"""
+    return SAT_FLOOR.replace('a giant vinyl record lying flat', f'a giant {finish} record lying flat')
+
+
 def at(s, where):
     return s.replace('in the upper middle', where + ', in the upper middle')
 
@@ -40,11 +45,11 @@ def at(s, where):
 T = [
     # 土星 マイレコード: the person's kororins hop on records (no frame, no screen)
     ('saturn', 'a', '巨大ターンテーブルのステージ', 'a record world on Saturn', 'the stage IS the platter of a gigantic turntable, a huge tonearm arching overhead like a bridge, candy-striped speaker towers at the far edges', "bright NOON sunshine, pastel rainbow sky with Saturn's rings", 'mint green and cream', 'slightly HIGH ANGLE over the platter', SAT_FLOOR, POP, None),
-    ('saturn', 'b', '雲の上のレコード階段', 'a record world on Saturn', 'records float as stepping stones rising through fluffy clouds into the sky, the nearest one a huge flat record', 'soft pink MORNING, sunrise glow', 'peach and baby blue', 'HIGH ANGLE looking down the record steps', SAT_FLOOR, POP, None),
-    ('saturn', 'c', 'シャボン玉のレコード', 'a record world on Saturn', 'inside a giant iridescent soap bubble floating in the sky, smaller bubbles with tiny records drifting around', 'lilac and peach SUNSET', 'lilac and peach', 'slightly HIGH ANGLE into the bubble', SAT_FLOOR, POP, None),
-    ('saturn', 'd', '虹のレコードトラック', 'a record world on Saturn', 'a rainbow road made of records curving away into the sky like a playful race track, candy clouds and stars', 'sunny AFTERNOON', 'rainbow pastels on cream', '3/4 SIDE view', SAT_FLOOR, POP, None),
+    ('saturn', 'b', '雲の上のレコード階段', 'a record world on Saturn', 'records float as stepping stones rising through fluffy clouds into the sky, the nearest one a huge flat record', 'soft pink MORNING, sunrise glow', 'peach and baby blue', 'HIGH ANGLE looking down the record steps', floor('marbled cotton-candy pink-and-blue vinyl'), POP, None),
+    ('saturn', 'c', 'シャボン玉のレコード', 'a record world on Saturn', 'inside a giant iridescent soap bubble floating in the sky, smaller bubbles with tiny records drifting around', 'lilac and peach SUNSET', 'lilac and peach', 'slightly HIGH ANGLE into the bubble', floor('clear iridescent glass-like bubble vinyl'), POP, None),
+    ('saturn', 'd', '虹のレコードトラック', 'a record world on Saturn', 'a rainbow road made of records curving away into the sky like a playful race track, candy clouds and stars', 'sunny AFTERNOON', 'rainbow pastels on cream', '3/4 SIDE view', floor('rainbow-striped picture-disc'), POP, None),
     ('saturn', 'e', 'ジュークボックスの夜', 'a record world on Saturn', 'on top of a gigantic glowing jukebox, neon tubes and bubbling light columns around, records spinning in the air', 'NIGHT, pastel neon glow, starry sky', 'magenta and cyan neon', 'LOW ANGLE across the record', SAT_FLOOR, POP, None),
-    ('saturn', 'f', '土星の輪のレコード', 'a record world on Saturn', "Saturn's ring itself is a giant record you stand on, the striped planet glowing behind, little moons", 'TWILIGHT, violet sky with sparkling stars', 'gold and lavender', 'HIGH ANGLE over the ring', SAT_FLOOR, POP, None),
+    ('saturn', 'f', '土星の輪のレコード', 'a record world on Saturn', "Saturn's ring itself is a giant record you stand on, the striped planet glowing behind, little moons", 'TWILIGHT, violet sky with sparkling stars', 'gold and lavender', 'HIGH ANGLE over the ring', floor('gold glitter vinyl'), POP, None),
     # 木星 マイアトリエ
     ('jupiter', 'a', '滝の裏のギャラリー', 'a personal ART GALLERY on Jupiter', 'a cosy hidden gallery cave behind a sparkling waterfall, moss, round wooden doors, little lanterns', 'fresh MORNING light through the water curtain, rainbows in the spray', 'emerald and aqua', '3/4 SIDE view from the left', FR + '; a low mossy ledge in the lower third, empty', POP, 'v3-jupiter-e-sky'),
     ('jupiter', 'b', 'きのこの光る美術館', 'a personal ART GALLERY on Jupiter', 'a playful museum hall among giant glowing mushrooms, curly vines, fireflies', 'NIGHT, glowing mushrooms, deep blue-violet night', 'violet and glowing teal', 'straight-on WIDE view', FR + ' on a mushroom-stem pedestal; glass cases on small mushrooms in the lower third, empty', POP, 'v3-jupiter-d-sky'),

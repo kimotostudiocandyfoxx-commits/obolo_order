@@ -13,6 +13,7 @@ import { SCREEN_KEYFRAMES, Warp, type WarpFrom } from './stage';
 import { VenusRadio } from './VenusRadio';
 import { NeptuneArcade } from './NeptuneArcade';
 import { PlutoLibrary } from './PlutoLibrary';
+import { personRoom } from '@/lib/player/planetRooms';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
 const SIGN_MS = 2200;
@@ -110,6 +111,8 @@ export function Place({
     return () => clearTimeout(t);
   }, [phase]);
   const name = placeName(maker, planet);
+  // client 2026-12-06: the maker's own room (one of the planet's room types in their member colour) behind their place
+  const roomBg = list[0]?.author?.id ? personRoom(planet, list[0].author.id, list[0]).src : undefined;
   if (!mounted || !list.length) return null;
   return createPortal(
     <div className="fixed inset-0 z-[1000] bg-black" data-testid="place" data-planet={planet} data-phase={phase} onClick={(e) => e.stopPropagation()}>
@@ -121,9 +124,9 @@ export function Place({
       ) : (
         <>
           {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="leave" testId={planet} />}
-          {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} />}
-          {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} />}
-          {def.kind === 'book' && <PlutoLibrary list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background} onBack={back} />}
+          {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} />}
+          {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} />}
+          {def.kind === 'book' && <PlutoLibrary list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} onBack={back} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
           {sign && !warp && (
             <div className="pointer-events-none absolute inset-x-0 z-[20] flex justify-center" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 58px)' }} data-testid="place-sign">

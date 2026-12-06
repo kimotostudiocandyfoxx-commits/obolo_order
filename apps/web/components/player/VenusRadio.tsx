@@ -83,6 +83,7 @@ export function VenusRadio({
   figure,
   onBack,
   autoStart = true,
+  bg = PLACES.venus.bg,
 }: {
   list: HomeWork[];
   maker: string;
@@ -92,6 +93,8 @@ export function VenusRadio({
   onBack: () => void;
   /** the first show goes ON AIR by itself after a moment in the station */
   autoStart?: boolean;
+  /** client 2026-12-06: the maker's own room (a Venus room type in their member colour); none: the shared station */
+  bg?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const air = useRef<HTMLDivElement>(null);
@@ -219,7 +222,6 @@ export function VenusRadio({
   const portrait = size.w <= size.h * 1.1;
   // the station's monitor and its column
   const mon = portrait ? Math.max(160, Math.min(size.w - 48, size.h * 0.44, 560)) : Math.max(150, Math.min(size.h - 120, size.w * 0.44, 560));
-  const bg = PLACES.venus.bg;
   const barTop = 'calc(env(safe-area-inset-top, 0px) + 10px)';
   const stationCol: CSSProperties = portrait
     ? { left: '50%', transform: 'translateX(-50%)', top: `calc(env(safe-area-inset-top, 0px) + ${Math.max(70, size.h * 0.1)}px)`, width: Math.min(size.w - 32, 620) }

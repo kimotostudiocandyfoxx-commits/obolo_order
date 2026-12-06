@@ -1,0 +1,232 @@
+{
+ "note": "依頼主 2026-12-06：海王星のゲームセンターで表紙のないキャスト13人のゲーム表紙を描く（承認済み、約¥29–46）。実行：Actions の「UI art」を queue=design/neptune-covers-art-queue.json。",
+ "dir": "../../../design/cast/neptune-covers",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/neptune-covers/costs.md",
+ "items": [
+  {
+   "id": "cover-brother",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: たこ焼きブラザー: a muscular navy-blue body with a big golden takoyaki ball as his head and a huge happy grin. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, spinning round and round in a swirl of motion lines. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-brother.webp",
+    "apps/web/public/planets/cast/brother/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-sister",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: たこ焼きシスター: a cute girl with long teal hair, a cracked golden takoyaki shell on top of her head, in a long black dress. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, floating up gently like a rising bubble. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-sister.webp",
+    "apps/web/public/planets/cast/sister/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-kaiser",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: 大根カイザー: a white daikon radish head with green leaves on top and a fanged grin, in a white suit. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, jumping high in a big bouncy leap. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kaiser.webp",
+    "apps/web/public/planets/cast/kaiser/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-freezy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: フリージー: a tall wooden box monster with three eyes, a curly moustache and long shaggy black hair, holding a hand fan. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, with many little sparkling bits scattering around in all directions. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-freezy.webp",
+    "apps/web/public/planets/cast/freezy/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-hipokin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: ヒポキン: a grey hippo gentleman in a black three-piece suit and red tie. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, jumping high in a big bouncy leap. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hipokin.webp",
+    "apps/web/public/planets/cast/hipokin/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-bossg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: ボスG: a black gorilla boss with black sunglasses, gold chains and a banana in his mouth. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, snapping forward in a quick, punchy action pose. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-bossg.webp",
+    "apps/web/public/planets/cast/bossg/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-longg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: ロングG: a black gorilla with long blonde braids, round sunglasses, headphones and a psychedelic patterned robe. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, floating up gently like a rising bubble. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-longg.webp",
+    "apps/web/public/planets/cast/longg/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-hatg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: ハットG: a black gorilla with a yellow bucket hat, round glasses and a gold chain, holding a spray can. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, with many little sparkling bits scattering around in all directions. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-hatg.webp",
+    "apps/web/public/planets/cast/hatg/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-croco",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: クロコパトラ: a green crocodile queen with a small crown, a pink and gold royal gown and a hand fan. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, snapping forward in a quick, punchy action pose. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-croco.webp",
+    "apps/web/public/planets/cast/croco/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-onimonk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: オニモンク: a blue-skinned oni monk with a straw hat, a dark robe and orange trousers, carrying a big boombox. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, spinning round and round in a swirl of motion lines. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-onimonk.webp",
+    "apps/web/public/planets/cast/onimonk/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-monban",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: MONBAN: a hooded figure in a black robe with exactly ONE big golden eye and a black face mask. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, snapping forward in a quick, punchy action pose. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-monban.webp",
+    "apps/web/public/planets/cast/monban/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-kimorin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: KIMORIN: a white fox-mask face with blue markings and round sunglasses, a red hooded cloak and many white fox tails. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, jumping high in a big bouncy leap. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-kimorin.webp",
+    "apps/web/public/planets/cast/kimorin/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "cover-mikie",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A video game cover illustration for a cute tap game on Neptune, the underwater planet. The hero is the character from the reference pictures: MIKIE: a small cheerful woman with a black bob, black round sunglasses, a hot-pink blouse, a colourful floral skirt, a hook hand and a toy gatling gun. Keep EXACTLY this character's design from the references (same species, face, colours, outfit, accessories; sunglasses and eye count exactly as in the references), drawn as a cute chibi, big in the middle, spinning round and round in a swirl of motion lines. Dreamy fantasy anime style: a glowing deep-sea scene with bubbles, soft light rays from above, jellyfish and coral glow, rich colours, polished game key art, the character clearly readable at small size. Centred composition with margin on every side. No text, no letters, no numbers, no title, no logos, no UI, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/sample/chibi-mikie.webp",
+    "apps/web/public/planets/cast/mikie/art.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  }
+ ]
+}
