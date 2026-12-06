@@ -45046,11 +45046,30 @@
         "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT on the sunny school rooftop at noon: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) sitting alone on the low concrete base of the green fence, white wireless earbuds in his ears, eyes closed, head tilted slightly back, listening to music with a small peaceful expression, smartphone resting on his knee, the blue sky with white clouds and the town beyond the fence, a light breeze in his hair. Nobody else."
+    },
+    {
+      "id": "mikiemv/d/p1-05-18-souta-envelope",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-13-glasses-crop.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-16-envelope.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM CLOSE SHOT on the sunny school rooftop at noon: SOUTA (the boy from the first reference: messy black hair, navy blazer, white shirt, red tie) sitting alone by the green fence, now wearing ROUND BLACK SUNGLASSES (the same ones from the second reference), holding a shiny SILVER envelope in both hands and staring down at it, quiet and moved, lips slightly parted. Wind in his hair, blue sky with white clouds, the town beyond the fence. Nobody else. No letters on the envelope."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-05-18-souta-envelope"
+  ],
   "only": [
-    "mikiemv/d/p1-04-earphones",
-    "mikiemv/d/p1-05-01b-listen"
+    "mikiemv/d/p1-05-18-souta-envelope"
   ]
 }
