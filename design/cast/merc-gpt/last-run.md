@@ -1,44 +1,44 @@
-# UI art — 2026-12-06T02:00:06.075Z
+# UI art — 2026-12-06T02:12:41.737Z
 
-Seedream 5.0 Pro / 40枚 / 約64円
+Seedream 5.0 Pro / 40枚 / 約111円
 
-- ✅ drift-island-01-sky
-- ✅ drift-ship-01-sky
-- ✅ home-a
-- ✅ home-b
-- ✅ island-01-red
-- ✅ island-02-orange
-- ✅ island-03-yellow
-- ✅ island-04-green
-- ✅ island-05-sky
-- ✅ island-06-blue
-- ✅ island-07-purple
-- ✅ island-08-pink
-- ✅ island-09-white
-- ✅ island-10-black
-- ✅ island-11-red
-- ✅ island-12-orange
-- ✅ mini-01-red
-- ✅ mini-02-orange
-- ✅ mini-03-yellow
-- ✅ mini-04-green
-- ✅ mini-05-sky
-- ✅ mini-06-blue
-- ✅ mini-07-purple
-- ✅ mini-08-pink
-- ✅ mini-10-black
-- ✅ mini-11-red
-- ✅ mini-12-orange
-- ✅ ship-01-red
-- ✅ ship-02-orange
-- ✅ ship-03-yellow
-- ✅ ship-04-green
-- ✅ ship-05-sky
-- ✅ ship-06-blue
-- ✅ ship-07-purple
-- ✅ ship-08-pink
-- ✅ ship-09-white
-- ✅ ship-10-black
-- ✅ ship-11-red
-- ✅ ship-12-orange
-- ❌ mini-09-white: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"3cd00693-566a-4ecc-8cf8-bd0a6e2c5335"}]
+- ✅ mini2-01-red
+- ✅ mini2-02-orange
+- ✅ mini2-03-yellow
+- ✅ mini2-04-green
+- ✅ mini2-05-sky
+- ✅ mini2-06-blue
+- ✅ mini2-07-purple
+- ✅ mini2-08-pink
+- ✅ mini2-09-white
+- ✅ mini2-10-black
+- ✅ mini2-11-red
+- ✅ mini2-12-orange
+- ✅ rgpt-island-01-sky
+- ✅ rgpt-ship-01-sky
+- ✅ rklein-island-01-sky
+- ✅ rklein-ship-01-sky
+- ✅ test-01-fox
+- ✅ test-01-rabbit
+- ✅ test-02-fox
+- ✅ test-02-rabbit
+- ✅ test-03-fox
+- ✅ test-03-rabbit
+- ✅ test-04-fox
+- ✅ test-04-rabbit
+- ✅ test-05-fox
+- ✅ test-05-rabbit
+- ✅ test-06-fox
+- ✅ test-06-rabbit
+- ✅ test-07-fox
+- ✅ test-07-rabbit
+- ✅ test-08-fox
+- ✅ test-08-rabbit
+- ✅ test-09-fox
+- ✅ test-09-rabbit
+- ✅ test-10-fox
+- ✅ test-10-rabbit
+- ✅ test-11-fox
+- ✅ test-11-rabbit
+- ✅ test-12-fox
+- ✅ test-12-rabbit
