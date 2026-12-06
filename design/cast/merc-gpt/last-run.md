@@ -1,44 +1,44 @@
-# UI art — 2026-12-06T02:45:43.747Z
+# UI art — 2026-12-06T02:50:33.268Z
 
-Seedream 5.0 Pro / 40枚 / 約30円
+Seedream 5.0 Pro / 40枚 / 約11円
 
-- ✅ bm-01-black
-- ✅ bm-01-blue
-- ✅ bm-01-green
-- ✅ bm-01-orange
-- ✅ bm-01-pink
-- ✅ bm-01-purple
-- ✅ bm-01-sky
-- ✅ bm-01-white
-- ✅ bm-02-green
-- ✅ bm-02-red
-- ✅ bm-02-sky
-- ✅ bm-02-yellow
-- ✅ bm-03-blue
-- ✅ bm-03-green
-- ✅ bm-03-purple
-- ✅ bm-03-red
-- ✅ bm-03-sky
-- ✅ ship-11-black
-- ✅ ship-11-blue
-- ✅ ship-11-green
-- ✅ ship-11-pink
-- ✅ ship-11-purple
-- ✅ ship-11-sky
-- ✅ ship-11-white
-- ✅ ship-12-black
-- ✅ ship-12-blue
-- ✅ ship-12-green
-- ✅ ship-12-pink
-- ✅ ship-12-purple
-- ✅ ship-12-red
-- ✅ ship-12-sky
-- ✅ ship-12-white
-- ✅ ship-12-yellow
-- ❌ bm-01-yellow: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"593abdcb-e238-40c2-9e7f-631feb144f5c"}]
-- ❌ bm-02-black: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
-- ❌ bm-02-blue: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
-- ❌ bm-02-pink: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
-- ❌ bm-02-purple: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
-- ❌ bm-02-white: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
-- ❌ bm-03-orange: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"f2abde7c-42fc-43d0-ab8a-c9d05d7a42f9"}]
+- ✅ bm-02-black
+- ✅ bm-02-white
+- ✅ bm-03-black
+- ✅ bm-03-pink
+- ✅ bm-03-white
+- ✅ bm-04-blue
+- ✅ bm-04-orange
+- ✅ bm-04-purple
+- ✅ bm-04-sky
+- ✅ bm-04-yellow
+- ✅ bm-05-black
+- ✅ bm-05-blue
+- ✅ bm-05-green
+- ✅ bm-05-pink
+- ✅ bm-05-white
+- ✅ bm-06-green
+- ✅ bm-06-orange
+- ✅ bm-06-pink
+- ✅ bm-06-purple
+- ✅ bm-06-red
+- ✅ bm-06-sky
+- ✅ bm-06-white
+- ✅ bm-06-yellow
+- ✅ bm-07-blue
+- ✅ bm-07-green
+- ✅ bm-07-pink
+- ✅ bm-07-sky
+- ✅ bm-07-white
+- ❌ bm-04-black: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.3678 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-04-pink: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.3678 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-04-red: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"ef9bb24e-e228-41e1-8fdc-31428b3f40ec"}]
+- ❌ bm-04-white: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.3678 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-05-orange: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.3678 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-05-purple: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"e3c776bb-ca29-4123-a653-a62566845a3d"}]
+- ❌ bm-05-red: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.3678 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-05-yellow: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.3678 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-06-black: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.269 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfer
+- ❌ bm-07-orange: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.269 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfer
+- ❌ bm-07-red: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.269 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfer
+- ❌ bm-07-yellow: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.269 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfer
