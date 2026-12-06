@@ -1,44 +1,12 @@
-# UI art — 2026-12-06T03:21:04.805Z
+# UI art — 2026-12-06T03:24:58.985Z
 
-Seedream 5.0 Pro / 40枚 / 約69円
+Seedream 5.0 Pro / 8枚 / 約13円
 
-- ✅ cast-bossg
-- ✅ cast-croco
-- ✅ cast-ebi
-- ✅ cast-freezy
-- ✅ cast-gari
-- ✅ cast-hatg
-- ✅ cast-hipokin
-- ✅ cast-ika
-- ✅ cast-kaiser
-- ✅ cast-kimorin
-- ✅ cast-longg
-- ✅ cast-mikie
-- ✅ cast-misako
-- ✅ cast-monban
-- ✅ cast-onimonk
-- ✅ cast-shari
-- ✅ cast-uni
-- ✅ cmini-bossg
-- ✅ cmini-croco
-- ✅ cmini-ebi
-- ✅ cmini-freezy
-- ✅ cmini-gari
-- ✅ cmini-hipokin
-- ✅ cmini-ika
-- ✅ cmini-kaiser
-- ✅ cmini-kimorin
-- ✅ cmini-longg
-- ✅ cmini-mikie
-- ✅ cmini-misako
-- ✅ cmini-monban
-- ✅ cmini-onimonk
-- ✅ cmini-shari
-- ✅ cmini-uni
-- ✅ island-12-black
-- ✅ island-12-blue
-- ✅ island-12-pink
-- ✅ island-12-purple
-- ✅ island-12-sky
-- ✅ island-12-white
-- ❌ cmini-hatg: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"7e9cb8e7-d863-49e4-8f2d-5cc46069c99f"}]
+- ✅ cast-brother
+- ✅ cast-kani
+- ✅ cast-sapon
+- ✅ cast-sister
+- ✅ cmini-brother
+- ✅ cmini-kani
+- ✅ cmini-sapon
+- ❌ cmini-sister: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"29cdd8dc-a73d-4675-8f33-6b66c9101b3d"}]
