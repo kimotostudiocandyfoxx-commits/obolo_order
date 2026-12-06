@@ -80,6 +80,15 @@ function Preview() {
     const w = castWork('venus', who, 'stranger', new Date().toISOString());
     return <Place planet="venus" work={w} maker={who.name} more={[w, { ...w, id: `${w.id}-2` }, castWork('venus', CAST_WORKS[1], 'stranger', new Date().toISOString())]} figure={w.author?.figure ?? null} trip={q.get('trip') === '1'} from={{ x: 24, y: 520, w: 150, h: 210 }} accent={q.get('accent') ? `#${q.get('accent')}` : null} onBack={() => history.back()} />;
   }
+  // ?place=neptune&cast=<key> (step 3): that resident's game center — their game, one with only a chibi, one with no picture
+  if (place === 'neptune') {
+    const who = CAST_WORKS.find((c) => c.key === q.get('cast')) ?? CAST_WORKS[0];
+    const at = new Date().toISOString();
+    const w = castWork('neptune', who, 'stranger', at);
+    const chibiOnly = castWork('neptune', CAST_WORKS.find((c) => !c.hasGamePic) ?? CAST_WORKS[1], 'stranger', at);
+    const more = [w, { ...chibiOnly, id: `${chibiOnly.id}-as-${who.key}` }, { ...w, id: `${w.id}-3`, title: 'しんかいのたからさがし', thumbUrl: null }];
+    return <Place planet="neptune" work={w} maker={who.name} more={more} figure={w.author?.figure ?? null} trip={q.get('trip') === '1'} from={{ x: 24, y: 520, w: 150, h: 210 }} accent={q.get('accent') ? `#${q.get('accent')}` : null} onBack={() => history.back()} />;
+  }
   const theater = q.get('theater');
   if (theater) {
     const who = CAST_WORKS.find((c) => c.key === theater) ?? CAST_WORKS[0];

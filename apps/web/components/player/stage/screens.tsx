@@ -142,6 +142,8 @@ export function EndCard({
   onBack,
   planet = "mars",
   testId = "theater-end",
+  auto = true,
+  kicker = "THE END",
 }: {
   icon: string | null;
   maker: string;
@@ -155,12 +157,16 @@ export function EndCard({
   planet?: StagePlanet;
   /** the test id prefix (Mars: theater-end, theater-end-next, …) */
   testId?: string;
+  /** 〔次の…〕 by itself after 5 s (client 2026-12-06: a game waits for the player — Neptune passes false) */
+  auto?: boolean;
+  /** the word over the card (THE END; a game: GAME OVER / CLEAR!) */
+  kicker?: string;
 }) {
   const [left, setLeft] = useState(Math.round(END_NEXT_MS / 1000));
   // client 2026-12-06 (iPad): the card a size bigger on a large screen (1 on every phone)
   const k = useStageScale();
   useEffect(() => {
-    if (!onNext) return;
+    if (!onNext || !auto) return;
     const t0 = performance.now();
     const id = setInterval(() => {
       const s = Math.max(0, Math.ceil((END_NEXT_MS - (performance.now() - t0)) / 1000));
@@ -180,7 +186,7 @@ export function EndCard({
       <div className="relative flex flex-col items-center gap-3" style={k > 1 ? { transform: `scale(${k})` } : undefined} data-scale={k}>
       <div className="relative flex flex-col items-center gap-1">
         <span className="text-[11px] tracking-[0.4em] text-white/70" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
-          THE END
+          {kicker}
         </span>
         <span className="mt-1 block h-[88px] w-[88px] overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.08)", border: `2px solid ${glow}`, boxShadow: `0 0 22px ${tint(glow, 0.6)}` }}>
           {icon ? <img src={icon} alt="" draggable={false} className="h-full w-full object-contain" /> : null}
@@ -195,7 +201,7 @@ export function EndCard({
         )}
       </div>
       <div className="relative mt-3 flex flex-col items-center gap-2.5">
-        {onNext && <GlowPill label={`${STAGE[planet].next} ${left}`} color={glow} onPress={onNext} testId={`${testId}-next`} />}
+        {onNext && <GlowPill label={auto ? `${STAGE[planet].next} ${left}` : STAGE[planet].next} color={glow} onPress={onNext} testId={`${testId}-next`} />}
         <div className="flex flex-wrap justify-center gap-2.5">
           <GlowPill label="もう一度" color={glow} ghost onPress={onAgain} testId={`${testId}-again`} />
           {onVisit && <GlowPill label={visitLabel(planet)} color={glow} ghost onPress={onVisit} testId={`${testId}-visit`} />}

@@ -18,7 +18,12 @@ const FROZEN_MS = 5000;
 export const GAME_BROKEN_EVENT = 'obolo:game-broken';
 export type GameBrokenDetail = { gameId: string; version: number; reason: string };
 
-export function GameFrame({ game, className = '', onBroken, own = true }: { game: GameView; className?: string; onBroken?: (reason: string) => void; /** the maker's own (a ダチ's game never reports) */ own?: boolean }) {
+/** a run that ended in the game (client 2026-12-06: Neptune's end card) */
+export type GameOver = { won: boolean; score: number; text: string };
+
+export function GameFrame({ game, className = '', onBroken, onOver, own = true }: { game: GameView; className?: string; onBroken?: (reason: string) => void; /** client 2026-12-06 (Neptune): a run ended (G.over / G.win) */ onOver?: (r: GameOver) => void; /** the maker's own (a ダチ's game never reports) */ own?: boolean }) {
+  const overRef = useRef(onOver);
+  overRef.current = onOver;
   const ref = useRef<HTMLIFrameElement>(null);
   const [run, setRun] = useState(0);
   const [state, setState] = useState<'loading' | 'ok' | 'stopped' | 'broken'>('loading');
@@ -39,13 +44,14 @@ export function GameFrame({ game, className = '', onBroken, own = true }: { game
     };
     const onMsg = (e: MessageEvent) => {
       if (!ref.current || e.source !== ref.current.contentWindow) return;
-      const d = e.data as { obolo?: string; type?: string; message?: string } | null;
+      const d = e.data as { obolo?: string; type?: string; message?: string; won?: boolean; score?: number; text?: string } | null;
       if (!d || d.obolo !== 'game') return;
       if (d.type === 'ready') {
         readyAt = Date.now();
         lastBeat = readyAt;
         setState('ok');
       } else if (d.type === 'beat') lastBeat = Date.now();
+      else if (d.type === 'over') overRef.current?.({ won: !!d.won, score: Number(d.score) || 0, text: String(d.text ?? '').slice(0, 20) });
       else if (d.type === 'error') fail(String(d.message ?? 'error').slice(0, 200), !readyAt || Date.now() - readyAt < EARLY_MS);
     };
     window.addEventListener('message', onMsg);

@@ -15,6 +15,7 @@ import { bookTextStep, BOOK_TEXT_SIZES } from '@/lib/player/gestures';
 import { STAGE, WARP_AGAIN_MS, WARP_FIRST_MS, WARP_LEAVE_MS } from '@/lib/player/stage';
 import { SCREEN_KEYFRAMES, Warp, type WarpFrom } from './stage';
 import { VenusRadio } from './VenusRadio';
+import { NeptuneArcade } from './NeptuneArcade';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
 const SIGN_MS = 2200;
@@ -72,8 +73,8 @@ export function Place({
   const def = PLACES[planet];
   const glow = accent || def.glow;
   const list = useMemo(() => placeList(work, more), [work, more]);
-  // client 2026-12-06 (step 3): Venus comes in through the shared warp (into its cloud dome) and goes back out of it
-  const warp = planet === 'venus';
+  // client 2026-12-06 (step 3): Venus (into its cloud dome) and Neptune (into its bubble) come in through the shared warp and go back out of it
+  const warp = planet === 'venus' || planet === 'neptune';
   const [ms] = useState(() => (warp ? (tripMs(planet) > 400 ? WARP_FIRST_MS : WARP_AGAIN_MS) : tripMs(planet)));
   const [phase, setPhase] = useState<'trip' | 'in' | 'leave'>(trip ? 'trip' : 'in');
   useEffect(() => {
@@ -114,14 +115,14 @@ export function Place({
     <div className="fixed inset-0 z-[1000] bg-black" data-testid="place" data-planet={planet} data-phase={phase} onClick={(e) => e.stopPropagation()}>
       <style>{PLACE_CSS + SCREEN_KEYFRAMES}</style>
       {phase === 'trip' && warp ? (
-        <Warp dir="in" ms={ms} from={from} picture={figure ?? null} glow={glow} shape={STAGE.venus.shape} anchor={0.6} phase="trip" onSkip={() => land.current()} testId="venus" />
+        <Warp dir="in" ms={ms} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="trip" onSkip={() => land.current()} testId={planet} />
       ) : phase === 'trip' ? (
         <Trip planet={planet} ms={ms} figure={figure ?? null} onSkip={() => land.current()} />
       ) : (
         <>
-          {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE.venus.shape} anchor={0.6} phase="leave" testId="venus" />}
+          {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="leave" testId={planet} />}
           {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} />}
-          {def.kind === 'game' && <GameCenter planet={planet} list={list} name={name} game={game ?? placeGame} glow={glow} onBack={onBack} />}
+          {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} />}
           {def.kind === 'book' && <Library planet={planet} list={list} name={name} glow={glow} onBack={onBack} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
           {sign && !warp && (
@@ -243,71 +244,6 @@ function PlaceBar({ name, onBack, glow }: { name: string; onBack: () => void; gl
       <div className="min-w-0 flex-1 truncate pr-14 text-center text-[15px] text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glow}, 0 1px 4px #000` }}>
         {name}
       </div>
-    </div>
-  );
-}
-
-/** Neptune: the shell-house arcade. The game runs in a cabinet in the middle; the maker's other games below to switch */
-function GameCenter({ planet, list, name, game, glow, onBack }: { planet: PlacePlanet; list: HomeWork[]; name: string; game: (w: HomeWork) => Promise<GameView | null>; glow: string; onBack: () => void }) {
-  const def = PLACES[planet];
-  const [at, setAt] = useState(0);
-  const now = list[Math.min(at, list.length - 1)];
-  const [g, setG] = useState<GameView | null | 'none'>(null);
-  useEffect(() => {
-    let live = true;
-    setG(null);
-    game(now)
-      .then((x) => live && setG(x ?? 'none'))
-      .catch(() => live && setG('none'));
-    return () => {
-      live = false;
-    };
-  }, [now, game]);
-  return (
-    <div className="absolute inset-0 overflow-hidden" data-testid="game-center">
-      <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${def.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#141a52' }} />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
-      <PlaceBar name={name} onBack={onBack} glow={glow} />
-      {/* the cabinet: a marquee with the game's name, the screen, a little control deck */}
-      <div className="absolute left-1/2 top-[13%] w-[min(86vw,460px,46dvh)] -translate-x-1/2 rounded-[22px] p-3 pb-4" style={{ background: 'linear-gradient(180deg,#3a1f6e,#1d0f3f)', boxShadow: `0 0 0 3px #0c0624, 0 0 26px ${glow}, inset 0 0 18px rgba(0,0,0,.6)` }} data-testid="arcade-cabinet">
-        <div className="mb-2 truncate rounded-lg px-3 py-1.5 text-center text-sm font-black text-white" style={{ background: 'linear-gradient(90deg,#ff5fd2,#5ff0ff)', textShadow: '0 1px 3px #000' }} data-testid="arcade-marquee">
-          {now.title || 'GAME'}
-        </div>
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black ring-2 ring-black">
-          {g && g !== 'none' ? (
-            <GameFrame game={g} own={false} className="h-full w-full" />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-center text-sm font-bold text-white/80">{g === 'none' ? 'このゲームは、いまは遊べないみたい' : 'じゅんびちゅう…'}</div>
-          )}
-        </div>
-        <div aria-hidden className="mt-3 flex items-center justify-center gap-6">
-          <span className="h-6 w-6 rounded-full bg-[#2b2b3f] shadow-[inset_0_-3px_0_#000]" />
-          <span className="h-5 w-5 rounded-full bg-[#ff5fd2] shadow-[0_0_8px_#ff5fd2]" />
-          <span className="h-5 w-5 rounded-full bg-[#5ff0ff] shadow-[0_0_8px_#5ff0ff]" />
-        </div>
-      </div>
-      {list.length > 1 && (
-        <div className="pb-safe absolute inset-x-0 bottom-0 z-[5] flex gap-2 overflow-x-auto px-4 pb-4 pt-2" data-testid="arcade-games">
-          {list.map((w, i) => {
-            const face = caseFace(w.id, w.title ?? '');
-            return (
-              <button
-                key={w.id}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAt(i);
-                }}
-                className={`h-20 w-16 shrink-0 rounded-md bg-cover bg-center ring-2 ${i === at ? 'ring-cyan-300' : 'ring-white/30'}`}
-                style={{ backgroundImage: w.thumbUrl ? `url(${w.thumbUrl})` : `radial-gradient(circle at 30% 25%, ${face.a}, ${face.b} 70%)` }}
-                aria-label={w.title ?? 'ゲーム'}
-              >
-                {!w.thumbUrl && <em className="text-xl not-italic">{face.glyph}</em>}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

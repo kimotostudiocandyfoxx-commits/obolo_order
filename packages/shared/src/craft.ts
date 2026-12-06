@@ -328,8 +328,8 @@ cv.addEventListener("pointermove",function(e){pt(e);});
 window.addEventListener("pointerup",function(){I.pressed=false;});
 window.addEventListener("pointercancel",function(){I.pressed=false;});
 G.addScore=function(n){G.score=Math.max(0,G.score+(+n||0));};
-G.over=function(t){if(G.state==="play"){G.state="over";G.msg=String(t||"ゲームオーバー").slice(0,20);G.wait=0.6;}};
-G.win=function(t){if(G.state==="play"){G.state="won";G.msg=String(t||"クリア！").slice(0,20);G.wait=0.6;}};
+G.over=function(t){if(G.state==="play"){G.state="over";G.msg=String(t||"ゲームオーバー").slice(0,20);G.wait=0.6;send("over",{won:false,score:G.score,text:G.msg});}};
+G.win=function(t){if(G.state==="play"){G.state="won";G.msg=String(t||"クリア！").slice(0,20);G.wait=0.6;send("over",{won:true,score:G.score,text:G.msg});}};
 G.rand=function(a,b){return a+Math.random()*(b-a);};
 G.clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 G.hit=function(a,b){var dx=a.x-b.x,dy=a.y-b.y,r=(a.r||0)+(b.r||0);return dx*dx+dy*dy<r*r;};
@@ -356,7 +356,7 @@ function frame(ts){if(failed)return;if(window.innerWidth!==sw||window.innerHeigh
   ctx.fillStyle=G.color.bg;ctx.fillRect(0,0,G.W,G.H);
   if(G.state!=="title")game.draw();
   if(G.state==="play"||G.state==="over"||G.state==="won")G.text(String(G.score),G.W-16,24,22,G.color.fg,"right");
-  if(G.state==="title"){G.text(CFG.title,G.W/2,G.H*0.38,Math.min(34,G.W/10),G.color.accent);G.text(CFG.howTo,G.W/2,G.H*0.5,Math.min(16,G.W/24),G.color.fg);G.hero(G.W/2,G.H*0.66,Math.min(30,G.W/12));G.text("タップでスタート",G.W/2,G.H*0.8,18,G.color.fg);}
+  if(G.state==="title"){G.text(CFG.title,G.W/2,G.H*0.38,Math.min(34,G.W/10),G.color.accent);G.text(CFG.howTo,G.W/2,G.H*0.5,Math.min(16,G.W/24),G.color.fg);(function(){var c=G.ctx,x=G.W/2,y=G.H*0.66,r=Math.min(30,G.W/12),p=1+0.06*Math.sin(Date.now()/250);c.save();c.translate(x,y);c.scale(p,p);c.shadowColor=G.color.accent;c.shadowBlur=r*0.8;c.strokeStyle=G.color.accent;c.lineWidth=Math.max(2,r*0.12);c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();c.fillStyle=G.color.accent;c.beginPath();c.moveTo(-r*0.32,-r*0.42);c.lineTo(r*0.5,0);c.lineTo(-r*0.32,r*0.42);c.closePath();c.fill();c.restore();})();G.text("タップでスタート",G.W/2,G.H*0.8,18,G.color.fg);}
   if(G.state==="over"||G.state==="won"){ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,0,G.W,G.H);G.text(G.msg,G.W/2,G.H*0.42,Math.min(36,G.W/9),G.state==="won"?G.color.good:G.color.accent);G.text("スコア "+G.score,G.W/2,G.H*0.52,22,G.color.fg);if(G.wait<=0)G.text("タップでもう一回",G.W/2,G.H*0.62,18,G.color.fg);}
  }catch(e){fail(e);return;}
  I.tapped=false;
