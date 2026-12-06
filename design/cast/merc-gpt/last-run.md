@@ -1,12 +1,44 @@
-# UI art — 2026-12-06T03:24:58.985Z
+# UI art — 2026-12-06T03:30:43.952Z
 
-Seedream 5.0 Pro / 8枚 / 約13円
+Seedream 5.0 Pro / 40枚 / 約15円
 
-- ✅ cast-brother
-- ✅ cast-kani
-- ✅ cast-sapon
-- ✅ cast-sister
-- ✅ cmini-brother
-- ✅ cmini-kani
-- ✅ cmini-sapon
-- ❌ cmini-sister: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"29cdd8dc-a73d-4675-8f33-6b66c9101b3d"}]
+- ✅ bm-01-yellow
+- ✅ bm-02-blue
+- ✅ bm-02-pink
+- ✅ bm-02-purple
+- ✅ bm-03-orange
+- ✅ bm-04-black
+- ✅ bm-04-pink
+- ✅ bm-04-red
+- ✅ bm-04-white
+- ✅ bm-05-orange
+- ✅ bm-05-purple
+- ✅ bm-06-black
+- ✅ bm-07-orange
+- ✅ bm-09-black
+- ✅ bm-09-pink
+- ✅ bm-09-purple
+- ✅ bm-10-red
+- ✅ bm-10-sky
+- ✅ cmini2-bossg
+- ✅ cmini2-brother
+- ✅ cmini2-croco
+- ✅ cmini2-ebi
+- ✅ cmini2-freezy
+- ✅ cmini2-gari
+- ✅ cmini2-hatg
+- ✅ cmini2-hipokin
+- ✅ cmini2-ika
+- ✅ cmini2-kaiser
+- ✅ cmini2-kani
+- ✅ cmini2-kimorin
+- ✅ cmini2-longg
+- ✅ cmini2-mikie
+- ✅ cmini2-monban
+- ✅ cmini2-onimonk
+- ✅ cmini2-sapon
+- ✅ cmini2-shari
+- ✅ cmini2-sister
+- ✅ cmini2-uni
+- ❌ bm-08-orange: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"13a0af58-7515-4cba-a213-cae7e94eab4e"}]
+- ❌ cmini2-misako: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"c471e9fc-825d-4850-9360-bd584279188f"}]
