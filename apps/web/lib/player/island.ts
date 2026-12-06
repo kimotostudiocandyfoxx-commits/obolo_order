@@ -20,7 +20,7 @@ export function islandBackLabel(from: IslandFrom, playing: boolean): string {
 }
 
 /** the island page's camera on the way in / out (ms): the camera sails in on the island, and back out to the sea */
-export const ISLAND_ENTER_MS = 950;
+export const ISLAND_ENTER_MS = 1250;
 export const ISLAND_LEAVE_MS = 560;
 
 /**

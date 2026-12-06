@@ -113,7 +113,7 @@ export function Profile({
           {people.map((p) => (
             <button key={p.id} type="button" className={`${p.id === who.id ? s.cur : ''} ${p.rest ? s.rest : ''}`} onClick={() => onPick(p.id)} aria-current={p.id === who.id} data-rest={p.rest ? '1' : undefined}>
               {p.figure ? <img src={p.figure} alt="" draggable={false} /> : <i className={s.blank} />}
-              <FitText text={p.mine ? 'じぶん' : p.name} max={9} min={6} className={s.listName} />
+              <FitText text={p.mine ? 'じぶん' : p.name} max={9} min={7} className={s.listName} />
             </button>
           ))}
         </div>
@@ -147,7 +147,8 @@ export function Profile({
         )}
       </div>
       {g.hearts}
-      <GestureHint id="profile" text="下にスワイプで閉じる・ダブルタップで応援" top="calc(env(safe-area-inset-top) + 74px)" />
+      {/* below the top row (never over its names) */}
+      <GestureHint id="profile" text="下にスワイプで閉じる・ダブルタップで応援" top="calc(env(safe-area-inset-top) + 104px)" />
     </div>
   );
 }

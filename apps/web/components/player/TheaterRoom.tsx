@@ -15,6 +15,11 @@ import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons,
 import { RoomButtons } from "./RoomButtons";
 import { EndCard, FilmLeader, IdleScreen, LEADER_MS, PlaceholderPoster, SCREEN_KEYFRAMES } from "./TheaterScreen";
 import { GestureHint, useGestures } from "./useGestures";
+import { PooledMedia } from "./PooledMedia";
+import { installMediaPrimer } from "@/lib/player/mediaPool";
+
+// client 2026-12-06 (iPhone の音): the first tap on the page unlocks the theater's kept media elements for sound
+installMediaPrimer();
 
 /** client 2026-12-06: how the film shows — the leader on the room's screen, then the film over the whole screen, then out */
 type Stage = "leader" | "full" | "out";
@@ -169,8 +174,8 @@ export function TheaterRoom({
 
   // the film on the screen and its clock
   const src = useMemo(() => (now ? theaterOf(now.work, now.maker) : null), [now]);
-  const vid = useRef<HTMLVideoElement>(null);
-  const aud = useRef<HTMLAudioElement>(null);
+  const vid = useRef<HTMLMediaElement | null>(null);
+  const aud = useRef<HTMLMediaElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [sec, setSec] = useState(0);
   const [duration, setDuration] = useState<number | null>(null);
@@ -372,8 +377,8 @@ export function TheaterRoom({
   const media = {
     onPlay: () => setPlaying(true),
     onPause: () => setPlaying(false),
-    onTimeUpdate: (e: React.SyntheticEvent<HTMLMediaElement>) => setSec(e.currentTarget.currentTime),
-    onLoadedMetadata: (e: React.SyntheticEvent<HTMLMediaElement>) => Number.isFinite(e.currentTarget.duration) && setDuration(e.currentTarget.duration),
+    onTimeUpdate: (e: { currentTarget: HTMLMediaElement }) => setSec(e.currentTarget.currentTime),
+    onLoadedMetadata: (e: { currentTarget: HTMLMediaElement }) => Number.isFinite(e.currentTarget.duration) && setDuration(e.currentTarget.duration),
     onEnded: () => ended(),
     onError: () => ended(),
   };
@@ -613,12 +618,11 @@ export function TheaterRoom({
           {src.pic && <img src={src.pic} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-55 blur-2xl" draggable={false} />}
           {src.pic && <img src={src.pic} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: ready && src.video ? 0 : 1, transition: "opacity .4s" }} draggable={false} data-testid="theater-jacket" />}
           {src.video && (
-            <video
-              ref={vid}
+            <PooledMedia
+              kind="video"
+              mediaRef={vid}
               src={src.video}
               poster={src.pic ?? undefined}
-              preload="auto"
-              playsInline
               muted={src.loopVideo}
               loop={src.loopVideo}
               className="absolute inset-0 h-full w-full object-contain"
@@ -626,7 +630,7 @@ export function TheaterRoom({
               {...(src.audio ? { onError: () => undefined } : media)}
             />
           )}
-          {src.audio && <audio ref={aud} src={src.audio} preload="auto" {...media} />}
+          {src.audio && <PooledMedia kind="audio" mediaRef={aud} src={src.audio} {...media} />}
         </div>
       )}
 

@@ -570,8 +570,8 @@ export function MercuryPlayer() {
       )}
       {cheers.hearts}
       {/* client 2026-12-06: up in the sky, clear of the ship's rail and the DJ (upright: between the header and the disc;
-          sideways: in the song panel, between the maker's name and the lyrics) */}
-      <GestureHint id="mercury-player" text="下にスワイプで小さく・左右で次の曲・ダブルタップで応援" top={land ? "calc(env(safe-area-inset-top) + 116px)" : "calc(env(safe-area-inset-top) + 50px)"} compact />
+          sideways: across the top of the song panel, over the planet's label only — never the 〔島へ行く〕 button) */}
+      <GestureHint id="mercury-player" text="下にスワイプで小さく・左右で次の曲・ダブルタップで応援" top={land ? "calc(env(safe-area-inset-top) + 6px)" : "calc(env(safe-area-inset-top) + 50px)"} {...(land ? { left: `${Math.round(Math.max((trackW + size.w) / 2, size.w - 184))}px` } : {})} compact />
     </div>,
     document.body,
   );

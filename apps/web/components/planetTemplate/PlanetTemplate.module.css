@@ -802,6 +802,10 @@
   overflow-x: auto;
   scrollbar-width: none;
   min-width: 0;
+  /* client 2026-12-06: the row fades out softly at its edges (never a name cut hard at the screen edge) */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 26px), transparent 100%);
+  padding: 0 18px 0 6px;
 }
 .profList button {
   flex: 0 0 auto;
@@ -832,6 +836,15 @@
   width: 58px;
   line-height: 1.2;
   text-align: center;
+}
+/* sideways: wider places so long names stay readable (not shrunk to a few pixels) */
+@media (orientation: landscape) {
+  .profList button {
+    width: 68px;
+  }
+  .profList .listName {
+    width: 70px;
+  }
 }
 .profList button.cur {
   color: #fff;

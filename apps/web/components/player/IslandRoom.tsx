@@ -99,7 +99,8 @@ export function IslandRoom({
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
   }, []);
-  // leaving for the ship player (from === 'player'), the song goes on; otherwise leaving the island stops it
+  // leaving for the ship player (from === 'player') or for another island from the strip (client 2026-12-06), the song
+  // goes on; otherwise leaving the island stops it
   const keepSong = useRef(false);
   // (checked a moment later: React's dev double mount must not stop the song that was going on when the island opened)
   const alive = useRef(0);
@@ -241,7 +242,7 @@ export function IslandRoom({
           ...(land ? { WebkitMaskImage: "linear-gradient(90deg, #000 88%, transparent)", maskImage: "linear-gradient(90deg, #000 88%, transparent)" } : {}),
           // client 2026-12-06: arriving, the camera sails in from the sea on their boat at the dock; leaving, back out
           transformOrigin: `${px(lay.dock[0])}px ${py(lay.dock[1])}px`,
-          animation: phase === "in" ? `islandArrive ${ISLAND_ENTER_MS}ms cubic-bezier(.2,.75,.2,1) both` : phase === "out" ? `islandDepart ${ISLAND_LEAVE_MS}ms cubic-bezier(.55,0,.75,.4) both` : undefined,
+          animation: phase === "in" ? `islandArrive ${ISLAND_ENTER_MS}ms cubic-bezier(.42,0,.28,1) both` : phase === "out" ? `islandDepart ${ISLAND_LEAVE_MS}ms cubic-bezier(.55,0,.75,.4) both` : undefined,
         }}
         data-testid="island-area"
       >
@@ -402,7 +403,7 @@ export function IslandRoom({
           data-testid="island-strip"
         >
           {strip.people.map((p) => (
-            <button key={p.id} type="button" className={`flex w-[58px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="island-strip-person">
+            <button key={p.id} type="button" className={`flex w-[58px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => { if (p.id === personId) return; keepSong.current = true; strip.onPick(p.id); }} aria-current={p.id === personId} data-testid="island-strip-person">
               <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${glow}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
                 {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
               </span>
@@ -537,7 +538,7 @@ export function IslandRoom({
         @keyframes islandRise { from { transform: translateY(35%) scale(.55); opacity: 0 } to { transform: none; opacity: 1 } }
         @keyframes islandRipple { 0%,100% { transform: scaleY(-1) skewX(0deg) } 50% { transform: scaleY(-1) skewX(2deg) translateX(1%) } }
         @keyframes islandFade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
-        @keyframes islandArrive { 0% { transform: scale(.38) translateY(18%); opacity: 0; filter: blur(6px) brightness(.6) } 45% { opacity: 1 } 100% { transform: none; opacity: 1; filter: none } }
+        @keyframes islandArrive { 0% { transform: scale(.42) translateY(20%); opacity: 0; filter: blur(6px) brightness(.6) } 25% { opacity: 1 } 70% { transform: scale(.9) translateY(4%); filter: blur(1px) brightness(.9) } 100% { transform: none; opacity: 1; filter: none } }
         @keyframes islandDepart { from { transform: none; opacity: 1; filter: none } to { transform: scale(.45) translateY(16%); opacity: 0; filter: blur(5px) brightness(.6) } }
         @keyframes islandUiIn { from { opacity: 0 } to { opacity: 1 } }
         [data-testid="island-room"][data-phase="in"] > .island-ui { animation: islandUiIn .45s ${Math.round(ISLAND_ENTER_MS * 0.55)}ms both }
