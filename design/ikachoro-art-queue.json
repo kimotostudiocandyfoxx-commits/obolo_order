@@ -1,0 +1,308 @@
+{
+ "note": "依頼主 2026-12-06：いかチョロ（ムキムキの新デザイン・寿司モンのギャグ担当）だけ、各惑星で明らかに違う、存在感のある面白い乗り物・場所に。候補を描いて依頼主が選ぶ（アプリにはまだ入れない）。水星：ホームのミニ船（ななめ・ブース空っぽ、重ねる案）3案＋船の場面3案、ムキムキのちびキャラ2案。火星：光の円盤の代わりのギャグの乗り物3案。金星・海王星・冥王星・木星・天王星・土星の姿。実行：Actions の「UI art」を queue=design/ikachoro-art-queue.json。",
+ "dir": "../../../design/cast/ikachoro",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/ikachoro/costs.md",
+ "items": [
+  {
+   "id": "mini-shaker",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A brand-new mini DJ boat in the style of the reference picture, seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. A DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Same polished semi-realistic anime illustration style, detail and glowing night lights as the reference boat, but a completely DIFFERENT, one-off, funny design: the hull IS a giant translucent PROTEIN SHAKER BOTTLE lying on its side (screw lid as the bow, a measuring scale moulded in the plastic, creamy protein swirling inside and glowing), a big scoop as the figurehead, the DJ booth built from stacked protein tubs, little dumbbells as railing posts. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini-gym",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A brand-new mini DJ boat in the style of the reference picture, seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. A DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Same polished semi-realistic anime illustration style, detail and glowing night lights as the reference boat, but a completely DIFFERENT, one-off, funny design: a floating GYM barge: a squat rack and a bench press on the deck, dumbbell racks along the rails, a wall of mirrors at the stern, heavy chrome weight plates as round portholes and as the booth's sides, neon tube lights in hot pink and electric blue, rubber gym-floor deck. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini-stage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "A brand-new mini DJ boat in the style of the reference picture, seen from a clear THREE-QUARTER view: the whole boat rotated about 35 degrees so its BOW points to the LOWER-LEFT; we clearly see the front of the boat AND a good part of its long right side hull with strong perspective, camera slightly from above. A DJ booth (a box with two turntables on top) stands in the MIDDLE of the deck, rotated with the boat, its top surface with the turntables visible, its front panel facing the lower-left. Directly BEHIND the booth there is open empty deck space where a DJ would stand - leave that space EMPTY, nothing tall right behind the booth's centre. Nobody on the boat: no people, no characters, no animals. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Same polished semi-realistic anime illustration style, detail and glowing night lights as the reference boat, but a completely DIFFERENT, one-off, funny design: a BODYBUILDING CONTEST STAGE boat: a glossy black-and-gold posing stage as the deck, golden spotlights on stands pointing at the booth, red velvet curtains at the stern, a huge golden trophy of a flexing squid as the figurehead, gold laurel trims, the DJ booth shaped like a winner's podium. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-layer/lay-01-red.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "chibi-flex",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style of the SECOND reference picture (the same cute polished anime chibi look and outline), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. Full body, centred, standing upright, facing the viewer. A double-biceps pose: both arms raised and flexed, tentacles spread. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "chibi-shaker",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style of the SECOND reference picture (the same cute polished anime chibi look and outline), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. Full body, centred, standing upright, facing the viewer. One arm raised high holding a protein shaker, the other arm flexing. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "ship-shaker",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw a tall night-sea scene in the very same style as the reference ship scene (the same polished semi-realistic anime key-art look, aurora, full moon, calm glittering night sea, the ship seen from the front-left, lit by its own lights). The UPPER 40% of the picture is OPEN night sky with nothing in it (a glowing round record will float there later). In the lower part, on the sea, a big ONE-OFF FUNNY ship that is clearly unlike any ordinary ship: a giant PROTEIN SHAKER BOTTLE ship lying on its side on the water, translucent plastic hull with creamy protein glowing inside, the screw lid as the bow, a measuring scale moulded in the side, a huge scoop as the figurehead, a wake of protein-powder foam. On the front deck, behind a DJ booth, stands いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. He DJs with one hand on the turntable while flexing the other huge bicep at the viewer, dead serious. He is clearly visible, about one fifth of the picture height. No other people. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    864,
+    1296
+   ],
+   "refs": [
+    "design/cast/merc-gpt/ship-04-sky.jpg",
+    "apps/web/public/planets/mercury-ship/dj-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "ship-gym",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw a tall night-sea scene in the very same style as the reference ship scene (the same polished semi-realistic anime key-art look, aurora, full moon, calm glittering night sea, the ship seen from the front-left, lit by its own lights). The UPPER 40% of the picture is OPEN night sky with nothing in it (a glowing round record will float there later). In the lower part, on the sea, a big ONE-OFF FUNNY ship that is clearly unlike any ordinary ship: a floating GYM ship: squat racks, a bench press and dumbbell racks on deck, a wall of mirrors, chrome weight plates as portholes and paddle wheels, neon pink and blue gym lights reflected on the sea. On the front deck, behind a DJ booth, stands いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. He DJs with one hand on the turntable while flexing the other huge bicep at the viewer, dead serious. He is clearly visible, about one fifth of the picture height. No other people. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    864,
+    1296
+   ],
+   "refs": [
+    "design/cast/merc-gpt/ship-04-sky.jpg",
+    "apps/web/public/planets/mercury-ship/dj-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "ship-stage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw a tall night-sea scene in the very same style as the reference ship scene (the same polished semi-realistic anime key-art look, aurora, full moon, calm glittering night sea, the ship seen from the front-left, lit by its own lights). The UPPER 40% of the picture is OPEN night sky with nothing in it (a glowing round record will float there later). In the lower part, on the sea, a big ONE-OFF FUNNY ship that is clearly unlike any ordinary ship: a BODYBUILDING CONTEST STAGE ship: black-and-gold posing stage deck, golden spotlights sweeping the sky, red velvet curtains, a giant golden flexing-squid trophy as the figurehead, gold laurel trims. On the front deck, behind a DJ booth, stands いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. He DJs with one hand on the turntable while flexing the other huge bicep at the viewer, dead serious. He is clearly visible, about one fifth of the picture height. No other people. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    864,
+    1296
+   ],
+   "refs": [
+    "design/cast/merc-gpt/ship-04-sky.jpg",
+    "apps/web/public/planets/mercury-ship/dj-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "rider-plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a heroic performer RIDING through the air in the polished semi-realistic style of the reference. CAMERA: a dramatic WORM'S-EYE VIEW from below, looking steeply UP (about 30-40 degrees), strong upward perspective, the figure TOWERING heroically against the sky, three-quarter view. Instead of the usual thin glowing glass disc, his ride is a one-off GAG: a GIANT translucent glowing BARBELL WEIGHT PLATE (round, with the centre hole and raised rim, glowing white light from its edge and from beneath) floating flat like a disc; he stands on it in a double-biceps pose. Full body and the whole ride in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film quality, rich painterly lighting, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/dj-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "rider-barbell",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a heroic performer RIDING through the air in the polished semi-realistic style of the reference. CAMERA: a dramatic WORM'S-EYE VIEW from below, looking steeply UP (about 30-40 degrees), strong upward perspective, the figure TOWERING heroically against the sky, three-quarter view. Instead of the usual thin glowing glass disc, his ride is a one-off GAG: a long translucent glowing BARBELL with huge glowing weight plates at both ends, flying like a hoverboard; he stands on the bar surfing it, one arm flexing, tentacles flowing in the wind. Full body and the whole ride in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film quality, rich painterly lighting, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/dj-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "rider-shaker",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a heroic performer RIDING through the air in the polished semi-realistic style of the reference. CAMERA: a dramatic WORM'S-EYE VIEW from below, looking steeply UP (about 30-40 degrees), strong upward perspective, the figure TOWERING heroically against the sky, three-quarter view. Instead of the usual thin glowing glass disc, his ride is a one-off GAG: the glowing translucent round LID of a giant protein shaker as a flying disc, a trail of sparkling protein powder streaming behind it like a comet; he stands on it shaking a matching protein shaker overhead. Full body and the whole ride in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film quality, rich painterly lighting, NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/dj-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "fig-venus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style and the composition of the SECOND reference picture (the same cute polished anime chibi look, the same size in frame), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. The scene: instead of a normal radio desk on a cloud, he BENCH-PRESSES the whole radio desk (microphone and all) lying on a weight bench that stands on the little cloud, still talking into the microphone. The whole thing centred with space around it, on a plain flat light grey background, no shadow, no floor. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-venus-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "fig-neptune",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style and the composition of the SECOND reference picture (the same cute polished anime chibi look, the same size in frame), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. The scene: inside the floating soap bubble he runs in a HAMSTER WHEEL while gripping a game controller like a dumbbell, sweat drops flying, dead serious. The whole thing centred with space around it, on a plain flat light grey background, no shadow, no floor. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-neptune-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "fig-pluto",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style and the composition of the SECOND reference picture (the same cute polished anime chibi look, the same size in frame), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. The scene: he reads a giant open book while doing one-arm BICEP CURLS with it, the book as the dumbbell, glowing letters and notes floating out. The whole thing centred with space around it, on a plain flat light grey background, no shadow, no floor. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-pluto-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "fig-jupiter",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style and the composition of the SECOND reference picture (the same cute polished anime chibi look, the same size in frame), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. The scene: two TINY delicate butterfly wings on his huge muscular back, proudly holding a framed painting of himself flexing. The whole thing centred with space around it, on a plain flat light grey background, no shadow, no floor. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-jupiter-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "fig-uranus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style and the composition of the SECOND reference picture (the same cute polished anime chibi look, the same size in frame), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. The scene: a bunch of balloons shaped like DUMBBELLS lifting him up; he holds a souvenir T-shirt that his muscles have torn open. The whole thing centred with space around it, on a plain flat light grey background, no shadow, no floor. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-uranus-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "fig-saturn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style and the composition of the SECOND reference picture (the same cute polished anime chibi look, the same size in frame), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. The scene: he is curled up into a round smooth white ball like the reference (the rolling kororin ball form), but with two huge flexing arms and a six-pack bulging out of the ball, stern eyes. The whole thing centred with space around it, on a plain flat light grey background, no shadow, no floor. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-saturn-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  }
+ ]
+}
