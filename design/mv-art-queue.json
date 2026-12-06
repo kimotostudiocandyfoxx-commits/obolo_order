@@ -42156,40 +42156,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. HIGH AERIAL DRONE SHOT at blue-hour night looking down on a vast traditional Japanese estate inside an ordinary suburban town: the long lit wooden mansion with tiled roofs, a huge garden with a large koi pond, a small arched red bridge, pines and stone lanterns; one tiny woman in a black sparkling jacket standing on the red bridge. White walls around the estate, small ordinary houses outside. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
-      "id": "mikiemv/d/op3-g06-drillstep",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/bg-est-pond-night.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE CLOSE-UP at ground level: a huge stepped conical gunmetal drill (worn as a prosthetic leg, coming down from a bare shin under a black rose-print skirt hem) landing heavily on a flat stepping stone beside the koi pond at night, water droplets splashing, koi scattering, garden lights. Only the drill leg is in frame, no other feet, no hands. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c4b-feet",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE CLOSE-UP at road level, side view: running feet pounding the asphalt of a town street in the morning: a huge conical gunmetal drill leg and one white sneaker in the middle, flanked by the legs of schoolgirls in navy socks and brown loafers mid-stride, dust and speed lines, bright early-morning sunlight, crisp long shadows, fresh blue sky. Legs only, no faces, no hands. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
-    },
-    {
       "id": "mikiemv/d/op3-c9-face",
       "model": "runware:400@4",
       "w": 1024,
@@ -42303,6 +42269,42 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. DRAMATIC LOW-ANGLE FULL BODY SHOT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; her RIGHT leg ends below the knee directly in the huge drill, there is NO shoe and NO foot on the right leg; only the LEFT foot wears a white sneaker) striking a bold party pose on the wooden veranda at night, the gatling raised high to the sky, the hook on her hip, paper lanterns glowing over the koi pond garden, confetti and sparkles in the air. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
+      "id": "mikiemv/d/op3-g06-drillstep",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
+        "design/mv-art/out/mikiemv/d/bg-est-pond-night.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE CLOSE-UP at ground level beside the koi pond at night: only her lower legs are in frame under a black rose-print skirt hem: a huge stepped conical gunmetal drill with its POINT facing DOWN and its wide top attached directly to the end of her bare right shin (a prosthetic leg: no foot, no shoe on that leg) stabbing down onto a flat stepping stone with a splash, her LEFT foot in a white high-top sneaker on the stone behind, koi scattering in the water, garden lights. No faces, no hands. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op3-c4b-feet",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE CLOSE-UP at road level, FRONT VIEW, running toward the camera on a town street in the morning: in the centre, MIKIE's lower legs under a floral skirt hem: a huge stepped conical gunmetal drill with its POINT facing DOWN and its wide top attached directly to the end of her bare right shin (a prosthetic leg: no foot, no shoe on that leg) pounding the asphalt with sparks and dust, and her LEFT foot in a white high-top sneaker; on both sides the running legs of schoolgirls in grey plaid skirts, navy socks and brown loafers, bright early-morning sunlight, crisp long shadows, fresh blue sky. Legs only, no faces, no hands. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
       "id": "mikiemv/d/op3-c10-aerial",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2048,
@@ -42318,20 +42320,17 @@
         "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-gate.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. HIGH AERIAL DRONE SHOT looking down at the front gate of a Japanese high school in an ordinary town in the morning: cherry trees in bloom along the wall, the school building and sports ground beyond; at the gate, tiny figures: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) standing with arms folded and two schoolgirls beside her, a teacher by the gate. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN BIRD'S-EYE DRONE SHOT from thirty metres above, looking straight down at the front gate of a Japanese high school in an ordinary town in the morning: rows of pink cherry trees along the school wall, the sports ground; at the gate, three tiny figures seen from above with long morning shadows: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) in the middle with arms folded and two schoolgirls in navy blazers beside her. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     }
   ],
-  "redo": [],
-  "only": [
-    "mikiemv/d/op3-g00-aerial",
+  "redo": [
     "mikiemv/d/op3-g06-drillstep",
     "mikiemv/d/op3-c4b-feet",
-    "mikiemv/d/op3-c9-face",
-    "mikiemv/d/op3-g01-gate",
-    "mikiemv/d/op3-g07-snow",
-    "mikiemv/d/op3-g08-bench",
-    "mikiemv/d/op3-g10-rock",
-    "mikiemv/d/op3-g12-party",
+    "mikiemv/d/op3-c10-aerial"
+  ],
+  "only": [
+    "mikiemv/d/op3-g06-drillstep",
+    "mikiemv/d/op3-c4b-feet",
     "mikiemv/d/op3-c10-aerial"
   ]
 }
