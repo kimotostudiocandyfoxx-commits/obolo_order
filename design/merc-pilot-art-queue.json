@@ -1,0 +1,249 @@
+{
+ "note": "依頼主 2026-12-06：水星ホームのミニ船の試し（ななめの船 2種 × キャラ6人、klein と Flash+特徴メモの比較）。",
+ "dir": "../../../design/cast/merc-pilot",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/merc-pilot/costs.md",
+ "items": [
+  {
+   "id": "ang-01-red",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a three-quarter view: the whole boat turned about 30 degrees to the LEFT, its bow pointing toward the lower-left, so we see its front and its right side with depth and perspective, slightly from above. The DJ booth on the front deck, its front panel still readable (turned only slightly), EMPTY - nobody on the boat. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No people, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/mini2-01-red.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "ang-09-pink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw THIS exact mini DJ boat (the reference picture): the very same design, hull shape, ornaments, lanterns, lights, colours, gold trims and the same polished semi-realistic anime illustration style and detail - but seen from a three-quarter view: the whole boat turned about 30 degrees to the LEFT, its bow pointing toward the lower-left, so we see its front and its right side with depth and perspective, slightly from above. The DJ booth on the front deck, its front panel still readable (turned only slightly), EMPTY - nobody on the boat. The WHOLE boat centred with a clear margin on every side, about 80% of the picture width. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No people, no text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/cast/merc-gpt/bm-09-pink.jpg"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "k-bossg",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture) EXACTLY as it is: the same species, creature or body (an animal, a sushi, an object stays the same thing), the same face, hair, clothes, accessories and colours. Do NOT add a hood, animal ears or sunglasses it does not have, and do not remove the ones it has. Draw it as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), FACING THE VIEWER, both hands on the turntables; the booth in front of it with its front panel facing the camera. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-01-red.jpg",
+    "apps/web/public/planets/sample/chibi-bossg.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "f-bossg",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw the character of the SECOND reference picture EXACTLY as it is - a GORILLA - an animal, NOT a human: black gorilla fur, a gorilla face with a big brow and muzzle, thick gold chains. NO human face, NO human hair, NO human skin. Keep its species, face, eyes, accessories, clothes and colours exactly. Draw it as a cute deformed chibi DJ (big head, small body) standing BEHIND the DJ booth of the mini boat of the FIRST reference picture (keep the boat exactly: the same shape, three-quarter angle turned to the left, motifs, colours and lights). The character's body turned slightly with the boat, its face toward the viewer, both hands on the turntables. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-01-red.jpg",
+    "apps/web/public/planets/sample/chibi-bossg.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "k-monban",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture) EXACTLY as it is: the same species, creature or body (an animal, a sushi, an object stays the same thing), the same face, hair, clothes, accessories and colours. Do NOT add a hood, animal ears or sunglasses it does not have, and do not remove the ones it has. Draw it as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), FACING THE VIEWER, both hands on the turntables; the booth in front of it with its front panel facing the camera. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-01-red.jpg",
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "f-monban",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw the character of the SECOND reference picture EXACTLY as it is - a hooded figure whose whole face is hidden in a deep black hood: EXACTLY ONE big golden eye in the middle of the face (a cyclops), a black cloth mask over the lower face. NEVER two eyes, NO human face, NO mouth visible. Keep its species, face, eyes, accessories, clothes and colours exactly. Draw it as a cute deformed chibi DJ (big head, small body) standing BEHIND the DJ booth of the mini boat of the FIRST reference picture (keep the boat exactly: the same shape, three-quarter angle turned to the left, motifs, colours and lights). The character's body turned slightly with the boat, its face toward the viewer, both hands on the turntables. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-01-red.jpg",
+    "apps/web/public/planets/sample/chibi-monban.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "k-hipokin",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture) EXACTLY as it is: the same species, creature or body (an animal, a sushi, an object stays the same thing), the same face, hair, clothes, accessories and colours. Do NOT add a hood, animal ears or sunglasses it does not have, and do not remove the ones it has. Draw it as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), FACING THE VIEWER, both hands on the turntables; the booth in front of it with its front panel facing the camera. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-01-red.jpg",
+    "apps/web/public/planets/sample/chibi-hipokin.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "f-hipokin",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw the character of the SECOND reference picture EXACTLY as it is - a HIPPOPOTAMUS - an animal, NOT a human: a grey-purple hippo head with a big wide snout, small round ears and nostrils, wearing a black suit and tie. NO human face, NO human hair. Keep its species, face, eyes, accessories, clothes and colours exactly. Draw it as a cute deformed chibi DJ (big head, small body) standing BEHIND the DJ booth of the mini boat of the FIRST reference picture (keep the boat exactly: the same shape, three-quarter angle turned to the left, motifs, colours and lights). The character's body turned slightly with the boat, its face toward the viewer, both hands on the turntables. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-01-red.jpg",
+    "apps/web/public/planets/sample/chibi-hipokin.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "k-mikie",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture) EXACTLY as it is: the same species, creature or body (an animal, a sushi, an object stays the same thing), the same face, hair, clothes, accessories and colours. Do NOT add a hood, animal ears or sunglasses it does not have, and do not remove the ones it has. Draw it as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), FACING THE VIEWER, both hands on the turntables; the booth in front of it with its front panel facing the camera. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-09-pink.jpg",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "f-mikie",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw the character of the SECOND reference picture EXACTLY as it is - a small woman with a black bob haircut wearing ROUND BLACK SUNGLASSES that always cover her eyes, a hot-pink blouse and a floral skirt. The sunglasses MUST be on. Keep its species, face, eyes, accessories, clothes and colours exactly. Draw it as a cute deformed chibi DJ (big head, small body) standing BEHIND the DJ booth of the mini boat of the FIRST reference picture (keep the boat exactly: the same shape, three-quarter angle turned to the left, motifs, colours and lights). The character's body turned slightly with the boat, its face toward the viewer, both hands on the turntables. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-09-pink.jpg",
+    "apps/web/public/planets/sample/chibi-mikie.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "k-misako",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture) EXACTLY as it is: the same species, creature or body (an animal, a sushi, an object stays the same thing), the same face, hair, clothes, accessories and colours. Do NOT add a hood, animal ears or sunglasses it does not have, and do not remove the ones it has. Draw it as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), FACING THE VIEWER, both hands on the turntables; the booth in front of it with its front panel facing the camera. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-09-pink.jpg",
+    "apps/web/public/planets/sample/chibi-misako.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "f-misako",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw the character of the SECOND reference picture EXACTLY as it is - a small elderly woman with a black hair bun wearing BLACK SUNGLASSES with gold rims that always cover her eyes, a burgundy long coat and pearl necklaces. The sunglasses MUST be on. Keep its species, face, eyes, accessories, clothes and colours exactly. Draw it as a cute deformed chibi DJ (big head, small body) standing BEHIND the DJ booth of the mini boat of the FIRST reference picture (keep the boat exactly: the same shape, three-quarter angle turned to the left, motifs, colours and lights). The character's body turned slightly with the boat, its face toward the viewer, both hands on the turntables. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-09-pink.jpg",
+    "apps/web/public/planets/sample/chibi-misako.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "k-freezy",
+   "model": "runware:400@4",
+   "prompt": "Draw THIS character (the SECOND reference picture) EXACTLY as it is: the same species, creature or body (an animal, a sushi, an object stays the same thing), the same face, hair, clothes, accessories and colours. Do NOT add a hood, animal ears or sunglasses it does not have, and do not remove the ones it has. Draw it as a cute chibi DJ standing BEHIND the DJ booth of THIS mini boat (the FIRST reference picture: keep the boat exactly the same shape, motifs, colours and lights), FACING THE VIEWER, both hands on the turntables; the booth in front of it with its front panel facing the camera. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow, NO glow on the background. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-09-pink.jpg",
+    "apps/web/public/planets/sample/chibi-freezy.webp"
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "f-freezy",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Draw the character of the SECOND reference picture EXACTLY as it is - a MONSTER, NOT a human: its body is a tall wooden box covered in paper talisman charms, with THREE yellow eyes and a big black curled moustache on the box front, long shaggy black hair around it, small grey-green arms. NO human face. Keep its species, face, eyes, accessories, clothes and colours exactly. Draw it as a cute deformed chibi DJ (big head, small body) standing BEHIND the DJ booth of the mini boat of the FIRST reference picture (keep the boat exactly: the same shape, three-quarter angle turned to the left, motifs, colours and lights). The character's body turned slightly with the boat, its face toward the viewer, both hands on the turntables. The character big and cute - about half the height of the whole picture - the boat only a little bigger. Sharp clean edges, sharp details. The WHOLE boat centred with a clear margin on every side. Alone on a plain flat light-grey background (#C8C8C8): NO water, NO sea, NO sky, NO reflection, NO shadow. No text, no letters, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/cast/merc-pilot/ang-09-pink.jpg",
+    "apps/web/public/planets/sample/chibi-freezy.webp"
+   ],
+   "always": false,
+   "cut": true
+  }
+ ]
+}
