@@ -47,6 +47,12 @@ let audio: HTMLAudioElement | null = null;
 let load: Load | null = null;
 /** the home's way to open a maker's profile (a tap on the DJ or the name, client 2026-12-04) */
 let profile: ((personId: string) => void) | null = null;
+/**
+ * client 2026-12-06 (水星の島への行き方): where the island page was opened from — 'player' (〔〇〇の島へ行く〕 / the DJ
+ * tapped in the ship player: its ← reads 〔← 船にもどる〕 and brings the player back with the song going on) or null
+ * (the home's name tag: 〔← 水星の海へ〕)
+ */
+let islandFrom: "player" | null = null;
 let token = 0;
 const cache = new Map<string, Promise<PlanetSongView | null>>();
 
@@ -128,9 +134,13 @@ export const radio = {
   /** the maker's profile: the player closes (the song goes on under the mini-bar) and the profile opens */
   profile(personId: string) {
     if (!profile) return;
+    islandFrom = "player";
     set({ open: false });
     profile(personId);
   },
+  /** where the island page came from (see islandFrom) */
+  islandFrom: (): "player" | null => islandFrom,
+  setIslandFrom: (v: "player" | null) => void (islandFrom = v),
   canOpenProfile: () => !!profile,
   prev() {
     if (!prevGoesBack(state.sec)) return radio.seek(0);

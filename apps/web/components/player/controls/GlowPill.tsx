@@ -10,9 +10,9 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MAGIC_ROUND, tint } from './index';
 
-export type PillIcon = 'theater' | 'radio' | 'game' | 'book';
+export type PillIcon = 'theater' | 'radio' | 'game' | 'book' | 'island';
 
-/** the small drawn icons (no emoji): a clapperboard, a radio, a game pad, an open book */
+/** the small drawn icons (no emoji): a clapperboard, a radio, a game pad, an open book, an island with a palm (水星) */
 export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }) {
   const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   if (kind === 'theater')
@@ -31,6 +31,15 @@ export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }
         <path d="m7 8.5 9-5" />
         <circle cx="15.5" cy="14.5" r="3" />
         <path d="M6.5 12.5h4M6.5 15.5h4M6.5 18h2.5" />
+      </svg>
+    );
+  if (kind === 'island')
+    return (
+      <svg {...p} data-icon="island">
+        <path d="M4 17.5c2.6-2.4 5.4-3.5 8-3.5s5.4 1.1 8 3.5" />
+        <path d="M2.5 20.5c1.2-.8 2.3-.8 3.5 0s2.3.8 3.5 0 2.3-.8 3.5 0 2.3.8 3.5 0 2.3-.8 3.5 0" />
+        <path d="M12.5 14.2c-.2-3.4.4-6.1 1.8-8.2" />
+        <path d="M14.3 6c-1.6-1.5-3.8-1.7-5.6-.6 1.9.1 3.6.6 5.6.6zM14.3 6c1.2-1.7 3.4-2.3 5.4-1.4-1.9.4-3.6.8-5.4 1.4zM14.3 6c-.6 2-2.3 3.3-4.3 3.6 1.2-1.4 2.6-2.6 4.3-3.6zM14.3 6c1.9.5 3.1 2.2 3.2 4.2-1.1-1.5-2-2.9-3.2-4.2z" />
       </svg>
     );
   if (kind === 'game')
@@ -57,6 +66,7 @@ export function GlowPill({
   color,
   icon,
   ghost = false,
+  compact = false,
   onPress,
   testId,
 }: {
@@ -64,12 +74,14 @@ export function GlowPill({
   color: string;
   icon?: ReactNode;
   ghost?: boolean;
+  /** the main pill a size smaller (44 px), for a place with little room (水星の船のプレイヤー's 〔〇〇の島へ行く〕) */
+  compact?: boolean;
   onPress: () => void;
   testId?: string;
 }) {
   const [bursts, setBursts] = useState<Burst[]>([]);
   const n = useRef(0);
-  const h = ghost ? 44 : 56;
+  const h = ghost || compact ? 44 : 56;
   const st: CSSProperties = ghost
     ? {
         height: h,
@@ -89,10 +101,11 @@ export function GlowPill({
         '--glow-a': tint(color, 0.55),
         '--glow-b': tint(color, 0.45),
         height: h,
-        minWidth: 224,
-        padding: '0 30px 0 24px',
+        minWidth: compact ? 0 : 224,
+        maxWidth: '100%',
+        padding: compact ? '0 22px 0 16px' : '0 30px 0 24px',
         color: '#fff',
-        font: `800 17px/1 ${MAGIC_ROUND}`,
+        font: `800 ${compact ? 15 : 17}px/1 ${MAGIC_ROUND}`,
         letterSpacing: '.08em',
         background: `linear-gradient(180deg, rgba(255,255,255,.3) 0%, ${tint(color, 0.58)} 50%, ${tint(color, 0.36)} 100%), rgba(14,10,32,.5)`,
         border: `1px solid ${tint(color, 0.95)}`,

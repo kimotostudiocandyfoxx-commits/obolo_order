@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { SHIP_SCENES, shipParts } from "@obolo/shared";
-import { ISLAND_DEFAULT, ISLAND_LAYOUTS, focusAfterDrag, islandBox, islandLayoutOf, islandZoom, islandPicture, isSwipeDown, pierFront, pierLength, pierPoint, recordAt, RECORD_STEP } from "./island";
+import { ISLAND_DEFAULT, ISLAND_LAYOUTS, focusAfterDrag, islandBackLabel, islandBox, islandLabel, islandLayoutOf, islandZoom, islandPicture, isSwipeDown, pierFront, pierLength, pierPoint, recordAt, RECORD_STEP } from "./island";
+
+describe("island navigation (client 2026-12-06)", () => {
+  it("names the player's island button after the maker, your own as じぶん", () => {
+    expect(islandLabel({ name: "MIKIE⭐︎DRILL", rel: "stranger" })).toBe("MIKIE⭐︎DRILLの島へ行く");
+    expect(islandLabel({ name: "ねお", rel: "own" })).toBe("じぶんの島へ行く");
+  });
+  it("writes where ← goes", () => {
+    expect(islandBackLabel("home", false)).toBe("← 水星の海へ");
+    expect(islandBackLabel("home", true)).toBe("← 島にもどる");
+    expect(islandBackLabel("player", false)).toBe("← 船にもどる");
+    expect(islandBackLabel("player", true)).toBe("← 船にもどる");
+  });
+});
 
 const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, ((a.y - b.y) * 16) / 9);
 

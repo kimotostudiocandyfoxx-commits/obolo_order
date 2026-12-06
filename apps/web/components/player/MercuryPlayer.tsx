@@ -21,6 +21,8 @@ import { TRACK_SETTLE_MS, TRACK_SPACING, dragOutcome, easeOut, rubber, slideAt, 
 import { DISC_SETTLE_MS, settleAt, spinOn } from "@/lib/player/disc";
 import { SHIP_KEYFRAMES } from "./ShipArt";
 import { CONTROL_KEYFRAMES, GlowProgress, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
+import { GlowPill, PillGlyph } from "./controls/GlowPill";
+import { islandLabel } from "@/lib/player/island";
 
 /**
  * Client 2026-12-05 (水星, decided: sail-less, painted with the sea, the jacket as a round record): the song player. The
@@ -480,6 +482,20 @@ export function MercuryPlayer() {
       >
         {q.maker.name}
       </button>
+      {/* client 2026-12-06 (水星の島への行き方): 〔〇〇の島へ行く〕 under the DJ's name — the player steps aside (the song goes
+          on under the mini-bar) and their island opens; its ← reads 〔← 船にもどる〕 */}
+      {canProfile && (
+        <div className="mt-2 flex justify-center">
+          <GlowPill
+            compact
+            label={islandLabel(q.maker)}
+            color={color}
+            icon={<PillGlyph kind="island" size={18} />}
+            onPress={() => radio.profile(q.maker.id)}
+            testId="mercury-island"
+          />
+        </div>
+      )}
     </div>
   );
   const sea = (

@@ -232,20 +232,65 @@
   cursor: default;
   filter: none;
 }
-.crowd .fig.nmLayer[data-row='0'] .nm {
-  display: none;
+/* client 2026-12-06: every boat has its tag — the back row's too (smaller), never hidden */
+.crowd .fig.nmLayer .nmRide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 .crowd .fig.nmLayer .nm,
+.crowd .fig.nmLayer[data-row='0'] .nm,
 .crowd .fig.nmLayer[data-row='2'] .nm {
-  top: 118px;
+  display: block;
+  top: var(--tag-top, 92px);
   padding: 1px 7px 2px;
   border-radius: 999px;
   background: rgba(6, 12, 30, 0.62);
-  font: 900 11px/1.2 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
+  font: 900 12px/1.2 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
   color: #fff;
 }
+/* the tag rides its boat's scale (back 0.6×, front 1.25×): larger type at the back so every name reads at ~10 px or more */
+.crowd .fig.nmLayer[data-row='0'] .nm {
+  font-size: 17px;
+  /* the back row: over its boat, on the open sea (under it a nearer boat's DJ would be covered) */
+  top: -64px;
+}
+/* a phone turned sideways: the back row stands clear of the others — its tag on its own hull like the rest */
+@media (orientation: landscape) and (min-aspect-ratio: 6/5) {
+  .crowd .fig.nmLayer[data-row='0'] .nm {
+    top: var(--tag-top, 92px);
+  }
+}
 .crowd .fig.nmLayer[data-row='2'] .nm {
-  font-size: 10px;
+  font-size: 11px;
+}
+/* client 2026-12-06 (水星の島への行き方): the tag is a button — a small island mark before the name, a tap goes to the island */
+.crowd .fig.nmLayer .nm.nmTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)), rgba(6, 12, 30, 0.66);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a bigger touch area than the tag itself (44 px tall) */
+.crowd .fig.nmLayer .nm.nmTag::before {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+.crowd .fig.nmLayer .nm.nmTag:active {
+  transform: translateX(-50%) scale(0.94);
+}
+.nmMark {
+  display: inline-flex;
+  color: #bfe9ff;
+  filter: drop-shadow(0 0 3px rgba(140, 210, 255, 0.9));
 }
 .fig[data-motion='sail'][data-row='2'] .nm {
   font-size: 8px;

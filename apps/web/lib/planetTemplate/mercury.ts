@@ -134,15 +134,17 @@ export const HARBOUR_MAX = HARBOUR_SPOTS.length;
  * client 2026-12-06: a phone turned sideways — the same eight places (same rows, same order), spread over the wide sea
  * so the boats can stay big: the back row between the front ones, the middle row out to the sides
  */
+// client 2026-12-06 (fix): the back row stood behind the front and middle boats (only their masts showed) — now three
+// clear bands: the back row high on the sea, the middle row in the gaps of the front row, the front row at the bottom
 export const HARBOUR_SPOTS_WIDE: readonly HarbourSpot[] = [
-  [0.5, 0.74, 0.85, 1],
-  [0.3, 0.905, 1.25, 2],
-  [0.7, 0.905, 1.25, 2],
-  [0.3, 0.5, 0.6, 0],
-  [0.5, 0.5, 0.6, 0],
-  [0.1, 0.74, 0.85, 1],
-  [0.9, 0.74, 0.85, 1],
-  [0.7, 0.5, 0.6, 0],
+  [0.5, 0.72, 0.85, 1],
+  [0.3, 0.9, 1.25, 2],
+  [0.7, 0.9, 1.25, 2],
+  [0.3, 0.42, 0.6, 0],
+  [0.5, 0.42, 0.6, 0],
+  [0.1, 0.72, 0.85, 1],
+  [0.9, 0.72, 0.85, 1],
+  [0.7, 0.42, 0.6, 0],
 ];
 const wide = (W: number, H: number) => W / H > 1.2;
 const spotsOf = (W: number, H: number) => (wide(W, H) ? HARBOUR_SPOTS_WIDE : HARBOUR_SPOTS);
@@ -152,7 +154,7 @@ const FIG_W = 104;
 export const HARBOUR_MINI_SCALE = 1.75;
 const MINI_W = FIG_W * HARBOUR_MINI_SCALE;
 /** the screen the spots were laid out for; other screens scale the boats (a landscape phone: smaller, never tiny) */
-export const harbourScale = (W: number, H: number): number => (wide(W, H) ? clamp(H / 410, 0.5, 1.25) : clamp(Math.min(W / 390, H / 844), 0.5, 1.25));
+export const harbourScale = (W: number, H: number): number => (wide(W, H) ? clamp(Math.min(H / 460, W / 990), 0.5, 1.25) : clamp(Math.min(W / 390, H / 844), 0.5, 1.25));
 /** a spot's body (centre y in px) for its boat's bottom: the mini's bottom sits 68 px under the centre, scaled about y + 8 */
 export function harbourPlace(slot: number, W: number, H: number): { x: number; y: number; size: number; row: 0 | 1 | 2 } {
   const [x, bottom, size0, row] = spotsOf(W, H)[((slot % HARBOUR_MAX) + HARBOUR_MAX) % HARBOUR_MAX];
