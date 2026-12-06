@@ -30,6 +30,8 @@ SKY = 'sky-a'
 # the residents' rider names in the app (MISAKO⭐︎ and the cast keys of lib/player/marsRoom.ts)
 RIDER_STORED = (512, 768)
 ROOM_STORED = (720, 1280)
+# screens the measuring misreads (dark pillars beside the screen), measured by eye: [cx, cy, side]
+SCREEN_FIX = {'e-green': [0.5, 0.28, 0.57]}
 
 # the disc restore: the part of the picture below this share of the height, the grey difference it starts at and spans
 LOWER, LO, SPAN = 0.45, 16.0, 46.0
@@ -191,7 +193,7 @@ def main() -> None:
     for jpg in sorted(SRC.glob('room-*.jpg')):
         k = jpg.stem.removeprefix('room-')
         Image.open(jpg).convert('RGB').resize(ROOM_STORED, Image.LANCZOS).save(PUB / f'mars-room/room-{k}.webp', quality=84, method=6)
-        layouts[k] = measure_screen(jpg)
+        layouts[k] = SCREEN_FIX.get(k) or measure_screen(jpg)
     out = ROOT / 'apps/web/lib/player/marsRoomScreens.json'
     out.write_text('{\n' + ',\n'.join(f'  "{k}": {json.dumps(v)}' for k, v in sorted(layouts.items())) + '\n}\n')
     print(len(layouts), 'rooms;', len(list(SRC.glob('rider-*.png'))), 'riders')
