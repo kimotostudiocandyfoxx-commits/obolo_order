@@ -66,6 +66,22 @@ export function useFullscreen(root: RefObject<HTMLElement | null>, on: boolean, 
   }, []);
 }
 
+/**
+ * Client 2026-12-06 (iPad): how much bigger the stage's cards and controls are drawn on a large screen — 1 on every
+ * phone (short side up to 560px: Mars on a phone stays exactly as it was), growing with the short side up to 1.5.
+ */
+export const stageScale = (w: number, h: number) => Math.min(1.5, Math.max(1, Math.min(w, h) / 560));
+export function useStageScale(): number {
+  const [k, setK] = useState(1);
+  useEffect(() => {
+    const f = () => setK(stageScale(window.innerWidth, window.innerHeight));
+    f();
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, []);
+  return k;
+}
+
 /** the thin controls over a fullscreen item: shown for CHROME_MS after `show()`, hidden by `hide()` */
 export function useChrome() {
   const [shown, setShown] = useState(false);
@@ -86,6 +102,7 @@ export function useChrome() {
  * theater-full-play).
  */
 export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, children, playLabel = "再生する", testId = "theater" }: { title: string; maker: string; glow: string; blocked: boolean; onBack: () => void; onPlay: () => void; children: ReactNode; playLabel?: string; testId?: string }) {
+  const k = useStageScale();
   return (
     <div className="pointer-events-none absolute inset-0 z-[70]" style={{ animation: "theaterFade .25s both" }} data-testid={`${testId}-chrome`}>
       <div className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-8" style={{ background: "linear-gradient(rgba(5,2,12,.7), transparent)" }} onPointerDown={(e) => e.stopPropagation()}>
@@ -115,7 +132,7 @@ export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, 
         </button>
       ) : null}
       <div className="pointer-events-auto absolute inset-x-0 bottom-0 flex justify-center px-6 pt-10 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(transparent, rgba(5,2,12,.75) 50%)" }} onPointerDown={(e) => e.stopPropagation()}>
-        {children}
+        <div className="flex w-full justify-center" style={k > 1 ?{ transform: `scale(${k})`, transformOrigin: "50% 100%" } : undefined}>{children}</div>
       </div>
     </div>
   );

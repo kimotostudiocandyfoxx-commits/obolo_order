@@ -1,20 +1,20 @@
 'use client';
 
 import { demoGame, spellFrom, type GameView, type HomeWork } from '@obolo/shared';
-import { GlowButton, MAGIC_ROUND, MAGIC_SERIF, NextIcon, PlayPauseIcon, SeekBar, tint as glowTint } from './controls';
+import { MAGIC_ROUND, MAGIC_SERIF, NextIcon, tint as glowTint } from './controls';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { GameFrame } from '@/components/atelier/GamePlay';
 import { getApi } from '@/lib/api';
-import { bookOf, markTripSeen, placeList, placeName, PLACES, radioOf, tripMs, type PlacePlanet } from '@/lib/player/places';
+import { bookOf, markTripSeen, placeList, placeName, PLACES, tripMs, type PlacePlanet } from '@/lib/player/places';
 import { signalTheater } from '@/lib/player/theater';
 import { caseFace } from '@/lib/planetTemplate/five';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
-import { WorkPlayer, type PlayerControls } from './WorkPlayer';
 import { GestureHint, useGestures } from './useGestures';
 import { bookTextStep, BOOK_TEXT_SIZES } from '@/lib/player/gestures';
-import { STAGE } from '@/lib/player/stage';
-import { EndCard, Preload, SCREEN_KEYFRAMES, usePlaceAmbience } from './stage';
+import { STAGE, WARP_AGAIN_MS, WARP_FIRST_MS, WARP_LEAVE_MS } from '@/lib/player/stage';
+import { SCREEN_KEYFRAMES, Warp, type WarpFrom } from './stage';
+import { VenusRadio } from './VenusRadio';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
 const SIGN_MS = 2200;
@@ -49,6 +49,7 @@ export function Place({
   trip = true,
   game,
   accent = null,
+  from = null,
   onBack,
 }: {
   planet: PlacePlanet;
@@ -64,13 +65,23 @@ export function Place({
   game?: (w: HomeWork) => Promise<GameView | null>;
   /** client 2026-12-06: the maker's member colour (the buttons, the bar, the glow); none: the place's own light */
   accent?: string | null;
+  /** client 2026-12-06 (step 3): where the figure was on the page when tapped (Venus's warp dives in from there) */
+  from?: WarpFrom | null;
   onBack: () => void;
 }) {
   const def = PLACES[planet];
   const glow = accent || def.glow;
   const list = useMemo(() => placeList(work, more), [work, more]);
-  const [ms] = useState(() => tripMs(planet));
-  const [phase, setPhase] = useState<'trip' | 'in'>(trip ? 'trip' : 'in');
+  // client 2026-12-06 (step 3): Venus comes in through the shared warp (into its cloud dome) and goes back out of it
+  const warp = planet === 'venus';
+  const [ms] = useState(() => (warp ? (tripMs(planet) > 400 ? WARP_FIRST_MS : WARP_AGAIN_MS) : tripMs(planet)));
+  const [phase, setPhase] = useState<'trip' | 'in' | 'leave'>(trip ? 'trip' : 'in');
+  useEffect(() => {
+    if (phase !== 'leave') return;
+    const t = setTimeout(onBack, WARP_LEAVE_MS);
+    return () => clearTimeout(t);
+  }, [phase, onBack]);
+  const back = () => (warp && trip ? setPhase('leave') : onBack());
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const land = useRef(() => setPhase('in'));
@@ -102,15 +113,18 @@ export function Place({
   return createPortal(
     <div className="fixed inset-0 z-[1000] bg-black" data-testid="place" data-planet={planet} data-phase={phase} onClick={(e) => e.stopPropagation()}>
       <style>{PLACE_CSS + SCREEN_KEYFRAMES}</style>
-      {phase === 'trip' ? (
+      {phase === 'trip' && warp ? (
+        <Warp dir="in" ms={ms} from={from} picture={figure ?? null} glow={glow} shape={STAGE.venus.shape} anchor={0.6} phase="trip" onSkip={() => land.current()} testId="venus" />
+      ) : phase === 'trip' ? (
         <Trip planet={planet} ms={ms} figure={figure ?? null} onSkip={() => land.current()} />
       ) : (
         <>
-          {def.kind === 'radio' && <RadioStation planet={planet} list={list} maker={maker} name={name} accent={glow} figure={figure ?? null} onBack={onBack} />}
+          {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE.venus.shape} anchor={0.6} phase="leave" testId="venus" />}
+          {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} />}
           {def.kind === 'game' && <GameCenter planet={planet} list={list} name={name} game={game ?? placeGame} glow={glow} onBack={onBack} />}
           {def.kind === 'book' && <Library planet={planet} list={list} name={name} glow={glow} onBack={onBack} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
-          {sign && (
+          {sign && !warp && (
             <div className="pointer-events-none absolute inset-x-0 z-[20] flex justify-center" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 58px)' }} data-testid="place-sign">
               <div
                 className="max-w-[86vw] truncate rounded-full px-5 py-1.5 text-center text-[15px] text-white"
@@ -230,95 +244,6 @@ function PlaceBar({ name, onBack, glow }: { name: string; onBack: () => void; gl
         {name}
       </div>
     </div>
-  );
-}
-
-/**
- * Venus: the booth. The show plays by itself (no ▶ to press), its picture square in the middle, the booth behind it; a
- * tap brings pause / the next show. Client 2026-12-06 (step 2, the first planet on the shared stage): a show that ends
- * brings the shared end card (〔次の番組〕 by itself after 5 s, 〔もう一度〕, 〔もどる〕) with the station's air under it
- * (a light static), and the next show loads while this one plays.
- */
-function RadioStation({ planet, list, maker, name, accent, figure, onBack }: { planet: PlacePlanet; list: HomeWork[]; maker: string; name: string; accent?: string; figure: string | null; onBack: () => void }) {
-  const [at, setAt] = useState(0);
-  const [take, setTake] = useState(0);
-  const [end, setEnd] = useState(false);
-  const now = list[Math.min(at, list.length - 1)];
-  const src = radioOf(now);
-  const go = (k: number) => {
-    setEnd(false);
-    setAt(k);
-  };
-  const next = at + 1 < list.length ? () => go(at + 1) : null;
-  const prev = at > 0 ? () => go(at - 1) : null;
-  const glow = accent ?? PLACES[planet].glow;
-  const up = at + 1 < list.length ? radioOf(list[at + 1]) : null;
-  usePlaceAmbience(STAGE.venus.ambience, end);
-  return (
-    <>
-      <WorkPlayer
-        key={`${now.id}-${take}`}
-        audio={src.audio}
-        pic={src.pic}
-        title={src.title}
-        maker={maker}
-        seconds={src.audio ? null : 6}
-        heading={name}
-        ground={PLACES[planet].bg}
-        tint="#2a1020"
-        onBack={onBack}
-        onEnded={() => setEnd(true)}
-        onSwipe={list.length > 1 ? (d) => (d === 1 ? next?.() : prev?.()) : undefined}
-        accent={glow}
-        controls={(c) => radioControls(c, next)}
-      />
-      {end && (
-        <div className="absolute inset-0 z-[30]" data-testid="radio-end-layer">
-          <EndCard
-            planet="venus"
-            testId="radio-end"
-            icon={figure}
-            maker={maker}
-            title={src.title}
-            jacket={src.pic}
-            glow={glow}
-            onAgain={() => {
-              setEnd(false);
-              setTake((t) => t + 1);
-            }}
-            onNext={next}
-            onVisit={null}
-            onBack={onBack}
-          />
-        </div>
-      )}
-      <Preload src={up?.audio} kind="audio" testId="radio-preload" />
-      <Preload src={up?.pic} kind="image" />
-    </>
-  );
-}
-
-/** Venus's controls on a tap: pause / go on in the middle, ⏭ the maker's next show — the shared glass controls (client 2026-12-05) */
-function radioControls(c: PlayerControls, next: (() => void) | null): ReactNode {
-  const color = c.accent ?? '#ffb3d9';
-  return (
-    <>
-      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-5" onClick={(e) => e.stopPropagation()}>
-        <GlowButton label={c.ended ? 'もう一度' : c.playing ? '止める' : '続ける'} color={color} size={68} primary breathing={c.playing} onPress={() => (c.ended ? c.replay() : c.toggle())} testId="radio-toggle">
-          {c.ended ? <span className="text-2xl">↻</span> : <PlayPauseIcon playing={c.playing} size={28} />}
-        </GlowButton>
-        {next && (
-          <GlowButton label="次の番組" color={color} size={50} onPress={next} testId="radio-next">
-            <NextIcon />
-          </GlowButton>
-        )}
-      </div>
-      {c.duration ? (
-        <div className="pb-safe absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-5 pt-8 pb-4" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-          <SeekBar sec={c.sec} duration={c.duration} color={color} onSeek={c.seek} playing={c.playing} testId="radio-progress" />
-        </div>
-      ) : null}
-    </>
   );
 }
 

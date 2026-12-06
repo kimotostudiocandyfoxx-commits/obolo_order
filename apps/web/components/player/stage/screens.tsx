@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { END_NEXT_MS, type Motes, STAGE, type StagePlanet, visitLabel } from "@/lib/player/stage";
 import { GlowPill } from "../controls/GlowPill";
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from "../controls";
+import { useStageScale } from "./fullscreen";
 
 export { END_NEXT_MS };
 /** client 2026-12-06 (火星のシアター): the film leader before a film (3·2·1), in ms */
@@ -156,6 +157,8 @@ export function EndCard({
   testId?: string;
 }) {
   const [left, setLeft] = useState(Math.round(END_NEXT_MS / 1000));
+  // client 2026-12-06 (iPad): the card a size bigger on a large screen (1 on every phone)
+  const k = useStageScale();
   useEffect(() => {
     if (!onNext) return;
     const t0 = performance.now();
@@ -174,6 +177,7 @@ export function EndCard({
     <div className="absolute inset-0 z-[80] flex flex-col items-center justify-center gap-3 px-6 text-white" style={{ animation: "theaterFade .5s both" }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} data-testid={testId}>
       {jacket && <img src={jacket} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ filter: "blur(22px) brightness(.45) saturate(1.2)", transform: "scale(1.2)" }} />}
       <i className="absolute inset-0 block" style={{ background: `radial-gradient(circle at 50% 40%, ${tint(glow, 0.25)}, rgba(8,3,18,.82) 70%)` }} />
+      <div className="relative flex flex-col items-center gap-3" style={k > 1 ? { transform: `scale(${k})` } : undefined} data-scale={k}>
       <div className="relative flex flex-col items-center gap-1">
         <span className="text-[11px] tracking-[0.4em] text-white/70" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
           THE END
@@ -197,6 +201,7 @@ export function EndCard({
           {onVisit && <GlowPill label={visitLabel(planet)} color={glow} ghost onPress={onVisit} testId={`${testId}-visit`} />}
         </div>
         <GlowPill label="もどる" color={glow} ghost onPress={onBack} testId={`${testId}-back`} />
+      </div>
       </div>
     </div>
   );

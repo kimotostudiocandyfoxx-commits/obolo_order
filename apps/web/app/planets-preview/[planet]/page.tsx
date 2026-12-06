@@ -78,7 +78,7 @@ function Preview() {
   if (place === 'venus') {
     const who = CAST_WORKS.find((c) => c.key === q.get('cast')) ?? CAST_WORKS[0];
     const w = castWork('venus', who, 'stranger', new Date().toISOString());
-    return <Place planet="venus" work={w} maker={who.name} more={[w, castWork('venus', CAST_WORKS[1], 'stranger', new Date().toISOString())]} figure={w.author?.figure ?? null} trip={q.get('trip') === '1'} onBack={() => history.back()} />;
+    return <Place planet="venus" work={w} maker={who.name} more={[w, { ...w, id: `${w.id}-2` }, castWork('venus', CAST_WORKS[1], 'stranger', new Date().toISOString())]} figure={w.author?.figure ?? null} trip={q.get('trip') === '1'} from={{ x: 24, y: 520, w: 150, h: 210 }} accent={q.get('accent') ? `#${q.get('accent')}` : null} onBack={() => history.back()} />;
   }
   const theater = q.get('theater');
   if (theater) {
