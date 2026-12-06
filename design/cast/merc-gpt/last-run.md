@@ -1,44 +1,44 @@
-# UI art — 2026-12-06T02:40:24.199Z
+# UI art — 2026-12-06T02:45:43.747Z
 
-Seedream 5.0 Pro / 40枚 / 約58円
+Seedream 5.0 Pro / 40枚 / 約30円
 
-- ✅ ship-06-black
-- ✅ ship-06-white
-- ✅ ship-07-black
-- ✅ ship-07-blue
-- ✅ ship-07-green
-- ✅ ship-07-orange
-- ✅ ship-07-pink
-- ✅ ship-07-red
-- ✅ ship-07-sky
-- ✅ ship-07-white
-- ✅ ship-07-yellow
-- ✅ ship-08-black
-- ✅ ship-08-blue
-- ✅ ship-08-green
-- ✅ ship-08-orange
-- ✅ ship-08-purple
-- ✅ ship-08-red
-- ✅ ship-08-sky
-- ✅ ship-08-white
-- ✅ ship-08-yellow
-- ✅ ship-09-black
-- ✅ ship-09-blue
-- ✅ ship-09-green
-- ✅ ship-09-orange
-- ✅ ship-09-pink
-- ✅ ship-09-purple
-- ✅ ship-09-red
-- ✅ ship-09-sky
-- ✅ ship-09-yellow
-- ✅ ship-10-blue
-- ✅ ship-10-green
-- ✅ ship-10-orange
-- ✅ ship-10-pink
-- ✅ ship-10-purple
-- ✅ ship-10-red
-- ✅ ship-10-sky
-- ✅ ship-10-white
-- ✅ ship-10-yellow
-- ✅ ship-11-orange
-- ✅ ship-11-yellow
+- ✅ bm-01-black
+- ✅ bm-01-blue
+- ✅ bm-01-green
+- ✅ bm-01-orange
+- ✅ bm-01-pink
+- ✅ bm-01-purple
+- ✅ bm-01-sky
+- ✅ bm-01-white
+- ✅ bm-02-green
+- ✅ bm-02-red
+- ✅ bm-02-sky
+- ✅ bm-02-yellow
+- ✅ bm-03-blue
+- ✅ bm-03-green
+- ✅ bm-03-purple
+- ✅ bm-03-red
+- ✅ bm-03-sky
+- ✅ ship-11-black
+- ✅ ship-11-blue
+- ✅ ship-11-green
+- ✅ ship-11-pink
+- ✅ ship-11-purple
+- ✅ ship-11-sky
+- ✅ ship-11-white
+- ✅ ship-12-black
+- ✅ ship-12-blue
+- ✅ ship-12-green
+- ✅ ship-12-pink
+- ✅ ship-12-purple
+- ✅ ship-12-red
+- ✅ ship-12-sky
+- ✅ ship-12-white
+- ✅ ship-12-yellow
+- ❌ bm-01-yellow: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"593abdcb-e238-40c2-9e7f-631feb144f5c"}]
+- ❌ bm-02-black: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-02-blue: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-02-pink: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-02-purple: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-02-white: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 10.4744 credits are currently reserved for requests in progress, and this request needs 0.1587 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInfe
+- ❌ bm-03-orange: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"f2abde7c-42fc-43d0-ab8a-c9d05d7a42f9"}]
