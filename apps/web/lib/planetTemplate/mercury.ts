@@ -163,11 +163,19 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
     slotSize: (slot) => HARBOUR_SPOTS[slot % HARBOUR_MAX][2],
     spawn(slot, n, W, H) {
       const p = harbourPlace(slot, W, H);
-      return makeBody({ x: p.x, y: p.y, cx: p.x / W, cy: p.y / H, lane: p.y / H, size: p.size, row: p.row, i: n, v: 0, flip: harbourFlip(p.x / W), z: seaZ(p) });
+      const b = makeBody({ x: p.x, y: p.y, cx: p.x / W, cy: p.y / H, lane: p.y / H, size: p.size, row: p.row, i: n, v: 0, flip: harbourFlip(p.x / W), z: seaZ(p) });
+      HARBOUR_AT.set(b, { s0: p.size / harbourScale(W, H), bf: (p.y + 8 + 60 * p.size) / H });
+      return b;
     },
     step(b, dt, W, H, pace = 1) {
       if (b.drag) return;
       b.t += dt * pace;
+      // the screen may change after the boats came (the first frame's size, a phone turned): size and place follow it
+      const at = HARBOUR_AT.get(b);
+      if (at) {
+        b.size = at.s0 * harbourScale(W, H);
+        b.cy = (at.bf * H - 8 - 60 * b.size) / H;
+      }
       b.x = b.cx * W + Math.sin(b.t * 0.35 + b.i * 1.7) * HARBOUR_DRIFT_PX;
       b.y = b.cy * H;
       b.rot = Math.sin(b.t * 0.9 + b.i * 2) * 1.2;
@@ -182,9 +190,13 @@ export function harbourMotion(sea: Sea = HOME_SEA): FigureMotion {
       b.v = 0;
       b.flip = harbourFlip(b.cx);
       b.z = seaZ(b);
+      HARBOUR_AT.set(b, { s0: b.size / harbourScale(W, H), bf: (b.y + 8 + 60 * b.size) / H });
     },
   };
 }
+
+/** a harbour boat's size before the screen's scale and its waterline (fraction of the height) */
+const HARBOUR_AT = new WeakMap<object, { s0: number; bf: number }>();
 
 // --- §2 a ship tapped: it comes to the front, the disc, the lyrics, the title --------------------------------------
 

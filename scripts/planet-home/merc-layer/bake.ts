@@ -51,6 +51,10 @@ async function main() {
   if (cmd === 'cast') {
     for (const [key, ship] of Object.entries(CAST)) {
       if (!existsSync(CHIBI(key))) continue;
+      if (!existsSync(boatFile(ship, key))) {
+        console.log(key, ship, "no boat yet");
+        continue;
+      }
       const r = await mini(CHIBI(key), ship, key);
       await toSharp(r.out).resize(512, 512).webp({ quality: 86, alphaQuality: 90 }).toFile(`${PUB}/planets/mercury-ship/mini/cast-${key}.webp`);
       console.log(key, ship, `s=${r.p.s.toFixed(3)} face=${r.p.face.toFixed(3)}`);
