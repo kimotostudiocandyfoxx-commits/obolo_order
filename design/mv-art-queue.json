@@ -44558,12 +44558,53 @@
         "design/mv-art/out/mikiemv/d/x-cropB2.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit this image: there are two schoolgirls side by side near the centre. REMOVE the girl on the RIGHT with the long hair (the one in front of the boy at the top right) completely, including her plaid skirt and legs; keep the short-haired girl on the left and the boy. Keep everything else PIXEL-IDENTICAL to the reference: same framing, same other people, same poses, same lighting and art style; where the removed person was, show the background that was behind her (continue the wall, curtain, floor, gate bars and pavement naturally). Do not add anyone. No signboards, no letters, no logos anywhere."
+    },
+    {
+      "id": "mikiemv/d/op9-c5-park-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op9-c5-park.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/op3-b3-out.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: the two children at the far LEFT and far RIGHT ends of the dancing row are BOYS — give each of them a BLACK randoseru school backpack (instead of red) and dark navy SHORTS / trousers instead of a skirt, with boyish short hair. Keep the three girls in the middle exactly as they are (red randoseru, skirts). Keep EVERYTHING else identical: the same composition, the same serious dance poses, MIKIE standing still in the centre behind them with her hook, gatling and drill, the park, the cherry trees, colours and lighting. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op9-c5-park-kids",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op9-c5-park.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/op3-b3-out.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE FRONT SHOT, eye level, in a bright cheerful children's playground on a sunny morning: a colourful rainbow climbing frame, a red and yellow slide, a sandbox, spring-rider animals, swings, a fluffy-cloud blue sky, cherry trees, a low fence with two-storey houses far behind. In the foreground, five small Japanese first-grade children (about six years old, chubby cheeks) all wearing round YELLOW school safety hats, white shirts, three girls in navy skirts with red randoseru and two boys in navy shorts with black randoseru, lined up in a V formation FACING THE CAMERA and dancing a sharp synchronized K-POP routine with SERIOUS, focused, adorable faces, arms snapping out, knees bent. Behind them in the centre, MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT leg ends in the huge drill; exactly as her reference sheet) On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, its sharp point down. Only her LEFT foot has a white high-top sneaker. just STANDS STILL with her arms down at her sides, cool and expressionless behind her sunglasses, like their boss. The children have normal hands and feet. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/op9-c5-park-b",
+    "mikiemv/d/op9-c5-park-kids"
+  ],
   "only": [
-    "mikiemv/d/x-editA",
-    "mikiemv/d/x-editB1",
-    "mikiemv/d/x-editB2"
+    "mikiemv/d/op9-c5-park-b",
+    "mikiemv/d/op9-c5-park-kids"
   ]
 }
