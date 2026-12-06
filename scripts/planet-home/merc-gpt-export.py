@@ -48,21 +48,22 @@ def main() -> None:
     # retire the Seedream pictures
     for p in list((DST / 'sea').glob('sea-[0-9][0-9].jpg')) + list((DST / 'island').glob('island-[0-9][0-9].webp')) + list((DST / 'mini').glob('boat-[0-9][0-9].webp')):
         p.unlink()
-    for p in (DST / 'catalog').glob('*'):
+    for p in list((DST / 'catalog').glob('*')) + list((DST / 'cast').glob('ship-*.webp')):
         p.unlink()
-    if (DST / 'catalog').exists():
-        (DST / 'catalog').rmdir()
+    for sub in ('catalog', 'cast'):
+        if (DST / sub).exists() and not any((DST / sub).iterdir()):
+            (DST / sub).rmdir()
     for d in range(1, N + 1):
         for c in COLS:
             sid = f'g{d:02d}-{c}'
             s = SRC / f'ship-{d:02d}-{c}.jpg'
             if s.exists():
-                Image.open(s).convert('RGB').resize((720, 1280), Image.LANCZOS).save(DST / f'sea/sea-{sid}.jpg', quality=86)
+                Image.open(s).convert('RGB').resize((720, 1280), Image.LANCZOS).save(DST / f'sea/sea-{sid}.jpg', quality=80)
             else:
                 missing.append(s.name)
             i = SRC / f'island-{d:02d}-{c}.jpg'
             if i.exists():
-                Image.open(i).convert('RGB').resize((720, 1280), Image.LANCZOS).save(DST / f'island/island-{sid}.webp', quality=82)
+                Image.open(i).convert('RGB').resize((720, 1280), Image.LANCZOS).save(DST / f'island/island-{sid}.webp', quality=74)
             else:
                 missing.append(i.name)
             m = SRC / (f'mini2-{d:02d}-{c}.png' if c == base(d) else f'bm-{d:02d}-{c}.png')
