@@ -42955,12 +42955,280 @@
       "always": false,
       "refs": [],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER BACKGROUND, wide cinematic view at blue-hour night: the monumental old wooden main gate (nagaya-mon style) of the same legendary grand Japanese estate, with a massive layered curved tile roof, heavy dark timber doors with black iron studs standing half open showing a glimpse of the lantern-lit garden and the glowing mansion inside; long white plaster walls with dark tile caps stretching away on both sides, giant black pines leaning over the wall, a big pale-pink weeping cherry peeking above; two tall stone lanterns and hanging paper lanterns glowing warm gold; a wide stone-paved approach in front, wet and reflective; across the lane, small ordinary houses of a quiet town. Empty scene: no people, no animals. No signboards, no letters, no logos."
+    },
+    {
+      "id": "mikiemv/d/bga-garden-front",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-garden.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a FRONT-VIEW BUST-UP shot: camera at standing eye height, looking straight ahead at the glowing two-storey mansion across the koi pond with the weeping cherry beside it; the background is fairly close and softly out of focus with shallow depth of field and beautiful bokeh from the lights; the lower centre of the frame is open where a person's head and shoulders would be. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-garden-diag",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-garden.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a THREE-QUARTER (diagonal, 45-degree) BUST-UP shot: camera at standing eye height, looking diagonally across the vermilion arched bridge and the small waterfall over mossy boulders, lines receding diagonally from one side to the other, softly out of focus with shallow depth of field and bokeh. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-garden-side",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-garden.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a SIDE-VIEW (profile) BUST-UP shot: camera at standing eye height, looking sideways perpendicular to the main axis, the edge of the koi pond lined with stone lanterns, red maples and pines running horizontally across the frame, softly out of focus with shallow depth of field and bokeh. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-garden-aerial",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-garden.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, HIGH OBLIQUE AERIAL DRONE SHOT from about 45 degrees above: looking down over the entire garden: the large koi pond, the bridge, the waterfall, lanterns, trees and the mansion, the whole layout clearly visible, deep perspective. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-garden-low",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-garden.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, DRAMATIC LOW-ANGLE SHOT from just above the ground looking steeply up: the giant weeping cherry in bloom, the black pines and the curved roofs of the mansion, from the stepping stones by the pond towering overhead against the sky or ceiling, strong perspective, the ground in the near foreground. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-interior-front",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-interior.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a FRONT-VIEW BUST-UP shot: camera at standing eye height, looking straight ahead at the tokonoma alcove with the ink scroll and ikebana, flanked by gold painted fusuma; the background is fairly close and softly out of focus with shallow depth of field and beautiful bokeh from the lights; the lower centre of the frame is open where a person's head and shoulders would be. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-interior-diag",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-interior.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a THREE-QUARTER (diagonal, 45-degree) BUST-UP shot: camera at standing eye height, looking diagonally across the vast tatami hall with the open veranda and the garden beyond, morning sunbeams, lines receding diagonally from one side to the other, softly out of focus with shallow depth of field and bokeh. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-interior-side",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-interior.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a SIDE-VIEW (profile) BUST-UP shot: camera at standing eye height, looking sideways perpendicular to the main axis, the long wall of open shoji and glass doors with the bright garden outside and the pillar with the plain wall calendar running horizontally across the frame, softly out of focus with shallow depth of field and bokeh. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-interior-aerial",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-interior.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, HIGH OBLIQUE AERIAL DRONE SHOT from about 45 degrees above: looking down over the whole tatami hall seen from high in a ceiling corner, sunbeams across the mats, the whole layout clearly visible, deep perspective. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-interior-low",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-interior.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, DRAMATIC LOW-ANGLE SHOT from just above the ground looking steeply up: the gold-leaf coffered ceiling and dark wooden pillars, seen from tatami level towering overhead against the sky or ceiling, strong perspective, the ground in the near foreground. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-gate-front",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-gate.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a FRONT-VIEW BUST-UP shot: camera at standing eye height, looking straight ahead at the monumental wooden gate head-on, the half-open doors and lanterns; the background is fairly close and softly out of focus with shallow depth of field and beautiful bokeh from the lights; the lower centre of the frame is open where a person's head and shoulders would be. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-gate-diag",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-gate.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a THREE-QUARTER (diagonal, 45-degree) BUST-UP shot: camera at standing eye height, looking diagonally across the gate and the long white wall receding diagonally into the distance, lines receding diagonally from one side to the other, softly out of focus with shallow depth of field and bokeh. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-gate-side",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-gate.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE for a SIDE-VIEW (profile) BUST-UP shot: camera at standing eye height, looking sideways perpendicular to the main axis, the long white plaster wall with tile caps, pines leaning over it and a lantern, running horizontally running horizontally across the frame, softly out of focus with shallow depth of field and bokeh. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-gate-aerial",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-gate.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, HIGH OBLIQUE AERIAL DRONE SHOT from about 45 degrees above: looking down over the gate, the long walls, the estate roofs and garden inside, and the quiet town lane outside, the whole layout clearly visible, deep perspective. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bga-gate-low",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bgm-gate.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE, DRAMATIC LOW-ANGLE SHOT from just above the ground looking steeply up: the massive curved tile roof of the gate and the leaning pine, from the wet stone paving towering overhead against the sky or ceiling, strong perspective, the ground in the near foreground. the SAME place as the reference image: same architecture, materials, plants, lanterns, colours, lighting and time of day. Empty scene, no people. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/bga-garden-front",
+    "mikiemv/d/bga-garden-diag",
+    "mikiemv/d/bga-garden-side",
+    "mikiemv/d/bga-garden-aerial",
+    "mikiemv/d/bga-garden-low",
+    "mikiemv/d/bga-interior-front",
+    "mikiemv/d/bga-interior-diag",
+    "mikiemv/d/bga-interior-side",
+    "mikiemv/d/bga-interior-aerial",
+    "mikiemv/d/bga-interior-low",
+    "mikiemv/d/bga-gate-front",
+    "mikiemv/d/bga-gate-diag",
+    "mikiemv/d/bga-gate-side",
+    "mikiemv/d/bga-gate-aerial",
+    "mikiemv/d/bga-gate-low"
+  ],
   "only": [
-    "mikiemv/d/bgm-garden",
-    "mikiemv/d/bgm-interior",
-    "mikiemv/d/bgm-gate"
+    "mikiemv/d/bga-garden-front",
+    "mikiemv/d/bga-garden-diag",
+    "mikiemv/d/bga-garden-side",
+    "mikiemv/d/bga-garden-aerial",
+    "mikiemv/d/bga-garden-low",
+    "mikiemv/d/bga-interior-front",
+    "mikiemv/d/bga-interior-diag",
+    "mikiemv/d/bga-interior-side",
+    "mikiemv/d/bga-interior-aerial",
+    "mikiemv/d/bga-interior-low",
+    "mikiemv/d/bga-gate-front",
+    "mikiemv/d/bga-gate-diag",
+    "mikiemv/d/bga-gate-side",
+    "mikiemv/d/bga-gate-aerial",
+    "mikiemv/d/bga-gate-low"
   ]
 }
