@@ -1,0 +1,487 @@
+{
+ "note": "依頼主 2026-12-06：各惑星の個人の部屋（土星・木星・天王星・金星・海王星・冥王星）を6種類ずつ、星のホームのタッチで、メンバーの10色それぞれを GPT で。土星は画面も額もなし（レコードの床でコロリンが跳ねる）。金星は外から見た形のはっきりした場所。",
+ "dir": "../../../design/cast/rooms",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/rooms/costs.md",
+ "items": [
+  {
+   "id": "saturn-a-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a record world on Saturn: the stage IS the platter of a gigantic turntable, a huge tonearm arching overhead like a bridge, candy-striped speaker towers at the far edges. Light and time: bright NOON sunshine, pastel rainbow sky with Saturn's rings. Main colour scheme: mint green and cream, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: slightly HIGH ANGLE over the platter. Stage: NO screen, NO picture frame, NO display anywhere. The lower 45% of the picture is a BIG FLAT open record surface (a giant vinyl record lying flat, seen from slightly above, its grooves shining) - an uncluttered stage where little round characters will hop; nothing standing on it, its middle completely clear.. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-saturn.webp"
+   ],
+   "ja": "巨大ターンテーブルのステージ"
+  },
+  {
+   "id": "saturn-b-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a record world on Saturn: records float as stepping stones rising through fluffy clouds into the sky, the nearest one a huge flat record. Light and time: soft pink MORNING, sunrise glow. Main colour scheme: peach and baby blue, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: HIGH ANGLE looking down the record steps. Stage: NO screen, NO picture frame, NO display anywhere. The lower 45% of the picture is a BIG FLAT open record surface (a giant vinyl record lying flat, seen from slightly above, its grooves shining) - an uncluttered stage where little round characters will hop; nothing standing on it, its middle completely clear.. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-saturn.webp"
+   ],
+   "ja": "雲の上のレコード階段"
+  },
+  {
+   "id": "saturn-c-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a record world on Saturn: inside a giant iridescent soap bubble floating in the sky, smaller bubbles with tiny records drifting around. Light and time: lilac and peach SUNSET. Main colour scheme: lilac and peach, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: slightly HIGH ANGLE into the bubble. Stage: NO screen, NO picture frame, NO display anywhere. The lower 45% of the picture is a BIG FLAT open record surface (a giant vinyl record lying flat, seen from slightly above, its grooves shining) - an uncluttered stage where little round characters will hop; nothing standing on it, its middle completely clear.. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-saturn.webp"
+   ],
+   "ja": "シャボン玉のレコード"
+  },
+  {
+   "id": "saturn-d-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a record world on Saturn: a rainbow road made of records curving away into the sky like a playful race track, candy clouds and stars. Light and time: sunny AFTERNOON. Main colour scheme: rainbow pastels on cream, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: 3/4 SIDE view. Stage: NO screen, NO picture frame, NO display anywhere. The lower 45% of the picture is a BIG FLAT open record surface (a giant vinyl record lying flat, seen from slightly above, its grooves shining) - an uncluttered stage where little round characters will hop; nothing standing on it, its middle completely clear.. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-saturn.webp"
+   ],
+   "ja": "虹のレコードトラック"
+  },
+  {
+   "id": "saturn-e-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a record world on Saturn: on top of a gigantic glowing jukebox, neon tubes and bubbling light columns around, records spinning in the air. Light and time: NIGHT, pastel neon glow, starry sky. Main colour scheme: magenta and cyan neon, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: LOW ANGLE across the record. Stage: NO screen, NO picture frame, NO display anywhere. The lower 45% of the picture is a BIG FLAT open record surface (a giant vinyl record lying flat, seen from slightly above, its grooves shining) - an uncluttered stage where little round characters will hop; nothing standing on it, its middle completely clear.. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-saturn.webp"
+   ],
+   "ja": "ジュークボックスの夜"
+  },
+  {
+   "id": "saturn-f-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a record world on Saturn: Saturn's ring itself is a giant record you stand on, the striped planet glowing behind, little moons. Light and time: TWILIGHT, violet sky with sparkling stars. Main colour scheme: gold and lavender, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: HIGH ANGLE over the ring. Stage: NO screen, NO picture frame, NO display anywhere. The lower 45% of the picture is a BIG FLAT open record surface (a giant vinyl record lying flat, seen from slightly above, its grooves shining) - an uncluttered stage where little round characters will hop; nothing standing on it, its middle completely clear.. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-saturn.webp"
+   ],
+   "ja": "土星の輪のレコード"
+  },
+  {
+   "id": "jupiter-c-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal ART GALLERY on Jupiter: a gallery walkway high in the giant treetops, rope bridges, leafy canopy, sunflowers in pots. Light and time: bright NOON, dappled sunlight, blue sky through the leaves. Main colour scheme: leaf green and sunflower yellow, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: LOW ANGLE up into the canopy. Works display: ONE big portrait picture FRAME (3:4, about 46% of the width) hanging between two tree trunks, in the upper middle, facing the viewer; its inside BLANK plain near-black; a wooden plank ledge in the lower third, empty. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-jupiter.webp"
+   ],
+   "ja": "天空の森ギャラリー"
+  },
+  {
+   "id": "jupiter-d-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal ART GALLERY on Jupiter: a round glass greenhouse full of flowers and fluttering butterflies, white iron arches. Light and time: warm AFTERNOON light. Main colour scheme: rose pink and lime, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: HIGH ANGLE. Works display: ONE big portrait picture FRAME (3:4, about 46% of the width) on a flowered easel, in the upper middle, facing the viewer; its inside BLANK plain near-black; flower pots on a low step in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-jupiter.webp"
+   ],
+   "ja": "蝶の温室ギャラリー"
+  },
+  {
+   "id": "jupiter-e-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal ART GALLERY on Jupiter: an open-air exhibition in a forest clearing, wooden easels, fairy lights strung between trees, a shooting-star sky. Light and time: NIGHT with a meteor shower, indigo sky. Main colour scheme: indigo and warm gold, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: LOW ANGLE. Works display: ONE big portrait picture FRAME (3:4, about 46% of the width) on a big wooden easel, in the upper middle, facing the viewer; its inside BLANK plain near-black; a picnic blanket and empty little easels in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-jupiter.webp"
+   ],
+   "ja": "星降る森の野外展示"
+  },
+  {
+   "id": "jupiter-f-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal ART GALLERY on Jupiter: an artist studio carved inside a giant tree trunk, spiral wooden stairs, paint pots, round windows. Light and time: amber SUNSET light through round windows. Main colour scheme: amber and terracotta, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: 3/4 SIDE view from the right. Works display: ONE big portrait picture FRAME (3:4, about 46% of the width) on the curved wooden wall, in the upper middle, facing the viewer; its inside BLANK plain near-black; a paint-splashed work table in the lower third, its top clear. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-jupiter.webp"
+   ],
+   "ja": "大樹のアトリエ"
+  },
+  {
+   "id": "uranus-c-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal GOODS SHOP on Uranus: a little market stall in the basket of a big striped hot-air balloon floating among candy clouds, bunting flags. Light and time: clear MORNING sky. Main colour scheme: sky blue and peach, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: slightly LOW ANGLE from outside the basket. Works display: ONE big empty SQUARE display case with a BLANK plain near-black back panel (1:1, about 46% of the width) hanging from the balloon ropes, in the upper middle, facing the viewer, NOTHING inside; empty crates along the basket rim in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-uranus.webp"
+   ],
+   "ja": "気球マーケット"
+  },
+  {
+   "id": "uranus-d-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal GOODS SHOP on Uranus: a shop inside a candy house, cookie walls, icing trims, lollipop lamps, gumdrop stools. Light and time: warm AFTERNOON. Main colour scheme: chocolate brown and strawberry, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: straight-on WIDE view. Works display: ONE big empty SQUARE display case with a BLANK plain near-black back panel (1:1, about 46% of the width) on a cake-shaped counter, in the upper middle, facing the viewer, NOTHING inside; empty cookie shelves in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-uranus.webp"
+   ],
+   "ja": "お菓子の家のショップ"
+  },
+  {
+   "id": "uranus-e-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal GOODS SHOP on Uranus: a giant floating donut-shaped glass showcase ring in the sky, sprinkles, little floating planets. Light and time: coral SUNSET sky. Main colour scheme: coral and cream, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: 3/4 SIDE view. Works display: ONE big empty SQUARE display case with a BLANK plain near-black back panel (1:1, about 46% of the width) in the hole of the donut, in the upper middle, facing the viewer, NOTHING inside; empty sprinkle-shaped pedestals in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-uranus.webp"
+   ],
+   "ja": "ドーナツ型ショーケース"
+  },
+  {
+   "id": "uranus-f-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal GOODS SHOP on Uranus: a cosy attic shop inside a giant toy box, building blocks, a toy train track, star garlands, a round skylight. Light and time: NIGHT, warm lamp light and stars in the skylight. Main colour scheme: teal and cherry red, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: HIGH ANGLE. Works display: ONE big empty SQUARE display case with a BLANK plain near-black back panel (1:1, about 46% of the width) made of toy blocks, in the upper middle, facing the viewer, NOTHING inside; empty block shelves in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style exactly - a bright, cheerful, CUTE POP anime illustration, playful rounded shapes, candy colours, clean line art, soft cel shading with glossy highlights, highly detailed and polished like a top anime film background, inviting and fun. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-uranus.webp"
+   ],
+   "ja": "おもちゃ箱の屋根裏"
+  },
+  {
+   "id": "venus-a-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal RADIO STATION on Venus: a tall seaside lighthouse seen from OUTSIDE, its glass lamp room at the top turned into a radio booth with on-air lights, a glittering sea of clouds below. Light and time: golden SUNSET, amber sky. Main colour scheme: amber and rose, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: LOW ANGLE from the rocks below the lighthouse. Works display: ONE big SQUARE screen (1:1, about 46% of the width) as the big window of the lamp room at the top of the lighthouse, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-venus.webp"
+   ],
+   "ja": "灯台の放送ブース"
+  },
+  {
+   "id": "venus-b-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal RADIO STATION on Venus: a whimsical airship seen from OUTSIDE, its round gondola a radio studio with antennas, propellers and little flags, flying over a sea of clouds. Light and time: pale pink DAWN. Main colour scheme: peach and pale gold, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: 3/4 SIDE view from outside. Works display: ONE big SQUARE screen (1:1, about 46% of the width) as the big front window of the gondola, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-venus.webp"
+   ],
+   "ja": "飛行船のゴンドラ"
+  },
+  {
+   "id": "venus-c-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal RADIO STATION on Venus: a huge hot-air balloon seen from OUTSIDE, its basket a radio studio with a microphone boom and antennas, floating above fluffy clouds. Light and time: bright NOON, blue sky. Main colour scheme: sky blue and cream, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: LOW ANGLE up at the balloon. Works display: ONE big SQUARE screen (1:1, about 46% of the width) mounted on the basket, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-venus.webp"
+   ],
+   "ja": "熱気球の放送局"
+  },
+  {
+   "id": "venus-d-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal RADIO STATION on Venus: a retro tram car seen from OUTSIDE, parked on a bridge of clouds, turned into a radio studio with antennas on its roof, street lamps. Light and time: TWILIGHT, lilac and orange sky. Main colour scheme: mint green and lilac, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: 3/4 SIDE view from the bridge. Works display: ONE big SQUARE screen (1:1, about 46% of the width) as the tram's big side window, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-venus.webp"
+   ],
+   "ja": "雲の橋の路面電車"
+  },
+  {
+   "id": "venus-e-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal RADIO STATION on Venus: a bell tower on a floating garden island seen from OUTSIDE, vines and flowers, the belfry a radio booth with a big antenna, little waterfalls falling into the clouds. Light and time: starry NIGHT with a big moon. Main colour scheme: midnight blue and silver, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: LOW ANGLE. Works display: ONE big SQUARE screen (1:1, about 46% of the width) in the open belfry, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-venus.webp"
+   ],
+   "ja": "空中庭園の鐘楼"
+  },
+  {
+   "id": "venus-f-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal RADIO STATION on Venus: a glass dome greenhouse on a small cloud island seen from OUTSIDE, plants inside, a radio mast on top, birds flying. Light and time: clearing MORNING after rain, a rainbow. Main colour scheme: pale green and pearl, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: HIGH ANGLE from the sky. Works display: ONE big SQUARE screen (1:1, about 46% of the width) inside the dome, seen through the glass, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-venus.webp"
+   ],
+   "ja": "雲の島のガラスドーム"
+  },
+  {
+   "id": "neptune-c-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal GAME CENTER under Neptune's sea: a domed arcade made of a giant glowing jellyfish, its tentacles hanging like light curtains, bubble seats. Light and time: deep blue NIGHT sea. Main colour scheme: aqua and sakura pink, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: straight-on WIDE view. Works display: ONE big SQUARE screen (1:1, about 46% of the width) under the jellyfish bell, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit; bubble-shaped seats in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-neptune.webp"
+   ],
+   "ja": "クラゲのドーム"
+  },
+  {
+   "id": "neptune-d-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal GAME CENTER under Neptune's sea: the cockpit of a round retro submarine, brass pipes, levers, a big round porthole with fish outside. Light and time: bright blue DAYLIGHT sea. Main colour scheme: brass gold and ocean blue, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: LOW ANGLE. Works display: ONE big SQUARE screen (1:1, about 46% of the width) set into the cockpit wall beside the porthole, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit; a control console with levers in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-neptune.webp"
+   ],
+   "ja": "潜水艦の操縦室"
+  },
+  {
+   "id": "neptune-e-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal GAME CENTER under Neptune's sea: a palace inside a giant open seashell, pearls, sea anemones, shimmering mother-of-pearl walls. Light and time: golden SUNSET light filtering down through the water. Main colour scheme: pearl and coral orange, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: HIGH ANGLE. Works display: ONE big SQUARE screen (1:1, about 46% of the width) framed by the shell, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit; a pearl-studded game table in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-neptune.webp"
+   ],
+   "ja": "貝殻のゲームパレス"
+  },
+  {
+   "id": "neptune-f-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal GAME CENTER under Neptune's sea: an arcade in a sunken temple, stone columns with seaweed, glowing runes, schools of fish. Light and time: cool MOONLIGHT shafts from above. Main colour scheme: sea green and moon silver, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: 3/4 SIDE view. Works display: ONE big SQUARE screen (1:1, about 46% of the width) between two columns, in the upper middle, facing the viewer; the screen BLANK plain near-black, unlit; carved stone game pedestals in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-neptune.webp"
+   ],
+   "ja": "海底神殿のアーケード"
+  },
+  {
+   "id": "pluto-c-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal LIBRARY on Pluto: spiral staircases lined with books floating in a snowy sky, little lanterns, drifting pages. Light and time: lavender TWILIGHT. Main colour scheme: lavender and silver, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: LOW ANGLE up the spirals. Works display: ONE big OPEN BOOK (about 50% of the width) on a floating platform, in the upper middle, facing the viewer, both pages BLANK; a curved empty shelf in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-pluto.webp"
+   ],
+   "ja": "浮かぶ螺旋階段の図書館"
+  },
+  {
+   "id": "pluto-d-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal LIBRARY on Pluto: a cosy library built inside a giant snowy fir tree, wooden shelves in the branches, warm windows, snow falling outside. Light and time: bright snowy MORNING. Main colour scheme: pine green and snow white, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: 3/4 SIDE view. Works display: ONE big OPEN BOOK (about 50% of the width) on a wooden lectern, in the upper middle, facing the viewer, both pages BLANK; an empty branch shelf in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-pluto.webp"
+   ],
+   "ja": "雪の森の木の図書館"
+  },
+  {
+   "id": "pluto-e-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal LIBRARY on Pluto: a cathedral of clear ice, tall frozen arches, shelves of books in ice niches, light refracting into rainbows. Light and time: crisp bright NOON light. Main colour scheme: ice blue and crystal white, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: straight-on WIDE view. Works display: ONE big OPEN BOOK (about 50% of the width) on an ice altar, in the upper middle, facing the viewer, both pages BLANK; empty ice shelves in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-pluto.webp"
+   ],
+   "ja": "氷の大聖堂の図書館"
+  },
+  {
+   "id": "pluto-f-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "a personal LIBRARY on Pluto: a moonlit crystal cave with glowing crystals, bookshelves carved into the rock, a quiet underground pool. Light and time: NIGHT, silver moonlight through a hole in the cave roof. Main colour scheme: silver and deep teal, with the room's accent lights, glow and trims in clear sky blue (the owner's colour, clearly the accent). Camera: HIGH ANGLE. Works display: ONE big OPEN BOOK (about 50% of the width) on a crystal stand, in the upper middle, facing the viewer, both pages BLANK; an empty rock shelf in the lower third. Keep the area right around the display calm so pictures placed there read clearly. STYLE: match the attached reference picture's art style - a DREAMY FANTASY ANIME illustration, soft glowing light, gentle painterly anime background art with clean shapes, whimsical and magical, highly detailed and polished like a top anime film, cosy rather than grand. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-pluto.webp"
+   ],
+   "ja": "月明かりの洞窟の図書館"
+  }
+ ]
+}
