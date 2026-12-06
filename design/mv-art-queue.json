@@ -44055,10 +44055,54 @@
         "design/mv-art/out/mikiemv/d/op3-b3-out.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. HIGH-ANGLE WIDE SHOT of the same quiet Japanese town crossroads with zebra crossings as the first reference image, the school building at the end of the road, bright early-morning sunlight, crisp long shadows, fresh blue sky: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT leg ends in the huge drill; exactly as her reference sheet) On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, its sharp point down. Only her LEFT foot has a white high-top sneaker. stands confidently in the CENTER of the crosswalk while about eight Japanese high-school girls wearing PROPER SCHOOL UNIFORMS (white short-sleeve blouses buttoned up, red bow ribbons, knee-length navy pleated skirts, navy socks, white sneakers; NO crop tops, NO shorts, NO bare midriffs) form a circle around her in a dynamic K-POP dance pose, every girl stretching one arm and pointing her finger at MIKIE in the middle, copying only the pointing choreography of the second reference image, not its costumes. Everyone except MIKIE has normal hands and feet. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op9-g01-aerial",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op8-g01-gate.jpg",
+        "design/mv-art/out/mikiemv/d/bgm-gate.jpg",
+        "design/mv-art/out/mikiemv/d/bga-gate-aerial.jpg",
+        "design/mv-art/out/mikiemv/d/bgm-garden.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME WIDE HIGH AERIAL DRONE SHOT at night, looking steeply down from about forty metres up: the whole grand Japanese estate seen from above, the monumental wooden gate with its huge curved tiled roof in the center, long white plaster walls with tiled tops stretching left and right, stone lanterns glowing, giant pines, the pink weeping cherry, and beyond the gate the vast garden with the koi pond, red arched bridge and the lit mansion. On the wet stone paving in front of the gate stands one TINY figure: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing a long ivory-white silk haori with wide sleeves embroidered with sparkling pink plum blossoms and gold branches (pink lining at the sleeves) over a pink satin blouse, a huge diamond necklace and a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker). On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, its sharp point down. Only her LEFT foot has a white high-top sneaker. — she is very small in the frame, only about one tenth of the image height, seen from above, standing still and facing up toward the camera. Deep blue night sky at the top edge. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op9-g01-lowwide",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op8-g01-gate.jpg",
+        "design/mv-art/out/mikiemv/d/bga-gate-low.jpg",
+        "design/mv-art/out/mikiemv/d/bgm-gate.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/op4-haori-d-plum.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME LOW-ANGLE ULTRA-WIDE SHOT at night with a 12mm lens, the camera lying on the wet stone paving about ten metres in front of her: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing a long ivory-white silk haori with wide sleeves embroidered with sparkling pink plum blossoms and gold branches (pink lining at the sleeves) over a pink satin blouse, a huge diamond necklace and a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker). On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, its sharp point down. Only her LEFT foot has a white high-top sneaker. standing squarely facing the camera in front of the monumental estate gate; she is SMALL in the frame, only about one third of the image height, standing in the lower middle; the giant curved tiled roof of the gate, the towering pines, the pink weeping cherry and a huge deep blue night sky with clouds fill most of the image with dramatic converging perspective; glowing stone lanterns on both sides, the wet paving reflecting the lantern light across the foreground. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/op9-g01-aerial",
+    "mikiemv/d/op9-g01-lowwide"
+  ],
   "only": [
-    "mikiemv/d/op9-c6-point"
+    "mikiemv/d/op9-g01-aerial",
+    "mikiemv/d/op9-g01-lowwide"
   ]
 }
