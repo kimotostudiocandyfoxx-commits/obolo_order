@@ -45385,18 +45385,48 @@
         "design/mv-art/out/mikiemv/d/ch-yui.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits alone in the middle of the booth seat facing the camera, smiling softly and drawing eagerly in a wide-open sketchbook, a silver envelope beside it and a tall clear cup of a pink-to-purple-to-blue layered drink with a straw pushed aside. The two wooden chairs are empty."
+    },
+    {
+      "id": "mikiemv/d/c6-mikie-back2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/c6-yui-sketch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits ALONE on the booth seat in the middle, facing the camera, drawing in a sketchbook, a tall clear cup of a pink-to-purple-to-blue layered drink with a straw beside it; she freezes with wide eyes. Nobody else sits on her booth seat. BEHIND the shared tall backrest, in the second booth, only the BACK OF A WOMAN'S HEAD (wavy shoulder-length black hair, the arm of round sunglasses over her ear) peeks above the top edge of the backrest, slightly to the right of Yui's head, facing away toward the back wall. Her body, arms and legs are completely HIDDEN behind the backrest — no legs, no drill, no gatling visible anywhere. The two wooden chairs are empty."
+    },
+    {
+      "id": "mikiemv/d/c6-mikie-back3",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/c6-yui-sketch.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits ALONE on the booth seat in the middle, facing the camera, drawing in a sketchbook, a tall clear cup of a pink-to-purple-to-blue layered drink with a straw beside it; she freezes with wide eyes. Nobody else sits on her booth seat. BEHIND the shared tall backrest, in the second booth, only the BACK OF A WOMAN'S HEAD (wavy shoulder-length black hair, the arm of round sunglasses over her ear) peeks above the top edge of the backrest, slightly to the right of Yui's head, facing away toward the back wall. Her body, arms and legs are completely HIDDEN behind the backrest — no legs, no drill, no gatling visible anywhere. The two wooden chairs are empty."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/c6-mikie-back2",
+    "mikiemv/d/c6-mikie-back3"
+  ],
   "only": [
-    "mikiemv/d/c6-3girls",
-    "mikiemv/d/c6-leave",
-    "mikiemv/d/c6-yui-alone",
-    "mikiemv/d/c6-yui-sketch",
-    "mikiemv/d/c6-mikie-back",
-    "mikiemv/d/c6-mikie-turn",
-    "mikiemv/d/c6-sit-side",
-    "mikiemv/d/c6-mikie-exit",
-    "mikiemv/d/c6-yui-resolve"
+    "mikiemv/d/c6-mikie-back2",
+    "mikiemv/d/c6-mikie-back3"
   ]
 }
