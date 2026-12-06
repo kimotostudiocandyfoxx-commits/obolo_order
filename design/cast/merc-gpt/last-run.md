@@ -1,44 +1,44 @@
-# UI art — 2026-12-06T03:08:20.958Z
+# UI art — 2026-12-06T03:21:04.805Z
 
-Seedream 5.0 Pro / 40枚 / 約87円
+Seedream 5.0 Pro / 40枚 / 約69円
 
-- ✅ island-03-black
-- ✅ island-03-blue
-- ✅ island-03-pink
-- ✅ island-03-purple
-- ✅ island-03-white
-- ✅ island-04-black
-- ✅ island-04-blue
-- ✅ island-04-orange
-- ✅ island-04-pink
-- ✅ island-04-purple
-- ✅ island-04-red
-- ✅ island-04-sky
-- ✅ island-04-white
-- ✅ island-04-yellow
-- ✅ island-05-black
-- ✅ island-05-blue
-- ✅ island-05-green
-- ✅ island-05-orange
-- ✅ island-05-pink
-- ✅ island-05-purple
-- ✅ island-05-red
-- ✅ island-05-white
-- ✅ island-05-yellow
-- ✅ island-06-black
-- ✅ island-06-green
-- ✅ island-06-orange
-- ✅ island-06-pink
-- ✅ island-06-purple
-- ✅ island-06-red
-- ✅ island-06-sky
-- ✅ island-06-white
-- ✅ island-06-yellow
-- ✅ island-07-blue
-- ✅ island-07-green
-- ✅ island-07-orange
-- ✅ island-07-pink
-- ✅ island-07-red
-- ✅ island-07-sky
-- ✅ island-07-white
-- ✅ island-07-yellow
+- ✅ cast-bossg
+- ✅ cast-croco
+- ✅ cast-ebi
+- ✅ cast-freezy
+- ✅ cast-gari
+- ✅ cast-hatg
+- ✅ cast-hipokin
+- ✅ cast-ika
+- ✅ cast-kaiser
+- ✅ cast-kimorin
+- ✅ cast-longg
+- ✅ cast-mikie
+- ✅ cast-misako
+- ✅ cast-monban
+- ✅ cast-onimonk
+- ✅ cast-shari
+- ✅ cast-uni
+- ✅ cmini-bossg
+- ✅ cmini-croco
+- ✅ cmini-ebi
+- ✅ cmini-freezy
+- ✅ cmini-gari
+- ✅ cmini-hipokin
+- ✅ cmini-ika
+- ✅ cmini-kaiser
+- ✅ cmini-kimorin
+- ✅ cmini-longg
+- ✅ cmini-mikie
+- ✅ cmini-misako
+- ✅ cmini-monban
+- ✅ cmini-onimonk
+- ✅ cmini-shari
+- ✅ cmini-uni
+- ✅ island-12-black
+- ✅ island-12-blue
+- ✅ island-12-pink
+- ✅ island-12-purple
+- ✅ island-12-sky
+- ✅ island-12-white
+- ❌ cmini-hatg: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"7e9cb8e7-d863-49e4-8f2d-5cc46069c99f"}]
