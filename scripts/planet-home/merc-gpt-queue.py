@@ -193,6 +193,42 @@ elif mode == 'round3':
         for c in COLS:
             if c != base_col(d):
                 items.append(it(f'ship-{d+1:02d}-{c}', ship(d, c), 864, 1536))
+elif mode == 'production':
+    # client 2026-12-06 (decided after the tests, budget ≈ ¥800): ships in their other colours as text only (only the
+    # member's own colour is ever seen; the record's place is set per design); islands repainted from the design's
+    # island at half size (keeps the layout the pier is measured on; GPT ¥2.2 vs ¥3.0 full size, the same picture);
+    # minis recoloured by klein from the design's mini (klein kept the boat exactly; GPT ¥2.9); the cast once each
+    for d in range(len(D)):
+        for c in COLS:
+            if c != base_col(d):
+                items.append(it(f'ship-{d+1:02d}-{c}', ship(d, c), 864, 1536))
+    for d in range(len(D)):
+        b = base_col(d)
+        for c in COLS:
+            if c == b:
+                continue
+            items.append({'id': f'bm-{d+1:02d}-{c}', 'model': KLEIN, 'prompt': KLEIN_SAME.format(c=COL[c]) + ' Plain flat light-grey background.',
+                          'w': 1024, 'h': 1024, 'size': [1024, 1024], 'refs': [f'{OUT}/mini2-{d+1:02d}-{b}.jpg'], 'always': False, 'cut': True})
+    for d in range(len(D)):
+        b = base_col(d)
+        for c in COLS:
+            if c != b:
+                items.append(it(f'island-{d+1:02d}-{c}', SAME.format(c=COL[c]) + island(d, c), 864, 1536, refs=[f'{OUT}/ref/island-{d+1:02d}-{b}.jpg']))
+    # the cast (apps/web/lib/player/ship.ts CAST_SCENES): their scene on Flash (like a member's), their mini on klein
+    block = re.search(r'CAST_SCENES[^=]*=\s*\{(.*?)\};', open('apps/web/lib/player/ship.ts', encoding='utf-8').read(), re.S).group(1)
+    cast = {k: (n, c) for k, n, c in re.findall(r'(\w+):\s*"g(\d\d)-(\w+)"', block)}
+    for key, (n, c) in cast.items():
+        b = base_col(int(n) - 1)
+        scene = f'{OUT}/ship-{n}-{c}.jpg'
+        mini_ref = f'{OUT}/mini2-{n}-{b}.jpg' if c == b else f'{OUT}/bm-{n}-{c}.jpg'
+        dj = f'apps/web/public/planets/mercury-ship/dj-{key}.webp'
+        import os  # noqa: E402
+        who = dj if os.path.exists(dj) else f'apps/web/public/planets/sample/chibi-{key}.webp'
+        items.append({'id': f'cast-{key}', 'model': FLASH, 'prompt': _prompt('MERCURY_SHIP_PROMPT'), 'w': 1152, 'h': 2048,
+                      'size': [864, 1536], 'refs': [scene, who], 'always': False})
+        items.append({'id': f'cmini-{key}', 'model': KLEIN, 'prompt': _prompt('MERCURY_MINI_PROMPT') + ' Keep a non-human character '
+                      'exactly the same creature (the same animal / food / object body).', 'w': 1024, 'h': 1024, 'size': [512, 512],
+                      'refs': [mini_ref, f'apps/web/public/planets/sample/chibi-{key}.webp'], 'always': False, 'cut': True})
 elif mode in ('colours', 'reftest'):
     only = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(1, len(D) + 1)
     cols = ['sky', 'green'] if mode == 'reftest' else COLS
