@@ -1,0 +1,252 @@
+{
+ "note": "依頼主 2026-12-06：いかチョロの候補を決定（水星＝シェイカー、火星＝ダンベル、ほかの星は1案ずつ、ちびキャラ＝力こぶ）。古いかわいいイカの絵（ジャケット・絵本・グッズ・ラジオ・水星と火星の姿）をムキムキの新デザインで描き直し、海王星の姿は切り抜きをやり直す。実行：Actions の「UI art」を queue=design/ikachoro2-art-queue.json。",
+ "dir": "../../../design/cast/ikachoro2",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/ikachoro2/costs.md",
+ "items": [
+  {
+   "id": "jacket",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A song jacket: he flexes a double biceps pose in the middle of the swirling rainbow background, sparkles around. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/jacket.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "jacket-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A romantic song jacket: under the disco ball, he holds a red rose in his teeth while flexing, pink hearts floating, the night city lights behind. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/jacket-2.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "jacket-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A stage song jacket: under the full moon and the stage spotlights, he raises a protein shaker high like a trophy while flexing his other arm. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/jacket-3.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "book-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A watercolour picture-book page: in the sea, he squirts a puff of black ink like a bodybuilder posing, winking with one eye but still stern. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/book-1.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "book-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A watercolour picture-book page: he looks sad and serious beside a big dark cloud of ink in the water. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/book-2.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "book-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A watercolour picture-book page: a light bulb shines above his head, he holds a paintbrush in one tentacle with a sudden idea, flexing. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/book-3.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "book-4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A watercolour picture-book page: on the beach he paints with ink on the inside of a big seashell, very focused. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/book-4.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "book-5",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A watercolour picture-book page: he paints a picture with his little sea and sushi friends around him (the same friends as in the picture). No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/book-5.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "book-6",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A watercolour picture-book page: he proudly stands by an easel with his painting of a fish, flexing. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/book-6.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "goods",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A plain white T-shirt neatly folded, with the chibi muscular いかチョロ printed in the middle of it doing a double biceps pose. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/goods.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "radio",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Redraw the FIRST reference picture: keep its composition, background, colours, lighting, art style and props exactly, but replace the cute round squid in it with いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. A radio cover: he wears big headphones and speaks seriously into the standing microphone, flexing one arm, small floating icons around. No text, no letters, no numbers, no logos, no watermark.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/ika/radio.webp",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "quality": "medium",
+   "always": false
+  },
+  {
+   "id": "fig-mercury",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. in EXACTLY the chibi style and the composition of the SECOND reference picture (the same small boat with a music-note sail, the same size in frame), but the boat is a PROTEIN SHAKER bottle lying on its side with a music-note sail, and he lifts a big boombox overhead with one arm like a dumbbell. (His design is the FIRST reference picture.) The whole thing centred with space around it, on a plain flat light grey background, no shadow, no water. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-mercury-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "fig-mars",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the SECOND reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles), drawn as a CUTE CHIBI (big head, small ridiculously muscular body) with his deadly serious heroic face - he is the gag character: deadly serious face, absurd situation. in EXACTLY the chibi style and the size in frame of the SECOND reference picture, but instead of riding the round glass-dome saucer he stands on a glowing hovering BARBELL (a long bar with big round weight plates glowing blue underneath like thrusters), surfing on it, one arm flexing. (His design is the FIRST reference picture.) The whole thing centred with space around it, on a plain flat light grey background, no shadow. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-mars-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "fig-neptune",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw いかチョロ: a white squid-man - a squid's pointed white mantle as his head, a stern, square-jawed, heroic gekiga face (thick eyebrows, intense eyes), a ridiculously MUSCULAR human bodybuilder torso and arms (huge pecs, abs, biceps), and instead of legs a skirt of long white squid tentacles. Keep EXACTLY this design from the reference picture (the same face, mantle, white skin, tentacles, no clothes but the muscles). He is the gag character: deadly serious face, absurd situation. as a CUTE CHIBI (big head, small body, about 2.5 heads tall) in EXACTLY the chibi style and the composition of the SECOND reference picture (the same cute polished anime chibi look, the same size in frame), but his face keeps the stern heroic gekiga expression and his tiny body is ridiculously muscular. The scene: inside the floating soap bubble he runs in a HAMSTER WHEEL while gripping a game controller like a dumbbell, sweat drops flying, dead serious. The whole thing centred with space around it, on a plain flat light grey background, no shadow, no floor. No text, no letters, no numbers, no logos.",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/web/public/planets/sample/fig-neptune-mikie.webp"
+   ],
+   "quality": "medium",
+   "always": false,
+   "cut": true
+  }
+ ]
+}
