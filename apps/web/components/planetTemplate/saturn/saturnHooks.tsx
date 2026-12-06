@@ -1,23 +1,22 @@
 'use client';
 
-import type { HomeWork } from '@obolo/shared';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { marsColourHex, type HomeWork } from '@obolo/shared';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   bubbleX,
+  GROOVE,
+  GROOVE_SPEED,
   grooveAt,
   grooveOrder,
   grooveRide,
   leadRider,
   nextRider,
-  pileStart,
-  pileStep,
   POP,
   rideAngle,
   rideEndMs,
   ridePopMs,
   VOICE_AFTER_POP_MS,
   wordsMs,
-  type PileBall,
   type Ride,
 } from '@/lib/planetTemplate/saturn';
 import { onVoiceEnd, startVoice, stopVoice, voiceOf, warmVoice } from '@/lib/planetTemplate/kororinVoice';
@@ -28,10 +27,22 @@ import type { ProfilePerson } from '../Profile';
 import { defaultOpener, type OpenWork, type WorkOpener } from '../WorkView';
 import m from './Saturn.module.css';
 import { Shades } from './Shades';
+import { memberColourOfWork } from '@/lib/player/marsRoom';
+import { RecordFloor, SaturnRecordPlace } from '@/components/player/SaturnRecord';
+import { CONTROL_KEYFRAMES, TransportButtons } from '@/components/player/controls';
+import { GlowPill, PillGlyph } from '@/components/player/controls/GlowPill';
+import type { WarpFrom } from '@/components/player/stage';
+import { EndCard, FullscreenChrome, SCREEN_KEYFRAMES, useChrome } from '@/components/player/stage';
+import { GestureHint, useGestures } from '@/components/player/useGestures';
 
-/** the pictures of the profile's 2D stage (the prototype's sat6-floor / sat6-spk) */
-const STAGE_FLOOR = '/planets/saturn/floor.webp';
-const STAGE_SPEAKER = '/planets/saturn/speaker.webp';
+
+/** client 2026-12-06: Saturn's glow when a person's member colour is not known */
+const SATURN_GLOW = '#ff9ad5';
+const glowOf = (w: HomeWork | null | undefined) => {
+  const c = memberColourOfWork(w);
+  return c ? marsColourHex(c) : SATURN_GLOW;
+};
+
 
 /** what Saturn's hooks need: a person's past kororins for their profile (GET /planet-home/saturn/person/:id, or the sample) */
 export interface SaturnDeps {
@@ -64,10 +75,16 @@ function Drops({ x, y, r }: { x: number; y: number; r: number }) {
  * above, 「by 名前」 small below — that opens their profile). The words stay until the voice has ended; then the chibi
  * fades where it is and the next in the queue falls in. The home stays as it is (no zoom, no dim).
  */
-function KororinPop({ o }: { o: OpenWork }) {
+function KororinPop({ o, deps }: { o: OpenWork; deps?: SaturnDeps }) {
   const [phase, setPhase] = useState<'pop' | 'talk' | 'away'>('pop');
+  // client 2026-12-06 (Saturn as good as Mars): under the words, 〔マイレコードへ行く〕 — into that person's マイレコード
+  // (the record warp from where the kororin popped). While it is open nothing here closes by itself.
+  const [visit, setVisit] = useState<WarpFrom | null | false>(false);
+  const visiting = useRef(false);
   const close = useRef(o.close);
-  close.current = o.close;
+  close.current = () => {
+    if (!visiting.current) o.close();
+  };
   const words = wordsOf(o.work);
   useEffect(() => {
     const t0 = performance.now();
@@ -89,7 +106,7 @@ function KororinPop({ o }: { o: OpenWork }) {
     // chibi fades (the tap that opened it is let go first)
     const armed = performance.now() + 350;
     const cut = (e: PointerEvent) => {
-      if (performance.now() < armed || over) return;
+      if (performance.now() < armed || over || visiting.current) return;
       if ((e.target as Element | null)?.closest?.('[data-pop-by]')) return;
       over = true;
       stopVoice(o.work);
@@ -146,12 +163,55 @@ function KororinPop({ o }: { o: OpenWork }) {
           </button>
         </div>
       )}
+      {phase !== 'away' && visit === false && (
+        <div
+          data-pop-by
+          className="absolute z-[60] flex justify-center"
+          style={{ left: '50%', transform: 'translateX(-50%)', bottom: 'calc(max(18px, env(safe-area-inset-bottom)) + 56px)', pointerEvents: 'auto' }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          data-testid="theater-acts"
+        >
+          <style>{CONTROL_KEYFRAMES}</style>
+          <GlowPill
+            label="マイレコードへ行く"
+            color={glowOf(o.work)}
+            icon={<PillGlyph kind="record" />}
+            onPress={() => {
+              visiting.current = true;
+              stopVoice(o.work);
+              const s = Math.max(60, 58 * at.size);
+              setVisit({ x: at.x - s / 2, y: at.y - s / 2, w: s, h: s });
+            }}
+            testId="place-go"
+          />
+        </div>
+      )}
+      {visit !== false && (
+        <SaturnRecordPlace
+          person={{ id: o.person.id, name: o.person.name, figure: o.figure ?? o.person.figure ?? null, chibi: chibiOf(o.person) || null }}
+          works={o.person.works ?? [o.work]}
+          load={deps ? () => deps.past(o.person) : undefined}
+          glow={glowOf(o.work)}
+          mine={o.person.rel === 'own'}
+          from={visit}
+          onBack={() => {
+            visiting.current = false;
+            o.close();
+          }}
+        />
+      )}
     </div>
   );
 }
 
 /** Saturn's opener: on the home the kororin pops where it is; elsewhere (not used by Saturn's own stages) the default */
 export const saturnOpener: WorkOpener = (o) => (o.where === 'home' || !o.where ? <KororinPop key={o.work.id} o={o} /> : defaultOpener(o));
+/** the opener with the person's past kororins at hand (their マイレコード shows them all) */
+const saturnOpenerWith =
+  (deps: SaturnDeps): WorkOpener =>
+  (o) =>
+    o.where === 'home' || !o.where ? <KororinPop key={o.work.id} o={o} deps={deps} /> : defaultOpener(o);
 
 /** the size of an element (px), kept up to date */
 function useBox<T extends HTMLElement>() {
@@ -190,8 +250,17 @@ function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps
   const own = useRef(new Map<string, number>());
   const heardRef = useRef(heard ?? own.current);
   heardRef.current = heard ?? own.current;
+  // client 2026-12-06 (Saturn as good as Mars): the groove is fullscreen — a tap shows thin controls (← ⏮ ⏯ ⏭), left /
+  // right skips to the next voice / hears the last one again, a swipe down stops; after everyone's line has been heard
+  // once the end card comes (〔次の曲〕: round again, by itself after 5 s)
+  const ctl = useRef({ paused: false, pausedAt: 0, shift: 0, jump: 0, replay: null as HomeWork | null, last: null as HomeWork | null, stopAll: false });
+  const [paused, setPaused] = useState(false);
+  const [card, setCard] = useState<{ who: string; chibi: string } | null>(null);
+  const round = useRef(new Set<string>());
+  const chrome = useChrome();
   useEffect(() => {
     const order = grooveOrder(people);
+    const lines = new Set(order.map((x) => x.w.id)).size;
     rides.current = [];
     if (!order.length) {
       const id = setTimeout(() => end.current(true), grooveRide(0).startMs);
@@ -200,13 +269,47 @@ function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps
     const t0 = performance.now();
     let raf = 0;
     let k = 0;
+    let seq = 0;
+    let cardAt = 0;
     // each kororin pops with the soap-bubble sound (popOrb's popSound)
     const snd = soundScope();
     const popped = new Set<number>();
     const voiced = new Set<number>();
     const voices: HTMLAudioElement[] = [];
+    const c = ctl.current;
     const tick = (now: number) => {
-      const t = now - t0;
+      if (c.paused) {
+        if (!c.pausedAt) c.pausedAt = now;
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      if (c.pausedAt) {
+        c.shift += now - c.pausedAt;
+        c.pausedAt = 0;
+      }
+      if (c.stopAll) {
+        c.stopAll = false;
+        voices.forEach((a) => a.pause());
+      }
+      let t = now - t0 - c.shift;
+      // ⏭: the time jumps on to the next kororin's pop
+      if (c.jump) {
+        c.jump = 0;
+        const next = rides.current.map(ridePopMs).filter((x) => x > t + 80);
+        const to = next.length ? Math.min(...next) : grooveRide(k).startMs + ((grooveRide(k).from - GROOVE.pop) / GROOVE_SPEED) * 1000;
+        if (to > t) {
+          c.shift -= to - t - 60;
+          t = to - 60;
+        }
+      }
+      // ⏮: the last line again, riding in just before the pop
+      if (c.replay) {
+        const w = c.replay;
+        c.replay = null;
+        const p = order.find((x) => x.w.id === w.id)?.p ?? 0;
+        const from = GROOVE.pop + 9;
+        rides.current.push({ k: 100000 + seq++, from, startMs: t, p, w });
+      }
       // the rides that are due come in, each with the next line not heard yet (its voice fetched ahead)
       for (let r = grooveRide(k); t >= r.startMs; r = grooveRide(k)) {
         const riding = new Set(rides.current.filter((x) => !voiced.has(x.k)).map((x) => x.w.id));
@@ -229,10 +332,22 @@ function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps
         if (!voiced.has(r.k) && t >= ridePopMs(r) + VOICE_AFTER_POP_MS) {
           voiced.add(r.k);
           heardRef.current.set(r.w.id, Date.now());
+          round.current.add(r.w.id);
+          c.last = r.w;
           // the cypher's voices overlap a little: none stops another
           const a = startVoice(r.w, { alone: false });
           if (a) voices.push(a);
+          if (round.current.size >= lines && !cardAt) cardAt = now + 3200;
         }
+      // everyone heard once: the end card, the groove waiting under it
+      if (cardAt && now >= cardAt) {
+        cardAt = 0;
+        c.paused = true;
+        setPaused(true);
+        const lp = c.last ? order.find((x) => x.w.id === c.last!.id)?.p : undefined;
+        const who = lp != null ? people[lp] : people[0];
+        setCard({ who: who?.name ?? '', chibi: who ? chibiOf(who) : '' });
+      }
       setMs(t);
       raf = requestAnimationFrame(tick);
     };
@@ -245,8 +360,44 @@ function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps
     // the people of this play (the lead comes with them)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [people]);
+  const toggle = () => {
+    const c = ctl.current;
+    c.paused = !c.paused;
+    setPaused(c.paused);
+    if (c.paused) for (const r of rides.current) stopVoice(r.w);
+    chrome.show();
+  };
+  const next = () => {
+    const c = ctl.current;
+    for (const r of rides.current) stopVoice(r.w);
+    c.stopAll = true;
+    c.jump = 1;
+    if (c.paused && !card) {
+      c.paused = false;
+      setPaused(false);
+    }
+  };
+  const prev = () => {
+    const c = ctl.current;
+    if (!c.last) return;
+    for (const r of rides.current) stopVoice(r.w);
+    c.stopAll = true;
+    c.replay = c.last;
+    if (c.paused && !card) {
+      c.paused = false;
+      setPaused(false);
+    }
+  };
+  const again = () => {
+    round.current.clear();
+    setCard(null);
+    ctl.current.paused = false;
+    setPaused(false);
+  };
+  const g = useGestures({ onTap: chrome.show, onClose: () => end.current(false), onNext: next, onPrev: prev, onCheer: () => undefined }, { off: !!card });
   return (
-    <div ref={ref} className={m.groove} data-testid="groove">
+    <div ref={ref} className={`${m.groove} touch-manipulation`} {...g.bind} data-testid="groove" data-paused={paused ? '1' : undefined}>
+      <style>{SCREEN_KEYFRAMES + CONTROL_KEYFRAMES}</style>
       {rides.current.map((r) => {
         const a = rideAngle(r, ms);
         const p = people[r.p];
@@ -269,7 +420,7 @@ function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps
                 data-testid="orb-words"
                 // client 2026-12-01: never off the screen's edge — the bubble slides in toward the middle (it is at most
                 // 62% of the width; the orb's own scale is undone for the shift)
-                style={{ transform: `translate(calc(-50% + ${(Math.min(Math.max(at.x, W * 0.31 + 8), W - W * 0.31 - 8) - at.x) / (at.s || 1)}px), -6px)` }}
+                style={{ maxWidth: `${(62 / (at.s || 1)).toFixed(2)}cqw`, transform: `translate(calc(-50% + ${(Math.min(Math.max(at.x, W * 0.31 + 8), W - W * 0.31 - 8) - at.x) / (at.s || 1)}px), -6px)` }}
               >
                 {words ? `「${words}」` : '♪'}
                 <button
@@ -287,169 +438,31 @@ function Groove({ cfg, people, heard, lead, onEnd, openProfile }: PlayStageProps
           </div>
         );
       })}
-    </div>
-  );
-}
-
-/**
- * 04 §3 the profile: a 2D stage without depth — the stone ground seen from the side, a speaker at each side, the club
- * blurred behind. The person's past kororins fall from above and pile up (the newest is NEW). Tap one: it pops and
- * the chibi says its words in their voice. Drag one: throw it about.
- */
-function Pile({ person, deps }: { person: ProfilePerson; deps: SaturnDeps }) {
-  const { ref, W, H } = useBox<HTMLDivElement>();
-  const [works, setWorks] = useState<HomeWork[]>(person.works);
-  useEffect(() => {
-    let live = true;
-    deps
-      .past(person)
-      .then((w) => live && w.length && setWorks(w))
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-    // the person shown (not each new copy of them the home hands down)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [person.id, deps]);
-  // their voices fetched ahead, so a tap sounds at once
-  useEffect(() => works.slice(0, 12).forEach(warmVoice), [works]);
-  // ball j (oldest first, falls first) ↔ works newest first
-  const n = works.length;
-  const workOf = (j: number) => works[n - 1 - j];
-  const balls = useRef<PileBall[]>([]);
-  const els = useRef(new Map<number, HTMLDivElement>());
-  const [gen, setGen] = useState(0);
-  useEffect(() => {
-    if (H < 100) return;
-    balls.current = pileStart(n, W, H);
-    setGen((g) => g + 1);
-    let last = performance.now();
-    let raf = 0;
-    const step = (now: number) => {
-      const dt = Math.min(0.033, (now - last) / 1000);
-      last = now;
-      pileStep(balls.current, dt, W, H);
-      for (const b of balls.current) {
-        const el = els.current.get(b.j);
-        if (el) el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px,${(b.y - b.r).toFixed(1)}px,0)`;
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [n, W, H]);
-
-  const [popped, setPopped] = useState<{ j: number; n: number } | null>(null);
-  useEffect(() => {
-    if (!popped) return;
-    // pastPop: the pop's sound and the voice started with the tap (pop()); the words stay until the voice has ended
-    const w = workOf(popped.j);
-    const t0 = performance.now();
-    const ts: ReturnType<typeof setTimeout>[] = [];
-    const end = () => ts.push(setTimeout(() => setPopped(null), Math.max(0, POP.minTalkMs - (performance.now() - t0)) + POP.awayAfterMs));
-    const voice = voiceOf(w) ?? playVoice(w);
-    const off = voice ? onVoiceEnd(voice, end) : null;
-    if (!voice) ts.push(setTimeout(end, wordsMs(wordsOf(w))));
-    return () => {
-      ts.forEach(clearTimeout);
-      off?.();
-      stopVoice(w);
-    };
-    // the popped one only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [popped]);
-
-  // a tap: the pop's sound and the voice start here, inside the gesture (client 2026-12-01: no wait)
-  const pop = (j: number) => {
-    soundScope().cue('saturn', 'profileWork');
-    startVoice(workOf(j));
-    setPopped((p) => ({ j, n: (p?.n ?? 0) + 1 }));
-  };
-  const down = useRef<{ j: number; id: number; x: number; y: number; lx: number; ly: number; lt: number; m: number } | null>(null);
-  const handlers = (j: number) => ({
-    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
-      e.stopPropagation();
-      const b = balls.current.find((x) => x.j === j);
-      if (!b) return;
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // a synthetic event has no capture
-      }
-      down.current = { j, id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), m: 0 };
-      b.drag = true;
-      b.vx = 0;
-      b.vy = 0;
-    },
-    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
-      const d = down.current;
-      const b = balls.current.find((x) => x.j === j);
-      if (!d || d.j !== j || d.id !== e.pointerId || !b) return;
-      const dx = e.clientX - d.lx;
-      const dy = e.clientY - d.ly;
-      const dt = Math.max(8, performance.now() - d.lt) / 1000;
-      b.x += dx;
-      b.y += dy;
-      b.vx = (dx / dt) * 0.6;
-      b.vy = (dy / dt) * 0.6;
-      d.lx = e.clientX;
-      d.ly = e.clientY;
-      d.lt = performance.now();
-      d.m = Math.max(d.m, Math.hypot(e.clientX - d.x, e.clientY - d.y));
-    },
-    onPointerUp: () => {
-      const d = down.current;
-      const b = balls.current.find((x) => x.j === j);
-      down.current = null;
-      if (!d || !b) return;
-      b.drag = false;
-      if (d.m < 6 && !popped) pop(j);
-    },
-    onPointerCancel: () => {
-      const b = balls.current.find((x) => x.j === j);
-      down.current = null;
-      if (b) b.drag = false;
-    },
-  });
-
-  const ball = person.figure ?? '';
-  const floorStyle: CSSProperties = { backgroundImage: `url(${STAGE_FLOOR})`, backgroundSize: `auto ${Math.round(H * 0.3 + 18)}px` };
-  const pw = popped ? workOf(popped.j) : undefined;
-  return (
-    <div ref={ref} className={m.stage} data-testid="saturn-stage">
-      <div className={m.club} style={{ backgroundImage: `url(${deps.room})` }} />
-      <div className={m.ground} style={floorStyle} />
-      <img className={`${m.speaker} ${m.left}`} src={STAGE_SPEAKER} alt="" draggable={false} />
-      <img className={`${m.speaker} ${m.right}`} src={STAGE_SPEAKER} alt="" draggable={false} />
-      {gen > 0 &&
-        balls.current.map((b) => (
-          <div
-            key={`${person.id}-${b.j}`}
-            ref={(el) => {
-              if (el) els.current.set(b.j, el);
-              else els.current.delete(b.j);
-            }}
-            className={`${m.pb} ${b.isNew ? m.isNew : ''}`}
-            style={{ width: b.r * 2, height: b.r * 2, opacity: popped?.j === b.j ? 0 : 1, pointerEvents: popped?.j === b.j ? 'none' : undefined, transform: `translate3d(${b.x - b.r}px,${b.y - b.r}px,0)` }}
-            role="button"
-            tabIndex={0}
-            aria-label={wordsOf(workOf(b.j)) || 'コロリン'}
-            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !popped && pop(b.j)}
-            data-testid={b.isNew ? 'pile-new' : 'pile-ball'}
-            {...handlers(b.j)}
-          >
-            <img src={ball} alt="" draggable={false} />
-          </div>
-        ))}
-      {popped && (
-        <div key={popped.n} className={m.pPop} data-testid="pile-pop">
-          <div className={m.pChibi}>
-            <img src={chibiOf(person)} alt="" draggable={false} />
-          </div>
-          <div className={m.pBub}>{wordsOf(pw) ? `「${wordsOf(pw)}」` : '♪'}</div>
+      {chrome.shown && !card && (
+        <FullscreenChrome title="コロリン・サイファー" maker={`${people.length}人のコロリン`} glow={SATURN_GLOW} blocked={false} onBack={() => end.current(false)} onPlay={toggle} testId="groove">
+          <TransportButtons playing={!paused} color={SATURN_GLOW} onPrev={prev} onToggle={toggle} onNext={next} testIds={{ prev: 'groove-prev', toggle: 'groove-toggle', next: 'groove-next' }} />
+        </FullscreenChrome>
+      )}
+      {card && (
+        <div className="absolute inset-0 z-[80]" data-gesture-skip>
+          <EndCard
+            planet="saturn"
+            icon={card.chibi || null}
+            maker={card.who}
+            title="今日のコロリン、全部聞いたね"
+            jacket={null}
+            glow={SATURN_GLOW}
+            kicker="ALL HEARD"
+            onAgain={again}
+            onNext={again}
+            onVisit={null}
+            onBack={() => end.current(true)}
+            testId="groove-end"
+          />
         </div>
       )}
-      {!n && <div className={m.none}>まだ、ここにはコロリンがないよ</div>}
+      {g.hearts}
+      <GestureHint id="saturn-groove" text="タップで操作・左右で次の声・下にスワイプでもどる" />
     </div>
   );
 }
@@ -461,12 +474,23 @@ function Pile({ person, deps }: { person: ProfilePerson; deps: SaturnDeps }) {
  */
 export function saturnHooks(deps: SaturnDeps): TemplateHooks {
   return {
-    opener: saturnOpener,
+    opener: saturnOpenerWith(deps),
     // client 2026-12-01: the voice starts inside the tap (with the pop's sound), fetched ahead while the kororin waits
     tapStart: (w) => void startVoice(w),
     warm: warmVoice,
     playStage: (o) => <Groove {...o} />,
-    profileMiddle: ({ person }) => <Pile key={person.id} person={person} deps={deps} />,
+    playStageFullscreen: true,
+    // client 2026-12-06 (Saturn as good as Mars): the profile is their マイレコード — their room's record floor with their
+    // kororins hopping on it (no screen, no frame), the same as when someone visits it
+    profileMiddle: ({ person }) => (
+      <RecordFloor
+        key={person.id}
+        person={{ id: person.id, name: person.name, figure: person.figure ?? null, chibi: chibiOf(person) || null }}
+        works={person.works}
+        load={() => deps.past(person)}
+        glow={glowOf(person.works[0])}
+      />
+    ),
     profileFull: true,
   };
 }

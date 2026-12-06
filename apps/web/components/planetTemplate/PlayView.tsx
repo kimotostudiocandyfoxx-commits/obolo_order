@@ -59,6 +59,7 @@ export function PlayView({
   opener = defaultOpener,
   figure,
   stage,
+  stageFullscreen = false,
   heard,
   lead,
   onEnd,
@@ -74,6 +75,8 @@ export function PlayView({
   figure?: FigureSlot;
   /** the planet's own stage in place of the visitors (Saturn's groove) */
   stage?: PlayStage;
+  /** the stage takes the gestures itself (Saturn's fullscreen groove) */
+  stageFullscreen?: boolean;
   heard?: Map<string, number>;
   lead?: string;
   onEnd: (finished: boolean) => void;
@@ -168,7 +171,7 @@ export function PlayView({
   }, [people, cfg, path, dance, stage]);
 
   // the shared gestures (client 2026-12-06): a tap or a swipe down stops it, a double tap cheers whoever is on
-  const g = useGestures({ onTap: () => end.current(false), onClose: () => end.current(false), onCheer: () => undefined });
+  const g = useGestures({ onTap: () => end.current(false), onClose: () => end.current(false), onCheer: () => undefined }, { off: stageFullscreen });
   const p = k >= 0 ? people[k] : null;
   const work = p?.works[0];
   const fig = p ? (p.figure ?? cfg.standIn?.(p.id) ?? p.sprite) : null;

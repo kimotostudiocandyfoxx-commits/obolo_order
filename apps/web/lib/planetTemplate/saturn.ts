@@ -51,6 +51,23 @@ export function saturnStageTop(W: number, H: number): number | null {
   const bh = 16 * Math.max(W / 9, H / 16);
   return H * 0.4 - (REC.cy - REC.ry) * bh;
 }
+/**
+ * client 2026-12-06 (Saturn as good as Mars): upright on a tall phone the record took only the lower half and the
+ * kororins bunched in its middle under an empty sky. The home picture is drawn a little closer there (up to 1.32× on a
+ * 9:19.5 phone, none on an iPad), the record's middle at about 60% of the screen, still covering the whole screen.
+ */
+export const homeZoom = (W: number, H: number): number => (W > H ? 1 : clamp(H / W / 1.62, 1, 1.32));
+/** the home picture's box on a W×H screen (px): its size and its top-left corner */
+export function saturnHomeBox(W: number, H: number): { w: number; h: number; x0: number; y0: number } {
+  const k = Math.max(W / 9, H / 16) * homeZoom(W, H);
+  const w = 9 * k;
+  const h = 16 * k;
+  const top = saturnStageTop(W, H);
+  if (top != null) return { w, h, x0: (W - w) / 2, y0: top };
+  // the record's middle at 60% of the screen, the picture still covering it
+  const y0 = clamp(H * 0.6 - REC.cy * h, H - h, 0);
+  return { w, h, x0: (W - w) / 2, y0 };
+}
 /** a record floor on a 9:16 picture (fractions): the home's REC, or a plaza's landed scene (06) */
 export type FloorRec = { cx: number; cy: number; rx: number; ry: number };
 export function floorOf(W: number, H: number, rec: FloorRec = REC): Floor {
@@ -58,12 +75,26 @@ export function floorOf(W: number, H: number, rec: FloorRec = REC): Floor {
     const L = SATURN_LAND_FLOOR;
     return { cx: L.cx * W, cy: L.cy * H, rx: L.rx * W, ry: L.ry * H, W, H, k: kororinScale(W, H) };
   }
+  if (rec === REC) {
+    const b = saturnHomeBox(W, H);
+    return { cx: b.x0 + rec.cx * b.w, cy: b.y0 + rec.cy * b.h, rx: rec.rx * b.w, ry: rec.ry * b.h, W, H, k: kororinScale(W, H) };
+  }
   const k = Math.max(W / 9, H / 16);
   const bw = 9 * k;
   const bh = 16 * k;
   const x0 = (W - bw) / 2;
   const y0 = (H - bh) / 2;
-  return { cx: x0 + rec.cx * bw, cy: y0 + rec.cy * bh, rx: rec.rx * bw, ry: rec.ry * bh, W, H, k: rec === REC ? kororinScale(W, H) : 1 };
+  return { cx: x0 + rec.cx * bw, cy: y0 + rec.cy * bh, rx: rec.rx * bw, ry: rec.ry * bh, W, H, k: 1 };
+}
+/**
+ * the record floor of a person's マイレコード room (lib/player/planetRooms: the picture's box on the screen and the floor's
+ * top, a fraction of its height): a wide, flat ellipse just under that top, kept on the screen
+ */
+export function roomFloorOf(box: { left: number; top: number; width: number; height: number }, floorTop: number, W: number, H: number): Floor {
+  const ry = Math.min(clamp((0.95 - floorTop) * 0.42, 0.09, 0.17) * box.height, H * 0.3);
+  const top = box.top + floorTop * box.height;
+  const cy = Math.min(top + ry * 1.1, H * 0.88 - ry * 0.5);
+  return { cx: W / 2, cy, rx: Math.min(box.width * 0.47, W * 0.48), ry, W, H, k: kororinScale(W, H) * (W > H ? 0.85 : 1.05) };
 }
 
 /** the size by depth: the back of the record (gz −1) 0.58×, the front (gz +1) 1.18× */
@@ -354,7 +385,9 @@ export const RECORD_LABEL = { x: 0.47, y: 0.69 } as const;
  */
 export const GROOVE = { cx: 1.02, cy: 0.455, rx: 0.8, ry: 0.32, a0: 262, a1: 72, pop: 152, dur: 10.5 } as const;
 /** degrees per second along the groove */
-export const GROOVE_SPEED = (GROOVE.a0 - GROOVE.a1) / GROOVE.dur;
+/** the groove sideways (fractions of the screen; the same angles as GROOVE) */
+export const GROOVE_LAND = { cx: 0.7, cy: 0.1, rx: 0.45, ry: 0.78 } as const;
+export const GROOVE_SPEED =(GROOVE.a0 - GROOVE.a1) / GROOVE.dur;
 /** ▶ → you fall onto the record (0.8 s) → the view turns → the grooves start */
 export const DROP_MS = 800;
 export const GROOVE_START_MS = 850;
@@ -367,6 +400,14 @@ export const VOICE_AFTER_POP_MS = 240;
 /** a point on the groove: where (px) and how big (far small, near big) */
 export function grooveAt(deg: number, W: number, H: number): { x: number; y: number; s: number } {
   const r = (deg * Math.PI) / 180;
+  if (W > H) {
+    // client 2026-12-06: sideways the upright groove ran down the left edge and off the screen — its own arc: in from
+    // the top, round the left (the pop at about 30% across, 55% down, the words beside it) and out at the bottom right
+    const G = GROOVE_LAND;
+    const x = G.cx * W + G.rx * W * Math.cos(r);
+    const y = G.cy * H + G.ry * H * Math.sin(r);
+    return { x, y, s: (0.36 + 0.78 * clamp(y / H, 0, 1)) * clamp(H / 390, 0.85, 1.6) };
+  }
   const x = GROOVE.cx * W + GROOVE.rx * W * Math.cos(r);
   const y = GROOVE.cy * H + GROOVE.ry * H * Math.sin(r);
   return { x, y, s: 0.3 + 1.35 * clamp(y / H, 0, 1) };
