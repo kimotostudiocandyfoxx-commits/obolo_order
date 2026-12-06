@@ -25,11 +25,13 @@ overview = []
 for pl, title in PL:
     tiles = [tile(f'{D}/{pl}-{t}-sky.jpg', f'{t.upper()} {names.get(f"{pl}-{t}-sky", "")}') for t in 'abcdefgh']
     extra = [tile(f'{D}/{pl}-a-{c}.jpg', f'A {c}（色ちがい）') for c in ('pink', 'black') if os.path.exists(f'{D}/{pl}-a-{c}.jpg')]
-    row1, row2 = tiles[:4] + extra[:1], tiles[4:] + extra[1:]
-    cols = max(len(row1), len(row2))
-    s = Image.new('RGB', (cols * (TW + 8) + 8, 2 * (TH + 42) + 56), (10, 10, 16))
-    ImageDraw.Draw(s).text((10, 10), f'{title}：8タイプ（空色）＋色ちがい', fill=(255, 220, 120), font=font(28))
-    for r, row in enumerate((row1, row2)):
+    v2 = [tile(f'{D}/{pl}-{t}-v2-sky.jpg', f'{t.upper()} v2 {names.get(f"{pl}-{t}-sky", "")}') for t in 'abcdefgh' if os.path.exists(f'{D}/{pl}-{t}-v2-sky.jpg')]
+    row1, row2, row3 = tiles[:4] + extra[:1], tiles[4:] + extra[1:], v2
+    rows = [r for r in (row1, row2, row3) if r]
+    cols = max(len(r) for r in rows)
+    s = Image.new('RGB', (cols * (TW + 8) + 8, len(rows) * (TH + 42) + 56), (10, 10, 16))
+    ImageDraw.Draw(s).text((10, 10), f'{title}：8タイプ（空色）＋色ちがい／下の段＝v2（場所を主役にした描き方）', fill=(255, 220, 120), font=font(26))
+    for r, row in enumerate(rows):
         for c, t in enumerate(row):
             s.paste(t, (8 + c * (TW + 8), 56 + r * (TH + 42)))
     s.save(f'{OUT}/rooms-{pl}.png')
