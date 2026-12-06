@@ -16,7 +16,7 @@ export function Backstage({ onPublish }: { onPublish?: () => void } = {}) {
   const [msg, setMsg] = useState('');
   const [playing, setPlaying] = useState<MarsBackstageVideo | null>(null);
   const [sending, setSending] = useState<string | null>(null);
-  // 公開: the video is cut square and flies as a UFO for 88 hours (the original stays here)
+  // 公開: the video is cut square and flies as a light disc for 88 hours (the original stays here)
   const publish = async (v: MarsBackstageVideo) => {
     setSending(v.id);
     setMsg('');

@@ -11,7 +11,7 @@ import { Frame } from './Frame';
 /**
  * 撮影 (Mars) — PLACEHOLDER until the client's design (P-MARS-3): talk to your partner and they make
  * the video. KIMORIN until the visitor has Bati (ORDER members), then Bati. Voice first, typing to fix.
- * The finished video goes into the studio's locker (not released), ready to fly as a UFO.
+ * The finished video goes into the studio's locker (not released), ready to fly as a light disc.
  */
 type Msg = { who: 'partner' | 'me'; text: string } | { who: 'video'; video: Video };
 
@@ -99,7 +99,7 @@ export function ShootChat({ onKeep, onOpenStudio, onPreview, header = true }: { 
               </ol>
               {kept.has(m.video.id) ? (
                 <button onClick={onOpenStudio} className="mt-3 w-full rounded-full border border-orange-200/50 py-2 text-sm">
-                  裏スタジオにしまいました → スタジオを見る
+                  裏スタジオにしまいました → シアターを見る
                 </button>
               ) : (
                 <div className="mt-3 flex gap-2">
@@ -116,7 +116,7 @@ export function ShootChat({ onKeep, onOpenStudio, onPreview, header = true }: { 
                     onClick={() => {
                       onKeep(m.video);
                       setKept((s) => new Set(s).add(m.video.id));
-                      say(hasBati ? '裏スタジオにしまったよ。公開すると、UFOになって88時間とんでいくよ。' : '裏スタジオにしまったケン。公開したら、UFOになって88時間とんでいくぞ！');
+                      say(hasBati ? '裏スタジオにしまったよ。公開すると、光の円盤になって88時間とんでいくよ。' : '裏スタジオにしまったケン。公開したら、光の円盤になって88時間とんでいくぞ！');
                     }}
                     className="flex-[2] rounded-full bg-gradient-to-r from-orange-500 to-fuchsia-600 py-2 text-sm font-bold"
                   >

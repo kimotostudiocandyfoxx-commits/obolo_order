@@ -16,7 +16,7 @@ import { Glyph } from '@/components/bluena/glyphs';
 /**
  * Day 6 on Mars (first journey, simple version M-R185/M-R198/M-R200; script P04/c01.md D07-S004〜S005b).
  * 作るのは月、しまうのはBluena、見せるのは星:
- *  D07-S004  ヒポキン: no camera — say the scene. 〔✨ 星図／🎬 myスタジオ〕 and, in the corner, 〔🌙 つくる〕〔Bluena〕.
+ *  D07-S004  ヒポキン: no camera — say the scene. 〔✨ 星図／🎬 マイシアター〕 and, in the corner, 〔🌙 つくる〕〔Bluena〕.
  *            〔🌙 つくる〕 → {bati}「工房に行こう！」 → the Moon atelier opens through Bluena (AtelierScreen) →
  *            「何を作る？」 〔▶〕 → say the scene (or 〔パス〕) → 「何を撮る？」 only 〔MV〕 → yesterday's song (one song:
  *            no prev/new choice) → three scenes → scene 1 is yours (view / art / walk / dark).
@@ -24,9 +24,9 @@ import { Glyph } from '@/components/bluena/glyphs';
  *            door (「……いい画だ。」) → できあがり, −8マナ → 「Bluenaに、しまったよ！」 (the MV goes into Bluena's Mars
  *            folder, the backstage shelf) → ▶ watch it first → このまま次へ／もう一回つくる（1回だけ） → the screen
  *            closes back into Bluena → 「しまったら、次は、置き場所だ。」
- *  D07-S005b 🎬 myスタジオ: the lot, {bati}'s chat → part cards → 「鳴らせ。」 the clapper (or talk to change it) →
+ *  D07-S005b 🎬 マイシアター: the lot, {bati}'s chat → part cards → 「鳴らせ。」 the clapper (or talk to change it) →
  *            built, its big frame empty → 「次は、届ける。」 → 〔🛸 公開する〕 (Bluena projects the MV into the frame,
- *            a UFO flies to the dachi's star map) or keep it in Bluena. The scene's last lines play in day6.ts.
+ *            a light disc flies to the dachi's star map) or keep it in Bluena. The scene's last lines play in day6.ts.
  * Without a song there is no MV to make (the server shoots from a song): only an old film frame is picked.
  * The character lines are the script's, word for word (who/text, so scripts/story-sync.ts reads them).
  */
@@ -71,10 +71,10 @@ const MAKE_KINDS = ['voice', 'art', 'song', 'video'] as const;
 const KIMORIN_MV = '/onboarding/s/mv-kimorin-slide.jpg';
 const OPENING: Line = { who: 'hipokin', text: '火星の撮影に、カメラはいらない。撮りたい場面を、話せばいい。' };
 
-// D07-S005b myスタジオと、ダチの星図へ (after the screen has closed)
+// D07-S005b マイシアターと、ダチの星図へ (after the screen has closed)
 type After =
   | { k: 'line'; l: Line }
-  | { k: 'bar' } // the right 〔🎬 myスタジオ〕 glows
+  | { k: 'bar' } // the right 〔🎬 マイシアター〕 glows
   | { k: 'chat' } // {bati}: what kind of studio? → the part cards
   | { k: 'pick' } // 「鳴らせ。」 〔カチンコを鳴らす〕／〔話して直す〕
   | { k: 'build' }
@@ -91,7 +91,7 @@ const AFTER: After[] = [
   { k: 'chat' },
   { k: 'pick' },
   { k: 'build' },
-  L({ who: 'guide', text: 'myスタジオができた' }),
+  L({ who: 'guide', text: 'マイシアターができた' }),
   { k: 'inside' },
   L({ who: 'hipokin', text: '次は、届ける。' }),
   { k: 'send' },
@@ -106,11 +106,11 @@ const SENT: After[] = [
 ];
 const KEPT: After[] = [
   L({ who: 'hipokin', text: '飛ばすのは、いつでもいい。' }),
-  L({ who: 'guide', text: '〔公開する〕は、Bluenaの映像から、いつでも押せます。公開するまで、スタジオの1枠は空いたままです' }),
+  L({ who: 'guide', text: '〔公開する〕は、Bluenaの映像から、いつでも押せます。公開するまで、シアターの1枠は空いたままです' }),
   { k: 'end' },
 ];
 
-/** Mars's screen: 〔✨ 星図〕〔🎬 myスタジオ〕, and in the corner the same 〔🌙 つくる〕〔Bluena〕 as on every planet. */
+/** Mars's screen: 〔✨ 星図〕〔🎬 マイシアター〕, and in the corner the same 〔🌙 つくる〕〔Bluena〕 as on every planet. */
 function Bar({ glow, onTap }: { glow: 'make' | 'studio' | null; onTap?: () => void }) {
   const btn = (on: boolean) => `rounded-2xl px-4 py-2.5 text-sm font-black ${on ? 'animate-pulse bg-rose-400 text-white ring-4 ring-rose-200' : 'bg-white/20 text-white/80'}`;
   return (
@@ -120,7 +120,7 @@ function Bar({ glow, onTap }: { glow: 'make' | 'studio' | null; onTap?: () => vo
           星図
         </button>
         <button disabled={glow !== 'studio' || !onTap} onClick={onTap} className={btn(glow === 'studio')}>
-          myスタジオ
+          マイシアター
         </button>
       </div>
       <div className="absolute bottom-5 right-3 flex flex-col items-end gap-2">
@@ -149,7 +149,7 @@ export function MarsLesson({
   song: SongMade | null;
   /** the arts from Jupiter: scene 1 may start from one (R21b) */
   stickers?: StickerMade[];
-  /** the round look and the chibi: the pilot in the UFO's window */
+  /** the round look and the chibi: the pilot in the light disc's window */
   look?: string;
   chibi?: string;
   neo: string;
@@ -245,11 +245,11 @@ export function MarsLesson({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, kmShown, pending]);
 
-  // each line plays its voice; the studio rises out of the sand; the beam; the UFO lifts off
+  // each line plays its voice; the studio rises out of the sand; the beam; the light disc lifts off
   useEffect(() => {
     if (!ab) return;
     if (ab.k === 'line') sayVoice(ab.l);
-    if (ab.k === 'chat' && chat === 'ask') sayVoice({ who: 'bati', text: 'どんなスタジオにしたい？　ざっくりでいいよ！' });
+    if (ab.k === 'chat' && chat === 'ask') sayVoice({ who: 'bati', text: 'どんなシアターにしたい？　ざっくりでいいよ！' });
     if (ab.k === 'pick') sayVoice({ who: 'hipokin', text: '鳴らせ。' });
     if (ab.k === 'build') {
       // カチン: the red sand swirls and the studio rises as the cards say
@@ -348,9 +348,9 @@ export function MarsLesson({
       ab?.k === 'line'
         ? lineOf(ab.l)
         : ab?.k === 'bar'
-          ? { text: '右の〔myスタジオ〕を押す' }
+          ? { text: '右の〔マイシアター〕を押す' }
           : ab?.k === 'chat'
-            ? lineOf({ who: 'bati', text: chat === 'cards' ? 'じゃあ、こんな感じかな！' : 'どんなスタジオにしたい？　ざっくりでいいよ！' })
+            ? lineOf({ who: 'bati', text: chat === 'cards' ? 'じゃあ、こんな感じかな！' : 'どんなシアターにしたい？　ざっくりでいいよ！' })
             : ab?.k === 'pick'
               ? lineOf({ who: 'hipokin', text: '鳴らせ。' })
               : null;
@@ -728,7 +728,7 @@ export function MarsLesson({
       )}
 
       {ab?.k === 'bar' && <Bar glow="studio" onTap={anext} />}
-      {/* the lot with your name tag → the studio you built, its big frame (empty until 〔🛸 公開する〕), the UFO */}
+      {/* the lot with your name tag → the studio you built, its big frame (empty until 〔🛸 公開する〕), the light disc */}
       {lotShown && (
         <div className="pointer-events-none absolute inset-x-0 top-[24svh] z-[160] flex flex-col items-center px-6">
           <div className="relative aspect-[4/3] w-full max-w-sm overflow-hidden rounded-2xl border-2 border-white/40 bg-gradient-to-b from-orange-300 to-rose-500 shadow-2xl">
@@ -749,7 +749,7 @@ export function MarsLesson({
               </div>
             )}
             {ab?.k === 'ufo' && (
-              // the UFO carries the MV up into the red sky; in its round window the small {neo} holds the stick
+              // the light disc carries the MV up into the red sky; in its round window the small {neo} holds the stick
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 animate-[shipOut_3s_ease-in_forwards]">
                 <span className="relative block text-7xl drop-shadow-xl">
                   🛸
@@ -770,7 +770,7 @@ export function MarsLesson({
         <Panel>
           {chat === 'ask' ? (
             <div className="space-y-2">
-              <p className="text-center text-sm font-black text-rose-600">myスタジオ</p>
+              <p className="text-center text-sm font-black text-rose-600">マイシアター</p>
               <VoiceField light value={talk} onChange={setTalk} placeholder="夜の砂漠で、ネオンがギラギラしてる感じ" maxLength={40} />
               <Big
                 tone="rose"
@@ -838,7 +838,7 @@ export function MarsLesson({
         <Panel>
           <p className="text-center text-sm font-black text-rose-600">〈{neo}〉 STUDIO</p>
           <div className="mx-auto mt-2 flex aspect-video w-2/3 items-center justify-center rounded-lg border-2 border-dashed border-rose-300 text-[12px] font-bold text-rose-400">大きい1枠は、空き</div>
-          <p className="mt-2 text-center text-[11px] leading-relaxed text-slate-500">ここに飾るのは、公開した映像です。スタジオに飾った映像は、ダチがスタジオに来た時に見られます。Bluenaの中（裏スタジオの棚）は、{neo}だけ</p>
+          <p className="mt-2 text-center text-[11px] leading-relaxed text-slate-500">ここに飾るのは、公開した映像です。シアターに飾った映像は、ダチがシアターに来た時に見られます。Bluenaの中（裏スタジオの棚）は、{neo}だけ</p>
           <div className="mt-3 space-y-2">
             <Soft disabled onClick={() => undefined}>
               工房で新しく作る
@@ -874,7 +874,7 @@ export function MarsLesson({
             </div>
           )}
           <p className="mt-2 text-center text-[11px] leading-relaxed text-slate-500">
-            〔公開する〕を押すと、Bluenaから火星へ映り、スタジオの大きい1枠に飾られます。同時にUFOになって、ダチの星図を88時間とび、このスタジオに戻ります（届くのはダチだけ）
+            〔公開する〕を押すと、Bluenaから火星へ映り、シアターの大きい1枠に飾られます。同時に光の円盤になって、ダチの星図を88時間とび、このシアターに戻ります（届くのはダチだけ）
           </p>
           <div className="mt-3 space-y-2">
             <Big

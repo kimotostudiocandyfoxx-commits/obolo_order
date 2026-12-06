@@ -338,34 +338,34 @@ export const D6_MIKIE_MARS: Step[] = [
 ];
 
 // ───────────────────────────── day 6: Mars ─────────────────────────────
-/** D07-S005b (M-R352): Mars on Bluena's screen on the workshop's wall — KIMORIN's UFO, {neo}'s studio, マイシアター */
+/** D07-S005b (M-R352): Mars on Bluena's screen on the workshop's wall — KIMORIN's light disc, {neo}'s マイシアター */
 export function d6Studio(home: boolean): Step[] {
   return [
     { t: 'scene', id: 'D07-S005b' },
     { t: 'sprite', image: null },
-    ...projection('s/mars-screens', 'mars-play'), // スクリーンの中に、火星の町の、ヒポキンのスタジオの空
-    // 金色の滑り台のマークのUFO（KIMORIN）。KIMORINがスクリーンのUFOをタップすると、空いっぱいに、金色の滑り台
+    ...projection('s/mars-screens', 'mars-play'), // スクリーンの中に、火星の町の、ヒポキンのシアターの空
+    // 金色の滑り台のマークの光の円盤（KIMORIN）。KIMORINがスクリーンの光の円盤をタップすると、空いっぱいに、金色の滑り台
     { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
-    { t: 'say', who: 'KIMORIN', text: '……空じゅうの、注目の的ですね。……ところで、なぜ私のUFOが、カバのスタジオに？' },
+    { t: 'say', who: 'KIMORIN', text: '……空じゅうの、注目の的ですね。……ところで、なぜ私の光の円盤が、カバのシアターに？' },
     { t: 'say', who: 'ヒポキン', text: '推してるからだ。' },
     { t: 'say', who: 'KIMORIN', text: '……私、全部の星で、推されていますね。' },
     { t: 'bgm', track: 'mars' },
-    { t: 'say', who: 'ヒポキン', text: 'ここが、{neo}のスタジオだ。' },
-    { t: 'screen', open: true, image: 's/arr-mars-city' }, // スクリーンの中。ヒポキンのスタジオのとなりに、まだ新しい四角いスタジオ。屋根の名札に『{neo}』
-    // ひゅうん。羅針盤の封印のUFO（招待者）。続いて、金色の滑り台のマークのUFO
+    { t: 'say', who: 'ヒポキン', text: 'ここが、{neo}のマイシアターだ。' },
+    { t: 'screen', open: true, image: 's/arr-mars-city' }, // スクリーンの中。ヒポキンのシアターのとなりに、まだ新しい四角いシアター。屋根の名札に『{neo}』
+    // ひゅうん。羅針盤の封印の光の円盤（招待者）。続いて、金色の滑り台のマークの光の円盤
     { t: 'say', who: 'KIMORIN', text: '……ダチですから。当然、来ますね。' },
-    { t: 'notice', text: '{neo}のスタジオの空には、ダチと推しが、映像を連れて、UFOで88時間やってきます' },
+    { t: 'notice', text: '{neo}のマイシアターの空には、ダチと推しが、映像を連れて、光の円盤で88時間やってきます' },
     { t: 'say', who: 'ヒポキン', text: '上から見りゃ、まだ知らないやつの映像が集まる地区が、いくつもある。気に入ったら推せ。次から、{neo}の空にも来る。' },
-    { t: 'notice', text: '2本の指でつまむと、空から街を見わたせます。地区に降りると、知らない人の映像を見られます。♡を押すと、その人のUFOが、{neo}のスタジオにも来るようになります' },
+    { t: 'notice', text: '2本の指でつまむと、空から街を見わたせます。地区に降りると、知らない人の映像を見られます。♡を押すと、その人の光の円盤が、{neo}のマイシアターにも来るようになります' },
     { t: 'say', who: 'ヒポキン', text: '中に入れ。' },
-    { t: 'notice', text: 'スクリーンの中の{neo}のスタジオの扉をタップする' },
+    { t: 'notice', text: 'スクリーンの中の{neo}のマイシアターの扉をタップする' },
     ...(home ? [{ t: 'home', planet: 'mars', place: 'neo', until: 'door', sent: true } as Step] : [{ t: 'action', label: '扉をタップする' } as Step]),
     { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
     { t: 'say', who: 'ヒポキン', text: '{neo}の作った映像は、ここに、ずっとある。Bluenaで、映せ。' },
     { t: 'notice', text: '火星の{neo}の場所は、マイシアター。{neo}が飛ばした映像は、飛ばし先がどれでも、ここにかかります（〔ダチに飛ばす〕〔マイシアターに飛ばす〕の映像は、火星のホームには並びません）' },
     // KIMORINがBluenaを光らせる。スクリーンの中の白い壁に、今、{neo}が月から飛ばした一本が、壁いっぱいに映る
     { t: 'say', who: 'ヒポキン', text: '……いい画だ。' },
-    { t: 'notice', text: 'スタジオの空のUFOはダチと推しの映像（88時間）、スタジオの中の上映室は{neo}の映像（ずっと）。スタジオの見た目は、あとで月の工房で{bati}と話して変えられます' },
+    { t: 'notice', text: 'シアターの空の光の円盤はダチと推しの映像（88時間）、シアターの中の上映室は{neo}の映像（ずっと）。シアターの見た目は、あとで月の工房で{bati}と話して変えられます' },
     { t: 'say', who: 'KIMORIN', text: 'ご覧なさい。土星、木星、水星、火星。四つの星に、作って、飛ばしきりました。……飛ばしきったケン!!' },
     { t: 'say', who: 'KIMORIN', text: '……失礼。少々、熱くなりました。' },
     { t: 'se', sound: 'knock' }, // スクリーンの中で、ヒポキンが、指を鳴らす。パチン
@@ -388,7 +388,7 @@ export const D6_NIGHT: Step[] = [
   { t: 'caption', text: 'その夜' },
   { t: 'branch', key: 'f_join_early', cases: { true: 'night-early' }, otherwise: 'night-new' },
   { t: 'label', id: 'night-new' },
-  // 工房の作業台の上で、{bati}が、スクリーンの中のスタジオの1枠を見上げている。光の体が、少しだけ透けている
+  // 工房の作業台の上で、{bati}が、スクリーンの中のシアターの1枠を見上げている。光の体が、少しだけ透けている
   { t: 'sprite', image: ['@bati-weak'] },
   { t: 'wait', s: 2.5 },
   { t: 'goto', id: 'night-stamp' },

@@ -15,7 +15,7 @@ import { Glyph } from '@/components/bluena/glyphs';
  * 「どんな映像を作る？」 (MV only for now) → pick one of your Mercury songs → your profile picture is the
  * hero; say what mood you want (or leave it to Bati) → Bati reads the lyrics and the tempo, writes a
  * storyboard, paints every scene as an anime picture and sends the finished MV (story MV, 2026-10-08)
- * → 「歌詞も入れる？」 → the MV with the lyrics → 公開: it flies as a UFO for 88 hours (every MV also
+ * → 「歌詞も入れる？」 → the MV with the lyrics → 公開: it flies as a light disc for 88 hours (every MV also
  * stays in your 裏スタジオ).
  */
 type Media = { kind: 'photo' | 'video'; url: string; poster?: string | null };

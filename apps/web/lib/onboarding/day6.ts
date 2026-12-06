@@ -12,13 +12,13 @@ import { kimorinBack } from './kimorinBack';
  *  - the Moon morning, short: OBOLON 「、、、火星へ、遊びに行け。」; at the rocket MIKIE⭐︎DRILL (M-R351) — she names
  *    him KIMORIN⭐︎ (the caption sets the flag: lib/story/kimorinStar.ts) and rides along; the rocket leaves the Moon —
  *    the day's 88 minutes start here ('clock', SYS-S001 ①)
- *  - Mars: ヒポキン and the city of screens with the UFOs (D07-S002: a stranger's UFO); after his oshi screen her new MV
+ *  - Mars: ヒポキン and the city of screens with the light discs (D07-S002: a stranger's light disc); after his oshi screen her new MV
  *    on the towers and she stays on Mars as an oshi (D6_MIKIE_MARS); {bati}「工房に行こう！」
  *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、映像を、
  *    作れるようになる。」 (TOLD, ⑥); Bluena gains the play-triangle shelf; KIMORIN⭐︎'s 「全部です」 and his slide MV in his
  *    chat, then {neo}'s MV in {bati}'s chat (the 'atelier' step), sent with the card's three buttons (M-R352:
  *    f_send_scope_d07 = planet / dachi / mine). MIKIE⭐︎DRILL waves at the gate and stays on Mars
- *  - still in the workshop (M-R352): Mars on Bluena's screen — KIMORIN⭐︎'s UFO, {neo}'s マイシアター (D07-S005b); that
+ *  - still in the workshop (M-R352): Mars on Bluena's screen — KIMORIN⭐︎'s light disc, {neo}'s マイシアター (D07-S005b); that
  *    night {bati} a little see-through (not for f_join_early), the Mars stamp, the fifth slot (Venus), the ticket's star map
  *    and the locked curtain of the Mars Theater (M-R203/M-R204); the screen goes. M-R354: in the Moon temple KIMORIN asks
  *    OBOLON what happens when the mana runs out — Obolo Order, 月に88円, decide after every planet; then the night.
@@ -26,7 +26,7 @@ import { kimorinBack } from './kimorinBack';
  */
 /** D07-S005's 〔画面：飛ばし先は3つ｜…〕 (M-R352) */
 export const D6_SEND_NOTE =
-  '飛ばし先は3つ｜〔火星に飛ばす〕みんなが見られます（映像がUFOになり、88時間、火星の未来都市の画面から画面へ飛び、火星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが見られます（UFOは、ダチのスタジオの空へ飛んでいきます）｜〔マイシアターに飛ばす〕{neo}だけが見られます｜どれを選んでも、火星の{neo}のマイシアターにかかります。{neo}は全部、ダチは〔火星〕と〔ダチ〕のもの、ダチでない人は〔火星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
+  '飛ばし先は3つ｜〔火星に飛ばす〕みんなが見られます（映像が光の円盤になり、88時間、火星の未来都市の画面から画面へ飛び、火星のホームにも並びます。知らない人に推されることもあります）｜〔ダチに飛ばす〕ダチだけが見られます（光の円盤は、ダチのシアターの空へ飛んでいきます）｜〔マイシアターに飛ばす〕{neo}だけが見られます｜どれを選んでも、火星の{neo}のマイシアターにかかります。{neo}は全部、ダチは〔火星〕と〔ダチ〕のもの、ダチでない人は〔火星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
 
 /** the day as written before M-R341 / M-R336 (journeyNotes adds what they bring) */
 const DAY6_OLD: Step[] = [
@@ -42,7 +42,7 @@ const DAY6_OLD: Step[] = [
   ...D6_MIKIE_MOON, // M-R351: MIKIE⭐︎DRILL at the rocket — KIMORIN becomes KIMORIN⭐︎
   { t: 'action', label: 'ロケットで火星へ' },
 
-  // D07-S002 ヒポキン／UFOの町
+  // D07-S002 ヒポキン／光の円盤の町
   { t: 'scene', id: 'D07-S002' },
   { t: 'sprite', image: null },
   { t: 'se', sound: 'rocket' }, // ロケットが、月から飛び立つ
@@ -71,12 +71,12 @@ const DAY6_OLD: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '……電子レンジでは、ありませんでしたか。' },
   { t: 'say', who: 'ヒポキン', text: '火星へ、ようこそ。' }, // メガホンを下ろして
   { t: 'say', who: 'ヒポキン', text: '火星は、映像の星だ。……見てみろ。' },
-  { t: 'se', sound: 'knock' }, // 指をパチン。塔の画面と画面のあいだを、小さなUFOが、何機も、すいすい飛びかう
+  { t: 'se', sound: 'knock' }, // 指をパチン。塔の画面と画面のあいだを、小さな光の円盤が、何枚も、すいすい飛びかう
   { t: 'bgm', track: 'mars-play' },
-  { t: 'notice', text: 'ここには、この88時間に火星へ飛ばされた映像が、UFOになって飛んでいます（ダチの分も、ほかの人の分も）。UFOをタップすると、近くの画面で見られます' },
+  { t: 'notice', text: 'ここには、この88時間に火星へ飛ばされた映像が、光の円盤になって飛んでいます（ダチの分も、ほかの人の分も）。光の円盤をタップすると、近くの画面で見られます' },
   { t: 'sprite', image: ['hipokin', 'kimorin-sun'] },
-  { t: 'say', who: 'ヒポキン', text: '88時間、飛んだら、UFOは、自分のスタジオへ帰る。' },
-  // UFOが一機、すいっと近づく。KIMORINがタップすると、空いっぱいに、知らない誰かの映像（夜の海辺を、自転車で走る一本）
+  { t: 'say', who: 'ヒポキン', text: '88時間、飛んだら、光の円盤は、自分のシアターへ帰る。' },
+  // 光の円盤が一枚、すいっと近づく。KIMORINがタップすると、空いっぱいに、知らない誰かの映像（夜の海辺を、自転車で走る一本）
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '工房に行こう！' },
 
@@ -142,7 +142,7 @@ const DAY6_OLD: Step[] = [
   { t: 'say', who: 'KIMORIN', text: 'では、私も。' }, // 滑り台の一本のカードの〔火星に飛ばす〕
   { t: 'se', sound: 'whoosh' },
   ...sendSteps('mars', {
-    planet: [{ t: 'se', sound: 'whoosh' }], // {neo}の一本から、UFOが一機、映像をぶら下げて、天井の窓から宇宙へ
+    planet: [{ t: 'se', sound: 'whoosh' }], // {neo}の一本から、光の円盤が一枚、映像をぶら下げて、天井の窓から宇宙へ
     dachi: [{ t: 'se', sound: 'whoosh' }],
     mine: [{ t: 'se', sound: 'sparkle' }], // 映像が、すうっと光になって、火星の{neo}のマイシアターへ
   }),
