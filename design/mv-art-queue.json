@@ -43197,23 +43197,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. COMPLETELY NEW CAMERA POSITION AND COMPOSITION. Do NOT copy the framing of the reference image; the reference only shows what this place, its materials, colours and lighting look like. BACKGROUND PLATE of the monumental wooden gate of a grand Japanese estate at blue-hour night: massive curved tile roof, heavy timber doors half open, long white plaster walls with tile caps, black pines and a pink weeping cherry over the wall, stone lanterns, wet stone paving. WORM'S-EYE VIEW from the ground looking steeply UP at about 60 degrees: the massive gate roof with its brackets and the leaning pine against the night sky tower overhead, converging vertical lines, mostly sky or ceiling in the upper two thirds of the frame. Absolutely NO people, no person, no figure, no face anywhere in the image. No signboards, no letters. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     }
   ],
-  "redo": [
-    "mikiemv/d/bga-garden-front",
-    "mikiemv/d/bga-garden-diag",
-    "mikiemv/d/bga-garden-side",
-    "mikiemv/d/bga-garden-aerial",
-    "mikiemv/d/bga-garden-low",
-    "mikiemv/d/bga-interior-front",
-    "mikiemv/d/bga-interior-diag",
-    "mikiemv/d/bga-interior-side",
-    "mikiemv/d/bga-interior-aerial",
-    "mikiemv/d/bga-interior-low",
-    "mikiemv/d/bga-gate-front",
-    "mikiemv/d/bga-gate-diag",
-    "mikiemv/d/bga-gate-side",
-    "mikiemv/d/bga-gate-aerial",
-    "mikiemv/d/bga-gate-low"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/bga-garden-front",
     "mikiemv/d/bga-garden-diag",
