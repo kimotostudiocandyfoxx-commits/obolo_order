@@ -16,10 +16,10 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'readiness / works / figures / recut / mars-repaint / wings / title-voice / all / tester-ships / tester-minis / tester-riders (testers only: their Mercury ship, their home mini, their Mars rider)'
+        description: 'readiness / works / figures / recut / mars-repaint / wings / title-voice / all / tester-ships / tester-minis / tester-riders / tester-ship-heads (testers only: their Mercury ship, their home mini, their Mars rider; the head top on their painted Mercury scene, measured only)'
         default: 'readiness'
         type: choice
-        options: [readiness, works, figures, recut, mars-repaint, wings, title-voice, all, tester-ships, tester-minis, tester-riders]
+        options: [readiness, works, figures, recut, mars-repaint, wings, title-voice, all, tester-ships, tester-minis, tester-riders, tester-ship-heads]
       limit:
         description: 'how many at a time (empty: each backfill''s own default)'
         default: ''
@@ -77,11 +77,13 @@ jobs:
             'tester-ships': { path: '/admin/mercury-ships-backfill?testers=1', left: (j) => j.queued, once: true },
             'tester-minis': { path: '/admin/mercury-minis-backfill?testers=1', left: (j) => j.queued, once: true },
             'tester-riders': { path: '/admin/mars-riders-backfill?testers=1', left: (j) => j.queued, once: true },
+            // client 2026-12-06: measure only (no painting) — where the DJ's head is on each painted scene, so the record stays above it
+            'tester-ship-heads': { path: '/admin/mercury-ship-heads?testers=1', left: (j) => j.members, once: true },
           };
           // docs/planets.md: tags first (the continents need them), then the figures (paint what is missing, re-cut the
           // old ones, repaint Mars), the wings last of the figures (measured on the final pictures), then the title voices
           const order = ['works', 'figures', 'recut', 'mars-repaint', 'wings', 'title-voice'];
-          const extra = ['tester-ships', 'tester-minis', 'tester-riders'];
+          const extra = ['tester-ships', 'tester-minis', 'tester-riders', 'tester-ship-heads'];
           const act = process.env.ACTION;
           const until = Date.now() + Number(process.env.MIN) * 60_000;
           for (const name of act === 'all' ? order : [...order, ...extra].filter((x) => x === act)) {

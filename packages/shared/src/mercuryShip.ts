@@ -121,6 +121,11 @@ export interface MercuryShipRecord {
   /** where the record floats on it and its glow (copied from the scene when painted) */
   disc?: readonly [number, number, number];
   glow?: string;
+  /**
+   * the top of their head on the painted scene (a fraction of its height, measured against the empty scene when painted:
+   * shipHeadOf) — the record is kept above it (discAboveHead); missing on a scene painted before it was measured
+   */
+  head?: number;
   /** paintings spent */
   tries?: number;
   /** every try failed a check: the empty scene is shown */
@@ -171,14 +176,51 @@ export function mercuryShipToMake(r: MercuryShipRecord | null, look: string): bo
 export interface MercuryShipView {
   ship: string;
   url: string | null;
+  /** the top of their head on the painted picture (MercuryShipRecord.head; only with `url`) */
+  head?: number | null;
 }
 
 /** the view of a member's ship for the look they wear now (a record of a ship no longer kept counts as none) */
 export function mercuryShipViewOf(userId: string, look: string | null | undefined, json: Record<string, unknown> | null | undefined): MercuryShipView {
   const r = mercuryShipRecordOf(json);
-  if (r && look && r.of === look && SHIP_SCENES[r.ship]) return { ship: r.ship, url: r.url ?? null };
+  if (r && look && r.of === look && SHIP_SCENES[r.ship]) return { ship: r.ship, url: r.url ?? null, ...(r.url && typeof r.head === 'number' ? { head: r.head } : {}) };
   return { ship: shipOfLook(userId, look, shipColourOf(json)), url: null };
 }
+
+/** the record's lower edge at least this far above the head top (fraction of the picture's height) */
+export const DISC_HEAD_GAP = 0.03;
+/** the record's top never above this (the player's header) */
+export const DISC_TOP_MIN = 0.08;
+/** the record never smaller than this (fraction of the picture's width) */
+export const DISC_MIN_D = 0.22;
+/** a disc's diameter as a fraction of the picture's HEIGHT (the scenes are 9:16) */
+const DISC_H = 9 / 16;
+
+/**
+ * client 2026-12-06 (the record covered a DJ's face): the record on a member's own painted scene — the design's place,
+ * lifted so its lower edge stays DISC_HEAD_GAP above their measured head top, and made smaller (never below DISC_MIN_D)
+ * when lifting would push it into the header. No head measured (a scene of before, the cast's): the design's place.
+ */
+export function discAboveHead(disc: readonly [number, number, number], head?: number | null): readonly [number, number, number] {
+  const [cx, cy, d] = disc;
+  if (typeof head !== 'number' || !(head > 0 && head < 1)) return disc;
+  const limit = head - DISC_HEAD_GAP;
+  if (cy + (d / 2) * DISC_H <= limit) return disc;
+  // lifted: its lower edge on the limit
+  const lifted = limit - (d / 2) * DISC_H;
+  if (lifted - (d / 2) * DISC_H >= DISC_TOP_MIN) return [cx, round3(lifted), d];
+  // no room: smaller, between the header and the limit
+  const d2 = Math.max(DISC_MIN_D, Math.floor(Math.min(d, (limit - DISC_TOP_MIN) / DISC_H) * 1000) / 1000);
+  return [cx, round3(DISC_TOP_MIN + (d2 / 2) * DISC_H), d2];
+}
+
+/** whether the record (placed by discAboveHead) clears a head top: the painting check after a member's scene */
+export function discClearsHead(disc: readonly [number, number, number], head: number | null | undefined): boolean {
+  const [, cy, d] = discAboveHead(disc, head);
+  return typeof head !== 'number' || cy + (d / 2) * DISC_H <= head - DISC_HEAD_GAP + 1e-3;
+}
+
+const round3 = (x: number) => Math.round(x * 1000) / 1000;
 
 /** the record and glow of a scene (a default for an unknown one) */
 export const shipSceneOf = (ship: string): ShipScene => SHIP_SCENES[ship] ?? { disc: [0.5, 0.2, 0.4], glow: '#ffc878' };

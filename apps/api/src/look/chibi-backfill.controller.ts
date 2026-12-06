@@ -177,6 +177,39 @@ export class ChibiBackfillController {
   }
 
   /**
+   * Client 2026-12-06 (the record covered a DJ's face) — measure only (admin token; nothing painted, CPU only): the head top
+   * of members' painted Mercury scenes made before it was measured, kept in their ship record so the app keeps the record
+   * above it — `limit` at a time (default 20, at most 200), oldest first; ?testers=1 for the testers only. The answer
+   * counts how many records covered a head (`over`) and how many still have no room even when lifted (`still`).
+   *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/mercury-ship-heads?testers=1"
+   */
+  @Post('mercury-ship-heads')
+  @HttpCode(200)
+  async shipHeads(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Query('limit') limit?: string, @Query('testers') testers?: string) {
+    await rateLimit(this.kv, `admin:${ip}`, 120, 600);
+    assertAdmin(this.cfg, token);
+    const n = Math.max(1, Math.min(200, Number(limit) || 20));
+    const only = testers === '1' ? await testerUserIds(this.db) : null;
+    if (only && !only.length) return { members: 0, measured: 0, over: 0, still: 0, ships: [] };
+    // painted scenes with no head measured yet
+    const rec = sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY})`;
+    const rows = await this.db.read
+      .select({ id: users.id })
+      .from(users)
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), sql`${rec} LIKE '%"url"%'`, sql`${rec} NOT LIKE '%"head"%'`, ...(only ? [inArray(users.id, only)] : [])))
+      .orderBy(users.createdAt)
+      .limit(n);
+    const ships: { ship: string; head: number | null; over: boolean; still: boolean }[] = [];
+    for (const r of rows) {
+      const m = await this.ships.measureHead(r.id).catch(() => null);
+      if (m) ships.push(m);
+    }
+    const out = { members: rows.length, measured: ships.filter((x) => x.head !== null).length, over: ships.filter((x) => x.over).length, still: ships.filter((x) => x.still).length, ships };
+    new Logger('MercuryShip').log(`heads: ${JSON.stringify({ ...out, ships: undefined })}${only ? ' (testers only)' : ''}`);
+    return out;
+  }
+
+  /**
    * 03 §1 backfill (admin token only): the wing cut of Jupiter figures painted before it was measured — read from the
    * stored picture and measured here (CPU only, nothing painted, no provider), `limit` members at a time (default 50,
    * at most 500), oldest first. One that cannot be measured is kept as 'none' (the default cut) and not tried again.

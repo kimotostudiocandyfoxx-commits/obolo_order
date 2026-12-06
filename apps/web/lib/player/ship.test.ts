@@ -10,6 +10,17 @@ describe("Mercury ship scenes (client 2026-12-05, 水星の船): each person's o
     const a = sceneOf("u1", { ship: { ship: "g03-sky", url: "https://m/ship.webp" } });
     expect(a).toMatchObject({ ship: "g03-sky", src: "https://m/ship.webp", painted: true, disc: SHIP_SCENES["g03-sky"].disc, glow: SHIP_SCENES["g03-sky"].glow });
   });
+  it("client 2026-12-06 (the record covered a DJ's face): on their painted scene the record stays above their measured head", () => {
+    const [, cy, d] = SHIP_SCENES["g01-red"].disc;
+    const bottom = (x: readonly [number, number, number]) => x[1] + (x[2] / 2) * (9 / 16);
+    // a head well below: the design's place
+    expect(sceneOf("u1", { ship: { ship: "g01-red", url: "https://m/s.webp", head: 0.5 } }).disc).toEqual(SHIP_SCENES["g01-red"].disc);
+    // a head right under the design's record: lifted (or made smaller) so its lower edge stays above the head
+    const high = sceneOf("u1", { ship: { ship: "g01-red", url: "https://m/s.webp", head: cy + (d / 2) * (9 / 16) } }).disc;
+    expect(bottom(high)).toBeLessThan(cy + (d / 2) * (9 / 16) - 0.02);
+    // not painted (the empty scene): the head of another picture never moves it
+    expect(sceneOf("u1", { ship: { ship: "g01-red", url: null, head: 0.3 } }).disc).toEqual(SHIP_SCENES["g01-red"].disc);
+  });
   it("not painted yet: the assigned scene with nobody aboard (never a pasted figure, never someone else)", () => {
     expect(sceneOf("u2", { ship: { ship: "g11-red", url: null } })).toMatchObject({ ship: "g11-red", src: scenePicture("g11-red"), painted: false });
     const c = sceneOf("u9", null);

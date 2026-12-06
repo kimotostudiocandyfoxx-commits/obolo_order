@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAY2_COLOUR_KEY } from './recordColour';
-import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_MINI_VERSION, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_CATALOG, SHIP_DESIGNS, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, mercuryMiniToMake, mercuryMiniViewOf, shipOfLook, shipParts, shipSceneOf } from './mercuryShip';
+import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_MINI_VERSION, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_CATALOG, SHIP_DESIGNS, SHIP_SCENES, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, mercuryMiniToMake, mercuryMiniViewOf, shipOfLook, shipParts, shipSceneOf, discAboveHead, discClearsHead, DISC_HEAD_GAP, DISC_MIN_D, DISC_TOP_MIN } from './mercuryShip';
 
 describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
   it('every kept scene has its record in the open sky (inside the picture, above the ship) and a glow colour', () => {
@@ -77,5 +77,40 @@ describe('a member’s own Mercury ship scene (client 2026-12-05)', () => {
     // a ship no longer kept counts as none
     const old = { [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: '08', url: 'https://m/x.webp' }) };
     expect(mercuryShipViewOf('u', 'L', old)).toEqual({ ship: shipOfLook('u', 'L'), url: null });
+  });
+});
+
+describe('the record kept above a member’s head (client 2026-12-06: it covered a DJ’s face)', () => {
+  const k = 9 / 16;
+  const bottom = (d: readonly [number, number, number]) => d[1] + (d[2] / 2) * k;
+  const top = (d: readonly [number, number, number]) => d[1] - (d[2] / 2) * k;
+  it('leaves the design’s place when the head is well below it, or nothing was measured', () => {
+    expect(discAboveHead([0.5, 0.25, 0.38], 0.5)).toEqual([0.5, 0.25, 0.38]);
+    expect(discAboveHead([0.5, 0.25, 0.38], null)).toEqual([0.5, 0.25, 0.38]);
+    expect(discAboveHead([0.5, 0.25, 0.38], undefined)).toEqual([0.5, 0.25, 0.38]);
+  });
+  it('lifts the record so its lower edge stays the gap above a high head', () => {
+    const d = discAboveHead([0.5, 0.273, 0.38], 0.36);
+    expect(bottom(d)).toBeLessThanOrEqual(0.36 - DISC_HEAD_GAP + 1e-3);
+    expect(d[2]).toBe(0.38);
+    expect(top(d)).toBeGreaterThanOrEqual(DISC_TOP_MIN - 1e-3);
+  });
+  it('makes it smaller (never below the minimum) when lifting would hit the header', () => {
+    const d = discAboveHead([0.5, 0.273, 0.38], 0.27);
+    expect(d[2]).toBeLessThan(0.38);
+    expect(d[2]).toBeGreaterThanOrEqual(DISC_MIN_D);
+    expect(top(d)).toBeGreaterThanOrEqual(DISC_TOP_MIN - 1e-3);
+    expect(bottom(d)).toBeLessThanOrEqual(0.27 - DISC_HEAD_GAP + 1e-3);
+    expect(discClearsHead([0.5, 0.273, 0.38], 0.27)).toBe(true);
+    // a head so high not even the smallest record fits: the painting check fails it
+    expect(discClearsHead([0.5, 0.273, 0.38], 0.15)).toBe(false);
+  });
+  it('every design still fits a record over the highest head measured on any Flash check or cast scene (top 0.305)', () => {
+    for (const d of Object.values(SHIP_DESIGNS)) expect(discClearsHead(d, 0.305)).toBe(true);
+  });
+  it('passes the measured head on to the app only with the painted picture', () => {
+    const rec = (r: object) => ({ [MERCURY_SHIP_KEY]: JSON.stringify({ of: 'L', ship: 'g01-red', ...r }) });
+    expect(mercuryShipViewOf('u1', 'L', rec({ url: 'https://x/s.webp', head: 0.41 }))).toEqual({ ship: 'g01-red', url: 'https://x/s.webp', head: 0.41 });
+    expect(mercuryShipViewOf('u1', 'L', rec({ head: 0.41 }))).toEqual({ ship: 'g01-red', url: null });
   });
 });

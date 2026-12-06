@@ -2,7 +2,9 @@ import type { GeneratedImage, ImageProvider } from '@obolo/ai';
 import { MERCURY_MINI_KEY, MERCURY_MINI_STORED, MERCURY_MINI_TRIES, MERCURY_MINI_VERSION, MERCURY_SHIP_KEY, MERCURY_SHIP_STORED, MERCURY_SHIP_TRIES, SHIP_SCENES, layerBoatPath, layerOf, mercuryMiniViewOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { miniPasses, miniStored, sceneStored, skyChanged } from './mercury-ship';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { miniPasses, miniStored, sceneStored, shipHeadOf, skyChanged } from './mercury-ship';
 
 describe('the mini check (client 2026-12-05: the boat must be kept, not swapped for a plain tub)', () => {
   it('passes one front-facing DJ on the reference boat with no box; fails a lost boat, a box or no DJ; no answer passes', () => {
@@ -47,6 +49,25 @@ describe('client 2026-12-05 (水星の船): the checks of a painted ship scene',
     const inSky = await scene({ x: 0.5, y: 0.2, r: 0.12 });
     expect(await skyChanged(dj, empty, DISC)).toBeLessThan(0.02);
     expect(await skyChanged(inSky, empty, DISC)).toBeGreaterThan(0.12);
+  });
+
+  it('client 2026-12-06: the head top of the painted DJ, measured against the empty scene (null when nothing changed)', async () => {
+    const empty = await scene();
+    // a "head" of radius 0.04 (of the width) centred at 0.45 (of the height): its top near 0.45 - 0.04 * 576 / 1024
+    const head = await shipHeadOf(await scene({ x: 0.5, y: 0.45, r: 0.04 }), empty);
+    expect(head).not.toBeNull();
+    expect(Math.abs(head! - (0.45 - 0.04 * (W / H)))).toBeLessThan(0.02);
+    expect(await shipHeadOf(empty, empty)).toBeNull();
+  });
+
+  it('client 2026-12-06: the head lands on the DJ of real cast scenes (painted vs empty, the web app assets)', async () => {
+    const dir = join(__dirname, '../../../web/public/planets/mercury-ship/sea');
+    // measured by the prototype (box on the head in the contact sheet): KIMORIN on g01-red, MIKIE on g09-pink, ika on g04-sky
+    for (const [key, ship, top] of [['kimorin', 'g01-red', 0.434], ['mikie', 'g09-pink', 0.418], ['ika', 'g04-sky', 0.336]] as const) {
+      const head = await shipHeadOf(readFileSync(join(dir, `cast-${key}.webp`)), readFileSync(join(dir, `sea-${ship}.jpg`)));
+      expect(head, key).not.toBeNull();
+      expect(Math.abs(head! - top), key).toBeLessThan(0.03);
+    }
   });
 
   it('every kept ship has its scene', () => {
@@ -118,6 +139,19 @@ describe('client 2026-12-05 (水星の船): one scene per look, one retry, then 
     expect(s.stored).toEqual([]);
     await s.make({ userId: 'u2', origin: 'https://api', look: s.look });
     expect(calls).toBe(MERCURY_SHIP_TRIES);
+  });
+
+  it('client 2026-12-06: the head top is kept with the painting; a head too high for any record is painted once more, then given up', async () => {
+    const empty = await scene();
+    const s = new TestShips({ name: 't', generate: async () => ({ data: await scene({ x: 0.5, y: 0.45, r: 0.04 }), mime: 'image/jpeg' }) } as unknown as ImageProvider, empty);
+    await s.make({ userId: 'u1', origin: 'https://api', look: s.look });
+    expect(Math.abs((s.record().head ?? 0) - 0.4275)).toBeLessThan(0.02);
+    // a head high in the sky beside the record (the sky check does not see it): no room for the record above it
+    let calls = 0;
+    const t = new TestShips({ name: 't', generate: async () => (calls++, { data: await scene({ x: 0.12, y: 0.13, r: 0.05 }), mime: 'image/jpeg' }) } as unknown as ImageProvider, empty);
+    await t.make({ userId: 'u4', origin: 'https://api', look: t.look });
+    expect(calls).toBe(MERCURY_SHIP_TRIES);
+    expect(t.record()).toMatchObject({ failed: true });
   });
 
   it('a new look sails a ship of its own', async () => {
