@@ -18,6 +18,13 @@ export const MARS_RIDER_COLOUR_WORDS: Record<string, string> = {
   black: 'obsidian black with cool silver-white edge light',
 };
 
+/** client 2026-12-06 (mars5): the first riders read almost straight-on — a worm's-eye camera, clearly from below */
+export const MARS_RIDER_LOW_CAMERA =
+  "a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 " +
+  'degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not ' +
+  'its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and ' +
+  'higher, the figure TOWERING heroically against the sky, three-quarter view.';
+
 const STYLE =
   'Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly ' +
   'lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.';
@@ -32,9 +39,9 @@ export function marsRiderPrompt(colour: string): string {
     'minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). ' +
     "Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its " +
     'colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing ' +
-    `seams in ${c}). One arm raised, a cool stage pose. CAMERA: clearly from BELOW — low angle, the camera about at the ` +
-    'height of the disc, looking UP at the performer (the disc seen as a thin glowing ellipse, the figure towering a ' +
-    'little), three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat ' +
+    `seams in ${c}). One arm raised, a cool stage pose. CAMERA: ` +
+    MARS_RIDER_LOW_CAMERA +
+    ' Full body and the whole disc in frame, centred, empty margin all around. Plain flat ' +
     'light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. ' +
     STYLE
   );

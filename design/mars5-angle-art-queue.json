@@ -1,0 +1,62 @@
+{
+ "note": "mars5：乗る人を下から見上げる角度の試し（3枚）。",
+ "dir": "../../../design/cast/mars5",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/mars5/costs.md",
+ "items": [
+  {
+   "id": "angle-fox-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING clear sky blue RIM (a clear unbroken glowing ellipse) and a faint clear sky blue glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in clear sky blue). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-fox-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "angle-rabbit-pink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING soft candy pink RIM (a clear unbroken glowing ellipse) and a faint soft candy pink glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in soft candy pink). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/gpt-test/src/look-rabbit-standee.jpg"
+   ],
+   "cut": true
+  },
+  {
+   "id": "angle-kimorin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING sunny lemon yellow RIM (a clear unbroken glowing ellipse) and a faint sunny lemon yellow glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in sunny lemon yellow). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/onboarding/kimorin-sun.webp"
+   ],
+   "cut": true
+  }
+ ]
+}

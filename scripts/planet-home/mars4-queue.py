@@ -62,7 +62,7 @@ ROOMS = [
     ('g', '空中庭園のシアター', 'a floating garden island with sculpted trees and lantern strings, futuristic glass pavilions around the screen'),
     ('h', 'ネオンのスカイデッキ', 'a sleek sky-club deck of black glass and chrome, speaker towers and light bars on both sides of the screen'),
 ]
-LAYOUT = ('COMPOSITION (vertical 9:16, important): centred in the upper middle, ONE big perfectly SQUARE cinema screen '
+LAYOUT = ('COMPOSITION (vertical 9:16, important): centred in the upper middle, ONE big perfectly SQUARE (1:1, exactly as tall as it is wide, NOT a wide rectangle) cinema screen '
           'facing the viewer straight on (about 60% of the picture width, its top edge about 18% from the top), its '
           'surface BLANK, UNLIT and NEAR-BLACK, nothing on it, in a refined glowing frame. The lower third: a gently '
           'curved glowing walkway / light rail sweeping across in front of the screen, with clear open air above it '
@@ -78,14 +78,19 @@ def room(ja_desc: str, colour: str) -> str:
             + LAYOUT + ' ' + STYLE)
 
 
+# client 2026-12-06 (mars5): the first riders read almost straight-on — a worm's-eye camera, clearly from below
+LOW_CAMERA = ('a dramatic WORM\'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 '
+              'degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not '
+              'its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and '
+              'higher, the figure TOWERING heroically against the sky, three-quarter view.')
+
 RIDER = ('Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, '
          'SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a '
          'CRISP, BRIGHT, GLOWING {c} RIM (a clear unbroken glowing ellipse) and a faint {c} glow inside and underneath, '
          'minimal and elegant, NOT a big saucer. {body} Keep the character\'s identity exactly: the same face, hood, ears, '
          'sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); '
          'add only small near-future touches (thin glowing seams in {c}). One arm raised, a cool stage pose. CAMERA: '
-         'clearly from BELOW — low angle, the camera about at the height of the disc, looking UP at the performer (the '
-         'disc seen as a thin glowing ellipse, the figure towering a little), three-quarter view. Full body and the whole '
+         + LOW_CAMERA + ' Full body and the whole '
          'disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the '
          'picture, no shadow on the background. ' + STYLE)
 HUMAN = 'A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi).'
