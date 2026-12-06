@@ -43,7 +43,7 @@ import {
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
 import { uiScale } from "@/lib/planetTemplate/viewport";
 import { SAMPLE_OWN_FIGURE } from "@/lib/planetTemplate/sample";
-import { nameFont, saturnStageTop, shadesOf } from "@/lib/planetTemplate/saturn";
+import { nameFont, saturnHomeBox, shadesOf } from "@/lib/planetTemplate/saturn";
 import {
   pinchGoes,
   PinchTracker,
@@ -105,6 +105,11 @@ export interface TemplateHooks {
   sky?: (o: SkyOpen) => ReactNode;
   /** ▶ the planet's own stage in the view from your place, in place of the visitors one at a time (Saturn: the groove) */
   playStage?: PlayStage;
+  /**
+   * client 2026-12-06 (Saturn as good as Mars): the play stage is fullscreen and takes the gestures itself (a tap shows its
+   * thin controls instead of stopping; ← or a swipe down stops) — the home's top bar, pill and ■ step away while it plays
+   */
+  playStageFullscreen?: boolean;
   /** the profile's middle takes the whole screen under the top row and the name (Saturn's 2D stage) */
   profileFull?: boolean;
   /** a figure was tapped: its work's own sound starts here, inside the tap (Saturn: the kororin's voice, client 2026-12-01) */
@@ -734,8 +739,10 @@ export function PlanetTemplateHome({
       (p) => p.rel !== "own",
     );
 
-  const box = coverBox(size.W, size.H);
-  const stageTop = planet === "saturn" ? saturnStageTop(size.W, size.H) : null;
+  // client 2026-12-06 (H2, Saturn as good as Mars): Saturn's picture has its own box — sideways the record's back half
+  // under the floor, upright a little closer so the record is bigger and the sky smaller (saturnHomeBox)
+  const sat = planet === "saturn" ? saturnHomeBox(size.W, size.H) : null;
+  const box = sat ? { w: sat.w, h: sat.h } : coverBox(size.W, size.H);
   const vars = {
     "--accent": cfg.accent,
     "--open-scale": cfg.openLook.scale,
@@ -781,7 +788,7 @@ export function PlanetTemplateHome({
       data-playing={playing ? "1" : undefined}
     >
       {/* client 2026-12-06 (Mars): your place as a glowing pill in the top right corner, clear of the riders */}
-      {!firstVisit && cfg.placeMark?.corner && (
+      {!firstVisit && cfg.placeMark?.corner && !(playing && hooks.playStageFullscreen) && (
         <button
           type="button"
           className={`${s.placeCorner}${hasPlayShow(planet) ? ` ${s.placeUnderPlay}` : ""}`}
@@ -799,7 +806,7 @@ export function PlanetTemplateHome({
           height: box.h,
           backgroundImage: `url(${cfg.art.home})`,
           // client 2026-12-06 (H2): Saturn sideways — the record's back half under the floor, not below the screen
-          ...(stageTop != null ? { top: stageTop + box.h / 2 } : {}),
+          ...(sat ? { top: sat.y0 + box.h / 2 } : {}),
         }}
       >
         {!firstVisit && !cfg.placeMark?.corner && (
@@ -1032,11 +1039,11 @@ export function PlanetTemplateHome({
           })}
       </div>
 
-      <TopBar planet={planet} onSwitch={onSwitchPlanet} />
+      {!(playing && hooks.playStageFullscreen) && <TopBar planet={planet} onSwitch={onSwitchPlanet} />}
       {/* M-R395: only ▶ can be pressed (a clear sheet over the rest; ▶ above it glows) */}
       {story?.playOnly && !playing && <div className={s.storyBlock} data-testid="story-block" onPointerDown={(e) => e.stopPropagation()} />}
       {/* client 2026-12-04 (M-R412): ▶ only on Saturn, Jupiter and Uranus (lib/planetTemplate/playShow.ts) */}
-      {hasPlayShow(planet) && (
+      {hasPlayShow(planet) && !(playing && hooks.playStageFullscreen) && (
       <button
         type="button"
         className={`${s.play} ${playing ? s.on : ""} ${story?.playOnly && !playing ? s.beckon : ""}`}
@@ -1097,6 +1104,7 @@ export function PlanetTemplateHome({
           opener={opener}
           figure={hooks.figure}
           stage={hooks.playStage}
+          stageFullscreen={hooks.playStageFullscreen}
           heard={heard.current}
           lead={lead ?? undefined}
           onEnd={(finished) => {

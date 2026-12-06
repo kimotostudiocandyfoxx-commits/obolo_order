@@ -30,6 +30,9 @@ import {
   throwOf,
   kororinScale,
   saturnStageTop,
+  saturnHomeBox,
+  homeZoom,
+  REC,
   toGround,
   toScreen,
   zOf,
@@ -41,12 +44,34 @@ const f = floorOf(W, H);
 const st = (o: Partial<FloorState> = {}): FloorState => ({ gx: 0, gz: 0, h: 0, vh: 0, vgx: 0, vgz: 0, hopT: 0, ws: 0, wv: 0, R: 29, ...o });
 
 describe('04 §1 the record floor (startSim3D, M-R308)', () => {
-  it('the floor is the record on the picture covering the screen (390×844: the 9:16 picture is height-fitted, centred)', () => {
-    const bw = (844 / 16) * 9;
-    expect(f.cx).toBeCloseTo((390 - bw) / 2 + 0.481 * bw, 5);
-    expect(f.cy).toBeCloseTo(0.702 * 844, 5);
-    expect(f.rx).toBeCloseTo(0.574 * bw, 5);
-    expect(f.ry).toBeCloseTo(0.1885 * 844, 5);
+  it('the floor is the record on the picture covering the screen (390×844: the 9:16 picture a little closer, the record at ~60%)', () => {
+    const b = saturnHomeBox(W, H);
+    expect(homeZoom(W, H)).toBeGreaterThan(1);
+    expect(f.cx).toBeCloseTo(b.x0 + 0.481 * b.w, 5);
+    expect(f.cy).toBeCloseTo(b.y0 + 0.702 * b.h, 5);
+    expect(f.rx).toBeCloseTo(0.574 * b.w, 5);
+    expect(f.ry).toBeCloseTo(0.1885 * b.h, 5);
+  });
+  it('client 2026-12-06: the home picture always covers the screen; on a tall phone the record is bigger and higher, an iPad as before', () => {
+    for (const [w, h] of [[375, 667], [393, 852], [430, 932], [360, 800], [412, 915], [360, 640], [673, 841], [820, 1180], [1024, 1366]]) {
+      const b = saturnHomeBox(w, h);
+      expect(b.x0).toBeLessThanOrEqual(0.001);
+      expect(b.y0).toBeLessThanOrEqual(0.001);
+      expect(b.x0 + b.w).toBeGreaterThanOrEqual(w - 0.001);
+      expect(b.y0 + b.h).toBeGreaterThanOrEqual(h - 0.001);
+      // the record's back edge in the upper half (less empty sky over it)
+      expect(b.y0 + (REC.cy - REC.ry) * b.h).toBeLessThan(h * 0.52);
+    }
+    expect(homeZoom(1024, 1366)).toBe(1);
+  });
+  it('client 2026-12-06: the groove sideways stays on the screen around its pop (in at the top, out at the bottom)', () => {
+    const [w, h] = [852, 393];
+    const pop = grooveAt(GROOVE.pop, w, h);
+    expect(pop.x).toBeGreaterThan(w * 0.15);
+    expect(pop.x).toBeLessThan(w * 0.5);
+    expect(pop.y).toBeGreaterThan(h * 0.3);
+    expect(pop.y).toBeLessThan(h * 0.6);
+    expect(grooveAt(GROOVE.a0, w, h).y).toBeLessThan(0);
   });
   it('the size: 0.58× at the back (gz −1) → 1.18× at the front (gz +1), never outside', () => {
     expect(depthScale(-1)).toBeCloseTo(0.58);

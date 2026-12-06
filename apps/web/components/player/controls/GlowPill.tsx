@@ -10,7 +10,7 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MAGIC_ROUND, tint } from './index';
 
-export type PillIcon = 'theater' | 'radio' | 'game' | 'book' | 'island' | 'art' | 'goods';
+export type PillIcon = 'theater' | 'radio' | 'game' | 'book' | 'island' | 'art' | 'goods' | 'record';
 
 /** the small drawn icons (no emoji): a clapperboard, a radio, a game pad, an open book, an island with a palm (水星) */
 export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }) {
@@ -50,6 +50,17 @@ export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }
         <path d="m7 12 3.2-3.6 2.4 2.4 1.6-1.6 2.8 2.8" />
         <circle cx="15.3" cy="6.9" r="1.1" fill="currentColor" stroke="none" />
         <path d="M9 14.5 7 20.5M15 14.5l2 6M12 14.5v4" />
+      </svg>
+    );
+  if (kind === 'record')
+    // 土星のマイレコード: a record with a small kororin hopping on it
+    return (
+      <svg {...p} data-icon="record">
+        <ellipse cx="12" cy="16" rx="9.5" ry="4.5" />
+        <ellipse cx="12" cy="16" rx="5.5" ry="2.4" opacity=".55" />
+        <ellipse cx="12" cy="16" rx="1.4" ry=".7" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="7" r="3.2" />
+        <path d="M10.8 6.6h.01M13.2 6.6h.01" strokeWidth="2.2" />
       </svg>
     );
   if (kind === 'goods')

@@ -13,6 +13,7 @@ import { marsColourOfWork, marsRiderPicture } from '@/lib/player/marsRoom';
 import { CAST_WORKS, castMercuryWorks, castWork } from '@/lib/planetTemplate/castWorks';
 import { Place } from '@/components/player/Place';
 import { PlayShow } from '@/components/planetTemplate/PlayShow';
+import { SaturnRecordPlace } from '@/components/player/SaturnRecord';
 import { EndCard, IdleScreen, SCREEN_KEYFRAMES, Warp } from '@/components/player/stage';
 import { STAGE, type StagePlanet, type WarpShape } from '@/lib/player/stage';
 import { useEffect, useState } from 'react';
@@ -115,6 +116,24 @@ function Preview() {
     const w = castWork(place, who, 'stranger', at);
     const more = [w, ...CAST_WORKS.filter((c) => c.key !== who.key).slice(0, 3).map((c) => ({ ...castWork(place, c, 'stranger', at), id: `cast-${c.key}-as-${who.key}`, author: w.author }))];
     return <Place planet={place} work={w} maker={who.name} more={more} figure={w.author?.figure ?? null} trip={q.get('trip') === '1'} from={{ x: 24, y: 520, w: 150, h: 210 }} accent={q.get('accent') ? `#${q.get('accent')}` : null} background={q.get('bg') || null} onBack={() => history.back()} />;
+  }
+  // ?place=saturn&cast=<key> (Saturn as good as Mars): that resident's マイレコード — their room's record floor with their
+  // kororins hopping on it (&trip=1: in through the record warp; &n=: how many kororins)
+  if (place === 'saturn') {
+    const who = CAST_WORKS.find((c) => c.key === q.get('cast')) ?? CAST_WORKS[0];
+    const w = castWork('saturn', who, 'stranger', new Date().toISOString());
+    const n = Math.max(0, Math.min(20, Number(q.get('n') ?? 9) || 0));
+    const works = Array.from({ length: n }, (_, i) => ({ ...w, id: `${w.id}-${i}` }));
+    return (
+      <SaturnRecordPlace
+        person={{ id: w.author.id, name: who.name, figure: w.author.ball ?? null, chibi: w.author.figure ?? null }}
+        works={works}
+        glow={q.get('accent') ? `#${q.get('accent')}` : '#ff9ad5'}
+        trip={q.get('trip') === '1'}
+        from={{ x: 160, y: 520, w: 70, h: 70 }}
+        onBack={() => history.back()}
+      />
+    );
   }
   const theater = q.get('theater');
   if (theater) {
