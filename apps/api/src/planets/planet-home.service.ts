@@ -225,7 +225,7 @@ export function toWork(r: Row, kind: PlanetWorkKind, rel: HomeRel): HomeWork {
   return {
     id: r.id,
     kind,
-    author: { id: r.userId, name: r.name, pic: r.pic, chibi: r.chibi ?? null, kororin: kororinOf({ pic: r.kPic }), figure: r.figure ?? null, ball: r.ball ?? null, ...(r.wings !== undefined ? { wings: r.figure ? decodeWings(r.wings) : null } : {}), ...(r.shipRec !== undefined ? { ship: mercuryShipViewOf(r.userId, r.look ?? null, { [MERCURY_SHIP_KEY]: r.shipRec, [DAY2_COLOUR_KEY]: r.shipColour ?? null }), mini: mercuryMiniViewOf(r.userId, r.look ?? null, { [MERCURY_SHIP_KEY]: r.shipRec, [MERCURY_MINI_KEY]: r.miniRec ?? null, [DAY2_COLOUR_KEY]: r.shipColour ?? null }), shipColour: r.shipColour ?? null } : {}), ...(r.ufoRec !== undefined ? { ufo: marsUfoViewOf(r.userId, r.look ?? null, { [MARS_UFO_KEY]: r.ufoRec }) } : {}) },
+    author: { id: r.userId, name: r.name, pic: r.pic, chibi: r.chibi ?? null, kororin: kororinOf({ pic: r.kPic }), figure: r.figure ?? null, ball: r.ball ?? null, ...(r.wings !== undefined ? { wings: r.figure ? decodeWings(r.wings) : null } : {}), ...(r.shipRec !== undefined ? { ship: mercuryShipViewOf(r.userId, r.look ?? null, { [MERCURY_SHIP_KEY]: r.shipRec }), mini: mercuryMiniViewOf(r.userId, r.look ?? null, { [MERCURY_SHIP_KEY]: r.shipRec, [MERCURY_MINI_KEY]: r.miniRec ?? null }), shipColour: r.shipColour ?? null } : {}), ...(r.ufoRec !== undefined ? { ufo: marsUfoViewOf(r.userId, r.look ?? null, { [MARS_UFO_KEY]: r.ufoRec }) } : {}) },
     rel,
     ...(r.scope && (WORK_SCOPES as readonly string[]).includes(r.scope) ? { scope: r.scope as WorkScope } : {}),
     text: r.text ?? '',

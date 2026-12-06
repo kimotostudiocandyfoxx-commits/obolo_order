@@ -98,6 +98,37 @@ def mini(d, c):
             'background. ' + STYLE)
 
 
+def mini2(d, c):
+    # round 2 (the first minis were 3D toys with sails, booths sideways): made FROM the design's ship picture
+    return ('Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: ' + D[d][2] + ' - '
+            'the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big '
+            'cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ '
+            'booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, '
+            'slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat '
+            f'in frame and centred with a clear margin. Its lights, lanterns and trims glow {COL[c]} with gold. Anime '
+            'illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a '
+            'plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, '
+            'no letters, no logos.')
+
+
+# the member's painting (the same words as packages/ai MERCURY_SHIP_PROMPT / MERCURY_MINI_PROMPT): the reliability check
+import re  # noqa: E402
+_P = open('packages/ai/src/prompts/mercuryShip.ts', encoding='utf-8').read()
+
+
+def _prompt(name):
+    m = re.search(name + r" =\s*((?:'[^']*'\s*\+?\s*)+);", _P)
+    return ''.join(re.findall(r"'([^']*)'", m.group(1)))
+
+
+LOOKS = {'fox': 'art/review/saturn/gen-tests/look-photo1-chibi.png', 'rabbit': 'art/review/saturn/gen-tests/look-photo2-chibi.png'}
+FLASH = 'bytedance:seedream@5.0-flash'
+KLEIN = 'runware:400@4'
+KLEIN_SAME = ('Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same '
+              'place, the same painterly anime style and detail. Change ONLY the colour of the glowing lights, lanterns, '
+              'light lines, glow and coloured trims to {c}; keep the gold, the sky, the sea and everything else as it is.')
+
+
 def it(id, prompt, w, h, refs=None, cut=False):
     x = {'id': id, 'model': SB, 'prompt': prompt, 'w': w, 'h': h, 'size': [w, h], 'quality': 'medium', 'always': False}
     if refs:
@@ -129,6 +160,22 @@ if mode == 'bases':
         c = 'sky'
         items.append(it(f'drift-ship-{d+1:02d}-{c}', ship(d, c), 864, 1536))
         items.append(it(f'drift-island-{d+1:02d}-{c}', island(d, c), 864, 1536))
+elif mode == 'round2':
+    # minis again from each ship; the Flash check of the member's scene on every ship; recolour test (GPT vs klein)
+    for d in range(len(D)):
+        b = base_col(d)
+        items.append(it(f'mini2-{d+1:02d}-{b}', mini2(d, b), 1024, 1024, refs=[f'{OUT}/ship-{d+1:02d}-{b}.jpg'], cut=True))
+        for look, ref in LOOKS.items():
+            items.append({'id': f'test-{d+1:02d}-{look}', 'model': FLASH, 'prompt': _prompt('MERCURY_SHIP_PROMPT'), 'w': 1152,
+                          'h': 2048, 'size': [864, 1536], 'refs': [f'{OUT}/ship-{d+1:02d}-{b}.jpg', ref], 'always': False})
+    for n, c in ((1, 'sky'), (6, 'green')):
+        b = base_col(n - 1)
+        for kind in ('ship', 'island'):
+            fn, w, h, cut = KINDS[kind]
+            ref = f'{OUT}/{kind}-{n:02d}-{b}.jpg'
+            items.append(it(f'rgpt-{kind}-{n:02d}-{c}', SAME.format(c=COL[c]) + fn(n - 1, c), w, h, refs=[ref]))
+            items.append({'id': f'rklein-{kind}-{n:02d}-{c}', 'model': KLEIN, 'prompt': KLEIN_SAME.format(c=COL[c]), 'w': w,
+                          'h': h, 'size': [w, h], 'refs': [ref], 'always': False})
 elif mode in ('colours', 'reftest'):
     only = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(1, len(D) + 1)
     cols = ['sky', 'green'] if mode == 'reftest' else COLS

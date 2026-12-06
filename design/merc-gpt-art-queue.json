@@ -8,61 +8,9 @@
  "ledger": "design/cast/merc-gpt/costs.md",
  "items": [
   {
-   "id": "home-a",
+   "id": "mini2-01-red",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A wide calm view across a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars. The open sea in the middle and lower half is calm and empty so small boats can be placed later; castles on the left and right shores, the moon and aurora above. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false
-  },
-  {
-   "id": "home-b",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A wide view from a low point near the water across a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, gentle waves catching moonlight and aurora colours, a broad open stretch of calm sea in the lower two thirds for small boats to be placed later, castles far away on both shores. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false
-  },
-  {
-   "id": "ship-01-red",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a lacquered red-and-gold lantern junk with a small pagoda cabin and hundreds of paper lanterns on its rigging, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are bright strawberry red (the owner's colour) with warm gold accents, a few glowing music notes in bright strawberry red. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false
-  },
-  {
-   "id": "island-01-red",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a lantern pagoda island: a small red pagoda gate and stone lanterns around the plaza, pine trees. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are bright strawberry red (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false
-  },
-  {
-   "id": "mini-01-red",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny lacquered junk with paper lanterns, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are bright strawberry red (the owner's colour) with gold, soft bright strawberry red glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny lacquered junk with paper lanterns - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow bright strawberry red with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -71,38 +19,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-01-red.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-02-orange",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a translucent ice-crystal ship with frosted glass spires and icicle railings glowing from within, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are warm tangerine orange (the owner's colour) with warm gold accents, a few glowing music notes in warm tangerine orange. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-01-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-01-red.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-02-orange",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a frozen crystal island: ice crystal spires and frosted arches around the plaza, snow-dusted rocks. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are warm tangerine orange (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-01-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-01-red.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-02-orange",
+   "id": "mini2-02-orange",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny translucent ice-crystal boat, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are warm tangerine orange (the owner's colour) with gold, soft warm tangerine orange glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny translucent ice-crystal boat - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow warm tangerine orange with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -111,38 +68,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-02-orange.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-03-yellow",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a midnight-blue and brass star-chart clipper with constellation light lines along its hull, masts and rigging only, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are sunny lemon yellow (the owner's colour) with warm gold accents, a few glowing music notes in sunny lemon yellow. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-02-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-02-orange.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-03-yellow",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: an observatory island: a small brass telescope dome and star-map mosaic around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are sunny lemon yellow (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-02-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-02-orange.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-03-yellow",
+   "id": "mini2-03-yellow",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny midnight-blue clipper with constellation lines, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are sunny lemon yellow (the owner's colour) with gold, soft sunny lemon yellow glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny midnight-blue clipper with constellation lines - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow sunny lemon yellow with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -151,38 +117,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-03-yellow.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-04-green",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a great indigo whale with glowing spots carrying an ornate lantern-lit deck on its back, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are fresh leaf green (the owner's colour) with warm gold accents, a few glowing music notes in fresh leaf green. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-03-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-03-yellow.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-04-green",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a coral and shell island: pearly shells, coral arches and a whale-bone archway around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are fresh leaf green (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-03-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-03-yellow.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-04-green",
+   "id": "mini2-04-green",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny cute indigo whale carrying a little deck, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are fresh leaf green (the owner's colour) with gold, soft fresh leaf green glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny cute indigo whale carrying a little deck - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow fresh leaf green with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -191,38 +166,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-04-green.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-05-sky",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a white marble and gold palace barge with small domes and colonnades, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are clear sky blue (the owner's colour) with warm gold accents, a few glowing music notes in clear sky blue. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-04-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-04-green.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-05-sky",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a white palace island: marble colonnades, small golden domes and fountains around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are clear sky blue (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-04-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-04-green.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-05-sky",
+   "id": "mini2-05-sky",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny white-and-gold palace barge, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are clear sky blue (the owner's colour) with gold, soft clear sky blue glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny white-and-gold palace barge - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow clear sky blue with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -231,38 +215,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-05-sky.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-06-blue",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a vermilion floating shrine boat with a small torii gate and blossoming cherry trees, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are deep royal blue (the owner's colour) with warm gold accents, a few glowing music notes in deep royal blue. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-05-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-05-sky.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-06-blue",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a sakura shrine island: a vermilion torii, blossoming cherry trees and stone steps around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are deep royal blue (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-05-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-05-sky.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-06-blue",
+   "id": "mini2-06-blue",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny vermilion shrine boat with a torii and cherry blossom, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are deep royal blue (the owner's colour) with gold, soft deep royal blue glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny vermilion shrine boat with a torii and cherry blossom - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow deep royal blue with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -271,38 +264,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-06-blue.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-07-purple",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): an ornate carved arabian-nights dhow with small onion domes, brass lamps and silk awnings, no sail, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are rich violet purple (the owner's colour) with warm gold accents, a few glowing music notes in rich violet purple. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-06-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-06-blue.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-07-purple",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: an oasis island: palms, small onion-domed pavilions and brass lamps around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are rich violet purple (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-06-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-06-blue.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-07-purple",
+   "id": "mini2-07-purple",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny carved dhow with an onion dome, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are rich violet purple (the owner's colour) with gold, soft rich violet purple glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny carved dhow with an onion dome - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow rich violet purple with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -311,38 +313,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-07-purple.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-08-pink",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a dragon-prow viking longship with round shields, war drums and braziers, no sail, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are soft candy pink (the owner's colour) with warm gold accents, a few glowing music notes in soft candy pink. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-07-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-07-purple.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-08-pink",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a fjord island: a carved wooden longhouse, rune stones and braziers around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are soft candy pink (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-07-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-07-purple.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-08-pink",
+   "id": "mini2-08-pink",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny dragon-prow longship with round shields, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are soft candy pink (the owner's colour) with gold, soft soft candy pink glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny dragon-prow longship with round shields - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow soft candy pink with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -351,38 +362,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-08-pink.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-09-white",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a pastel pink and gold party yacht with balloons, string lights and a disco ball, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are pure snowy white (the owner's colour) with warm gold accents, a few glowing music notes in pure snowy white. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-08-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-08-pink.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-09-white",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a party island: pastel gazebos, balloons, string lights and confetti flowers around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are pure snowy white (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-08-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-08-pink.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-09-white",
+   "id": "mini2-09-white",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny pastel party boat with balloons, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are pure snowy white (the owner's colour) with gold, soft pure snowy white glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny pastel party boat with balloons - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow pure snowy white with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -391,38 +411,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-09-white.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-10-black",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a black and gold baroque gondola barge with a crescent-moon prow and candelabras, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are deep ink black with silver (the owner's colour) with warm gold accents, a few glowing music notes in deep ink black with silver. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-09-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-09-white.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-10-black",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a moonlit canal island: small venetian bridges, candelabras and a crescent-moon arch around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are deep ink black with silver (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-09-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-09-white.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-10-black",
+   "id": "mini2-10-black",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny black-and-gold gondola with a crescent prow, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are deep ink black with silver (the owner's colour) with gold, soft deep ink black with silver glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny black-and-gold gondola with a crescent prow - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow deep ink black with silver with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -431,38 +460,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-10-black.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-11-red",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a black gothic ship with violet rose windows, spires and banners, no sail, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are bright strawberry red (the owner's colour) with warm gold accents, a few glowing music notes in bright strawberry red. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-10-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-10-black.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-11-red",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a gothic island: a small cathedral facade with rose windows and wrought-iron lamps around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are bright strawberry red (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-10-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-10-black.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-11-red",
+   "id": "mini2-11-red",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny gothic black boat with a rose window, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are bright strawberry red (the owner's colour) with gold, soft bright strawberry red glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny gothic black boat with a rose window - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow bright strawberry red with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -471,38 +509,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-11-red.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "ship-12-orange",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a ship under a great glowing jellyfish dome with trailing light tentacles, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are warm tangerine orange (the owner's colour) with warm gold accents, a few glowing music notes in warm tangerine orange. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-11-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-11-red.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "island-12-orange",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a bioluminescent garden island: glowing jellyfish-like flowers, mushrooms and soft light orbs around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are warm tangerine orange (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-11-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-11-red.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "mini-12-orange",
+   "id": "mini2-12-orange",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A cute deformed chibi-style toy version of a DJ boat: a tiny boat under a little glowing jellyfish dome, small rounded proportions, only a little bigger than a chibi person. On its deck an EMPTY DJ booth placed ACROSS the deck with its front panel facing the viewer straight on, turntables on top, nobody aboard. Its lights, lanterns and trims are warm tangerine orange (the owner's colour) with gold, soft warm tangerine orange glow. Three-quarter view from slightly above, the whole boat in frame and centred with margin. Plain flat light-grey background, no water, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Turn THIS ship (the reference picture) into a CUTE DEFORMED CHIBI version of the same ship: a tiny boat under a little glowing jellyfish dome - the same design, signature motifs, colours and lights as the reference, but short, round and chunky with big cute toy proportions, only a little bigger than a chibi person. NO SAIL. In the middle of its deck an EMPTY DJ booth whose front panel faces the viewer STRAIGHT ON, turntables on top, nobody aboard. Seen from the front, slightly from above, the bow toward the viewer and turned a little (front three-quarter view), the whole boat in frame and centred with a clear margin. Its lights, lanterns and trims glow warm tangerine orange with gold. Anime illustration style with soft cel shading and glowing lights like the reference, NOT a 3D render. Alone on a plain flat light-grey background (#C8C8C8): no water, no sea, no shadow, no glow on the background. No text, no letters, no logos.",
    "w": 1024,
    "h": 1024,
    "size": [
@@ -511,38 +558,47 @@
    ],
    "quality": "medium",
    "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-12-orange.jpg"
+   ],
    "cut": true
   },
   {
-   "id": "drift-ship-01-sky",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a lacquered red-and-gold lantern junk with a small pagoda cabin and hundreds of paper lanterns on its rigging, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are clear sky blue (the owner's colour) with warm gold accents, a few glowing music notes in clear sky blue. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-12-fox",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-12-orange.jpg",
+    "art/review/saturn/gen-tests/look-photo1-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "drift-island-01-sky",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a lantern pagoda island: a small red pagoda gate and stone lanterns around the plaza, pine trees. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are clear sky blue (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
-   "w": 864,
-   "h": 1536,
+   "id": "test-12-rabbit",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "Edit the FIRST reference picture: keep EXACTLY the same scene - the same ship (design, shape, colours, ornaments, lights), the same night sea, splash, reflections, sky, aurora, moon and horizon, the same camera, position, size and framing - and change nothing else. The ONLY addition: the character of the SECOND reference picture, drawn as a cute deformed chibi mini character (big head, small body, about 2.5 heads tall) in the same anime illustration style as the scene, standing behind the DJ booth on the front deck, both hands on the turntables, happily DJing, lit by the ship’s own lights so it truly belongs in the scene (matching light, colour and shadows). The character keeps EXACTLY the face, hair, hood, ears, sunglasses, outfit and colours of the second reference. SCALE: the character is SMALL - its whole height including hood, hair and ears is at most one tenth of the picture height, like a small figure on this big ship - standing BEHIND the booth so only its upper body shows above it. Nothing is added to the open night sky above the ship (it stays empty sky: a glowing round record will float there later). No other people, no text, no letters, no logos.",
+   "w": 1152,
+   "h": 2048,
    "size": [
     864,
     1536
    ],
-   "quality": "medium",
+   "refs": [
+    "design/cast/merc-gpt/ship-12-orange.jpg",
+    "art/review/saturn/gen-tests/look-photo2-chibi.png"
+   ],
    "always": false
   },
   {
-   "id": "drift-ship-06-sky",
+   "id": "rgpt-ship-01-sky",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a vermilion floating shrine boat with a small torii gate and blossoming cherry trees, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are clear sky blue (the owner's colour) with warm gold accents, a few glowing music notes in clear sky blue. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Repaint THIS EXACT picture from the reference: keep the same composition, framing, camera, shapes, design and every object in the same place; ONLY change the accent colour so the lights, glow, light lines and trims are clear sky blue instead. A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a lacquered red-and-gold lantern junk with a small pagoda cabin and hundreds of paper lanterns on its rigging, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are clear sky blue (the owner's colour) with warm gold accents, a few glowing music notes in clear sky blue. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
    "w": 864,
    "h": 1536,
    "size": [
@@ -550,12 +606,30 @@
     1536
    ],
    "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-01-red.jpg"
+   ]
+  },
+  {
+   "id": "rklein-ship-01-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place, the same painterly anime style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims to clear sky blue; keep the gold, the sky, the sea and everything else as it is.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/merc-gpt/ship-01-red.jpg"
+   ],
    "always": false
   },
   {
-   "id": "drift-island-06-sky",
+   "id": "rgpt-island-01-sky",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a sakura shrine island: a vermilion torii, blossoming cherry trees and stone steps around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are clear sky blue (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "prompt": "Repaint THIS EXACT picture from the reference: keep the same composition, framing, camera, shapes, design and every object in the same place; ONLY change the accent colour so the lights, glow, light lines and trims are clear sky blue instead. A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a lantern pagoda island: a small red pagoda gate and stone lanterns around the plaza, pine trees. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are clear sky blue (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
    "w": 864,
    "h": 1536,
    "size": [
@@ -563,6 +637,86 @@
     1536
    ],
    "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/merc-gpt/island-01-red.jpg"
+   ]
+  },
+  {
+   "id": "rklein-island-01-sky",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place, the same painterly anime style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims to clear sky blue; keep the gold, the sky, the sea and everything else as it is.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/merc-gpt/island-01-red.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "rgpt-ship-06-green",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Repaint THIS EXACT picture from the reference: keep the same composition, framing, camera, shapes, design and every object in the same place; ONLY change the accent colour so the lights, glow, light lines and trims are fresh leaf green instead. A gorgeous fantasy DJ ship with NO SAIL (masts and rigging are fine, no big sail or panel): a vermilion floating shrine boat with a small torii gate and blossoming cherry trees, sailing toward the viewer on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars, low camera close to the water, the hull sitting IN the sea with white splash and spray at the waterline and glossy reflections of the ship's lights on the dark water. On the front deck an EMPTY DJ booth with turntables, its front facing the viewer straight on, nobody there. The ship's lanterns, light lines, speaker glow and trims are fresh leaf green (the owner's colour) with warm gold accents, a few glowing music notes in fresh leaf green. The upper third is clear open sky (a big glowing disc will float there later). No people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/merc-gpt/ship-06-blue.jpg"
+   ]
+  },
+  {
+   "id": "rklein-ship-06-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place, the same painterly anime style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims to fresh leaf green; keep the gold, the sky, the sea and everything else as it is.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/merc-gpt/ship-06-blue.jpg"
+   ],
+   "always": false
+  },
+  {
+   "id": "rgpt-island-06-green",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Repaint THIS EXACT picture from the reference: keep the same composition, framing, camera, shapes, design and every object in the same place; ONLY change the accent colour so the lights, glow, light lines and trims are fresh leaf green instead. A small beautiful island in the centre-back on a fantasy night sea: shimmering aurora ribbons in green, teal and violet, a big full moon, a deep blue glittering sea with light reflections, distant softly lit fairy-tale castles on both shores, stars: a sakura shrine island: a vermilion torii, blossoming cherry trees and stone steps around the plaza. The plaza in the middle of the island is EMPTY (a clear open space, nothing on it - a big glowing disc will appear above it later). Lanterns, light lines and trims are fresh leaf green (the owner's colour) together with warm gold. A small wooden dock on the right side with open calm water beside it where a little boat can moor. A curved lantern-lit wooden pier / boardwalk sweeps across the lower part of the picture in front. No boats, no people. Vertical portrait composition. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, NOT photoreal. No text, no letters, no logos, no watermark.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "design/cast/merc-gpt/island-06-blue.jpg"
+   ]
+  },
+  {
+   "id": "rklein-island-06-green",
+   "model": "runware:400@4",
+   "prompt": "Repaint THIS picture exactly: the same composition, camera, shapes, design and every object in the same place, the same painterly anime style and detail. Change ONLY the colour of the glowing lights, lanterns, light lines, glow and coloured trims to fresh leaf green; keep the gold, the sky, the sea and everything else as it is.",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "refs": [
+    "design/cast/merc-gpt/island-06-blue.jpg"
+   ],
    "always": false
   }
  ]

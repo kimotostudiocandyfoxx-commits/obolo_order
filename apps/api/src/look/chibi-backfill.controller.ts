@@ -109,7 +109,7 @@ export class ChibiBackfillController {
     const rows = await this.db.read
       .select({ id: users.id, look: users.avatarUrl })
       .from(users)
-      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, only ? inArray(users.id, only) : sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NULL`))
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NULL`, only ? inArray(users.id, only) : undefined))
       .orderBy(users.createdAt)
       .limit(n);
     const origin = `${req.protocol}://${req.get('host')}`;
@@ -136,7 +136,7 @@ export class ChibiBackfillController {
     const rows = await this.db.read
       .select({ id: users.id, look: users.avatarUrl })
       .from(users)
-      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, only ? inArray(users.id, only) : and(sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NOT NULL`, sql`(${users.onboardingJson} ->> ${MERCURY_MINI_KEY}) IS NULL`)))
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), confirmed, sql`(${users.onboardingJson} ->> ${MERCURY_SHIP_KEY}) IS NOT NULL`, sql`(${users.onboardingJson} ->> ${MERCURY_MINI_KEY}) IS NULL`, only ? inArray(users.id, only) : undefined))
       .orderBy(users.createdAt)
       .limit(n);
     const origin = `${req.protocol}://${req.get('host')}`;
