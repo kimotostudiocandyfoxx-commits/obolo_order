@@ -67,7 +67,9 @@ export function RoomBackdrop({
       >
         {fill ? (
           <>
-            <img src={fill} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={paper ? { opacity: 0.5, mixBlendMode: "multiply", filter: "sepia(.25) saturate(.8)" } : { opacity: 0.92 }} />
+            {/* audit M1: on a screen the picture is fitted whole (never a huge crop), its own blur filling the rest */}
+            {!paper && <img src={fill} alt="" aria-hidden draggable={false} className="absolute inset-0 h-full w-full scale-110 object-cover" style={{ filter: "blur(14px) brightness(.6)" }} />}
+            <img src={fill} alt="" draggable={false} className={`absolute inset-0 h-full w-full ${paper ? "object-cover" : "object-contain"}`} style={paper ? { opacity: 0.5, mixBlendMode: "multiply", filter: "sepia(.25) saturate(.8)" } : { opacity: 0.92 }} />
             {!paper && <i className="absolute inset-0 block" style={{ background: `linear-gradient(160deg, rgba(255,255,255,.18), transparent 38%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.45))` }} />}
           </>
         ) : (

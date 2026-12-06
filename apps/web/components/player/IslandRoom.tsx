@@ -6,6 +6,7 @@ import type { HomeRel, HomeWork } from "@obolo/shared";
 import { shipSceneOf } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useWideStage } from './stage/wide';
+import { useStageScale } from './stage';
 import { stageSize } from '@/lib/planetTemplate/viewport';
 import { createPortal } from "react-dom";
 import { getApi } from "@/lib/api";
@@ -182,6 +183,8 @@ export function IslandRoom({
     radio.hide();
   };
 
+  // audit H2: the landscape panel grows with a big screen (1 on phones, up to 2× on a 1080p / 1440p screen)
+  const panelK = useStageScale();
   // client 2026-12-06 (audit M6, マウスとキーボードでも): Esc does what a swipe down does, ← → what a sideways swipe does
   useGestures(
     {
@@ -476,6 +479,7 @@ export function IslandRoom({
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="island-panel"
         >
+<div className="flex flex-col gap-3" style={{ zoom: panelK }} data-testid="island-panel-zoom">
           <b className="truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 14px ${tint(glow, 0.6)}` }} data-testid="island-title">
             {title}
           </b>
@@ -538,6 +542,7 @@ export function IslandRoom({
             </>
           )}
         </div>
+</div>
       )}
 
       {songs.length > 1 && !q && !land && (

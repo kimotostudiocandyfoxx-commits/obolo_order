@@ -70,7 +70,11 @@ export function useFullscreen(root: RefObject<HTMLElement | null>, on: boolean, 
  * Client 2026-12-06 (iPad): how much bigger the stage's cards and controls are drawn on a large screen — 1 on every
  * phone (short side up to 560px: Mars on a phone stays exactly as it was), growing with the short side up to 1.5.
  */
-export const stageScale = (w: number, h: number) => Math.min(1.5, Math.max(1, Math.min(w, h) / 560));
+/**
+ * the stage's own scale (end cards, chrome, place panels): 1 on every phone; a big screen grows it (by the short side) —
+ * audit H2 / M4: up to 2× on a 1080p / 1440p screen, so a panel's words and buttons are not tiny there
+ */
+export const stageScale = (w: number, h: number) => Math.min(2, Math.max(1, Math.min(w, h) / 540));
 export function useStageScale(): number {
   const [k, setK] = useState(1);
   useEffect(() => {

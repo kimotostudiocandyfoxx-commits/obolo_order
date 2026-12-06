@@ -869,6 +869,39 @@
     width: 70px;
   }
 }
+/* audit H2: a computer / big screen (Profile adds .profBig at 1000×700 and up) — the top row, the back button and the
+   name strip grow, so nothing reads tiny on a 1080p / 1440p screen */
+.profBig .profBack {
+  width: 50px;
+  height: 50px;
+  font-size: 22px;
+}
+.profBig .profList button {
+  width: 88px;
+  font-size: 12px;
+}
+.profBig .profList img,
+.profBig .profList .blank {
+  width: 70px;
+  height: 70px;
+}
+.profBig .profList .listName {
+  width: 90px;
+}
+.profBig .profMid {
+  top: calc(130px + env(safe-area-inset-top, 0px));
+  bottom: 110px;
+}
+.profBig .profWho {
+  height: 110px;
+  padding: 0 28px;
+  gap: 12px;
+}
+.profBig .profWho > img {
+  width: 180px;
+  height: 180px;
+  margin-bottom: -48px;
+}
 .profList button.cur {
   color: #fff;
   font-weight: 900;

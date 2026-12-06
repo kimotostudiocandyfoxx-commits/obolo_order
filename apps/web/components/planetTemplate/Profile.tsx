@@ -96,8 +96,10 @@ export function Profile({
   // client 2026-12-06: on the six room planets the profile is the person's own room (a type in their member colour)
   const room = isRoomTypePlanet(planet) ? personRoom(planet, who.id, who.works[0] ?? null) : null;
   const shelf = room && isRoomTypePlanet(planet) && !full ? roomShelfStyle(planet, room, size) : undefined;
+  // audit H2: a computer / big screen — the top row and the name grow (CSS .profBig), never tiny on 1080p
+  const big = size.w >= 1000 && size.h >= 700;
   return (
-    <div ref={root} className={`${s.prof} touch-manipulation`} style={room ? undefined : { backgroundImage: `url(${cfg.art.profile})` }} {...g.bind} data-testid="profile" data-planet={planet} data-has-room={room ? '' : undefined}>
+    <div ref={root} className={`${s.prof} ${big ? s.profBig : ''} touch-manipulation`} style={room ? undefined : { backgroundImage: `url(${cfg.art.profile})` }} {...g.bind} data-testid="profile" data-planet={planet} data-has-room={room ? '' : undefined}>
       {room && isRoomTypePlanet(planet) && <ProfileRoom planet={planet} room={room} size={size} work={who.works[0] ?? null} onOpen={(w) => onOpen(who, w)} />}
       <div className={s.profTop}>
         {/* M-R344: one press always goes back — it answers the first touch (the click after it is swallowed so it cannot
@@ -121,7 +123,7 @@ export function Profile({
           {people.map((p) => (
             <button key={p.id} type="button" className={`${p.id === who.id ? s.cur : ''} ${p.rest ? s.rest : ''}`} onClick={() => onPick(p.id)} aria-current={p.id === who.id} data-rest={p.rest ? '1' : undefined}>
               {p.figure ? <img src={p.figure} alt="" draggable={false} /> : <i className={s.blank} />}
-              <FitText text={p.mine ? 'じぶん' : p.name} max={9} min={7} className={s.listName} />
+              <FitText text={p.mine ? 'じぶん' : p.name} max={big ? 13 : 9} min={7} className={s.listName} />
             </button>
           ))}
         </div>
@@ -133,7 +135,7 @@ export function Profile({
         {who.figure ? <img src={who.figure} alt="" draggable={false} /> : null}
         {/* client 2026-12-06: the name on its own line (never 〔えびす / け〕), the rooms in one row under it */}
         <div className={s.whoText}>
-          <FitText text={who.name} max={18} min={12} className={s.whoName} testId="profile-name" />
+          <FitText text={who.name} max={big ? 28 : 18} min={12} className={s.whoName} testId="profile-name" />
           {/* M-R412 追記2・3 (client 2026-12-04): the person's rooms — 〔マイアイランド〕… or 〔〇〇のシアター〕…, in the trip's order,
               each once they have a work of its kind */}
           <RoomButtons personId={who.id} name={who.name} mine={!!who.mine} known={{ planet, works: who.works }} className={s.whoRooms} />

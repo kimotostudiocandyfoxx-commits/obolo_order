@@ -15,7 +15,7 @@ import { roomLabel } from "@/lib/player/rooms";
 import { signalTheater, theaterOf } from "@/lib/player/theater";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
 import { RoomButtons } from "./RoomButtons";
-import { BlurFill, EndCard, FullscreenChrome, FullscreenLine, IdleScreen, Leader, LEADER_MS, PlaceholderPoster, PooledMedia, Preload, SCREEN_KEYFRAMES, useChrome, useFullscreen, usePlaceAmbience } from "./stage";
+import { BlurFill, EndCard, FullscreenChrome, FullscreenLine, IdleScreen, Leader, LEADER_MS, PlaceholderPoster, PooledMedia, Preload, SCREEN_KEYFRAMES, useChrome, useFullscreen, usePlaceAmbience, useStageScale } from "./stage";
 import { GestureHint, useGestures } from "./useGestures";
 import { installMediaPrimer } from "@/lib/player/mediaPool";
 import { stageSize } from "@/lib/planetTemplate/viewport";
@@ -144,6 +144,8 @@ export function TheaterRoom({
     onToggle: now ? () => toggle() : films.length ? () => playOwn(focus) : undefined,
     onClose: () => (now ? stop() : onBack()),
   });
+  // audit H2: the landscape panel grows with a big screen (1 on phones, up to 2× on a 1080p / 1440p screen)
+  const panelK = useStageScale();
   const pinch = useRef(new PinchTracker());
   const pinched = useRef(false);
   const taps = useRef(new DoubleTap());
@@ -717,6 +719,7 @@ export function TheaterRoom({
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="theater-panel"
         >
+<div className="flex flex-col gap-3" style={{ zoom: panelK }} data-testid="theater-panel-zoom">
           <span>
             <b className="block truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 14px ${tint(GLOW, 0.6)}` }} data-testid="theater-title">
               {title}
@@ -759,6 +762,7 @@ export function TheaterRoom({
             </>
           )}
         </div>
+</div>
       )}
 
       {films.length > 1 && !now && !land && (

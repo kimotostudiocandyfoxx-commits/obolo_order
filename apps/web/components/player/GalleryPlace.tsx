@@ -9,7 +9,7 @@ import { GestureHint, useGestures } from './useGestures';
 import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale } from './stage';
 import { PLACES } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
-import { galleryLayout, galleryPic, isCastGoods, showBox, step, type GalleryPlanet } from '@/lib/player/galleryPlace';
+import { galleryLayout, galleryPic, hasPaintedFrame, isCastGoods, showBox, step, type GalleryPlanet } from '@/lib/player/galleryPlace';
 import type { RoomArea } from '@/lib/player/planetRooms';
 import { goodsKindOfWork } from '@/lib/planetTemplate/five';
 import { goodsPriceText } from '@/lib/planetTemplate/goodsShow';
@@ -63,7 +63,7 @@ export function FramedArt({ work, w, h, glow }: { work: HomeWork; w: number; h: 
   return (
     <span className="flex h-full w-full items-center justify-center" data-testid="gallery-art">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={pic} alt="" draggable={false} className="block rounded-[3px] object-contain" style={{ maxWidth: w, maxHeight: h, boxShadow: `0 0 0 4px #3a260c, 0 0 0 6px ${GOLD}, 0 0 40px ${tint(glow, 0.45)}, 0 18px 40px rgba(0,0,0,.5)` }} />
+      <img src={pic} alt="" draggable={false} className="block rounded-[3px] object-contain" style={{ maxWidth: w, maxHeight: h, boxShadow: hasPaintedFrame('jupiter', work) ? `0 0 40px ${tint(glow, 0.45)}, 0 18px 40px rgba(0,0,0,.5)` : `0 0 0 4px #3a260c, 0 0 0 6px ${GOLD}, 0 0 40px ${tint(glow, 0.45)}, 0 18px 40px rgba(0,0,0,.5)` }} />
     </span>
   );
 }
@@ -248,7 +248,7 @@ export function GalleryPlace({
         <button
           type="button"
           className="absolute overflow-hidden rounded-[6px]"
-          style={{ left: S.x, top: S.y, width: S.w, height: S.h, boxShadow: `0 0 0 ${Math.max(6, S.w * 0.035)}px #3a260c, 0 0 0 ${Math.max(9, S.w * 0.05)}px ${GOLD}, 0 0 ${S.w * 0.14}px ${tint(glow, 0.55)}, 0 22px 44px rgba(0,0,0,.55)`, animation: 'galIn .5s both', background: '#1b120a' }}
+          style={{ left: S.x, top: S.y, width: S.w, height: S.h, boxShadow: hasPaintedFrame(planet, now) ? `0 0 ${S.w * 0.14}px ${tint(glow, 0.55)}, 0 22px 44px rgba(0,0,0,.55)` : `0 0 0 ${Math.max(6, S.w * 0.035)}px #3a260c, 0 0 0 ${Math.max(9, S.w * 0.05)}px ${GOLD}, 0 0 ${S.w * 0.14}px ${tint(glow, 0.55)}, 0 22px 44px rgba(0,0,0,.55)`, animation: 'galIn .5s both', background: '#1b120a' }}
           onClick={(e) => {
             e.stopPropagation();
             open();
@@ -297,7 +297,13 @@ export function GalleryPlace({
       {/* ---- the room: the picture, the display, the panel, the shelf ---- */}
       <div className="absolute inset-0 touch-manipulation" {...roomG.bind}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={bg} alt="" draggable={false} className="absolute max-w-none object-cover" style={{ left: L.bg.left, top: L.bg.top, width: L.bg.width, height: L.bg.height, background: '#120a24', ...(portrait ? {} : { filter: 'blur(10px) brightness(.78)', transform: 'scale(1.04)' }) }} data-testid="gallery-bg" data-bg={bg} />
+        {/* audit H4: sideways the room's big painted frame (a dark block when blurred) is not shown as it is — the work's
+            own picture, blurred and lit, fills the back, the room only a soft glaze over it */}
+        {!portrait && galleryPic(planet, now) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={galleryPic(planet, now)!} alt="" draggable={false} aria-hidden className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: 'blur(28px) brightness(.62) saturate(1.15)', transform: 'scale(1.12)' }} data-testid="gallery-bg-work" />
+        )}
+        <img src={bg} alt="" draggable={false} className="absolute max-w-none object-cover" style={{ left: L.bg.left, top: L.bg.top, width: L.bg.width, height: L.bg.height, background: portrait ? '#120a24' : undefined, ...(portrait ? {} : { filter: 'blur(10px) brightness(.9)', transform: 'scale(1.04)', opacity: galleryPic(planet, now) ? 0.32 : 1, mixBlendMode: 'screen' }) }} data-testid="gallery-bg" data-bg={bg} />
         <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at ${portrait ? '50% 38%' : '26% 52%'}, ${tint(glow, 0.16)}, transparent 60%), linear-gradient(rgba(10,6,24,.42), rgba(10,6,24,.05) 32%, rgba(10,6,24,.66))` }} />
         <Motes planet={planet} />
         <div className="absolute inset-x-0 z-[10] flex items-center gap-2 px-3" style={{ top: bar }}>
