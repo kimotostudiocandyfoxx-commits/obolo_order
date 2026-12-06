@@ -1,10 +1,8 @@
-# UI art — 2026-12-06T09:58:36.844Z
+# UI art — 2026-12-06T10:02:33.054Z
 
-runware:400@4, bytedance:seedream@5.0-flash / 6枚 / 約12円
+bytedance:seedream@5.0-flash / 4枚 / 約12円
 
-- ✅ mikiemv/d/p1-06-hook-point-b
-- ✅ mikiemv/d/p1-06-mikie-back-b
-- ✅ mikiemv/d/s7-03-friendA-b
-- ✅ mikiemv/d/s7-14-sitdown-b
-- ✅ mikiemv/d/s7-17-mikieside-b
-- ✅ mikiemv/d/s7-32-door-b
+- ✅ mikiemv/d/bg-cafe-A
+- ✅ mikiemv/d/bg-cafe-A2
+- ✅ mikiemv/d/bg-cafe-B
+- ✅ mikiemv/d/bg-cafe-S

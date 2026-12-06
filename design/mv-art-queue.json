@@ -45233,12 +45233,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EMPTY cafe interior, NO PEOPLE at all, in exactly the same style, colours, early-evening golden light, teal leather booths, wooden tables, dark wooden chairs, big street window and coffee bar as the reference. FIXED LAYOUT: one window-side BOOTH SEAT — a teal leather bench sofa with a HIGH backrest — and directly in front of it ONE square wooden table with a single central pedestal leg, and on the OTHER side of the table, facing the booth, TWO dark wooden chairs side by side. Directly BEHIND the booth's high backrest there is a SECOND identical booth facing the opposite way (the two booths are BACK TO BACK, sharing one tall backrest). The big street window runs along the RIGHT side. CAMERA: eye level, view from the booth seat looking ACROSS the table toward the two empty dark wooden chairs on the far side, the street window on the left, the coffee bar and the glass entrance door in the background."
     }
   ],
-  "redo": [
-    "mikiemv/d/bg-cafe-A",
-    "mikiemv/d/bg-cafe-A2",
-    "mikiemv/d/bg-cafe-S",
-    "mikiemv/d/bg-cafe-B"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/bg-cafe-A",
     "mikiemv/d/bg-cafe-A2",
