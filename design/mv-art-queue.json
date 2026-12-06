@@ -42001,17 +42001,122 @@
       ],
       "maxRefs": 4,
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and a sparkling diamond necklace) on a town street at dusk; far behind her, small and heavily out of focus, a few townspeople dancing happily. She stays cool and deadpan. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bg-est-pond-night",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE BACKGROUND PLATE at blue-hour night: a vast, luxurious traditional Japanese estate: a long low wooden mansion with tiled roofs, wide verandas and walls of glass and shoji glowing warm, a huge landscaped Japanese garden with a large pond full of red, white and orange koi carp, mossy rocks, stepping stones, sculpted pines, round clipped azalea shrubs, stone lanterns; the lit mansion across the dark green pond, its warm windows reflected in the water, many koi swimming near the surface in the foreground, weeping willow branches hanging in from the right, soft garden spotlights. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bg-est-garden-dusk",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE BACKGROUND PLATE at dusk in autumn: a vast, luxurious traditional Japanese estate: a long low wooden mansion with tiled roofs, wide verandas and walls of glass and shoji glowing warm, a huge landscaped Japanese garden with a large pond full of red, white and orange koi carp, mossy rocks, stepping stones, sculpted pines, round clipped azalea shrubs, stone lanterns; brilliant red and orange maple trees on the left, sculpted pines and round green shrubs around a winding stream-fed pond with rocks, the long mansion glowing warm in the distance, tiny garden lights. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bg-est-teahouse",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE in bright summer daylight: a small old wooden tea house with a tiled roof in a deep green garden of the estate, stepping stones and a stone path leading to it, a red paper parasol and a bench covered with red felt cloth on the right, dappled sunlight. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bg-est-engawa",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE at dusk: the wide polished wooden veranda (engawa) of the mansion, sliding glass doors open, looking out over the large koi pond and the sculpted garden, warm light from inside the house falling on the boards. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bg-est-gate",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE at night: the grand old wooden gate of the estate with a heavy tiled roof, long white plaster walls with dark tiled tops stretching both ways, pine branches leaning over the wall, warm lanterns by the gate, a quiet residential lane of an ordinary town in front. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bg-est-snow",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE BACKGROUND PLATE on a snowy night: a vast, luxurious traditional Japanese estate: a long low wooden mansion with tiled roofs, wide verandas and walls of glass and shoji glowing warm, a huge landscaped Japanese garden with a large pond full of red, white and orange koi carp, mossy rocks, stepping stones, sculpted pines, round clipped azalea shrubs, stone lanterns; everything under fresh white snow, the stone lanterns lit with warm glow, the pond dark and still, snow on the pine branches, the mansion windows glowing. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/bg-est-bridge",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BACKGROUND PLATE at dusk: a small arched red-lacquered wooden bridge over the koi pond of the estate garden, maples and pines around, the lit mansion behind. Empty scene, no people, no animals except koi. No signboards, no letters, no logos anywhere. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/bg-est-pond-night",
+    "mikiemv/d/bg-est-garden-dusk",
+    "mikiemv/d/bg-est-teahouse",
+    "mikiemv/d/bg-est-engawa",
+    "mikiemv/d/bg-est-gate",
+    "mikiemv/d/bg-est-snow",
+    "mikiemv/d/bg-est-bridge"
+  ],
   "only": [
-    "mikiemv/d/op2-02-bust",
-    "mikiemv/d/op2-03-bust-low",
-    "mikiemv/d/op2-06-crossing",
-    "mikiemv/d/op2-07-river",
-    "mikiemv/d/op2-09-vending",
-    "mikiemv/d/op2-12-bridge",
-    "mikiemv/d/op2-13-alley",
-    "mikiemv/d/op2-24-bust"
+    "mikiemv/d/bg-est-pond-night",
+    "mikiemv/d/bg-est-garden-dusk",
+    "mikiemv/d/bg-est-teahouse",
+    "mikiemv/d/bg-est-engawa",
+    "mikiemv/d/bg-est-gate",
+    "mikiemv/d/bg-est-snow",
+    "mikiemv/d/bg-est-bridge"
   ]
 }
