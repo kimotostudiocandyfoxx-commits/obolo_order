@@ -45419,11 +45419,164 @@
         "design/mv-art/out/mikiemv/d/bg-cafe-A2.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Use the FIRST reference image as the exact background plate: keep the camera angle, the teal booth, the square table, the two wooden chairs, the shared tall backrest with the second booth behind, the window and the lighting EXACTLY as they are. Only add the people and props described. YUI (the girl from the Yui reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon, plaid skirt) sits ALONE on the booth seat in the middle, facing the camera, drawing in a sketchbook, a tall clear cup of a pink-to-purple-to-blue layered drink with a straw beside it; she freezes with wide eyes. Nobody else sits on her booth seat. BEHIND the shared tall backrest, in the second booth, only the BACK OF A WOMAN'S HEAD (wavy shoulder-length black hair, the arm of round sunglasses over her ear) peeks above the top edge of the backrest, slightly to the right of Yui's head, facing away toward the back wall. Her body, arms and legs are completely HIDDEN behind the backrest — no legs, no drill, no gatling visible anywhere. The two wooden chairs are empty."
+    },
+    {
+      "id": "mikiemv/d/p1-05-12-mikie-front-f",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-12-mikie-front.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/p1-03-three.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep EVERYTHING the same — the woman, her face, sunglasses, hair, blazer, blouse, floral skirt, pose, the gatling gauntlet, the hook, the rooftop, sky and framing. Fix ONLY her legs: her RIGHT leg below the knee is entirely a big silver spiral DRILL that ends in a sharp metal point resting on the floor — NO shoe, NO sneaker, NO foot under or inside the drill. Her LEFT leg is a normal leg with a navy sock and ONE white sneaker. Exactly one sneaker in the whole picture."
+    },
+    {
+      "id": "mikiemv/d/p1-05-04-sit-f",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/p1-03-three.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep EVERYTHING the same — the woman, her face, sunglasses, hair, blazer, blouse, floral skirt, pose, the gatling gauntlet, the hook, the rooftop, sky and framing. Fix ONLY her legs: her RIGHT leg below the knee is entirely a big silver spiral DRILL that ends in a sharp metal point resting on the floor — NO shoe, NO sneaker, NO foot under or inside the drill. Her LEFT leg is a normal leg with a navy sock and ONE white sneaker. Exactly one sneaker in the whole picture."
+    },
+    {
+      "id": "mikiemv/d/p1-05-06-mikie-side-f",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-06-mikie-side.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/p1-03-three.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep EVERYTHING the same — the woman, her face, sunglasses, hair, blazer, blouse, floral skirt, pose, the gatling gauntlet, the hook, the rooftop, sky and framing. Fix ONLY her legs: her RIGHT leg below the knee is entirely a big silver spiral DRILL that ends in a sharp metal point resting on the floor — NO shoe, NO sneaker, NO foot under or inside the drill. Her LEFT leg is a normal leg with a navy sock and ONE white sneaker. Exactly one sneaker in the whole picture."
+    },
+    {
+      "id": "mikiemv/d/s1-d13-whisper-f",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d13-whisper.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/s1-d09-girl.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the classroom, the boy SOUTA, the composition and lighting, but redraw both in the same anime illustration style as the other references. The girl is YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon): her brown hair is tied in a HIGH PONYTAIL with bangs, as in the Yui reference, and she whispers toward Souta with a teasing little smirk. Souta glances sideways at her, unimpressed."
+    },
+    {
+      "id": "mikiemv/d/p1-03-deskdrop-f",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-03-three.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. DYNAMIC MEDIUM SHOT in the classroom from the front: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) sits at his desk on the left and YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) at her desk on the right, with ONE more school desk and chair just SLAMMED DOWN onto the floor exactly in the gap between them — all four desk legs firmly ON THE FLOOR, the desk upright, straight and undamaged, a burst of floor dust and manga impact lines around its legs. Souta and Yui jerk back, startled, eyes wide. Seated classmates behind flinch. MIKIE's gunmetal gatling gauntlet is pressed DOWN on the new desk's top from the upper edge of the frame, attached to her arm in a navy blazer sleeve coming in from the top — not floating. Normal straight classroom perspective. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-06-feed-f",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-feed.jpg",
+        "design/mv-art/out/mikiemv/d/p1-06-oishii.jpg",
+        "design/mv-art/out/mikiemv/d/pr-phone.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP OBJECT SHOT across a cafe table: a high-school girl's slim hand with a navy school-blazer cuff and white shirt cuff holds a smartphone toward the camera; on the screen, a cute hand-drawn illustration of a girl with a cat. On the table, two tall clear cups of the PINK-TO-PURPLE-TO-BLUE layered frappe drink with whipped cream and straws (exactly like the drink reference). Warm blurred cafe background, no faces. No logos, no brand names, no letters on any bottle or object."
+    },
+    {
+      "id": "mikiemv/d/p1-06-monster-f",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-monster.jpg",
+        "design/mv-art/out/mikiemv/d/s7-22-drink.jpg"
+      ],
+      "maxRefs": 4,
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. TOP-DOWN OBJECT SHOT: an open spiral-free hardcover sketchbook lying flat on a wooden cafe table; on the right page, a cute pencil-and-marker doodle of a pink-to-blue layered frappe cup drawn as a small monster with a sour, grossed-out face and its tongue out, little wavy stink lines; on the left page, a small doodle of a tree. A pencil beside it. NO binder rings, NO metal rings. No text. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/p1-05-13-glasses-crop-f",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-13-glasses-crop.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP on the sunny school rooftop: MIKIE's chrome HOOK hand (as in the gear reference, coming from a navy blazer sleeve at the left edge) holds out a pair of ROUND BLACK SUNGLASSES by one temple arm, offering them toward the camera. Shallow focus, blue sky and green fence blurred behind. No face visible. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-05-12-mikie-front-f",
+    "mikiemv/d/p1-05-04-sit-f",
+    "mikiemv/d/p1-05-06-mikie-side-f",
+    "mikiemv/d/s1-d13-whisper-f",
+    "mikiemv/d/p1-03-deskdrop-f",
+    "mikiemv/d/p1-06-feed-f",
+    "mikiemv/d/p1-06-monster-f",
+    "mikiemv/d/p1-05-13-glasses-crop-f"
+  ],
   "only": [
-    "mikiemv/d/c6-mikie-back2",
-    "mikiemv/d/c6-mikie-back3"
+    "mikiemv/d/p1-05-12-mikie-front-f",
+    "mikiemv/d/p1-05-04-sit-f",
+    "mikiemv/d/p1-05-06-mikie-side-f",
+    "mikiemv/d/s1-d13-whisper-f",
+    "mikiemv/d/p1-03-deskdrop-f",
+    "mikiemv/d/p1-06-feed-f",
+    "mikiemv/d/p1-06-monster-f",
+    "mikiemv/d/p1-05-13-glasses-crop-f"
   ]
 }
