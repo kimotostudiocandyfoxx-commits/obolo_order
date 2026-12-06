@@ -45557,17 +45557,45 @@
         "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP on the sunny school rooftop: MIKIE's chrome HOOK hand (as in the gear reference, coming from a navy blazer sleeve at the left edge) holds out a pair of ROUND BLACK SUNGLASSES by one temple arm, offering them toward the camera. Shallow focus, blue sky and green fence blurred behind. No face visible. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-06-monster-g",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-monster.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the open notebook, the doodles (the little girl under the tree on the left page, and the sour-faced drink-cup MONSTER with its tongue out and stink lines on the right page), the pencil, the pencil case and the wooden table exactly. REMOVE the metal binder rings completely: it is a plain bound notebook with a soft center fold between the two pages, nothing sticking up from the paper."
+    },
+    {
+      "id": "mikiemv/d/p1-05-13-glasses-crop-g",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-13-glasses-crop.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the round black sunglasses, the rooftop and the blurred background. Add ONLY a shiny CHROME HOOK (like the hook in the second reference) entering from the top-right edge, its curved tip hooked through the sunglasses' bridge, so the hook is holding the glasses up and offering them toward the camera. Behind the hook only a bit of navy blazer sleeve at the very edge. No human hand, no face, no person."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-06-monster-g",
+    "mikiemv/d/p1-05-13-glasses-crop-g"
+  ],
   "only": [
-    "mikiemv/d/p1-05-12-mikie-front-f",
-    "mikiemv/d/p1-05-04-sit-f",
-    "mikiemv/d/p1-05-06-mikie-side-f",
-    "mikiemv/d/s1-d13-whisper-f",
-    "mikiemv/d/p1-03-deskdrop-f",
-    "mikiemv/d/p1-06-feed-f",
-    "mikiemv/d/p1-06-monster-f",
-    "mikiemv/d/p1-05-13-glasses-crop-f"
+    "mikiemv/d/p1-06-monster-g",
+    "mikiemv/d/p1-05-13-glasses-crop-g"
   ]
 }
