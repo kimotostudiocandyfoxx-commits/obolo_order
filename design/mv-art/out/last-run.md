@@ -1,8 +1,6 @@
-# UI art — 2026-12-06T07:38:58.856Z
+# UI art — 2026-12-06T07:45:41.043Z
 
-bytedance:seedream@5.0-flash / 4枚 / 約12円
+bytedance:seedream@5.0-flash / 2枚 / 約6円
 
-- ✅ mikiemv/d/op9-g07-bust-qa
-- ✅ mikiemv/d/op9-g07-bust-qb
-- ✅ mikiemv/d/op9-g07-face-qa
-- ✅ mikiemv/d/op9-g07-face-qb
+- ✅ mikiemv/d/p1-03-gap-g
+- ✅ mikiemv/d/p1-03-gap-g2
