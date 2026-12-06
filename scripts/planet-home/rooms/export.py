@@ -28,80 +28,87 @@ COLOURS = ['red', 'orange', 'yellow', 'green', 'sky', 'blue', 'purple', 'pink', 
 PLANETS = ['saturn', 'jupiter', 'uranus', 'venus', 'neptune', 'pluto']
 # by eye on the sky picture (cx, cy, w, h): the types whose display is not a dark blank (the open books, the pedestal),
 # and the fallback of every type
-TYPE_AREA: dict[str, list[float]] = {}
+TYPE_AREA: dict[str, list[float]] = {
+    'jupiter-a': [0.6, 0.35, 0.26, 0.22],
+    'jupiter-b': [0.505, 0.39, 0.29, 0.22],
+    'uranus-a': [0.51, 0.49, 0.22, 0.16],
+    'uranus-b': [0.61, 0.38, 0.36, 0.14],
+    'pluto-a': [0.515, 0.36, 0.22, 0.08],
+    'pluto-b': [0.495, 0.235, 0.52, 0.15],
+    'pluto-c': [0.5, 0.26, 0.5, 0.12],
+    'pluto-d': [0.55, 0.38, 0.3, 0.1],
+    'pluto-e': [0.5, 0.395, 0.5, 0.13],
+    'pluto-f': [0.51, 0.31, 0.44, 0.08],
+    'venus-f': [0.53, 0.475, 0.15, 0.085],
+}
 # Saturn: the top of the record floor, by eye on the sky picture
-FLOOR: dict[str, float] = {}
+# displays that are not dark (an open book, a pedestal, a light canvas): always the type's own area
+LIGHT = {'jupiter-a', 'jupiter-b', 'uranus-a', 'uranus-b', 'pluto-a', 'pluto-b', 'pluto-c', 'pluto-d', 'pluto-e', 'pluto-f'}
+FLOOR: dict[str, float] = {'saturn-a': 0.5, 'saturn-b': 0.52, 'saturn-c': 0.52, 'saturn-d': 0.52, 'saturn-e': 0.55, 'saturn-f': 0.52}
 # measured wrongly (filled in after looking at the sheets): "<planet>-<type>-<colour>": [cx, cy, w, h]
 FIX: dict[str, list[float]] = {}
 
 
 def dark_area(path: Path) -> list[float] | None:
-    """the biggest near-black rectangle in the upper 75% → [cx, cy, w, h]"""
+    """the blank display: the biggest flat, dark, near-rectangular patch in the upper 80% → [cx, cy, w, h] (a flat patch
+    darker than 85, its local spread under 7; the patch must fill most of its box and be at least 0.6% of the picture)"""
+    from scipy import ndimage
     im = Image.open(path).convert('L').resize((288, 512))
     g = np.asarray(im).astype(np.float32)
     h, w = g.shape
-    dark = g < 42
-    top = dark[: int(h * 0.75)]
-    best = None
-    for thr in (0.55, 0.45, 0.35):
-        cols = top.mean(0)
-        xs = np.where(cols > thr * max(cols.max(), 1e-6))[0]
-        if len(xs) < w * 0.18:
+    mean = ndimage.uniform_filter(g, 5)
+    spread = np.sqrt(np.maximum(ndimage.uniform_filter(g * g, 5) - mean * mean, 0))
+    mask = (g < 85) & (spread < 7)
+    mask[int(h * 0.8):] = False
+    mask = ndimage.binary_opening(mask, iterations=1)
+    lab, n = ndimage.label(mask)
+    best, score = None, 0.0
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if sl is None:
             continue
-        runs, start = [], xs[0]
-        for p, q in zip(xs, xs[1:]):
-            if q != p + 1:
-                runs.append((start, p))
-                start = q
-        runs.append((start, xs[-1]))
-        x0, x1 = max(runs, key=lambda r: r[1] - r[0])
-        if x1 - x0 < w * 0.18:
+        ys, xs = sl
+        bw, bh = xs.stop - xs.start, ys.stop - ys.start
+        area = (lab[sl] == i).sum()
+        if area < w * h * 0.006 or bw < w * 0.08 or bh < h * 0.04:
             continue
-        rows = dark[: int(h * 0.8), x0:x1 + 1].mean(1)
-        ys = np.where(rows > 0.6)[0]
-        if len(ys) < h * 0.06:
+        fill = area / (bw * bh)
+        aspect = (bw / w * 9) / (bh / h * 16)
+        if fill < 0.7 or not 0.45 < aspect < 2.4:
             continue
-        runs, start = [], ys[0]
-        for p, q in zip(ys, ys[1:]):
-            if q > p + 2:
-                runs.append((start, p))
-                start = q
-        runs.append((start, ys[-1]))
-        y0, y1 = max(runs, key=lambda r: r[1] - r[0])
-        if y1 - y0 < h * 0.06:
-            continue
-        best = (x0, x1, y0, y1)
-        break
+        # prefer big, filled and near the middle
+        sc = area * fill * (1.2 - abs((xs.start + xs.stop) / 2 / w - 0.5))
+        if sc > score:
+            best, score = (xs.start, xs.stop - 1, ys.start, ys.stop - 1), sc
     if not best:
         return None
     x0, x1, y0, y1 = best
-    # a little inside the edge (the frame's glow)
-    return [round((x0 + x1 + 1) / 2 / w, 4), round((y0 + y1 + 1) / 2 / h, 4), round((x1 - x0 + 1) / w * 0.98, 4), round((y1 - y0 + 1) / h * 0.98, 4)]
+    return [round((x0 + x1 + 1) / 2 / w, 4), round((y0 + y1 + 1) / 2 / h, 4), round((x1 - x0 + 1) / w, 4), round((y1 - y0 + 1) / h, 4)]
 
 
 def main():
     names = json.load(open(ROOT / 'scripts/planet-home/rooms/names.json'))
-    areas, floors = {}, {}
+    areas, floors, have = {}, {}, set()
     for pl in PLANETS:
         (PUB / pl).mkdir(parents=True, exist_ok=True)
         for t in 'abcdef':
             base = f'{pl}-{t}'
             if pl == 'saturn':
                 floors[base] = FLOOR.get(base, 0.58)
-            for c in COLOURS:
+            for c in ['sky'] + [x for x in COLOURS if x != 'sky']:
                 src = SRC / f'{base}-{c}.jpg'
                 if not src.exists():
                     continue
                 Image.open(src).convert('RGB').resize(STORED, Image.LANCZOS).save(PUB / pl / f'{t}-{c}.webp', quality=82, method=6)
+                have.add(f'{base}-{c}')
                 if pl == 'saturn':
                     continue
                 k = f'{base}-{c}'
-                a = FIX.get(k) or (None if base in TYPE_AREA else dark_area(src)) or TYPE_AREA.get(base)
+                a = FIX.get(k) or (TYPE_AREA[base] if base in LIGHT else dark_area(src)) or areas.get(f'{base}-sky') or TYPE_AREA.get(base)
                 if a:
                     areas[k] = a
-            if pl != 'saturn' and base in TYPE_AREA:
-                areas[base] = TYPE_AREA[base]
-    RIG.write_text(json.dumps({'areas': areas, 'floors': floors}, indent=1) + '\n')
+            if pl != 'saturn' and (base in TYPE_AREA or f'{base}-sky' in areas):
+                areas[base] = TYPE_AREA[base] if base in LIGHT or f'{base}-sky' not in areas else areas[f'{base}-sky']
+    RIG.write_text('{"areas": {\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in sorted(areas.items())) + '\n},\n"floors": ' + json.dumps(floors) + ',\n"have": ' + json.dumps(sorted(have)) + '}\n')
     NAMES_OUT.write_text(json.dumps(names, ensure_ascii=False, indent=1) + '\n')
     print(len(areas), 'areas;', sum(1 for _ in PUB.rglob('*.webp')), 'pictures')
 
@@ -110,7 +117,7 @@ def sheet(out: Path):
     rig = json.loads(RIG.read_text())
     names = json.load(open(ROOT / 'scripts/planet-home/rooms/names.json'))
     try:
-        font = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', 22)
+        font = ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf', 22)
     except OSError:
         font = ImageFont.load_default()
     tw, th = 135, 240

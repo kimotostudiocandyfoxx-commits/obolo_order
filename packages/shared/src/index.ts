@@ -85,3 +85,4 @@ export * from './mercuryShip';
 export * from './mercuryLayer';
 export * from './mercuryLayerCompose';
 export * from './marsRider';
+export * from './planetRooms';

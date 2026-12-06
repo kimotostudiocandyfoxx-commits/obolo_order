@@ -3,11 +3,13 @@
 import { FitText } from '@/components/player/controls/FitText';
 import { RoomButtons } from '@/components/player/RoomButtons';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
-import type { HomePlanet, HomeWork } from '@obolo/shared';
-import type { ReactNode } from 'react';
+import { isRoomTypePlanet, type HomePlanet, type HomeWork } from '@obolo/shared';
+import { useRef, type ReactNode } from 'react';
 import { templateConfig } from '@/lib/planetTemplate/config';
 import { swallowNextClick } from '@/lib/planetTemplate/pinch';
+import { personRoom } from '@/lib/player/planetRooms';
 import s from './PlanetTemplate.module.css';
+import { ProfileRoom, roomShelfStyle, useElementSize } from './ProfileRoom';
 import { ScopeChips } from './ScopeChips';
 
 /** one person on the profile's top row (the first is always じぶん) */
@@ -86,11 +88,17 @@ export function Profile({
   // client 2026-12-06 (the shared gestures): the profile is a sheet that came up from below — a swipe down closes it
   // (not over the scrolling shelf, which scrolls), a double tap cheers
   const g = useGestures({ onClose: onBack, onCheer: () => undefined });
+  const root = useRef<HTMLDivElement>(null);
+  const size = useElementSize(root);
   const who = people.find((p) => p.id === current) ?? people[0];
   if (!who) return null;
   const hearted = heart?.(who) ?? null;
+  // client 2026-12-06: on the six room planets the profile is the person's own room (a type in their member colour)
+  const room = isRoomTypePlanet(planet) ? personRoom(planet, who.id, who.works[0] ?? null) : null;
+  const shelf = room && isRoomTypePlanet(planet) && !full ? roomShelfStyle(planet, room, size) : undefined;
   return (
-    <div className={`${s.prof} touch-manipulation`} style={{ backgroundImage: `url(${cfg.art.profile})` }} {...g.bind} data-testid="profile" data-planet={planet}>
+    <div ref={root} className={`${s.prof} touch-manipulation`} style={room ? undefined : { backgroundImage: `url(${cfg.art.profile})` }} {...g.bind} data-testid="profile" data-planet={planet}>
+      {room && isRoomTypePlanet(planet) && <ProfileRoom planet={planet} room={room} size={size} work={who.works[0] ?? null} onOpen={(w) => onOpen(who, w)} />}
       <div className={s.profTop}>
         {/* M-R344: one press always goes back — it answers the first touch (the click after it is swallowed so it cannot
             land on the home underneath), and the button's reach is wider than its circle; the click stays for keyboards */}
@@ -118,7 +126,7 @@ export function Profile({
           ))}
         </div>
       </div>
-      <div className={`${s.profMid} ${full ? s.profFull : ''}`} data-gesture-skip>{middle({ planet, person: who, open: (w) => onOpen(who, w), current: openedId })}</div>
+      <div className={`${s.profMid} ${full ? s.profFull : ''}`} style={shelf} data-gesture-skip>{middle({ planet, person: who, open: (w) => onOpen(who, w), current: openedId })}</div>
       {/* M-R352: one's own works — who may see each (みんな / ダチ / 自分だけ), changed here */}
       {who.mine && <ScopeChips works={who.works} />}
       <div className={s.profWho}>

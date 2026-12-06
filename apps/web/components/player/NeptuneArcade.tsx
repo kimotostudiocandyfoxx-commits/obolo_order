@@ -76,6 +76,7 @@ export function NeptuneArcade({
   figure,
   game,
   onBack,
+  bg = PLACES.neptune.bg,
 }: {
   list: HomeWork[];
   maker: string;
@@ -84,6 +85,8 @@ export function NeptuneArcade({
   figure: string | null;
   game: (w: HomeWork) => Promise<GameView | null>;
   onBack: () => void;
+  /** client 2026-12-06: the maker's own room (a Neptune room type in their member colour); none: the shared arcade */
+  bg?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const play = useRef<HTMLDivElement>(null);
@@ -200,7 +203,7 @@ export function NeptuneArcade({
       <style>{ARCADE_CSS}</style>
       {/* ---- the arcade ---- */}
       <div className="absolute inset-0 touch-manipulation" {...arcadeG.bind}>
-        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${PLACES.neptune.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#141a52' }} />
+        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#141a52' }} />
         <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at ${portrait ? '50% 36%' : '28% 50%'}, ${tint(glow, 0.22)}, transparent 60%), linear-gradient(rgba(4,8,30,.55), rgba(4,8,30,.12) 35%, rgba(4,8,30,.72))` }} />
         <div className="absolute inset-x-0 z-[10] flex items-center gap-2 px-3" style={{ top: bar }}>
           <button

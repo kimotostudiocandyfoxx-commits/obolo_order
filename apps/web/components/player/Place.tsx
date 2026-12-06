@@ -16,6 +16,7 @@ import { STAGE, WARP_AGAIN_MS, WARP_FIRST_MS, WARP_LEAVE_MS } from '@/lib/player
 import { SCREEN_KEYFRAMES, Warp, type WarpFrom } from './stage';
 import { VenusRadio } from './VenusRadio';
 import { NeptuneArcade } from './NeptuneArcade';
+import { personRoom } from '@/lib/player/planetRooms';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
 const SIGN_MS = 2200;
@@ -110,6 +111,8 @@ export function Place({
     return () => clearTimeout(t);
   }, [phase]);
   const name = placeName(maker, planet);
+  // client 2026-12-06: the maker's own room (one of the planet's room types in their member colour) behind their place
+  const roomBg = list[0]?.author?.id ? personRoom(planet, list[0].author.id, list[0]).src : undefined;
   if (!mounted || !list.length) return null;
   return createPortal(
     <div className="fixed inset-0 z-[1000] bg-black" data-testid="place" data-planet={planet} data-phase={phase} onClick={(e) => e.stopPropagation()}>
@@ -121,9 +124,9 @@ export function Place({
       ) : (
         <>
           {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="leave" testId={planet} />}
-          {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} />}
-          {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} />}
-          {def.kind === 'book' && <Library planet={planet} list={list} name={name} glow={glow} onBack={onBack} />}
+          {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} />}
+          {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} />}
+          {def.kind === 'book' && <Library planet={planet} list={list} name={name} glow={glow} onBack={onBack} bg={roomBg} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
           {sign && !warp && (
             <div className="pointer-events-none absolute inset-x-0 z-[20] flex justify-center" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 58px)' }} data-testid="place-sign">
@@ -249,7 +252,7 @@ function PlaceBar({ name, onBack, glow }: { name: string; onBack: () => void; gl
 }
 
 /** Pluto: the crystal library. The book opens in the middle, page by page (a swipe or the arrows); the maker's other books on a shelf below */
-function Library({ planet, list, name, glow, onBack }: { planet: PlacePlanet; list: HomeWork[]; name: string; glow: string; onBack: () => void }) {
+function Library({ planet, list, name, glow, onBack, bg }: { planet: PlacePlanet; list: HomeWork[]; name: string; glow: string; onBack: () => void; bg?: string }) {
   const def = PLACES[planet];
   const [at, setAt] = useState(0);
   const now = list[Math.min(at, list.length - 1)];
@@ -265,7 +268,7 @@ function Library({ planet, list, name, glow, onBack }: { planet: PlacePlanet; li
   const pageBtn = { color: '#3a2a14', background: 'radial-gradient(circle at 35% 30%, #fff8e6, #ead6a6)', border: '1px solid #c9a75a', boxShadow: '0 1px 3px rgba(0,0,0,.25), 0 0 8px rgba(201,167,90,.35)' };
   return (
     <div className="absolute inset-0 touch-manipulation overflow-hidden" data-testid="library" {...g.bind}>
-      <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${def.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#0a1430' }} />
+      <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${bg ?? def.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#0a1430' }} />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
       <PlaceBar name={name} onBack={onBack} glow={glow} />
       <div
