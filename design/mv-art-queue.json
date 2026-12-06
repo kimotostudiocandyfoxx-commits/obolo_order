@@ -44483,10 +44483,44 @@
         "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE FRONT SHOT, eye level, in a small neighbourhood park in an ordinary Japanese town on a bright sunny morning: green grass, a slide and swings, cherry trees, two-storey houses behind the fence. In the foreground, five Japanese elementary-school children with red and black randoseru school backpacks, lined up in a V formation FACING THE CAMERA, dance a sharp synchronized K-POP routine with SERIOUS, focused, determined faces, mid-move with arms snapping out and knees bent, totally committed like a real dance crew. Behind them in the centre, MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT leg ends in the huge drill; exactly as her reference sheet) On her RIGHT leg there is NO sneaker and NO foot: the shin goes straight into the wide top of the drill, its sharp point down. Only her LEFT foot has a white high-top sneaker. just STANDS STILL with her arms down at her sides, cool and expressionless behind her sunglasses, like their boss. The children have normal hands and feet and wear ordinary school clothes. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op9-c6-gym-wide-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op9-c6-gym-wide.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: REMOVE exactly ONE schoolgirl — on the LEFT side there is a diagonal row of four pointing schoolgirls; remove the THIRD girl counting from the front (the second one from the back, standing just in front of the farthest girl), so that the left row has three girls, matching the three girls on the right side, making the picture symmetrical three and three. Keep EVERYTHING else exactly identical to the first reference image: the same composition, camera, MIKIE in the centre with her hook, gatling and drill, all the other people, their poses, the background, colours and lighting. Fill the freed space with the background that would be behind. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+    },
+    {
+      "id": "mikiemv/d/op9-c10-pose-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/op9-c10-pose.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: REMOVE exactly TWO people. On the LEFT group (a tall boy in front, then three girls behind him), remove the girl in the MIDDLE of the three girls (the second from the back). On the RIGHT group (a tall boy in front, a second boy, then two girls at the back), remove the girl nearer to the front of the two girls (the second from the back). Each side then has three students. Keep EVERYTHING else exactly identical to the first reference image: the same composition, camera, MIKIE in the centre with her hook, gatling and drill, all the other people, their poses, the background, colours and lighting. Fill the freed space with the background that would be behind. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/op9-c6-gym-wide-b",
+    "mikiemv/d/op9-c10-pose-b"
+  ],
   "only": [
-    "mikiemv/d/op9-c5-park"
+    "mikiemv/d/op9-c6-gym-wide-b",
+    "mikiemv/d/op9-c10-pose-b"
   ]
 }
