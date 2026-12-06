@@ -92,7 +92,7 @@ export function moviePlans(m: MovieMaterial): MoviePlan[] {
     plans.push({
       title: '星を、わたる',
       start: { pictures: ['ロケットの窓に、赤い星', `${neo}が、窓に手を当てる`], lines: ['あの星で、何が待っているんだろう。'] },
-      end: { pictures: ['火星の塔に、灯りがともる', `${neo}のUFOが、空へのぼる`], lines: ['ここから、始まる。'] },
+      end: { pictures: ['火星の塔に、灯りがともる', `${neo}の光の円盤が、空へのぼる`], lines: ['ここから、始まる。'] },
     });
   return plans.slice(0, 3).map((p, k) => ({ ...p, id: (['plan1', 'plan2', 'plan3'] as const)[k] }));
 }

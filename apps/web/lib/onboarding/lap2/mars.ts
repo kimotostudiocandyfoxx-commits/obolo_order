@@ -35,7 +35,7 @@ export const MIKIE_DRILL_MV: { video: string | null; poster: string; src: string
 
 /**
  * M-R407 (client 2026-12-04): MISAKO⭐︎'s new MV — Mars's climax on the town screens (D07-S002, `{ t: 'song', id:
- * 'misako' }`) and her UFO on the Mars home. Its shape is the app's movie shape 「はじまり → 曲 → おわり」 (a story of about
+ * 'misako' }`) and her light disc on the Mars home. Its shape is the app's movie shape 「はじまり → 曲 → おわり」 (a story of about
  * 10 seconds, the song about a minute, a story of about 10 seconds; ミサコ・ハードトランスのソロ). Neither the song nor
  * the MV is made yet (the story session makes them): until then a placeholder — her poster (a stand-in picture, see
  * design/misako-art-queue.json) for a few seconds, no sound. Put the URLs here when they are made.

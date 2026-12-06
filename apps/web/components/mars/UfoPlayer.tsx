@@ -11,16 +11,16 @@ import type { PlanetAuthor } from '@obolo/shared';
 import { LineIcon } from '@/components/LineIcon';
 import { WorkSafety } from '@/components/planets/WorkSafety';
 
-/** One person in the Mars sky: their UFO and the movies it carries. */
+/** One person in the Mars sky: their light disc and the movies it carries. */
 export type CrewMember = { key: string; name: string; img?: string | null; emoji: string; videos: Video[]; isMe?: boolean };
 
-/** Sample movies (a thumbnail + scenes) "play" this long before the next UFO comes. */
+/** Sample movies (a thumbnail + scenes) "play" this long before the next light disc comes. */
 const SAMPLE_SECONDS = 16;
 
 /**
- * The Mars player (client request 2026-10-07), like Mercury's: each person's UFO comes in with
+ * The Mars player (client request 2026-10-07), like Mercury's: each person's light disc comes in with
  * their square movie. Swipe to the next person (the neighbours peek in at the sides); when a movie
- * ends the next UFO comes by itself. Dots = that person's movies. Bottom right: their studio.
+ * ends the next light disc comes by itself. Dots = that person's movies. Bottom right: their studio.
  */
 export function UfoPlayer({
   crew,
@@ -60,7 +60,7 @@ export function UfoPlayer({
   const next = useRef(() => toMember(1));
   next.current = () => toMember(1);
 
-  // a sample movie: its BGM and storyboard for a little while, then it rests there (no next UFO by itself:
+  // a sample movie: its BGM and storyboard for a little while, then it rests there (no next light disc by itself:
   // only what you pressed plays — story chat 2026-11-02)
   useEffect(() => {
     setT(0);
@@ -122,10 +122,10 @@ export function UfoPlayer({
       >
         {n > 1 && (
           <>
-            <button onClick={() => toMember(-1)} className="absolute bottom-[6%] left-0 w-[26%] -translate-x-[45%] opacity-55 blur-[1px]" aria-label={`${peek(-1).name}のUFO`}>
+            <button onClick={() => toMember(-1)} className="absolute bottom-[6%] left-0 w-[26%] -translate-x-[45%] opacity-55 blur-[1px]" aria-label={`${peek(-1).name}の光の円盤`}>
               <Vessel ride={pickUfo(peek(-1).key)} img={peek(-1).img} emoji={peek(-1).emoji} />
             </button>
-            <button onClick={() => toMember(1)} className="absolute bottom-[6%] right-0 w-[26%] translate-x-[45%] opacity-55 blur-[1px]" aria-label={`${peek(1).name}のUFO`}>
+            <button onClick={() => toMember(1)} className="absolute bottom-[6%] right-0 w-[26%] translate-x-[45%] opacity-55 blur-[1px]" aria-label={`${peek(1).name}の光の円盤`}>
               <Vessel ride={pickUfo(peek(1).key)} img={peek(1).img} emoji={peek(1).emoji} />
             </button>
           </>
@@ -145,7 +145,7 @@ export function UfoPlayer({
             )}
             {live && <span className="absolute left-3 top-3 animate-pulse rounded bg-red-600 px-2 py-0.5 text-xs font-bold">● LIVE</span>}
           </div>
-          {/* the light beam from the UFO up to its movie */}
+          {/* the light beam from the light disc up to its movie */}
           <div className="h-4 w-[30%] bg-gradient-to-t from-cyan-200/50 to-transparent blur-[2px]" />
           <div className="w-[min(36%,190px)]" style={{ animation: 'ufo 3s ease-in-out infinite' }}>
             <Vessel ride={pickUfo(member.key)} img={member.img} emoji={member.emoji} />
@@ -215,7 +215,7 @@ export function UfoPlayer({
           </button>
           {onStudio && (
             <button onClick={() => onStudio(member)} className="flex h-11 shrink-0 items-center gap-1 rounded-full border border-amber-300/60 bg-black/50 px-3 text-xs font-bold text-amber-100 backdrop-blur">
-              {member.isMe ? 'myスタジオへ' : 'この人のスタジオへ'}
+              {member.isMe ? 'マイシアターへ' : 'この人のシアターへ'}
             </button>
           )}
         </div>

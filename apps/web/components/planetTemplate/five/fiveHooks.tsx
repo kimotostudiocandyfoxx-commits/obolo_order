@@ -1,11 +1,13 @@
 'use client';
 
 import type { GameView, HomeWork, WorkTags } from '@obolo/shared';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { GameFull } from '@/components/atelier/GamePlay';
 import { Place } from '@/components/player/Place';
 import { Theater } from '@/components/player/Theater';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
+import { CONTROL_KEYFRAMES } from '@/components/player/controls';
+import { GlowPill, PillGlyph, type PillIcon } from '@/components/player/controls/GlowPill';
 import { marsColourHex } from '@obolo/shared';
 import { MARS_PLAYED_EVENT, marsColourOfWork, marsRiderPicture, reportMarsPlayed } from '@/lib/player/marsRoom';
 import { MISAKO_WORK_ID } from '@/lib/player/theater';
@@ -249,6 +251,59 @@ function useClose(onClosed: () => void, after: number) {
   return { closing, close };
 }
 
+/**
+ * client 2026-12-06: the pop-up's buttons belong to the work — centred under it (title included) on a standing phone,
+ * beside it and vertically centred on one on its side; never over the picture, never past the screen's edge. Measured from
+ * the viewer itself (every planet's and every cast member's viewer has its own size).
+ */
+function useActsPlace(box: RefObject<HTMLDivElement | null>, on: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<{ x: number; y: number; side: 'under' | 'beside' } | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    const measure = () => {
+      const b = box.current;
+      const a = ref.current;
+      const vw = b?.querySelector<HTMLElement>('[data-testid="five-viewer"]');
+      if (!b || !a || !vw) return;
+      const B = b.getBoundingClientRect();
+      const r = vw.getBoundingClientRect();
+      const W = B.width;
+      const H = B.height;
+      const aw = a.offsetWidth;
+      const ah = a.offsetHeight;
+      const side: 'under' | 'beside' = W > H && H < 600 ? 'beside' : 'under';
+      const edge = 12;
+      const next =
+        side === 'under'
+          ? { side, x: Math.min(Math.max(r.left - B.left + r.width / 2, aw / 2 + edge), W - aw / 2 - edge), y: Math.min(r.bottom - B.top + 20, H - ah - 16) }
+          : { side, x: Math.min(r.right - B.left + 32, W - aw - edge), y: Math.min(Math.max(r.top - B.top + r.height / 2, ah / 2 + edge), H - ah / 2 - edge) };
+      setPlace((p) => (p && p.side === next.side && Math.abs(p.x - next.x) < 1 && Math.abs(p.y - next.y) < 1 ? p : next));
+    };
+    measure();
+    // the viewer bounces in (0.45 s) and its picture / title font may load late: measure again as it settles
+    const ids = [120, 480, 900, 1600].map((t) => setTimeout(measure, t));
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro && box.current) {
+      ro.observe(box.current);
+      const vw = box.current.querySelector('[data-testid="five-viewer"]');
+      if (vw) ro.observe(vw);
+    }
+    window.addEventListener('resize', measure);
+    return () => {
+      ids.forEach(clearTimeout);
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [box, on]);
+  const style: CSSProperties | undefined = place
+    ? place.side === 'under'
+      ? { left: place.x, top: place.y, transform: 'translateX(-50%)' }
+      : { left: place.x, top: place.y, transform: 'translateY(-50%)' }
+    : undefined;
+  return { ref, style, side: place?.side ?? 'under', ready: !!place };
+}
+
 const at = (p: { x: number; y: number }) => `translate3d(${p.x * 100}cqw, ${p.y * 100}cqh, 0)`;
 
 /** popG5: the figure tapped goes to the bottom left with its name; the viewer opens; a tap closes and it flies home */
@@ -278,36 +333,34 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
   const spot = isPlacePlanet(planet) ? planet : null;
   const [visit, setVisit] = useState(false);
   const acts = (theaterOk || !!spot) && !c.closing && !theater && !visit;
+  // client 2026-12-06: the main button glows in their rider's colour on Mars, the place's light elsewhere
+  const actsColour = mars ? marsColourHex(marsColourOfWork(o.person.id, o.work)) : spot ? PLACES[spot].glow : FIVE[planet].glow;
+  const openRef = useRef<HTMLDivElement>(null);
+  const actsPlace = useActsPlace(openRef, acts);
   const from = o.from ? `translate3d(${o.from.x}px, ${o.from.y}px, 0) scale(${o.from.size})` : `${at(WHO_CORNER)} scale(${WHO_CORNER.size})`;
   const pos = c.closing ? `${at(place)} scale(0.25)` : moved ? `${at(WHO_CORNER)} scale(${WHO_CORNER.size})` : from;
   return (
-    <div className={f.open} onClick={c.close} data-testid="work-view" data-planet={planet} data-closing={c.closing ? '1' : '0'}>
+    <div ref={openRef} className={f.open} onClick={c.close} data-testid="work-view" data-planet={planet} data-closing={c.closing ? '1' : '0'}>
       {/* the work as before; gone while the theater plays (its sound is the theater's then) */}
       {!theater && !visit && <FiveViewer planet={planet} work={o.work} closing={c.closing} onStart={spot ? undefined : g.start} onFinish={c.close} quiet={!!spot} />}
       {acts && (
-        <div className={f.theaterActs} data-testid="theater-acts">
-          <button
-            type="button"
-            className={f.theaterGo}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (spot) setVisit(true);
-              else setTheater(true);
-            }}
-            data-testid={spot ? 'place-go' : 'theater-go'}
-          >
-            {spot ? PLACES[spot].go : 'シアターで観る'}
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              c.close();
-            }}
-            data-testid="theater-close"
-          >
-            とじる
-          </button>
+        <div
+          ref={actsPlace.ref}
+          className={f.theaterActs}
+          style={actsPlace.style}
+          data-side={actsPlace.side}
+          data-ready={actsPlace.ready ? '1' : '0'}
+          data-testid="theater-acts"
+        >
+          <style>{CONTROL_KEYFRAMES}</style>
+          <GlowPill
+            label={spot ? PLACES[spot].go : 'シアターで観る'}
+            color={actsColour}
+            icon={<PillGlyph kind={spot ? (PLACES[spot].kind as PillIcon) : 'theater'} />}
+            onPress={() => (spot ? setVisit(true) : setTheater(true))}
+            testId={spot ? 'place-go' : 'theater-go'}
+          />
+          <GlowPill label="とじる" color={actsColour} ghost onPress={c.close} testId="theater-close" />
         </div>
       )}
       {/* M-R412: that person's own theater — the work tapped, then their other films */}
@@ -426,6 +479,7 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
       />
     ),
     personFigure: marsRider,
+    nameColour: (p) => marsColourHex(marsColourOfWork(p.id, p.works[0] ?? null)),
     useLeavers: useMarsLeave,
   };
 }

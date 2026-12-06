@@ -363,13 +363,13 @@ export const DAY6_LIGHT: Step[] = [
   set(KIMORIN_STAR_FLAG),
   set('f_d07_kimorin_star'),
 
-  // D07-S003 火星のホーム／「次は、あんたの番よ。」（推しのUFOは、もう飛んでいる）
+  // D07-S003 火星のホーム／「次は、あんたの番よ。」（推しの光の円盤は、もう飛んでいる）
   { t: 'scene', id: 'D07-S003' },
   { t: 'homestage', planet: 'mars', stage: 'oshi' },
   // client 2026-12-03: the residents' home talk and tap lines cut (ヒポキン, the resident's 「推しなさい」)
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'ヒポキン、MISAKO⭐︎が、推しになった', bond: true },
-  // M-R411 / M-R412 (client 2026-12-04) 「はじめてのシアター」: テロップ：タップしてみよう → MISAKOのUFOが光る。タップすると、
+  // M-R411 / M-R412 (client 2026-12-04) 「はじめてのシアター」: テロップ：タップしてみよう → MISAKOの光の円盤が光る。タップすると、
   // 今までどおり作品（MISAKOの新曲のMV。空いっぱいには流さない）と〔シアターで観る〕〔とじる〕 → テロップ：〔シアターで観る〕を
   // 押してみよう（押すまで先へ進まない）→ ワープ →「MISAKO⭐︎のシアター」で、着いた瞬間に MV が流れる → 〔もどる〕でホームへ
   // (最後まで観ても途中でもいい。最後まで観た時は f_d07_misako_mv — StorySaturnHome / Theater)
@@ -452,7 +452,7 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'branch', key: 'f_d07_mv', cases: { none: 'd7-noflight' }, otherwise: 'd7-flight' },
   { t: 'label', id: 'd7-flight' },
   say('バティ', 'できたー！　{name}が、主役だよ！'),
-  // はじめてのムービーは、ひとりでに火星へ：UFOが一機、ムービーをぶら下げて、画面の上へ（窓の中で、小さな{name}が操縦かん）
+  // はじめてのムービーは、ひとりでに火星へ：光の円盤が一枚、ムービーをぶら下げて、画面の上へ（窓の中で、小さな{name}が操縦かん）
   say('バティ', '火星に、飛ばすよ！'),
   { t: 'se', sound: 'whoosh' },
   { t: 'spark', image: 's/fly-ufo' }, // the first work flying off to 火星 (client 2026-12-03)

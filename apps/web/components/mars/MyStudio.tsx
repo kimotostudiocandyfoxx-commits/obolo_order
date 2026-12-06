@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 🎬 myスタジオ (D07-S005b, M-R154): the film studio on the red hill, built from the part cards {bati} picks from
+ * 🎬 マイシアター (D07-S005b, M-R154): the film studio on the red hill, built from the part cards {bati} picks from
  * what was said, then raised with the clapper. No picture is generated, no mana; it can change later and the
  * star map takes the same look. Until the prepared part pictures exist (M-R154 flow) it is drawn here in code.
  * The big frame on its front is left free: the lesson lays the MV over it.
@@ -72,7 +72,7 @@ export function MyStudio({ look, built = 1, width = 300 }: { look: StudioLook; b
   const up = Math.min(1, built);
   const glow = look.neon !== 'none' && built >= 1;
   return (
-    <svg viewBox="0 0 240 170" width={width} height={(width * 170) / 240} className="overflow-hidden rounded-2xl" role="img" aria-label="myスタジオ">
+    <svg viewBox="0 0 240 170" width={width} height={(width * 170) / 240} className="overflow-hidden rounded-2xl" role="img" aria-label="マイシアター">
       <defs>
         <linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={s1} />
