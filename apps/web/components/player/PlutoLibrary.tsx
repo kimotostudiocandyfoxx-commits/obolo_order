@@ -194,9 +194,9 @@ export function PlutoLibrary({
           >
             <span className="relative block h-[84px] w-[60px] overflow-hidden rounded-[4px] bg-[#1e2a5a] bg-cover bg-center" style={{ backgroundImage: c ? `url(${c})` : undefined, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : '0 2px 6px rgba(0,0,0,.4)' }}>
               <i aria-hidden className="absolute inset-y-0 left-0 block w-[6px]" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,.45), transparent)' }} />
-              {!c && <span className="absolute inset-1 flex items-center justify-center text-center text-[9px] font-black text-amber-100">{b.title || w.title || '本'}</span>}
+              {!c && <span className="absolute inset-1 flex items-center justify-center text-center text-[10px] font-black text-amber-100">{b.title || w.title || '本'}</span>}
             </span>
-            <FitText text={b.title || w.title || '本'} max={10} min={8} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
+            <FitText text={b.title || w.title || '本'} max={12} min={10} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
           </button>
         );
       })}

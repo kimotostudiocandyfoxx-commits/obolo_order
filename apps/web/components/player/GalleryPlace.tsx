@@ -231,7 +231,7 @@ export function GalleryPlace({
                 <img src={p} alt="" draggable={false} className={`absolute inset-0 h-full w-full ${planet === 'jupiter' ? 'object-cover' : 'object-contain p-1'}`} />
               ) : null}
             </span>
-            <FitText text={t} max={10} min={8} className="block w-full text-center text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: '0 1px 3px #000' }} />
+            <FitText text={t} max={12} min={10} className="block w-full text-center text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: '0 1px 3px #000' }} />
           </button>
         );
       })}

@@ -379,7 +379,8 @@ export function TheaterRoom({
     <div
       ref={rootRef}
       className="fixed inset-0 z-[1000] touch-none overflow-hidden bg-[#0b0618] text-white select-none"
-      style={{ ...wide.style, animation: arrive && !leaving ? "theaterArrive .65s cubic-bezier(.2,.8,.2,1) both" : undefined, opacity: leaving ? 0 : 1, transform: leaving ? "scale(.94)" : undefined, transition: "opacity .35s, transform .35s" }}
+      // audit M10: never a dark first moment — the room's own light (its colour) shows while its picture loads
+      style={{ backgroundImage: `radial-gradient(ellipse at 50% 35%, ${tint(GLOW, 0.35)}, #1a0c2e 55%, #0b0618)`, ...wide.style, animation: arrive && !leaving ? "theaterArrive .65s cubic-bezier(.2,.8,.2,1) both" : undefined, opacity: leaving ? 0 : 1, transform: leaving ? "scale(.94)" : undefined, transition: "opacity .35s, transform .35s" }}
       data-testid="theater-room"
       data-room={room}
       data-zoomed={now ? "1" : "0"}
@@ -453,7 +454,7 @@ export function TheaterRoom({
       {/* the room: its picture, the rider and the posters move together with the camera */}
       <div className="absolute top-0 left-0 overflow-hidden" style={{ width: areaW, height: size.h, ...(land ? { WebkitMaskImage: "linear-gradient(90deg, #000 88%, transparent)", maskImage: "linear-gradient(90deg, #000 88%, transparent)" } : {}) }}>
         <div className="absolute top-0 left-0" style={{ width: size.w, height: size.h, transformOrigin: "0 0", transform: `translate3d(${z.x}px, ${z.y}px, 0) scale(${z.scale})`, transition: `transform ${move}`, willChange: "transform" }} data-testid="theater-stage">
-          <img src={roomPicture(room)} alt="" className="pointer-events-none absolute max-w-none object-cover" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} draggable={false} data-testid="theater-picture" />
+          <img src={roomPicture(room)} alt="" className="pointer-events-none absolute max-w-none object-cover" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} draggable={false} fetchPriority="high" decoding="async" data-testid="theater-picture" />
 
           {/* their rider, hovering in the open air beside the screen (it bobs; their colour glows under the disc) */}
           {rider && (
@@ -669,12 +670,12 @@ export function TheaterRoom({
           data-testid="theater-strip"
         >
           {strip.people.map((p) => (
-            <button key={p.id} type="button" className={`flex w-[62px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="theater-strip-person">
+            <button key={p.id} type="button" className={`flex w-[74px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="theater-strip-person">
               <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${GLOW}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(GLOW, 0.6)}` : undefined }}>
                 {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
               </span>
               {/* client 2026-12-06 (H10): the name on one line, shrinking to fit (MIKIE⭐︎DRILL, クロコパトラ) — never cut mid-word */}
-              <FitText text={p.mine ? "じぶん" : p.name} max={10.5} min={7.5} className="w-full text-center leading-[1.2] text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }} />
+              <FitText text={p.mine ? "じぶん" : p.name} max={11.5} min={9} className="w-full text-center leading-[1.2] text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }} />
             </button>
           ))}
         </div>

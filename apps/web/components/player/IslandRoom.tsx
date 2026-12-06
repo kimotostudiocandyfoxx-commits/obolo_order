@@ -222,7 +222,8 @@ export function IslandRoom({
     {wide.back}
     <div
       className="fixed inset-0 z-[400] touch-none overflow-hidden bg-[#050b1c] text-white select-none"
-      style={wide.style}
+      // audit M10: never a dark first moment — a night sea glow shows while the island's picture loads
+      style={{ backgroundImage: `radial-gradient(ellipse at 50% 30%, ${tint(glow, 0.3)}, #0d1d44 55%, #050b1c)`, ...wide.style }}
       data-testid="island-room"
       data-zoomed={q ? "1" : "0"}
       data-phase={phase}
@@ -279,6 +280,7 @@ export function IslandRoom({
             className="pointer-events-none absolute max-w-none object-cover"
             style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
             draggable={false}
+            fetchPriority="high"
             data-testid="island-picture"
           />
 
@@ -429,12 +431,12 @@ export function IslandRoom({
           data-testid="island-strip"
         >
           {strip.people.map((p) => (
-            <button key={p.id} type="button" className={`flex w-[62px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => { if (p.id === personId) return; keepSong.current = true; strip.onPick(p.id); }} aria-current={p.id === personId} data-testid="island-strip-person">
+            <button key={p.id} type="button" className={`flex w-[74px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => { if (p.id === personId) return; keepSong.current = true; strip.onPick(p.id); }} aria-current={p.id === personId} data-testid="island-strip-person">
               <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${glow}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
                 {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
               </span>
               {/* client 2026-12-06 (H10): the name on one line, shrinking to fit (MIKIE⭐︎DRILL, クロコパトラ) — never cut mid-word */}
-              <FitText text={p.mine ? "じぶん" : p.name} max={10.5} min={7.5} className="w-full text-center leading-[1.2] text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }} />
+              <FitText text={p.mine ? "じぶん" : p.name} max={11.5} min={9} className="w-full text-center leading-[1.2] text-white/90" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }} />
             </button>
           ))}
         </div>
@@ -579,7 +581,7 @@ export function IslandRoom({
       `}</style>
       {/* client 2026-12-06: the first two visits, how to go back — over the island's sky, under the rows at the top */}
       <div className="island-ui pointer-events-none absolute top-0 left-0 z-40" style={{ width: areaW, height: size.h }}>
-        <GestureHint id={from === "player" ? "mercury-island-back-ship" : "mercury-island-back"} text={from === "player" ? "← で船にもどれるよ" : "← で海にもどれるよ"} {...(land ? { bottom: "16px" } : { top: `calc(max(12px, env(safe-area-inset-top)) + ${q ? 80 : strip && strip.people.length > 1 ? 222 : 130}px)` })} times={2} delayMs={ISLAND_ENTER_MS} />
+        <GestureHint id={from === "player" ? "mercury-island-back-ship" : "mercury-island-back"} text={from === "player" ? "← で船にもどれるよ" : "← で海にもどれるよ"} {...(land ? { top: "calc(max(12px, env(safe-area-inset-top)) + 64px)", left: `${areaW / 2}px` } : { top: `calc(max(12px, env(safe-area-inset-top)) + ${q ? 80 : strip && strip.people.length > 1 ? 222 : 130}px)` })} times={2} delayMs={ISLAND_ENTER_MS} />
       </div>
       {/* 〔船で聴く〕: the full ship player over the island (its ← brings the island back; the song goes on) */}
       <MercuryPlayer />

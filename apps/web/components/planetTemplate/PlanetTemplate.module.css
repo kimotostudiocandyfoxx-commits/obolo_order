@@ -214,6 +214,11 @@
 .fig[data-row='0'] .nm {
   display: none;
 }
+/* audit M3: the name scales with its figure; on a small one (Saturn's kororins, the far rows) never under ~9.5 px on
+   the screen (the home sets --fs to the figure's scale every frame) */
+.fig .nm:not(.nmGlow) {
+  font-size: max(9px, calc(9.5px / var(--fs, 1)));
+}
 /* client 2026-12-06 (Mars): the rider's name readable — under the disc, larger, a soft glow and an underline in their colour */
 .fig .nm.nmGlow,
 .fig[data-row='0'] .nm.nmGlow {

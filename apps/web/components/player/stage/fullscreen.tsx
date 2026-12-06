@@ -156,5 +156,11 @@ export function FullscreenLine({ line, glow, raised, testId = "theater" }: { lin
 
 /** an off-ratio picture in a fullscreen box: its own picture blurred behind it instead of black bars */
 export function BlurFill({ src }: { src: string | null | undefined }) {
-  return src ? <img src={src} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-55 blur-2xl" draggable={false} /> : null;
+  // audit M11: brighter and richer, so a square film on a tall phone sits in its own glow, not in a dark screen
+  return src ? (
+    <>
+      <img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-125 object-cover" style={{ filter: "blur(36px) saturate(1.35) brightness(.95)", opacity: 0.85 }} draggable={false} />
+      <i aria-hidden className="absolute inset-0 block" style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(0,0,0,.35) 100%)" }} />
+    </>
+  ) : null;
 }

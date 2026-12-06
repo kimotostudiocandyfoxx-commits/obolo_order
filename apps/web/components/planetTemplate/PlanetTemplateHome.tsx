@@ -456,6 +456,9 @@ export function PlanetTemplateHome({
           continue;
         }
         el.style.transform = transformOf(b);
+        // audit M3: a name riding on a small figure (Saturn's far kororins) keeps a readable size (CSS --fs)
+        const fs = b.size.toFixed(2);
+        if (el.style.getPropertyValue("--fs") !== fs) el.style.setProperty("--fs", fs);
         if (ne && !na) {
           ne.style.transform = el.style.transform;
           if (ne.dataset.row !== String(b.row)) ne.dataset.row = String(b.row);

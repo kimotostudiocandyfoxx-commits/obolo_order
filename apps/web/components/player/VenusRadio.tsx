@@ -280,7 +280,7 @@ export function VenusRadio({
                       data-testid="radio-show"
                     >
                       <span className="block h-[64px] w-[64px] overflow-hidden rounded-xl bg-[#3a1830] bg-cover bg-center" style={{ backgroundImage: s.pic ? `url(${s.pic})` : undefined, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : undefined }} />
-                      <FitText text={s.title || '番組'} max={10} min={8} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
+                      <FitText text={s.title || '番組'} max={12} min={10} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
                     </button>
                   );
                 })}

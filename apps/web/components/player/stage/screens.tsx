@@ -201,7 +201,7 @@ export function EndCard({
         )}
       </div>
       <div className="relative mt-3 flex flex-col items-center gap-2.5">
-        {onNext && <GlowPill label={auto ? `${STAGE[planet].next} ${left}` : STAGE[planet].next} color={glow} onPress={onNext} testId={`${testId}-next`} />}
+        {onNext && <GlowPill label={auto && left > 0 ? `${STAGE[planet].next} ${left}` : STAGE[planet].next} color={glow} onPress={onNext} testId={`${testId}-next`} />}
         <div className="flex flex-wrap justify-center gap-2.5">
           <GlowPill label="もう一度" color={glow} ghost onPress={onAgain} testId={`${testId}-again`} />
           {onVisit && <GlowPill label={visitLabel(planet)} color={glow} ghost onPress={onVisit} testId={`${testId}-visit`} />}

@@ -52,11 +52,14 @@ export function onAirLayout(w: number, h: number, top = 56, bottom = 28): OnAirL
     const px = art.x + size + Math.max(20, w * 0.03);
     return { orient: 'landscape', art, panel: { x: px, y: top, w: Math.max(120, w - px - side), h: usableH } };
   }
-  const panelH = Math.max(150, Math.min(220, h * 0.26));
-  const usableH = h - top - bottom - panelH;
-  const size = Math.max(140, Math.min(w - side * 2, usableH - 12, 620));
-  const art = { x: (w - size) / 2, y: top + Math.max(0, (usableH - size) / 2), w: size, h: size };
-  return { orient: 'portrait', art, panel: { x: side, y: art.y + size + 12, w: w - side * 2, h: panelH } };
+  // audit M2: upright the picture is as big as the screen allows (edge to edge on a phone), set a little high, and the
+  // waveform and the words take all the room under it — no big empty dark band
+  const panelMin = Math.max(150, Math.min(220, h * 0.24));
+  const usableH = h - top - bottom - panelMin;
+  const size = Math.max(140, Math.min(w, usableH - 12, 720));
+  const art = { x: (w - size) / 2, y: top + Math.max(0, (usableH - size) * 0.3), w: size, h: size };
+  const py = art.y + size + 16;
+  return { orient: 'portrait', art, panel: { x: side, y: py, w: w - side * 2, h: Math.max(panelMin, h - bottom - py) } };
 }
 
 /** the waveform's bars: fixed heights and speeds (the same every render), lively in the middle */

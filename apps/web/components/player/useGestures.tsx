@@ -268,6 +268,27 @@ const HINT_MS = 3400;
  * with a row of people there gives its own `top` / `bottom`.
  */
 export const HINT_TOP_SLOT = 'calc(env(safe-area-inset-top, 0px) + 56px)';
+/**
+ * audit M5: a computer (a mouse: hover and a fine pointer) reads the hint in its own words — the keys and the mouse,
+ * not the fingers (「下にスワイプで閉じる・ダブルタップで応援」 → 「Esc で閉じる・ダブルクリックで応援」)
+ */
+export function hintForPointer(text: string): string {
+  return text
+    .replace(/上のバーを下にスワイプ(して|で)?/g, 'Esc で')
+    .replace(/下にスワイプ(して|で)?/g, 'Esc で')
+    .replace(/左右にスワイプして/g, '← → で')
+    .replace(/左右にスワイプ(で)?/g, '← → で')
+    .replace(/左右で/g, '← → で')
+    .replace(/ダブルタップ/g, 'ダブルクリック')
+    .replace(/2本の指でつまむと/g, 'ホイールで')
+    .replace(/2本の指で/g, 'ホイールで')
+    .replace(/2本指で/g, 'ホイールで')
+    .replace(/タップ/g, 'クリック')
+    .replace(/Esc でで/g, 'Esc で')
+    .replace(/← → でで/g, '← → で');
+}
+const pointerFine = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+
 export function GestureHint({ id, text, bottom, top = bottom ? undefined : HINT_TOP_SLOT, left, times = 1, delayMs = 0, compact = false }: { id: string; text: string; bottom?: string; top?: string; /** the hint's centre (default: the middle of the screen) */ left?: string; times?: number; delayMs?: number; /** smaller letters (a busy screen: the Mercury ship) */ compact?: boolean }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -303,7 +324,7 @@ export function GestureHint({ id, text, bottom, top = bottom ? undefined : HINT_
       data-testid="gesture-hint"
     >
       <style>{CHEER_CSS}</style>
-      {text}
+      {pointerFine() ? hintForPointer(text) : text}
     </div>
   );
 }

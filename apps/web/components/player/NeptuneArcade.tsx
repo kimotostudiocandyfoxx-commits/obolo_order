@@ -192,7 +192,7 @@ export function NeptuneArcade({
               {/* audit L4: a game with no cover is the drawn card here too (its title, the maker's figure), never a plain tile */}
               {c.kind === 'card' && <CoverCard id={w.id} title={w.title ?? ''} figure={c.figure} size={64} glow={glow} />}
             </span>
-            <FitText text={w.title || 'ゲーム'} max={10} min={8} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
+            <FitText text={w.title || 'ゲーム'} max={12} min={10} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
           </button>
         );
       })}
