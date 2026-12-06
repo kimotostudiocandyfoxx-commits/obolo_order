@@ -131,6 +131,11 @@ export interface TemplateHooks {
    * ones waiting longest sail in (layout rotate). The hook reports who was played (the player's ⏭ picks others too).
    */
   useLeavers?: (leave: (ids: string[]) => void) => void;
+  /**
+   * client 2026-12-06 (水星の島への行き方): the name tag under a boat is its own button with this small mark — a tap goes
+   * straight to the person's page (their island); `onTap` runs first (Mercury: the island's ← reads 〔← 水星の海へ〕)
+   */
+  nameTag?: { mark: ReactNode; onTap?: (id: string) => void };
 }
 
 /** how long a boat takes to sail away / in (ms) */
@@ -931,15 +936,38 @@ export function PlanetTemplateHome({
                 className={`${s.fig} ${s.nmLayer}`}
                 data-row={b?.row ?? motion.slotRow(st.slot)}
                 data-motion={motion.kind}
-                aria-hidden
+                // client 2026-12-06: the tag sails in / away with its boat (same side, same timing) instead of vanishing
+                data-leave={leaving.has(st.n) ? sailSide(b, size.W) : undefined}
+                data-enter={entering.has(st.n) ? sailSide(b, size.W) : undefined}
+                aria-hidden={hooks.nameTag ? undefined : true}
                 style={{
                   transform: b ? transformOf(b) : undefined,
-                  visibility: opened?.seatN === st.n || leaving.has(st.n) || entering.has(st.n) ? "hidden" : undefined,
+                  visibility: opened?.seatN === st.n ? "hidden" : undefined,
                 }}
               >
-                <span className={s.nm} data-testid="home-ship-name">
-                  {st.person.name}
-                </span>
+                <div className={s.nmRide}>
+                  {hooks.nameTag ? (
+                    <button
+                      type="button"
+                      className={`${s.nm} ${s.nmTag}`}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        hooks.nameTag?.onTap?.(st.person.id);
+                        openProfile(st.person.id);
+                      }}
+                      aria-label={`${st.person.name}の島へ`}
+                      data-testid="home-ship-name"
+                    >
+                      <span className={s.nmMark}>{hooks.nameTag.mark}</span>
+                      {st.person.name}
+                    </button>
+                  ) : (
+                    <span className={s.nm} data-testid="home-ship-name">
+                      {st.person.name}
+                    </span>
+                  )}
+                </div>
               </div>
             );
           })}

@@ -2,6 +2,28 @@ import { shipParts } from "@obolo/shared";
 import { SHIP_DIR } from "./ship";
 
 /**
+ * client 2026-12-06 (水星の島への行き方): where an island page was opened from — the home's name tag ('home') or the
+ * ship player's 〔〇〇の島へ行く〕 / its DJ ('player')
+ */
+export type IslandFrom = "home" | "player";
+
+/** the ship player's button to a maker's island: 〔〇〇の島へ行く〕 (your own: 〔じぶんの島へ行く〕) */
+export const islandLabel = (maker: { name: string; rel?: string }): string => (maker.rel === "own" ? "じぶんの島へ行く" : `${maker.name}の島へ行く`);
+
+/**
+ * the island's ← says where it goes: 〔← 船にもどる〕 (opened from the player: it comes back, the song going on),
+ * 〔← 島にもどる〕 (from the home, a record is playing over the island: the camera comes back out), else 〔← 水星の海へ〕
+ */
+export function islandBackLabel(from: IslandFrom, playing: boolean): string {
+  if (from === "player") return "← 船にもどる";
+  return playing ? "← 島にもどる" : "← 水星の海へ";
+}
+
+/** the island page's camera on the way in / out (ms): the camera sails in on the island, and back out to the sea */
+export const ISLAND_ENTER_MS = 950;
+export const ISLAND_LEAVE_MS = 560;
+
+/**
  * Client 2026-12-05 (way (b), decided) / 2026-12-06 (redesign): a person's Mercury island page (〔マイアイランド〕/
  * 〔〇〇のアイランド〕). The background is the island of their player ship's design in their colour (GPT-Image-2.5
  * Sunburst, design/cast/merc-gpt island-*, scripts/planet-home/merc-gpt-queue.py — each design's island painted once and

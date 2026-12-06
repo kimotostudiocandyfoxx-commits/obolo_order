@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IslandRoom } from '@/components/player/IslandRoom';
 import { MercuryRadioLayer } from '@/components/player/MercuryPlayer';
 import { MiniBoat, SHIP_KEYFRAMES } from '@/components/player/ShipArt';
+import { GestureHint } from '@/components/player/useGestures';
 import { miniLookOf } from '@/lib/player/ship';
 import { castMercuryWorks, castOfWork } from '@/lib/planetTemplate/castWorks';
 import type { HomePerson } from '@/lib/planetTemplate/people';
@@ -97,27 +98,68 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
   return {
     opener: mercuryOpener(o.load),
     // client 2026-12-05 (production R48): a person's page on Mercury is their island (IslandRoom), never the old beach
-    profileRoom: ({ person, people, onPick, onBack, heart }) => (
-      <IslandRoom
-        key={person.id}
-        personId={person.id}
-        name={person.name}
-        mine={!!person.mine}
-        works={islandWorks(person.works)}
-        onBack={onBack}
-        strip={{ people: people.map((p) => ({ ...p, figure: miniLookOf(p.id, p.works[0]?.author, p.works[0] ?? null).src, works: islandWorks(p.works) })), onPick }}
-        heart={heart}
-      />
-    ),
+    // client 2026-12-06 (水星の島への行き方): opened from the ship player, the island's ← reads 〔← 船にもどる〕 and brings
+    // the player back with the song going on; from the home's name tag, 〔← 水星の海へ〕
+    profileRoom: ({ person, people, onPick, onBack, heart }) => {
+      const from = radio.islandFrom() === 'player' ? 'player' : 'home';
+      return (
+        <IslandRoom
+          key={person.id}
+          personId={person.id}
+          name={person.name}
+          mine={!!person.mine}
+          works={islandWorks(person.works)}
+          from={from}
+          onBack={() => {
+            radio.setIslandFrom(null);
+            onBack();
+            if (from === 'player') radio.show();
+          }}
+          strip={{ people: people.map((p) => ({ ...p, figure: miniLookOf(p.id, p.works[0]?.author, p.works[0] ?? null).src, works: islandWorks(p.works) })), onPick }}
+          heart={heart}
+        />
+      );
+    },
+    nameTag: { mark: <IslandMark />, onTap: () => radio.setIslandFrom(null) },
     overlay: (
       <>
         <style>{SHIP_KEYFRAMES}</style>
+        {/* the first two visits: how to reach an island (over the empty sky under the 水星 logo) */}
+        <TagHint />
         <MercuryRadioLayer />
       </>
     ),
     personFigure: mercuryShip,
     useLeavers: usePlayedLeave,
   };
+}
+
+/**
+ * the first two visits (client 2026-12-06): how to reach an island — over the empty sky under the 水星 logo (upright), at
+ * the top middle over the far shore (sideways: the sea starts high there)
+ */
+function TagHint() {
+  const [land, setLand] = useState<boolean | null>(null);
+  useEffect(() => {
+    const f = () => setLand(window.innerWidth > window.innerHeight * 1.2);
+    f();
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+  if (land == null) return null;
+  return <GestureHint id="mercury-island-tag" text="名前をタップすると、その人の島に行けるよ" top={land ? 'max(10px, env(safe-area-inset-top))' : 'calc(max(12px, env(safe-area-inset-top)) + 58px)'} times={2} delayMs={1200} />;
+}
+
+/** the small island mark on a home name tag (client 2026-12-06): a mound, a palm, a line of sea */
+function IslandMark() {
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3 18c2.8-2.6 5.8-3.8 9-3.8s6.2 1.2 9 3.8" />
+      <path d="M12.6 14.4c-.2-3.6.4-6.4 1.8-8.6" />
+      <path d="M14.4 5.8c-1.7-1.5-4-1.6-5.9-.5 2 .1 3.8.5 5.9.5zM14.4 5.8c1.3-1.7 3.6-2.2 5.6-1.2-2 .3-3.8.7-5.6 1.2zM14.4 5.8c-.6 2.1-2.4 3.4-4.5 3.7 1.3-1.5 2.7-2.7 4.5-3.7z" />
+      <path d="M2.5 21.5h19" />
+    </svg>
+  );
 }
 
 /**

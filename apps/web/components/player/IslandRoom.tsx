@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getApi } from "@/lib/api";
 import { RoomButtons } from "./RoomButtons";
-import { firstFocus, focusAfterDrag, islandBox, islandLayoutOf, islandPicture, islandZoom, isSwipeDown, recordAt, RECORD_SIZE, RECORD_STEP } from "@/lib/player/island";
+import { firstFocus, focusAfterDrag, islandBackLabel, islandBox, islandLayoutOf, islandPicture, islandZoom, isSwipeDown, recordAt, RECORD_SIZE, RECORD_STEP, ISLAND_ENTER_MS, ISLAND_LEAVE_MS, type IslandFrom } from "@/lib/player/island";
+import { GestureHint } from "./useGestures";
 import type { DiscCenter, DiscEffects } from "@/lib/player/vinyl";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
 import { MiniBoat, SHIP_KEYFRAMES } from "./ShipArt";
@@ -70,12 +71,18 @@ export function IslandRoom({
   discEffects = "themed",
   strip,
   heart,
+  from = "home",
 }: {
   personId: string;
   name: string;
   mine: boolean;
   works: readonly HomeWork[];
   onBack: () => void;
+  /**
+   * client 2026-12-06 (水星の島への行き方): opened from the home's name tag ('home': ← 〔水星の海へ〕) or from the ship
+   * player ('player': ← 〔船にもどる〕 — the song goes on and the player comes back)
+   */
+  from?: IslandFrom;
   discCenter?: DiscCenter;
   discEffects?: DiscEffects;
   /** the people on the home in a row at the top (client 2026-12-05: Mercury's person page is the island; tap → their island) */
@@ -92,7 +99,32 @@ export function IslandRoom({
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
   }, []);
-  useEffect(() => () => radio.stop(), []);
+  // leaving for the ship player (from === 'player'), the song goes on; otherwise leaving the island stops it
+  const keepSong = useRef(false);
+  // (checked a moment later: React's dev double mount must not stop the song that was going on when the island opened)
+  const alive = useRef(0);
+  useEffect(() => {
+    const me = ++alive.current;
+    return () => {
+      setTimeout(() => alive.current === me && !keepSong.current && radio.stop(), 0);
+    };
+  }, []);
+  // client 2026-12-06: the camera sails in on the island (~1 s) and back out to the sea before the page closes
+  const [phase, setPhase] = useState<"in" | "idle" | "out">("in");
+  useEffect(() => {
+    const t = setTimeout(() => setPhase((p) => (p === "in" ? "idle" : p)), ISLAND_ENTER_MS);
+    return () => clearTimeout(t);
+  }, []);
+  const leaving = useRef(false);
+  const backRef = useRef(onBack);
+  backRef.current = onBack;
+  const leave = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    if (from === "player") keepSong.current = true;
+    setPhase("out");
+    setTimeout(() => backRef.current(), ISLAND_LEAVE_MS);
+  };
   const r = useRadio();
   const songs = useMemo(() => works.filter(isSong), [works]);
   const author = songs[0]?.author ?? works[0]?.author ?? null;
@@ -170,6 +202,8 @@ export function IslandRoom({
       className="fixed inset-0 z-[400] touch-none overflow-hidden bg-[#050b1c] text-white select-none"
       data-testid="island-room"
       data-zoomed={q ? "1" : "0"}
+      data-phase={phase}
+      data-from={from}
       onPointerDown={(e) => {
         e.stopPropagation();
         start.current = { x: e.clientX, y: e.clientY, pier: !q && e.clientY > py(pierTop) - recD * 1.2 && e.clientX < areaW };
@@ -190,7 +224,7 @@ export function IslandRoom({
           return;
         }
         setDrag(0);
-        if (isSwipeDown(dx, dy, size.h)) return q ? radio.stop() : onBack();
+        if (isSwipeDown(dx, dy, size.h)) return q && from !== "player" ? radio.stop() : leave();
         // a sideways swipe while a song plays: the next / previous song
         if (ours && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? radio.next() : radio.prev());
       }}
@@ -199,7 +233,18 @@ export function IslandRoom({
       {land && <img src={islandPicture(ship)} alt="" className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-110 object-cover opacity-45 blur-2xl" draggable={false} />}
 
       {/* the island: picture, boat, risen record and the records on the pier move together with the camera */}
-      <div className="absolute top-0 left-0 overflow-hidden" style={{ width: areaW, height: size.h, ...(land ? { WebkitMaskImage: "linear-gradient(90deg, #000 88%, transparent)", maskImage: "linear-gradient(90deg, #000 88%, transparent)" } : {}) }}>
+      <div
+        className="absolute top-0 left-0 overflow-hidden"
+        style={{
+          width: areaW,
+          height: size.h,
+          ...(land ? { WebkitMaskImage: "linear-gradient(90deg, #000 88%, transparent)", maskImage: "linear-gradient(90deg, #000 88%, transparent)" } : {}),
+          // client 2026-12-06: arriving, the camera sails in from the sea on their boat at the dock; leaving, back out
+          transformOrigin: `${px(lay.dock[0])}px ${py(lay.dock[1])}px`,
+          animation: phase === "in" ? `islandArrive ${ISLAND_ENTER_MS}ms cubic-bezier(.2,.75,.2,1) both` : phase === "out" ? `islandDepart ${ISLAND_LEAVE_MS}ms cubic-bezier(.55,0,.75,.4) both` : undefined,
+        }}
+        data-testid="island-area"
+      >
         <div
           className="absolute top-0 left-0"
           style={{ width: size.w, height: size.h, transformOrigin: "0 0", transform: `translate3d(${z.x}px, ${z.y}px, 0) scale(${z.scale})`, transition: "transform .75s cubic-bezier(.22,.8,.18,1)", willChange: "transform" }}
@@ -302,15 +347,18 @@ export function IslandRoom({
       </div>
 
       {/* header: ← back; the island's name (upright: centred over the island; landscape: in the panel) */}
-      <div className="absolute top-0 left-0 z-30 flex items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]" style={{ right: land ? undefined : 0 }} onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" onClick={q ? () => radio.stop() : onBack} aria-label="もどる" className="rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-sm font-bold backdrop-blur-sm" data-testid="island-back">
-          ←
+      <div className="island-ui absolute top-0 left-0 z-30 flex items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]" style={{ right: land ? undefined : 0 }} onPointerDown={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          onClick={q && from !== "player" ? () => radio.stop() : leave}
+          aria-label={islandBackLabel(from, !!q).replace("← ", "")}
+          className="shrink-0 whitespace-nowrap rounded-full border border-white/20 bg-black/45 px-3.5 py-2 text-[13px] backdrop-blur-sm active:scale-95"
+          style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.06em", boxShadow: `0 0 10px ${tint(glow, 0.25)}` }}
+          data-testid="island-back"
+        >
+          {islandBackLabel(from, !!q)}
         </button>
-        {!land && (
-          <b className={`flex-1 truncate text-center text-lg tracking-wide ${heart ? "" : "pr-10"}`} style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 2px 10px #000, 0 0 18px ${tint(glow, 0.7)}` }} data-testid="island-title">
-            {title}
-          </b>
-        )}
+        <span className="flex-1" />
         {heart && (
           <button
             type="button"
@@ -326,11 +374,30 @@ export function IslandRoom({
         )}
       </div>
 
+      {/* upright: the island's name on its own line under ← (the back now says where it goes, so it needs the room) */}
+      {!land && (
+        <b
+          className="island-ui pointer-events-none absolute inset-x-0 z-30 truncate px-4 text-center text-lg tracking-wide"
+          style={{ top: "calc(max(12px, env(safe-area-inset-top)) + 46px)", fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 2px 10px #000, 0 0 18px ${tint(glow, 0.7)}` }}
+          data-testid="island-title"
+        >
+          {title}
+        </b>
+      )}
       {/* client 2026-12-05: the people on the home in a row (as the profile had it) — a tap opens their island */}
       {strip && strip.people.length > 1 && (
+        <span
+          className="island-ui pointer-events-none absolute z-30 px-4 text-[10px] text-white/70 transition-opacity duration-500"
+          style={{ left: 0, top: `calc(max(12px, env(safe-area-inset-top)) + ${land ? 46 : 80}px)`, opacity: q ? 0 : 1, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.22em", textShadow: "0 1px 3px #000" }}
+          data-testid="island-strip-heading"
+        >
+          ほかの島へ
+        </span>
+      )}
+      {strip && strip.people.length > 1 && (
         <div
-          className="absolute z-30 flex gap-2 overflow-x-auto px-3 pb-1 transition-opacity duration-500"
-          style={{ left: 0, width: land ? areaW : size.w, top: `calc(max(12px, env(safe-area-inset-top)) + ${land ? 44 : 46}px)`, opacity: q ? 0 : 1, pointerEvents: q ? "none" : undefined, scrollbarWidth: "none" }}
+          className="island-ui absolute z-30 flex gap-2 overflow-x-auto px-3 pb-1 transition-opacity duration-500"
+          style={{ left: 0, width: land ? areaW : size.w, top: `calc(max(12px, env(safe-area-inset-top)) + ${land ? 60 : 94}px)`, opacity: q ? 0 : 1, pointerEvents: q ? "none" : undefined, scrollbarWidth: "none" }}
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="island-strip"
         >
@@ -351,8 +418,8 @@ export function IslandRoom({
       {/* client 2026-12-05: the person's other rooms (シアター・ラジオ局・図書館・ゲームセンター, trip order, only the ones with works) */}
       {!land && (
         <div
-          className="absolute inset-x-0 z-30 flex justify-center px-3 transition-opacity duration-500"
-          style={{ top: `calc(max(12px, env(safe-area-inset-top)) + ${strip && strip.people.length > 1 ? 118 : 50}px)`, opacity: q ? 0 : 1, pointerEvents: q ? "none" : undefined }}
+          className="island-ui absolute inset-x-0 z-30 flex justify-center px-3 transition-opacity duration-500"
+          style={{ top: `calc(max(12px, env(safe-area-inset-top)) + ${strip && strip.people.length > 1 ? 166 : 80}px)`, opacity: q ? 0 : 1, pointerEvents: q ? "none" : undefined }}
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="island-rooms"
         >
@@ -382,7 +449,7 @@ export function IslandRoom({
       {/* landscape: a glass panel on the right — the island's name, then the song playing or how to pick one */}
       {land && (
         <div
-          className="absolute z-20 flex flex-col justify-center gap-3 rounded-3xl px-6 py-5"
+          className="island-ui absolute z-20 flex flex-col justify-center gap-3 rounded-3xl px-6 py-5"
           style={{ left: areaW + 4, right: 16, top: 16, bottom: 16, background: "linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03))", border: `1px solid ${tint(glow, 0.35)}`, boxShadow: `0 0 30px ${tint(glow, 0.18)}, inset 0 0 24px rgba(255,255,255,.04)`, backdropFilter: "blur(14px)" }}
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="island-panel"
@@ -470,9 +537,23 @@ export function IslandRoom({
         @keyframes islandRise { from { transform: translateY(35%) scale(.55); opacity: 0 } to { transform: none; opacity: 1 } }
         @keyframes islandRipple { 0%,100% { transform: scaleY(-1) skewX(0deg) } 50% { transform: scaleY(-1) skewX(2deg) translateX(1%) } }
         @keyframes islandFade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+        @keyframes islandArrive { 0% { transform: scale(.38) translateY(18%); opacity: 0; filter: blur(6px) brightness(.6) } 45% { opacity: 1 } 100% { transform: none; opacity: 1; filter: none } }
+        @keyframes islandDepart { from { transform: none; opacity: 1; filter: none } to { transform: scale(.45) translateY(16%); opacity: 0; filter: blur(5px) brightness(.6) } }
+        @keyframes islandUiIn { from { opacity: 0 } to { opacity: 1 } }
+        [data-testid="island-room"][data-phase="in"] > .island-ui { animation: islandUiIn .45s ${Math.round(ISLAND_ENTER_MS * 0.55)}ms both }
+        [data-testid="island-room"][data-phase="out"] > .island-ui { opacity: 0; transition: opacity .2s }
+        [data-testid="island-room"][data-phase="out"] { pointer-events: none }
+        @media (prefers-reduced-motion: reduce) {
+          [data-testid="island-area"] { animation-duration: .01s !important }
+          [data-testid="island-room"] > .island-ui { animation: none !important }
+        }
         ${SHIP_KEYFRAMES}
         ${CONTROL_KEYFRAMES}
       `}</style>
+      {/* client 2026-12-06: the first two visits, how to go back — over the island's sky, under the rows at the top */}
+      <div className="island-ui pointer-events-none absolute top-0 left-0 z-40" style={{ width: areaW, height: size.h }}>
+        <GestureHint id={from === "player" ? "mercury-island-back-ship" : "mercury-island-back"} text={from === "player" ? "← で船にもどれるよ" : "← で海にもどれるよ"} {...(land ? { bottom: "16px" } : { top: `calc(max(12px, env(safe-area-inset-top)) + ${q ? 80 : strip && strip.people.length > 1 ? 222 : 130}px)` })} times={2} delayMs={ISLAND_ENTER_MS} />
+      </div>
       {/* 〔船で聴く〕: the full ship player over the island (its ← brings the island back; the song goes on) */}
       <MercuryPlayer />
     </div>,

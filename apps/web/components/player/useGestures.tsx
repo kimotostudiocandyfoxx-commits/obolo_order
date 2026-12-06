@@ -153,15 +153,28 @@ const HINT_MS = 3400;
  * 「はじめての人への教え方」: the first time a screen opens (per `id`, on this device), one short line about its gestures,
  * then never again. Nothing is shown when the device cannot remember (private window): better none than every time.
  */
-export function GestureHint({ id, text, bottom = '18%', top, compact = false }: { id: string; text: string; bottom?: string; top?: string; /** smaller letters (a busy screen: the Mercury ship) */ compact?: boolean }) {
+export function GestureHint({ id, text, bottom = '18%', top, times = 1, delayMs = 0, compact = false }: { id: string; text: string; bottom?: string; top?: string; times?: number; delayMs?: number; /** smaller letters (a busy screen: the Mercury ship) */ compact?: boolean }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const key = `obolo.hint.${id}`;
     try {
-      if (window.localStorage.getItem(key)) return;
-      window.localStorage.setItem(key, '1');
+      // `times`: how many visits show it (client 2026-12-06, 水星の島: the first one or two)
+      const seen = Number(window.localStorage.getItem(key) || 0) || 0;
+      if (seen >= times) return;
+      window.localStorage.setItem(key, String(seen + 1));
     } catch {
       return;
+    }
+    if (delayMs > 0) {
+      let off: ReturnType<typeof setTimeout> | null = null;
+      const t0 = setTimeout(() => {
+        setOn(true);
+        off = setTimeout(() => setOn(false), HINT_MS);
+      }, delayMs);
+      return () => {
+        clearTimeout(t0);
+        if (off) clearTimeout(off);
+      };
     }
     setOn(true);
     const t = setTimeout(() => setOn(false), HINT_MS);
