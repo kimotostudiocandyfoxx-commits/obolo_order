@@ -6,7 +6,7 @@
   sea/sea-gNN-<colour>.jpg       the player's empty scene (720x1280)          <- ship-NN-<colour>.jpg
   island/island-gNN-<colour>.webp the island page                            <- island-NN-<colour>.jpg
   mini/boat-gNN-<colour>.webp    the home's empty mini (512, alpha)          <- mini2-NN-<base>.png / bm-NN-<colour>.png
-  sea/cast-<key>.webp, mini/cast-<key>.webp  the cast's own                  <- cast-<key>.jpg, cmini-<key>.png
+  sea/cast-<key>.webp, mini/cast-<key>.webp  the cast's own                  <- cast-<key>.jpg, cmini2-<key>.png
   ../bg-mercury.webp             the home's night sea                         <- home-a.jpg
 The Seedream pictures they replace (sea-NN, island-NN, boat-NN, catalog/) are removed.
 """
@@ -77,7 +77,7 @@ def main() -> None:
             Image.open(s).convert('RGB').resize((720, 1280), Image.LANCZOS).save(DST / f'sea/cast-{key}.webp', quality=84)
         else:
             missing.append(s.name)
-        m = SRC / f'cmini-{key}.png'
+        m = SRC / f'cmini2-{key}.png'
         if m.exists():
             trim_alpha(Image.open(m)).save(DST / f'mini/cast-{key}.webp', quality=88)
         else:
