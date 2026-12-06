@@ -9,8 +9,14 @@ import { Place } from './Place';
 import { PillGlyph } from './controls/GlowPill';
 
 /** client 2026-12-06: drawn icons, no emoji */
-const ICON: Record<PlacePlanet, 'radio' | 'game' | 'book'> = { venus: 'radio', neptune: 'game', pluto: 'book' };
-const NONE: Record<PlacePlanet, string> = { venus: 'まだ、放送する番組がありません', neptune: 'まだ、遊べるゲームがありません', pluto: 'まだ、並べる本がありません' };
+const ICON: Record<PlacePlanet, 'radio' | 'game' | 'book' | 'art' | 'goods'> = { venus: 'radio', neptune: 'game', pluto: 'book', jupiter: 'art', uranus: 'goods' };
+const NONE: Record<PlacePlanet, string> = {
+  venus: 'まだ、放送する番組がありません',
+  neptune: 'まだ、遊べるゲームがありません',
+  pluto: 'まだ、並べる本がありません',
+  jupiter: 'まだ、飾る作品がありません',
+  uranus: 'まだ、並べるグッズがありません',
+};
 
 /**
  * Client 2026-12-04: everyone has a radio station (Venus), a game center (Neptune) and a library (Pluto) on their

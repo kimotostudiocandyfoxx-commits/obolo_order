@@ -11,8 +11,8 @@ describe('the places of Venus, Neptune and Pluto (client 2026-12-04)', () => {
     vi.stubGlobal('window', { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) } });
   });
   it('only the three planets have one; each its own name, button and own label', () => {
-    expect(['venus', 'neptune', 'pluto'].every(isPlacePlanet)).toBe(true);
-    expect(['mars', 'mercury', 'saturn', 'jupiter', 'uranus'].some(isPlacePlanet)).toBe(false);
+    expect(['venus', 'neptune', 'pluto', 'jupiter', 'uranus'].every(isPlacePlanet)).toBe(true);
+    expect(['mars', 'mercury', 'saturn'].some(isPlacePlanet)).toBe(false);
     expect(placeName('ガリみ♡', 'venus')).toBe('ガリみ♡のラジオ局');
     expect(placeName('ガリみ♡', 'neptune')).toBe('ガリみ♡のゲームセンター');
     expect(placeName('ガリみ♡', 'pluto')).toBe('ガリみ♡の図書館');

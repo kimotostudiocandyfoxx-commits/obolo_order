@@ -10,11 +10,12 @@ import { isAudioUrl } from '../planetTemplate/five';
  * sea into the shell-house arcade), Pluto 「〇〇の図書館」 (the snow, the crystal door opening into the quiet library).
  * Everyone has one of each, also opened from their profile (one's own: マイラジオ局 / マイゲームセンター / マイ図書館).
  */
-export const PLACE_PLANETS = ['venus', 'neptune', 'pluto'] as const;
+export const PLACE_PLANETS = ['venus', 'neptune', 'pluto', 'jupiter', 'uranus'] as const;
 export type PlacePlanet = (typeof PLACE_PLANETS)[number];
 export const isPlacePlanet = (p: HomePlanet | string): p is PlacePlanet => (PLACE_PLANETS as readonly string[]).includes(p);
 
-export type PlaceKind = 'radio' | 'game' | 'book';
+/** client 2026-12-06 (step 3): Jupiter's atelier (art) and Uranus's shop (goods) join the three */
+export type PlaceKind = 'radio' | 'game' | 'book' | 'art' | 'goods';
 export interface PlaceDef {
   kind: PlaceKind;
   /** 「〇〇の<place>」 */
@@ -42,6 +43,10 @@ export const PLACES: Record<PlacePlanet, PlaceDef> = {
   venus: { kind: 'radio', place: 'ラジオ局', go: 'ラジオ局へ行く', mine: 'マイラジオ局', bg: '/places/venus-radio.webp', trip: 'tower', music: 0, glow: '#ffb35c' },
   neptune: { kind: 'game', place: 'ゲームセンター', go: 'ゲームセンターへ行く', mine: 'マイゲームセンター', bg: '/places/neptune-arcade.webp', trip: 'dive', music: 0, glow: '#5ff0ff' },
   pluto: { kind: 'book', place: '図書館', go: '図書館へ行く', mine: 'マイ図書館', bg: '/places/pluto-library.webp', trip: 'door', tripPic: '/places/pluto-door.webp', music: 0.5, glow: '#9fd8ff' },
+  // client 2026-12-06 (step 3: Jupiter and Uranus as good as Mars): the maker's atelier / shop, in through the shared warp
+  // (the tree / the shop door); its picture is the maker's own room (lib/player/planetRooms), the sky one until it is known
+  jupiter: { kind: 'art', place: 'アトリエ', go: 'アトリエへ行く', mine: 'マイアトリエ', bg: '/planets/rooms/jupiter/c-sky.webp', trip: 'door', music: 0.5, glow: '#ffd27a' },
+  uranus: { kind: 'goods', place: 'ショップ', go: 'ショップへ行く', mine: 'マイショップ', bg: '/planets/rooms/uranus/a-sky.webp', trip: 'door', music: 0.5, glow: '#4fe0ff' },
 };
 
 /** 「〇〇のラジオ局」 */

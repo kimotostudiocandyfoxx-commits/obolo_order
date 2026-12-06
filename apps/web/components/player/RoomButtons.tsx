@@ -39,6 +39,8 @@ const BTN: Record<RoomPlanet, string> = {
   venus: `${PILL} border-amber-300/60 bg-amber-500/20 text-amber-100`,
   pluto: `${PILL} border-sky-300/60 bg-sky-500/20 text-sky-100`,
   neptune: `${PILL} border-teal-300/60 bg-teal-500/20 text-teal-100`,
+  jupiter: `${PILL} border-yellow-300/60 bg-yellow-500/20 text-yellow-100`,
+  uranus: `${PILL} border-cyan-300/60 bg-fuchsia-500/20 text-cyan-50`,
 };
 
 /**

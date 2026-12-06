@@ -12,6 +12,7 @@ import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { marsColourOfWork, marsRiderPicture } from '@/lib/player/marsRoom';
 import { CAST_WORKS, castMercuryWorks, castWork } from '@/lib/planetTemplate/castWorks';
 import { Place } from '@/components/player/Place';
+import { PlayShow } from '@/components/planetTemplate/PlayShow';
 import { EndCard, IdleScreen, SCREEN_KEYFRAMES, Warp } from '@/components/player/stage';
 import { STAGE, type StagePlanet, type WarpShape } from '@/lib/player/stage';
 import { useEffect, useState } from 'react';
@@ -98,6 +99,22 @@ function Preview() {
     const words = '雪の夜、図書館の塔に、ひとつだけ明かりがついていた。\nだれかが、まだ本を読んでいる。\nページをめくる音が、しんとした廊下に、やさしくひびく。\nぼくは扉をそっと開けた。そこにいたのは、星の地図を広げた、小さなキツネだった。\n「やあ。きみも、眠れないの？」\nキツネはそう言って、となりの椅子をぽんぽんとたたいた。\nふたりで地図をのぞきこむと、見たことのない星座が、ゆっくりと動きはじめた。\n朝が来るまで、ぼくらは、星から星へと旅をした。';
     const more = [w, { ...other, id: `${other.id}-as-${who.key}` }, { ...w, id: `${w.id}-words`, title: '眠れない夜の星図', text: words, thumbUrl: null }];
     return <Place planet="pluto" work={w} maker={who.name} more={more} figure={w.author?.figure ?? null} trip={q.get('trip') === '1'} from={{ x: 24, y: 520, w: 150, h: 210 }} accent={q.get('accent') ? `#${q.get('accent')}` : null} background={q.get('bg') || null} onBack={() => history.back()} />;
+  }
+  // ?place=jupiter|uranus&cast=<key> (step 3): that resident's atelier / shop — their work, two others' (as theirs);
+  // &show=1: the ▶ show over the whole screen (the cast's works one after another)
+  if (place === 'jupiter' || place === 'uranus') {
+    const at = new Date().toISOString();
+    if (q.get('show') === '1') {
+      const items = CAST_WORKS.slice(0, 5).map((c) => {
+        const work = castWork(place, c, 'stranger', at);
+        return { person: { id: `cast-${c.key}`, name: c.name, rel: 'stranger', works: [work], figure: work.author?.figure ?? null } as never, work };
+      });
+      return <PlayShow planet={place} items={items} onPick={place === 'uranus' ? () => undefined : undefined} onEnd={() => history.back()} onProfile={() => undefined} />;
+    }
+    const who = CAST_WORKS.find((c) => c.key === q.get('cast')) ?? CAST_WORKS[0];
+    const w = castWork(place, who, 'stranger', at);
+    const more = [w, ...CAST_WORKS.filter((c) => c.key !== who.key).slice(0, 3).map((c) => ({ ...castWork(place, c, 'stranger', at), id: `cast-${c.key}-as-${who.key}`, author: w.author }))];
+    return <Place planet={place} work={w} maker={who.name} more={more} figure={w.author?.figure ?? null} trip={q.get('trip') === '1'} from={{ x: 24, y: 520, w: 150, h: 210 }} accent={q.get('accent') ? `#${q.get('accent')}` : null} background={q.get('bg') || null} onBack={() => history.back()} />;
   }
   const theater = q.get('theater');
   if (theater) {

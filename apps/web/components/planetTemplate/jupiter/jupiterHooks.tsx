@@ -1,7 +1,13 @@
 'use client';
 
-import { useGestures } from '@/components/player/useGestures';
-import type { FigureWings, HomeWork, WorkTags } from '@obolo/shared';
+import { GestureHint, useGestures } from '@/components/player/useGestures';
+import { marsColourHex, type FigureWings, type HomeWork, type WorkTags } from '@obolo/shared';
+import { CONTROL_KEYFRAMES } from '@/components/player/controls';
+import { GlowPill, PillGlyph } from '@/components/player/controls/GlowPill';
+import { Place } from '@/components/player/Place';
+import type { WarpFrom } from '@/components/player/stage';
+import { memberColourOfWork } from '@/lib/player/marsRoom';
+import { PLACES } from '@/lib/player/places';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   artTitleOf,
@@ -152,25 +158,53 @@ function HomeOpen({ o }: { o: OpenWork }) {
   const pos = s.closing ? `${px(JTREE)} scale(0.25)` : moved ? `${px(BF_CORNER)} scale(${BF_CORNER.size})` : from;
   // the shared gestures (client 2026-12-06): a tap or a swipe down rolls it up, a double tap cheers; the name or the
   // butterfly opens their profile
-  const g = useGestures({ onTap: s.close, onClose: s.close, onCheer: () => undefined }, { off: s.closing });
+  // client 2026-12-06 (step 3, H6): under the scroll, 〔アトリエへ行く〕〔とじる〕 — into the maker's own atelier (the warp
+  // into the great tree from where the butterfly is), the main button glowing in their member colour
+  const [visit, setVisit] = useState(false);
+  const [warpFrom, setWarpFrom] = useState<WarpFrom | null>(null);
+  const openRef = useRef<HTMLDivElement>(null);
+  const member = memberColourOfWork(o.work);
+  const actsColour = member ? marsColourHex(member) : PLACES.jupiter.glow;
+  const goPlace = () => {
+    const r = openRef.current?.querySelector('[data-testid="front-butterfly"]')?.getBoundingClientRect();
+    setWarpFrom(r && r.width > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null);
+    setVisit(true);
+  };
+  const g = useGestures({ onTap: s.close, onClose: s.close, onCheer: () => undefined }, { off: s.closing || visit });
   const toProfile = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     o.openProfile(o.person.id);
   };
   return (
-    <div className={`${j.open} touch-manipulation`} {...g.bind} data-testid="work-view" data-closing={s.closing ? '1' : '0'}>
+    <div ref={openRef} className={`${j.open} touch-manipulation`} {...g.bind} data-testid="work-view" data-closing={s.closing ? '1' : '0'}>
       {s.shown && <ScrollArt art={artOf(o.work)} title={artTitleOf(o.work)} tags={o.work.tags} closing={s.closing} />}
       {o.figure && (
         <div className={`${j.fly} ${s.closing ? j.gone : ''}`} style={{ transform: pos, pointerEvents: s.closing ? 'none' : 'auto', cursor: 'pointer' }} role="button" aria-label={`${o.person.name}のプロフィール`} onClick={toProfile} data-testid="front-butterfly">
           <Wings src={o.figure} i={0} wings={o.person.figure === o.figure ? o.person.wings : null} />
         </div>
       )}
+      {s.shown && !s.closing && !visit && (
+        <div
+          className="absolute z-[30] flex items-center gap-3 portrait:left-1/2 portrait:-translate-x-1/2 portrait:flex-col landscape:right-[max(20px,env(safe-area-inset-right))] landscape:top-1/2 landscape:-translate-y-1/2 landscape:flex-col"
+          style={{ bottom: 'calc(max(18px, env(safe-area-inset-bottom)) + 64px)' }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          data-testid="theater-acts"
+        >
+          <style>{CONTROL_KEYFRAMES}</style>
+          <GlowPill label={PLACES.jupiter.go} color={actsColour} icon={<PillGlyph kind="art" />} onPress={goPlace} testId="place-go" />
+          <GlowPill label="とじる" color={actsColour} ghost onPress={() => void s.close()} testId="theater-close" />
+        </div>
+      )}
+      {visit && <Place planet="jupiter" work={o.work} maker={o.person.name} figure={o.figure} more={o.person.works} accent={actsColour} from={warpFrom} onBack={o.close} />}
       {named && !s.closing && (
         <button type="button" className={j.who} style={{ left: `${BF_NAME.x * 100}%`, top: `${BF_NAME.y * 100}%`, pointerEvents: 'auto', background: 'none', border: 0, padding: '10px 12px', marginTop: -10, textDecoration: 'underline', textUnderlineOffset: 4, cursor: 'pointer' }} onClick={toProfile} data-testid="art-who">
           {o.person.name}
         </button>
       )}
       {g.hearts}
+      {s.shown && !s.closing && !visit && <GestureHint id="work-card" text="下にスワイプで閉じる・ダブルタップで応援" top="calc(env(safe-area-inset-top) + 10px)" />}
     </div>
   );
 }
@@ -239,5 +273,14 @@ export const jupiterAtelier: ProfileMiddleSlot = ({ person, open, current }) =>
 
 /** 木星's hooks for the common template (handoff 03): the butterflies' wings (§1), the scroll (§2 / §3 / §4) and the atelier (§4) */
 export function jupiterHooks(): TemplateHooks {
-  return { opener: jupiterOpener, profileMiddle: jupiterAtelier, figure: butterfly };
+  return {
+    opener: jupiterOpener,
+    profileMiddle: jupiterAtelier,
+    figure: butterfly,
+    // client 2026-12-06 (step 3): each name glows in its maker's member colour, as on Mars, Venus, Neptune and Pluto
+    nameColour: (p) => {
+      const c = memberColourOfWork(p.works[0] ?? null);
+      return c ? marsColourHex(c) : null;
+    },
+  };
 }

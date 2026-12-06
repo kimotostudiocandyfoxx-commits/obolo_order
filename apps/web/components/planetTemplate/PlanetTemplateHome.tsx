@@ -52,6 +52,7 @@ import {
 import { armPlanetSound, clubBeat, setHomeMusic, soundScope } from "@/lib/planetTemplate/sfx";
 import { homeMusicOf } from "@/lib/planetTemplate/sound";
 import { GoodsShow } from "./GoodsShow";
+import { PlayShow } from "./PlayShow";
 import { goodsShowItems } from "@/lib/planetTemplate/goodsShow";
 import { PlayView, type PlayStage } from "./PlayView";
 import { Profile, type ProfileMiddleSlot, type ProfilePerson } from "./Profile";
@@ -1072,7 +1073,22 @@ export function PlanetTemplateHome({
           }}
         />
       )}
-      {playing && planet !== "uranus" && (
+      {/* client 2026-12-06 (step 3): Jupiter's ▶ — the art one after another over the whole screen (the shared ▶ show) */}
+      {playing && planet === "jupiter" && (
+        <PlayShow
+          planet="jupiter"
+          items={goodsShowItems(playing)}
+          onEnd={(finished) => {
+            setPlaying(null);
+            if (finished && cfg.play.doneLine) toast(cfg.play.doneLine);
+          }}
+          onProfile={({ person }) => {
+            setPlaying(null);
+            openProfile(person.id);
+          }}
+        />
+      )}
+      {playing && planet !== "uranus" && planet !== "jupiter" && (
         <PlayView
           cfg={cfg}
           people={playing}

@@ -13,6 +13,7 @@ import { SCREEN_KEYFRAMES, Warp, type WarpFrom } from './stage';
 import { VenusRadio } from './VenusRadio';
 import { NeptuneArcade } from './NeptuneArcade';
 import { PlutoLibrary } from './PlutoLibrary';
+import { GalleryPlace } from './GalleryPlace';
 import { personRoom } from '@/lib/player/planetRooms';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
@@ -74,8 +75,9 @@ export function Place({
   const def = PLACES[planet];
   const glow = accent || def.glow;
   const list = useMemo(() => placeList(work, more), [work, more]);
-  // client 2026-12-06 (step 3): Venus (into its cloud dome), Neptune (into its bubble) and Pluto (through the tower's door) come in through the shared warp and go back out of it
-  const warp = planet === 'venus' || planet === 'neptune' || planet === 'pluto';
+  // client 2026-12-06 (step 3): Venus (into its cloud dome), Neptune (into its bubble), Pluto (through the tower's door),
+  // Jupiter (into the great tree) and Uranus (through the shop's door) come in through the shared warp and go back out of it
+  const warp = true;
   const [ms] = useState(() => (warp ? (tripMs(planet) > 400 ? WARP_FIRST_MS : WARP_AGAIN_MS) : tripMs(planet)));
   const [phase, setPhase] = useState<'trip' | 'in' | 'leave'>(trip ? 'trip' : 'in');
   useEffect(() => {
@@ -112,7 +114,8 @@ export function Place({
   }, [phase]);
   const name = placeName(maker, planet);
   // client 2026-12-06: the maker's own room (one of the planet's room types in their member colour) behind their place
-  const roomBg = list[0]?.author?.id ? personRoom(planet, list[0].author.id, list[0]).src : undefined;
+  const room = list[0]?.author?.id ? personRoom(planet, list[0].author.id, list[0]) : null;
+  const roomBg = room?.src;
   if (!mounted || !list.length) return null;
   return createPortal(
     <div className="fixed inset-0 z-[1000] bg-black" data-testid="place" data-planet={planet} data-phase={phase} onClick={(e) => e.stopPropagation()}>
@@ -126,6 +129,9 @@ export function Place({
           {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="leave" testId={planet} />}
           {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} />}
           {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} />}
+          {(def.kind === 'art' || def.kind === 'goods') && (
+            <GalleryPlace planet={def.kind === 'art' ? 'jupiter' : 'uranus'} list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} area={background ? null : (room?.area ?? null)} onBack={back} />
+          )}
           {def.kind === 'book' && <PlutoLibrary list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} onBack={back} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
           {sign && !warp && (

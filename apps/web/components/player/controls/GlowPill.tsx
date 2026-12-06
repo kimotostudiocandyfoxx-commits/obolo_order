@@ -10,7 +10,7 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MAGIC_ROUND, tint } from './index';
 
-export type PillIcon = 'theater' | 'radio' | 'game' | 'book' | 'island';
+export type PillIcon = 'theater' | 'radio' | 'game' | 'book' | 'island' | 'art' | 'goods';
 
 /** the small drawn icons (no emoji): a clapperboard, a radio, a game pad, an open book, an island with a palm (水星) */
 export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }) {
@@ -40,6 +40,25 @@ export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }
         <path d="M2.5 20.5c1.2-.8 2.3-.8 3.5 0s2.3.8 3.5 0 2.3-.8 3.5 0 2.3.8 3.5 0 2.3-.8 3.5 0" />
         <path d="M12.5 14.2c-.2-3.4.4-6.1 1.8-8.2" />
         <path d="M14.3 6c-1.6-1.5-3.8-1.7-5.6-.6 1.9.1 3.6.6 5.6.6zM14.3 6c1.2-1.7 3.4-2.3 5.4-1.4-1.9.4-3.6.8-5.4 1.4zM14.3 6c-.6 2-2.3 3.3-4.3 3.6 1.2-1.4 2.6-2.6 4.3-3.6zM14.3 6c1.9.5 3.1 2.2 3.2 4.2-1.1-1.5-2-2.9-3.2-4.2z" />
+      </svg>
+    );
+  if (kind === 'art')
+    // 木星のアトリエ: a picture on an easel
+    return (
+      <svg {...p} data-icon="art">
+        <rect x="4.5" y="3.5" width="15" height="11" rx="1.2" />
+        <path d="m7 12 3.2-3.6 2.4 2.4 1.6-1.6 2.8 2.8" />
+        <circle cx="15.3" cy="6.9" r="1.1" fill="currentColor" stroke="none" />
+        <path d="M9 14.5 7 20.5M15 14.5l2 6M12 14.5v4" />
+      </svg>
+    );
+  if (kind === 'goods')
+    // 天王星のショップ: a shopping bag with a star
+    return (
+      <svg {...p} data-icon="goods">
+        <path d="M5 8h14l-1 12.2a1.5 1.5 0 0 1-1.5 1.3h-9A1.5 1.5 0 0 1 6 20.2z" />
+        <path d="M9 10V6.5a3 3 0 0 1 6 0V10" />
+        <path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="currentColor" stroke="none" />
       </svg>
     );
   if (kind === 'game')
