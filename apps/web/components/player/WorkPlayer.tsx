@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CONTROL_KEYFRAMES, GlowButton, MAGIC_ROUND, MAGIC_SERIF, PlayPauseIcon, SeekBar, tint as glowTint } from './controls';
+import { GestureHint, useGestures } from './useGestures';
 import { bandLayout, lyricWindow, type LyricLine, type Rect } from '@/lib/player/bands';
 
 /**
@@ -174,10 +175,6 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
   const seek = outer ? outer.seek : seekIn;
   const toggle = outer ? outer.toggle : toggleIn;
   const replay = outer ? outer.replay : replayIn;
-  // a swipe sideways (not a tap): previous / next
-  const swipe = useRef<{ x: number; y: number } | null>(null);
-  const swiped = useRef(false);
-
   // the buttons: hidden while it plays, a tap shows them for a while
   const [ui, setUi] = useState(false);
   useEffect(() => {
@@ -187,6 +184,16 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
   }, [ui, playing]);
   // no ▶ waiting to be pressed: only a tap shows them (or the browser holding the sound back, or the end)
   const showUi = ui || blocked || ended;
+  // the shared gestures (lib/player/gestures.ts): down closes, sideways steps, a double tap cheers, two fingers apart: the
+  // picture alone (together: the bands back), a tap shows / hides the buttons
+  const g = useGestures({
+    onClose: onBack,
+    onNext: onSwipe ? () => onSwipe(1) : undefined,
+    onPrev: onSwipe ? () => onSwipe(-1) : undefined,
+    onCheer: () => undefined,
+    onZoom: (p) => setBands(p === 'in'),
+    onTap: () => setUi((u) => !u),
+  });
 
   const words = lyricWindow(lyrics, sec, lay.orient === 'portrait' ? 2 : 4, seconds ?? clock()?.duration ?? null);
   const end = () => {
@@ -202,28 +209,9 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
   return (
     <div
       ref={root}
-      className={`relative h-full w-full overflow-hidden select-none ${className}`}
+      className={`relative h-full w-full touch-manipulation overflow-hidden select-none ${className}`}
       style={{ background: tint, ...style }}
-      onClick={() => {
-        if (swiped.current) {
-          swiped.current = false;
-          return;
-        }
-        setUi((u) => !u);
-      }}
-      onPointerDown={(e) => {
-        swipe.current = { x: e.clientX, y: e.clientY };
-      }}
-      onPointerUp={(e) => {
-        const st = swipe.current;
-        swipe.current = null;
-        if (!st || !onSwipe) return;
-        const dx = e.clientX - st.x;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - st.y) * 1.5) {
-          swiped.current = true;
-          onSwipe(dx < 0 ? 1 : -1);
-        }
-      }}
+      {...g.bind}
       data-testid="work-player"
       data-orient={lay.orient}
       data-bands={bands ? '1' : '0'}
@@ -317,6 +305,8 @@ export function WorkPlayer({ video, loopVideo = false, audio: ownAudio, pic, tit
         </div>
         {(video || audio || outer) && controls({ playing, ended, blocked, sec, duration: seconds ?? clock()?.duration ?? null, toggle, replay, seek, accent: accentC })}
       </div>
+      {g.hearts}
+      <GestureHint id="player" text={onSwipe ? '下にスワイプで閉じる・左右で次へ・ダブルタップで応援' : '下にスワイプで閉じる・ダブルタップで応援'} />
       <style>{CONTROL_KEYFRAMES}</style>
     </div>
   );

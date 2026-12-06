@@ -6,6 +6,7 @@ import { GOODS_SHOW_MS, goodsPriceText, type GoodsShowItem } from '@/lib/planetT
 import { castOfWork, castPicture } from '@/lib/planetTemplate/castWorks';
 import { tapVoice } from '@/lib/planetTemplate/castAudio';
 import { GoodsMock } from './five/GoodsMock';
+import { GestureHint, useGestures } from '@/components/player/useGestures';
 
 /**
  * Client 2026-12-04 (M-R412): Uranus's ▶ — a goods show. From the shop's shelf (the bottom of the screen) the goods come
@@ -15,6 +16,13 @@ import { GoodsMock } from './five/GoodsMock';
 export function GoodsShow({ items, onPick, onEnd }: { items: GoodsShowItem[]; onPick: (it: GoodsShowItem) => void; onEnd: (finished: boolean) => void }) {
   const [n, setN] = useState(0);
   const it = items[n];
+  // the shared gestures (client 2026-12-06): sideways steps through the goods, a swipe down stops the show, a double tap cheers
+  const g = useGestures({
+    onNext: () => (n + 1 < items.length ? setN(n + 1) : undefined),
+    onPrev: () => (n > 0 ? setN(n - 1) : undefined),
+    onClose: () => onEnd(false),
+    onCheer: () => undefined,
+  });
   useEffect(() => {
     if (!items.length) {
       onEnd(true);
@@ -34,7 +42,7 @@ export function GoodsShow({ items, onPick, onEnd }: { items: GoodsShowItem[]; on
   return (
     // client 2026-12-05: the show sits on its own dimmed, softly blurred stage so the home's names behind never show through
     // the card; in landscape the item and its name stand side by side so nothing drops off the bottom
-    <div className="absolute inset-0 z-[150] flex flex-col items-center justify-end bg-gradient-to-b from-black/50 via-black/60 to-black/85 pb-[calc(48px+env(safe-area-inset-bottom))] backdrop-blur-[3px] landscape:justify-center landscape:pb-[calc(20px+env(safe-area-inset-bottom))]" data-testid="goods-show" data-n={n}>
+    <div className="absolute inset-0 z-[150] flex flex-col items-center justify-end bg-gradient-to-b from-black/50 via-black/60 to-black/85 pb-[calc(48px+env(safe-area-inset-bottom))] backdrop-blur-[3px] landscape:justify-center landscape:pb-[calc(20px+env(safe-area-inset-bottom))] touch-manipulation" {...g.bind} data-testid="goods-show" data-n={n}>
       <style>{`
 @keyframes goodsIn{0%{transform:translateY(46%) scale(.35) rotateY(0deg);opacity:0}35%{opacity:1}70%{transform:translateY(0) scale(1.04) rotateY(360deg)}100%{transform:translateY(0) scale(1) rotateY(360deg);opacity:1}}
 @keyframes goodsTag{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -72,6 +80,8 @@ export function GoodsShow({ items, onPick, onEnd }: { items: GoodsShowItem[]; on
       <div className="mt-2 text-xs font-bold text-white/70">
         {n + 1} / {items.length}・タップすると、くわしく見られます
       </div>
+      {g.hearts}
+      <GestureHint id="goods-show" text="左右で次のグッズ・下にスワイプで止める" bottom="calc(12px + env(safe-area-inset-bottom))" />
     </div>
   );
 }
