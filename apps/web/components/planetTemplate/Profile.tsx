@@ -97,7 +97,7 @@ export function Profile({
   const room = isRoomTypePlanet(planet) ? personRoom(planet, who.id, who.works[0] ?? null) : null;
   const shelf = room && isRoomTypePlanet(planet) && !full ? roomShelfStyle(planet, room, size) : undefined;
   return (
-    <div ref={root} className={`${s.prof} touch-manipulation`} style={room ? undefined : { backgroundImage: `url(${cfg.art.profile})` }} {...g.bind} data-testid="profile" data-planet={planet}>
+    <div ref={root} className={`${s.prof} touch-manipulation`} style={room ? undefined : { backgroundImage: `url(${cfg.art.profile})` }} {...g.bind} data-testid="profile" data-planet={planet} data-has-room={room ? '' : undefined}>
       {room && isRoomTypePlanet(planet) && <ProfileRoom planet={planet} room={room} size={size} work={who.works[0] ?? null} onOpen={(w) => onOpen(who, w)} />}
       <div className={s.profTop}>
         {/* M-R344: one press always goes back — it answers the first touch (the click after it is swallowed so it cannot

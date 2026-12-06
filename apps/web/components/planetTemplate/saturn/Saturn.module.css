@@ -182,6 +182,13 @@
   overflow: hidden;
   touch-action: none;
 }
+/* client 2026-12-06: on the person's own room (a Saturn room type in their member colour, Profile → ProfileRoom) the
+   kororins hop straight on its record floor — no club, stone ground or speakers of the old stage */
+:global([data-has-room]) .club,
+:global([data-has-room]) .ground,
+:global([data-has-room]) .speaker {
+  display: none;
+}
 .club {
   position: absolute;
   inset: -4px;

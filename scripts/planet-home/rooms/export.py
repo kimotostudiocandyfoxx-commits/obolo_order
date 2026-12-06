@@ -39,11 +39,11 @@ TYPE_AREA: dict[str, list[float]] = {
     'pluto-d': [0.55, 0.38, 0.3, 0.1],
     'pluto-e': [0.5, 0.395, 0.5, 0.13],
     'pluto-f': [0.51, 0.31, 0.44, 0.08],
-    'venus-f': [0.53, 0.475, 0.15, 0.085],
+    'venus-f': [0.655, 0.402, 0.13, 0.064],
 }
 # Saturn: the top of the record floor, by eye on the sky picture
 # displays that are not dark (an open book, a pedestal, a light canvas): always the type's own area
-LIGHT = {'jupiter-a', 'jupiter-b', 'uranus-a', 'uranus-b', 'pluto-a', 'pluto-b', 'pluto-c', 'pluto-d', 'pluto-e', 'pluto-f'}
+LIGHT = {'venus-f', 'jupiter-a', 'jupiter-b', 'uranus-a', 'uranus-b', 'pluto-a', 'pluto-b', 'pluto-c', 'pluto-d', 'pluto-e', 'pluto-f'}
 FLOOR: dict[str, float] = {'saturn-a': 0.5, 'saturn-b': 0.52, 'saturn-c': 0.52, 'saturn-d': 0.52, 'saturn-e': 0.55, 'saturn-f': 0.52}
 # measured wrongly (filled in after looking at the sheets): "<planet>-<type>-<colour>": [cx, cy, w, h]
 FIX: dict[str, list[float]] = {}
