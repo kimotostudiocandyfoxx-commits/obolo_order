@@ -62,8 +62,9 @@ describe('client 2026-12-05 (水星の船): the checks of a painted ship scene',
 
   it('client 2026-12-06: the head lands on the DJ of real cast scenes (painted vs empty, the web app assets)', async () => {
     const dir = join(__dirname, '../../../web/public/planets/mercury-ship/sea');
-    // measured by the prototype (box on the head in the contact sheet): KIMORIN on g01-red, MIKIE on g09-pink, ika on g04-sky
-    for (const [key, ship, top] of [['kimorin', 'g01-red', 0.434], ['mikie', 'g09-pink', 0.418], ['ika', 'g04-sky', 0.336]] as const) {
+    // measured by the prototype (box on the head in the contact sheet): KIMORIN on g01-red, MIKIE on g09-pink
+    // (ika left out: his scene is now his own protein-shaker ship, with no empty g-design scene to compare against)
+    for (const [key, ship, top] of [['kimorin', 'g01-red', 0.434], ['mikie', 'g09-pink', 0.418]] as const) {
       const head = await shipHeadOf(readFileSync(join(dir, `cast-${key}.webp`)), readFileSync(join(dir, `sea-${ship}.jpg`)));
       expect(head, key).not.toBeNull();
       expect(Math.abs(head! - top), key).toBeLessThan(0.03);
