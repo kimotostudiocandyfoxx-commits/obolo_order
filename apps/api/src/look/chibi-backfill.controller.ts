@@ -401,12 +401,12 @@ export const FIGURE_ONE_YEN = 2.4;
 
 /** a figure in `entry` (one look's figures) painted with an older prompt than PLANET_FIGURE_PROMPT_VERSION (figures.ts figuresToRepaint, in SQL) */
 const oldPrompt = (entry: ReturnType<typeof sql>) =>
-  sql.join(
+  sql`(${sql.join(
     (Object.entries(PLANET_FIGURE_PROMPT_VERSION) as [string, number][]).filter(([f]) => (PAINTED_PLANET_FIGURES as readonly string[]).includes(f)).map(
       ([f, v]) => sql`((${entry} ->> ${f}) IS NOT NULL AND COALESCE(substring((${entry} ->> ${versionKey(f as never)}) from '^[0-9]+')::int, 1) < ${v})`,
     ),
     sql` OR `,
-  );
+  )})`; // in brackets: the callers AND it with their own conditions (unbracketed, a second figure's OR escaped them)
 /** a figure of any kept look that has no 'f#cut' mark, or (Mercury, Uranus) one made before the gap check (figures.ts needsRecut) */
 const markOld = (f: PlanetFigure) => {
   const mark = `(e.value ->> '${cutKey(f)}')`;

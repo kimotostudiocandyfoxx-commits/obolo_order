@@ -309,6 +309,37 @@ export function autotune(src: string, out: string, strength: number, o: { python
   });
 }
 
+/**
+ * the take cleaned the way of before but not cut, then measured: true when nothing in it is louder than the cut's
+ * silence (SILENCE_CUT.thresholdDb) — or it has no sound at all; false when it is not silent or cannot be read
+ */
+async function silentTake(src: string, dir: string): Promise<boolean> {
+  const heard = join(dir, 'probe.mp3');
+  const voice = join(dir, 'probe.wav');
+  const ok = await run(prepareArgs(src, heard, voice, false, null), false).then(
+    () => true,
+    () => false,
+  );
+  if (!ok) return false;
+  const peak = await maxVolumeDb(voice);
+  return peak !== null && peak < SILENCE_CUT.thresholdDb;
+}
+
+/** the loudest moment of a file in dB (ffmpeg volumedetect); -Infinity when it has no sound; null when it cannot be read */
+function maxVolumeDb(file: string): Promise<number | null> {
+  return new Promise((ok) => {
+    const p = spawn('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'volumedetect', '-f', 'null', '-']);
+    let err = '';
+    p.stderr.on('data', (d: Buffer) => (err += d.toString()));
+    p.on('error', () => ok(null));
+    p.on('close', (code) => {
+      if (code !== 0) return ok(null);
+      const m = /max_volume:\s*(-?inf|-?[0-9.]+) dB/.exec(err);
+      ok(!m ? Number.NEGATIVE_INFINITY : m[1].endsWith('inf') ? Number.NEGATIVE_INFINITY : Number(m[1]));
+    });
+  });
+}
+
 /** no voice was left in the take (all of it silence, or a slip of the finger) */
 export class NoVoiceError extends Error {
   constructor(seconds: number) {
@@ -344,14 +375,21 @@ export async function cleanVoice(input: Buffer, tune: VoiceTune = VOICE_TUNE_DEF
     const voice = join(dir, 'voice.wav');
     const model = o.model === undefined ? await cleanModel() : o.model;
     let clean: CleanVoice['made']['clean'] = model ? 'rnn' : 'fft';
-    await run(prepareArgs(src, heardFile, voice, tune.cut, model), false).catch((e: unknown) => {
-      if (!model) throw e;
-      // the approved clean-up failed on this take (a model that cannot be read, a filter that is not there after
-      // all): the one of before — a message is never lost for its clean-up. A take nothing can read fails again.
-      log.warn(`the RNNoise clean-up failed, cleaning the way of before: ${String(e).slice(0, 200)}`);
-      clean = 'fft';
-      return run(prepareArgs(src, heardFile, voice, tune.cut, null), false);
-    });
+    await run(prepareArgs(src, heardFile, voice, tune.cut, model), false)
+      .catch((e: unknown) => {
+        if (!model) throw e;
+        // the approved clean-up failed on this take (a model that cannot be read, a filter that is not there after
+        // all): the one of before — a message is never lost for its clean-up. A take nothing can read fails again.
+        log.warn(`the RNNoise clean-up failed, cleaning the way of before: ${String(e).slice(0, 200)}`);
+        clean = 'fft';
+        return run(prepareArgs(src, heardFile, voice, tune.cut, null), false);
+      })
+      .catch(async (e: unknown) => {
+        // some ffmpeg builds fail (EINVAL) instead of writing an empty file when the cut leaves no sound at all: a take
+        // that is all silence is still no message. Anything else (a take nothing can read) fails as it did.
+        if (tune.cut && (await silentTake(src, dir))) throw new NoVoiceError(0);
+        throw e;
+      });
     const left = Math.max(0, ((await stat(voice)).size - 44) / WAV_BYTES_PER_SEC);
     if (left < MIN_VOICE_SEC) throw new NoVoiceError(Math.round(left * 100) / 100);
     const tuned = join(dir, 'tuned.wav');
