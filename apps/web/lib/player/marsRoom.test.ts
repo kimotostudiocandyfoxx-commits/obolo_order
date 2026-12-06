@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MARS_SPOTS, marsSky, marsSkyMotion, marsSpotBox } from '../planetTemplate/marsSky';
-import { MARS_CAST_RIDERS, MARS_ROOM_NAMES, MARS_ROOM_SCREENS, marsColourOfWork, marsRiderPicture, marsRoomLayoutOf, firstPoster, otherWork, posterAfterDrag, posterAt, roomBox, roomOf, roomPicture, screenZoom } from './marsRoom';
+import { MARS_CAST_RIDERS, MARS_ROOM_NAMES, MARS_ROOM_SCREENS, marsColourOfWork, marsRiderPicture, marsRoomLayoutOf, riderBoxOf, firstPoster, otherWork, posterAfterDrag, posterAt, roomBox, roomOf, roomPicture, screenZoom } from './marsRoom';
 import { MISAKO_WORK_ID } from './theater';
 
 const PUB = join(__dirname, '../../public');
@@ -82,6 +82,12 @@ describe('client 2026-12-06: the theater rooms (8 designs × 10 colours)', () =>
         expect(cx + s / 2, r).toBeLessThan(0.97);
         expect(cy + (s * 9) / 16 / 2, r).toBeLessThan(l.arc - 0.1);
         expect(l.rider[0] + l.rider[2] / 2, r).toBeLessThanOrEqual(1.01);
+        // the rider (hovering up 6% of its height) never covers the screen; it stays above the posters' arc
+        const b = riderBoxOf(l.rider);
+        const lift = 0.06 * (b.bottom - b.top);
+        const clear = b.left >= cx + s / 2 || b.top - lift >= cy + (s * 9) / 16 / 2;
+        expect(clear, r).toBe(true);
+        expect(b.bottom, r).toBeLessThan(l.arc + 0.03);
       }
     }
     expect(roomOf('p1', 'red')).toBe(roomOf('p1', 'red'));

@@ -75,23 +75,39 @@ export interface MarsRoomLayout {
   arc: number;
 }
 
-/** per design (by eye on its 10 colours, a 0.05 grid): the rider in the open air right of the screen, the arc on the walkway */
+/** per design (by eye on its 10 colours, a 0.05 grid): the rider's x and width in the open air right of the screen, the arc on the walkway */
 export const MARS_ROOM_DESIGN_LAYOUT: Readonly<Record<string, Pick<MarsRoomLayout, 'rider' | 'arc'>>> = {
-  a: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
-  b: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
-  c: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
-  d: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
-  e: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
-  f: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
-  g: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
-  h: { rider: [0.84, 0.57, 0.28], arc: 0.76 },
+  a: { rider: [0.85, 0.6, 0.26], arc: 0.76 },
+  b: { rider: [0.85, 0.6, 0.26], arc: 0.76 },
+  c: { rider: [0.85, 0.6, 0.26], arc: 0.76 },
+  d: { rider: [0.85, 0.6, 0.26], arc: 0.76 },
+  e: { rider: [0.85, 0.6, 0.26], arc: 0.76 },
+  f: { rider: [0.85, 0.6, 0.26], arc: 0.76 },
+  g: { rider: [0.85, 0.6, 0.26], arc: 0.76 },
+  h: { rider: [0.85, 0.6, 0.26], arc: 0.76 },
 };
 /** each picture's screen, measured (mars4-export.py measure_screen) */
 export const MARS_ROOM_SCREENS = SCREENS as unknown as Readonly<Record<string, readonly [number, number, number]>>;
-export const MARS_ROOM_DEFAULT: MarsRoomLayout = { screen: [0.5, 0.3, 0.5], rider: [0.84, 0.57, 0.28], arc: 0.76 };
+export const MARS_ROOM_DEFAULT: MarsRoomLayout = { screen: [0.5, 0.3, 0.5], rider: [0.85, 0.6, 0.26], arc: 0.76 };
+/** the rider's box (fractions of the 9:16 box's width / height): 2:3, its spot 3/4 of its width above the centre y (TheaterRoom) */
+export function riderBoxOf(rider: readonly [number, number, number]): { left: number; right: number; top: number; bottom: number } {
+  const [x, y, w] = rider;
+  const top = y - (w * 0.75 * 9) / 16;
+  return { left: x - w / 2, right: x + w / 2, top, bottom: top + (w * 1.5 * 9) / 16 };
+}
+/** how far (of the height) the rider keeps clear of the screen's bottom edge, on top of its hover (6% of its height) */
+const RIDER_CLEAR = 0.012;
 export function marsRoomLayoutOf(room: string): MarsRoomLayout {
   const d = MARS_ROOM_DESIGN_LAYOUT[room.split('-')[0]] ?? MARS_ROOM_DEFAULT;
-  return { screen: MARS_ROOM_SCREENS[room] ?? MARS_ROOM_DEFAULT.screen, rider: d.rider, arc: d.arc };
+  const screen = MARS_ROOM_SCREENS[room] ?? MARS_ROOM_DEFAULT.screen;
+  // client 2026-12-06 (mars5): the rider never covers the screen (it overlapped its bottom corner, plainly in
+  // landscape) — when it would reach in beside it, it hovers just under the screen's bottom edge instead
+  const [x, , w] = d.rider;
+  const screenRight = screen[0] + screen[2] / 2;
+  const screenBottom = screen[1] + (screen[2] * 9) / 16 / 2;
+  const hover = 0.06 * ((w * 1.5 * 9) / 16);
+  const y = x - w / 2 < screenRight ? Math.max(d.rider[1], screenBottom + hover + RIDER_CLEAR + (w * 0.75 * 9) / 16) : d.rider[1];
+  return { screen, rider: [x, y, w], arc: d.arc };
 }
 export { MARS_ROOM_DESIGNS };
 

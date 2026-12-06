@@ -383,7 +383,7 @@ function MarsFolder({ empty }: { empty: string }) {
     try {
       await getApi().createPlanetPost('mars', { sourceId: v.id, title: v.title, text: '', via: 'moon' });
       setSent((s) => new Set(s).add(v.id));
-      toast.show('ブルーナから火星へ投影した。UFOがとんでいく');
+      toast.show('ブルーナから火星へ投影した。光の円盤がとんでいく');
     } catch (e) {
       toast.show(e instanceof ApiError && e.code === 'MODERATION' ? 'そのタイトルは使えないよ' : '公開できなかった…');
     }

@@ -223,6 +223,9 @@ export function TheaterRoom({
   const move = `.75s ${ease}`;
   const posterD = POSTER_SIZE * box.width;
   const riderW = lay.rider[2] * box.width;
+  // all of the rider on the page (a tall phone crops the room's sides; landscape fades its right edge) — it hovers
+  // under the screen's bottom edge, so moving it in never puts it on the screen (marsRoomLayoutOf)
+  const riderLeft = Math.min(px(lay.rider[0]) - riderW / 2, (land ? areaW * 0.93 : size.w - 6) - riderW);
   const title = roomLabel("mars", name, mine);
   const roomName = MARS_ROOM_NAMES[room] ?? "";
   const lyrics = src?.lyrics ?? [];
@@ -279,7 +282,7 @@ export function TheaterRoom({
 
           {/* their rider, hovering in the open air beside the screen (it bobs; their colour glows under the disc) */}
           {rider && (
-            <div className="pointer-events-none absolute" style={{ left: px(lay.rider[0]) - riderW / 2, top: py(lay.rider[1]) - riderW * 0.75, width: riderW, aspectRatio: "2 / 3", animation: "theaterHover 5.5s ease-in-out infinite" }} data-testid="theater-rider">
+            <div className="pointer-events-none absolute" style={{ left: riderLeft, top: py(lay.rider[1]) - riderW * 0.75, width: riderW, aspectRatio: "2 / 3", animation: "theaterHover 5.5s ease-in-out infinite", opacity: now ? 0 : 1, transition: "opacity .5s" }} data-testid="theater-rider">
               <i className="absolute inset-x-[16%] bottom-[2%] block h-[9%] rounded-[50%] blur-md" style={{ background: `${glowHex}73` }} />
               <img src={rider} alt="" className="relative block h-full w-full object-contain" style={{ filter: `drop-shadow(0 0 8px ${glowHex}66)` }} draggable={false} />
             </div>
