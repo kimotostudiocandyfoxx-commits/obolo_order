@@ -8,6 +8,7 @@ import { Theater, type WarpFrom } from '@/components/player/Theater';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { CoverCard } from '@/components/player/NeptuneArcade';
 import { coverOf } from '@/lib/player/neptuneArcade';
+import { lightPicture } from '@/lib/player/ship';
 import { CONTROL_KEYFRAMES } from '@/components/player/controls';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
 import { GlowPill, PillGlyph, type PillIcon } from '@/components/player/controls/GlowPill';
@@ -537,9 +538,9 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
  * MISAKO⭐︎'s painted once. It hovers (the motion: lib/planetTemplate/marsSky.ts, 2:3, MARS_RIDER_PX); a soft light of
  * their colour glows under the disc.
  */
-export function marsRider(p: HomePerson): ReactNode {
+export function marsRider(p: HomePerson, _i?: number, far?: boolean): ReactNode {
   const w = p.works[0] ?? null;
-  const src = marsRiderPicture(p.id, w);
+  const src = lightPicture(marsRiderPicture(p.id, w), far);
   const hex = marsColourHex(marsColourOfWork(p.id, w));
   return (
     <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2" style={{ width: '115%', aspectRatio: '2 / 3' }} data-testid="home-rider">

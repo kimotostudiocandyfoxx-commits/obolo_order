@@ -130,7 +130,8 @@ export interface TemplateHooks {
     heart: { on: boolean; toggle: () => void } | null;
   }) => ReactNode;
   /** a person's own drawing on the home in place of their figure picture (Mercury: their ship with their DJ, client 2026-12-04); null: the usual figure */
-  personFigure?: (p: HomePerson, i: number) => ReactNode | null;
+  /** `far`: the figure is in the back row (small on the screen — a lighter picture will do, audit M8) */
+  personFigure?: (p: HomePerson, i: number, far?: boolean) => ReactNode | null;
   /** client 2026-12-06 (Mars): the name under a figure larger, glowing and underlined in this colour (their rider's) */
   nameColour?: (p: HomePerson) => string | null;
   /**
@@ -929,7 +930,7 @@ export function PlanetTemplateHome({
               {...figureHandlers(st.n, st.person)}
             >
               {motion.kind === "sail" && <i className={s.wake} />}
-              {hooks.personFigure?.(st.person, st.n) ?? (hooks.figure && (st.person.figure || cfg.standIn) ? (
+              {hooks.personFigure?.(st.person, st.n, (mo.current.get(st.n)?.row ?? motion.slotRow(st.slot)) === 0) ?? (hooks.figure && (st.person.figure || cfg.standIn) ? (
                 hooks.figure({
                   src: picOf(st.person),
                   i: st.n,

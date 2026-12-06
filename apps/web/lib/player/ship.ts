@@ -178,3 +178,10 @@ export function miniLookOf(personId: string, author: (Pick<HomeWork["author"], "
   const url = author?.mini?.ship === ship ? author.mini.url : null;
   return { ship, src: url ?? miniPicture(ship), painted: !!url, colour: shipSceneOf(ship).glow };
 }
+
+/**
+ * audit M8: a figure far back on a home (small on the screen) loads the lighter copy of a resident's picture (the
+ * `-s.webp` made next to it: 256 px riders, 384 px boats); a member's picture (stored elsewhere) stays as it is
+ */
+export const lightPicture = (src: string, far: boolean | undefined): string =>
+  far && /^\/planets\/(mars-rider|mercury-ship\/mini)\/cast-[a-z0-9-]+\.webp$/.test(src) && !src.endsWith('-s.webp') ? src.replace(/\.webp$/, '-s.webp') : src;

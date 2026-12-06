@@ -155,7 +155,7 @@ export const HARBOUR_MINI_SCALE = 1.75;
 const MINI_W = FIG_W * HARBOUR_MINI_SCALE;
 /** the screen the spots were laid out for; other screens scale the boats (a landscape phone: smaller, never tiny) */
 // client 2026-12-06 (H1): an iPad shows them big too (the cap was 1.25: on 1024×1366 they looked lost)
-export const harbourScale = (W: number, H: number): number => (wide(W, H) ? clamp(Math.min(H / 460, W / 990), 0.5, H >= 700 ? 2.4 : 1.9) : clamp(Math.min(W / 390, H / 844), 0.5, 1.75));
+export const harbourScale = (W: number, H: number): number => (wide(W, H) ? clamp(Math.min(H / 460, W / 990), 0.5, H >= 1200 ? 2.75 : H >= 700 ? 2.4 : 1.9) : clamp(Math.min(W / 390, H / 844), 0.5, 1.75));
 /** a spot's body (centre y in px) for its boat's bottom: the mini's bottom sits 68 px under the centre, scaled about y + 8 */
 export function harbourPlace(slot: number, W: number, H: number): { x: number; y: number; size: number; row: 0 | 1 | 2 } {
   const [x, bottom, size0, row] = spotsOf(W, H)[((slot % HARBOUR_MAX) + HARBOUR_MAX) % HARBOUR_MAX];

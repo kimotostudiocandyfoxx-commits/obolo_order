@@ -1,6 +1,6 @@
 import { SHIP_CATALOG, SHIP_SCENES, shipOfLook, type HomeWork } from "@obolo/shared";
 import { describe, expect, it } from "vitest";
-import { CAST_DISC, CAST_SCENES, castMiniPicture, castScenePicture, coverBox, miniLookOf, miniPicture, sceneOf, sceneOfSong, scenePicture, shipsAround, squareToQuad } from "./ship";
+import { CAST_DISC, CAST_SCENES, castMiniPicture, lightPicture, castScenePicture, coverBox, miniLookOf, miniPicture, sceneOf, sceneOfSong, scenePicture, shipsAround, squareToQuad } from "./ship";
 
 const work = (id: string, author: Partial<HomeWork["author"]> = {}): HomeWork =>
   ({ id, kind: "planet_post", author: { id: author.id ?? "u1", name: "x", ...author }, rel: "stranger", text: "", url: null, flownAt: "2026-12-04T00:00:00Z" }) as HomeWork;
@@ -89,5 +89,14 @@ describe("the Mercury home's minis (client 2026-12-05): a cute deformed mini of 
     expect(shipsAround(0, 5)).toEqual([{ k: 4, at: -1 }, { k: 0, at: 0 }, { k: 1, at: 1 }]);
     expect(shipsAround(4, 5)).toEqual([{ k: 3, at: -1 }, { k: 4, at: 0 }, { k: 0, at: 1 }]);
     expect(shipsAround(0, 0)).toEqual([]);
+  });
+});
+
+describe("audit M8: a far figure loads the lighter copy of a resident's picture", () => {
+  it("only residents' rider and boat pictures, only far back", () => {
+    expect(lightPicture("/planets/mars-rider/cast-gari.webp", true)).toBe("/planets/mars-rider/cast-gari-s.webp");
+    expect(lightPicture("/planets/mercury-ship/mini/cast-kimorin.webp", true)).toBe("/planets/mercury-ship/mini/cast-kimorin-s.webp");
+    expect(lightPicture("/planets/mars-rider/cast-gari.webp", false)).toBe("/planets/mars-rider/cast-gari.webp");
+    expect(lightPicture("https://media.example/rider/abc.webp", true)).toBe("https://media.example/rider/abc.webp");
   });
 });

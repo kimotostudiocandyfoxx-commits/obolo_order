@@ -196,12 +196,12 @@ function usePlayedLeave(leave: (ids: string[]) => void) {
 /** a home mini's width against the home's figure slot (104 px): HARBOUR_MINI_SCALE (client 2026-12-06: bigger than other planets' residents) */
 export const HOME_SHIP_SCALE = HARBOUR_MINI_SCALE;
 
-export function mercuryShip(p: HomePerson): ReactNode {
+export function mercuryShip(p: HomePerson, _i?: number, far?: boolean): ReactNode {
   const w = p.works[0];
   const delay = -((p.id.length * 7) % 30) / 10;
   return (
     <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2" style={{ width: `${HOME_SHIP_SCALE * 100}%` }}>
-      <MiniBoat look={miniLookOf(p.id, w?.author, w)} className="w-full" testid="home-ship" delay={delay} />
+      <MiniBoat look={miniLookOf(p.id, w?.author, w)} className="w-full" testid="home-ship" delay={delay} far={far} />
     </div>
   );
 }

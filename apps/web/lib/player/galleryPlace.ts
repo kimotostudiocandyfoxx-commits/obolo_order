@@ -43,7 +43,8 @@ export function galleryLayout(planet: GalleryPlanet, w: number, h: number, row: 
     return { orient: 'portrait', stand: { x: (w - dw) / 2, y, w: dw, h: dh }, panel: { x: 16, y: y + dh + 24, w: w - 32, h: Math.max(pill, h - (y + dh + 24) - row) }, bg: { left, top, width, height } };
   }
   // (the gold ring / the case's glow stand ~20 px out: kept clear of the top bar and the edges)
-  const dh = Math.max(120, Math.min(h - BAR - 40, (w * 0.44) / aspect, 560));
+  // audit M12: a big screen lets the display grow with the stage's scale (560 px on a phone sideways, ~1000 on 1440p)
+  const dh = Math.max(120, Math.min(h - BAR - 40, (w * 0.44) / aspect, 560 * k));
   const dw = dh * aspect;
   const x = Math.max(28, w * 0.06);
   const y = Math.max(BAR + 14, (h - dh) / 2 + 12);
