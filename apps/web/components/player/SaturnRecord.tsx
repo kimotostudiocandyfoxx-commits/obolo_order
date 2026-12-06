@@ -299,7 +299,7 @@ export function RecordFloor({ person, works: given, load, glow, onBusy }: { pers
   const ballPx = RADIUS_BASE * 2;
   // the chibi stands where the kororin was (kept on the screen), its words above it
   const at = pb ? { x: Math.min(Math.max(pb.x, 72), W - 72), y: pb.y } : null;
-  const chibiH = Math.min(220, H * 0.27);
+  const chibiH = Math.min(240, H * (W > H ? 0.42 : 0.27));
   return (
     <div ref={ref} className="absolute inset-0 overflow-hidden touch-none select-none" style={{ background: 'linear-gradient(180deg,#f6c9e8 0%,#c9b6ff 45%,#8f7ad8 100%)' }} data-testid="record-floor" data-room={`saturn-${room.room}`}>
       <style>{RECORD_CSS}</style>
