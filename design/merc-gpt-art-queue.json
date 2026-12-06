@@ -4,10 +4,7 @@
  "png": false,
  "always": "",
  "quality": "medium",
- "redo": [
-  "bm-08-orange",
-  "cmini2-misako"
- ],
+ "redo": [],
  "ledger": "design/cast/merc-gpt/costs.md",
  "items": [
   {
