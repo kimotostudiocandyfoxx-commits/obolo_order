@@ -50,6 +50,8 @@ export interface CastWorks {
   hasMv: boolean;
   /** Neptune: a flat anime picture of their own to tap (the Sushimon, cut from their reference picture); else their chibi */
   hasGamePic?: boolean;
+  /** Neptune (client 2026-12-06): a painted game cover of their own (cover.webp) — the arcade's attract screen and games row */
+  hasGameCover?: boolean;
 }
 
 export const CAST_WORKS: readonly CastWorks[] = data as CastWorks[];
@@ -91,7 +93,7 @@ export function castPicture(c: CastWorks, planet: HomePlanet): string | null {
     case 'pluto':
       return castAsset(c.key, 'book-1.webp');
     case 'neptune':
-      return castGamePicture(c);
+      return castGameCover(c);
     default:
       return castAsset(c.key, 'art.webp');
   }
@@ -101,6 +103,8 @@ export function castPicture(c: CastWorks, planet: HomePlanet): string | null {
  * (story 2026-11-28: never the 3D jumping chibi). The residents and KIMORIN⭐︎: their chibi (handoff 08 §6).
  */
 export const castGamePicture = (c: CastWorks) => (c.hasGamePic ? castAsset(c.key, 'game.webp') : `/planets/sample/chibi-${c.key}.webp`);
+/** Neptune's work picture (client 2026-12-06): the painted cover when there is one; else the picture tapped in the game */
+export const castGameCover = (c: CastWorks) => (c.hasGameCover ? castAsset(c.key, 'cover.webp') : castGamePicture(c));
 
 /** the voice that starts with the tap (handoff 08 §3: 「声は、タップの瞬間に鳴らす」): Jupiter the title, Uranus the goods' line, Pluto the book's title, Neptune the game's name */
 export function castTapVoice(c: CastWorks, planet: HomePlanet): string | null {
