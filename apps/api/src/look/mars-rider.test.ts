@@ -104,7 +104,7 @@ describe('client 2026-12-06: a member\'s rider is painted once in their day-2 co
     await s.make({ userId: 'u1', origin: 'https://o', look: s.look });
     expect(s.rec).toMatchObject({ of: s.look, colour: 'sky', url: 'https://m/rider-0.webp', tries: 1 });
     expect(prompts[0]).toContain('clear sky blue');
-    expect(prompts[0]).toContain('from BELOW');
+    expect(prompts[0]).toContain("WORM'S-EYE VIEW");
     // made: nothing painted again
     await s.make({ userId: 'u1', origin: 'https://o', look: s.look });
     expect(prompts).toHaveLength(1);
