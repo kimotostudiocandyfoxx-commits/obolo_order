@@ -46,6 +46,63 @@ export async function skyChanged(painted: Buffer, empty: Buffer, disc: readonly 
   return inside ? changed / inside : 1;
 }
 
+/**
+ * client 2026-12-06 (the record covered a DJ's face): the top of the painted DJ's head (a fraction of the picture's
+ * height) — where the painted scene differs from the empty one (both brought to a small blurred picture; a channel
+ * differing by more than ~38 counts), the biggest such patch (8-connected) being them; the top few rows are left out
+ * (the header's sky). Null when nothing differs (the painter changed nothing, or a broken picture). Checked on the
+ * Flash checks (design/cast/merc-gpt test-NN-fox / -rabbit) and every cast scene: the box lands on the head.
+ */
+export async function shipHeadOf(painted: Buffer, empty: Buffer): Promise<number | null> {
+  const w = 144;
+  const h = 256;
+  const small = (b: Buffer) => sharp(b).removeAlpha().resize(w, h, { fit: 'fill' }).blur(1.2).raw().toBuffer();
+  const [a, c] = await Promise.all([small(painted), small(empty)]);
+  if (a.length !== w * h * 3 || c.length !== w * h * 3) return null;
+  const skip = Math.round(h * 0.06);
+  const on = new Uint8Array(w * h);
+  for (let i = skip * w; i < w * h; i++) {
+    const j = i * 3;
+    if (Math.max(Math.abs(a[j] - c[j]), Math.abs(a[j + 1] - c[j + 1]), Math.abs(a[j + 2] - c[j + 2])) > 38) on[i] = 1;
+  }
+  // the biggest 8-connected patch, and its top row
+  const seen = new Uint8Array(w * h);
+  let best = 0;
+  let bestTop = -1;
+  const stack: number[] = [];
+  for (let start = 0; start < w * h; start++) {
+    if (!on[start] || seen[start]) continue;
+    seen[start] = 1;
+    stack.push(start);
+    let size = 0;
+    let top = h;
+    while (stack.length) {
+      const i = stack.pop() as number;
+      size++;
+      const y = (i / w) | 0;
+      const x = i - y * w;
+      if (y < top) top = y;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const ny = y + dy;
+          const nx = x + dx;
+          if (ny < 0 || ny >= h || nx < 0 || nx >= w) continue;
+          const k = ny * w + nx;
+          if (on[k] && !seen[k]) {
+            seen[k] = 1;
+            stack.push(k);
+          }
+        }
+    }
+    if (size > best) {
+      best = size;
+      bestTop = top;
+    }
+  }
+  // a patch too small to be a character (a few twinkling stars)
+  return best >= w * h * 0.002 ? Math.round((bestTop / h) * 1000) / 1000 : null;
+}
+
 /** the vision model that looks at a painted scene (the cut-out checks' cheap one) */
 export const SHIP_CHECK_MODEL = 'gemini-flash-lite-latest';
 

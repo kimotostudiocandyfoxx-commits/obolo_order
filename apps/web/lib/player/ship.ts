@@ -1,4 +1,4 @@
-import { SHIP_SCENES, shipOfLook, shipSceneOf, type HomeWork, type ShipQuad } from "@obolo/shared";
+import { SHIP_SCENES, discAboveHead, shipOfLook, shipSceneOf, type HomeWork, type ShipQuad } from "@obolo/shared";
 import { castByKey, castOfWork, isCastPerson } from "@/lib/planetTemplate/castWorks";
 import type { QueueSong } from "./mercury";
 
@@ -107,7 +107,9 @@ export function sceneOf(personId: string, author: (Pick<HomeWork["author"], "shi
   }
   const ship = author?.ship?.ship && SHIP_SCENES[author.ship.ship] ? author.ship.ship : shipOfLook(personId, null, author?.shipColour);
   const url = author?.ship?.ship === ship ? author.ship.url : null;
-  return { ship, src: url ?? scenePicture(ship), painted: !!url, ...shipSceneOf(ship) };
+  const sc = shipSceneOf(ship);
+  // client 2026-12-06 (the record covered a DJ's face): on their own painted scene the record stays above their measured head
+  return { ship, src: url ?? scenePicture(ship), painted: !!url, ...sc, disc: url ? discAboveHead(sc.disc, author?.ship?.head) : sc.disc };
 }
 
 /** the scene of a queued song (its maker's) */

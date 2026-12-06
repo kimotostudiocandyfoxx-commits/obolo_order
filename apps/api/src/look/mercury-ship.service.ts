@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { MERCURY_MINI_PROMPT, MERCURY_SHIP_PROMPT, type BackgroundRemover, type GeneratedImage, type ImageProvider } from '@obolo/ai';
-import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipColourOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
+import { MERCURY_MINI_KEY, MERCURY_MINI_TRIES, MERCURY_SHIP_KEY, MERCURY_SHIP_TRIES, SHIP_SCENES, DISC_HEAD_GAP, discAboveHead, discClearsHead, mercuryMiniRecordOf, mercuryMiniToMake, mercuryShipRecordOf, mercuryShipToMake, mercuryShipViewOf, shipColourOf, shipOfLook, type MercuryMiniRecord, type MercuryShipRecord } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { AppConfig, CONFIG } from '../config';
@@ -10,7 +10,7 @@ import type { JobPayloads, JobQueue } from '../infra/queue';
 import { CUTOUT_MODEL, MERCURY_MINI_IMAGES, MERCURY_SHIP_IMAGES, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { lookMini, lookShip, miniPasses, miniStored, sceneStored, skyChanged } from './mercury-ship';
+import { lookMini, lookShip, miniPasses, miniStored, sceneStored, shipHeadOf, skyChanged } from './mercury-ship';
 
 /** above this share of the record's patch of sky changed, something is where the record floats (or the framing moved) */
 const SKY_CHANGED_MAX = 0.12;
@@ -133,6 +133,13 @@ export class MercuryShipService {
           this.log.warn(`ship of ${p.userId} on ${ship}: check failed (sky ${(changed * 100).toFixed(1)}% changed, vision ${JSON.stringify(seen)}) (${n + 1}/${MERCURY_SHIP_TRIES})`);
           continue;
         }
+        // client 2026-12-06 (the record covered a DJ's face): their head top, the record kept above it (discAboveHead);
+        // a head so high not even the smallest record fits above it fails the check
+        const head = await shipHeadOf(cut, cat.data).catch(() => null);
+        if (head !== null && !discClearsHead(scene.disc, head)) {
+          this.log.warn(`ship of ${p.userId} on ${ship}: check failed (head at ${head}: no room for the record) (${n + 1}/${MERCURY_SHIP_TRIES})`);
+          continue;
+        }
         const m = await this.media.storeImage(p.userId, 'avatar', 'image/webp', cut, p.origin);
         // the look changed meanwhile: not kept
         const now = await this.row(p.userId);
@@ -140,12 +147,33 @@ export class MercuryShipService {
           await this.media.removeByUrl(p.userId, m.url).catch(() => undefined);
           return;
         }
-        await this.save(p.userId, of, ship, (x) => ({ ...x, ship, url: m.url, disc: scene.disc, glow: scene.glow }));
+        await this.save(p.userId, of, ship, (x) => ({ ...x, ship, url: m.url, disc: discAboveHead(scene.disc, head), glow: scene.glow, ...(head !== null ? { head } : {}) }));
         return;
       } catch (e) {
         this.log.warn(`ship of ${p.userId} failed (${n + 1}/${MERCURY_SHIP_TRIES}): ${String(e)}`);
       }
     }
+  }
+
+  /**
+   * client 2026-12-06 (the record covered a DJ's face) — admin backfill, read and measure only (no painting): the head top
+   * of a member's painted scene of before, measured against its empty scene and kept in the record (MercuryShipRecord.head)
+   * so the app keeps the record above it. `over`: the design's record covered their head; `still`: even placed by the head,
+   * there is no room (the scene is shown, the record as high and small as it goes). Null: nothing to measure.
+   */
+  async measureHead(userId: string): Promise<{ ship: string; head: number | null; over: boolean; still: boolean } | null> {
+    const u = await this.row(userId);
+    const rec = mercuryShipRecordOf(u?.onboardingJson as Record<string, unknown> | null);
+    if (!u || !rec?.url || rec.of !== u.avatarUrl || !SHIP_SCENES[rec.ship]) return null;
+    const scene = SHIP_SCENES[rec.ship];
+    const [pic, cat] = await Promise.all([this.bytesOf(userId, rec.url), this.catalogShip(rec.ship)]);
+    if (!pic || !cat) return null;
+    const head = await shipHeadOf(pic.data, cat.data).catch(() => null);
+    const [, cy, d] = scene.disc;
+    const over = head !== null && cy + (d / 2) * (9 / 16) > head - DISC_HEAD_GAP;
+    const still = head !== null && !discClearsHead(scene.disc, head);
+    if (head !== null) await this.save(userId, rec.of, rec.ship, (x) => ({ ...x, head, disc: discAboveHead(scene.disc, head) }));
+    return { ship: rec.ship, head, over, still };
   }
 
   /** change the mini record in one UPDATE of its key only, inside a row lock */
