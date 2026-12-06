@@ -1,44 +1,12 @@
-# UI art — 2026-12-06T10:35:46.333Z
+# UI art — 2026-12-06T10:58:30.687Z
 
-Seedream 5.0 Pro / 40枚 / 約165円
+Seedream 5.0 Pro / 8枚 / 約30円
 
-- ✅ uranus-f-black
-- ✅ uranus-f-blue
-- ✅ uranus-f-green
-- ✅ uranus-f-pink
-- ✅ uranus-f-purple
-- ✅ uranus-f-white
-- ✅ venus-a-black
-- ✅ venus-a-blue
-- ✅ venus-a-green
-- ✅ venus-a-orange
-- ✅ venus-a-pink
-- ✅ venus-a-purple
-- ✅ venus-a-red
-- ✅ venus-a-white
-- ✅ venus-a-yellow
-- ✅ venus-b-black
-- ✅ venus-b-blue
-- ✅ venus-b-green
-- ✅ venus-b-orange
-- ✅ venus-b-pink
-- ✅ venus-b-purple
-- ✅ venus-b-red
-- ✅ venus-b-white
-- ✅ venus-b-yellow
-- ✅ venus-c-black
-- ✅ venus-c-blue
-- ✅ venus-c-green
-- ✅ venus-c-orange
-- ✅ venus-c-pink
-- ✅ venus-c-purple
-- ✅ venus-c-red
-- ✅ venus-c-white
-- ✅ venus-c-yellow
-- ✅ venus-d-blue
-- ✅ venus-d-green
-- ✅ venus-d-orange
-- ✅ venus-d-pink
-- ✅ venus-d-purple
-- ✅ venus-d-red
-- ✅ venus-d-yellow
+- ✅ pluto-f-black
+- ✅ pluto-f-blue
+- ✅ pluto-f-green
+- ✅ pluto-f-orange
+- ✅ pluto-f-pink
+- ✅ pluto-f-purple
+- ✅ pluto-f-white
+- ✅ pluto-f-yellow
