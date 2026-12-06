@@ -1,21 +1,18 @@
 'use client';
 
 import { demoGame, spellFrom, type GameView, type HomeWork } from '@obolo/shared';
-import { MAGIC_ROUND, MAGIC_SERIF, NextIcon, tint as glowTint } from './controls';
+import { MAGIC_SERIF, tint as glowTint } from './controls';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { GameFrame } from '@/components/atelier/GamePlay';
 import { getApi } from '@/lib/api';
-import { bookOf, markTripSeen, placeList, placeName, PLACES, tripMs, type PlacePlanet } from '@/lib/player/places';
+import { markTripSeen, placeList, placeName, PLACES, tripMs, type PlacePlanet } from '@/lib/player/places';
 import { signalTheater } from '@/lib/player/theater';
-import { caseFace } from '@/lib/planetTemplate/five';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
-import { GestureHint, useGestures } from './useGestures';
-import { bookTextStep, BOOK_TEXT_SIZES } from '@/lib/player/gestures';
 import { STAGE, WARP_AGAIN_MS, WARP_FIRST_MS, WARP_LEAVE_MS } from '@/lib/player/stage';
 import { SCREEN_KEYFRAMES, Warp, type WarpFrom } from './stage';
 import { VenusRadio } from './VenusRadio';
 import { NeptuneArcade } from './NeptuneArcade';
+import { PlutoLibrary } from './PlutoLibrary';
 import { personRoom } from '@/lib/player/planetRooms';
 
 /** how long 「〇〇のラジオ局」 stays when the place opens */
@@ -52,6 +49,7 @@ export function Place({
   game,
   accent = null,
   from = null,
+  background = null,
   onBack,
 }: {
   planet: PlacePlanet;
@@ -69,13 +67,15 @@ export function Place({
   accent?: string | null;
   /** client 2026-12-06 (step 3): where the figure was on the page when tapped (Venus's warp dives in from there) */
   from?: WarpFrom | null;
+  /** client 2026-12-06: the place's picture (the maker's own room art once painted; none: the place's own) — the library so far */
+  background?: string | null;
   onBack: () => void;
 }) {
   const def = PLACES[planet];
   const glow = accent || def.glow;
   const list = useMemo(() => placeList(work, more), [work, more]);
-  // client 2026-12-06 (step 3): Venus (into its cloud dome) and Neptune (into its bubble) come in through the shared warp and go back out of it
-  const warp = planet === 'venus' || planet === 'neptune';
+  // client 2026-12-06 (step 3): Venus (into its cloud dome), Neptune (into its bubble) and Pluto (through the tower's door) come in through the shared warp and go back out of it
+  const warp = planet === 'venus' || planet === 'neptune' || planet === 'pluto';
   const [ms] = useState(() => (warp ? (tripMs(planet) > 400 ? WARP_FIRST_MS : WARP_AGAIN_MS) : tripMs(planet)));
   const [phase, setPhase] = useState<'trip' | 'in' | 'leave'>(trip ? 'trip' : 'in');
   useEffect(() => {
@@ -126,7 +126,7 @@ export function Place({
           {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="leave" testId={planet} />}
           {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} />}
           {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} />}
-          {def.kind === 'book' && <Library planet={planet} list={list} name={name} glow={glow} onBack={onBack} bg={roomBg} />}
+          {def.kind === 'book' && <PlutoLibrary list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} onBack={back} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
           {sign && !warp && (
             <div className="pointer-events-none absolute inset-x-0 z-[20] flex justify-center" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 58px)' }} data-testid="place-sign">
@@ -224,102 +224,6 @@ function Trip({ planet, ms, figure, onSkip }: { planet: PlacePlanet; ms: number;
   return (
     <div className="absolute inset-0 overflow-hidden" onClick={onSkip} data-testid="place-trip" data-trip={def.trip} data-ms={ms}>
       {scene}
-    </div>
-  );
-}
-
-/** the top bar every place has: 〔もどる〕 and the place's name */
-function PlaceBar({ name, onBack, glow }: { name: string; onBack: () => void; glow: string }) {
-  return (
-    <div className="pt-safe absolute inset-x-0 top-0 z-[10] flex items-center gap-2 bg-gradient-to-b from-black/70 to-transparent px-3 pb-6 pt-3">
-      <button
-        type="button"
-        className="rounded-full px-4 py-1.5 text-[13px] text-white"
-        style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.1em', background: 'rgba(255,255,255,.08)', border: `1px solid ${glowTint(glow, 0.55)}`, boxShadow: `0 0 12px ${glowTint(glow, 0.3)}, inset 0 0 8px rgba(255,255,255,.08)`, backdropFilter: 'blur(8px)' }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onBack();
-        }}
-        data-testid="place-back"
-      >
-        ← もどる
-      </button>
-      <div className="min-w-0 flex-1 truncate pr-14 text-center text-[15px] text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glow}, 0 1px 4px #000` }}>
-        {name}
-      </div>
-    </div>
-  );
-}
-
-/** Pluto: the crystal library. The book opens in the middle, page by page (a swipe or the arrows); the maker's other books on a shelf below */
-function Library({ planet, list, name, glow, onBack, bg }: { planet: PlacePlanet; list: HomeWork[]; name: string; glow: string; onBack: () => void; bg?: string }) {
-  const def = PLACES[planet];
-  const [at, setAt] = useState(0);
-  const now = list[Math.min(at, list.length - 1)];
-  const book = useMemo(() => bookOf(now), [now]);
-  const [page, setPage] = useState(0);
-  useEffect(() => setPage(0), [now]);
-  const p = book.pages[Math.min(page, book.pages.length - 1)];
-  const go = (d: 1 | -1) => setPage((x) => Math.max(0, Math.min(book.pages.length - 1, x + d)));
-  // the shared gestures: sideways turns the page, down goes back, a double tap cheers, two fingers make the letters bigger / smaller
-  const [textAt, setTextAt] = useState(1);
-  const g = useGestures({ onNext: () => go(1), onPrev: () => go(-1), onClose: onBack, onCheer: () => undefined, onZoom: (z) => setTextAt((i) => bookTextStep(i, z)) });
-  // the page arrows: a small round button in the book's gold (client 2026-12-05)
-  const pageBtn = { color: '#3a2a14', background: 'radial-gradient(circle at 35% 30%, #fff8e6, #ead6a6)', border: '1px solid #c9a75a', boxShadow: '0 1px 3px rgba(0,0,0,.25), 0 0 8px rgba(201,167,90,.35)' };
-  return (
-    <div className="absolute inset-0 touch-manipulation overflow-hidden" data-testid="library" {...g.bind}>
-      <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${bg ?? def.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#0a1430' }} />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
-      <PlaceBar name={name} onBack={onBack} glow={glow} />
-      <div
-        className="absolute left-1/2 top-[12%] flex max-h-[82%] w-[min(86vw,460px,42dvh)] -translate-x-1/2 flex-col overflow-hidden rounded-[14px] text-[#3a2a14]"
-        style={{ background: 'linear-gradient(180deg,#fbf3df,#f1e3c2)', boxShadow: '0 0 0 6px #1e2a5a, 0 0 0 8px #c9a75a, 0 18px 40px rgba(0,0,0,.6)' }}
-        data-testid="book-reader"
-        data-page={page + 1}
-      >
-        <div className="truncate border-b border-[#c9a75a]/60 px-4 py-2 text-center text-[16px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.06em' }}>{book.title}</div>
-        {p.pic && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.pic} alt="" draggable={false} className="aspect-square w-full object-cover" />
-        )}
-        <div className="min-h-[5.5em] overflow-y-auto whitespace-pre-wrap px-5 py-3 leading-relaxed" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: BOOK_TEXT_SIZES[textAt] }} data-testid="book-text" data-size={BOOK_TEXT_SIZES[textAt]} data-gesture-skip>
-          {p.text}
-        </div>
-        <div className="flex items-center justify-between border-t border-[#c9a75a]/60 px-3 py-2 text-sm font-black">
-          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-25" style={pageBtn} disabled={page === 0} onClick={() => go(-1)} aria-label="前のページ" data-testid="book-prev">
-            <span className="block rotate-180"><NextIcon size={14} /></span>
-          </button>
-          <span className="text-xs tabular-nums" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700 }}>
-            {page + 1} / {book.pages.length}
-          </span>
-          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-25" style={pageBtn} disabled={page >= book.pages.length - 1} onClick={() => go(1)} aria-label="次のページ" data-testid="book-next">
-            <NextIcon size={14} />
-          </button>
-        </div>
-        {/* a cast member reads their own book aloud, page by page */}
-        {p.voice && <audio key={`${now.id}-${page}`} src={p.voice} autoPlay />}
-      </div>
-      {g.hearts}
-      <GestureHint id="library" text="左右でページをめくる・2本指で文字を大きく" />
-      {list.length > 1 && (
-        <div className="pb-safe absolute inset-x-0 bottom-0 z-[5] flex gap-2 overflow-x-auto px-4 pb-4 pt-2" data-testid="library-shelf">
-          {list.map((w, i) => (
-            <button
-              key={w.id}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setAt(i);
-              }}
-              className={`flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-[#1e2a5a] bg-cover bg-center px-1 text-[10px] font-black text-amber-100 ring-2 ${i === at ? 'ring-amber-300' : 'ring-white/25'}`}
-              style={w.thumbUrl ? { backgroundImage: `url(${w.thumbUrl})` } : undefined}
-              aria-label={w.title ?? '本'}
-            >
-              {!w.thumbUrl && (w.title ?? '本')}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

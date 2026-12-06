@@ -1,0 +1,377 @@
+'use client';
+
+import type { HomeWork } from '@obolo/shared';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { MAGIC_ROUND, MAGIC_SERIF, NextIcon, tint } from './controls';
+import { FitText } from './controls/FitText';
+import { GlowPill, PillGlyph } from './controls/GlowPill';
+import { GestureHint, useGestures } from './useGestures';
+import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale } from './stage';
+import { bookOf, PLACES } from '@/lib/player/places';
+import { STAGE } from '@/lib/player/stage';
+import { BOOK_TEXT_SIZES, bookTextStep } from '@/lib/player/gestures';
+import { coverOfBook, libraryLayout, OPEN_FIRST_MS, pageBox, readingSize, spreadOfPage, spreadsOf, turn, type Side } from '@/lib/player/plutoLibrary';
+
+const LIBRARY_CSS = `
+@keyframes libIn { from { opacity: 0; transform: scale(1.03) } to { opacity: 1; transform: none } }
+@keyframes libRing { 0% { opacity: .9; transform: scale(1) } 100% { opacity: 0; transform: scale(1.08) } }
+@keyframes libSnow { from { transform: translate3d(0,-10vh,0) } to { transform: translate3d(-24px,110vh,0) } }
+@keyframes pageNext { 0% { opacity: 0; transform: perspective(1400px) translateX(18%) rotateY(-28deg); transform-origin: 0% 50% } 100% { opacity: 1; transform: none } }
+@keyframes pagePrev { 0% { opacity: 0; transform: perspective(1400px) translateX(-18%) rotateY(28deg); transform-origin: 100% 50% } 100% { opacity: 1; transform: none } }
+@keyframes pageShade { 0% { opacity: .55 } 100% { opacity: 0 } }
+`;
+
+/** a few fixed snowflakes (nothing jumps between renders) */
+const FLAKES = Array.from({ length: 22 }, (_, i) => ({ x: (i * 37) % 100, s: 2 + (i % 4), d: 7 + (i % 5) * 1.6, delay: -((i * 1.7) % 9) }));
+
+/** paper, ink and the book's gold */
+const PAPER = 'linear-gradient(180deg,#fbf3df,#f1e3c2)';
+const INK = '#3a2a14';
+const GOLD = '#c9a75a';
+
+/**
+ * A page's words. Only when they are longer than the page (they scroll) do they keep a swipe for themselves, so a swipe
+ * on them scrolls and never turns the page or closes the book; words that fit let the swipe turn the page.
+ */
+function PageText({ text, size }: { text: string; size: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const f = () => setScrolls(el.scrollHeight > el.clientHeight + 2);
+    f();
+    const ro = new ResizeObserver(f);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [text, size]);
+  return (
+    <div ref={ref} className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap px-[6%] py-[5%] leading-[1.9]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: size, color: INK }} data-testid="book-text" data-size={size} data-scrolls={scrolls ? '1' : '0'} {...(scrolls ? { 'data-gesture-skip': '' } : {})}>
+      {text}
+    </div>
+  );
+}
+
+/**
+ * Client 2026-12-06 (step 3: Pluto as good as Mars): the maker's library on the shared stage. A lectern with the book
+ * glowing in its frame (its cover, snow drifting, NOW READING · まもなくひらく · its title — never black), the
+ * library's air, the maker's other books on the shelf. 〔よむ〕 (or, the first time, a moment in front of the lectern)
+ * opens the book over the whole screen (the real fullscreen where the browser has one): upright a page at a time, turned
+ * a two-page spread with bigger letters. A swipe turns the page (a short curl), two fingers make the letters bigger or
+ * smaller, one tap shows the thin controls (←, the page arrows, the page count, Aａ), ← or a swipe down goes back to
+ * the lectern; a swipe on words that scroll stays with the words. Past the last page: the end card — THE END with
+ * 〔次の本〕〔もう一度〕〔もどる〕; a book waits for its reader, so the next one never opens by itself.
+ * `background`: the library's picture (the maker's own room art once it is painted; the place's picture until then).
+ */
+export function PlutoLibrary({
+  list,
+  maker,
+  name,
+  glow,
+  figure,
+  background = null,
+  autoOpen = true,
+  onBack,
+}: {
+  list: HomeWork[];
+  maker: string;
+  name: string;
+  glow: string;
+  figure: string | null;
+  /** the library's picture (a member's room art); none: the place's own */
+  background?: string | null;
+  /** the first book opens by itself after a moment in front of the lectern */
+  autoOpen?: boolean;
+  onBack: () => void;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const reader = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 390, h: 844 });
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const fit = () => setSize({ w: el.clientWidth || 390, h: el.clientHeight || 844 });
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const k = useStageScale();
+  const [at, setAt] = useState(0);
+  const [mode, setMode] = useState<'library' | 'read'>('library');
+  const [auto, setAuto] = useState(autoOpen);
+  const [page, setPage] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [end, setEnd] = useState(false);
+  const [textAt, setTextAt] = useState(1);
+  const now = list[Math.min(at, list.length - 1)];
+  const book = useMemo(() => bookOf(now), [now]);
+  const cover = coverOfBook(book.pages, now.thumbUrl);
+  const title = book.title || now.title || '本';
+  const L = libraryLayout(size.w, size.h, list.length > 1 ? 124 : 0, k);
+  const portrait = L.orient === 'portrait';
+  const spreads = useMemo(() => (portrait ? null : spreadsOf(book.pages)), [portrait, book.pages]);
+
+  const open = (i?: number) => {
+    setAuto(false);
+    if (i !== undefined && i !== at) {
+      setAt(i);
+      setPage(0);
+    }
+    setEnd(false);
+    setMode('read');
+  };
+  const toLibrary = useCallback(() => {
+    setEnd(false);
+    setMode('library');
+  }, []);
+  const next = at + 1 < list.length ? () => {
+    setAt(at + 1);
+    setPage(0);
+    setDir(1);
+    setEnd(false);
+    setMode('read');
+  } : null;
+
+  // the first book opens by itself after a moment in front of the lectern
+  useEffect(() => {
+    if (!auto || mode !== 'library') return;
+    const t = setTimeout(() => {
+      setAuto(false);
+      setMode('read');
+    }, OPEN_FIRST_MS);
+    return () => clearTimeout(t);
+  }, [auto, mode]);
+
+  const go = (d: 1 | -1) => {
+    if (end) {
+      if (d === -1) setEnd(false);
+      return;
+    }
+    const n = turn(book.pages.length, spreads, page, d);
+    if (n === null) {
+      if (d === 1) setEnd(true);
+      return;
+    }
+    setDir(d);
+    setPage(n);
+  };
+
+  useFullscreen(reader, mode === 'read', toLibrary);
+  const chrome = useChrome();
+  const readG = useGestures({ onTap: chrome.show, onNext: () => go(1), onPrev: () => go(-1), onClose: toLibrary, onCheer: () => undefined, onZoom: (z) => setTextAt((i) => bookTextStep(i, z)) }, { off: mode !== 'read' || end });
+  const libG = useGestures({ onClose: onBack, onNext: at + 1 < list.length ? () => setAt(at + 1) : undefined, onPrev: at > 0 ? () => setAt(at - 1) : undefined, onCheer: () => undefined }, { off: mode === 'read' });
+  usePlaceAmbience(STAGE.pluto.ambience, mode === 'library' || end, null);
+
+  const fs = readingSize(BOOK_TEXT_SIZES[textAt], !portrait, k);
+  const bar = 'calc(env(safe-area-inset-top, 0px) + 10px)';
+  const bg = background || PLACES.pluto.bg;
+  const d = L.stand.w;
+  const p = book.pages[Math.min(page, book.pages.length - 1)];
+  const spread = spreads ? spreads[spreadOfPage(spreads, page)] : null;
+  const pageLabel = spreads && spread ? `${spread.pages.map((x) => x + 1).join('–')} / ${book.pages.length}` : `${page + 1} / ${book.pages.length}`;
+
+  const shelf = list.length > 1 && (
+    <div className="flex gap-3 overflow-x-auto px-1 pb-1" style={{ maskImage: 'linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent)' }} data-testid="library-shelf">
+      {list.map((w, i) => {
+        const b = bookOf(w);
+        const c = coverOfBook(b.pages, w.thumbUrl);
+        return (
+          <button
+            key={w.id}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setAt(i);
+              setPage(0);
+            }}
+            className="flex w-[66px] shrink-0 flex-col items-center gap-1"
+            aria-label={b.title || w.title || '本'}
+            data-testid="library-book"
+          >
+            <span className="relative block h-[84px] w-[60px] overflow-hidden rounded-[4px] bg-[#1e2a5a] bg-cover bg-center" style={{ backgroundImage: c ? `url(${c})` : undefined, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : '0 2px 6px rgba(0,0,0,.4)' }}>
+              <i aria-hidden className="absolute inset-y-0 left-0 block w-[6px]" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,.45), transparent)' }} />
+              {!c && <span className="absolute inset-1 flex items-center justify-center text-center text-[9px] font-black text-amber-100">{b.title || w.title || '本'}</span>}
+            </span>
+            <FitText text={b.title || w.title || '本'} max={10} min={8} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  /** one side of the open book */
+  const side = (s: Side, key: string) => {
+    if (s.kind === 'pic')
+      return (
+        <div key={key} className="relative min-h-0 flex-1 overflow-hidden" data-testid="book-side-pic">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain p-[4%]" />
+        </div>
+      );
+    if (s.kind === 'blank') return <div key={key} className="min-h-0 flex-1" />;
+    return <PageText key={key} text={book.pages[s.page]?.text ?? ''} size={fs} />;
+  };
+
+  return (
+    <div ref={root} className="absolute inset-0 overflow-hidden text-white" data-testid="library" data-mode={mode} data-orient={L.orient}>
+      <style>{LIBRARY_CSS}</style>
+      {/* ---- the library: the lectern, the panel, the shelf ---- */}
+      <div className="absolute inset-0 touch-manipulation" {...libG.bind}>
+        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${bg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#0a1430' }} data-testid="library-bg" data-bg={bg} />
+        <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at ${portrait ? '50% 36%' : '28% 52%'}, ${tint(glow, 0.2)}, transparent 60%), linear-gradient(rgba(6,10,32,.5), rgba(6,10,32,.1) 35%, rgba(6,10,32,.7))` }} />
+        {FLAKES.map((f, i) => (
+          <i key={i} aria-hidden className="pointer-events-none absolute top-0 block rounded-full bg-white/80" style={{ left: `${f.x}%`, width: f.s, height: f.s, boxShadow: '0 0 6px rgba(255,255,255,.8)', animation: `libSnow ${f.d}s ${f.delay}s linear infinite` }} />
+        ))}
+        <div className="absolute inset-x-0 z-[10] flex items-center gap-2 px-3" style={{ top: bar }}>
+          <button
+            type="button"
+            className="shrink-0 rounded-full px-4 py-2 text-[13px] text-white"
+            style={{ minHeight: 44, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.1em', background: 'rgba(255,255,255,.08)', border: `1px solid ${tint(glow, 0.55)}`, boxShadow: `0 0 12px ${tint(glow, 0.3)}`, backdropFilter: 'blur(8px)' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onBack();
+            }}
+            data-testid="place-back"
+          >
+            ← もどる
+          </button>
+          <div className="min-w-0 flex-1 pr-14 text-center">
+            <FitText text={name} max={16} min={11} className="block text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glow}, 0 1px 4px #000` }} testId="library-name" />
+          </div>
+        </div>
+        {/* the lectern: the book glowing in its gold frame (never black) */}
+        <button
+          type="button"
+          className="absolute overflow-hidden rounded-[18px]"
+          style={{ left: L.stand.x, top: L.stand.y, width: d, height: d, boxShadow: `0 0 0 5px #1e2a5a, 0 0 0 7px ${GOLD}, 0 0 ${d * 0.12}px ${tint(glow, 0.6)}, 0 18px 40px rgba(0,0,0,.6)`, animation: 'libIn .5s both' }}
+          onClick={(e) => {
+            e.stopPropagation();
+            open();
+          }}
+          aria-label={`${title}をよむ`}
+          data-testid="library-stand"
+        >
+          <IdleScreen size={d} jacket={cover} title={title} glow={glow} planet="pluto" beam={false} testId="library" />
+          {auto && <i className="pointer-events-none absolute inset-0 block rounded-[inherit]" style={{ border: `3px solid ${glow}`, animation: 'libRing 1.1s ease-out infinite' }} />}
+        </button>
+        {/* the panel: upright under the lectern; sideways beside it */}
+        <div className={`absolute flex flex-col gap-2.5 ${portrait ? 'items-center' : 'items-start justify-center'}`} style={{ left: L.panel.x, top: L.panel.y, width: L.panel.w, height: portrait ? undefined : L.panel.h }} data-testid="library-panel">
+          <span className="tracking-[0.3em] text-white/70" style={{ fontSize: 11 * k, fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
+            {maker} の本
+          </span>
+          <FitText text={title} max={(portrait ? 20 : 26) * k} min={13} className={`block w-full ${portrait ? 'text-center' : ''}`} style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.04em', textShadow: `0 0 14px ${tint(glow, 0.7)}, 0 1px 4px #000` }} testId="library-title" />
+          <GlowPill label={auto ? 'まもなくひらく' : 'よむ'} color={glow} icon={<PillGlyph kind="book" />} onPress={() => open()} testId="library-read" />
+          {!portrait && shelf}
+        </div>
+        {libG.hearts}
+        {portrait && shelf && (
+          <div className="absolute inset-x-0 bottom-0 z-[5] px-4" style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}>
+            {shelf}
+          </div>
+        )}
+      </div>
+
+      {/* ---- the book over the whole screen ---- */}
+      {mode === 'read' && (
+        <div ref={reader} className="absolute inset-0 z-[40] touch-manipulation overflow-hidden bg-[#0a1430]" style={{ animation: 'libIn .35s both' }} {...readG.bind} data-testid="book-reader" data-page={page + 1} data-pages={book.pages.length} data-spread={spreads ? 'two' : 'one'}>
+          <BlurFill src={cover || bg} />
+          <i aria-hidden className="absolute inset-0 block" style={{ background: `radial-gradient(circle at 50% 50%, ${tint(glow, 0.18)}, rgba(6,10,32,.82) 75%)` }} />
+          <div
+            key={`${now.id}-${spread ? spreadOfPage(spreads!, page) : page}`}
+            className={`absolute flex overflow-hidden rounded-[12px] ${spreads ? 'flex-row' : 'flex-col'}`}
+            style={{
+              top: 'calc(env(safe-area-inset-top, 0px) + 16px)',
+              bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)',
+              left: 'calc(env(safe-area-inset-left, 0px) + 12px)',
+              right: 'calc(env(safe-area-inset-right, 0px) + 12px)',
+              margin: 'auto',
+              maxWidth: spreads ? Math.min(size.w - 24, (size.h - 32) * 1.6) : pageBox(size.w, size.h).w,
+              maxHeight: spreads ? undefined : pageBox(size.w, size.h).h,
+              background: PAPER,
+              boxShadow: `0 0 0 5px #1e2a5a, 0 0 0 7px ${GOLD}, 0 0 ${Math.min(size.w, size.h) * 0.08}px ${tint(glow, 0.5)}, 0 20px 50px rgba(0,0,0,.6)`,
+              animation: `${dir === 1 ? 'pageNext' : 'pagePrev'} .42s cubic-bezier(.2,.7,.2,1) both`,
+            }}
+            data-testid="book-page"
+          >
+            {spreads && spread ? (
+              <>
+                {side(spread.left, 'l')}
+                <i aria-hidden className="block w-[18px] shrink-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0), rgba(60,40,10,.28) 45%, rgba(60,40,10,.28) 55%, rgba(0,0,0,0))' }} />
+                {side(spread.right, 'r')}
+              </>
+            ) : (
+              <>
+                <div className="shrink-0 truncate border-b px-4 py-2 text-center text-[15px]" style={{ borderColor: `${GOLD}99`, color: INK, fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.06em', opacity: chrome.shown ? 0 : 1, transition: 'opacity .2s' }} data-testid="book-title">
+                  {title}
+                </div>
+                {p.pic && (
+                  <div className="relative shrink-0 overflow-hidden" style={{ height: p.text ? '46%' : '86%' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.pic} alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain p-[3%]" />
+                  </div>
+                )}
+                {p.text ? side({ kind: 'text', page }, 't') : <div className="flex-1" />}
+              </>
+            )}
+            <i aria-hidden className="pointer-events-none absolute inset-0 block" style={{ background: `linear-gradient(${dir === 1 ? '90deg' : '270deg'}, rgba(0,0,0,.35), transparent 40%)`, animation: 'pageShade .42s ease-out both' }} />
+            <span className="pointer-events-none absolute bottom-1.5 right-3 text-[11px] tabular-nums" style={{ color: `${INK}aa`, fontFamily: MAGIC_SERIF, fontWeight: 700 }} data-testid="book-count">
+              {pageLabel}
+            </span>
+          </div>
+          {/* a cast member reads their own book aloud, page by page */}
+          {p.voice && !end && <audio key={`${now.id}-${page}`} src={p.voice} autoPlay />}
+          {readG.hearts}
+          {chrome.shown && !end && (
+            <FullscreenChrome title={title} maker={maker} glow={glow} blocked={false} onBack={toLibrary} onPlay={() => undefined} testId="book">
+              <div className="flex items-center gap-4" data-testid="book-controls">
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[13px] font-black" onClick={() => setTextAt((i) => bookTextStep(i, 'in'))} aria-label="文字を小さく" data-testid="book-smaller">
+                  Aa
+                </button>
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 disabled:opacity-30" disabled={page === 0} onClick={() => go(-1)} aria-label="前のページ" data-testid="book-prev">
+                  <span className="block rotate-180">
+                    <NextIcon size={16} />
+                  </span>
+                </button>
+                <span className="min-w-[64px] text-center text-[13px] tabular-nums" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700 }}>
+                  {pageLabel}
+                </span>
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10" onClick={() => go(1)} aria-label="次のページ" data-testid="book-next">
+                  <NextIcon size={16} />
+                </button>
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[17px] font-black" onClick={() => setTextAt((i) => bookTextStep(i, 'out'))} aria-label="文字を大きく" data-testid="book-bigger">
+                  Aa
+                </button>
+              </div>
+            </FullscreenChrome>
+          )}
+          <GestureHint id="pluto-read" text="左右でページをめくる・タップで操作・2本指で文字の大きさ" compact />
+          {end && (
+            <EndCard
+              planet="pluto"
+              testId="book-end"
+              auto={false}
+              icon={figure}
+              maker={maker}
+              title={title}
+              jacket={cover}
+              glow={glow}
+              onAgain={() => {
+                setPage(0);
+                setDir(1);
+                setEnd(false);
+              }}
+              onNext={next}
+              onVisit={null}
+              onBack={toLibrary}
+            />
+          )}
+        </div>
+      )}
+      {(() => {
+        const nx = list[at + 1];
+        return <Preload src={nx ? coverOfBook(bookOf(nx).pages, nx.thumbUrl) : null} kind="image" testId="library-preload" />;
+      })()}
+    </div>
+  );
+}
