@@ -42112,69 +42112,12 @@
       "always": false,
       "refs": [
         "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
         "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-est-gate.jpg"
       ],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT at night: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; the huge drill foot and the gatling MUST be clearly visible) standing in front of the grand wooden gate of her estate exactly as the reference, full body, front view, cool confident pose; a small smartphone on a little tripod in the foreground filming her. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-g02-bust",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-mv-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/d/bg-est-pond-night.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse and a huge diamond necklace) at blue-hour night by her huge garden koi pond, the long lit wooden mansion and its reflections blurred behind her, chin raised, deadpan and cool. Nobody else in the frame. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-g03-low",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-mv-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/d/bg-est-garden-dusk.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame, LOW ANGLE looking up at her: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse and a huge diamond necklace) looking down into the camera, blazing red maple leaves and a sculpted pine against the dusk sky behind her head. Nobody else in the frame. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-g04-bridge",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-mv-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/d/bg-est-bridge.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame, THREE-QUARTER VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse and a huge diamond necklace) standing on the small arched red bridge over the koi pond at dusk, maples blurred behind, wind in her hair, cool. Nobody else in the frame. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT at night: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; her RIGHT leg ends below the knee in the huge drill INSTEAD of a foot, exactly like the woman in the SECOND reference; only ONE sneaker, on the left foot) standing in front of the grand wooden gate of her estate exactly as the reference, full body, front view, cool confident pose; a small smartphone on a little tripod in the foreground filming her. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/op3-g05-engawa",
@@ -42188,12 +42131,12 @@
       "always": false,
       "refs": [
         "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
         "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-est-engawa.jpg"
       ],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; the huge drill foot and the gatling MUST be clearly visible) sitting on a low stool on the wide wooden veranda of her mansion at dusk, legs crossed with the huge drill foot pointing forward, the gatling resting on her knee, the koi pond garden behind her, cool deadpan pose. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; her RIGHT leg ends below the knee in the huge drill INSTEAD of a foot, exactly like the woman in the SECOND reference; only ONE sneaker, on the left foot) sitting on a low stool on the wide wooden veranda of her mansion at dusk, legs crossed with the huge drill foot pointing forward, the gatling resting on her knee, the koi pond garden behind her, cool deadpan pose. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/op3-g06-stones",
@@ -42207,12 +42150,12 @@
       "always": false,
       "refs": [
         "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
         "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-est-pond-night.jpg"
       ],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW, slightly low: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; the huge drill foot and the gatling MUST be clearly visible) walking toward the camera across stepping stones beside the koi pond at night, the drill foot mid-step, garden spotlights, the lit mansion behind. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW, slightly low: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; her RIGHT leg ends below the knee in the huge drill INSTEAD of a foot, exactly like the woman in the SECOND reference; only ONE sneaker, on the left foot) walking toward the camera across stepping stones beside the koi pond at night, the drill foot mid-step, garden spotlights, the lit mansion behind. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/op3-g07-snow",
@@ -42226,12 +42169,12 @@
       "always": false,
       "refs": [
         "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
         "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-est-snow.jpg"
       ],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT on a snowy night in her estate garden exactly as the reference: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; the huge drill foot and the gatling MUST be clearly visible) standing by a glowing stone lantern near the snowy koi pond, full body, snow falling, cool pose. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT on a snowy night in her estate garden exactly as the reference: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; her RIGHT leg ends below the knee in the huge drill INSTEAD of a foot, exactly like the woman in the SECOND reference; only ONE sneaker, on the left foot) standing by a glowing stone lantern near the snowy koi pond, full body, snow falling, cool pose. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/op3-g08-bench",
@@ -42245,31 +42188,12 @@
       "always": false,
       "refs": [
         "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
         "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-est-teahouse.jpg"
       ],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; the huge drill foot and the gatling MUST be clearly visible) sitting elegantly on the red felt bench under the red paper parasol beside the small wooden tea house in bright summer light, legs crossed, drill foot forward, cool calm. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-g09-parasol",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-mv-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/d/bg-est-teahouse.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse and a huge diamond necklace) under a red paper parasol in a deep green garden, red light filtering onto her face, a slight knowing smile. Nobody else in the frame. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; her RIGHT leg ends below the knee in the huge drill INSTEAD of a foot, exactly like the woman in the SECOND reference; only ONE sneaker, on the left foot) sitting elegantly on the red felt bench under the red paper parasol beside the small wooden tea house in bright summer light, legs crossed, drill foot forward, cool calm. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/op3-g10-rock",
@@ -42283,29 +42207,12 @@
       "always": false,
       "refs": [
         "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
         "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-est-garden-dusk.jpg"
       ],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; the huge drill foot and the gatling MUST be clearly visible) sitting on a big mossy rock at the edge of the koi pond at dusk, the huge drill foot dangling above the water, many koi gathering below, the gatling sprinkling a little fish food onto the water, relaxed and cool. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-g11-necklace",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-mikie-mv-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP of a woman's chest: a huge sparkling diamond necklace over a pink satin blouse, the lapels of a black blazer covered in rhinestones and crystals, warm garden light. Face out of frame, no hands. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; her RIGHT leg ends below the knee in the huge drill INSTEAD of a foot, exactly like the woman in the SECOND reference; only ONE sneaker, on the left foot) sitting on a big mossy rock at the edge of the koi pond at dusk, the huge drill foot dangling above the water, many koi gathering below, the gatling sprinkling a little fish food onto the water, relaxed and cool. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     },
     {
       "id": "mikiemv/d/op3-g12-party",
@@ -42319,222 +42226,23 @@
       "always": false,
       "refs": [
         "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
         "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
         "design/mv-art/out/mikiemv/d/bg-est-pond-night.jpg"
       ],
       "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW, dynamic: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; the huge drill foot and the gatling MUST be clearly visible) striking a bold party pose on the veranda at night, the gatling raised high, paper lanterns glowing over the koi pond garden, confetti and sparkles in the air. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-b1-calendar",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-mv.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT in a bright tatami room of the mansion in the morning, sunlight through shoji: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; the huge drill foot and the gatling MUST be clearly visible) standing frozen in front of a plain wall calendar, leaning in close, mouth open in shock, sunglasses slipping down her nose. The calendar is a blank grid with one day circled in red, no numbers, no letters. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-b2-blazer",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/bg-est-engawa.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT, dynamic: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) rushing along the wooden veranda in the morning, swinging an open navy school blazer onto her shoulders mid-run over a pink blouse, panicked face, the koi pond garden flashing past behind her, bright early-morning sunlight, crisp long shadows, fresh blue sky. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-b3-out",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/bg-est-gate.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) bursting out through the open grand wooden gate of her estate in full sprint, the drill foot kicking up dust, panicked, bright early-morning sunlight, crisp long shadows, fresh blue sky, the quiet town lane ahead. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c1-run",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM-WIDE SHOT, FRONT VIEW, dynamic: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) sprinting toward the camera down a narrow residential street in an ordinary quiet Japanese suburban town, neither big city nor countryside: two-storey houses with tiled roofs, narrow asphalt streets, concrete block walls, telephone poles and tangled power lines, with YUI (17-year-old girl, brown ponytail, in school uniform: navy blazer, beige cardigan, white shirt, red ribbon; exactly as her reference sheet) running on her left and FRIEND A (short black bob, lively, school uniform) running on her right, all three mid-stride, panicked grins, bright early-morning sunlight, crisp long shadows, fresh blue sky. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c2-pack",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2048,
-      "h": 2048,
-      "size": [
-        1440,
-        1440
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-friends.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT, FRONT VIEW, dynamic: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) sprinting in the centre down a town street of an ordinary quiet Japanese suburban town, neither big city nor countryside: two-storey houses with tiled roofs, narrow asphalt streets, concrete block walls, telephone poles and tangled power lines, with four high-school girls in navy blazers and plaid skirts sprinting alongside her, two on each side, each girl different (ponytail, short bob, long straight hair, twin braids), schoolbags flying, bright early-morning sunlight, crisp long shadows, fresh blue sky. Everyone except MIKIE has normal hands and feet. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c3-crossing",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2048,
-      "h": 2048,
-      "size": [
-        1440,
-        1440
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-friends.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SIDE VIEW TRACKING SHOT, everyone in profile running to the RIGHT: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) sprinting past a small railroad crossing with its gate raised, two high-school girls in navy blazers, white shirts, red ribbons and grey plaid skirts running beside her, one on each side, motion blur on the background, bright early-morning sunlight, crisp long shadows, fresh blue sky. Everyone except MIKIE has normal hands and feet. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c5-kids",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2048,
-      "h": 2048,
-      "size": [
-        1440,
-        1440
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM-WIDE SHOT on a town sidewalk in the morning: three small elementary-school children with randoseru backpacks are blown sideways, hair and clothes whipping, mouths open, as MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) and two high-school girls in navy blazers, white shirts, red ribbons and grey plaid skirts running beside her, one on each side whoosh past in a blur of speed lines. Everyone except MIKIE has normal hands and feet. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c6-aerial",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2048,
-      "h": 2048,
-      "size": [
-        1440,
-        1440
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. HIGH AERIAL SHOT looking down at a town crossroads with a zebra crossing in an ordinary quiet Japanese suburban town, neither big city nor countryside: two-storey houses with tiled roofs, narrow asphalt streets, concrete block walls, telephone poles and tangled power lines in the morning: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) leading four running high-school girls across the crosswalk, long morning shadows, a school building with a ground visible at the end of the road. Everyone except MIKIE has normal hands and feet. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c7-gate",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/bg-gate.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, dynamic: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) sliding through the school gate just as a male teacher in a tracksuit pushes the sliding gate closed, the drill foot skidding and sparking on the ground, two high-school girls in navy blazers, white shirts, red ribbons and grey plaid skirts running beside her, one on each side squeezing in just behind her, bright early-morning sunlight, crisp long shadows, fresh blue sky. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c8-arms",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/bg-gate.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW, slightly low angle: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet) standing triumphantly in front of the school gate with her arms folded across her chest, the chrome hook and the gatling crossed in front of her, the drill foot planted, a confident smirk, two high-school girls in navy blazers, white shirts, red ribbons and grey plaid skirts standing behind her on each side, panting and cheering, cherry trees, bright early-morning sunlight, crisp long shadows, fresh blue sky. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/d/op3-c4-bust",
-      "model": "runware:400@4",
-      "w": 1024,
-      "h": 1024,
-      "size": [
-        1024,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg"
-      ],
-      "maxRefs": 4,
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. BUST-UP, head and shoulders filling the frame, FRONT VIEW, running: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace) sprinting toward the camera with fierce determination, hair streaming back, speed lines; her arms are OUT OF FRAME below the bottom edge; two schoolgirls blurred behind her on both sides, bright early-morning sunlight, crisp long shadows, fresh blue sky. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. FULL BODY, FRONT VIEW, dynamic: MIKIE (65-year-old Japanese woman, face exactly as the woman in the FIRST reference photo but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, wearing her music-video outfit: a black blazer covered in sparkling rhinestones and crystals, a pink satin blouse, a huge diamond necklace, a black mini skirt with pink rose print; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; her RIGHT leg ends below the knee in the huge drill INSTEAD of a foot, exactly like the woman in the SECOND reference; only ONE sneaker, on the left foot) striking a bold party pose on the veranda at night, the gatling raised high, paper lanterns glowing over the koi pond garden, confetti and sparkles in the air. No signboards, no letters, no logos anywhere. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/op3-g01-gate",
+    "mikiemv/d/op3-g05-engawa",
+    "mikiemv/d/op3-g06-stones",
+    "mikiemv/d/op3-g07-snow",
+    "mikiemv/d/op3-g08-bench",
+    "mikiemv/d/op3-g10-rock",
+    "mikiemv/d/op3-g12-party"
+  ],
   "only": [
     "mikiemv/d/op3-g01-gate",
     "mikiemv/d/op3-g05-engawa",
@@ -42542,7 +42250,6 @@
     "mikiemv/d/op3-g07-snow",
     "mikiemv/d/op3-g08-bench",
     "mikiemv/d/op3-g10-rock",
-    "mikiemv/d/op3-g12-party",
-    "mikiemv/d/op3-c4-bust"
+    "mikiemv/d/op3-g12-party"
   ]
 }
