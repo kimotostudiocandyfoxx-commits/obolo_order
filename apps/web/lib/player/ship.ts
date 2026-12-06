@@ -96,14 +96,14 @@ export const scenePicture = (ship: string) => `${SHIP_DIR}/sea/sea-${ship}.jpg`;
 export const castScenePicture = (key: string) => `${SHIP_DIR}/sea/cast-${key}.webp`;
 
 /** a person's scene: a resident's own; a member's own painted scene of their look, else their assigned scene empty */
-export function sceneOf(personId: string, author: Pick<HomeWork["author"], "ship"> | null | undefined, work?: Pick<HomeWork, "id" | "author"> | null): SceneLook {
+export function sceneOf(personId: string, author: (Pick<HomeWork["author"], "ship"> & { shipColour?: string | null }) | null | undefined, work?: Pick<HomeWork, "id" | "author"> | null): SceneLook {
   const c = (work ? castOfWork(work as HomeWork)?.cast : undefined) ?? (isCastPerson(personId) ? castByKey(personId.slice(5)) : undefined);
   const key = c?.key ?? (isCastPerson(personId) ? personId.slice(5) : null);
   if (key && CAST_SCENES[key]) {
     const ship = CAST_SCENES[key];
     return { ship, src: castScenePicture(key), painted: true, ...shipSceneOf(ship) };
   }
-  const ship = author?.ship?.ship && SHIP_SCENES[author.ship.ship] ? author.ship.ship : shipOfLook(personId, null);
+  const ship = author?.ship?.ship && SHIP_SCENES[author.ship.ship] ? author.ship.ship : shipOfLook(personId, null, author?.shipColour);
   const url = author?.ship?.ship === ship ? author.ship.url : null;
   return { ship, src: url ?? scenePicture(ship), painted: !!url, ...shipSceneOf(ship) };
 }
@@ -151,7 +151,7 @@ export const castMiniPicture = (key: string) => `${SHIP_DIR}/mini/cast-${key}.we
  * a person's home mini: a resident's own (painted once); a member's own painted mini of their look (the feed's
  * author.mini), else the empty mini of their player ship — the ship the same as their scene in the song player
  */
-export function miniLookOf(personId: string, author: Pick<HomeWork["author"], "ship" | "mini"> | null | undefined, work?: Pick<HomeWork, "id" | "author"> | null): MiniLook {
+export function miniLookOf(personId: string, author: (Pick<HomeWork["author"], "ship" | "mini"> & { shipColour?: string | null }) | null | undefined, work?: Pick<HomeWork, "id" | "author"> | null): MiniLook {
   const c = (work ? castOfWork(work as HomeWork)?.cast : undefined) ?? (isCastPerson(personId) ? castByKey(personId.slice(5)) : undefined);
   const key = c?.key ?? (isCastPerson(personId) ? personId.slice(5) : null);
   if (key && CAST_SCENES[key]) {
@@ -159,7 +159,7 @@ export function miniLookOf(personId: string, author: Pick<HomeWork["author"], "s
     return { ship, src: castMiniPicture(key), painted: true, colour: shipSceneOf(ship).glow };
   }
   const pick = [author?.ship?.ship, author?.mini?.ship].find((x): x is string => !!x && !!SHIP_SCENES[x]);
-  const ship = pick ?? shipOfLook(personId, null);
+  const ship = pick ?? shipOfLook(personId, null, author?.shipColour);
   const url = author?.mini?.ship === ship ? author.mini.url : null;
   return { ship, src: url ?? miniPicture(ship), painted: !!url, colour: shipSceneOf(ship).glow };
 }
