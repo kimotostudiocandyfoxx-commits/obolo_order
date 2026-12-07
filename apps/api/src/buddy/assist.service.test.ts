@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AssistBrain } from '@obolo/ai';
+import { callOfJson, LlmAssistBrain, type AssistBrain } from '@obolo/ai';
 import { BatiAssistBody } from '@obolo/shared';
 import { AssistService } from './assist.service';
 
@@ -55,5 +55,13 @@ describe('AssistService (phase 1)', () => {
     expect((await new AssistService(cfg, kvOf(), dbOf(), null).assist('u1', body('どっか連れてって'))).act).toEqual({ kind: 'cannot', later: true });
     const bad: AssistBrain = { pick: async () => { throw new Error('down'); } };
     expect((await new AssistService(cfg, kvOf(), dbOf(), bad).assist('u1', body('どっか連れてって'))).act).toEqual({ kind: 'ask', choices: [] });
+  });
+
+  it('without the Claude key: the ordinary chain answers as JSON, checked the same way', async () => {
+    expect(callOfJson('```json\n{"name":"go","input":{"planet":"mercury"}}\n```')).toEqual({ name: 'go', input: { planet: 'mercury' } });
+    expect(callOfJson('no json')).toBeNull();
+    const llm = { name: 'gemini', chat: async () => '{"name":"open_profile","input":{"person":"三木家ドリル"}}' } as never;
+    const s = new AssistService(cfg, kvOf(), dbOf(), new LlmAssistBrain(llm));
+    expect((await s.assist('u1', body('三木家ドリルのプロフ'))).act).toEqual({ kind: 'profile', person: { id: 'c-mikie', name: 'MIKIE⭐︎DRILL' } });
   });
 });

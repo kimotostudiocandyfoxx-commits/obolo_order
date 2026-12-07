@@ -8,17 +8,18 @@
  *                                                             the words) and every phase-1 request our rules don't answer
  *   npx tsx scripts/bati-assist-eval.ts score <picks.jsonl>  the job's picks → docs/bati-assistant/fixtures.json (the CI
  *                                                             test replays them) and docs/bati-assistant/eval-report.md
- *   ANTHROPIC_API_KEY=… npx tsx scripts/bati-assist-eval.ts live [max-yen=10]   all in one, where the key is at hand
+ *   ANTHROPIC_API_KEY=… (or GEMINI_API_KEY=…) npx tsx scripts/bati-assist-eval.ts live [max-yen=10]   all in one
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { assistParams, assistUserText, ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, setCostSink } from '@obolo/ai';
+import { assistParams, assistUserText, ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, createLlm, LlmAssistBrain, setCostSink, type AssistBrain } from '@obolo/ai';
 import { claudeCostUsd, ruleAct } from '@obolo/shared';
 import { ctxOf, phase1, runEval, type Fixture, type Utterance } from '../src/buddy/assist-eval';
 
 const YEN_PER_USD = 160;
 const docs = join(__dirname, '../../../docs/bati-assistant');
-const model = process.env.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL;
+// the Claude key when it is at hand; else the ordinary chain (Gemini), as the API does without it
+const model = process.env.ANTHROPIC_API_KEY ? process.env.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL : `chain:${process.env.GEMINI_MODEL || 'gemini-flash-lite-latest'}`;
 const all = (JSON.parse(readFileSync(join(docs, 'intents.json'), 'utf8')) as { utterances: Utterance[] }).utterances;
 
 function report(res: Awaited<ReturnType<typeof runEval>>, yen: number, maxYen: number | null) {
@@ -79,11 +80,12 @@ async function main() {
   }
   // live, in one process (a machine with the key)
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) throw new Error('ANTHROPIC_API_KEY is not set');
+  const gemini = process.env.GEMINI_API_KEY;
+  if (!key && !gemini) throw new Error('neither ANTHROPIC_API_KEY nor GEMINI_API_KEY is set');
   const maxYen = Number(arg ?? 10);
   let yen = 0;
   setCostSink((e) => void (yen += (e.usd ?? 0) * YEN_PER_USD));
-  const brain = new ClaudeAssistBrain(key, model);
+  const brain: AssistBrain = key ? new ClaudeAssistBrain(key, model) : new LlmAssistBrain(createLlm({ geminiApiKey: gemini, geminiModel: process.env.GEMINI_MODEL }));
   const fixtures: Fixture[] = [];
   for (const u of phase1(all)) {
     if (ruleAct(u.said) || yen >= maxYen) continue;

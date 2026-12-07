@@ -2,9 +2,9 @@ name: Bati assist eval
 
 # Client 2026-12-07 (バティに話すだけで, phase 1): the {bati} button's accuracy on the phase-1 requests of
 # docs/bati-assistant/intents.json with the real model (Claude Haiku 5.5, exactly as the API asks it), timed and capped
-# (max_yen, default ¥10; about ¥0.03 a request). The Claude key is the API runtime's only, so the calls run in a one-off
-# Cloud Run job with the API's service account (as Planets backfill does); apps/api/scripts/bati-assist-eval.ts prepares
-# the requests and scores the picks into docs/bati-assistant/fixtures.json (replayed by CI) and eval-report.md.
+# (max_yen, default ¥10; about ¥0.03 a request) — or, while the Claude key is not stored, with the ordinary chain
+# (Gemini) the API then uses. apps/api/scripts/bati-assist-eval.ts saves the picks (docs/bati-assistant/fixtures.json,
+# replayed by CI) and the report (docs/bati-assistant/eval-report.md) on this branch.
 on:
   workflow_dispatch:
     inputs:
@@ -24,7 +24,6 @@ env:
   REGION: asia-northeast1
   WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
   DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
-  RUNTIME_SA: ${{ vars.GCP_RUNTIME_SA || format('obolo-api-runtime@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
 
 jobs:
   eval:
@@ -52,56 +51,17 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --filter @obolo/shared build
           pnpm --filter @obolo/ai build
-      - name: Prepare the requests
+      - name: Ask the model
         working-directory: apps/api
-        run: npx --yes tsx@4.19.2 scripts/bati-assist-eval.ts prepare "$RUNNER_TEMP/req.json"
-      - name: Ask the model (a one-off Cloud Run job with the API's key)
-        env:
-          MAX_YEN: ${{ inputs.max_yen || '10' }}
         run: |
-          IMAGE=$(gcloud run services describe obolo-api --region "$REGION" --format='value(spec.template.spec.containers[0].image)')
-          cat > script.mjs <<'JS'
-          import { gunzipSync } from 'node:zlib';
-          const { template, items } = JSON.parse(gunzipSync(Buffer.from(process.env.REQ_GZ, 'base64')).toString('utf8'));
-          // Haiku 5.5 per million tokens (USD, the app's table packages/shared manaPrice CLAUDE_PRICES) — only to stop at the cap
-          const P = { in: 0.1, out: 0.5, cw: 0.125, cr: 0.01 };
-          const cap = Number(process.env.MAX_YEN || 10);
-          let yen = 0;
-          for (const it of items) {
-            if (yen >= cap) { console.log('CAP ' + yen.toFixed(3)); break; }
-            const t0 = Date.now();
-            const r = await fetch('https://api.anthropic.com/v1/messages', {
-              method: 'POST',
-              headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-              body: JSON.stringify({ ...template, messages: [{ role: 'user', content: it.user }] }),
-            });
-            const ms = Date.now() - t0;
-            const j = await r.json().catch(() => null);
-            if (!r.ok || !j) { console.log('FAILED ' + r.status + ' ' + JSON.stringify(j).slice(0, 400)); continue; }
-            const u = j.usage || {};
-            yen += ((u.input_tokens || 0) * P.in + (u.output_tokens || 0) * P.out + (u.cache_creation_input_tokens || 0) * P.cw + (u.cache_read_input_tokens || 0) * P.cr) / 1e6 * 160;
-            const use = (j.content || []).find((b) => b.type === 'tool_use');
-            console.log('PICK ' + JSON.stringify({ said: it.said, call: use ? { name: use.name, input: use.input } : null, ms, usage: u }));
-          }
-          console.log('DONE ' + yen.toFixed(3));
-          JS
-          SCRIPT=$(base64 -w0 script.mjs)
-          REQ=$(gzip -9c "$RUNNER_TEMP/req.json" | base64 -w0)
-          gcloud run jobs deploy obolo-bati-assist-eval --region "$REGION" --image "$IMAGE" --service-account "$RUNTIME_SA" \
-            --set-secrets ANTHROPIC_API_KEY=obolo-anthropic-api-key:latest \
-            --set-env-vars "^##^MAX_YEN=$MAX_YEN##REQ_GZ=$REQ##SCRIPT_B64=$SCRIPT" \
-            --command node --args "^##^--input-type=module##-e##await import('data:text/javascript;base64,' + process.env.SCRIPT_B64)" \
-            --memory 512Mi --task-timeout 900 --max-retries 0 --quiet
-          gcloud run jobs execute obolo-bati-assist-eval --region "$REGION" --wait || true
-          EXEC=$(gcloud run jobs executions list --job obolo-bati-assist-eval --region "$REGION" --limit 1 --format='value(metadata.name)')
-          sleep 20
-          gcloud logging read "resource.type=cloud_run_job AND resource.labels.job_name=obolo-bati-assist-eval AND labels.\"run.googleapis.com/execution_name\"=\"$EXEC\"" \
-            --order=asc --limit=1000 --format='value(textPayload)' > "$RUNNER_TEMP/picks.txt"
-          grep -cE '^PICK ' "$RUNNER_TEMP/picks.txt" || true
-          grep -E '^(FAILED|CAP|DONE) ' "$RUNNER_TEMP/picks.txt" | tail -5 || true
-      - name: Score
-        working-directory: apps/api
-        run: npx --yes tsx@4.19.2 scripts/bati-assist-eval.ts score "$RUNNER_TEMP/picks.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          # the Claude key is stored only once CLAUDE_BATI is switched on (deploy-api.yml); until then the API picks with
+          # the ordinary chain (Gemini), and so does this run
+          if gcloud secrets versions access latest --secret=obolo-anthropic-api-key > /dev/null 2>&1; then
+            export ANTHROPIC_API_KEY="$(gcloud secrets versions access latest --secret=obolo-anthropic-api-key)"
+          else
+            export GEMINI_API_KEY="$(gcloud secrets versions access latest --secret=obolo-gemini-api-key)"
+          fi
+          npx --yes tsx@4.19.2 scripts/bati-assist-eval.ts live "${{ inputs.max_yen || '10' }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save to the branch
         if: always()
         run: |

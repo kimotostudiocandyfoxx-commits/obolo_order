@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { PLANET_JA, type AssistPlanet } from '@obolo/shared';
 import { CLAUDE_BUDDY_MODEL } from './claude';
 import { meterClaude } from './meter';
+import type { LlmProvider } from './types';
 
 /**
  * バティに話すだけで (phase 1, docs/bati-assistant/phase0.md): Claude picks ONE action from a fixed list for what the
@@ -183,5 +184,38 @@ export class ClaudeAssistBrain implements AssistBrain {
     meterClaude(this.model, res.usage);
     const use = res.content.find((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use');
     return { call: use ? { name: use.name, input: use.input } : null, ms: Date.now() - t0 };
+  }
+}
+
+/** the same list and rules for a model without tool use (the ordinary chain): the pick written as one JSON object */
+export const ASSIST_SYSTEM_JSON = `${ASSIST_SYSTEM.replace('文章は書かず、必ずツールを1つ呼んでください。', '答えは JSON だけ：{"name": ツールの名前, "input": {…}}。説明の文章は書かない。')}
+
+# ツール（name と input）
+${ASSIST_TOOLS.map((t) => `- ${t.name}: ${t.description} input=${JSON.stringify((t.input_schema as { properties?: unknown }).properties ?? {})}`).join('\n')}`;
+
+/** the first JSON object in a model's answer → a call (null when there is none) */
+export function callOfJson(text: string): { name: string; input: unknown } | null {
+  const m = /\{[\s\S]*\}/.exec(text);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[0]) as { name?: unknown; input?: unknown; tool?: unknown; arguments?: unknown };
+    const name = typeof j.name === 'string' ? j.name : typeof j.tool === 'string' ? j.tool : null;
+    if (!name) return null;
+    return { name, input: (j.input ?? j.arguments ?? {}) as unknown };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The ordinary chain (Gemini Flash-Lite) picking the action, while the Claude key is not stored (production today:
+ * CLAUDE_BATI off) — the same list and rules, answered as JSON; resolveCall checks it exactly as a tool call.
+ */
+export class LlmAssistBrain implements AssistBrain {
+  constructor(private readonly llm: LlmProvider) {}
+  async pick(o: { text: string; here: AssistPlanet | null; viewing: boolean; playing: boolean }): Promise<AssistPick> {
+    const t0 = Date.now();
+    const text = await this.llm.chat({ system: ASSIST_SYSTEM_JSON, history: [{ role: 'user', text: assistUserText(o) }], json: true, temperature: 0, maxOutputTokens: 200 });
+    return { call: callOfJson(text), ms: Date.now() - t0 };
   }
 }
