@@ -71,9 +71,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     colour: '#ff5fa2',
     beat: { src: null, bpm: 128, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'A', scale: 'minor' }, gainDb: -3 },
     voice: 'hype',
-    speed: 1.12,
+    speed: 1.08,
     phraseStep: 0.5,
-    duckDb: -4,
+    duckDb: -2.5,
     synth: 'four',
   },
   {
@@ -92,7 +92,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
       loopBars: 40,
       key: { root: 'D', scale: 'minor' },
       // demo 1 (client): the voices were not on top of the beat — the beat down a little and dipped under each voice
-      gainDb: -5,
+      // demo 3 (client 2026-12-07: 「効果音を足すほどビートと声の音が悪くなる」): measured, the beat sat ~10 dB under the
+      // voices and pumped 3.5 dB with each turn. Now the beat stays near its own level and only dips a little.
+      gainDb: -2,
       downbeat: 4.084,
       loop: { from: 4.084, to: 4.084 + 40 * (240 / 89) },
     },
@@ -100,9 +102,10 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     // demo 1 (client 2026-12-07): the 2nd voice (MIKIE⭐︎DRILL on 'robot') could not be understood — the robot is out of
     // the pool and every other voice keeps the words clear (milder pitch moves, light grit, the dry voice mixed in)
     voices: ['rapper', 'deep', 'anon', 'phone', 'grit', 'slap'],
-    speed: 1.22,
+    // 1.22 smeared the words a little; 1.15 keeps the rap fast and the consonants clean
+    speed: 1.15,
     phraseStep: 0.5,
-    duckDb: -5,
+    duckDb: -2.5,
     // GPT-2.5 Sunburst, 2 candidates (design/cast/cypher/rapper-a / -b): A, the night cypher with spotlights
     background: '/planets/saturn/cypher-rapper.webp',
     stageY: 0.62,
@@ -113,11 +116,11 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     label: 'エモ',
     blurb: 'エモいトラップ。声は高めにオートチューン',
     colour: '#8f7bff',
-    beat: { src: null, bpm: 140, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'F#', scale: 'minor' }, gainDb: -4 },
+    beat: { src: null, bpm: 140, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'F#', scale: 'minor' }, gainDb: -3 },
     voice: 'emo',
     speed: 1.05,
     phraseStep: 1,
-    duckDb: -4,
+    duckDb: -2.5,
     synth: 'emotrap',
   },
   {
@@ -125,11 +128,11 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     label: 'チル',
     blurb: 'ローファイでゆったり。声はやわらかく',
     colour: '#5fd3c6',
-    beat: { src: null, bpm: 82, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'C', scale: 'major' }, gainDb: -4 },
+    beat: { src: null, bpm: 82, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'C', scale: 'major' }, gainDb: -3.5 },
     voice: 'chill',
     speed: 1,
     phraseStep: 1,
-    duckDb: -3,
+    duckDb: -2,
     synth: 'lofi',
   },
 ];

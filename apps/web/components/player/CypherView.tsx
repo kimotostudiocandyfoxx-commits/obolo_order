@@ -1,6 +1,7 @@
 'use client';
 
 import type { HomeWork } from '@obolo/shared';
+import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
@@ -339,7 +340,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
         <div className="rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(mode.colour, 0.7), background: tint(mode.colour, 0.18), fontFamily: MAGIC_SERIF }}>
           SATURN CYPHER{phase !== 'pick' ? ` ・ ${mode.label}` : ''}
         </div>
-        <div className="w-[44px]" />
+        <SfxVolumeButton />
       </div>
 
       {phase === 'pick' && (

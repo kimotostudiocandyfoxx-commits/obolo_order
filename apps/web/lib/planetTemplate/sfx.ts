@@ -2,6 +2,7 @@ import type { HomePlanet } from '@obolo/shared';
 import type { AmbienceKind } from '@/lib/player/stage';
 import { audioCtx, isMicBusy, masterBus, MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
 import { BGM_LOOPS, bgmLevel, bgmUrl } from '@/lib/onboarding/media';
+import { onSfxVolume, sfxGain } from '@/lib/sfxVolume';
 import {
   cuesFor,
   duckOf,
@@ -42,6 +43,7 @@ let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
 /** the story's own 音を消す (StoryPlayer: not stored, so it is told) */
 let storyMuted = false;
+let volumeHooked = false;
 
 let gestured = false;
 const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'] as const;
@@ -83,8 +85,13 @@ function ready(): AudioContext | null {
     sfxBus.connect(master);
     musicBus.connect(master);
   }
-  sfxBus!.gain.value = lv.sfx;
+  // 効果音の音量 (lib/sfxVolume, default 小): on top of the device's mute / mixer levels
+  sfxBus!.gain.value = lv.sfx * sfxGain();
   musicBus!.gain.value = lv.music;
+  if (!volumeHooked) {
+    volumeHooked = true;
+    onSfxVolume(() => refreshPlanetLevels());
+  }
   return lv.sfx > 0 || lv.music > 0 ? c : null;
 }
 
@@ -99,7 +106,7 @@ export function setStoryMuted(m: boolean): void {
 export function refreshPlanetLevels(): void {
   if (!master || !sfxBus || !musicBus) return;
   const lv = levelsOf(storyMuted ? '1' : storageGet(MUTE_KEY), storageGet(MIX_KEY));
-  sfxBus.gain.value = lv.sfx;
+  sfxBus.gain.value = lv.sfx * sfxGain();
   musicBus.gain.value = lv.music;
   if (lv.music > 0) applyHome();
 }

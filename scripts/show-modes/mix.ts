@@ -11,8 +11,14 @@ import { synthBeat } from '../../apps/web/lib/player/cypher/beats';
 import { barSeconds, dealVoices, downbeatOf, loopOf, rootHz, type CypherMode } from '../../apps/web/lib/player/cypher/modes';
 import { planRound, type Turn } from '../../apps/web/lib/player/cypher/plan';
 import { CYPHER_SFX } from '../../apps/web/lib/player/cypher/sfxTable';
+import { SFX_VOLUME_GAIN, SFX_VOLUME_DEFAULT } from '../../apps/web/lib/sfxVolume';
+
+/** the effects at the app's default 効果音の音量 (小) */
+const FXV = SFX_VOLUME_GAIN[SFX_VOLUME_DEFAULT];
 
 export const SR = 44100;
+/** the mix's peak before its master stage (measurement) */
+export const lastPeak = { value: 0 };
 
 export function decode(file: string, o: { stereo?: boolean; filters?: string } = {}): Float32Array[] {
   const ch = o.stereo ? 2 : 1;
@@ -28,6 +34,28 @@ export function decode(file: string, o: { stereo?: boolean; filters?: string } =
     R[k] = all[2 * k + 1];
   }
   return [L, R];
+}
+
+/** 32-bit float WAV (no clipping, no 16-bit rounding before the final master) */
+export function wavFloat(path: string, ch: Float32Array[]) {
+  const n = ch[0].length;
+  const c = ch.length;
+  const b = Buffer.alloc(44 + n * c * 4);
+  b.write('RIFF', 0);
+  b.writeUInt32LE(36 + n * c * 4, 4);
+  b.write('WAVE', 8);
+  b.write('fmt ', 12);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(3, 20);
+  b.writeUInt16LE(c, 22);
+  b.writeUInt32LE(SR, 24);
+  b.writeUInt32LE(SR * c * 4, 28);
+  b.writeUInt16LE(c * 4, 32);
+  b.writeUInt16LE(32, 34);
+  b.write('data', 36);
+  b.writeUInt32LE(n * c * 4, 40);
+  for (let k = 0; k < n; k++) for (let j = 0; j < c; j++) b.writeFloatLE(ch[j][k], 44 + (k * c + j) * 4);
+  writeFileSync(path, b);
 }
 
 export function wav(path: string, ch: Float32Array[]) {
@@ -52,9 +80,21 @@ export function wav(path: string, ch: Float32Array[]) {
 }
 
 export const toMp3 = (wavPath: string, mp3Path = wavPath.replace(/\.wav$/, '.mp3')) => {
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wavPath, '-b:a', '192k', mp3Path]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wavPath, '-c:a', 'libmp3lame', '-b:a', '320k', mp3Path]);
   return mp3Path;
 };
+
+/**
+ * The demo's master (client 2026-12-07, demo 3): one clean gain to about −14 LUFS from the float mix, then a true-peak
+ * limiter at −1 dBTP that only catches the odd peak, then a 320 kbps mp3 (the old demos went 263 kbps mp3 → 192 kbps).
+ */
+export function master(floatWav: string, mp3Path: string, lufs = -14) {
+  const meas = execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i '${floatWav}' -af ebur128 -f null - 2>&1 | grep -E '^ +I:' | tail -1`]).toString();
+  const now = Number(/I:\s+(-?[\d.]+)/.exec(meas)?.[1] ?? lufs);
+  const gainDb = lufs - now;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', floatWav, '-af', `volume=${gainDb.toFixed(2)}dB,alimiter=limit=0.891:attack=5:release=80:level=false`, '-c:a', 'libmp3lame', '-b:a', '320k', mp3Path]);
+  return { gainDb, from: now };
+}
 
 /** a seeded random (the same deal every render) */
 export function seeded(seed: number) {
@@ -115,12 +155,12 @@ export function mixCypher(
   const duck = Math.pow(10, mode.duckDb / 20);
   const env = new Float32Array(n).fill(1);
   for (const turn of turns) {
-    const a0 = Math.round((turn.start - 0.05) * SR);
-    const a1 = Math.round((turn.end + 0.1) * SR);
-    const ramp = Math.round(0.08 * SR);
-    for (let k = Math.max(0, a0 - ramp); k < Math.min(n, a1 + ramp * 3); k++) {
-      const into = Math.min(1, Math.max(0, (k - (a0 - ramp)) / ramp));
-      const out = k > a1 ? Math.max(0, 1 - (k - a1) / (ramp * 3)) : 1;
+    // the same shape as the engine's: down from 0.15 s before the voice (τ 0.1 s), back after it (τ 0.3 s)
+    const a0 = Math.round((turn.start - 0.15) * SR);
+    const a1 = Math.round((turn.end + 0.15) * SR);
+    for (let k = Math.max(0, a0); k < Math.min(n, a1 + Math.round(1.5 * SR)); k++) {
+      const into = 1 - Math.exp(-(k - a0) / (0.1 * SR));
+      const out = k > a1 ? Math.exp(-(k - a1) / (0.3 * SR)) : 1;
       env[k] = Math.min(env[k], 1 - (1 - duck) * into * out);
     }
   }
@@ -147,8 +187,9 @@ export function mixCypher(
   }
   if (o.show) {
     const root = o.webRoot ?? 'apps/web/public';
-    const add = (buf: Float32Array[] | null, at: number, gain: number) => {
+    const add = (buf: Float32Array[] | null, at: number, gain0: number) => {
       if (!buf) return;
+      const gain = gain0 * FXV;
       const a0 = Math.round(at * SR);
       for (let k = 0; k < buf[0].length && a0 + k < n; k++)
         if (a0 + k >= 0) {
@@ -181,27 +222,17 @@ export function mixCypher(
       add(horns[0], last.end + 0.35, 0.5);
     }
   }
-  // the DJ scratch just before each hand-over (the same sound as the app's: a swept tone with grit)
-  const scratch = new Float32Array(Math.round(0.32 * SR));
-  let ph = 0;
-  for (let k = 0; k < scratch.length; k++) {
-    const t = k / SR;
-    const sweep = Math.sin(t * Math.PI * 2 * 6.2);
-    ph += (260 + 900 * Math.abs(sweep)) / SR;
-    const e = Math.sin(Math.PI * Math.min(1, t / 0.32)) * (0.55 + 0.45 * Math.abs(sweep));
-    scratch[k] = ((Math.sin(2 * Math.PI * ph) + 0.35 * Math.sin(4 * Math.PI * ph)) * 0.5 + (Math.random() * 2 - 1) * 0.35 * Math.abs(sweep)) * e * 0.55 * 0.55;
-  }
-  // the recorded scratches from the sound table, taken in turn like the engine's pick(); the code-made one if none load
-  const recorded = CYPHER_SFX.scratch.map((p) => sfx(o.webRoot ?? 'apps/web/public', p)).filter((b): b is Float32Array[] => !!b);
+  // the DJ scratch just before each hand-over: the recorded ones in turn (the app's table), ending before the voice
+  const root0 = o.webRoot ?? 'apps/web/public';
+  const scratches = CYPHER_SFX.scratch.map((p) => sfx(root0, p)).filter((x): x is Float32Array[] => !!x);
   turns.slice(1).forEach((turn, i) => {
-    const at = Math.round((turn.start - 0.3) * SR);
-    const rec = recorded.length ? recorded[i % recorded.length] : null;
-    const sl = rec ? rec[0] : scratch;
-    const sr2 = rec ? rec[1] ?? rec[0] : scratch;
-    const g2 = rec ? 0.55 : 1;
-    for (let k = 0; k < sl.length && at + k < n; k++) if (at + k >= 0) {
-      L[at + k] += sl[k] * g2;
-      R[at + k] += sr2[k] * g2;
+    const sc = scratches[i % Math.max(1, scratches.length)];
+    if (!sc) return;
+    const dur = sc[0].length / SR;
+    const at = Math.round((turn.start - Math.min(0.5, dur + 0.02)) * SR);
+    for (let k = 0; k < sc[0].length && at + k < n; k++) if (at + k >= 0) {
+      L[at + k] += sc[0][k] * FXV;
+      R[at + k] += (sc[1] ?? sc[0])[k] * FXV;
     }
   });
   for (const turn of turns) {
@@ -226,8 +257,8 @@ export function mixCypher(
       }
       const at = Math.round(p.at * SR);
       for (let k = 0; k < segL.length && at + k < n; k++) {
-        L[at + k] += segL[k] * 0.95;
-        R[at + k] += segR[k] * 0.95;
+        L[at + k] += segL[k];
+        R[at + k] += segR[k];
       }
     });
   }
@@ -240,10 +271,6 @@ export function mixCypher(
   }
   let peak = 0;
   for (let k = 0; k < n; k++) peak = Math.max(peak, Math.abs(L[k]), Math.abs(R[k]));
-  if (peak > 0.98)
-    for (let k = 0; k < n; k++) {
-      L[k] *= 0.98 / peak;
-      R[k] *= 0.98 / peak;
-    }
+  lastPeak.value = peak;
   return { L, R, turns, voices };
 }

@@ -500,8 +500,9 @@ export function applyPreset(x: Float32Array, sr: number, preset: VoicePreset, o:
       v = pitchShift(v, sr, -2.5);
       v = filter(v, biquad('lowshelf', sr, 180, 0.7, 2.5));
       v = filter(v, biquad('peak', sr, 2800, 1, 3));
-      v = compress(v, sr, { thresholdDb: -22, ratio: 4.5, attackMs: 3, releaseMs: 90, makeupDb: 6 });
-      v = saturate(v, 1.5, 0.3);
+      // demo 3: lighter compression and grit (they added harshness and squashed the words)
+      v = compress(v, sr, { thresholdDb: -20, ratio: 3, attackMs: 5, releaseMs: 120, makeupDb: 4 });
+      v = saturate(v, 1.2, 0.15);
       v = normalise(v);
       const d = pad(v);
       return [d, d.slice()];
@@ -512,8 +513,8 @@ export function applyPreset(x: Float32Array, sr: number, preset: VoicePreset, o:
       v = tapeShift(v, sr, -3);
       v = filter(v, biquad('lowshelf', sr, 150, 0.7, 1.5));
       v = filter(v, biquad('peak', sr, 3000, 1, 3));
-      v = compress(v, sr, { thresholdDb: -22, ratio: 4, makeupDb: 6 });
-      v = saturate(v, 1.3, 0.25);
+      v = compress(v, sr, { thresholdDb: -20, ratio: 3, makeupDb: 4 });
+      v = saturate(v, 1.15, 0.12);
       v = normalise(v);
       const d = pad(v);
       return [d, d.slice()];
@@ -534,18 +535,18 @@ export function applyPreset(x: Float32Array, sr: number, preset: VoicePreset, o:
       v = filter(v, biquad('highpass', sr, 350, 0.9));
       v = filter(v, biquad('lowpass', sr, 3800, 0.9));
       v = filter(v, biquad('peak', sr, 1600, 1.2, 4));
-      v = compress(v, sr, { thresholdDb: -26, ratio: 6, attackMs: 2, makeupDb: 8 });
-      v = saturate(v, 1.8, 0.4);
+      v = compress(v, sr, { thresholdDb: -22, ratio: 4, attackMs: 3, makeupDb: 5 });
+      v = saturate(v, 1.4, 0.25);
       v = normalise(v, 0.8);
-      mixInto(v, normalise(compress(clean, sr, { thresholdDb: -22, ratio: 4, makeupDb: 4 }), 0.8), 0.28);
+      mixInto(v, normalise(compress(clean, sr, { thresholdDb: -22, ratio: 3, makeupDb: 3 }), 0.8), 0.42);
       v = normalise(v, 0.8);
       const d = pad(v);
       return [d, d.slice()];
     }
     case 'grit': {
       // distorted and doubled hard left / right
-      v = compress(v, sr, { thresholdDb: -24, ratio: 5, attackMs: 2, makeupDb: 7 });
-      v = saturate(v, 2.2, 0.45);
+      v = compress(v, sr, { thresholdDb: -22, ratio: 3.5, attackMs: 3, makeupDb: 5 });
+      v = saturate(v, 1.6, 0.25);
       v = filter(v, biquad('lowpass', sr, 7000, 0.7));
       v = normalise(v, 0.8);
       const track = pitchTrack(v, sr);
@@ -563,8 +564,8 @@ export function applyPreset(x: Float32Array, sr: number, preset: VoicePreset, o:
     case 'slap': {
       // a dry voice with a quick slapback echo (the old-school rap room)
       v = filter(v, biquad('peak', sr, 2500, 1, 3));
-      v = compress(v, sr, { thresholdDb: -22, ratio: 4, makeupDb: 6 });
-      v = saturate(v, 1.6, 0.35);
+      v = compress(v, sr, { thresholdDb: -20, ratio: 3, makeupDb: 4 });
+      v = saturate(v, 1.2, 0.15);
       v = normalise(v, 0.8);
       const dry = pad(v);
       const L = new Float32Array(dry.length);

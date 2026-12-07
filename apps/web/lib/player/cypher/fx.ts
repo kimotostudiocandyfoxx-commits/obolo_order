@@ -37,5 +37,38 @@ export function processTake(j: TakeJob): TakeReady {
   const phrases = phrasesOf(env, HOP_S, j.maxPhraseS);
   const vc = phrases.map((p) => voicedCurve(env, HOP_S, p));
   const [L, R] = applyPreset(fast, j.sr, j.preset, { rootHz: j.rootHz, scale: j.scale });
+  levelVoice(L, R, j.sr);
   return { L, R, phrases, voiced: vc.map((v) => v.voiced), curves: vc.map((v) => v.curve) };
+}
+
+/**
+ * Every voice at the same LOUDNESS, with headroom (client 2026-12-07, demo 3: the voices came out of each preset
+ * normalised to full-scale peaks, so beat + voice + effects summed over the master limiter and it squashed everything).
+ * The level is set by the RMS of the voiced part (gated, so pauses don't count), then capped so no peak passes −2 dBFS.
+ */
+export const VOICE_RMS_DB = -17;
+export const VOICE_PEAK_MAX = 0.79;
+export function levelVoice(L: Float32Array, R: Float32Array, sr = 44100): number {
+  const n = L.length;
+  let peak = 0;
+  for (let k = 0; k < n; k++) peak = Math.max(peak, Math.abs(L[k]), Math.abs(R[k]));
+  if (peak < 1e-6) return 1;
+  // 20 ms blocks; blocks quieter than 30 dB under the loudest are pauses
+  const B = Math.max(64, Math.round(sr * 0.02));
+  const blocks: number[] = [];
+  for (let a = 0; a + B <= n; a += B) {
+    let e = 0;
+    for (let k = a; k < a + B; k++) e += (L[k] * L[k] + R[k] * R[k]) / 2;
+    blocks.push(e / B);
+  }
+  const top = Math.max(...blocks, 1e-12);
+  const live = blocks.filter((e) => e > top * 1e-3);
+  const rms = Math.sqrt(live.reduce((s, e) => s + e, 0) / Math.max(1, live.length));
+  const want = Math.pow(10, VOICE_RMS_DB / 20);
+  const g = Math.min(want / Math.max(rms, 1e-9), VOICE_PEAK_MAX / peak);
+  for (let k = 0; k < n; k++) {
+    L[k] *= g;
+    R[k] *= g;
+  }
+  return g;
 }

@@ -1,6 +1,7 @@
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { MUTE_KEY } from '@/lib/planetTemplate/sound';
 import { primeMedia } from '@/lib/player/mediaPool';
+import { sfxGain } from '@/lib/sfxVolume';
 import { synthBeat } from './beats';
 import { SCALES, stretch, type Stereo, type VoicePreset } from './dsp';
 import { processTake, type TakeJob, type TakeReady } from './fx';
@@ -295,6 +296,8 @@ interface Trade {
 
 /** the beat's level a cut drops to (silence, with a whisper of the hats left so it is not dead air) */
 const CUT_LEVEL = 0.04;
+/** the cypher's mix level into the app's master limiter (≈ −2 dB of headroom) */
+export const CYPHER_HEADROOM = 0.8;
 /** the intro's muffle: a low-pass this low until the drop */
 const INTRO_HZ = 420;
 
@@ -409,7 +412,11 @@ export class CypherEngine {
     if (!ctx || !this.beatBuf || this.stopped) return;
     const out = ctx.createGain();
     out.gain.value = muted() ? 0 : 1;
-    out.connect(masterBus(ctx));
+    // headroom before the app's master limiter (client 2026-12-07, demo 3): beat + voice + effects stay under its
+    // threshold, so it only catches a stray peak instead of squashing the whole mix
+    const head = ctx.createGain();
+    head.gain.value = CYPHER_HEADROOM;
+    out.connect(head).connect(masterBus(ctx));
     this.out = out;
     const src = ctx.createBufferSource();
     src.buffer = this.beatBuf;
@@ -526,7 +533,9 @@ export class CypherEngine {
     src.buffer = buf;
     src.playbackRate.value = rate;
     const g = ctx.createGain();
-    g.gain.value = gain;
+    // every effect follows 効果音の音量 (lib/sfxVolume: 小 by default, オフ silences them)
+    g.gain.value = gain * sfxGain();
+    if (g.gain.value <= 0) return;
     src.connect(g).connect(this.out);
     src.start(Math.max(ctx.currentTime, at));
   }
@@ -591,12 +600,17 @@ export class CypherEngine {
       phraseStep: this.mode.phraseStep,
     });
     // the DJ hands over: a scratch just before the next person comes in (not before the first, not into a cut)
-    if (!first && entry !== 'cut' && placed.length) this.shot(this.pick('scratch'), this.t0 + placed[0].at - 0.3, 0.55);
+    if (!first && entry !== 'cut' && placed.length) {
+      // the recorded scratches are already quiet (~-20 LUFS); it ends just before the voice, never over it
+      const sc = this.pick('scratch');
+      if (sc) this.shot(sc, this.t0 + placed[0].at - Math.min(0.5, sc.duration + 0.02), 1);
+    }
     // the beat dips under the voice (the words on top), back up after
     const bg = this.beatGain;
     if (bg && placed.length) {
-      bg.gain.setTargetAtTime(this.beatLevel(true), this.t0 + placed[0].at - 0.05, 0.04);
-      bg.gain.setTargetAtTime(this.beatLevel(false), this.t0 + end + 0.1, 0.12);
+      // smooth, small dips (demo 3: a deep, quick duck made the beat "breathe" with every turn)
+      bg.gain.setTargetAtTime(this.beatLevel(true), this.t0 + placed[0].at - 0.15, 0.1);
+      bg.gain.setTargetAtTime(this.beatLevel(false), this.t0 + end + 0.15, 0.3);
     }
     const sr = ctx.sampleRate;
     const sources: AudioBufferSourceNode[] = [];

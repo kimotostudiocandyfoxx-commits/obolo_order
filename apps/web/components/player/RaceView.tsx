@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { createPortal } from 'react-dom';
 import { CypherEngine } from '@/lib/player/cypher/engine';
 import type { CypherMode } from '@/lib/player/cypher/modes';
@@ -663,8 +664,11 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         <div className="rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(mode.colour, 0.7), background: tint(mode.colour, 0.2), fontFamily: MAGIC_SERIF }}>
           RECORD RACE ・ {mode.label}
         </div>
-        <div className="min-w-[44px] rounded-full bg-black/40 px-3 py-1 text-center text-xs font-bold" data-testid="race-count">
-          {heard}/{singers.length}
+        <div className="flex items-center gap-2">
+          <div className="min-w-[44px] rounded-full bg-black/40 px-3 py-1 text-center text-xs font-bold" data-testid="race-count">
+            {heard}/{singers.length}
+          </div>
+          <SfxVolumeButton />
         </div>
       </div>
 
