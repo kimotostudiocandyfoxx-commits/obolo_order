@@ -1,0 +1,109 @@
+{
+ "note": "依頼主 2026-12-07 承認：木星のKIMORINの絵を額なしで描き直し（約¥4）＋天王星のキャストのグッズ20枚を切り抜き（約¥0.1ずつ）。実行：Actions の「UI art」を queue=design/polish3-art-queue.json, max_yen=60。",
+ "dir": "../../../design/cast/polish3",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/polish3/costs.md",
+ "maxYen": 60,
+ "items": [
+  {
+   "id": "jupiter-kimorin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "always": false,
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "refs": [
+    "apps/web/public/planets/cast/kimorin/art.webp",
+    "apps/web/public/planets/sample/chibi-kimorin.webp"
+   ],
+   "prompt": "Repaint the first reference picture as the SAME painting without its picture frame: the same scene, the same character (KIMORIN, the white fox-like character in a red hood with round dark sunglasses, from the references, exactly the same design), the same pose, lighting, colours and painterly style, but the artwork itself fills the whole square edge to edge - NO ornate gold frame, NO border, NO wall around it, NO mat. A full-bleed painting. No text, no letters, no logos."
+  },
+  {
+   "id": "goods-sapon",
+   "cutFrom": "apps/web/public/planets/cast/sapon/goods.webp"
+  },
+  {
+   "id": "goods-gari",
+   "cutFrom": "apps/web/public/planets/cast/gari/goods.webp"
+  },
+  {
+   "id": "goods-ebi",
+   "cutFrom": "apps/web/public/planets/cast/ebi/goods.webp"
+  },
+  {
+   "id": "goods-uni",
+   "cutFrom": "apps/web/public/planets/cast/uni/goods.webp"
+  },
+  {
+   "id": "goods-ika",
+   "cutFrom": "apps/web/public/planets/cast/ika/goods.webp"
+  },
+  {
+   "id": "goods-shari",
+   "cutFrom": "apps/web/public/planets/cast/shari/goods.webp"
+  },
+  {
+   "id": "goods-kani",
+   "cutFrom": "apps/web/public/planets/cast/kani/goods.webp"
+  },
+  {
+   "id": "goods-brother",
+   "cutFrom": "apps/web/public/planets/cast/brother/goods.webp"
+  },
+  {
+   "id": "goods-sister",
+   "cutFrom": "apps/web/public/planets/cast/sister/goods.webp"
+  },
+  {
+   "id": "goods-kaiser",
+   "cutFrom": "apps/web/public/planets/cast/kaiser/goods.webp"
+  },
+  {
+   "id": "goods-freezy",
+   "cutFrom": "apps/web/public/planets/cast/freezy/goods.webp"
+  },
+  {
+   "id": "goods-hipokin",
+   "cutFrom": "apps/web/public/planets/cast/hipokin/goods.webp"
+  },
+  {
+   "id": "goods-bossg",
+   "cutFrom": "apps/web/public/planets/cast/bossg/goods.webp"
+  },
+  {
+   "id": "goods-longg",
+   "cutFrom": "apps/web/public/planets/cast/longg/goods.webp"
+  },
+  {
+   "id": "goods-hatg",
+   "cutFrom": "apps/web/public/planets/cast/hatg/goods.webp"
+  },
+  {
+   "id": "goods-croco",
+   "cutFrom": "apps/web/public/planets/cast/croco/goods.webp"
+  },
+  {
+   "id": "goods-onimonk",
+   "cutFrom": "apps/web/public/planets/cast/onimonk/goods.webp"
+  },
+  {
+   "id": "goods-monban",
+   "cutFrom": "apps/web/public/planets/cast/monban/goods.webp"
+  },
+  {
+   "id": "goods-kimorin",
+   "cutFrom": "apps/web/public/planets/cast/kimorin/goods.webp"
+  },
+  {
+   "id": "goods-mikie",
+   "cutFrom": "apps/web/public/planets/cast/mikie/goods.webp"
+  }
+ ]
+}

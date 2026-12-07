@@ -52,6 +52,13 @@ async function waitFor(taskUUID) {
 }
 
 async function paint(x) {
+  // cutFrom: a picture that already exists, only cut out (no painting): copied as <id>.jpg, cut to <id>.png
+  // (client 2026-12-07: the Uranus residents' goods photos, so they turn on the pedestal like members' goods)
+  if (x.cutFrom) {
+    mkdirSync(dirname(join(OUT, x.id)), { recursive: true });
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', x.cutFrom, '-q:v', '2', join(OUT, `${x.id}.jpg`)]);
+    return removeBackground(join(OUT, `${x.id}.jpg`), join(OUT, `${x.id}.png`));
+  }
   const taskUUID = randomUUID();
   const res = await fetch('https://api.runware.ai/v1', {
     method: 'POST',
