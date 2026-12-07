@@ -449,10 +449,117 @@ function snap(c: AudioContext, out: AudioNode) {
 
 const SFX: Record<Sfx, (c: AudioContext, out: AudioNode) => void> = { chime, pop, splash, whoosh, chip, thump, page, tick, bookFly, bookOpen, projector, tuning, bell, cup, bubble, flutter, heart, poyo, puff, jump, spin, ink, scatter, snap };
 
-/** play one effect now (nothing before the first tap, when muted, or without Web Audio) */
-export function playSfx(s: Sfx): void {
+/**
+ * Client 2026-12-07 (効果音のレベルを上げる): recorded effects (Kenney CC0 packs — docs/sfx/LICENSES.md) in
+ * public/sfx/, loaded once after the first tap and played on the effects bus. The code-made sounds stay as the fallback
+ * (a file not loaded yet, a failed fetch, no decode).
+ */
+export type Sample = 'tap' | 'pop' | 'confirm' | 'warp' | 'riser' | 'pickup' | 'power' | 'fanfare' | 'engine';
+export const SAMPLE_URLS: Record<Sample, string> = {
+  tap: '/sfx/ui/tap.mp3',
+  pop: '/sfx/ui/pop.mp3',
+  confirm: '/sfx/ui/confirm.mp3',
+  warp: '/sfx/warp/whoosh.mp3',
+  riser: '/sfx/transition/riser.mp3',
+  pickup: '/sfx/pickup/sparkle.mp3',
+  power: '/sfx/pickup/power.mp3',
+  fanfare: '/sfx/endcard/fanfare.mp3',
+  engine: '/sfx/race/engine-loop.mp3',
+};
+/** the code-made effect that stands in while a sample is not there */
+const SAMPLE_FOR: Partial<Record<Sfx, Sample>> = { tick: 'tap', pop: 'pop', chime: 'confirm', whoosh: 'warp' };
+const FALLBACK: Partial<Record<Sample, Sfx>> = { tap: 'tick', pop: 'pop', confirm: 'chime', warp: 'whoosh', riser: 'whoosh', pickup: 'chime', power: 'chime', fanfare: 'chime' };
+const sampleBufs = new Map<Sample, AudioBuffer>();
+let loading: Promise<void> | null = null;
+
+/** fetch and decode every sample once (after the first tap; harmless to call again) */
+export function loadSamples(): Promise<void> {
+  const c = ready();
+  if (!c || typeof fetch === 'undefined') return Promise.resolve();
+  loading ??= Promise.all(
+    (Object.keys(SAMPLE_URLS) as Sample[]).map(async (k) => {
+      try {
+        const r = await fetch(SAMPLE_URLS[k]);
+        if (!r.ok) return;
+        sampleBufs.set(k, await c.decodeAudioData(await r.arrayBuffer()));
+      } catch {
+        // the code-made sound stays
+      }
+    }),
+  ).then(() => undefined);
+  return loading;
+}
+
+/** play a recorded effect now (the code-made stand-in until it is loaded) */
+export function playSample(k: Sample, level = 1): void {
   const c = ready();
   if (!c || !sfxBus || sfxBus.gain.value <= 0) return;
+  void loadSamples();
+  const b = sampleBufs.get(k);
+  if (!b) {
+    const f = FALLBACK[k];
+    if (f) playSfx(f, true);
+    return;
+  }
+  try {
+    const src = c.createBufferSource();
+    src.buffer = b;
+    const g = c.createGain();
+    g.gain.value = level;
+    src.connect(g);
+    g.connect(sfxBus);
+    src.start();
+  } catch {
+    // no sound
+  }
+}
+
+/** a looping recorded bed (the race's engine hum); stop() fades it out */
+export function loopSample(k: Sample, level = 0.6): { stop(): void; set(level: number): void } {
+  const c = ready();
+  const none = { stop: () => undefined, set: () => undefined };
+  if (!c || !sfxBus) return none;
+  let src: AudioBufferSourceNode | null = null;
+  const g = c.createGain();
+  g.gain.value = 0;
+  g.connect(sfxBus);
+  let stopped = false;
+  void loadSamples().then(() => {
+    const b = sampleBufs.get(k);
+    if (!b || stopped) return;
+    src = c.createBufferSource();
+    src.buffer = b;
+    src.loop = true;
+    src.connect(g);
+    src.start();
+    g.gain.setTargetAtTime(level, c.currentTime, 0.3);
+  });
+  return {
+    set: (l) => g.gain.setTargetAtTime(l, c.currentTime, 0.15),
+    stop: () => {
+      stopped = true;
+      g.gain.setTargetAtTime(0, c.currentTime, 0.2);
+      setTimeout(() => {
+        try {
+          src?.stop();
+          g.disconnect();
+        } catch {
+          // gone
+        }
+      }, 900);
+    },
+  };
+}
+
+/** play one effect now (nothing before the first tap, when muted, or without Web Audio) — recorded where there is one */
+export function playSfx(s: Sfx, codeOnly = false): void {
+  const c = ready();
+  if (!c || !sfxBus || sfxBus.gain.value <= 0) return;
+  const k = codeOnly ? undefined : SAMPLE_FOR[s];
+  if (k) {
+    void loadSamples();
+    if (sampleBufs.has(k)) return playSample(k);
+  }
   try {
     SFX[s](c, sfxBus);
   } catch {

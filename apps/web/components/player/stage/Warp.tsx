@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { buzz } from "@/lib/player/haptics";
+import { playSample } from "@/lib/planetTemplate/sfx";
 import { warpPath, type WarpShape } from "@/lib/player/stage";
 import { tint } from "../controls";
 
@@ -77,6 +78,8 @@ export function Warp({
   useEffect(() => setSize({ w: window.innerWidth, h: window.innerHeight }), []);
   // client 2026-12-07 (idea 5): a light tap of the phone as the warp lands in the place
   useEffect(() => {
+    // client 2026-12-07: a recorded whoosh as the warp starts (Kenney CC0, public/sfx/warp)
+    playSample("warp", dir === "in" ? 0.8 : 0.55);
     if (dir !== "in") return;
     const t = setTimeout(() => buzz("land"), ms * 0.92);
     return () => clearTimeout(t);
