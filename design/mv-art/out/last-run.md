@@ -1,8 +1,44 @@
-# UI art — 2026-12-07T07:26:11.990Z
+# UI art — 2026-12-07T08:01:59.783Z
 
-openai:gpt-image@2.5-sunburst / 4枚 / 約25円
+bytedance:seedream@5.0-flash / 40枚 / 約116円
 
-- ✅ mikiemv/test/gpt/a-mikie-close-h
-- ✅ mikiemv/test/gpt/a-mikie-close-v
-- ✅ mikiemv/test/gpt/c-hook-point-h
-- ✅ mikiemv/test/gpt/c-hook-point-v
+- ✅ mikiemv/h/p1-01-door-i
+- ✅ mikiemv/h/p1-01-wake
+- ✅ mikiemv/h/p1-03-deskdrop-f
+- ✅ mikiemv/h/p1-03-gap-g3
+- ✅ mikiemv/h/p1-03-my-bust
+- ✅ mikiemv/h/p1-03-sm-bust
+- ✅ mikiemv/h/p1-03-souta-startled
+- ✅ mikiemv/h/p1-03-teacher
+- ✅ mikiemv/h/p1-03-teacher-scold
+- ✅ mikiemv/h/p1-03-three
+- ✅ mikiemv/h/p1-04-earphones
+- ✅ mikiemv/h/p1-04-haze-side-c
+- ✅ mikiemv/h/p1-04-leave
+- ✅ mikiemv/h/p1-04-mayo
+- ✅ mikiemv/h/p1-04-pan
+- ✅ mikiemv/h/p1-04-sigh
+- ✅ mikiemv/h/p1-04-soy
+- ✅ mikiemv/h/p1-04-yui-stop
+- ✅ mikiemv/h/s0-09-eyes
+- ✅ mikiemv/h/s1-d02-gate
+- ✅ mikiemv/h/s1-d03-shoes
+- ✅ mikiemv/h/s1-d04-feet
+- ✅ mikiemv/h/s1-d05-doorhand
+- ✅ mikiemv/h/s1-d06-peek
+- ✅ mikiemv/h/s1-d08-sit
+- ✅ mikiemv/h/s1-d09-girl-k
+- ✅ mikiemv/h/s1-d11-teacher-in
+- ✅ mikiemv/h/s1-d12-teacher
+- ✅ mikiemv/h/s1-d13-yui-pov-c
+- ✅ mikiemv/h/s1-d15-dream
+- ✅ mikiemv/h/s1-d16-meh
+- ✅ mikiemv/h/s1-d17-teacher-turn
+- ✅ mikiemv/h/s1-d19-drill
+- ✅ mikiemv/h/s1-d20-faces
+- ✅ mikiemv/h/s1-d21-doorway
+- ✅ mikiemv/h/s1-d22c-backs
+- ✅ mikiemv/h/s1-d23-walk
+- ✅ mikiemv/h/s1-d24-calm2
+- ✅ mikiemv/h/s1-d25-glasses-b
+- ✅ mikiemv/h/s4-09-boy
