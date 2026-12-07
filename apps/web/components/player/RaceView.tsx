@@ -7,7 +7,7 @@ import type { CypherMode } from '@/lib/player/cypher/modes';
 import { beatSeconds } from '@/lib/player/cypher/modes';
 import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
 import { buildCourse, curveAt, DRAW, hits, layPickups, nextAhead, passed, project, relay, SEG_LEN, steer, type Pickup, type Projected } from '@/lib/player/race/track';
-import { holdMusic } from '@/lib/planetTemplate/sfx';
+import { holdMusic, loopSample, playSample } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
 import { getApi } from '@/lib/api';
 import { backFilter, ownBack } from '@/lib/talk/ownBack';
@@ -118,6 +118,12 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
   }, [singers]);
 
   useEffect(() => (phase === 'play' || phase === 'ready' ? holdMusic(0) : undefined), [phase]);
+  // client 2026-12-07: a soft recorded kart hum under the beat while driving (Kenney CC0, public/sfx/race)
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const hum = loopSample('engine', 0.35);
+    return () => hum.stop();
+  }, [phase]);
   useEffect(() => () => engine.current?.stop(), []);
 
   // load the beat (the tap that opened the race already unlocked the sound)
@@ -142,6 +148,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     engine.current?.start([]);
     setPhase('play');
     buzz('tap');
+    playSample('riser', 0.6);
   };
 
   // the game loop
@@ -197,6 +204,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
           setHeard(heardN);
           shake = 0.25;
           buzz('tap');
+          playSample('pickup', 0.75);
           for (let s = 0; s < 26; s++) {
             const a = Math.random() * Math.PI * 2;
             const v = 120 + Math.random() * 260;

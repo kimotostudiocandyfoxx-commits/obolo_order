@@ -5,6 +5,7 @@ import { END_NEXT_MS, type Motes, STAGE, type StagePlanet, visitLabel } from "@/
 import { GlowPill } from "../controls/GlowPill";
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from "../controls";
 import { useStageScale } from "./fullscreen";
+import { playSample } from "@/lib/planetTemplate/sfx";
 
 export { END_NEXT_MS };
 /** client 2026-12-06 (火星のシアター): the film leader before a film (3·2·1), in ms */
@@ -172,6 +173,8 @@ export function EndCard({
   const [left, setLeft] = useState(Math.round(END_NEXT_MS / 1000));
   // client 2026-12-06 (iPad): the card a size bigger on a large screen (1 on every phone)
   const k = useStageScale();
+  // client 2026-12-07: a short recorded fanfare as the end card comes up (Kenney CC0, public/sfx/endcard)
+  useEffect(() => playSample("fanfare", 0.6), []);
   useEffect(() => {
     if (!onNext || !auto) return;
     const t0 = performance.now();
