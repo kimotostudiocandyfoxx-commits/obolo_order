@@ -34,6 +34,7 @@ import { getApi } from '@/lib/api';
 import { backFilter, ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { AnimeCutIn } from './stage/AnimeCutIn';
+import { SCENE_FADE_S, sceneIndex, scenesFor } from '@/lib/player/race/scenery';
 import { captionFor } from './LyricBurst';
 import { useStageScale } from './stage';
 import type { CypherPerson } from './CypherView';
@@ -50,8 +51,6 @@ import type { CypherPerson } from './CypherView';
  * An original look (a record course, Saturn-ring gates, a tonearm kart) — not any existing kart game.
  */
 
-/** the night sky for rap / hip-hop / emo, the pastel dusk for アゲアゲ / チル */
-const skyOf = (m: CypherMode) => (m.id === 'ageage' || m.id === 'chill' ? '/planets/saturn/race/sky-a.webp' : '/planets/saturn/race/sky-b.webp');
 const KART = '/planets/saturn/race/kart.webp';
 const FALLBACK_BACK = '/onboarding/mikie-back.webp';
 /** cruising speed (world units / s) */
@@ -201,7 +200,18 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const engine = useRef<CypherEngine | null>(null);
   const course = useMemo(() => buildCourse(seed), [seed]);
-  const sky = useImage(skyOf(mode));
+  // the scenery (client 2026-12-08: the sky changes every couple of picks): the mode's own sky first, then the others,
+  // each decoded ahead (Safari draws an undecoded picture as nothing)
+  const scenes = useMemo(() => scenesFor(mode.id), [mode.id]);
+  const sky = useImage(scenes[0].src);
+  const skyImgs = useRef(new Map<string, HTMLImageElement>());
+  useEffect(() => {
+    let alive = true;
+    for (const sc of scenes) if (!skyImgs.current.has(sc.id)) void loadDecoded(sc.src).then((i) => alive && i && skyImgs.current.set(sc.id, i));
+    return () => {
+      alive = false;
+    };
+  }, [scenes]);
   const kart = useImage(KART);
   const rider = useImage(back);
   const figures = useRef(new Map<number, HTMLImageElement>());
@@ -380,6 +390,11 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     });
     if (kartC) jobs.push(() => void cache.ride(kartC, riderC, L.kw, dprMax, mode.colour));
     if (sky) jobs.push(() => void cache.sky(sky, W, H, L.horizonBase, Math.floor(raceBudget(W, H) * 4) / 4));
+    // the second section's sky too (the third is made when the first change happens)
+    jobs.push(() => {
+      const nx = skyImgs.current.get(scenes[1]?.id ?? '');
+      if (nx) cache.sky(nx, W, H, L.horizonBase, Math.floor(raceBudget(W, H) * 4) / 4);
+    });
     let k = 0;
     let id = 0;
     const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
@@ -453,6 +468,10 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     let cursor = 0;
     const heardSet = new Set<number>();
     const picked: number[] = [];
+    // the scenery section shown, the one it is fading from, and when the fade began (performance.now ms)
+    let sceneAt = 0;
+    let scenePrev = -1;
+    let sceneT0 = 0;
     const sparks: Spark[] = [];
     const gateFlash = new Map<number, number>();
     let lastActive = -2;
@@ -697,22 +716,47 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         g.fillStyle = '#1a0f33';
         g.fillRect(0, 0, W, H);
       }
-      // the sky: one seamless panorama (the picture and its mirror side by side), blitted at whole device pixels
-      if (sky && !dbg.includes('nosky')) {
-        const pano = cache.sky(sky, W, H, horizonBase, dpr);
-        const per = pano.width / dpr;
-        const off = ((((z / SEG_LEN) * curve * -0.6 + camS * -60) % per) + per) % per;
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        const y0 = Math.round(boost * H * 0.035 * dpr * 0.5);
-        for (let sx = -off; sx < W; sx += per) g.drawImage(pano, Math.round(sx * dpr), y0);
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // the sky: one seamless panorama (the picture and its mirror side by side), blitted at whole device pixels;
+      // client 2026-12-08: a new section of scenery every couple of picks, crossfading from the last one
+      const si = sceneIndex(picked.length, scenes.length);
+      if (si !== sceneAt) {
+        scenePrev = sceneAt;
+        sceneAt = si;
+        sceneT0 = now;
+        // make the next section's sky now, while the browser is idle, so the next change never hitches
+        const nx = skyImgs.current.get(scenes[(si + 1) % scenes.length].id);
+        const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+        if (nx) (ric ?? ((f: () => void) => window.setTimeout(f, 200)))(() => cache.sky(nx, W, H, horizonBase, dpr), { timeout: 2000 });
       }
+      const fade = scenePrev < 0 ? 1 : Math.min(1, (now - sceneT0) / 1000 / SCENE_FADE_S);
+      if (fade >= 1) scenePrev = -1;
+      const drawSky = (img: HTMLImageElement, alpha: number) => {
+        const pano = cache.sky(img, W, H, horizonBase, dpr);
+        const sd = Math.min(dpr, 1.25);
+        const per = pano.width / sd;
+        const off = ((((z / SEG_LEN) * curve * -0.6 + camS * -60) % per) + per) % per;
+        g.setTransform(dpr / sd, 0, 0, dpr / sd, 0, 0);
+        g.globalAlpha = alpha;
+        const y0 = Math.round(boost * H * 0.035 * sd * 0.5);
+        for (let sx = -off; sx < W; sx += per) g.drawImage(pano, Math.round(sx * sd), y0);
+        g.globalAlpha = 1;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      if (sky && !dbg.includes('nosky')) {
+        const cur = skyImgs.current.get(scenes[sceneAt].id) ?? sky;
+        const prev = scenePrev >= 0 ? skyImgs.current.get(scenes[scenePrev].id) : null;
+        if (prev && fade < 1) {
+          drawSky(prev, 1);
+          drawSky(cur, fade * fade * (3 - 2 * fade));
+        } else drawSky(cur, 1);
+      }
+      const rim = scenes[fade < 0.5 && scenePrev >= 0 ? scenePrev : sceneAt].rim;
       g.fillStyle = cache.ground(g, horizonBase, H);
       g.fillRect(0, horizon, W, H - horizon);
 
       const segs = project(course, z, camS, W, H, horizon);
       const { runs, hidden } = visibleRuns(segs, H);
-      if (!dbg.includes('noroad')) drawRecordRoad(g, runs, z, now, pulse, mode.colour, gateFlash);
+      if (!dbg.includes('noroad')) drawRecordRoad(g, runs, z, now, pulse, rim, gateFlash);
 
       if (T) T.push(['koro', performance.now()]);
       // kororins in their rows (far → near), with a glowing marker far away and their names early
@@ -733,7 +777,9 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
           // round 3: the road is half as wide again, so a kororin is a smaller share of it (gaps between them)
           const size = Math.max(22, Math.min(s.w * 0.27, layoutOf(W, H).kw * 0.6));
           const bob = Math.sin((now / 1000) * 6 + who) * size * 0.05 + (st.beat % 2 === li % 2 ? pulse * size * 0.12 : 0);
-          const px = Math.max(size * 0.6 + 4, Math.min(W - size * 0.6 - 4, s.x + s.w * row.xs[li]));
+          // client 2026-12-08: a kororin stays in its lane all the way and passes by (an outer one leaves the screen at
+          // the side) — the old clamp to the screen edge slid the other kororins in toward the kart just before a pick
+          const px = s.x + s.w * row.xs[li];
           const py = s.y - size - bob;
           const chosen = near && li === myLane;
           g.globalCompositeOperation = 'lighter';
@@ -863,7 +909,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [phase, course, singers, sky, kartC, riderC, mode, seed]);
+  }, [phase, course, singers, sky, kartC, riderC, mode, seed, scenes]);
 
   // keys: ← → steer, Esc leaves, Space / Enter starts
   useEffect(() => {
