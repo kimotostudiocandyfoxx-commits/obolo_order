@@ -13,6 +13,10 @@ import { emptyHome, liveHomeShows, SAMPLE_OWN_FIGURE, templateSample } from '@/l
 import { samplePast } from '@/lib/planetTemplate/saturn';
 import { apiSky, sampleSky, songOf } from '@/lib/planetTemplate/sky';
 import { ownBack } from '@/lib/talk/ownBack';
+import { BatiAssistContext, type BatiAssistSetup } from '@/components/bati/BatiButton';
+import { marsColourOfWork } from '@/lib/player/marsRoom';
+import { marsColourHex } from '@obolo/shared';
+import { templateConfig } from '@/lib/planetTemplate/config';
 
 /** the sample's you, dancing out of your house on Mercury's ▶ (the prototype's picture) */
 const SAMPLE_DANCE = '/planets/sample/dance-user.webp';
@@ -60,6 +64,8 @@ export function LivePlanetHome({
   const [data, setData] = useState<{ view: PlanetHomeView; me: TemplateMe; sample: boolean; signedIn: boolean } | null>(null);
   // client 2026-11-28: the member's ♡ for the residents (oshi from the start) and ☆ for the cast's works (GET /me/cast)
   const [choices, setChoices] = useState<CastChoices>(NO_CHOICES);
+  // client 2026-12-07 (the {bati} button, phase 1): the member's own {bati} once born (day 2 on)
+  const [batiMe, setBatiMe] = useState<Me | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -78,6 +84,7 @@ export function LivePlanetHome({
     (async () => {
       const api = getApi();
       const me = await api.me().catch(() => null);
+      if (live) setBatiMe(me);
       if (me) void api.castChoices().then((c) => live && setChoices(choicesOf(c))).catch(() => undefined);
       if (forced) return sample(me);
       const view = await api.planetHome(planet).catch(() => null);
@@ -144,8 +151,16 @@ export function LivePlanetHome({
     };
   }, [data, choices]);
 
+  const assist = useMemo<BatiAssistSetup | null>(() => {
+    const b = batiMe?.bati;
+    if (!batiMe || !b?.imageUrl) return null;
+    const c = marsColourOfWork(batiMe.id, data?.view.own[0] ?? null);
+    return { bati: { image: b.faces?.smile ?? b.imageUrl, egg: b.egg ?? null }, colour: (c ? marsColourHex(c) : null) ?? templateConfig(planet).accent, hrefOf };
+  }, [batiMe, data, planet, hrefOf]);
+
   return (
     <main className={className} data-planet-home="new" data-sample={data?.sample ? '1' : '0'}>
+      <BatiAssistContext.Provider value={assist}>
       {data && shown && (
         <PlanetTemplateHome
           key={planet}
@@ -157,6 +172,7 @@ export function LivePlanetHome({
           onSwitchPlanet={(p) => router.replace(hrefOf(p))}
         />
       )}
+      </BatiAssistContext.Provider>
     </main>
   );
 }

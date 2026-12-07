@@ -2,6 +2,7 @@
 
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { CHROME_MS } from "@/lib/player/stage";
+import { holdFullscreen } from "@/lib/bati/assistNav";
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from "../controls";
 
 type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
@@ -29,6 +30,8 @@ export function useFullscreen(root: RefObject<HTMLElement | null>, on: boolean, 
   exit.current = onExit;
   const onRef = useRef(on);
   onRef.current = on;
+  // client 2026-12-07: the planets' {bati} button steps away while a fullscreen view is up
+  useEffect(() => (on ? holdFullscreen() : undefined), [on]);
   useEffect(() => {
     const el = root.current as FsEl | null;
     if (on && el && !fsElement()) {

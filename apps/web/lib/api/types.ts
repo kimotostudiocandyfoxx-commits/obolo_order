@@ -1,4 +1,5 @@
 import type { WorkScope } from '@obolo/shared';
+import type { BatiAssistBody, BatiAssistResponse } from '@obolo/shared';
 import type { LinkPreview } from '@obolo/shared';
 import type { PayCheckout, PayCheckoutBody, PaymentView, PayOptions } from '@obolo/shared';
 import type { ContinentLandingView, ContinentSkyView, ContinentView, FavouriteSlots, PlanetPersonView, PlanetSongView } from '@obolo/shared';
@@ -123,6 +124,8 @@ export interface Api {
   buddyQuota(): Promise<BuddyQuotaView>;
   /** R12: `opts.history` — the talk's own recent turns (oldest first); `opts.canMake` — the chat can make works */
   buddyChat(text: string, locale: Locale, opts?: BuddyChatOpts): Promise<BuddyChatResponse>;
+  /** client 2026-12-07 (バティに話すだけで, phase 1): what was said to the planets' {bati} button → one act to run */
+  batiAssist(body: Partial<BatiAssistBody> & { text: string }): Promise<BatiAssistResponse>;
   /** the same, with the ordinary answer shown as it is written (live API only) */
   buddyChatStream?(text: string, locale: Locale, onText: (piece: string) => void): Promise<BuddyChatResponse>;
   buddyForget(): Promise<void>;

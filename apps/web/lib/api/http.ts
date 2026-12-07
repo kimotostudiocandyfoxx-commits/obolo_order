@@ -90,6 +90,9 @@ export class HttpApi implements Api {
   buddyQuota() {
     return this.req<Awaited<ReturnType<Api['buddyQuota']>>>('GET', '/buddy/quota');
   }
+  batiAssist(body: Parameters<Api['batiAssist']>[0]) {
+    return this.req<Awaited<ReturnType<Api['batiAssist']>>>('POST', '/buddy/assist', body);
+  }
   buddyChat(text: string, locale: 'ja' | 'en', opts?: BuddyChatOpts) {
     return this.req<Awaited<ReturnType<Api['buddyChat']>>>('POST', '/buddy/chat', { text, locale, ...(opts?.history ? { history: opts.history } : {}), ...(opts?.canMake ? { canMake: true } : {}), ...(opts?.pictures === false ? { pictures: false } : {}) });
   }
