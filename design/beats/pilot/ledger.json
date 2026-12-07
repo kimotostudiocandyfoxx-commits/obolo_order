@@ -88,5 +88,29 @@
     "model": "MiniMax Music 2.6",
     "brief": "race",
     "error": "Error: 400 [{\"code\":\"unsupportedLyricsWithInstrumental\",\"message\":\"Unsupported use of '[settings][lyrics]' parameter. '[settings][lyrics]' cannot be used when 'settings.instrumental' is true.\",\"parameter\":\"[settings][lyrics]\",\"conflictingParameter\":\"settings.instrumental\",\"documentation\":\"https://ru"
+  },
+  {
+    "name": "minimax-2-6__ageage",
+    "model": "MiniMax Music 2.6",
+    "air": "minimax:music@2.6",
+    "brief": "ageage",
+    "mode": "アゲアゲ",
+    "bpmAsked": 145,
+    "cost": 0.15,
+    "yen": 23.25,
+    "ms": 278543,
+    "file": "design/beats/pilot/minimax-2-6__ageage/track.mp3"
+  },
+  {
+    "name": "minimax-2-6__race",
+    "model": "MiniMax Music 2.6",
+    "air": "minimax:music@2.6",
+    "brief": "race",
+    "mode": "レース",
+    "bpmAsked": 148,
+    "cost": 0.15,
+    "yen": 23.25,
+    "ms": 301165,
+    "file": "design/beats/pilot/minimax-2-6__race/track.mp3"
   }
 ]
