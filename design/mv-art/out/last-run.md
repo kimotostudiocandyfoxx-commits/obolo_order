@@ -1,10 +1,8 @@
-# UI art — 2026-12-07T07:14:48.956Z
+# UI art — 2026-12-07T07:17:51.085Z
 
-openai:gpt-image@2.5-sunburst / 6枚 / 約51円
+bytedance:seedream@5.0-flash / 4枚 / 約12円
 
-- ✅ mikiemv/test/gpt/b-yui-pov-h
-- ✅ mikiemv/test/gpt/b-yui-pov-v
-- ✅ mikiemv/test/gpt/d-misako-stage-h
-- ✅ mikiemv/test/gpt/d-misako-stage-v
-- ✅ mikiemv/test/gpt/e-gate-h
-- ✅ mikiemv/test/gpt/e-gate-v
+- ✅ mikiemv/test/flash/a-mikie-close-h
+- ✅ mikiemv/test/flash/a-mikie-close-v
+- ✅ mikiemv/test/flash/c-hook-point-h
+- ✅ mikiemv/test/flash/c-hook-point-v
