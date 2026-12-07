@@ -46727,10 +46727,409 @@
         "design/mv-art/out/mikiemv/d/day1-monban.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind: MONBAN, the gatekeeper from the reference: a tall figure in a long BLACK HOODED ROBE embroidered with fine muted-gold sacred-geometry patterns, the hood deep and shadowed, face hidden in darkness, black gloves, seen ONLY from the back, standing alone before the HEADQUARTERS GATE from the reference: a colossal dark gothic stone gate with tall spires and a large circular emblem crowning the arch, the gate closed. ABSOLUTELY NO TEXT, no letters, no words, no signs anywhere on the gate or in the image. Mood: eerie yet mystical — NOT bright or sparkly: cold dim moonlight, deep blue-black shadows, drifting night fog, only a faint muted golden glow seeping through the gate and from the embroidery. Anime illustration style matching the rest of the drama."
+    },
+    {
+      "id": "mikiemv/d/p2-10-05-judgeb-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-10-05-judgeb.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt): seated at the table, smiling warmly, praising. At the RIGHT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-10-07-judgea-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-10-07-judgea.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch): seated at the table, arms crossed, stern nod. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt), slightly blurred; at the RIGHT edge, the cut-off shoulder and arm of JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-10-08-judgec-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-10-08-judgec.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone): seated at the table, smiling, speaking into the microphone, a card in hand. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-11-04-call-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-11-04-call.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone): seated at the table, turned slightly, calling the next contestant into the microphone. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-12-05b-judgea-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-12-05b-judgea.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch): seated, mouth open in shock. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt), slightly blurred; at the RIGHT edge, the cut-off shoulder and arm of JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-13-02-angry-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-13-02-angry.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch): seated, leaning forward, pointing angrily at the stage, shouting. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt), slightly blurred; at the RIGHT edge, the cut-off shoulder and arm of JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-13-04-judgeb-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-13-04-judgeb.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt): seated, adjusting his glasses, intrigued, thinking. At the RIGHT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-13-08e-judgeb-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-13-08e-judgeb.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt): seated, stunned, mouth open, hair blown back slightly by the sound. At the RIGHT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-13-06-judgec-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-13-06-judgec.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone): seated, flustered, looking down at his card, microphone in hand. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-13-08a-judgea-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-13-08a-judgea.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch): seated, pushed back in his chair by a blast of sound, hair and tie blown back. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt), slightly blurred; at the RIGHT edge, the cut-off shoulder and arm of JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-16-01-host-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-16-01-host.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone): seated, astonished, asking into the microphone, card in other hand. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-14-10-judgea-rant-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-14-10-judgea-rant.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch): half standing at the table, both hands on it, ranting furiously. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt), slightly blurred; at the RIGHT edge, the cut-off shoulder and arm of JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-14-11-judgeb-plead-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-14-11-judgeb-plead.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt): seated, both palms up, pleading. At the RIGHT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-r07-judgea-slam-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-r07-judgea-slam.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch): standing up at his seat behind the table, slamming both hands on it, papers flying, shouting. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt), slightly blurred; at the RIGHT edge, the cut-off shoulder and arm of JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-16-03c-judgec-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-16-03c-judgec.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone): seated, clutching his head with both hands in dismay. At the LEFT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-17-08-judgeb-no-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-17-08-judgeb-no.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep the same judge, pose, expression, camera framing and lighting style. SEATING (always the same): the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage: JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. Behind the judges there is NO other table and NO empty chairs: only the dark studio with spotlights, camera cranes and dim empty space. The judge is JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt): seated, eyes closed, slowly shaking his head with a bitter little smile. At the RIGHT edge of the frame, the cut-off shoulder and arm of JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch), slightly blurred. Remove any empty chairs or second table from the background."
+    },
+    {
+      "id": "mikiemv/d/p2-13-08c-papers-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/p2-13-08c-papers.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from the stage toward the long black judges' table under spotlights: all three judges seated at it — JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt) on the LEFT, JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch) in the CENTER, JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone) on the RIGHT — blasted back in their chairs by a shockwave of sound, hair and ties blown back, papers and cue cards flying into the air, a water bottle tipping over. Behind them only the dark studio with spotlights and camera cranes, no other furniture."
+    },
+    {
+      "id": "mikiemv/d/p2-r08-host-stand-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/p2-r08-host-stand.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM-WIDE SHOT from the stage toward the long black judges' table: JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone) has jumped up from his seat on the RIGHT end, standing BEHIND the table (table in front of his waist), flustered, raising the microphone and calling out; beside him JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch) (center) and JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt) (left) remain seated, A grim, B stunned. Behind them only the dark studio with spotlights and camera cranes."
+    },
+    {
+      "id": "mikiemv/d/p2-17-02-announce-v2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/p2-17-02-announce.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT from the stage toward the judges' table: JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone) standing up BEHIND the table at his seat on the RIGHT end, holding the microphone and a result card, announcing with a composed smile; at the left of the frame, JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch) seated, stiff and frozen, partly visible. Behind them only the dark studio with spotlights and camera cranes, no other table."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p2-10-05-judgeb-v2",
+    "mikiemv/d/p2-10-07-judgea-v2",
+    "mikiemv/d/p2-10-08-judgec-v2",
+    "mikiemv/d/p2-11-04-call-v2",
+    "mikiemv/d/p2-12-05b-judgea-v2",
+    "mikiemv/d/p2-13-02-angry-v2",
+    "mikiemv/d/p2-13-04-judgeb-v2",
+    "mikiemv/d/p2-13-08e-judgeb-v2",
+    "mikiemv/d/p2-13-06-judgec-v2",
+    "mikiemv/d/p2-13-08a-judgea-v2",
+    "mikiemv/d/p2-16-01-host-v2",
+    "mikiemv/d/p2-14-10-judgea-rant-v2",
+    "mikiemv/d/p2-14-11-judgeb-plead-v2",
+    "mikiemv/d/p2-r07-judgea-slam-v2",
+    "mikiemv/d/p2-16-03c-judgec-v2",
+    "mikiemv/d/p2-17-08-judgeb-no-v2",
+    "mikiemv/d/p2-13-08c-papers-v2",
+    "mikiemv/d/p2-r08-host-stand-v2",
+    "mikiemv/d/p2-17-02-announce-v2"
+  ],
   "only": [
-    "mikiemv/d/p2-19-09-gate-back"
+    "mikiemv/d/p2-10-05-judgeb-v2",
+    "mikiemv/d/p2-10-07-judgea-v2",
+    "mikiemv/d/p2-10-08-judgec-v2",
+    "mikiemv/d/p2-11-04-call-v2",
+    "mikiemv/d/p2-12-05b-judgea-v2",
+    "mikiemv/d/p2-13-02-angry-v2",
+    "mikiemv/d/p2-13-04-judgeb-v2",
+    "mikiemv/d/p2-13-08e-judgeb-v2",
+    "mikiemv/d/p2-13-06-judgec-v2",
+    "mikiemv/d/p2-13-08a-judgea-v2",
+    "mikiemv/d/p2-16-01-host-v2",
+    "mikiemv/d/p2-14-10-judgea-rant-v2",
+    "mikiemv/d/p2-14-11-judgeb-plead-v2",
+    "mikiemv/d/p2-r07-judgea-slam-v2",
+    "mikiemv/d/p2-16-03c-judgec-v2",
+    "mikiemv/d/p2-17-08-judgeb-no-v2",
+    "mikiemv/d/p2-13-08c-papers-v2",
+    "mikiemv/d/p2-r08-host-stand-v2",
+    "mikiemv/d/p2-17-02-announce-v2"
   ]
 }
