@@ -65,6 +65,8 @@ import {
 import { Shades } from "./saturn/Shades";
 import { TopBar } from "./TopBar";
 import { CypherView } from "@/components/player/CypherView";
+import { JupiterShow } from "@/components/player/JupiterShow";
+import { showArtsOf, type ShowArtIn } from "@/lib/player/jupiter/showArts";
 import { PillGlyph } from "@/components/player/controls/GlowPill";
 import { defaultOpener, type FigureSlot, type WorkOpener } from "./WorkView";
 import s from "./PlanetTemplate.module.css";
@@ -331,6 +333,8 @@ export function PlanetTemplateHome({
   const [playing, setPlaying] = useState<HomePerson[] | null>(null);
   // client 2026-12-07 (サイファーモード): Saturn's kororins pass the mic round on a beat the visitor picks
   const [cypher, setCypher] = useState<HomePerson[] | null>(null);
+  // client 2026-12-07: Jupiter's ショータイム (fly and catch the butterflies carrying the art)
+  const [showtime, setShowtime] = useState<ShowArtIn[] | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
   const [sky, setSky] = useState(false);
   // client 2026-12-07 (the {bati} button, fix): 「自分のラジオ局」「〇〇の図書館」 open that person's place (Place), and
@@ -1243,6 +1247,13 @@ export function PlanetTemplateHome({
         </button>
       )}
       {cypher && <CypherView people={cypher} onClose={() => setCypher(null)} />}
+      {planet === "jupiter" && !firstVisit && !story?.playOnly && !playing && (
+        <button type="button" className={s.cypher} onClick={() => setShowtime(showArtsOf(playOrder()))} aria-label="ショータイム" data-testid="showtime-open">
+          <PillGlyph kind="art" size={20} />
+          <span>ショータイム</span>
+        </button>
+      )}
+      {showtime && <JupiterShow arts={showtime} pilot={me.chibi ?? me.dance ?? null} back={me.back ?? null} onClose={() => setShowtime(null)} />}
       {/* client 2026-12-04 (M-R412): Uranus's ▶ is a goods show — one item at a time from the shelf; a tap opens it */}
       {playing && planet === "uranus" && (
         <GoodsShow

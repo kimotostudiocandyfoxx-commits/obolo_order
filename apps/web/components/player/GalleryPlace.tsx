@@ -16,6 +16,8 @@ import { goodsPriceText } from '@/lib/planetTemplate/goodsShow';
 import { artTitleOf } from '@/lib/planetTemplate/jupiter';
 import { tapVoice } from '@/lib/planetTemplate/castAudio';
 import { GoodsMock } from '@/components/planetTemplate/five/GoodsMock';
+import { JupiterShow } from './JupiterShow';
+import { makerFace } from '@/lib/player/jupiter/showArts';
 
 const GALLERY_CSS = `
 @keyframes galIn { from { opacity: 0; transform: scale(1.03) } to { opacity: 1; transform: none } }
@@ -137,6 +139,7 @@ export function GalleryPlace({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(false);
   const [size, setSize] = useState({ w: 390, h: 844 });
   useLayoutEffect(() => {
     const el = root.current;
@@ -321,10 +324,27 @@ export function GalleryPlace({
           >
             ← もどる
           </button>
-          <div className="min-w-0 flex-1 pr-14 text-center">
+          <div className={`min-w-0 flex-1 text-center ${planet === 'jupiter' ? '' : 'pr-14'}`}>
             <WhereChip planet={planet} label={name} glow={glow} testId="gallery-name" />
           </div>
+          {/* client 2026-12-07: Jupiter's ショータイム with this maker's works */}
+          {planet === 'jupiter' && list.length > 0 && (
+            <button
+              type="button"
+              className="mr-12 flex shrink-0 items-center gap-1 rounded-full px-3 text-[12px] text-white"
+              style={{ minHeight: 44, fontFamily: MAGIC_ROUND, fontWeight: 800, background: 'rgba(255,255,255,.1)', border: `1px solid ${tint(glow, 0.6)}`, boxShadow: `0 0 12px ${tint(glow, 0.3)}`, backdropFilter: 'blur(8px)' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShow(true);
+              }}
+              data-testid="gallery-showtime"
+            >
+              <PillGlyph kind="art" size={16} />
+              ショータイム
+            </button>
+          )}
         </div>
+        {show && <JupiterShow arts={list.map((w) => ({ id: w.author?.id ?? maker, name: maker, face: makerFace(null, w), work: w }))} pilot={null} back={null} onClose={() => setShow(false)} />}
         {display}
         {/* the marquee on the display: ON VIEW / NEW ARRIVAL */}
         <span

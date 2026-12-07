@@ -15,3 +15,4 @@ export { Preload, usePlaceAmbience } from "./media";
 export { RoomBackdrop, coverBox, areaInCover, type BackdropArea } from "./RoomBackdrop";
 export { PooledMedia } from "../PooledMedia";
 export { WhereChip, type WherePlanet } from "./WhereChip";
+export { AnimeCutIn } from './AnimeCutIn';
