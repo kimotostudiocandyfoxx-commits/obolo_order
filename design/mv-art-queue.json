@@ -47754,14 +47754,8 @@
   "redo": [
     "mikiemv/test/pro/a-mikie-close-h",
     "mikiemv/test/pro/a-mikie-close-v",
-    "mikiemv/test/pro/b-yui-pov-h",
-    "mikiemv/test/pro/b-yui-pov-v",
     "mikiemv/test/pro/c-hook-point-h",
-    "mikiemv/test/pro/c-hook-point-v",
-    "mikiemv/test/pro/d-misako-stage-h",
-    "mikiemv/test/pro/d-misako-stage-v",
-    "mikiemv/test/pro/e-gate-h",
-    "mikiemv/test/pro/e-gate-v"
+    "mikiemv/test/pro/c-hook-point-v"
   ],
   "only": [
     "mikiemv/test/pro/a-mikie-close-h",

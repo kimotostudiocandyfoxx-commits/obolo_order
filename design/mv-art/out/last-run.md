@@ -1,10 +1,10 @@
-# UI art — 2026-12-07T07:04:06.963Z
+# UI art — 2026-12-07T07:11:00.698Z
 
-bytedance:seedream@5.0-flash / 6枚 / 約17円
+bytedance:seedream@5.0-pro / 6枚 / 約92円
 
-- ✅ mikiemv/test/flash/b-yui-pov-h
-- ✅ mikiemv/test/flash/b-yui-pov-v
-- ✅ mikiemv/test/flash/d-misako-stage-h
-- ✅ mikiemv/test/flash/d-misako-stage-v
-- ✅ mikiemv/test/flash/e-gate-h
-- ✅ mikiemv/test/flash/e-gate-v
+- ✅ mikiemv/test/pro/b-yui-pov-h
+- ✅ mikiemv/test/pro/b-yui-pov-v
+- ✅ mikiemv/test/pro/d-misako-stage-h
+- ✅ mikiemv/test/pro/d-misako-stage-v
+- ✅ mikiemv/test/pro/e-gate-h
+- ✅ mikiemv/test/pro/e-gate-v
