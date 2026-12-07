@@ -37,7 +37,11 @@ export const MARS_SHOW_PIC = {
   discs: ['a', 'b', 'c', 'd'].map((k) => P(`disc-${k}`)),
   drive: P('drivein'),
   driveWide: P('drivein-wide'),
-  screen: P('screen-frame'),
+  /** the drive-in's floating screen: a gold retro-future marquee screen on hover pylons (its own design, not a billboard) */
+  screen: P('sky-screen'),
+  /** the two modes' cards on the picker */
+  cardChase: P('card-chase'),
+  cardDrive: P('card-drive'),
   deckFront: P('deck-front'),
   beams: P('beams'),
   haze: P('neon-haze'),
@@ -59,6 +63,7 @@ export const MARS_SCREENS: Readonly<Record<string, ScreenBox>> = {
   'board-b': [0.0755, 0.1759, 0.849, 0.537],
   'board-c': [0.123, 0.2305, 0.7539, 0.4893],
   'screen-frame': [0.0977, 0.2303, 0.8047, 0.4688],
+  'sky-screen': [0.138, 0.2627, 0.724, 0.4595],
 };
 
 /** a film that can be shown (a video or a song with a picture — not a picture post) */

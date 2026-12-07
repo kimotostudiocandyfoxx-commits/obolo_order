@@ -418,7 +418,8 @@ export function PlanetTemplateHome({
   // client 2026-12-07 (レースがカタカタ): the cypher / record race covers the whole screen — the home under it stops
   // moving (its figures, shadows and names were restyled every frame behind the race, costing every frame)
   const covered = useRef(false);
-  covered.current = !!cypher;
+  // (audit 2026-12-07: the planets' ショー cover it the same way — the Mars chase lost frames to the home moving behind)
+  covered.current = !!cypher || !!planetShow;
   // the sounds (lib/planetTemplate/sfx.ts): armed while the home is open; all of them stop when it goes
   const snd = useRef(soundScope());
   useEffect(() => {

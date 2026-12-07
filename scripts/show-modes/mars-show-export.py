@@ -7,7 +7,7 @@ design/mars-show-art-queue.json) to apps/web/public/planets/mars-show as webp (c
   - frames (board-*, screen-frame): the magenta screen made see-through (the digest is drawn behind the frame) and where
     it is measured — written to mars-show/screens.json (MarsShow.tsx's MARS_SCREENS carries the same numbers)
 
-  python3 scripts/show-modes/mars-show-export.py
+  python3 scripts/show-modes/mars-show-export.py [name …]   (names: only those pictures; screens.json keeps the rest)
 """
 import json
 import os
@@ -18,14 +18,17 @@ from PIL import Image
 
 SRC = 'design/cast/mars-show'
 OUT = 'apps/web/public/planets/mars-show'
-FLAT = ['sky-a', 'sky-b', 'drivein', 'drivein-wide', 'beams', 'neon-haze']
-FRAMES = ['board-a', 'board-b', 'board-c', 'screen-frame']
+FLAT = ['sky-a', 'sky-b', 'drivein', 'drivein-wide', 'beams', 'neon-haze', 'card-chase', 'card-drive']
+FRAMES = ['board-a', 'board-b', 'board-c', 'screen-frame', 'sky-screen-a']
+# the design picked of two painted (audit 2026-12-07: the drive-in's own screen, not a billboard's) and the one left out
+RENAME = {'sky-screen-a': 'sky-screen'}
+SKIP = {'sky-screen-b'}
 # the longest side kept (drawn small and often: smaller files decode quicker on a phone)
 MAX = {'tower': 1100, 'disc': 512, 'skyline': 1536, 'arch': 1400, 'bridge': 1400, 'deck': 1536, 'board': 1200, 'screen': 1536}
 
 
 def save(im: Image.Image, name: str, q: int = 82):
-    im.save(os.path.join(OUT, f'{name}.webp'), 'WEBP', quality=q, method=6)
+    im.save(os.path.join(OUT, f'{RENAME.get(name, name)}.webp'), 'WEBP', quality=q, method=6)
 
 
 def fit(im: Image.Image, longest: int) -> Image.Image:
@@ -35,11 +38,30 @@ def fit(im: Image.Image, longest: int) -> Image.Image:
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    screens = {}
-    names = sorted({f[:-4] for f in os.listdir(SRC) if f.endswith('.jpg')})
+    only = set(sys.argv[1:])
+    sp = os.path.join(OUT, 'screens.json')
+    screens = json.load(open(sp)) if only and os.path.exists(sp) else {}
+    names = sorted({f[:-4] for f in os.listdir(SRC) if f.endswith('.jpg')} - SKIP)
     for n in names:
+        if only and n not in only:
+            continue
+        if n == 'beams':
+            # light on black → light with its own see-through (alpha = its brightness, colour = light ÷ alpha): laid over
+            # the deck with plain alpha it looks as the 'screen' blend did, without a full-screen blend every frame
+            # (audit 2026-12-07: the blend alone cost half the drive-in's frame rate on a big screen)
+            rgb = np.asarray(Image.open(os.path.join(SRC, 'beams.jpg')).convert('RGB')).astype(np.float32) / 255
+            al = rgb.max(axis=2, keepdims=True)
+            # the near-black floor goes fully clear (its colour would be noise ÷ a tiny alpha: a heavy file)
+            al = np.where(al < 0.05, 0, al)
+            col = np.where(al > 0, rgb / np.maximum(al, 1e-3), 0)
+            out = np.concatenate([col, al], axis=2)
+            fit(Image.fromarray((out * 255 + 0.5).clip(0, 255).astype(np.uint8), 'RGBA'), 1280).save(
+                os.path.join(OUT, 'beams.webp'), 'WEBP', quality=70, alpha_quality=55, method=6)
+            continue
         if n in FLAT:
-            save(Image.open(os.path.join(SRC, f'{n}.jpg')).convert('RGB'), n, 80)
+            im = Image.open(os.path.join(SRC, f'{n}.jpg')).convert('RGB')
+            # a mode card is shown small: 960 px wide is plenty
+            save(fit(im, 960) if n.startswith('card') else im, n, 80)
             continue
         png = os.path.join(SRC, f'{n}.png')
         if not os.path.exists(png):
@@ -64,7 +86,7 @@ def main():
             a[..., 3] = alpha.astype(np.int16)
             out = Image.fromarray(a.astype(np.uint8), 'RGBA')
             W, H = out.size
-            screens[n] = [round(x0 / W, 4), round(y0 / H, 4), round((x1 - x0) / W, 4), round((y1 - y0) / H, 4)]
+            screens[RENAME.get(n, n)] = [round(x0 / W, 4), round(y0 / H, 4), round((x1 - x0) / W, 4), round((y1 - y0) / H, 4)]
             save(fit(out, MAX.get(kind, 1200)), n, 85)
             continue
         box = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()

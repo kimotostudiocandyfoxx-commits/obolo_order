@@ -6,12 +6,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { createPortal } from 'react-dom';
 import type { ProfilePerson } from '@/components/planetTemplate/Profile';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
+import { getApi } from '@/lib/api';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { MARS_BEATS } from '@/lib/player/beatPool';
 import type { CypherBeat } from '@/lib/player/cypher/modes';
 import { buzz } from '@/lib/player/haptics';
 import { DIGEST_S, digestOf, fallbackDigest, knownDigest } from '@/lib/player/marsDigest';
-import { marsColourOfWork, marsRiderPicture } from '@/lib/player/marsRoom';
+import { emptyDiscPicture, MARS_CAST_COLOURS, MARS_RIDER_DIR, marsColourOfWork, marsRiderPicture } from '@/lib/player/marsRoom';
 import {
   BOARD_W,
   CHASE,
@@ -42,6 +43,7 @@ import { lightPicture } from '@/lib/player/ship';
 import { theaterOf, type TheaterSource } from '@/lib/player/theater';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import type { HomePerson } from '@/lib/planetTemplate/people';
+import { isSilhouette, ownBack } from '@/lib/talk/ownBack';
 import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
@@ -51,7 +53,7 @@ import { TheaterRoom } from './TheaterRoom';
 /**
  * Mars's ショー (client 2026-12-07) — opened from 〔ショー〕 by マイシアター on the Mars home and inside your own theater:
  *
- *  - UFOチェイス (play): your own rider on their light disc flies down a neon megacity canyon — drag (the disc follows the
+ *  - UFOチェイス (play): you (your own back view on your light disc, seen from behind) fly down a neon megacity canyon — drag (the disc follows the
  *    finger), arrows, or tilt (the shared TiltSteer on both axes). Towers on both sides, sky bridges and holo arches
  *    overhead, disc traffic you overtake; giant billboards play everyone's digests (lib/player/marsDigest: the nearest one
  *    live, the rest their poster). Flying through a billboard brings the anime cut-in, its digest big with its sound and
@@ -73,6 +75,10 @@ const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrient
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
 const FRAME_KEYS = ['board-a', 'board-b', 'board-c'] as const;
+/** the drive-in's floating screen: its own design (not a billboard's) and its picture's shape */
+const SKY_SCREEN = 'sky-screen';
+const SKY_SCREEN_ASPECT = 1536 / 864;
+const SKY_SCREEN_RATIO = '1536 / 864';
 
 // ═══ the digest on a screen ════════════════════════════════════════════════════════════════════════════════════════
 
@@ -85,6 +91,9 @@ class DigestScreen {
   at = 0;
   private token = 0;
   private wantSound = false;
+  /** the sound's volume now and where it is fading to (0 … 1) */
+  private vol = 0;
+  private volTo = 0;
   constructor() {
     this.v = DigestScreen.take();
   }
@@ -99,9 +108,13 @@ class DigestScreen {
   get video(): HTMLVideoElement {
     return this.v;
   }
-  /** the media that carries the sound (the song when the picture is a silent loop) */
+  /** the song carries the sound (a silent loop over it, or a song with only its picture) */
+  private get songVoice(): boolean {
+    return !!this.audio && !!this.src && (this.src.loopVideo || !this.src.video);
+  }
+  /** the media that carries the sound */
   private get voice(): HTMLMediaElement {
-    return this.audio && this.src?.loopVideo ? this.audio : this.video;
+    return this.songVoice ? this.audio! : this.video;
   }
   show(f: ShowFilm, sound: boolean) {
     const my = ++this.token;
@@ -109,11 +122,17 @@ class DigestScreen {
     this.film = f;
     this.src = src;
     this.wantSound = sound;
+    // a new film starts from silence and fades in (no click between two digests)
+    this.vol = 0;
     const seconds = src.seconds ?? f.work.seconds ?? null;
     this.at = knownDigest(f.work.id) ?? fallbackDigest(seconds);
     const v = this.video;
     try {
       v.pause();
+      // the last film's frame never lingers over this one's poster: the picture fades in once it plays
+      v.style.transition = 'opacity .35s ease';
+      v.style.opacity = '0';
+      v.addEventListener('playing', () => my === this.token && (v.style.opacity = '1'), { once: true });
       if (src.video) {
         v.loop = src.loopVideo;
         v.src = src.loopVideo ? src.video : `${src.video}#t=${this.at.toFixed(2)}`;
@@ -128,7 +147,10 @@ class DigestScreen {
           { once: true },
         );
         void v.play().catch(() => undefined);
-      } else v.removeAttribute('src');
+      } else {
+        v.removeAttribute('src');
+        v.load();
+      }
       if (src.loopVideo || !src.video) {
         if (src.audio) {
           this.audio ??= borrow('audio') as HTMLAudioElement;
@@ -154,14 +176,46 @@ class DigestScreen {
       });
     }
   }
+  /**
+   * its sound on (fading in) or off (fading out, then muted). The fade is the element's volume, moved in tick(): where a
+   * browser keeps volume to the device (iPhone), the sound simply starts and stops.
+   */
   sound(on: boolean) {
     this.wantSound = on;
-    this.video.muted = !on || !!(this.src?.loopVideo && this.audio);
-    if (this.audio) this.audio.muted = !on;
-    if (on) void this.voice.play().catch(() => undefined);
+    this.volTo = on ? 1 : 0;
+    if (on) {
+      this.video.muted = this.songVoice;
+      if (this.audio) this.audio.muted = false;
+      this.setVolume(this.vol);
+      void this.voice.play().catch(() => undefined);
+    } else if (this.vol === 0) {
+      this.video.muted = true;
+      if (this.audio) this.audio.muted = true;
+    }
   }
-  /** keep it inside its DIGEST_S */
-  tick() {
+  private setVolume(v: number) {
+    try {
+      this.voice.volume = Math.max(0, Math.min(1, v));
+    } catch {
+      /* fine */
+    }
+  }
+  /** its sound is heard now (on, playing and not faded out): the beat dips under it */
+  get sounding(): boolean {
+    const m = this.voice;
+    return this.wantSound && !!this.film && !m.paused && m.readyState >= 3 && !m.muted;
+  }
+  /** keep it inside its DIGEST_S; move its volume towards where it is going */
+  tick(dt = 1 / 60) {
+    if (this.vol !== this.volTo) {
+      // in: ~0.4 s, out: ~0.3 s
+      this.vol = this.volTo > this.vol ? Math.min(this.volTo, this.vol + dt * 2.5) : Math.max(this.volTo, this.vol - dt * 3.3);
+      this.setVolume(this.vol);
+      if (this.vol === 0 && !this.wantSound) {
+        this.video.muted = true;
+        if (this.audio) this.audio.muted = true;
+      }
+    }
     const m = this.voice;
     if (!this.film || m.readyState < 1) return;
     if (m.currentTime > this.at + DIGEST_S || m.currentTime < this.at - 1) {
@@ -270,6 +324,15 @@ class MarsBeat {
 // ═══ the show ══════════════════════════════════════════════════════════════════════════════════════════════════════
 
 const riderOf = (f: { person: { id: string }; work: HomeWork | null }) => marsRiderPicture(f.person.id, f.work);
+const isEmptyDisc = (src: string) => src.startsWith(`${MARS_RIDER_DIR}/disc-`);
+/** a resident's rider of a colour (a stand-in where a disc would otherwise stand empty) */
+const castRiderOf = (colour: string) => `${MARS_RIDER_DIR}/cast-${Object.keys(MARS_CAST_COLOURS).find((k) => MARS_CAST_COLOURS[k] === colour) ?? 'mikie'}.webp`;
+
+/**
+ * a rider facing us on the show (client 2026-12-07: an empty disc read as "nobody here"): their painted rider, else a
+ * resident's rider of their colour stands in on the disc (the chase shows YOU from behind — your own back, never this)
+ */
+const shownRider = (src: string, colour: string) => (isEmptyDisc(src) ? castRiderOf(colour) : src);
 const colourOf = (personId: string, w: HomeWork | null) => marsColourHex(marsColourOfWork(personId, w));
 
 export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomePerson[]; own: ProfilePerson | null; onOpenPerson?: (id: string) => void; onClose: () => void }) {
@@ -284,6 +347,13 @@ export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomeP
   const beat = useRef<MarsBeat | null>(null);
   const films = useMemo(() => {
     const list = showFilms(people);
+    // the local preview only: ?showFilm=<url> puts a member's film first (a digest seen playing from its point)
+    const test = process.env.NODE_ENV !== 'production' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('showFilm') : null;
+    if (test && people[0]) {
+      const p0 = people.find((p) => !p.works.some((w) => w.id.startsWith('cast'))) ?? people[0];
+      const w: HomeWork = { id: 'dev-show-film', kind: 'film' as HomeWork['kind'], author: { id: 'dev', name: 'テストさん' }, rel: 'dachi' as HomeWork['rel'], text: 'テストフィルム', title: 'テストフィルム', url: test, thumbUrl: null, seconds: null, flownAt: new Date().toISOString() };
+      list.unshift({ person: { ...p0, id: 'dev', name: 'テストさん', chibi: null }, work: w });
+    }
     // your own films too (the show opened inside your theater), after everyone else's
     if (own && !list.some((f) => f.person.id === own.id)) {
       const me: HomePerson = { id: own.id, name: own.name, rel: 'own', figure: own.figure, sprite: '', face: null, chibi: own.chibi ?? null, works: own.works };
@@ -292,7 +362,9 @@ export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomeP
     return list;
   }, [people, own]);
   const ownColour = colourOf(own?.id ?? 'me', own?.works[0] ?? null);
-  const ownRider = marsRiderPicture(own?.id ?? 'me', own?.works[0] ?? null);
+  const ownColourId = marsColourOfWork(own?.id ?? 'me', own?.works[0] ?? null);
+  const ownRider = shownRider(marsRiderPicture(own?.id ?? 'me', own?.works[0] ?? null), ownColourId);
+  const ownDisc = emptyDiscPicture(ownColourId);
   const stageK = useStageScale();
   const ov = Math.min(1.6, stageK);
 
@@ -370,7 +442,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomeP
           data-phase={phase}
         >
           {phase === 'chase' && screen.current && beat.current && (
-            <UfoChase films={films} screen={screen.current} gen={gen} paused={paused} beat={beat.current} rider={ownRider} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
+            <UfoChase films={films} screen={screen.current} gen={gen} paused={paused} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
           )}
           {phase === 'drive' && screen.current && beat.current && (
             <DriveIn films={films} people={people} ownId={own?.id ?? null} ownRider={ownRider} screen={screen.current} gen={gen} paused={paused} beat={beat.current} ov={ov} onTheater={openTheater} onLeave={leave} />
@@ -396,14 +468,14 @@ export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomeP
           </div>
 
           {phase === 'pick' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto px-5 py-16 text-center" style={{ zIndex: 6 }} data-testid="show-pick">
+            <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+64px)] text-center" style={{ zIndex: 6 }} data-testid="show-pick">
               <img src={MARS_SHOW_PIC.skyWide} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-50" draggable={false} />
               <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 40%, rgba(8,3,15,.2) 0%, rgba(8,3,15,.9) 80%)' }} />
-              <div style={{ zoom: ov }} className="relative flex w-full max-w-[560px] flex-col items-center gap-4">
-                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em]" style={{ fontFamily: MAGIC_SERIF, color: MARS, textShadow: `0 0 18px ${tint(MARS, 0.6)}` }}>
+              <div style={{ zoom: ov }} className="relative my-auto flex w-full max-w-[560px] flex-col items-center gap-3 sm:gap-4">
+                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: MAGIC_SERIF, color: MARS, textShadow: `0 0 18px ${tint(MARS, 0.6)}` }}>
                   火星のショー
                 </div>
-                <div className="text-sm text-white/80">未来都市の夜に、みんなの映像を楽しもう</div>
+                <div className="text-sm text-white/80 [@media(max-height:480px)]:hidden">未来都市の夜に、みんなの映像を楽しもう</div>
                 <div className="grid w-full grid-cols-2 gap-2" role="radiogroup" aria-label="あそびかた">
                   {MARS_SHOW_MODES.map((m) => (
                     <button
@@ -412,29 +484,24 @@ export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomeP
                       role="radio"
                       aria-checked={mode === m.id}
                       onClick={() => (playSample('tap'), setMode(m.id))}
-                      className="flex min-h-[176px] flex-col overflow-hidden rounded-2xl border text-left"
+                      className="flex flex-col overflow-hidden rounded-2xl border text-left"
                       style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.18)', background: mode === m.id ? tint(ownColour, 0.16) : 'rgba(255,255,255,.05)', boxShadow: mode === m.id ? `0 0 18px ${tint(ownColour, 0.35)}` : undefined }}
                       data-testid={`show-mode-${m.id}`}
                     >
-                      <div className="relative h-[78px] w-full overflow-hidden">
-                        <img src={m.id === 'chase' ? MARS_SHOW_PIC.skyWide : MARS_SHOW_PIC.driveWide} alt="" aria-hidden className="h-full w-full object-cover" draggable={false} style={{ objectPosition: m.id === 'chase' ? '50% 50%' : '50% 75%' }} />
-                        {m.id === 'chase' ? (
-                          <img src={lightPicture(ownRider, true)} alt="" aria-hidden className="absolute bottom-[-8%] left-1/2 h-[96%] -translate-x-1/2" draggable={false} />
-                        ) : (
-                          <img src={MARS_SHOW_PIC.screen} alt="" aria-hidden className="absolute left-1/2 top-[6%] h-[64%] -translate-x-1/2" draggable={false} />
-                        )}
+                      <div className="relative aspect-[16/9] max-h-[clamp(64px,22vh,150px)] w-full overflow-hidden [@media(max-height:480px)]:max-h-[60px]">
+                        <img src={m.id === 'chase' ? MARS_SHOW_PIC.cardChase : MARS_SHOW_PIC.cardDrive} alt="" aria-hidden className="h-full w-full object-cover" draggable={false} />
                       </div>
-                      <div className="p-3">
+                      <div className="p-2.5 sm:p-3">
                         <div className="text-base font-black leading-tight" style={{ color: mode === m.id ? ownColour : '#fff' }}>
                           {m.label}
                         </div>
                         <div className="text-[11px] font-bold text-white/60">{m.sub}</div>
-                        <div className="mt-1 text-[12px] leading-snug text-white/75">{m.blurb}</div>
+                        <div className="mt-1 text-[12px] leading-snug text-white/75 [@media(max-height:480px)]:line-clamp-2">{m.blurb}</div>
                       </div>
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={start} disabled={!films.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40" style={{ background: ownColour, color: '#12051f', boxShadow: `0 0 22px ${tint(ownColour, 0.5)}` }} data-testid="show-go">
+                <button type="button" onClick={start} disabled={!films.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: '#12051f', boxShadow: `0 0 22px ${tint(ownColour, 0.5)}` }} data-testid="show-go">
                   スタート
                 </button>
                 {!films.length && <div className="text-xs text-white/60">まだ映像がないみたい</div>}
@@ -489,7 +556,7 @@ interface ChaseArt {
   bridge: HTMLCanvasElement | null;
   frames: (HTMLCanvasElement | null)[];
   discs: (HTMLCanvasElement | null)[];
-  rider: HTMLImageElement | null;
+  rider: HTMLCanvasElement | null;
   glow: HTMLCanvasElement | null;
   posters: HTMLCanvasElement[];
 }
@@ -549,6 +616,102 @@ function glowSprite(colour: string): HTMLCanvasElement {
   return c;
 }
 
+/** where a cut-out is drawn (its alpha's box, in its own pixels); the whole picture when it cannot be read */
+function alphaBox(img: HTMLImageElement): { l: number; t: number; r: number; b: number } {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const all = { l: 0, t: 0, r: iw, b: ih };
+  try {
+    const k = 128 / Math.max(iw, ih);
+    const w = Math.max(4, Math.round(iw * k));
+    const h = Math.max(4, Math.round(ih * k));
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true })!;
+    x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data;
+    let l = w;
+    let r = -1;
+    let t = h;
+    let b = -1;
+    for (let y = 0; y < h; y++)
+      for (let xx = 0; xx < w; xx++)
+        if (d[(y * w + xx) * 4 + 3] > 60) {
+          if (xx < l) l = xx;
+          if (xx > r) r = xx;
+          if (y < t) t = y;
+          if (y > b) b = y;
+        }
+    return r < 0 ? all : { l: l / k, t: t / k, r: (r + 1) / k, b: (b + 1) / k };
+  } catch {
+    return all;
+  }
+}
+
+/**
+ * your racer seen from BEHIND (client 2026-12-07: it faced the camera → it flies away from us now): your own back view
+ * (the race's — lib/talk/ownBack: the painted back, else your look as a dark figure) standing on your empty glowing
+ * disc, the disc's near rim drawn again over the feet so they stand IN it. No back at all: the disc alone (its engine
+ * glow does the rest). Drawn once at 512 × 768, the rider pictures' box.
+ */
+function backRider(disc: HTMLImageElement | null, back: HTMLImageElement | null, dark: boolean): HTMLCanvasElement {
+  const W = 512;
+  const H = 768;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d')!;
+  if (disc) x.drawImage(disc, 0, 0, W, H);
+  if (back && back.naturalWidth) {
+    const bx = alphaBox(back);
+    const k = Math.min((H * 0.72) / Math.max(1, bx.b - bx.t), (W * 0.94) / Math.max(1, bx.r - bx.l));
+    const dw = back.naturalWidth * k;
+    const dh = back.naturalHeight * k;
+    const dx = W / 2 - ((bx.l + bx.r) / 2) * k;
+    const dy = H * 0.9 - bx.b * k;
+    if (dark) {
+      // a look not yet painted from behind: its own shape as a dark figure with a faint violet sheen
+      const f = document.createElement('canvas');
+      f.width = W;
+      f.height = H;
+      const fx = f.getContext('2d')!;
+      fx.drawImage(back, dx, dy, dw, dh);
+      fx.globalCompositeOperation = 'source-atop';
+      const g = fx.createLinearGradient(0, dy, 0, dy + dh);
+      g.addColorStop(0, '#2a1840');
+      g.addColorStop(1, '#0b0612');
+      fx.fillStyle = g;
+      fx.fillRect(0, 0, W, H);
+      x.drawImage(f, 0, 0);
+    } else x.drawImage(back, dx, dy, dw, dh);
+    if (disc) {
+      // the near half of the ring over the feet
+      x.save();
+      x.beginPath();
+      x.rect(0, H * 0.905, W, H);
+      x.clip();
+      x.globalAlpha = 0.8;
+      x.drawImage(disc, 0, 0, W, H);
+      x.restore();
+    }
+  }
+  return c;
+}
+
+/** the local preview only (no one signed in): a cast back stands in so the racer can be seen — never in production */
+const PREVIEW_BACK = process.env.NODE_ENV !== 'production' ? '/onboarding/mikie-back.webp' : null;
+
+/** your own back view (never anyone else's), asked of /me; none: null */
+async function myBack(): Promise<string | null> {
+  try {
+    const me = await Promise.race([getApi().me(), new Promise<null>((r) => setTimeout(() => r(null), 2500))]);
+    return ownBack(me) ?? PREVIEW_BACK;
+  } catch {
+    return PREVIEW_BACK;
+  }
+}
+
 /** a film's poster for a billboard: its picture (else its maker's colour), its title and maker, drawn once */
 function posterOf(f: ShowFilm, pic: HTMLImageElement | null, colour: string): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -580,6 +743,13 @@ function posterOf(f: ShowFilm, pic: HTMLImageElement | null, colour: string): HT
   return c;
 }
 
+/** the big digest in the chase: below the cut-in once it narrowed to its strip (its top 64 px + ~66 % of its height) … */
+const DIGEST_TOP = 'calc(env(safe-area-inset-top) + 64px + clamp(150px, 30vh, 300px) * 0.68)';
+/** … and above 〔シアターで観る〕: 16:9 as wide as that room allows (centred in it) */
+const DIGEST_BOTTOM = 'calc(env(safe-area-inset-bottom) + 80px)';
+const DIGEST_ROOM = `(100dvh - ${DIGEST_TOP} - ${DIGEST_BOTTOM})`;
+const DIGEST_W = `min(94vw, ${DIGEST_ROOM} * 16 / 9)`;
+
 interface Burst {
   k: number;
   film: number;
@@ -592,7 +762,7 @@ function UfoChase({
   gen,
   paused,
   beat,
-  rider,
+  disc,
   colour,
   ov,
   tilt,
@@ -603,7 +773,8 @@ function UfoChase({
   gen: number;
   paused: boolean;
   beat: MarsBeat;
-  rider: string;
+  /** your empty glowing disc (your back view stands on it) */
+  disc: string;
   colour: string;
   ov: number;
   tilt: boolean;
@@ -618,7 +789,7 @@ function UfoChase({
   const [passed, setPassed] = useState(0);
   const art = useRef<ChaseArt>({ sky: null, skyWide: null, far: null, mid: null, haze: null, towers: [], arch: null, ring: null, bridge: null, frames: [], discs: [], rider: null, glow: null, posters: [] });
   const input = useRef({ drag: null as null | { x: number; y: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
-  const st = useRef({ f: { x: 0, y: -0.1, vx: 0, vy: 0, z: 0 } as Flyer, live: -1, burstAt: -1e9, burstFilm: -1, saidAt: 0, W: 390, H: 844, dpr: 1, discX: 0, discY: 0 });
+  const st = useRef({ f: { x: 0, y: -0.1, vx: 0, vy: 0, z: 0 } as Flyer, live: -1, burstAt: -1e9, burstFilm: -1, saidAt: 0, W: 390, H: 844, dpr: 1, discX: 0, discY: 0, ducked: null as boolean | null });
   const n = films.length;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -632,6 +803,7 @@ function UfoChase({
     box.appendChild(v);
     st.current.live = -1;
     st.current.burstAt = -1e9;
+    st.current.ducked = null;
     setBurst(null);
     return () => {
       if (v.parentElement === box) box.removeChild(v);
@@ -662,7 +834,7 @@ function UfoChase({
         loadDecoded(P.arch),
         loadDecoded(P.ring),
         loadDecoded(P.bridge),
-        loadDecoded(rider),
+        myBack().then(async (b) => ({ b, img: b ? await loadDecoded(b) : null, disc: await loadDecoded(disc) })),
         ...P.towers.map((t) => loadDecoded(t)),
         ...P.boards.map((t) => loadDecoded(t)),
         ...P.discs.map((t) => loadDecoded(t)),
@@ -684,7 +856,7 @@ function UfoChase({
       A.arch = shrink(arch, 1200);
       A.ring = shrink(ring, 1200);
       A.bridge = shrink(bridge, 1200);
-      A.rider = me;
+      A.rider = backRider(me.disc, me.img, isSilhouette(me.b));
       A.towers = rest.slice(0, nt).map((t) => fadeFoot(shrink(t, 900), 0.22));
       A.frames = rest.slice(nt, nt + nb).map((t) => shrink(t, 900));
       A.discs = rest.slice(nt + nb, nt + nb + nd).map((t) => shrink(t, 360));
@@ -695,7 +867,7 @@ function UfoChase({
     return () => {
       live = false;
     };
-  }, [films, rider, colour]);
+  }, [films, disc, colour]);
 
   // tilt: the shared gravity steering, one per axis
   useEffect(() => {
@@ -750,7 +922,6 @@ function UfoChase({
         s.live = film;
         screen.show(films[film], true);
       } else screen.sound(true);
-      beat.to(0.18, 0.15);
       setPassed((p) => p + 1);
       setBurst({ k: s.burstAt, film, out: false });
     },
@@ -759,7 +930,6 @@ function UfoChase({
   const endBurst = useCallback(() => {
     st.current.burstAt = -1e9;
     screen.sound(false);
-    beat.to(1, 0.5);
     setBurst((b) => (b ? { ...b, out: true } : b));
     setTimeout(() => setBurst((b) => (b && b.out ? null : b)), 500);
   }, [beat, screen]);
@@ -774,6 +944,8 @@ function UfoChase({
     let last = performance.now();
     const t0 = last;
     let budget = 2.4e6;
+    let cap = 2.4e6;
+    let easy = 0;
     let slow = 0;
     let checkAt = t0 + 1500;
     let frames = 0;
@@ -785,10 +957,45 @@ function UfoChase({
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       Object.assign(st.current, { W, H, dpr });
+      prescale(W, H, dpr);
     };
+    const A = art.current;
+    // the full-screen layers drawn once per screen size at the canvas's own pixels, so each frame only copies them
+    // (audit 2026-12-07: scaling the sky and blending the haze over the whole screen every frame was most of a frame's
+    // cost on a slow device): the sky with the neon haze in it, and the two skylines at the height they are drawn
+    const pre = { bg: null as HTMLCanvasElement | null, bgW: 0, bgH: 0, far: null as HTMLCanvasElement | null, mid: null as HTMLCanvasElement | null };
+    const scaled = (c: HTMLCanvasElement | null, h: number, dpr: number) => {
+      if (!c) return null;
+      const o = document.createElement('canvas');
+      o.height = Math.max(1, Math.round(h * dpr));
+      o.width = Math.max(1, Math.round((c.width * o.height) / c.height));
+      o.getContext('2d')!.drawImage(c, 0, 0, o.width, o.height);
+      return o;
+    };
+    function prescale(W: number, H: number, dpr: number) {
+      const sky = W > H * 1.05 ? (A.skyWide ?? A.sky) : (A.sky ?? A.skyWide);
+      if (sky) {
+        const k = Math.max(W / sky.naturalWidth, H / sky.naturalHeight) * 1.1;
+        const sw = sky.naturalWidth * k;
+        const sh = sky.naturalHeight * k;
+        const o = document.createElement('canvas');
+        o.width = Math.round(sw * dpr);
+        o.height = Math.round(sh * dpr);
+        const x = o.getContext('2d', { alpha: false })!;
+        x.drawImage(sky, 0, 0, o.width, o.height);
+        if (A.haze) {
+          x.globalCompositeOperation = 'lighter';
+          x.globalAlpha = 0.22;
+          const hk = Math.max(o.width / A.haze.naturalWidth, o.height / A.haze.naturalHeight);
+          x.drawImage(A.haze, (o.width - A.haze.naturalWidth * hk) / 2, (o.height - A.haze.naturalHeight * hk) / 2, A.haze.naturalWidth * hk, A.haze.naturalHeight * hk);
+        }
+        Object.assign(pre, { bg: o, bgW: sw, bgH: sh });
+      }
+      pre.far = scaled(A.far, Math.min(W, H) * 0.42, dpr);
+      pre.mid = scaled(A.mid, Math.min(W, H) * 0.5, dpr);
+    }
     fit();
     window.addEventListener('resize', fit);
-    const A = art.current;
 
     const frame = (nowMs: number) => {
       raf = requestAnimationFrame(frame);
@@ -797,12 +1004,20 @@ function UfoChase({
         return;
       }
       const dt = Math.min(0.05, (nowMs - last) / 1000);
-      // the pixel budget comes down when frames run slow (an older iPad), never below ~1 M pixels
+      // the pixel budget: down by a quarter of what is drawn now when frames run slow (an older iPad, a phone in low
+      // power), never below ~0.5 M pixels; back up a step after a few easy checks, never again to where it was slow
       frames++;
       if (dt > 0.021) slow++;
       if (nowMs > checkAt) {
-        if (slow > frames * 0.25 && budget > 1.1e6) {
-          budget *= 0.75;
+        const px = cv.width * cv.height;
+        if (slow > frames * 0.25 && px > 0.55e6) {
+          cap = Math.min(cap, px);
+          budget = px * 0.75;
+          easy = 0;
+          fit();
+        } else if (slow < frames * 0.04 && ++easy >= 3 && px < cap * 0.8) {
+          budget = Math.min(cap * 0.85, px * 1.2);
+          easy = 0;
           fit();
         }
         slow = 0;
@@ -835,6 +1050,8 @@ function UfoChase({
       // a little slower while a digest plays big (the city still moving behind it)
       const f = stepFlyer(s.f, ax, ay, dt, bursting ? CHASE.speed * 0.45 : CHASE.speed);
       s.f = f;
+      // under an arch, a ring or a bridge: a whoosh (quiet, the beat stays on top)
+      if (spansIn(prevZ, f.z).length) playSample('warp', bursting ? 0.12 : 0.28);
       const cam = { x: f.x * 0.5, y: f.y * 0.5 + 0.3 };
       const xk = xScale(W, H);
       const camZ = f.z - CHASE.camBack;
@@ -858,7 +1075,13 @@ function UfoChase({
         }
       }
       if (!bursting && s.burstAt > 0) endBurst();
-      screen.tick();
+      screen.tick(dt);
+      // the beat dips only while a digest's sound is really heard (it may still be loading), and comes back after
+      const duck = screen.sounding;
+      if (duck !== s.ducked) {
+        s.ducked = duck;
+        beat.to(duck ? 0.2 : 1, duck ? 0.12 : 0.45);
+      }
       if (wordsRef.current) wordsRef.current.style.setProperty('--said', String(Math.min(1, Math.max(0, (now - s.saidAt) / 1.8))));
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -866,12 +1089,11 @@ function UfoChase({
       ctx.globalCompositeOperation = 'source-over';
 
       // the sky down the canyon (a touch of parallax with the camera)
-      const sky = W > H * 1.05 ? (A.skyWide ?? A.sky) : (A.sky ?? A.skyWide);
-      if (sky) {
-        const k = Math.max(W / sky.naturalWidth, H / sky.naturalHeight) * 1.1;
-        const sw = sky.naturalWidth * k;
-        const sh = sky.naturalHeight * k;
-        ctx.drawImage(sky, (W - sw) / 2 - cam.x * W * 0.03, (H - sh) / 2 + cam.y * H * 0.025, sw, sh);
+      if (pre.bg) {
+        // whole device pixels: a plain copy, no resampling
+        const bx = Math.round(((W - pre.bgW) / 2 - cam.x * W * 0.03) * dpr) / dpr;
+        const by = Math.round(((H - pre.bgH) / 2 + cam.y * H * 0.025) * dpr) / dpr;
+        ctx.drawImage(pre.bg, bx, by, pre.bgW, pre.bgH);
       } else {
         ctx.fillStyle = '#12051f';
         ctx.fillRect(0, 0, W, H);
@@ -885,11 +1107,12 @@ function UfoChase({
         let x0 = (-cam.x * px) % w;
         if (x0 > 0) x0 -= w;
         ctx.globalAlpha = alpha;
-        for (let x = x0; x < W; x += w) ctx.drawImage(c, x, horizon - h * 0.82, w + 1, h);
+        const y0 = Math.round((horizon - h * 0.82) * dpr) / dpr;
+        for (let x = x0; x < W; x += w) ctx.drawImage(c, Math.round(x * dpr) / dpr, y0, w, h);
         ctx.globalAlpha = 1;
       };
-      strip(A.far, Math.min(W, H) * 0.42, W * 0.05, 0.75);
-      strip(A.mid, Math.min(W, H) * 0.5, W * 0.1, 0.9);
+      strip(pre.far, Math.min(W, H) * 0.42, W * 0.05, 0.75);
+      strip(pre.mid, Math.min(W, H) * 0.5, W * 0.1, 0.9);
 
       // the canyon floor: neon lanes far below rushing towards you
       ctx.globalCompositeOperation = 'lighter';
@@ -1034,17 +1257,6 @@ function UfoChase({
       for (const it of items) it.draw();
       ctx.globalAlpha = 1;
 
-      // the neon haze drifting over the city (added light)
-      if (A.haze) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.22;
-        const k = Math.max(W / A.haze.naturalWidth, H / A.haze.naturalHeight) * 1.25;
-        const hw = A.haze.naturalWidth * k;
-        const hh = A.haze.naturalHeight * k;
-        ctx.drawImage(A.haze, (W - hw) / 2 + Math.sin(t * 0.13) * W * 0.06 - cam.x * 30, (H - hh) / 2 + Math.cos(t * 0.11) * H * 0.04, hw, hh);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-      }
 
       // speed lines out of the vanishing point
       ctx.globalCompositeOperation = 'lighter';
@@ -1063,26 +1275,50 @@ function UfoChase({
       }
       ctx.globalCompositeOperation = 'source-over';
 
-      // your disc: your rider, a little behind the camera's aim, leaning into the turn
+      // your racer seen from behind (your back on your disc), a little below the camera's aim, banking into the turn;
+      // its engine glow and two light trails stream back towards us
       {
         const p = project(f.x, f.y, CHASE.camBack, cam, W, H)!;
-        const h = Math.min(H * 0.34, W * 0.56);
+        const h = Math.min(H * 0.32, W * 0.52);
         const w = h * (2 / 3);
         // low on the screen (the billboards ahead stay clear), following your height a little
-        const y = Math.min(H - h * 0.04, H * 0.84 + (p.sy - H * 0.5) * 0.45);
+        const y = Math.min(H - h * 0.06, H * 0.84 + (p.sy - H * 0.5) * 0.45);
+        const bank = Math.max(-0.22, Math.min(0.22, f.vx * 0.09));
+        const bob = Math.sin(t * 2.2) * h * 0.012;
         s.discX = p.sx;
         s.discY = y - h * 0.5;
+        ctx.globalCompositeOperation = 'lighter';
         if (A.glow) {
-          ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = 0.6 + Math.sin(t * 6) * 0.08;
-          ctx.drawImage(A.glow, p.sx - w * 0.85, y - h * 0.2, w * 1.7, h * 0.36);
-          ctx.globalAlpha = 1;
-          ctx.globalCompositeOperation = 'source-over';
+          ctx.drawImage(A.glow, p.sx - w * 0.85, y - h * 0.2 + bob, w * 1.7, h * 0.36);
+          // the engine under the disc, brighter when you climb or dive
+          ctx.globalAlpha = 0.55 + Math.min(0.35, Math.abs(f.vy) * 0.25) + Math.sin(t * 23) * 0.05;
+          ctx.drawImage(A.glow, p.sx - w * 0.32, y - h * 0.07 + bob, w * 0.64, h * 0.2);
         }
+        // the trails: from under the disc's left and right edges, down the screen (towards the camera), flickering
+        const trail = h * (0.16 + (bursting ? 0.04 : 0.1) + Math.sin(t * 17) * 0.02);
+        for (const side of [-1, 1]) {
+          const tx = p.sx + side * w * 0.36 * Math.cos(bank) - bank * h * 0.05;
+          const ty = y - h * 0.035 + bob + side * bank * w * 0.36;
+          const g = ctx.createLinearGradient(tx, ty, tx, ty + trail);
+          g.addColorStop(0, tint(colour, 0.75));
+          g.addColorStop(1, tint(colour, 0));
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = g;
+          ctx.lineWidth = Math.max(2, w * 0.035);
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(tx - side * w * 0.04 - f.vx * w * 0.05, ty + trail);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
         if (A.rider) {
           ctx.save();
-          ctx.translate(p.sx, y + Math.sin(t * 2.2) * h * 0.012);
-          ctx.rotate(Math.max(-0.22, Math.min(0.22, f.vx * 0.09)));
+          ctx.translate(p.sx, y + bob);
+          ctx.rotate(bank);
+          // a touch shorter while climbing (seen a little more from below), taller while diving
+          ctx.scale(1, 1 - Math.max(-0.05, Math.min(0.05, f.vy * 0.03)));
           ctx.drawImage(A.rider, -w / 2, -h, w, h);
           ctx.restore();
         }
@@ -1093,7 +1329,7 @@ function UfoChase({
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
     };
-  }, [ready, n, films, screen, fire, endBurst]);
+  }, [ready, n, films, screen, fire, endBurst, beat]);
 
   const onDown = (e: RPointerEvent) => {
     (e.target as Element).setPointerCapture?.(e.pointerId);
@@ -1118,14 +1354,14 @@ function UfoChase({
         className="pointer-events-none absolute overflow-hidden rounded-2xl transition-all duration-500"
         style={
           burst && !burst.out
-            ? { left: '50%', top: '50%', width: 'min(92vw, 128vh)', aspectRatio: '16 / 9', maxHeight: '58vh', transform: 'translate(-50%,-56%)', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: `0 0 34px ${tint(bColour, 0.55)}`, background: '#000' }
+            ? { left: '50%', top: `calc(${DIGEST_TOP} + max(0px, (${DIGEST_ROOM} - ${DIGEST_W} * 9 / 16) / 2))`, width: DIGEST_W, aspectRatio: '16 / 9', transform: 'translateX(-50%)', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: `0 0 34px ${tint(bColour, 0.55)}`, background: '#000' }
             : { left: 0, bottom: 0, width: 4, height: 4, opacity: 0.01, zIndex: 0 }
         }
         data-testid="chase-digest"
         data-on={burst && !burst.out ? '1' : '0'}
       >
         {/* its poster under the video, until the film's first frame is there */}
-        {bf && burst && !burst.out && <img src={theaterOf(bf.work, bf.person.name).pic ?? bf.work.thumbUrl ?? ''} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
+        {bf && burst && !burst.out && (theaterOf(bf.work, bf.person.name).pic ?? bf.work.thumbUrl) && <img src={(theaterOf(bf.work, bf.person.name).pic ?? bf.work.thumbUrl)!} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
         <div ref={vidBox} className="absolute inset-0" />
       </div>
       {!ready && (
@@ -1146,7 +1382,7 @@ function UfoChase({
           key={burst.k}
           out={burst.out}
           name={bf.person.name}
-          face={bf.person.chibi ?? riderOf(bf)}
+          face={bf.person.chibi ?? shownRider(riderOf(bf), marsColourOfWork(bf.person.id, bf.work))}
           colour={bColour}
           words={(bf.work.title || bf.work.text || '').split('\n')[0]}
           wordsKey={String(burst.k)}
@@ -1204,7 +1440,7 @@ function DriveIn({
   const vidBox = useRef<HTMLDivElement | null>(null);
   const wordsRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
-  const st = useRef({ cur: 0, next: 0, turn: DIGEST_S, start: 0, saidAt: 0, beatOn: false });
+  const st = useRef({ cur: 0, next: 0, turn: DIGEST_S, start: 0, saidAt: 0, beatOn: false, fading: false, ducked: null as boolean | null, last: 0 });
   const lot = useMemo(() => parkLot([...new Set(people.map((p) => p.id))], ownId), [people, ownId]);
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
 
@@ -1239,8 +1475,8 @@ function DriveIn({
       s.start = now;
       s.next = now + s.turn;
       s.saidAt = performance.now() / 1000 + 0.4;
+      s.fading = false;
       screen.show(films[idx], true);
-      beat.to(0.14, 0.2);
       playSample('riser', 0.35);
       setCard({ k: performance.now(), idx, out: false });
     },
@@ -1257,6 +1493,7 @@ function DriveIn({
   );
   // back from the theater: the same film's digest again, its turn from the start
   useEffect(() => {
+    st.current.ducked = null;
     if (gen > 0 && n) show(st.current.cur);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gen]);
@@ -1293,8 +1530,21 @@ function DriveIn({
       raf = requestAnimationFrame(tick);
       if (pausedRef.current) return;
       const s = st.current;
-      screen.tick();
+      const pn = performance.now() / 1000;
+      screen.tick(Math.min(0.05, pn - (s.last || pn)));
+      s.last = pn;
       const now = clock();
+      // the digest fades out just before its turn ends (the beat swells into the change), the next one fades in
+      if (n > 1 && s.next > 0 && !s.fading && now >= s.next - 0.32) {
+        s.fading = true;
+        screen.sound(false);
+      }
+      // the beat stays under a digest while its sound is heard (both heard: the film on top), full in between
+      const duck = screen.sounding;
+      if (duck !== s.ducked) {
+        s.ducked = duck;
+        beat.to(duck ? 0.32 : 1, duck ? 0.15 : 0.3);
+      }
       if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, (now - s.start) / (s.next - s.start || 1)))})`;
       if (wordsRef.current) wordsRef.current.style.setProperty('--said', String(Math.min(1, Math.max(0, (performance.now() / 1000 - s.saidAt) / 1.8))));
       if (n > 0 && s.next > 0 && now >= s.next) {
@@ -1339,20 +1589,21 @@ function DriveIn({
   const f = films[cur];
   const fc = colourOf(f.person.id, f.work);
   const title = (f.work.title || f.work.text || '').split('\n')[0];
-  const box = MARS_SCREENS['screen-frame'];
+  const box = MARS_SCREENS[SKY_SCREEN];
   // the floating screen: as big as the sky above the deck allows
   const frameW = wide ? 'min(66vw, 96vh)' : 'min(96vw, 64vh)';
+  const screenTop = wide ? '8vh' : '13vh';
   const pic = theaterOf(f.work, f.person.name).pic ?? f.work.thumbUrl ?? null;
   return (
     <div className="absolute inset-0" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)} data-testid="show-drive" data-now={f.work.id}>
       <img src={wide ? MARS_SHOW_PIC.driveWide : MARS_SHOW_PIC.drive} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 70%' }} />
-      <img src={MARS_SHOW_PIC.beams} alt="" aria-hidden draggable={false} className="mdBeams pointer-events-none absolute inset-x-0 bottom-0 h-[85%] w-full object-cover" style={{ mixBlendMode: 'screen' }} />
+      <img src={MARS_SHOW_PIC.beams} alt="" aria-hidden draggable={false} className="mdBeams pointer-events-none absolute inset-x-0 bottom-0 h-[85%] w-full object-cover" />
       {/* the screen's light on the deck, in the maker's colour */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 transition-[background] duration-1000" style={{ height: '55%', background: `radial-gradient(ellipse 60% 55% at 50% 15%, ${tint(fc, 0.3)} 0%, transparent 70%)` }} aria-hidden />
 
       {/* the floating screen */}
-      <div className="mdFloat absolute left-1/2" style={{ top: wide ? '8%' : '13%', width: frameW, transform: 'translateX(-50%)', zIndex: 4 }}>
-        <div className="relative w-full" style={{ aspectRatio: '1536 / 864' }}>
+      <div className="mdFloat absolute left-1/2" style={{ top: screenTop, width: frameW, transform: 'translateX(-50%)', zIndex: 4 }}>
+        <div className="relative w-full" style={{ aspectRatio: SKY_SCREEN_RATIO }}>
           <button
             type="button"
             className="absolute overflow-hidden bg-black"
@@ -1368,7 +1619,7 @@ function DriveIn({
           <img src={MARS_SHOW_PIC.screen} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" />
         </div>
         {/* the marquee */}
-        <div className="mx-auto mt-1 flex w-[86%] items-center gap-2 overflow-hidden rounded-full border px-3 py-1" style={{ borderColor: tint(fc, 0.8), background: 'rgba(14,4,26,.72)', boxShadow: `0 0 16px ${tint(fc, 0.45)}`, zoom: Math.min(1.3, ov) }} data-testid="drive-marquee">
+        <div className="mx-auto mt-1 flex w-[86%] items-center gap-2 overflow-hidden rounded-full border px-3 py-1 transition-opacity duration-300" style={{ borderColor: tint(fc, 0.8), background: 'rgba(14,4,26,.72)', boxShadow: `0 0 16px ${tint(fc, 0.45)}`, zoom: Math.min(1.3, ov), opacity: card && !card.out ? 0 : 1 }} data-testid="drive-marquee">
           <span className="shrink-0 text-[10px] font-black tracking-[0.2em]" style={{ color: fc }}>
             NOW
           </span>
@@ -1384,7 +1635,7 @@ function DriveIn({
       <div className="pointer-events-none absolute inset-0">
         {[...lot].reverse().map((p) => {
           const person = byId.get(p.id);
-          const src = p.mine ? ownRider : marsRiderPicture(p.id, person?.works[0] ?? null);
+          const src = p.mine ? ownRider : shownRider(marsRiderPicture(p.id, person?.works[0] ?? null), marsColourOfWork(p.id, person?.works[0] ?? null));
           const size = `calc(${p.size} * min(100vw, 75vh))`;
           const playing = f.person.id === p.id;
           const hex = colourOf(p.id, person?.works[0] ?? null);
@@ -1415,13 +1666,13 @@ function DriveIn({
           key={card.k}
           out={card.out}
           name={films[card.idx].person.name}
-          face={films[card.idx].person.chibi ?? riderOf(films[card.idx])}
+          face={films[card.idx].person.chibi ?? shownRider(riderOf(films[card.idx]), marsColourOfWork(films[card.idx].person.id, films[card.idx].work))}
           colour={colourOf(films[card.idx].person.id, films[card.idx].work)}
           words={(films[card.idx].work.title || films[card.idx].work.text || '').split('\n')[0]}
           wordsKey={String(card.k)}
           wordsRef={wordsRef}
-          zoom={ov}
-          style={{ bottom: 'calc(env(safe-area-inset-bottom) + 86px)', left: 0, zIndex: 7 }}
+          zoom={ov * 0.78}
+          style={{ top: `calc(${screenTop} + ${frameW} * ${(1 / SKY_SCREEN_ASPECT).toFixed(4)} - 2vh)`, left: `calc(50% - ${frameW} / 2)`, right: `calc(50% - ${frameW} / 2)`, height: 'clamp(104px, 19vh, 180px)', zIndex: 7 }}
           testId="drive-card"
         />
       )}
@@ -1449,13 +1700,12 @@ function DriveIn({
 }
 
 const DRIVE_CSS = `
-.mdFloat{animation:mdFloat 7s ease-in-out infinite}
-@keyframes mdFloat{0%,100%{margin-top:0}50%{margin-top:-10px}}
-.mdBeams{animation:mdBeams 6s ease-in-out infinite alternate;opacity:.55}
-@keyframes mdBeams{from{opacity:.35}to{opacity:.7}}
+.mdFloat{animation:mdFloat 7s ease-in-out infinite;will-change:translate}
+@keyframes mdFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.mdBeams{opacity:.55}
 .mdPark{animation:mdPark 5s ease-in-out infinite}
 @keyframes mdPark{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .mdMarquee{animation:mdMarquee 9s linear infinite;padding-left:100%}
 @keyframes mdMarquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-@media (prefers-reduced-motion: reduce){.mdFloat,.mdBeams,.mdPark,.mdMarquee{animation:none}.mdMarquee{padding-left:0}}
+@media (prefers-reduced-motion: reduce){.mdFloat,.mdPark,.mdMarquee{animation:none}.mdMarquee{padding-left:0}}
 `;
