@@ -150,9 +150,9 @@ describe('04 §1 the record floor (startSim3D, M-R308)', () => {
     expect(sy + half > B.t - BATI_PAD && sx + half > B.l - BATI_PAD).toBe(false);
   });
   it('client 2026-12-06 (M7, H1, H2): bigger kororins, by the screen; sideways the floor is the screen\'s lower part (all eight on screen)', () => {
-    expect(kororinScale(390, 844)).toBeCloseTo(1.25, 2);
+    expect(kororinScale(390, 844)).toBeCloseTo(1.38, 2);
     expect(kororinScale(1024, 1366)).toBeGreaterThan(1.9);
-    expect(kororinScale(360, 640)).toBeGreaterThanOrEqual(0.85 * 1.25 - 1e-9);
+    expect(kororinScale(360, 640)).toBeGreaterThanOrEqual(0.85 * 1.38 - 1e-9);
     for (const [w, h] of [[844, 390], [667, 375], [1366, 1024], [800, 360]] as const) {
       const fl = floorOf(w, h);
       const bs = Array.from({ length: 8 }, (_, n) => floorMotion.spawn(n, n, w, h));

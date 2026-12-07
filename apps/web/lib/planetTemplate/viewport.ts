@@ -84,9 +84,12 @@ export const BATI_PAD = 8;
 export const BATI_SHORT_H = 440;
 export const BATI_BTN_SHORT = { w: 44, h: 92 } as const;
 export const batiShort = (W: number, H: number) => W > H && H < BATI_SHORT_H;
+/** audit 3: the button is drawn bigger on a computer / a big tablet (BatiButton.module.css, the same media queries) */
+export const batiScale = (W: number, H: number): number => (batiShort(W, H) ? 1 : W >= 1000 && H >= 1000 ? 1.4 : W >= 900 && H >= 700 ? 1.25 : 1);
 export const batiBox = (W: number, H: number) => {
   const d = batiShort(W, H) ? BATI_BTN_SHORT : BATI_BTN;
-  return { l: W - BATI_BTN.right - d.w, r: W - BATI_BTN.right, t: H - BATI_BTN.bottom - d.h, b: H - BATI_BTN.bottom };
+  const k = batiScale(W, H);
+  return { l: W - BATI_BTN.right - d.w * k, r: W - BATI_BTN.right, t: H - BATI_BTN.bottom - d.h * k, b: H - BATI_BTN.bottom };
 };
 /** how far up (px) a thing spanning [l, r] whose lowest point is `bottom` must move to clear the button (0: it is clear) */
 export function liftForBati(l: number, r: number, bottom: number, W: number, H: number): number {

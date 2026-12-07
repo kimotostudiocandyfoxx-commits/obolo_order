@@ -34,7 +34,7 @@ import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { SCREEN_KEYFRAMES, usePlaceAmbience, Warp, type WarpFrom } from './stage';
 import { GestureHint, useGestures } from './useGestures';
 import { CypherView } from './CypherView';
-import { MicGlyph } from './controls/MicGlyph';
+import { PillGlyph } from './controls/GlowPill';
 
 /**
  * Client 2026-12-06 (Saturn as good as Mars): a person's マイレコード. No screen, no frame (the client's rule) — their room
@@ -562,11 +562,11 @@ export function SaturnRecordPlace({
                 onClick={() => setCypher(true)}
                 className="pointer-events-auto flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold backdrop-blur-sm"
                 style={{ borderColor: tint(glow, 0.7), background: tint(glow, 0.22), boxShadow: `0 0 14px ${tint(glow, 0.4)}` }}
-                aria-label="サイファーモード"
+                aria-label="サイファー／レース"
                 data-testid="record-cypher"
               >
-                <MicGlyph />
-                サイファー
+                <PillGlyph kind="record" size={20} />
+                サイファー／レース
               </button>
             )}
           </div>

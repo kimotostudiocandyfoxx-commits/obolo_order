@@ -131,7 +131,7 @@ export function useFinePointer(): boolean {
   return fine;
 }
 
-export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, children, playLabel = "再生する", testId = "theater", upNext }: { title: string; maker: string; glow: string; blocked: boolean; onBack: () => void; onPlay: () => void; children: ReactNode; playLabel?: string; testId?: string; upNext?: UpNextItem[] }) {
+export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, children, playLabel = "再生する", testId = "theater", upNext, bigPlay = true }: { title: string; maker: string; glow: string; blocked: boolean; onBack: () => void; onPlay: () => void; children: ReactNode; playLabel?: string; testId?: string; upNext?: UpNextItem[]; /** audit 3: false where the controls already have a big play (no second ▶ over the picture) */ bigPlay?: boolean }) {
   const k = useStageScale();
   const fine = useFinePointer();
   const strip = fine && upNext && upNext.length > 1 ? upNext : null;
@@ -150,7 +150,7 @@ export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, 
           </span>
         </span>
       </div>
-      {blocked ? (
+      {blocked && bigPlay ? (
         <button
           type="button"
           className="pointer-events-auto absolute top-1/2 left-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-3xl"

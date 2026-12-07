@@ -37,10 +37,10 @@ export interface Floor {
   /** client 2026-12-06 (M7, H1): the kororins' size on this screen (bigger than the prototype's; an iPad ≈ 1.7×) */
   k?: number;
 }
-/** a kororin's scale on a W×H screen: a phone 1.25× the prototype's, an iPad more, a small Android still easy to tap */
+/** a kororin's scale on a W×H screen: a phone 1.38× the prototype's (audit 3: bigger on phones), an iPad more, a small Android still easy to tap */
 export const kororinScale = (W: number, H: number): number =>
   // audit M3: a 1440p / ultrawide screen lets them grow further (3.4 × 1.12), so they are not tiny there
-  W > H ? clamp(H / 390, 0.8, H >= 700 ? 3.4 : 1.8) * 1.12 : clamp(Math.min(W / 390, H / 844), 0.85, 1.8) * 1.25;
+  W > H ? clamp(H / 390, 0.8, H >= 700 ? 3.4 : 1.8) * 1.12 : clamp(Math.min(W / 390, H / 844), 0.85, 1.8) * 1.38;
 /**
  * client 2026-12-06 (H2): a phone turned sideways — the 9:16 picture covering a wide screen puts the record below the
  * screen (only two kororins showed). Sideways the floor is the screen's lower part instead, and the picture is moved so
@@ -253,8 +253,11 @@ export function floorStep(st: FloorState, i: number, t: number, dt: number, f: F
   keepInside(st, f);
 }
 
-/** the floor is measured in screen size when they push (the near ones are bigger and take more room) */
-export const PUSH_DEPTH = 2.4;
+/**
+ * the floor is measured in screen size when they push (the near ones are bigger and take more room). Audit 3: 2.4 let a
+ * near kororin stand on the lower half of one just behind it — where its name is — so depth counts about as the screen shows it (0.9)
+ */
+export const PUSH_DEPTH = 0.9;
 /**
  * two kororins too close on the floor push each other apart (a dragged one does not move); only when at about the same
  * height (one hopping over another passes). Returns whether they touched.

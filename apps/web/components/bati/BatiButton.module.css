@@ -16,7 +16,7 @@
 .row {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 0;
 }
 
 /* the button: the member's own {bati}, whole, on a glowing round base (or the face in a circle) */
@@ -97,20 +97,24 @@
   animation: earCup 1.1s ease-in-out infinite;
 }
 
-/* the keyboard, always next to it */
+/* the keyboard, always next to it — audit 3: docked to {bati}'s lower left as one unit (it floated apart) */
 .keys {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  margin-right: -14px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(14, 12, 26, 0.62);
+  border: 1px solid color-mix(in srgb, var(--c, #fff) 55%, rgba(255, 255, 255, 0.3));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c, #fff) 35%, transparent), 0 2px 6px rgba(0, 0, 0, 0.4);
+  background: rgba(14, 12, 26, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #fff;
   display: grid;
   place-items: center;
   cursor: pointer;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 .keys:focus-visible,
 .bati:focus-visible,
@@ -371,6 +375,20 @@
   .keys {
     width: 34px;
     height: 34px;
-    margin-bottom: 0;
+    margin-right: 0;
+    margin-bottom: -10px;
+  }
+}
+
+/* audit 3: bigger on a computer / a big tablet (the homes keep its corner clear by viewport.ts batiScale) */
+@media (min-width: 900px) and (min-height: 700px) {
+  .root {
+    scale: 1.25;
+    transform-origin: 100% 100%;
+  }
+}
+@media (min-width: 1000px) and (min-height: 1000px) {
+  .root {
+    scale: 1.4;
   }
 }

@@ -53,7 +53,8 @@ function PageText({ text, size }: { text: string; size: number }) {
     return () => ro.disconnect();
   }, [text, size]);
   return (
-    <div ref={ref} className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap px-[6%] py-[5%] leading-[1.9]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: size, color: INK }} data-testid="book-text" data-size={size} data-scrolls={scrolls ? '1' : '0'} {...(scrolls ? { 'data-gesture-skip': '' } : {})}>
+    // audit 3: words that fit sit in the middle of the page (a cast book's one line no longer hangs at the top)
+    <div ref={ref} className={`min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap px-[6%] py-[5%] leading-[1.9] ${scrolls ? '' : 'flex flex-col justify-center'}`} style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: size, color: INK }} data-testid="book-text" data-size={size} data-scrolls={scrolls ? '1' : '0'} {...(scrolls ? { 'data-gesture-skip': '' } : {})}>
       {text}
     </div>
   );
@@ -173,7 +174,7 @@ export function PlutoLibrary({
   const libG = useGestures({ onClose: onBack, onNext: at + 1 < list.length ? () => setAt(at + 1) : undefined, onPrev: at > 0 ? () => setAt(at - 1) : undefined, onCheer: () => undefined }, { off: mode === 'read' });
   usePlaceAmbience(STAGE.pluto.ambience, mode === 'library' || end, null);
 
-  const fs = readingSize(BOOK_TEXT_SIZES[textAt], !portrait, k);
+  const fs = readingSize(BOOK_TEXT_SIZES[textAt], !portrait, k, Math.min(size.w, size.h));
   const bar = 'calc(env(safe-area-inset-top, 0px) + 10px)';
   const bg = background || PLACES.pluto.bg;
   const d = L.stand.w;

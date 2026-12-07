@@ -82,9 +82,13 @@ export function turn(pages: number, spreads: readonly Spread[] | null, page: num
   return spreads[s]!.pages[0]!;
 }
 
-/** the reading view's letter size: the chosen step (pinch / Aａ), a size bigger on a turned phone and on a large screen */
-export function readingSize(base: number, landscape: boolean, k: number): number {
-  return Math.round(base * (landscape ? 1.15 : 1) * Math.min(1.4, Math.max(1, k)));
+/**
+ * the reading view's letter size: the chosen step (pinch / Aａ), a size bigger on a turned phone and on a large screen.
+ * `page` (audit 3): the screen's short side — a computer's two-page spread is big, so its letters grow with it (up to 1.9×)
+ */
+export function readingSize(base: number, landscape: boolean, k: number, page = 0): number {
+  const grow = Math.max(Math.min(1.4, Math.max(1, k)), Math.min(1.9, page / 560));
+  return Math.round(base * (landscape ? 1.15 : 1) * Math.max(1, grow));
 }
 
 /**

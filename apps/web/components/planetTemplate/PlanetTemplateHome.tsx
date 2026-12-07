@@ -65,7 +65,7 @@ import {
 import { Shades } from "./saturn/Shades";
 import { TopBar } from "./TopBar";
 import { CypherView } from "@/components/player/CypherView";
-import { MicGlyph } from "@/components/player/controls/MicGlyph";
+import { PillGlyph } from "@/components/player/controls/GlowPill";
 import { defaultOpener, type FigureSlot, type WorkOpener } from "./WorkView";
 import s from "./PlanetTemplate.module.css";
 import { BatiButton } from "@/components/bati/BatiButton";
@@ -1102,7 +1102,7 @@ export function PlanetTemplateHome({
                   {st.person.rel !== "own" && (
                     <span
                       className={s.bname}
-                      style={{ fontSize: nameFont(st.person.name) }}
+                      style={{ "--bnf": `${nameFont(st.person.name)}px` } as CSSProperties}
                     >
                       {st.person.name}
                     </span>
@@ -1237,9 +1237,9 @@ export function PlanetTemplateHome({
       )}
 
       {planet === "saturn" && !firstVisit && !story?.playOnly && !playing && (
-        <button type="button" className={s.cypher} onClick={() => setCypher(playOrder())} aria-label="サイファーモード" data-testid="cypher-open">
-          <MicGlyph size={20} />
-          <span>サイファー</span>
+        <button type="button" className={s.cypher} onClick={() => setCypher(playOrder())} aria-label="サイファー／レース" data-testid="cypher-open">
+          <PillGlyph kind="record" size={20} />
+          <span>サイファー／レース</span>
         </button>
       )}
       {cypher && <CypherView people={cypher} onClose={() => setCypher(null)} />}
