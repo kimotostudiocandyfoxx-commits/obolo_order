@@ -47275,11 +47275,106 @@
         "design/mv-art/out/mikiemv/d/ch-souta.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image (same rooftop, same two people sitting side by side, same framing and style): MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, NO sunglasses on her face (her bare eyes visible, kind and calm), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) is NOT wearing sunglasses; the round black sunglasses dangle from the tip of her chrome HOOK (her left arm), which she holds out toward SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie), offering them with a quiet look; her RIGHT forearm is the thick gunmetal GATLING gauntlet resting on her lap. No human hands on Mikie. Souta looks at the sunglasses, puzzled. Souta wears no sunglasses. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r03-two-d",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-r03-two-c.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Same rooftop, same two people sitting side by side on the concrete ledge, same framing and style as the first reference image: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, NO sunglasses on her face (her bare eyes visible, kind and calm), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) is NOT wearing sunglasses. The round black sunglasses hang by one temple arm from the TIP of her chrome HOOK, which she raises and holds out toward SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie), offering them; her GATLING gauntlet rests on her lap. Mikie has NO human hands at all: her right forearm ends in the gunmetal GATLING gauntlet (barrels, no fingers) and her left forearm ends in a chrome HOOK attached directly to a gunmetal wrist cuff (no fingers, no fist, no palm). Souta looks at the sunglasses, puzzled, wearing no sunglasses. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r09-point-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r09-point.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image (same rooftop, same pose, same low angle, same style): MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) leans forward and points her chrome HOOK straight at the viewer. Fix the arm: the hook grows directly out of a gunmetal wrist cuff — remove the human hand and fingers gripping it completely. Mikie has NO human hands at all: her right forearm ends in the gunmetal GATLING gauntlet (barrels, no fingers) and her left forearm ends in a chrome HOOK attached directly to a gunmetal wrist cuff (no fingers, no fist, no palm). MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/s1-d25-glasses-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d25-glasses.jpg",
+        "/tmp/mv-mikie-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image: keep her face, sunglasses, hair, expression, framing and style exactly the same. Change ONLY the background: behind her is the classroom's dark green BLACKBOARD filling the background (softly out of focus, chalk tray visible), as she stands at the lectern facing the class. No window behind her."
+    },
+    {
+      "id": "mikiemv/d/p1-06-yui-laugh-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-06-yui-laugh.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image (same cafe, same girl, same framing, same style): YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) laughs happily with eyes squeezed shut, her right hand lightly covering her mouth with the back of the hand, fingers together and relaxed (a natural, anatomically correct hand with five fingers, nothing in her mouth), other forearm resting on the table."
+    },
+    {
+      "id": "mikiemv/d/s1-d13-yui-pov-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d13-yui-pov.jpg",
+        "design/mv-art/out/mikiemv/d/s1-d09-girl-k.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Classroom, morning. Over-the-shoulder shot from SOUTA's seat: the back of SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie)'s head and left shoulder big in the left foreground, seated at his desk. In the SAME ROW, to his RIGHT, across an aisle with ONE EMPTY DESK between them, YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) sits at her own desk facing the front like everyone; she turns only her head toward Souta, chin resting on her hand, teasing smile. Both desks face the same direction (toward the blackboard, which is off-frame to the left-front); the camera looks sideways along the row, so behind Yui we see the corridor-side wall with sliding door and the other classmates in rows beside them. Desks are clearly in a row side by side, not facing each other."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-05-r03-two-d",
+    "mikiemv/d/p1-05-r09-point-b",
+    "mikiemv/d/s1-d25-glasses-b",
+    "mikiemv/d/p1-06-yui-laugh-b",
+    "mikiemv/d/s1-d13-yui-pov-b"
+  ],
   "only": [
-    "mikiemv/d/p1-05-r03-two-c",
-    "mikiemv/d/p2-12-05c-cards-v2"
+    "mikiemv/d/p1-05-r03-two-d",
+    "mikiemv/d/p1-05-r09-point-b",
+    "mikiemv/d/s1-d25-glasses-b",
+    "mikiemv/d/p1-06-yui-laugh-b",
+    "mikiemv/d/s1-d13-yui-pov-b"
   ]
 }
