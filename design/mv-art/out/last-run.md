@@ -1,13 +1,44 @@
-# UI art — 2026-12-07T10:17:58.399Z
+# UI art — 2026-12-07T10:42:41.603Z
 
-bytedance:seedream@5.0-flash / 9枚 / 約26円
+bytedance:seedream@5.0-flash / 40枚 / 約116円
 
-- ✅ mikiemv/plate/aud-from-judges-v2-1
-- ✅ mikiemv/plate/aud-from-judges-v2-2
-- ✅ mikiemv/plate/aud-from-judges-v2-3
-- ✅ mikiemv/plate/cls-back-full-v2-1
-- ✅ mikiemv/plate/cls-back-full-v2-2
-- ✅ mikiemv/plate/cls-back-full-v2-3
-- ✅ mikiemv/plate/mikie-turnaround-v2-1
-- ✅ mikiemv/plate/mikie-turnaround-v2-2
-- ✅ mikiemv/plate/mikie-turnaround-v2-3
+- ✅ mikiemv/hx/c6-mikie-exit-r1a
+- ✅ mikiemv/hx/c6-mikie-exit-r1b
+- ✅ mikiemv/hx/c6-mikie-turn-r1a
+- ✅ mikiemv/hx/c6-mikie-turn-r1b
+- ✅ mikiemv/hx/c6-r01-ots-yui-r1a
+- ✅ mikiemv/hx/c6-r01-ots-yui-r1b
+- ✅ mikiemv/hx/c6-r02-two-window-r1a
+- ✅ mikiemv/hx/c6-r02-two-window-r1b
+- ✅ mikiemv/hx/c6-r03-mikie-profile-r1a
+- ✅ mikiemv/hx/c6-r03-mikie-profile-r1b
+- ✅ mikiemv/hx/c6-r04-low-drink-r1a
+- ✅ mikiemv/hx/c6-r04-low-drink-r1b
+- ✅ mikiemv/hx/c6-r05-lens-reflect-r1a
+- ✅ mikiemv/hx/c6-r05-lens-reflect-r1b
+- ✅ mikiemv/hx/c6-r07-ots-mikie-r1a
+- ✅ mikiemv/hx/c6-r07-ots-mikie-r1b
+- ✅ mikiemv/hx/c6-r08-mikie-backcu-r1a
+- ✅ mikiemv/hx/c6-r08-mikie-backcu-r1b
+- ✅ mikiemv/hx/c6-r09-mikie-med-side-r1a
+- ✅ mikiemv/hx/c6-r09-mikie-med-side-r1b
+- ✅ mikiemv/hx/c6-sit-side-r1a
+- ✅ mikiemv/hx/c6-sit-side-r1b
+- ✅ mikiemv/hx/p1-00-smoke-r1a
+- ✅ mikiemv/hx/p1-00-smoke-r1b
+- ✅ mikiemv/hx/p1-01-door-i-r1a
+- ✅ mikiemv/hx/p1-01-door-i-r1b
+- ✅ mikiemv/hx/p1-03-deskdrop-f-r1a
+- ✅ mikiemv/hx/p1-03-deskdrop-f-r1b
+- ✅ mikiemv/hx/p1-03-gap-g3-r1a
+- ✅ mikiemv/hx/p1-03-gap-g3-r1b
+- ✅ mikiemv/hx/p1-03-my-bust-r1a
+- ✅ mikiemv/hx/p1-03-my-bust-r1b
+- ✅ mikiemv/hx/p1-03-sm-bust-r1a
+- ✅ mikiemv/hx/p1-03-sm-bust-r1b
+- ✅ mikiemv/hx/p1-03-souta-startled-r1a
+- ✅ mikiemv/hx/p1-03-souta-startled-r1b
+- ✅ mikiemv/hx/p1-03-three-r1a
+- ✅ mikiemv/hx/p1-03-three-r1b
+- ✅ mikiemv/hx/p1-04-earphones-r1a
+- ✅ mikiemv/hx/p1-04-earphones-r1b
