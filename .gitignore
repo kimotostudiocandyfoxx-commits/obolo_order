@@ -1,4 +1,6 @@
 node_modules/
+# a node_modules symlink (a worktree linking to another checkout) must never be committed either
+node_modules
 dist/
 .next/
 out/

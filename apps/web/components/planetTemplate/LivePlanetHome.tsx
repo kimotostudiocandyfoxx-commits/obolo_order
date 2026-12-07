@@ -51,7 +51,10 @@ export function LivePlanetHome({
   sampleDay,
   hrefOf,
   className = 'relative h-svh w-full overflow-hidden bg-[#04050d]',
+  assistPreview,
 }: {
+  /** the preview pages: the {bati} button with a sample {bati} (nobody signed in) */
+  assistPreview?: Omit<BatiAssistSetup, 'hrefOf'> | null;
   planet: HomePlanet;
   forced?: boolean;
   emptyAsSample?: boolean;
@@ -152,11 +155,12 @@ export function LivePlanetHome({
   }, [data, choices]);
 
   const assist = useMemo<BatiAssistSetup | null>(() => {
+    if (assistPreview) return { ...assistPreview, hrefOf };
     const b = batiMe?.bati;
     if (!batiMe || !b?.imageUrl) return null;
     const c = marsColourOfWork(batiMe.id, data?.view.own[0] ?? null);
     return { bati: { image: b.faces?.smile ?? b.imageUrl, egg: b.egg ?? null }, colour: (c ? marsColourHex(c) : null) ?? templateConfig(planet).accent, hrefOf };
-  }, [batiMe, data, planet, hrefOf]);
+  }, [batiMe, data, planet, hrefOf, assistPreview]);
 
   return (
     <main className={className} data-planet-home="new" data-sample={data?.sample ? '1' : '0'}>

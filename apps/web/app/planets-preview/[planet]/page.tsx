@@ -155,7 +155,10 @@ function Preview() {
     const songs = castMercuryWorks(who, 'stranger', new Date().toISOString());
     return <IslandRoom personId={`cast-${who.key}`} name={who.name} mine={false} works={songs} onBack={() => history.back()} />;
   }
-  return <LivePlanetHome planet={planet} forced={forced} sampleDay={day} hrefOf={(p) => `/planets-preview/${p}${forced ? `?sample=1${day ? `&day=${day}` : ''}` : ''}`} />;
+  // client 2026-12-07: the {bati} button with a sample {bati} (?bati=body|face, &bs=listening|hold|typing|answer|hint|tip)
+  const bati = q.get('bati');
+  const assistPreview = bati ? { bati: { image: '/onboarding/bati-forms/curry-1.webp', egg: 'moon' as const }, colour: q.get('accent') ? `#${q.get('accent')}` : '#7fd3ff', look: bati === 'face' ? ('face' as const) : ('body' as const), preview: (q.get('bs') || undefined) as never } : null;
+  return <LivePlanetHome planet={planet} forced={forced} sampleDay={day} assistPreview={assistPreview} hrefOf={(p) => `/planets-preview/${p}${forced ? `?sample=1${day ? `&day=${day}` : ''}` : ''}${bati ? `${forced ? '&' : '?'}bati=${bati}` : ''}`} />;
 }
 
 /** the island record variants: a few ships (their scene's glow, a cast jacket) × centre none / spindle × effects none / themed */
