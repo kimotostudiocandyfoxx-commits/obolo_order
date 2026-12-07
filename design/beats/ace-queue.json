@@ -187,5 +187,68 @@
   "key": "B minor",
   "style": "p",
   "prompt": "festival house, big room, party trance, electro house, big room kick, bouncy bass stabs, brass-like synth hits, hands-up supersaw lead, claps on two and four, party risers, party, celebration, fun, bouncy, festive, 128 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "ageage-t2",
+  "mode": "アゲアゲ",
+  "round": 2,
+  "bpm": 145,
+  "key": "F minor",
+  "style": "t",
+  "prompt": "uplifting trance, hard trance, festival edm, hands up, punchy four-on-the-floor kick, rolling offbeat bass, huge bright supersaw lead, sidechained pads, white noise risers, crash cymbals, euphoric, energetic, explosive, joyful, 145 bpm, instrumental"
+ },
+ {
+  "id": "rapper-p2",
+  "mode": "ラッパー",
+  "round": 2,
+  "bpm": 140,
+  "key": "G minor",
+  "style": "p",
+  "prompt": "trap, uk drill, dark trance, hip hop beat, hard 808 sub bass with slides, rolling triplet hi-hats, sharp snare on beat three, dark trance pad, haunting plucked lead, deep reverb, dark, menacing, confident, hypnotic, 140 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "emo-p2",
+  "mode": "エモ",
+  "round": 2,
+  "bpm": 172,
+  "key": "C# minor",
+  "style": "p",
+  "prompt": "melodic drum and bass, emotional trance, liquid dnb, future bass, fast breakbeat drums, rolling reese bass, emotional supersaw chords, sparkling piano arpeggio, airy pads, emotional, bittersweet, nostalgic, soaring, 172 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "chill-p2",
+  "mode": "チル",
+  "round": 2,
+  "bpm": 124,
+  "key": "A minor",
+  "style": "p",
+  "prompt": "melodic house, progressive trance, deep house, warm four-on-the-floor kick, round sub bass, plucky arpeggios, lush evolving pads, soft shakers, gentle claps, chill, dreamy, warm, smooth, sunset, 124 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "race-p2",
+  "mode": "レース",
+  "round": 2,
+  "bpm": 148,
+  "key": "A minor",
+  "style": "p",
+  "prompt": "psytrance, full on psytrance, driving techno, tight punchy kick, galloping rolling bassline, acid 303 squelch, fast arpeggiated synths, laser zaps, snare rolls, driving, fast, intense, adrenaline, futuristic, 148 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "jfly-d2",
+  "mode": "木星・森の旅",
+  "round": 2,
+  "bpm": 130,
+  "key": "E major",
+  "style": "d",
+  "prompt": "Instrumental, a bright magical melodic trance and future bass track for flying through an enchanted forest, light and adventurous. 130 BPM in E major. Instruments: bouncy kick, bright plucks, glossy supersaw chords, chopped synth vocal-like leads without words, sparkling bells, wind chimes. Mood: bright, adventurous, magical, happy, airy. professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity. No vocals."
+ },
+ {
+  "id": "jparty-p2",
+  "mode": "木星・パーティー",
+  "round": 2,
+  "bpm": 128,
+  "key": "B minor",
+  "style": "p",
+  "prompt": "festival house, big room, party trance, electro house, big room kick, bouncy bass stabs, brass-like synth hits, hands-up supersaw lead, claps on two and four, party risers, party, celebration, fun, bouncy, festive, 128 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
  }
 ]

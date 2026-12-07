@@ -66,7 +66,7 @@ def main():
     if len(sys.argv) > 1:
         best = json.loads(sys.argv[1])  # {"ageage": "p", ...} plus optional counts
         for m, s in best.items():
-            for n in (2, 3):
+            for n in (2,):
                 q.append(item(m, s, n, 2))
     json.dump(q, open('design/beats/ace-queue.json', 'w'), ensure_ascii=False, indent=1)
     print(len(q), 'items')
