@@ -1,0 +1,331 @@
+{
+ "ageage": [
+  {
+   "file": "ageage-1.mp3",
+   "from": "ageage-t2",
+   "bpm": 140.0,
+   "key": "F minor",
+   "downbeat": 0.321,
+   "loop": [
+    7.178,
+    87.75
+   ],
+   "secs": 89.14,
+   "lufs": -15.0,
+   "lra": 5.3,
+   "tp": -4.1
+  },
+  {
+   "file": "ageage-2.mp3",
+   "from": "ageage-t1",
+   "bpm": 142.0,
+   "key": "F minor",
+   "downbeat": 0.15,
+   "loop": [
+    6.911,
+    88.037
+   ],
+   "secs": 89.58,
+   "lufs": -15.0,
+   "lra": 7.1,
+   "tp": -3.1
+  },
+  {
+   "file": "ageage-3.mp3",
+   "from": "ageage-d1",
+   "bpm": 145.0,
+   "key": "F minor",
+   "downbeat": 0.569,
+   "loop": [
+    7.19,
+    88.293
+   ],
+   "secs": 89.38,
+   "lufs": -14.9,
+   "lra": 2.8,
+   "tp": -2.8
+  }
+ ],
+ "hiphop": [
+  {
+   "file": "hiphop-1.mp3",
+   "from": "rapper-p2",
+   "bpm": 140.0,
+   "key": "G minor",
+   "downbeat": 1.634,
+   "loop": [
+    8.491,
+    89.063
+   ],
+   "secs": 89.14,
+   "lufs": -14.7,
+   "lra": 6.2,
+   "tp": -0.9
+  },
+  {
+   "file": "hiphop-2.mp3",
+   "from": "rapper-p1",
+   "bpm": 141.75,
+   "key": "G minor",
+   "downbeat": 1.587,
+   "loop": [
+    8.359,
+    89.629
+   ],
+   "secs": 89.74,
+   "lufs": -15.0,
+   "lra": 7.6,
+   "tp": -1.8
+  },
+  {
+   "file": "hiphop-3.mp3",
+   "from": "rapper-t1",
+   "bpm": 138.0,
+   "key": "G minor",
+   "downbeat": 0.263,
+   "loop": [
+    7.22,
+    87.22
+   ],
+   "secs": 88.7,
+   "lufs": -15.0,
+   "lra": 6.9,
+   "tp": -1.2
+  }
+ ],
+ "emo": [
+  {
+   "file": "emo-1.mp3",
+   "from": "emo-p1",
+   "bpm": 174.0,
+   "key": "C# minor",
+   "downbeat": 1.135,
+   "loop": [
+    6.652,
+    89.411
+   ],
+   "secs": 89.66,
+   "lufs": -14.9,
+   "lra": 4.0,
+   "tp": -1.2
+  },
+  {
+   "file": "emo-2.mp3",
+   "from": "emo-p2",
+   "bpm": 174.95,
+   "key": "C# minor",
+   "downbeat": 0.243,
+   "loop": [
+    5.73,
+    88.04
+   ],
+   "secs": 89.17,
+   "lufs": -14.9,
+   "lra": 6.8,
+   "tp": -1.2
+  },
+  {
+   "file": "emo-3.mp3",
+   "from": "emo-t1",
+   "bpm": 174.0,
+   "key": "C# minor",
+   "downbeat": 1.315,
+   "loop": [
+    6.832,
+    89.591
+   ],
+   "secs": 89.66,
+   "lufs": -15.0,
+   "lra": 2.7,
+   "tp": -5.0
+  }
+ ],
+ "chill": [
+  {
+   "file": "chill-1.mp3",
+   "from": "chill-p2",
+   "bpm": 126.0,
+   "key": "A minor",
+   "downbeat": 0.198,
+   "loop": [
+    7.817,
+    87.817
+   ],
+   "secs": 89.52,
+   "lufs": -15.0,
+   "lra": 5.8,
+   "tp": -3.4
+  },
+  {
+   "file": "chill-2.mp3",
+   "from": "chill-p1",
+   "bpm": 125.0,
+   "key": "A minor",
+   "downbeat": 1.02,
+   "loop": [
+    8.7,
+    87.42
+   ],
+   "secs": 88.32,
+   "lufs": -14.9,
+   "lra": 5.4,
+   "tp": -2.0
+  },
+  {
+   "file": "chill-3.mp3",
+   "from": "chill-t1",
+   "bpm": 128.0,
+   "key": "A minor",
+   "downbeat": 1.133,
+   "loop": [
+    8.633,
+    87.383
+   ],
+   "secs": 88.12,
+   "lufs": -14.9,
+   "lra": 5.2,
+   "tp": -1.2
+  }
+ ],
+ "race": [
+  {
+   "file": "race-1.mp3",
+   "from": "race-p1",
+   "bpm": 148.0,
+   "key": "A minor",
+   "downbeat": 1.225,
+   "loop": [
+    7.711,
+    88.793
+   ],
+   "secs": 89.19,
+   "lufs": -15.0,
+   "lra": 2.1,
+   "tp": -4.1
+  },
+  {
+   "file": "race-2.mp3",
+   "from": "race-p2",
+   "bpm": 147.0,
+   "key": "A minor",
+   "downbeat": 1.539,
+   "loop": [
+    8.07,
+    88.07
+   ],
+   "secs": 88.16,
+   "lufs": -14.9,
+   "lra": 3.5,
+   "tp": -3.7
+  },
+  {
+   "file": "race-3.mp3",
+   "from": "race-d1",
+   "bpm": 144.0,
+   "key": "A minor",
+   "downbeat": 1.085,
+   "loop": [
+    7.752,
+    87.752
+   ],
+   "secs": 88.33,
+   "lufs": -15.0,
+   "lra": 3.2,
+   "tp": -2.2
+  }
+ ],
+ "jfly": [
+  {
+   "file": "jfly-1.mp3",
+   "from": "jfly-d1",
+   "bpm": 132.0,
+   "key": "E major",
+   "downbeat": 1.78,
+   "loop": [
+    9.053,
+    89.053
+   ],
+   "secs": 89.09,
+   "lufs": -15.0,
+   "lra": 4.3,
+   "tp": -2.6
+  },
+  {
+   "file": "jfly-2.mp3",
+   "from": "jfly-d2",
+   "bpm": 132.0,
+   "key": "E major",
+   "downbeat": 0.843,
+   "loop": [
+    8.116,
+    88.116
+   ],
+   "secs": 89.09,
+   "lufs": -15.0,
+   "lra": 5.8,
+   "tp": -3.6
+  },
+  {
+   "file": "jfly-3.mp3",
+   "from": "jfly-t1",
+   "bpm": 128.0,
+   "key": "E major",
+   "downbeat": 0.303,
+   "loop": [
+    7.803,
+    86.553
+   ],
+   "secs": 88.12,
+   "lufs": -15.0,
+   "lra": 5.4,
+   "tp": -2.4
+  }
+ ],
+ "jparty": [
+  {
+   "file": "jparty-1.mp3",
+   "from": "jparty-p1",
+   "bpm": 128.0,
+   "key": "B minor",
+   "downbeat": 0.078,
+   "loop": [
+    7.578,
+    86.328
+   ],
+   "secs": 88.12,
+   "lufs": -15.0,
+   "lra": 6.9,
+   "tp": -2.2
+  },
+  {
+   "file": "jparty-2.mp3",
+   "from": "jparty-t1",
+   "bpm": 128.0,
+   "key": "B minor",
+   "downbeat": 0.82,
+   "loop": [
+    8.32,
+    87.07
+   ],
+   "secs": 88.12,
+   "lufs": -15.0,
+   "lra": 3.3,
+   "tp": -2.7
+  },
+  {
+   "file": "jparty-3.mp3",
+   "from": "jparty-p2",
+   "bpm": 126.05,
+   "key": "B minor",
+   "downbeat": 0.585,
+   "loop": [
+    8.201,
+    88.169
+   ],
+   "secs": 89.49,
+   "lufs": -14.9,
+   "lra": 4.5,
+   "tp": -2.2
+  }
+ ]
+}

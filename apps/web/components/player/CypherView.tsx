@@ -7,7 +7,7 @@ import { marsColourOfWork } from '@/lib/player/marsRoom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
-import { CYPHER_MODES, type CypherMode } from '@/lib/player/cypher/modes';
+import { CYPHER_MODES, withBeat, type CypherMode } from '@/lib/player/cypher/modes';
 import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
 import { canRecordClip, clipName, nextStreak, orderByCheers, recordClip, saveClip, shareClip, CLIP_SECONDS } from '@/lib/player/cypher/clip';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
@@ -217,9 +217,11 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
     if (clip) URL.revokeObjectURL(clip.url);
   }, [clip]);
 
-  const begin = (m: CypherMode, o: { again?: boolean } = {}) => {
+  const begin = (picked: CypherMode, o: { again?: boolean } = {}) => {
     // inside the tap: open the sound (iPhone)
     CypherEngine.unlock();
+    // client 2026-12-07: a different beat of the mode's pool each run (the race picks its own from the race pool)
+    const m = kind === 'race' && !o.again ? picked : withBeat(picked, `cypher-${picked.id}`);
     if (kind === 'race' && !o.again) {
       setMode(m);
       setRace(m);

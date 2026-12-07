@@ -5,7 +5,8 @@ import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { createPortal } from 'react-dom';
 import { CypherEngine } from '@/lib/player/cypher/engine';
 import type { CypherMode } from '@/lib/player/cypher/modes';
-import { barSeconds } from '@/lib/player/cypher/modes';
+import { barSeconds, withBeat } from '@/lib/player/cypher/modes';
+import { RACE_BEATS } from '@/lib/player/beatPool';
 import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
 import {
   buildCourse,
@@ -154,7 +155,10 @@ interface Preview {
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
-export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mode: CypherMode; onClose: () => void }) {
+export function RaceView({ people, mode: picked, onClose }: { people: CypherPerson[]; mode: CypherMode; onClose: () => void }) {
+  // client 2026-12-07: the race has its own driving beats (psytrance), a different one each run; the picked mode keeps
+  // its voices and speed
+  const [mode, setMode] = useState<CypherMode>(() => withBeat(picked, 'race', RACE_BEATS));
   const singers = useMemo(() => people.filter((p) => voiceOf(p)).slice(0, 12), [people]);
   const [phase, setPhase] = useState<Phase>('load');
   const [onMic, setOnMic] = useState(-1);
@@ -951,7 +955,9 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
   };
   const again = () => {
     engine.current?.stop();
-    const e = new CypherEngine(mode, singers.map((p) => ({ id: p.id, name: p.name, url: voiceOf(p)?.url ?? null })), { manual: true, speed: raceSpeed(mode) });
+    const nm = withBeat(picked, 'race', RACE_BEATS);
+    setMode(nm);
+    const e = new CypherEngine(nm, singers.map((p) => ({ id: p.id, name: p.name, url: voiceOf(p)?.url ?? null })), { manual: true, speed: raceSpeed(mode) });
     engine.current = e;
     setHeard(0);
     setOnMic(-1);

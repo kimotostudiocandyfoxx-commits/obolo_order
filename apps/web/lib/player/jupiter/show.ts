@@ -1,5 +1,6 @@
 import type { CypherMode } from '../cypher/modes';
-import { barSeconds, beatSeconds } from '../cypher/modes';
+import { barSeconds, beatSeconds, withBeat } from '../cypher/modes';
+import { CHILL_BEATS, JUPITER_FLY_BEATS, JUPITER_PARTY_BEATS } from '../beatPool';
 
 /**
  * Jupiter ショータイム (client 2026-12-07: 「木星の世界観にあった木製プロペラ機…蝶が飛んでいて虫取り網でキャッチしたら
@@ -106,11 +107,18 @@ const beatMode = (id: CypherMode['id'], bpm: number, synth: CypherMode['synth'],
   synth,
 });
 
+// client 2026-12-07: ACE-Step placeholder tracks (lib/player/beatPool.ts) until the client's production beats arrive —
+// ひだまり = bright melodic trance (森の旅), そよかぜ = melodic progressive (the chill pool), もりのまつり = party trance-house
+const pooled = (m: CypherMode, pool: readonly CypherMode['beat'][]): CypherMode => ({ ...m, beat: pool[0], beats: pool });
+
 export const JUPITER_BEATS: readonly JupiterBeat[] = [
-  { id: 'sunny', label: 'ひだまり', blurb: '明るい四つ打ちで、木もれ日の中を', colour: '#ffcf5a', mode: beatMode('ageage', 112, 'four', 'C') },
-  { id: 'breeze', label: 'そよかぜ', blurb: 'ゆったりローファイで、のんびり飛ぶ', colour: '#7fe0b8', mode: beatMode('chill', 84, 'lofi', 'F') },
-  { id: 'festival', label: 'もりのまつり', blurb: 'はずむリズムで、にぎやかに', colour: '#ff9fc4', mode: beatMode('hiphop', 96, 'boombap', 'G') },
+  { id: 'sunny', label: 'ひだまり', blurb: 'キラキラのトランスで、木もれ日の中を', colour: '#ffcf5a', mode: pooled(beatMode('ageage', 132, 'four', 'E'), JUPITER_FLY_BEATS) },
+  { id: 'breeze', label: 'そよかぜ', blurb: 'メロディアスなハウスで、のんびり飛ぶ', colour: '#7fe0b8', mode: pooled(beatMode('chill', 126, 'lofi', 'A'), CHILL_BEATS) },
+  { id: 'festival', label: 'もりのまつり', blurb: 'フェスのパーティービートで、にぎやかに', colour: '#ff9fc4', mode: pooled(beatMode('hiphop', 128, 'four', 'B'), JUPITER_PARTY_BEATS) },
 ];
+
+/** this run's Jupiter beat: one of its pool at random, never the one played last (cypher/modes.ts `withBeat`) */
+export const rotateJupiterBeat = (b: JupiterBeat): JupiterBeat => ({ ...b, mode: withBeat(b.mode, `jupiter-${b.id}`) });
 
 export const beatOf = (id: string): JupiterBeat => JUPITER_BEATS.find((b) => b.id === id) ?? JUPITER_BEATS[0];
 

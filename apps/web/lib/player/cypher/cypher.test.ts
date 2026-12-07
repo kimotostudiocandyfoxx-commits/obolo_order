@@ -240,7 +240,8 @@ describe('client 2026-12-07 (土星のサイファー, demo 1): faster, clearer'
 
 describe('client 2026-12-07 (土星のサイファー, cypher 3): the drop, the cut, captions that follow the voice', () => {
   const rap = modeOf('hiphop').beat;
-  const four = modeOf('ageage').beat;
+  // a synthesised placeholder (no file, no downbeat) — the modes now carry real placeholder tracks (beatPool.ts)
+  const four = { ...modeOf('ageage').beat, src: null, bpm: 128, downbeat: undefined, loop: undefined, introBars: 1, loopBars: 4 };
 
   it("the drop: the first voice on the beat's first bar line, the countdown on the 3 beats before it", () => {
     expect(introOf(rap).firstAt).toBeCloseTo(4.084, 3);

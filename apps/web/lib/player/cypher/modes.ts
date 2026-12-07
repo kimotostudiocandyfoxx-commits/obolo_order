@@ -1,4 +1,5 @@
 import type { ScaleName, VoicePreset } from './dsp';
+import { AGEAGE_BEATS, CHILL_BEATS, EMO_BEATS, HIPHOP_BEATS } from '../beatPool';
 
 /**
  * Saturn サイファーモード's beats (client 2026-12-07: 「ビートは試しにこっちで用意する」). One entry per mode; the
@@ -40,6 +41,11 @@ export interface CypherMode {
   /** the mode's colour (picker card, spotlight, ring) */
   colour: string;
   beat: CypherBeat;
+  /**
+   * client 2026-12-07 (「毎回同じ曲だと飽きる」): the beats this mode rotates through — each run takes one at random, never
+   * the one played last (`withBeat`). Unset: always `beat`.
+   */
+  beats?: readonly CypherBeat[];
   voice: VoicePreset;
   /**
    * several voices to pick from (client 2026-12-07, ラッパー: 「全部同じじゃなく」): each kororin gets one at random
@@ -69,7 +75,8 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     label: 'アゲアゲ',
     blurb: '四つ打ちでブチ上がる。声はキラキラ二重に',
     colour: '#ff5fa2',
-    beat: { src: null, bpm: 128, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'A', scale: 'minor' }, gainDb: -3 },
+    beat: AGEAGE_BEATS[0],
+    beats: AGEAGE_BEATS,
     voice: 'hype',
     speed: 1.08,
     phraseStep: 0.5,
@@ -101,6 +108,11 @@ export const CYPHER_MODES: readonly CypherMode[] = [
       downbeat: 4.084,
       loop: { from: 4.084, to: 4.084 + 40 * (240 / 89) },
     },
+    // the client's beat stays one of the rapper beats; the ACE-Step placeholders rotate with it
+    beats: [
+      { src: '/planets/saturn/beats/rapper.mp3', bpm: 89.0, beatsPerBar: 4, introBars: 1, loopBars: 40, key: { root: 'D', scale: 'minor' }, gainDb: -2, downbeat: 4.084, loop: { from: 4.084, to: 4.084 + 40 * (240 / 89) } },
+      ...HIPHOP_BEATS,
+    ],
     voice: 'rapper',
     // demo 1 (client 2026-12-07): the 2nd voice (MIKIE⭐︎DRILL on 'robot') could not be understood — the robot is out of
     // the pool and every other voice keeps the words clear (milder pitch moves, light grit, the dry voice mixed in)
@@ -120,7 +132,8 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     label: 'エモ',
     blurb: 'エモいトラップ。声は高めにオートチューン',
     colour: '#8f7bff',
-    beat: { src: null, bpm: 140, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'F#', scale: 'minor' }, gainDb: -3 },
+    beat: EMO_BEATS[0],
+    beats: EMO_BEATS,
     voice: 'emo',
     speed: 1.05,
     phraseStep: 1,
@@ -135,7 +148,8 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     label: 'チル',
     blurb: 'ローファイでゆったり。声はやわらかく',
     colour: '#5fd3c6',
-    beat: { src: null, bpm: 82, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'C', scale: 'major' }, gainDb: -3.5 },
+    beat: CHILL_BEATS[0],
+    beats: CHILL_BEATS,
     voice: 'chill',
     speed: 1,
     phraseStep: 1,
@@ -182,3 +196,33 @@ export function dealVoices(mode: CypherMode, n: number, rnd: () => number = Math
 
 export const barSeconds =(b: Pick<CypherBeat, 'bpm' | 'beatsPerBar'>) => (60 / b.bpm) * b.beatsPerBar;
 export const beatSeconds = (b: Pick<CypherBeat, 'bpm'>) => 60 / b.bpm;
+
+/** the beat played last per pool (this page), so a pool never plays the same beat twice in a row */
+const lastBeat = new Map<string, string>();
+const LAST_KEY = 'obolo.beat.last.';
+
+/**
+ * This run's mode with one of its pool's beats (`pool`, else `mode.beats`) picked at random — never the one played last
+ * in the same `scope` (remembered for the page, and per viewer in localStorage where it works). A mode without a pool
+ * comes back as it is. `rnd` is for tests.
+ */
+export function withBeat(mode: CypherMode, scope: string = mode.id, pool: readonly CypherBeat[] | undefined = mode.beats, rnd: () => number = Math.random): CypherMode {
+  if (!pool || pool.length === 0) return mode;
+  let last = lastBeat.get(scope) ?? null;
+  if (last == null) {
+    try {
+      last = globalThis.localStorage?.getItem(LAST_KEY + scope) ?? null;
+    } catch {
+      last = null;
+    }
+  }
+  const choices = pool.length > 1 ? pool.filter((b) => (b.src ?? '') !== last) : pool;
+  const beat = choices[Math.min(choices.length - 1, Math.floor(rnd() * choices.length))];
+  lastBeat.set(scope, beat.src ?? '');
+  try {
+    globalThis.localStorage?.setItem(LAST_KEY + scope, beat.src ?? '');
+  } catch {
+    // private mode / blocked storage: the page memory still avoids a repeat
+  }
+  return { ...mode, beat };
+}

@@ -20,6 +20,7 @@ import {
   flyerAt,
   flyerGone,
   JUPITER_BEATS,
+  rotateJupiterBeat,
   nextSection,
   PER_SECTION,
   pickWave,
@@ -126,7 +127,10 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   const [phase, setPhase] = useState<Phase>('pick');
   const [play, setPlay] = useState<ShowPlay>('journey');
   const [beatId, setBeatId] = useState<JupiterBeat['id']>('sunny');
-  const beat = JUPITER_BEATS.find((b) => b.id === beatId) ?? JUPITER_BEATS[0];
+  const baseBeat = JUPITER_BEATS.find((b) => b.id === beatId) ?? JUPITER_BEATS[0];
+  // client 2026-12-07: each run takes one track of the beat's pool (picked in start(), kept for the whole run)
+  const picked = useRef<JupiterBeat | null>(null);
+  const beat = picked.current?.id === beatId ? picked.current : baseBeat;
   const [mounted, setMounted] = useState(false);
   const [seen, setSeen] = useState<number[]>([]);
   const [reveal, setReveal] = useState<{ art: number; out: boolean; k: number } | null>(null);
@@ -245,12 +249,14 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   const start = async () => {
     unlockAudio();
     playSample('tap', 0.6);
+    const chosen = rotateJupiterBeat(baseBeat);
+    picked.current = chosen;
     if (play === 'party') {
       setPhase('party');
       return;
     }
     setPhase('load');
-    const b = new ShowBeat(beat);
+    const b = new ShowBeat(chosen);
     beatRef.current = b;
     const [ok] = await Promise.all([b.prepare(), loadAll()]);
     if (beatRef.current !== b) return;
