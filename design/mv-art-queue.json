@@ -47924,14 +47924,8 @@
   "redo": [
     "mikiemv/test/gpt/a-mikie-close-h",
     "mikiemv/test/gpt/a-mikie-close-v",
-    "mikiemv/test/gpt/b-yui-pov-h",
-    "mikiemv/test/gpt/b-yui-pov-v",
     "mikiemv/test/gpt/c-hook-point-h",
-    "mikiemv/test/gpt/c-hook-point-v",
-    "mikiemv/test/gpt/d-misako-stage-h",
-    "mikiemv/test/gpt/d-misako-stage-v",
-    "mikiemv/test/gpt/e-gate-h",
-    "mikiemv/test/gpt/e-gate-v"
+    "mikiemv/test/gpt/c-hook-point-v"
   ],
   "only": [
     "mikiemv/test/gpt/a-mikie-close-h",
