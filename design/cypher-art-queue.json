@@ -1,0 +1,37 @@
+{
+ "note": "依頼主 2026-12-07（土星サイファーモード・ラッパー）：ヒップホップの夜の雰囲気の背景。土星のポップなアニメのタッチのまま、もっとクールに。2案描いて良い方を使う。上限12円・1枚約2.5円の見込み。",
+ "dir": "../../../design/cast/cypher",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/cypher/costs.md",
+ "maxYen": 12,
+ "expectYen": 2.5,
+ "items": [
+  {
+   "id": "rapper-a",
+   "ja": "ラッパー背景A：土星の夜の屋上サイファー",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 864,
+   "h": 1536,
+   "size": [864, 1536],
+   "quality": "medium",
+   "always": false,
+   "refs": ["apps/web/public/planets/bg-saturn.webp"],
+   "prompt": "a hip-hop CYPHER stage on Saturn at NIGHT: a giant glossy black vinyl record lies flat as a round stage floor in the lower middle (seen from a slightly high angle, clearly a circle with grooves and a glowing label in the centre), purple and gold neon rim light around its edge, big stacked boombox speakers and graffiti-style shapes (abstract, no letters) on low walls behind, a deep indigo night sky with Saturn's rings glowing huge overhead, stars, soft gold spotlights crossing in the air, a little haze. The middle of the record is empty and calm (characters will stand there in a ring later). Colours: deep indigo, violet, warm gold and hot pink neon. STYLE: match the attached reference picture's art style exactly - a cute POP anime illustration with clean line art and soft cel shading, glossy highlights, highly detailed like a top anime film background, but COOL and nocturnal: street, night club energy. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16."
+  },
+  {
+   "id": "rapper-b",
+   "ja": "ラッパー背景B：土星の輪の上の路地裏ステージ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 864,
+   "h": 1536,
+   "size": [864, 1536],
+   "quality": "medium",
+   "always": false,
+   "refs": ["apps/web/public/planets/bg-saturn.webp"],
+   "prompt": "a night-time hip-hop BLOCK PARTY on Saturn's rings: the ring itself is a wide glowing road curving across the picture, on it a round turntable-shaped stage (a huge vinyl record platter with a chrome tonearm at one side) in the lower middle, its centre empty and calm (characters will stand in a ring there later), stacked speakers with glowing cones, a chain-link fence with neon tubes, abstract colourful spray-paint swirls (no letters), steam rising, Saturn's glowing planet body filling the upper background with a starry violet sky. Colours: midnight blue, electric purple, mint and gold neon, a few warm street lamps. STYLE: match the attached reference picture's art style exactly - a cute POP anime illustration with clean line art and soft cel shading, glossy highlights, highly detailed like a top anime film background, but COOL, stylish and nocturnal. NOT realistic, NOT gritty, NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI. Vertical 9:16."
+  }
+ ]
+}
