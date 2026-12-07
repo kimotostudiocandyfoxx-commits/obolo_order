@@ -1,0 +1,439 @@
+import { z } from 'zod';
+import { HOME_PLANETS, type HomePlanet } from './planetHomeConfig';
+
+/**
+ * バティに話すだけで何でもできる — phase 1 (client 2026-12-07, docs/bati-assistant/phase0.md): the round {bati} button on
+ * every planet. What the member said (heard by the phone's own recogniser, or typed) goes to POST /buddy/assist; Claude
+ * picks ONE action from a fixed list (tool use) and this file turns that pick into what the app does. Phase 1 is
+ * moving only: go (a planet, its home / sky / your own place / someone's place), back, travel, a profile, help, asking
+ * back, or a kind "can't". Nothing here spends money, deletes, makes, or leaves the app.
+ *
+ * Everything the member sees (Bati's line, the choices) is built here from templates — the model never writes it — so
+ * it is quick, cheap and always one of our own words.
+ */
+
+export const ASSIST_PLANETS = [...HOME_PLANETS, 'moon'] as const;
+export type AssistPlanet = (typeof ASSIST_PLANETS)[number];
+export const isAssistPlanet = (v: unknown): v is AssistPlanet => typeof v === 'string' && (ASSIST_PLANETS as readonly string[]).includes(v);
+
+/** the planet's name as Bati says it */
+export const PLANET_JA: Record<AssistPlanet, string> = {
+  saturn: '土星',
+  jupiter: '木星',
+  mercury: '水星',
+  mars: '火星',
+  venus: '金星',
+  pluto: '冥王星',
+  neptune: '海王星',
+  uranus: '天王星',
+  moon: '月',
+};
+
+/** each planet's own place (the profile room, the 〔マイ〇〇〕 pill) */
+export const PLACE_OF: Record<HomePlanet, { mine: string; theirs: string }> = {
+  saturn: { mine: 'マイレコード', theirs: 'レコード' },
+  jupiter: { mine: 'マイアトリエ', theirs: 'アトリエ' },
+  mercury: { mine: 'マイアイランド', theirs: '島' },
+  mars: { mine: 'マイシアター', theirs: 'シアター' },
+  venus: { mine: 'マイラジオ局', theirs: 'ラジオ局' },
+  pluto: { mine: 'マイ図書館', theirs: '図書館' },
+  neptune: { mine: 'マイゲームセンター', theirs: 'ゲームセンター' },
+  uranus: { mine: 'マイショップ', theirs: 'お店' },
+};
+
+export const HELP_TOPICS = ['overview', 'what_bati_can', 'planet', 'oshi', 'dachi_invite', 'mana', 'mana_get', '88h', 'report', 'block', 'goods_buy', 'now_playing'] as const;
+export type HelpTopic = (typeof HELP_TOPICS)[number];
+
+/** the few words of help Bati says (phase 1: fixed — never the model's own words) */
+export function helpText(topic: HelpTopic, o: { planet?: AssistPlanet | null; nowPlaying?: { title: string; maker: string } | null } = {}): string {
+  switch (topic) {
+    case 'overview':
+      return '星をめぐって、みんなの作品を見たり聴いたりできるよ。行きたい場所や会いたい人を、わたしに言ってみて！';
+    case 'what_bati_can':
+      return '「水星に行きたい」「〇〇の島」「自分のシアター」「戻って」みたいに言えば、そこに連れていくよ。';
+    case 'planet': {
+      const p = o.planet && o.planet !== 'moon' ? o.planet : null;
+      return p ? `ここは${PLANET_JA[p]}。${PLANET_WHAT[p]}の星だよ。` : 'ここは月。作品を作る場所だよ。';
+    }
+    case 'oshi':
+      return '推しは、♡を押した人のこと。推しの作品は、あなたの星にも飛んでくるよ。';
+    case 'dachi_invite':
+      return 'ダチは、招待でつながった友だち。月の招待カードから増やせるよ。';
+    case 'mana':
+      return 'マナは、作品を作るときに使う力だよ。';
+    case 'mana_get':
+      return 'マナは月のマナの画面で増やせるよ。買うかどうかは、あなたが画面で決めてね。';
+    case '88h':
+      return '作品は88時間、星を旅したら、作った人の部屋に帰るよ。部屋に行けば、いつでも見られるよ。';
+    case 'report':
+      return '困った作品は、その作品の〔…〕から通報できるよ。';
+    case 'block':
+      return '会いたくない人は、その人のプロフィールの〔…〕からブロックできるよ。';
+    case 'goods_buy':
+      return 'グッズは天王星のお店の画面で買えるよ。買うかどうかは、あなたが画面で決めてね。';
+    case 'now_playing':
+      return o.nowPlaying ? `今のは、${o.nowPlaying.maker}の「${o.nowPlaying.title}」だよ。` : '今は何も流れてないみたい。';
+  }
+}
+
+const PLANET_WHAT: Record<HomePlanet, string> = {
+  saturn: '声（コロリン）',
+  jupiter: '絵',
+  mercury: '曲',
+  mars: '映像',
+  venus: 'ラジオ',
+  pluto: '本',
+  neptune: 'ゲーム',
+  uranus: 'グッズ',
+};
+
+// --- the request ------------------------------------------------------------------------------------------------
+
+/** someone the member's screen knows about (the homes' people, ダチ, 推し, the cast, the one just seen) */
+export const AssistPersonIn = z.object({
+  id: z.string().min(1).max(80),
+  name: z.string().min(1).max(60),
+  /** the name's reading (members' nameReading; the cast's own) */
+  reading: z.string().max(60).optional(),
+  rel: z.enum(['dachi', 'oshi', 'cast', 'member']).default('member'),
+});
+export type AssistPersonIn = z.infer<typeof AssistPersonIn>;
+
+export const BatiAssistBody = z.object({
+  text: z.string().trim().min(1).max(300),
+  via: z.enum(['voice', 'text']).default('voice'),
+  here: z
+    .object({
+      planet: z.enum(ASSIST_PLANETS).nullable().default(null),
+      /** whose page / place is open (the one 「この人」 means) */
+      viewing: z.string().max(80).nullable().default(null),
+      nowPlaying: z.object({ title: z.string().max(120), maker: z.string().max(60) }).nullable().default(null),
+    })
+    .default({ planet: null, viewing: null, nowPlaying: null }),
+  /** the person seen last (「さっきの人」) */
+  recent: z.string().max(80).nullable().default(null),
+  people: z.array(AssistPersonIn).max(400).default([]),
+});
+export type BatiAssistBody = z.infer<typeof BatiAssistBody>;
+
+// --- what the app does --------------------------------------------------------------------------------------------
+
+export type AssistPerson = { id: string; name: string };
+export type AssistPlace = 'home' | 'sky' | 'my' | 'person';
+
+export type BatiAct =
+  | { kind: 'go'; planet: AssistPlanet; place: AssistPlace; person?: AssistPerson }
+  | { kind: 'back' }
+  | { kind: 'travel'; planet?: HomePlanet }
+  | { kind: 'profile'; person: AssistPerson }
+  | { kind: 'help'; topic: HelpTopic }
+  | { kind: 'ask'; choices: BatiChoice[]; retype?: boolean; /** no choices: what to say instead (who = name them, unclear = say more) */ topic?: 'who' | 'unclear' }
+  | { kind: 'cannot'; later?: boolean };
+
+/** a button under Bati's question: tapping it does `act`, or sends `text` as if said */
+export type BatiChoice = { label: string; act?: BatiAct; text?: string };
+
+/** the short recorded line that plays at once (the reply voice follows it — apps/web/lib/bati/quickVoice) */
+export const QUICK_INTENTS = ['go', 'back', 'travel', 'profile', 'help', 'ask', 'again', 'cannot', 'later', 'tired'] as const;
+export type QuickIntent = (typeof QUICK_INTENTS)[number];
+
+export interface BatiAssistResponse {
+  act: BatiAct;
+  /** Bati's line in the bubble */
+  say: string;
+  quick: QuickIntent;
+  /** the words Bati understood (shown right away under the button) */
+  heard: string;
+  /** how the answer was found: our own rules (no model call), the model, or a rest (limit / no key) */
+  by: 'rule' | 'model' | 'rest';
+  usedToday?: number;
+  dailyCap?: number | null;
+}
+
+// --- names -----------------------------------------------------------------------------------------------------
+
+/** the cast's names as people say them, and the ways the recogniser mishears them (phase0.md 付録) */
+export const CAST_NAME_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  'KIMORIN⭐︎': ['キモリン', 'きもりん', '気持ちリン', 'きもちりん', 'KIMORIN'],
+  'MIKIE⭐︎DRILL': ['ミキエドリル', 'みきえどりる', '三木家ドリル', 'みきえ', 'ミキエ', 'MIKIE'],
+  'MISAKO⭐︎': ['ミサコ', 'みさこ', '美砂子', 'MISAKO'],
+  MISAKO: ['ミサコ', 'みさこ', '美砂子'],
+  MONBAN: ['モンバン', 'もんばん', '門番'],
+  'いかチョロ': ['いかちょろ', 'イカチョロ', 'イカ千代郎', 'いか千代ろう'],
+  'ボスG': ['ボスジー', 'ぼすじー', 'ボスゴリ', 'ぼすごり', 'ボスゴリラ'],
+  'ロングG': ['ロングジー', 'ろんぐじー'],
+  'ハットG': ['ハットジー', 'はっとじー'],
+  'サーぽん': ['サーポン', 'さーぽん', 'サーモン'],
+  'ガリみ♡': ['ガリミ', 'がりみ'],
+  'えびすけ': ['エビスケ', '恵比寿け', 'えびすけ'],
+  'ウニまる': ['ウニマル', 'うにまる'],
+  'しゃりお': ['シャリオ', 'しゃりお'],
+  'かにぶぅ': ['カニブー', 'かにぶー', 'カニブウ'],
+  'たこ焼きブラザー': ['たこやきブラザー', 'タコヤキブラザー', 'ブラザー'],
+  'たこ焼きシスター': ['たこやきシスター', 'タコヤキシスター', 'シスター'],
+  '大根カイザー': ['だいこんカイザー', 'ダイコンカイザー', 'カイザー'],
+  'フリージー': ['ふりーじー'],
+  'ヒポキン': ['ひぽきん', 'カバ'],
+  'クロコパトラ': ['くろこぱとら', 'クロコ'],
+  'オニモンク': ['おにもんく', '鬼モンク'],
+};
+
+const kataToHira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
+/** a name made comparable: width, case, kana, honorifics and decorations away (サーポン = さーぽん = サーぽん) */
+export function nameKey(s: string): string {
+  let t = s.normalize('NFKC').toLowerCase();
+  t = kataToHira(t);
+  t = t.replace(/(さん|ちゃん|くん|さま|様|氏|たん|っち)$/u, '');
+  // marks, symbols, spaces, the long sound and small tsu do not tell names apart when heard
+  t = t.replace(/[\s　・.,、。!！?？~〜ー\-_*＊⭐☆★♡♥❤︎️⭐︎️'"「」『』()（）]/gu, '');
+  return t;
+}
+
+function lev(a: string, b: string): number {
+  if (a === b) return 0;
+  const m = a.length;
+  const n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+
+/** how close a heard name is to one key (1 = the same) */
+export function nameScore(heard: string, key: string): number {
+  if (!heard || !key) return 0;
+  if (heard === key) return 1;
+  if (heard.length >= 2 && key.length >= 2 && (key.startsWith(heard) || heard.startsWith(key))) return 0.86;
+  if (heard.length >= 3 && key.length >= 3 && (key.includes(heard) || heard.includes(key))) return 0.8;
+  return 1 - lev(heard, key) / Math.max(heard.length, key.length);
+}
+
+export const NAME_MATCH = { min: 0.7, tie: 0.06, relBonus: 0.03 } as const;
+
+export type NameMatch = { kind: 'one'; person: AssistPersonIn } | { kind: 'many'; people: AssistPersonIn[] } | { kind: 'none'; near: AssistPersonIn[] };
+
+/** who in `people` a heard name means: one, a few equally close (ask), or nobody (with the nearest few) */
+export function matchPerson(heard: string, people: readonly AssistPersonIn[]): NameMatch {
+  const h = nameKey(heard);
+  const scored = people
+    .map((p) => {
+      const keys = [p.name, p.reading ?? '', ...(CAST_NAME_ALIASES[p.name] ?? [])].map(nameKey).filter(Boolean);
+      const best = Math.max(0, ...keys.map((k) => nameScore(h, k)));
+      const bonus = p.rel === 'dachi' || p.rel === 'oshi' ? NAME_MATCH.relBonus : 0;
+      return { p, s: best + (best >= NAME_MATCH.min ? bonus : 0) };
+    })
+    .sort((a, b) => b.s - a.s);
+  // the same person can come twice (a member on two lists): keep their best
+  const seen = new Set<string>();
+  const uniq = scored.filter((x) => (seen.has(x.p.id) ? false : (seen.add(x.p.id), true)));
+  const top = uniq[0];
+  if (!top || top.s < NAME_MATCH.min) return { kind: 'none', near: uniq.filter((x) => x.s >= 0.45).slice(0, 3).map((x) => x.p) };
+  const close = uniq.filter((x) => x.s >= NAME_MATCH.min && top.s - x.s <= NAME_MATCH.tie);
+  // two equally close (ゆうと and ゆうと, ガリみ♡ and ガリガリ): Bati asks — never guesses (phase0.md)
+  if (close.length > 1) return { kind: 'many', people: close.slice(0, 4).map((x) => x.p) };
+  return { kind: 'one', person: top.p };
+}
+
+// --- our own rules (no model call) -------------------------------------------------------------------------------
+
+/** the planet words, and the ways they are misheard (彗星→水星, 金生→金星) */
+export const PLANET_WORDS: ReadonlyArray<[AssistPlanet, readonly string[]]> = [
+  // the short forms are the long sound heard as ー (「かせーー」): the tail check keeps 「かせぎたい」 out
+  ['mercury', ['水星', 'すいせい', '彗星', 'すいせ']],
+  ['mars', ['火星', 'かせい', 'かせ']],
+  ['jupiter', ['木星', 'もくせい', 'もくせ']],
+  ['uranus', ['天王星', 'てんのうせい', 'てんのうせ']],
+  ['neptune', ['海王星', 'かいおうせい', 'かいおうせ']],
+  ['pluto', ['冥王星', 'めいおうせい', 'めいおうせ']],
+  ['saturn', ['土星', 'どせい', 'どせ']],
+  ['venus', ['金星', 'きんせい', '金生', 'きんせ']],
+  ['moon', ['月', 'つき']],
+];
+
+const GO_TAIL = /^(に|へ)?(行きたい|いきたい|行く|いく|行こ|いこ|いこう|行こう|行って|いって|連れてって|つれてって|連れて行って|飛んで|とんで|飛びたい|ワープ|わーぷ|戻る|もどる|帰る|かえる|帰りたい)?(よ|ね|な|ー|！|!)*$/u;
+const BACK_WORDS = /^(戻って|もどって|戻る|もどる|戻して|もどして|やっぱやめた|やっぱりやめた|やめた|やっぱ戻って|やっぱり戻って|前の画面|まえのがめん|前に戻って|閉じて|とじて|キャンセル)(ください|よ|ね|ー|！|!)*$/u;
+
+/** the planet a short request is only about (「すいせい」「火星行きたい」「かせーー」), else null */
+export function planetOnly(text: string): AssistPlanet | null {
+  const t = kataToHira(text.normalize('NFKC').trim()).replace(/[ー〜~\s。.！!]/g, '');
+  for (const [p, words] of PLANET_WORDS) {
+    for (const w of words) {
+      const k = kataToHira(w).replace(/ー/g, '');
+      if (t.startsWith(k) && GO_TAIL.test(t.slice(k.length))) return p;
+    }
+  }
+  return null;
+}
+
+/** what our own rules can answer without asking the model (back, a planet alone), else null */
+export function ruleAct(text: string): BatiAct | null {
+  const t = text.normalize('NFKC').trim();
+  if (BACK_WORDS.test(t.replace(/\s/g, ''))) return { kind: 'back' };
+  const p = planetOnly(t);
+  if (p) return { kind: 'go', planet: p, place: 'home' };
+  return null;
+}
+
+// --- the model's pick → what the app does --------------------------------------------------------------------------
+
+/** the tools the model may call (phase 1), checked again here: the model's input is never trusted as it is */
+export const AssistCall = z.discriminatedUnion('name', [
+  z.object({
+    name: z.literal('go'),
+    input: z.object({
+      planet: z.enum(ASSIST_PLANETS).optional(),
+      place: z.enum(['home', 'sky', 'my', 'person']).optional(),
+      person: z.string().max(80).optional(),
+    }),
+  }),
+  z.object({ name: z.literal('back'), input: z.object({}).passthrough() }),
+  z.object({ name: z.literal('travel'), input: z.object({ planet: z.enum(HOME_PLANETS).optional() }) }),
+  z.object({ name: z.literal('open_profile'), input: z.object({ person: z.string().min(1).max(80) }) }),
+  z.object({ name: z.literal('help'), input: z.object({ topic: z.enum(HELP_TOPICS) }) }),
+  z.object({
+    name: z.literal('ask_back'),
+    input: z.object({
+      about: z.enum(['planet', 'place', 'person', 'unclear', 'nothing_heard', 'noisy']).default('unclear'),
+      choices: z.array(z.string().min(1).max(40)).max(8).default([]),
+    }),
+  }),
+  z.object({ name: z.literal('cannot'), input: z.object({ why: z.enum(['not_allowed', 'not_yet', 'not_found', 'outside']).default('not_allowed') }) }),
+]);
+export type AssistCall = z.infer<typeof AssistCall>;
+
+export interface AssistCtx {
+  here: BatiAssistBody['here'];
+  recent: string | null;
+  people: readonly AssistPersonIn[];
+  me: AssistPerson;
+}
+
+const MY_ROOMS: BatiChoice[] = HOME_PLANETS.map((p) => ({ label: PLACE_OF[p].mine, act: { kind: 'go', planet: p, place: 'my' } as BatiAct }));
+const homePlanet = (p: AssistPlanet | null | undefined): HomePlanet | null => (p && p !== 'moon' ? p : null);
+
+/** a spoken person → someone on the list (「自分」「さっきの人」「この人」 too) */
+function personOf(spoken: string, ctx: AssistCtx): NameMatch {
+  const s = nameKey(spoken);
+  if (/^(じぶん|自分|わたし|私|ぼく|僕|おれ|俺|うち|me|self)$/.test(s)) return { kind: 'one', person: { id: ctx.me.id, name: ctx.me.name, rel: 'member' } };
+  if (/(さっき|前に見た|直前|recent)/.test(spoken)) {
+    const p = ctx.recent ? ctx.people.find((x) => x.id === ctx.recent) : null;
+    return p ? { kind: 'one', person: p } : { kind: 'none', near: [] };
+  }
+  if (/^(このひと|この人|いまのひと|今の人|current)$/.test(s) || /^(この|今の)(人|ひと)/.test(spoken)) {
+    const p = ctx.here.viewing ? ctx.people.find((x) => x.id === ctx.here.viewing) : null;
+    return p ? { kind: 'one', person: p } : { kind: 'none', near: [] };
+  }
+  return matchPerson(spoken, ctx.people);
+}
+
+const person = (p: AssistPersonIn): AssistPerson => ({ id: p.id, name: p.name });
+
+/** the model's tool call (or our rule's act) → the act the app runs; anything off the list becomes a kind "can't" */
+export function resolveCall(raw: unknown, ctx: AssistCtx): BatiAct {
+  const parsed = AssistCall.safeParse(raw);
+  if (!parsed.success) return { kind: 'cannot' };
+  const c = parsed.data;
+  switch (c.name) {
+    case 'back':
+      return { kind: 'back' };
+    case 'travel':
+      return { kind: 'travel', ...(c.input.planet ? { planet: c.input.planet } : {}) };
+    case 'help':
+      return { kind: 'help', topic: c.input.topic };
+    case 'cannot':
+      return { kind: 'cannot', ...(c.input.why === 'not_yet' ? { later: true } : {}) };
+    case 'open_profile': {
+      const m = personOf(c.input.person, ctx);
+      return actForMatch(m, (p) => ({ kind: 'profile', person: person(p) }));
+    }
+    case 'ask_back': {
+      const { about, choices } = c.input;
+      if (about === 'nothing_heard' || about === 'noisy') return { kind: 'ask', choices: [], retype: about === 'noisy' };
+      if (about === 'place' && !choices.length) return { kind: 'ask', choices: MY_ROOMS };
+      if (!choices.length) return { kind: 'ask', choices: [], topic: about === 'person' ? 'who' : 'unclear' };
+      return { kind: 'ask', choices: choices.map((label) => choiceOf(label, ctx)) };
+    }
+    case 'go': {
+      const { place, person: spoken } = c.input;
+      let planet: AssistPlanet | undefined = c.input.planet;
+      if (spoken) {
+        const m = personOf(spoken, ctx);
+        if (m.kind !== 'one') return actForMatch(m, () => ({ kind: 'cannot' }));
+        const target = homePlanet(planet) ?? homePlanet(ctx.here.planet);
+        // from the Moon, someone's place needs a planet: which of their eight places
+        if (!target) return { kind: 'ask', choices: HOME_PLANETS.map((p) => ({ label: `${PLANET_JA[p]}の${PLACE_OF[p].theirs}`, act: { kind: 'go', planet: p, place: 'person', person: person(m.person) } as BatiAct })) };
+        if (m.person.id === ctx.me.id) return { kind: 'go', planet: target, place: 'my' };
+        return { kind: 'go', planet: target, place: 'person', person: person(m.person) };
+      }
+      if (place === 'my') {
+        const target = homePlanet(planet) ?? homePlanet(ctx.here.planet);
+        return target ? { kind: 'go', planet: target, place: 'my' } : { kind: 'ask', choices: MY_ROOMS };
+      }
+      if (place === 'sky') {
+        const target = homePlanet(planet) ?? homePlanet(ctx.here.planet);
+        return target ? { kind: 'go', planet: target, place: 'sky' } : { kind: 'ask', choices: HOME_PLANETS.map((p) => ({ label: `${PLANET_JA[p]}の空`, act: { kind: 'go', planet: p, place: 'sky' } as BatiAct })) };
+      }
+      if (!planet) planet = ctx.here.planet ?? undefined;
+      if (!planet) return { kind: 'ask', choices: [...HOME_PLANETS, 'moon' as const].map((p) => ({ label: PLANET_JA[p], act: { kind: 'go', planet: p, place: 'home' } as BatiAct })) };
+      return { kind: 'go', planet, place: 'home' };
+    }
+  }
+}
+
+function actForMatch(m: NameMatch, one: (p: AssistPersonIn) => BatiAct): BatiAct {
+  if (m.kind === 'one') return one(m.person);
+  if (m.kind === 'many') return { kind: 'ask', choices: m.people.map((p) => ({ label: p.name, act: one(p) })) };
+  // nobody by that name: the nearest names as choices, else a kind "can't"
+  if (m.near.length) return { kind: 'ask', choices: m.near.map((p) => ({ label: p.name, act: one(p) })) };
+  return { kind: 'cannot' };
+}
+
+/** a label the model offered → a button (a planet / a room / a person when it names one; else sent as words) */
+function choiceOf(label: string, ctx: AssistCtx): BatiChoice {
+  const room = HOME_PLANETS.find((p) => PLACE_OF[p].mine === label);
+  if (room) return { label, act: { kind: 'go', planet: room, place: 'my' } };
+  const p = planetOnly(label);
+  if (p) return { label, act: { kind: 'go', planet: p, place: 'home' } };
+  if (/今の星のホーム|この星のホーム/.test(label) && ctx.here.planet) return { label, act: { kind: 'go', planet: ctx.here.planet, place: 'home' } };
+  const who = ctx.people.find((x) => x.name === label);
+  if (who) return { label, act: { kind: 'profile', person: person(who) } };
+  return { label, text: label };
+}
+
+/** Bati's line for an act (our own words) and the recorded voice that plays first */
+export function lineOf(act: BatiAct, o: { here?: AssistPlanet | null; nowPlaying?: { title: string; maker: string } | null } = {}): { say: string; quick: QuickIntent } {
+  switch (act.kind) {
+    case 'go': {
+      const pj = PLANET_JA[act.planet];
+      if (act.place === 'person' && act.person && act.planet !== 'moon') return { say: `${act.person.name}の${PLACE_OF[act.planet].theirs}に行くね！`, quick: 'go' };
+      if (act.place === 'my' && act.planet !== 'moon') return { say: `${PLACE_OF[act.planet].mine}を開くね！`, quick: 'go' };
+      if (act.place === 'sky') return { say: `${pj}の空から見よう！`, quick: 'go' };
+      if (act.planet === 'moon') return { say: '月に帰るね！', quick: 'go' };
+      return { say: act.planet === o.here ? `${pj}のホームだよ！` : `${pj}に行くね！`, quick: 'go' };
+    }
+    case 'back':
+      return { say: '戻ったよ！', quick: 'back' };
+    case 'travel':
+      return { say: act.planet ? `${PLANET_JA[act.planet]}の、まだ行ったことない広場に行ってみよ！` : 'まだ行ったことない広場に行ってみよ！', quick: 'travel' };
+    case 'profile':
+      return { say: `${act.person.name}のプロフィールだよ！`, quick: 'profile' };
+    case 'help':
+      return { say: helpText(act.topic, { planet: o.here ?? null, nowPlaying: o.nowPlaying ?? null }), quick: 'help' };
+    case 'ask':
+      if (!act.choices.length && act.topic === 'who') return { say: 'だれのことか、名前で言ってみて！', quick: 'ask' };
+      if (!act.choices.length && act.topic === 'unclear') return { say: 'もう少しくわしく言ってみて！どこに行きたい？', quick: 'ask' };
+      if (!act.choices.length) return { say: act.retype ? 'ごめん、まわりの音でよく聞こえなかった。文字でも大丈夫だよ！' : 'ごめん、聞こえなかった。もう一回言ってみて！', quick: 'again' };
+      return { say: 'どれにする？', quick: 'ask' };
+    case 'cannot':
+      return act.later ? { say: 'それはもうすぐできるようになるよ！今は、行きたい場所や会いたい人を言ってみて。', quick: 'later' } : { say: 'ごめん、それはできないんだ。行きたい場所や会いたい人なら、すぐ連れていくよ！', quick: 'cannot' };
+  }
+}
+
+/** phase 1's day: how many requests a member may make (testers: no limit) */
+export const BATI_ASSIST_DAILY = 50;

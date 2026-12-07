@@ -68,6 +68,9 @@ import { CypherView } from "@/components/player/CypherView";
 import { MicGlyph } from "@/components/player/controls/MicGlyph";
 import { defaultOpener, type FigureSlot, type WorkOpener } from "./WorkView";
 import s from "./PlanetTemplate.module.css";
+import { BatiButton } from "@/components/bati/BatiButton";
+import { setAssistScreen, useBatiNav } from "@/lib/bati/assistNav";
+import type { AssistPersonIn } from "@obolo/shared";
 
 /** you, on this planet: your name, your riding figure (figureFor), your back (GET /me lookBack, or the stand-in) and you dancing */
 export interface TemplateMe {
@@ -727,6 +730,11 @@ export function PlanetTemplateHome({
       rest: true,
     })),
   ];
+  // client 2026-12-07: someone Bati was asked to show (a stranger on the home) is on the profile's list too
+  if (profile && !profilePeople.some((p) => p.id === profile)) {
+    const f = friends.find((p) => p.id === profile);
+    if (f) profilePeople.push({ id: f.id, name: f.name, figure: f.figure ?? cfg.standIn?.(f.id) ?? null, chibi: f.chibi ?? null, works: f.works });
+  }
   // client 2026-11-28: a resident's ♡ on their profile — off: they leave the home (still on the row); on again: back
   const heart = cast
     ? (p: ProfilePerson) => {
@@ -766,6 +774,54 @@ export function PlanetTemplateHome({
     setOpened(null);
     setProfile(null);
   }, []);
+  // client 2026-12-07 (the {bati} button, phase 1): Bati's commands for this planet, and what the screen shows for 「この人」
+  const batiOn = !firstVisit && !story;
+  useBatiNav(
+    planet,
+    (c) => {
+      if (c.kind === "home") {
+        setOpened(null);
+        setPlaying(null);
+        setProfile(null);
+        setSky(false);
+      } else if (c.kind === "sky") {
+        setProfile(null);
+        if (skyOn) openSky();
+      } else if (c.kind === "my") {
+        setSky(false);
+        openProfile(own.id);
+      } else if (c.kind === "profile") {
+        setSky(false);
+        openProfile(c.personId);
+      } else if (profile) closeProfile();
+      else if (sky) setSky(false);
+      else {
+        setOpened(null);
+        setPlaying(null);
+      }
+    },
+    batiOn && measured,
+  );
+  useEffect(() => {
+    if (!batiOn) return;
+    const seen = new Set<string>();
+    const ppl: AssistPersonIn[] = [];
+    const add = (id: string, name: string, rel: AssistPersonIn["rel"]) => {
+      if (!id || !name || seen.has(id) || id === own.id) return;
+      seen.add(id);
+      ppl.push({ id, name, rel });
+    };
+    for (const p of profilePeople) add(p.id, p.name, p.id.startsWith("cast-") ? "cast" : "member");
+    for (const p of friends) add(p.id, p.name, p.rel === "dachi" ? "dachi" : p.rel === "oshi" ? "oshi" : p.id.startsWith("cast-") ? "cast" : "member");
+    const viewing = profile && profile !== own.id ? profile : opened?.person.id ?? null;
+    setAssistScreen({
+      planet,
+      viewing,
+      spot: profile ? (profile === own.id ? { kind: "my" } : { kind: "profile", personId: profile }) : sky ? { kind: "sky" } : { kind: "home" },
+      people: ppl,
+      nowPlaying: opened ? { title: opened.work.title ?? "", maker: opened.person.name } : null,
+    });
+  });
   const playOrder = () =>
     [...crowd.seats.map((x) => x.person), ...crowd.queue].filter(
       (p) => p.rel !== "own",
@@ -1231,6 +1287,7 @@ export function PlanetTemplateHome({
       )}
       {sky && hooks.sky?.({ close: () => setSky(false), toast, onLand: (key) => onEventRef.current?.("land", key) })}
       {hooks.overlay}
+      {batiOn && <BatiButton planet={planet} />}
       {toastText && (
         <div key={toastText.n} className={s.toast} role="status">
           {toastText.t}

@@ -6,6 +6,7 @@ import { GLASS, talkMuted, TalkScene, type TalkItem, type TalkPerson } from '@/c
 import { batiVoiceUrl, speakable } from '@/lib/atelier/batiSpeak';
 import { loadManaPrices, manaPricesNow } from '@/lib/manaPrices';
 import { canPlay, loadClip, playClip, readyClip, VOICE_WAIT_MS } from '@/lib/voice/webVoice';
+import { preloadQuick, quickManifest, quickVoiceKey, speakChain, voiceParts } from '@/lib/voice/batiQuick';
 import { BARGE_FADE_MS, onBargeIn } from '@/lib/voice/barge';
 import { restyleAnswer, songStyleChange, voiceSpellAnswer } from './songTurn';
 import { logVoice } from '@/lib/voice/voiceLog';
@@ -2329,6 +2330,12 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const [toPlay, setToPlay] = useState<{ url: string; g: number } | null>(null);
   const speakGen = useRef(0);
   const speakClip = useRef<{ stop: (fadeMs?: number) => void } | null>(null);
+  // the quick lines of this {bati}'s voice, fetched and decoded ahead (so the first reply's quick line is instant)
+  const quickReady = useRef(false);
+  useEffect(() => {
+    if (story) return;
+    void preloadQuick(me?.bati?.egg).then(() => quickManifest().then((m) => (quickReady.current = !!m?.voices[quickVoiceKey(me?.bati?.egg)])));
+  }, [story, me?.bati?.egg]);
   /** a {bati} line not shown yet: new (not looked at yet) or waiting for its voice */
   const hidden = (m: Msg) => !story && m.who === 'bati' && (!known.current!.has(m.id) || voiceHeld.current.has(m.id));
   useEffect(() => {
@@ -2342,6 +2349,29 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     // R14: the member's turn (the mic on / typing): {bati}'s new lines are words only, no voice over theirs
     if (!last || !words || talkMuted() || talkStateRef.current.listening) return void rerender((n) => n + 1);
     const g = ++speakGen.current;
+    // client 2026-12-07: a quick line in {bati}'s own voice at once (lib/voice/batiQuick.ts), the reply's voice right
+    // after it — the bubble shows now (not held for the voice); the reply's voice is made in two parts (the first
+    // sentence alone, heard sooner). Without the quick lines (not made yet / not decoded), the hold below as before.
+    if (quickReady.current && canPlay()) {
+      logVoice('quick', last.id, 0);
+      rerender((n) => n + 1);
+      const said = [...msgs].reverse().find((m) => m.who === 'me' && 'text' in m && !!m.text);
+      void speakChain({
+        egg: me?.bati?.egg,
+        reply: last.text,
+        said: said && 'text' in said ? said.text : undefined,
+        parts: voiceParts(words).map((w) => batiVoiceUrl(w)),
+        alive: () => g === speakGen.current && !talkMuted() && !talkStateRef.current.listening,
+        onClip: (clip) => {
+          speakClip.current = clip;
+          setSpeaking({ who: 'bati', level: clip.level });
+        },
+      }).then(({ firstSoundMs }) => {
+        logVoice('first sound', last.id, firstSoundMs ?? -1);
+        if (g === speakGen.current) setSpeaking(null);
+      });
+      return;
+    }
     voiceHeld.current.add(last.id);
     rerender((n) => n + 1);
     const t0 = performance.now();

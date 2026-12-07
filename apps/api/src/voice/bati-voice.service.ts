@@ -258,12 +258,12 @@ export class BatiVoiceService implements OnModuleInit {
    * A text in {bati}'s Fish voice (MP3), at {bati}'s speed with the pitch as it is; null when the voice service is not
    * connected (the caller uses the Gemini voice).
    */
-  async speak(userId: string, text: string): Promise<Buffer | null> {
+  async speak(userId: string, text: string, latency?: 'normal' | 'balanced'): Promise<Buffer | null> {
     if (!this.models.enabled) return null;
     const u = await this.row(userId);
     if (!u) return null;
-    // M-R342: 1.3× — Fish's own speed (prosody.speed keeps the pitch)
-    return this.models.speak(this.voiceRef(u), text, this.speed());
+    // M-R342: 1.3× — Fish's own speed (prosody.speed keeps the pitch); client 2026-12-07: the chat asks 'balanced' (quicker)
+    return latency ? this.models.speak(this.voiceRef(u), text, this.speed(), latency) : this.models.speak(this.voiceRef(u), text, this.speed());
   }
 
   /** the speed {bati} speaks at (BATI_VOICE_SPEED; `own`: a reading style's speed on top) */

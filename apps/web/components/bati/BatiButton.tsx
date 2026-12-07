@@ -1,0 +1,518 @@
+'use client';
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
+import { PLANET_JA, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet } from '@obolo/shared';
+import { getApi } from '@/lib/api';
+import { hear, type Hearing } from '@/lib/mic/hear';
+import { micAdvice, nextMisses, offerTyping, type MicFault } from '@/lib/mic/core';
+import { currentEnv } from '@/lib/mic/env';
+import { buzz } from '@/lib/player/haptics';
+import { speakChain, voiceParts } from '@/lib/voice/batiQuick';
+import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
+import { STAGE } from '@/lib/player/stage';
+import { Warp, warpFromEl, type WarpFrom } from '@/components/player/stage';
+import { assistScreen, cmdOfGo, popBack, pushBack, sendNav, useAnyFullscreen, type NavCmd } from '@/lib/bati/assistNav';
+import { AUTO_SEND_MS, dragOf, firstTime, levelTip, MIC_TIPS, nameHints, placeholderOf, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, type MicTip } from '@/lib/bati/assistUi';
+import s from './BatiButton.module.css';
+
+/**
+ * The planets' {bati} button (client 2026-12-07, バティに話すだけで phase 1; docs/bati-assistant/phase0.md): the member's
+ * own {bati}, whole, standing on a glowing round base at the bottom right of every planet screen (the face in a circle
+ * is the other look), and a keyboard always beside it. Hold to talk (slide up: hands free, slide left: throw away), or
+ * tap to start and tap to send; a quiet of AUTO_SEND_MS after the words sends by itself (a ring fills meanwhile).
+ * Bati answers at once with a recorded word (lib/voice/batiQuick speakChain) and the line's own voice after it, and the
+ * app goes where was asked (lib/bati/assistNav).
+ */
+
+export interface BatiAssistSetup {
+  bati: { image: string | null; egg?: 'moon' | 'sun' | null };
+  /** the member's colour (the button's light, the meter) */
+  colour: string;
+  hrefOf: (p: HomePlanet) => string;
+  /** 'body' (default): the whole {bati} on a base; 'face': the face in a circle */
+  look?: 'body' | 'face';
+}
+
+export const BatiAssistContext = createContext<BatiAssistSetup | null>(null);
+
+type Mode = 'idle' | 'listening' | 'thinking' | 'answer' | 'typing';
+const BARS = 9;
+
+export function BatiButton({ planet }: { planet: HomePlanet }) {
+  const setup = useContext(BatiAssistContext);
+  const router = useRouter();
+  const fullscreen = useAnyFullscreen();
+  const [peek, setPeek] = useState(false);
+  const [mode, setMode] = useState<Mode>('idle');
+  const [finals, setFinals] = useState('');
+  const [interim, setInterim] = useState('');
+  const [level, setLevel] = useState(0);
+  const [locked, setLocked] = useState(false);
+  const [drag, setDrag] = useState<'lock' | 'cancel' | null>(null);
+  const [tip, setTip] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<BatiAssistResponse | null>(null);
+  const [typed, setTyped] = useState('');
+  const [quietTick, setQuietTick] = useState(0);
+  const [warp, setWarp] = useState<{ from: WarpFrom | null; shape: (typeof STAGE)[keyof typeof STAGE]['shape'] } | null>(null);
+  const hearing = useRef<Hearing | null>(null);
+  const take = useRef({ t0: 0, peak: 0, loudMs: 0, lastLevelAt: 0, lastWordsAt: 0, cancelled: false, sent: false, down: 0, x0: 0, y0: 0, tapMode: false });
+  const misses = useRef(0);
+  const talk = useRef(0);
+  const btn = useRef<HTMLButtonElement | null>(null);
+  const textRef = useRef('');
+  textRef.current = `${finals}${interim}`.trim();
+  const colour = setup?.colour ?? '#9fd8ff';
+
+  // a fullscreen view hides the button; a tap anywhere shows it for a while
+  useEffect(() => {
+    if (!fullscreen) return setPeek(false);
+    const on = () => {
+      setPeek(true);
+      const id = setTimeout(() => setPeek(false), 3200);
+      return () => clearTimeout(id);
+    };
+    document.addEventListener('pointerdown', on, true);
+    return () => document.removeEventListener('pointerdown', on, true);
+  }, [fullscreen]);
+
+  // Bati's answer steps away by itself (not while choices wait for a tap)
+  useEffect(() => {
+    if (mode !== 'answer' || !answer || answer.act.kind === 'ask') return;
+    const id = setTimeout(() => setMode('idle'), 6500);
+    return () => clearTimeout(id);
+  }, [mode, answer]);
+
+  const run = useCallback(
+    (act: BatiAct) => {
+      if (!setup) return;
+      const scr = assistScreen();
+      const here: Spot = { planet, cmd: scr.spot };
+      const go = (to: AssistPlanet, cmd: NavCmd) => {
+        if (to === 'moon') return router.push('/moon');
+        if (to === planet) return void sendNav(planet, cmd);
+        sendNav(to, cmd);
+        // the warp from the button into the planet's own light, then the route
+        setWarp({ from: warpFromEl(btn.current), shape: STAGE[to].shape });
+        setTimeout(() => {
+          router.push(setup.hrefOf(to));
+          setTimeout(() => setWarp(null), 400);
+        }, 650);
+      };
+      switch (act.kind) {
+        case 'go':
+          pushBack(here);
+          return go(act.planet, cmdOfGo(act));
+        case 'travel':
+          pushBack(here);
+          return go(act.planet ?? planet, { kind: 'sky' });
+        case 'profile':
+          pushBack(here);
+          return void sendNav(planet, { kind: 'profile', personId: act.person.id });
+        case 'back': {
+          const b = popBack();
+          return b ? go(b.planet, b.cmd) : void sendNav(planet, { kind: 'close' });
+        }
+        default:
+          return;
+      }
+    },
+    [planet, router, setup],
+  );
+
+  const ask = useCallback(
+    async (text: string, via: 'voice' | 'text') => {
+      const t = text.trim();
+      if (!t) return;
+      const my = ++talk.current;
+      rememberAsk(t);
+      setMode('thinking');
+      setTip(null);
+      const scr = assistScreen();
+      let res: BatiAssistResponse;
+      try {
+        res = await getApi().batiAssist({ text: t, via, here: { planet: scr.planet ?? planet, viewing: scr.viewing, nowPlaying: scr.nowPlaying }, recent: scr.recent, people: scr.people });
+      } catch {
+        res = { act: { kind: 'ask', choices: [] }, say: 'ごめん、うまく届かなかった。もう一回言ってみて！', quick: 'again', heard: t, by: 'rest' };
+      }
+      if (my !== talk.current) return;
+      setAnswer(res);
+      setMode('answer');
+      // the recorded word now, Bati's own voice for the line right after it
+      void speakChain({
+        egg: setup?.bati.egg,
+        intent: quickIntentOf(res.quick),
+        reply: res.say,
+        said: t,
+        parts: voiceParts(res.say).map((w) => batiVoiceUrl(w)),
+        alive: () => my === talk.current,
+      });
+      setTimeout(() => run(res.act), res.act.kind === 'go' || res.act.kind === 'travel' ? 450 : 0);
+    },
+    [planet, run, setup?.bati.egg],
+  );
+
+  // --- the mic ------------------------------------------------------------------------------------------------
+  const finish = useCallback(
+    (send: boolean) => {
+      const h = hearing.current;
+      if (!h) return;
+      if (!send) {
+        take.current.cancelled = true;
+        h.abort();
+        hearing.current = null;
+        setMode('idle');
+        setFinals('');
+        setInterim('');
+        buzz('tap');
+        return;
+      }
+      h.stop();
+    },
+    [],
+  );
+
+  const start = useCallback(() => {
+    if (hearing.current) return;
+    talk.current++;
+    setAnswer(null);
+    setFinals('');
+    setInterim('');
+    setLocked(false);
+    setDrag(null);
+    setLevel(0);
+    take.current = { ...take.current, t0: Date.now(), peak: 0, loudMs: 0, lastLevelAt: Date.now(), lastWordsAt: 0, cancelled: false, sent: false };
+    setTip(firstTime() ? MIC_TIPS.first : null);
+    setMode('listening');
+    buzz('tap');
+    hearing.current = hear({
+      path: 'bati',
+      onLevel: (l) => {
+        const t = take.current;
+        const now = Date.now();
+        t.peak = Math.max(t.peak, l);
+        if (l > 0.5) t.loudMs += now - t.lastLevelAt;
+        t.lastLevelAt = now;
+        setLevel(l);
+        const tipNow = levelTip({ ms: now - t.t0, peak: t.peak, loudMs: t.loudMs, words: !!textRef.current });
+        if (tipNow) setTip(MIC_TIPS[tipNow as MicTip]);
+      },
+      onInterim: (w) => {
+        take.current.lastWordsAt = Date.now();
+        setInterim(w);
+        setQuietTick((n) => n + 1);
+      },
+      onFinal: (w) => {
+        take.current.lastWordsAt = Date.now();
+        setFinals((f) => f + w);
+        setInterim('');
+        setQuietTick((n) => n + 1);
+      },
+      onEnd: ({ fault, heard }) => {
+        const t = take.current;
+        hearing.current = null;
+        buzz('tap');
+        if (t.cancelled) return;
+        const words = textRef.current;
+        if (words && !t.sent) {
+          t.sent = true;
+          misses.current = 0;
+          setFinals(words);
+          setInterim('');
+          void ask(words, 'voice');
+          return;
+        }
+        const f: MicFault | null = fault ?? (heard ? null : 'empty');
+        misses.current = nextMisses(misses.current, f);
+        setMode(offerTyping(misses.current, f) ? 'typing' : 'idle');
+        if (f) {
+          setAnswer(null);
+          setTip(micAdvice(f, currentEnv()).text);
+          setMode((m) => (m === 'typing' ? m : 'answer'));
+        }
+      },
+    });
+  }, [ask]);
+
+  // a quiet after the words sends by itself (hands-free and tap mode; holding: letting go sends)
+  const autoSendOn = mode === 'listening' && (locked || take.current.tapMode) && !!textRef.current;
+  useEffect(() => {
+    if (!autoSendOn) return;
+    const id = setTimeout(() => finish(true), AUTO_SEND_MS);
+    return () => clearTimeout(id);
+  }, [autoSendOn, quietTick, finish]);
+
+  const onDown = (e: RPointerEvent<HTMLButtonElement>) => {
+    if (mode === 'listening') {
+      // tap mode / hands free: a tap sends
+      finish(true);
+      return;
+    }
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    take.current.down = Date.now();
+    take.current.x0 = e.clientX;
+    take.current.y0 = e.clientY;
+    take.current.tapMode = false;
+    start();
+  };
+  const onMove = (e: RPointerEvent<HTMLButtonElement>) => {
+    if (!hearing.current || locked || take.current.tapMode || !take.current.down) return;
+    const d = dragOf(e.clientX - take.current.x0, e.clientY - take.current.y0);
+    setDrag(d);
+    if (d === 'lock') {
+      setLocked(true);
+      buzz('tap');
+    }
+  };
+  const onUp = () => {
+    const held = Date.now() - take.current.down;
+    take.current.down = 0;
+    if (!hearing.current) return;
+    if (drag === 'cancel') return finish(false);
+    if (locked) return;
+    // a short press: tap-to-start (the next tap sends)
+    if (held < 320) {
+      take.current.tapMode = true;
+      setQuietTick((n) => n + 1);
+      return;
+    }
+    finish(true);
+  };
+
+  if (!setup) return null;
+  const hidden = fullscreen && !peek && mode === 'idle';
+  if (hidden) return null;
+  const look = setup.look ?? 'body';
+  const scr = assistScreen();
+  const heard = answer?.heard ?? textRef.current;
+  const hints = answer && answer.act.kind !== 'go' && answer.act.kind !== 'profile' ? nameHints(heard, scr.people) : [];
+  const vars = { '--c': colour, '--ms': `${AUTO_SEND_MS}ms` } as CSSProperties;
+  const bars = Array.from({ length: BARS }, (_, i) => {
+    const wave = Math.sin((i / (BARS - 1)) * Math.PI);
+    return Math.max(4, Math.round(26 * Math.min(1, level * 2.4) * (0.45 + 0.55 * wave)));
+  });
+
+  const choice = (c: BatiChoice) => {
+    setMode('idle');
+    if (c.act) {
+      const res = { act: c.act, say: '', quick: 'go' as const, heard: c.label, by: 'rule' as const };
+      setAnswer(res);
+      run(c.act);
+    } else if (c.text) void ask(c.text, 'text');
+  };
+
+  return (
+    <div className={s.root} style={vars} data-testid="bati-assist">
+      {warp &&
+        typeof document !== 'undefined' &&
+        createPortal(<Warp dir="in" ms={650} from={warp.from} picture={setup.bati.image} glow={colour} shape={warp.shape} anchor={0.95} testId="bati-warp" />, document.body)}
+
+      {mode === 'listening' && (
+        <div className={s.panel} data-testid="bati-listening">
+          <div className={s.listenRow}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div className={s.heard}>
+                {finals}
+                <span className={s.interim}>{interim}</span>
+                {!finals && !interim && <span className={s.interim}>聞いてるよ…</span>}
+              </div>
+              <div className={s.meter} aria-hidden>
+                {bars.map((h, i) => (
+                  <span key={i} style={{ height: h }} />
+                ))}
+              </div>
+            </div>
+            {(locked || take.current.tapMode) && (
+              <button type="button" className={s.send} aria-label="送る" onClick={() => finish(true)} data-testid="bati-send">
+                {autoSendOn && (
+                  <svg className={`${s.ring} ${s.ringRun}`} key={quietTick} viewBox="0 0 52 52" aria-hidden>
+                    <circle cx="26" cy="26" r="24" />
+                  </svg>
+                )}
+                <SendIcon />
+              </button>
+            )}
+          </div>
+          <div className={`${s.hint} ${drag === 'cancel' ? s.cancelling : ''}`}>
+            {locked || take.current.tapMode ? (
+              <>
+                だまると送るよ・
+                <button type="button" className={s.x} onClick={() => finish(false)} data-testid="bati-cancel">
+                  やめる
+                </button>
+              </>
+            ) : drag === 'cancel' ? (
+              'はなすと、やめるよ'
+            ) : (
+              '↑ずらすと手をはなせる　←ずらすとやめる'
+            )}
+          </div>
+          {tip && <div className={s.tip}>{tip}</div>}
+        </div>
+      )}
+
+      {mode === 'thinking' && (
+        <div className={s.panel} data-testid="bati-thinking">
+          <div className={s.heard}>{heard}</div>
+          <div className={s.say}>うんうん…</div>
+        </div>
+      )}
+
+      {mode === 'answer' && (answer || tip) && (
+        <div className={s.panel} data-testid="bati-answer">
+          {answer && (
+            <div className={s.heard}>
+              <button type="button" onClick={() => (setTyped(answer.heard), setMode('typing'))} aria-label="言ったことを直す">
+                「{answer.heard}」
+              </button>
+            </div>
+          )}
+          {answer?.say && <div className={s.say}>{answer.say}</div>}
+          {tip && <div className={s.tip}>{tip}</div>}
+          {(answer?.act.kind === 'ask' && answer.act.choices.length > 0) || hints.length ? (
+            <div className={s.chips}>
+              {hints.map((h) => (
+                <button key={h.person.id} type="button" className={s.chip} onClick={() => void ask(withName(answer!.heard, h.heard, h.person.name), 'text')}>
+                  {h.person.name} のこと？
+                </button>
+              ))}
+              {answer?.act.kind === 'ask' &&
+                answer.act.choices.map((c) => (
+                  <button key={c.label} type="button" className={s.chip} onClick={() => choice(c)} data-testid="bati-choice">
+                    {c.label}
+                  </button>
+                ))}
+            </div>
+          ) : null}
+          {answer?.act.kind === 'ask' && answer.act.retype && (
+            <div className={s.chips}>
+              <button type="button" className={`${s.chip} ${s.chipQuiet}`} onClick={() => setMode('typing')}>
+                文字で打つ
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {mode === 'typing' && (
+        <TypingBar
+          planet={planet}
+          initial={typed}
+          onSend={(t) => {
+            setTyped('');
+            void ask(t, 'text');
+          }}
+          onMic={() => setMode('idle')}
+        />
+      )}
+
+      <div className={s.row}>
+        {mode !== 'typing' && (
+          <button type="button" className={s.keys} aria-label="文字で打つ" onClick={() => (setTyped(''), setMode('typing'))} data-testid="bati-keys">
+            <KeysIcon />
+          </button>
+        )}
+        <button
+          ref={btn}
+          type="button"
+          className={`${s.bati} ${mode === 'listening' ? s.listening : ''} ${mode === 'thinking' ? s.thinking : ''}`}
+          aria-label={mode === 'listening' ? 'バティに送る' : `バティに話す（${PLANET_JA[planet]}）`}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onContextMenu={(e) => e.preventDefault()}
+          data-testid="bati-button"
+          data-look={look}
+        >
+          {look === 'face' ? (
+            <span className={s.face}>{setup.bati.image && <img src={setup.bati.image} alt="" draggable={false} />}</span>
+          ) : (
+            <>
+              <span className={s.base} />
+              {setup.bati.image && <img className={s.figure} src={setup.bati.image} alt="" draggable={false} />}
+            </>
+          )}
+          {mode === 'listening' && (
+            <span className={s.ear} aria-hidden>
+              <EarIcon />
+            </span>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type Spot = { planet: AssistPlanet; cmd: NavCmd };
+
+function TypingBar({ planet, initial, onSend, onMic }: { planet: HomePlanet; initial: string; onSend: (t: string) => void; onMic: () => void }) {
+  const [v, setV] = useState(initial);
+  const ref = useRef<HTMLInputElement | null>(null);
+  useEffect(() => ref.current?.focus(), []);
+  const scr = assistScreen();
+  const chips = screenChips(planet, !!scr.viewing);
+  const recent = recentAsks().filter((r) => !chips.includes(r)).slice(0, 3);
+  return (
+    <div className={s.panel} style={{ width: 'min(330px, calc(100vw - 32px))' }} data-testid="bati-typing">
+      <form
+        className={s.bar}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (v.trim()) onSend(v);
+        }}
+      >
+        <input ref={ref} className={s.input} value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholderOf(planet)} enterKeyHint="send" aria-label="バティに頼む" maxLength={200} data-testid="bati-input" />
+        <button type="submit" className={s.send} aria-label="送る" disabled={!v.trim()} style={{ opacity: v.trim() ? 1 : 0.45 }}>
+          <SendIcon />
+        </button>
+        <button type="button" className={s.keys} style={{ margin: 0 }} aria-label="声で話す" onClick={onMic} data-testid="bati-mic">
+          <MicIcon />
+        </button>
+      </form>
+      <div className={s.chips}>
+        {chips.map((c) => (
+          <button key={c} type="button" className={s.chip} onClick={() => onSend(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
+      {recent.length > 0 && (
+        <>
+          <div className={s.label}>さっき頼んだこと</div>
+          <div className={s.chips}>
+            {recent.map((c) => (
+              <button key={c} type="button" className={`${s.chip} ${s.chipQuiet}`} onClick={() => onSend(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+const KeysIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+    <path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10" strokeLinecap="round" />
+  </svg>
+);
+const MicIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" strokeLinecap="round" />
+  </svg>
+);
+const SendIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" />
+  </svg>
+);
+const EarIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" aria-hidden>
+    <path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6M10 9.5a2 2 0 0 1 4 0" strokeLinecap="round" />
+  </svg>
+);

@@ -9,7 +9,8 @@ import { useEffect, useRef, useState } from 'react';
 import { getApi } from '@/lib/api';
 import { keepWordSpell } from '@/lib/spellKeep';
 import { unlockAudio } from '@/lib/onboarding/audio';
-import { playClip, type Clip } from '@/lib/voice/webVoice';
+import { type Clip } from '@/lib/voice/webVoice';
+import { preloadQuick, speakChain } from '@/lib/voice/batiQuick';
 import { saveSpell } from '@/components/jupiter/JupiterLesson';
 import { talkPlain, TALK_FIXED_FACE_KEY, type BatiView, type Me, type TalkBeat, type TalkFace, type TalkMotion } from '@obolo/shared';
 import { TalkComposer } from '@/components/talk/TalkComposer';
@@ -89,26 +90,28 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, opening, op
   const playing = useRef<Clip | null>(null);
   const gen = useRef(0);
   useEffect(() => () => void (gen.current++, playing.current?.stop()), []);
-  const sayAloud = async (text: string, made?: Promise<string | null>) => {
+  const sayAloud = async (text: string, made?: Promise<string | null>, said?: string) => {
     const g = ++gen.current;
     if (muted) return;
     // the marks (M-R243) are not read out
     const parts = sentences(talkPlain(text)).slice(0, 4);
     // the opening's voice made ahead by the story (whole, as one clip): heard as the chat opens
     const urls = made ? [made] : parts.map((t) => getApi().batiSays(t).then((r) => r.url).catch(() => null));
-    for (const u of urls) {
-      const url = await u;
-      if (g !== gen.current) return;
-      if (!url) continue;
-      const clip = await playClip(url);
-      if (!clip || g !== gen.current) {
-        clip?.stop();
-        continue;
-      }
-      playing.current = clip;
-      await Promise.race([clip.done, new Promise((r) => setTimeout(r, 15_000))]);
-    }
+    // client 2026-12-07: a quick line in {bati}'s own voice first (lib/voice/batiQuick.ts), the reply's sentences right
+    // after it; the opening (its voice made ahead) is heard alone
+    await speakChain({
+      egg: auth?.bati?.egg,
+      reply: text,
+      said,
+      parts: urls,
+      noQuick: !!made,
+      alive: () => g === gen.current,
+      onClip: (clip) => (playing.current = clip),
+    });
   };
+  useEffect(() => {
+    void preloadQuick(auth?.bati?.egg);
+  }, [auth?.bati?.egg]);
   useEffect(() => {
     if (opening) void sayAloud(opening, openingVoice);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,7 +155,7 @@ function BatiFirstTalk({ bati, neo, image, faces, me, muted = false, opening, op
     setTimeout(() => setFace('smile'), 1400);
     const n = rounds + 1;
     setRounds(n);
-    const voice = sayAloud(reply);
+    const voice = sayAloud(reply, undefined, t);
     // about three rounds: {bati} hops once the last answer has been said
     if (n >= FIRST_ROUNDS) {
       await Promise.race([voice, new Promise((r) => setTimeout(r, 12_000))]);

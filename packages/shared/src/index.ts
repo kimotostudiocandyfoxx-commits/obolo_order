@@ -86,3 +86,4 @@ export * from './mercuryLayer';
 export * from './mercuryLayerCompose';
 export * from './marsRider';
 export * from './planetRooms';
+export * from './batiAssist';
