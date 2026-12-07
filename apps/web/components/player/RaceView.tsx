@@ -27,13 +27,15 @@ import {
   tiltSteer,
   type Row,
 } from '@/lib/player/race/track';
-import { drawCodeKart, drawRecordRoad, measureBack, RaceCache, reducedMotion, star, tintedKart, visibleRuns, type BackShape } from './raceDraw';
+import { drawCodeKart, drawRecordRoad, measureBack, RaceCache, star, tintedKart, visibleRuns, type BackShape } from './raceDraw';
 import { playRaceSfx, startEngineHum, type EngineHum } from '@/lib/player/race/sfx';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
 import { getApi } from '@/lib/api';
 import { backFilter, ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
+import { captionFor, LyricBurst } from './LyricBurst';
+import { useStageScale } from './stage';
 import type { CypherPerson } from './CypherView';
 
 /**
@@ -67,6 +69,13 @@ const MIN_AHEAD = 1.8;
 const RACE_SPEED: Record<CypherMode['id'], number> = { ageage: 1.15, hiphop: 1.15, emo: 1.1, chill: 1.08 };
 const raceSpeed = (m: CypherMode) => Math.max(m.speed, RACE_SPEED[m.id] ?? 1.12);
 
+/**
+ * the canvas resolution a screen gets (client 2026-12-07, R54 on iPad: still stuttering): a budget of ~2.4 million canvas
+ * pixels — an iPad at its full 2× drew 5.6 million a frame in Safari's 2D canvas — so a big screen starts lower (≤ 1.5)
+ */
+export const raceBudget = (W: number, H: number) =>
+  Math.max(1, Math.min(typeof window === 'undefined' ? 2 : Math.min(2, window.devicePixelRatio || 1), Math.sqrt(2.4e6 / Math.max(1, W * H)), Math.min(W, H) > 700 ? 1.5 : 2));
+
 type Phase = 'load' | 'ready' | 'play' | 'end';
 
 /**
@@ -80,7 +89,8 @@ function layoutOf(W: number, H: number) {
   // (portrait: under the HUD's on-mic line and the coming row's faces, so the hologram is never behind them)
   const top = wide ? 54 : Math.max(180, H * 0.2);
   // the hologram stands clear of the road's far end (a hill's crest can rise above the horizon)
-  const holoBottom = horizonBase - Math.max(14, H * 0.045);
+  // (sideways: well above the road's far end, where the gate rings stand)
+  const holoBottom = horizonBase - Math.max(14, H * (wide ? 0.14 : 0.045));
   const holoH = Math.max(0, Math.min(holoBottom - top, H * 0.23, 280));
   return { wide, horizonBase, kw, holoH, holoBottom };
 }
@@ -91,17 +101,31 @@ const previewBack = () => (process.env.NODE_ENV !== 'production' && typeof windo
 const previewFlag = (k: string) => (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
 const voiceOf = (p: CypherPerson) => p.works.find((w) => w.url && !w.url.startsWith('tts:')) ?? null;
+const wordsOfRace = (w: { text?: string | null; title?: string | null } | null) => (w?.text || w?.title || '').trim();
 
+/**
+ * A picture, handed over only once it is DECODED (client 2026-12-07, R54 on iPad: Safari drew a picture that was loaded
+ * but not yet decoded as nothing — and that empty drawing was cached, so the hologram showed only its rings).
+ */
+export function loadDecoded(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((done) => {
+    const i = new Image();
+    i.onload = () => {
+      const dec = typeof i.decode === 'function' ? i.decode() : Promise.resolve();
+      dec.then(() => done(i.naturalWidth ? i : null), () => done(i.naturalWidth ? i : null));
+    };
+    i.onerror = () => done(null);
+    i.src = src.replace(/#.*$/, '');
+  });
+}
 function useImage(src: string | null): HTMLImageElement | null {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   useEffect(() => {
     if (!src) return;
-    const i = new Image();
-    i.decoding = 'async';
-    i.onload = () => setImg(i);
-    i.src = src.replace(/#.*$/, '');
+    let alive = true;
+    void loadDecoded(src).then((i) => alive && i && setImg(i));
     return () => {
-      i.onload = null;
+      alive = false;
     };
   }, [src]);
   return img;
@@ -143,6 +167,13 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
   const [callout, setCallout] = useState<{ text: string; k: number } | null>(null);
   const [order, setOrder] = useState<number[]>([]);
   const [tilt, setTilt] = useState(false);
+  // the cut-in (client 2026-12-07: the hologram was too faint → an anime-style cut-in): who is in it, sliding out or not,
+  // and the phrase of theirs being rapped now
+  const [cut, setCut] = useState<{ who: number; out: boolean; k: number } | null>(null);
+  const [cap, setCap] = useState<{ key: string; text: string }>({ key: '', text: '' });
+  const lyricRef = useRef<HTMLDivElement | null>(null);
+  // audit (R54, desktop): the start screen and the overlays grow with a big screen
+  const stageK = useStageScale();
   // a short sideways screen: the HUD goes to the left column so the far road (where rows appear) stays clear
   const [side, setSide] = useState(false);
   useEffect(() => {
@@ -221,25 +252,46 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       alive = false;
     };
   }, []);
-  // the kororins' pictures
+  // the kororins' pictures (each kept only once decoded — see loadDecoded)
+  const [picsReady, setPicsReady] = useState(0);
   useEffect(() => {
+    let alive = true;
+    const asked = new Set<string>();
     singers.forEach((p, i) => {
       const src = p.figure ?? p.chibi;
-      if (!src || figures.current.has(i)) return;
-      const im = new Image();
-      im.src = src;
-      figures.current.set(i, im);
+      if (src && !figures.current.has(i) && !asked.has(`f${i}`)) {
+        asked.add(`f${i}`);
+        void loadDecoded(src).then((im) => {
+          if (!alive || !im) return;
+          figures.current.set(i, im);
+          setPicsReady((n) => n + 1);
+        });
+      }
       const hs = p.chibi ?? p.figure;
-      if (hs && !chibis.current.has(i)) {
-        const h = new Image();
-        h.decoding = 'async';
-        h.src = hs;
-        chibis.current.set(i, h);
+      if (hs && !chibis.current.has(i) && !asked.has(`c${i}`)) {
+        asked.add(`c${i}`);
+        void loadDecoded(hs).then((im) => {
+          if (!alive || !im) return;
+          chibis.current.set(i, im);
+          setPicsReady((n) => n + 1);
+        });
       }
     });
+    return () => {
+      alive = false;
+    };
   }, [singers]);
 
   useEffect(() => (phase === 'play' || phase === 'ready' ? holdMusic(0) : undefined), [phase]);
+  useEffect(() => {
+    if (onMic >= 0) {
+      setCut({ who: onMic, out: false, k: Date.now() });
+      return;
+    }
+    setCut((c) => (c && !c.out ? { ...c, out: true } : c));
+    const t = setTimeout(() => setCut((c) => (c?.out ? null : c)), 380);
+    return () => clearTimeout(t);
+  }, [onMic]);
   useEffect(
     () => () => {
       engine.current?.stop();
@@ -309,10 +361,9 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         }
         cache.tag(p.name, 13, '#c8fbff', dprMax);
       });
-      jobs.push(() => void cache.holo(p.chibi ?? p.figure ?? '', chibis.current.get(i), mode.colour, L.holoH * dprMax));
     });
     if (kartC) jobs.push(() => void cache.ride(kartC, riderC, L.kw, dprMax, mode.colour));
-    if (sky) jobs.push(() => void cache.sky(sky, W, H, L.horizonBase, dprMax));
+    if (sky) jobs.push(() => void cache.sky(sky, W, H, L.horizonBase, Math.floor(raceBudget(W, H) * 4) / 4));
     let k = 0;
     let id = 0;
     const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
@@ -327,7 +378,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       if (idle && cancel) cancel(id);
       else clearTimeout(id);
     };
-  }, [phase, singers, kartC, riderC, sky, mode.colour]);
+  }, [phase, singers, kartC, riderC, sky, mode.colour, picsReady]);
 
   // tilt steering (client 2026-12-07: 「逆に曲がる」): right-tilt steers right in every orientation (lib/player/race/track
   // tiltSteer), from the hold when steering started (calibrated over the first few readings, again on a rotation)
@@ -401,18 +452,21 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     let kartX = size.current.W / 2;
     // a smoothed beat clock: the audio clock moves in steps on some phones; the pulse follows this instead
     let tS = -1;
-    // adaptive resolution: a phone that can't hold 60 fps steps down (2 → 1.75 → 1.5 → 1.25 → 1), never flickering
-    const dprMax = Math.min(2, window.devicePixelRatio || 1);
-    let dpr = dprMax;
+    // the resolution (client 2026-12-07, R54 on iPad: still stuttering): a budget of ~2.4 million canvas pixels — an iPad
+    // at its full 2× drew 5.6 million a frame in Safari's 2D canvas — so a big screen starts lower (≤ 1.5); then measured
+    // both ways: a second of slow frames steps down, a few seconds of easy frames step back up (at most one change every 3 s)
+    const spriteDpr = Math.min(2, window.devicePixelRatio || 1);
+    let dprMax = raceBudget(size.current.W || window.innerWidth, size.current.H || window.innerHeight);
+    let dpr = Math.floor(dprMax * 4) / 4;
     let slow = 0;
+    let fast = 0;
     let settled = 0;
     let frames = 0;
+    let lastChange = 0;
     let lastPick = -1;
     const cache = cacheRef.current!;
-    // the hologram of whoever is on the mic: materialises when their voice starts, dissolves when it ends
-    let holo: { who: number; t0: number; out: number | null } | null = null;
-    let lvS = 0;
-    const calm = reducedMotion();
+    // the cut-in's words: which phrase is up (React only when it changes; how much is heard goes straight to a CSS var)
+    let lastCap = '';
     const dbg = previewFlag('raceDbg') ?? '';
 
     const burst = (sx: number, sy: number, n: number, big: boolean) => {
@@ -422,7 +476,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         const life = 0.5 + Math.random() * 0.5;
         sparks.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 140, life, max: life, size: (big ? 7 : 5) + Math.random() * 6, rot: Math.random() * 3, hue: s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#fff1b0' : mode.colour });
       }
-      if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
+      if (sparks.length > 60) sparks.splice(0, sparks.length - 60);
     };
     /** seconds from beat time `t` to the next bar line at or after time `at` */
     const barLineAfter = (st: { t: number; barPhase: number }, at: number) => {
@@ -455,16 +509,27 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         }
         if (settled >= 1.2 && frames > 0) {
           const avg = slow / frames;
-          if (avg > 0.019) dpr = Math.max(1, Math.round(dprMax * Math.sqrt(0.0167 / avg) * 4) / 4);
+          if (avg > 0.019) dpr = Math.max(1, Math.round(dpr * Math.sqrt(0.0167 / avg) * 4) / 4);
           slow = 0;
           frames = 0;
+          lastChange = now;
         }
-      } else if (dpr > 1) {
-        if (rawDt > 0.0205 && rawDt < 0.25) slow += rawDt;
+      } else if (rawDt < 0.25) {
+        dprMax = raceBudget(W, H);
+        if (rawDt > 0.0205) slow += rawDt;
         else slow = Math.max(0, slow - rawDt * 0.3);
-        if (slow > 1.5) {
-          dpr = Math.max(1, dpr - 0.5);
+        if (rawDt < 0.0145) fast += rawDt;
+        else fast = 0;
+        const since = now - lastChange;
+        if (dpr > 1 && slow > 1 && since > 3000) {
+          dpr = Math.max(1, dpr - 0.25);
           slow = 0;
+          fast = 0;
+          lastChange = now;
+        } else if (dpr < Math.floor(dprMax * 4) / 4 && fast > 4 && since > 3000) {
+          dpr = Math.min(Math.floor(dprMax * 4) / 4, dpr + 0.25);
+          fast = 0;
+          lastChange = now;
         }
       }
       const cw = Math.round(W * dpr);
@@ -552,7 +617,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         buzz(just ? 'cheer' : 'tap');
         lastPick = now;
         setCallout({ text: just ? 'ジャスト！' : singers[who]?.name ?? '', k: now });
-        burst(kartX, H * (wide ? 0.66 : 0.72), just ? 40 : 24, just);
+        burst(kartX, H * (wide ? 0.66 : 0.72), just ? 22 : 14, just);
       }
       if (rows.length > 4) rows = rows.filter((r) => !r.done || r.z > z - SEG_LEN * 3);
       // the row coming up in the HUD (faces + names; which lane the kart is in) — React only when it changes
@@ -592,10 +657,17 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       if (st.active !== lastActive) {
         lastActive = st.active;
         setOnMic(st.active);
-        if (holo && holo.out == null) holo.out = now;
-        if (st.active >= 0) holo = { who: st.active, t0: now, out: null };
       }
 
+      if (st.active >= 0) {
+        const key = `${st.active}|${st.phraseIdx}`;
+        if (key !== lastCap) {
+          lastCap = key;
+          const who = singers[st.active];
+          setCap({ key, text: captionFor(e, st, who ? wordsOfRace(voiceOf(who)) : '').text });
+        }
+        lyricRef.current?.style.setProperty('--said', Math.max(0, Math.min(1, st.said)).toFixed(3));
+      }
       if (T) T.push(['cam', performance.now()]);
       // --- the camera: follows the kart sideways on a critically damped spring (no snapping)
       const follow = camFollow(W, H);
@@ -649,7 +721,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
           // round 3: the road is half as wide again, so a kororin is a smaller share of it (gaps between them)
           const size = Math.max(22, Math.min(s.w * 0.27, layoutOf(W, H).kw * 0.6));
           const bob = Math.sin((now / 1000) * 6 + who) * size * 0.05 + (st.beat % 2 === li % 2 ? pulse * size * 0.12 : 0);
-          const px = s.x + s.w * row.xs[li];
+          const px = Math.max(size * 0.6 + 4, Math.min(W - size * 0.6 - 4, s.x + s.w * row.xs[li]));
           const py = s.y - size - bob;
           const chosen = near && li === myLane;
           g.globalCompositeOperation = 'lighter';
@@ -700,8 +772,8 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
           }
           if (size > 26) {
             const fs = Math.round(Math.max(10, Math.min(15, size * 0.2)));
-            const tag = cache.tag(singers[who]?.name ?? '', fs, chosen ? mode.colour : '#fff', dprMax);
-            g.drawImage(tag, px - tag.width / dprMax / 2, py - fs * 1.75, tag.width / dprMax, tag.height / dprMax);
+            const tag = cache.tag(singers[who]?.name ?? '', fs, chosen ? mode.colour : '#fff', spriteDpr);
+            g.drawImage(tag, px - tag.width / spriteDpr / 2, py - fs * 1.75, tag.width / spriteDpr, tag.height / spriteDpr);
           }
         }
         g.globalAlpha = 1;
@@ -710,7 +782,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       g.strokeStyle = `rgba(255,255,255,${(0.18 + boost * 0.6).toFixed(3)})`;
       g.lineWidth = 2;
       g.beginPath();
-      const lines = 10 + Math.round(boost * 30);
+      const lines = 6 + Math.round(boost * 14);
       for (let s = 0; s < lines; s++) {
         const side = s % 2 ? 1 : -1;
         const t = ((now / (380 - boost * 160) + s * 0.37) % 1) ** 2;
@@ -720,70 +792,6 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         g.lineTo(sx + side * t * 40, sy + t * 60);
       }
       g.stroke();
-      if (T) T.push(['holo', performance.now()]);
-      // the hologram (client 2026-12-07: 「ホログラムみたいに」): the one on the mic projected in the sky over the road
-      // ahead — a cone of light from the road's far end, their chibi in light with scanlines, materialising in a sweep,
-      // floating, bobbing with their voice's level, flickering a little at first, dissolving in slices at the end
-      if (holo) {
-        const outAge = holo.out == null ? 0 : (now - holo.out) / 1000;
-        if (outAge > 0.45) holo = null;
-      }
-      if (holo && !dbg.includes('noholo')) {
-        const p = singers[holo.who];
-        const src = p?.chibi ?? p?.figure ?? '';
-        const { holoH: hh, holoBottom: bottom } = layoutOf(W, H);
-        const sprite = hh > 56 ? cache.holo(src, chibis.current.get(holo.who), mode.colour, hh * dprMax) : null;
-        if (sprite) {
-          const age = (now - holo.t0) / 1000;
-          const appear = Math.min(1, age / 0.35);
-          const dissolve = holo.out == null ? 1 : Math.max(0, 1 - (now - holo.out) / 400);
-          lvS += (e.voiceLevel() - lvS) * Math.min(1, dt * 12);
-          const sh = hh;
-          const sw = (sprite.width / sprite.height) * sh;
-          const cx = W / 2;
-          const float = Math.sin(now / 700) * sh * 0.02;
-          const by = bottom - sh + float - lvS * sh * 0.03;
-          let alpha = dissolve;
-          if (!calm) alpha *= age < 0.45 ? (Math.random() > 0.25 ? 1 : 0.45) : 0.9 + 0.1 * Math.sin(now / 41);
-          g.globalCompositeOperation = 'lighter';
-          // the cone of light from the far road up to the figure
-          g.globalAlpha = 0.55 * alpha * appear;
-          g.drawImage(cache.beam(mode.colour), cx - sw * 0.62, by + sh * 0.35, sw * 1.24, horizon - (by + sh * 0.35) + 2);
-          // the figure: revealed from the bottom up in a bright sweep, bobbing with the voice (drawn normally so it keeps
-          // its shape on a bright sky; a light additive pass on top gives the glow)
-          g.globalCompositeOperation = 'source-over';
-          g.globalAlpha = alpha * 0.88;
-          const reveal = appear;
-          const sy = by + sh * (1 - reveal);
-          const stretch = 1 + lvS * 0.05;
-          const dh = sh * stretch;
-          if (dissolve < 1) {
-            const slices = 8;
-            for (let k = 0; k < slices; k++) {
-              const off = (Math.sin(k * 12.9898 + now / 60) * 0.5) * sw * 0.12 * (1 - dissolve);
-              const srcY = (sprite.height / slices) * k;
-              g.drawImage(sprite, 0, srcY, sprite.width, sprite.height / slices, cx - sw / 2 + off, by - (dh - sh) + (dh / slices) * k, sw, dh / slices);
-            }
-          } else {
-            const cut = sprite.height * (1 - reveal);
-            g.drawImage(sprite, 0, cut, sprite.width, sprite.height - cut, cx - sw / 2, sy - (dh - sh), sw, (dh * (sprite.height - cut)) / sprite.height);
-            g.globalCompositeOperation = 'lighter';
-            g.globalAlpha = alpha * 0.22;
-            g.drawImage(sprite, 0, cut, sprite.width, sprite.height - cut, cx - sw / 2, sy - (dh - sh), sw, (dh * (sprite.height - cut)) / sprite.height);
-          }
-          if (reveal < 1) {
-            g.globalAlpha = 0.9;
-            g.fillStyle = 'rgba(190,250,255,.9)';
-            g.fillRect(cx - sw * 0.55, sy - 1, sw * 1.1, 2);
-          }
-          g.globalCompositeOperation = 'source-over';
-          // the name under the figure
-          g.globalAlpha = alpha * appear;
-          const tag = cache.tag(p?.name ?? '', 13, '#c8fbff', dprMax);
-          g.drawImage(tag, cx - tag.width / dprMax / 2, bottom - tag.height / dprMax + 2, tag.width / dprMax, tag.height / dprMax);
-          g.globalAlpha = 1;
-        }
-      }
       if (T) T.push(['kart', performance.now()]);
       // the kart with its rider SITTING in it (one sprite: kart → rider → the cockpit's front over their hips), bobbing
       // on the beat and leaning with the steering together; sideways it moves on screen (the camera follows less)
@@ -801,7 +809,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       g.beginPath();
       g.ellipse(kx, ky + kw * 0.98, kw * 0.42, kw * 0.07, 0, 0, Math.PI * 2);
       g.fill();
-      const ride = kartC ? cache.ride(kartC, riderC, kw, dprMax, mode.colour) : null;
+      const ride = kartC ? cache.ride(kartC, riderC, kw, spriteDpr, mode.colour) : null;
       g.save();
       g.translate(kx, ky + kw);
       g.rotate(lean);
@@ -918,6 +926,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
 
   if (!mounted) return null;
   const mic = onMic >= 0 ? singers[onMic] : null;
+  const ov = Math.min(1.6, stageK);
   return createPortal(
     <div className="fixed inset-0 z-[1002] overflow-hidden bg-[#0b0612] text-white select-none" style={{ fontFamily: MAGIC_ROUND, touchAction: 'none' }} data-testid="race" data-phase={phase}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
@@ -941,17 +950,17 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       {phase === 'play' && (
         <div
           className={`pointer-events-none absolute flex flex-col gap-2 px-3 ${side ? 'items-start text-left' : 'left-0 right-0 items-center text-center'}`}
-          style={side ? { top: 'calc(env(safe-area-inset-top) + 62px)', left: 'calc(env(safe-area-inset-left) + 0px)', zIndex: 4, maxWidth: '40vw' } : { top: 'calc(env(safe-area-inset-top) + 62px)', zIndex: 4 }}
+          style={side ? { top: 'calc(env(safe-area-inset-top) + 62px)', left: 'calc(env(safe-area-inset-left) + 0px)', zIndex: 4, maxWidth: '38vw', zoom: ov } : { top: 'calc(env(safe-area-inset-top) + 62px)', zIndex: 4, zoom: ov }}
         >
           <div data-testid="race-mic">
-            {mic ? (
+            {mic && !cut ? (
               <div className="inline-block rounded-2xl bg-black/60 px-4 py-1.5">
-                <div className="text-[clamp(13px,3.6vw,19px)] font-black tracking-wider" style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}` }}>
+                <div className={`text-[clamp(13px,3.6vw,19px)] font-black tracking-wider ${side ? 'max-w-[36vw] truncate whitespace-nowrap' : ''}`} style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}` }}>
                   ON MIC ・ {mic.name}
                   {engine.current && <span className="ml-2 rounded-full border px-2 py-0.5 text-[0.65em]" style={{ borderColor: tint(mode.colour, 0.7) }}>{PRESET_LABEL[engine.current.voices[onMic]]}</span>}
                 </div>
               </div>
-            ) : (
+            ) : mic ? null : (
               <div className="inline-block rounded-full bg-black/35 px-3 py-1 text-[clamp(12px,3.2vw,15px)] text-white/85">聴きたいコロリンのレーンに入ろう</div>
             )}
           </div>
@@ -963,7 +972,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
                 const lane = px < -0.5 ? 'ひだり' : px < -0.18 ? 'ひだり寄り' : px <= 0.18 ? 'まんなか' : px <= 0.5 ? 'みぎ寄り' : 'みぎ';
                 const on = li === preview.lane;
                 return (
-                  <div key={li} className={side ? "flex w-[150px] flex-row items-center gap-1.5 rounded-xl px-1.5 py-1 text-left" : "flex w-[clamp(74px,22vw,110px)] flex-col items-center rounded-xl px-1 py-1"} style={{ background: on ? tint(mode.colour, 0.35) : 'rgba(255,255,255,.06)', boxShadow: on ? `0 0 0 2px ${mode.colour}` : undefined }}>
+                  <div key={li} className={side ? "flex w-[124px] flex-row items-center gap-1.5 rounded-xl px-1.5 py-1 text-left" : "flex w-[clamp(74px,22vw,110px)] flex-col items-center rounded-xl px-1 py-1"} style={{ background: on ? tint(mode.colour, 0.35) : 'rgba(255,255,255,.06)', boxShadow: on ? `0 0 0 2px ${mode.colour}` : undefined }}>
                     {p && (p.figure ?? p.chibi) ? <img src={(p.figure ?? p.chibi)!} alt="" className="h-9 w-9 object-contain" /> : <div className="h-9 w-9 rounded-full bg-pink-200/60" />}
                     <div className={side ? 'min-w-0 flex-1' : 'w-full'}>
                       <div className="w-full truncate text-[11px] font-bold leading-tight">{p?.name ?? ''}</div>
@@ -976,11 +985,35 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
           )}
         </div>
       )}
+      {cut && phase === 'play' && (() => {
+        const p = singers[cut.who];
+        if (!p) return null;
+        const face = p.chibi ?? p.figure ?? null;
+        const col = mode.colour;
+        return (
+          <div key={cut.k} className={cut.out ? 'rcCut rcOut' : 'rcCut'} style={{ top: side ? 'calc(env(safe-area-inset-top) + 58px)' : 'calc(env(safe-area-inset-top) + 184px)', left: side ? 'min(30%, 300px)' : 0, height: side ? 'max(104px, 25vh)' : undefined, zIndex: 3, ['--c' as string]: col } as React.CSSProperties} data-testid="race-cutin" aria-live="polite">
+            <div className="rcFlash" aria-hidden />
+            <div className="rcBand" aria-hidden />
+            <div className="rcBody" style={{ zoom: ov }}>
+              <div className="rcFace">
+                {face ? <img src={face} alt="" draggable={false} /> : <div className="rcNoFace" />}
+              </div>
+              <div className="rcText">
+                <div className="rcName" style={{ fontFamily: MAGIC_SERIF }}>{p.name}</div>
+                <div ref={lyricRef} className="rcWords" style={{ ['--said' as string]: '0' } as React.CSSProperties}>
+                  <LyricBurst key={cap.key} text={cap.text} colour={col} accent="#ffffff" />
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {callout && (
-        <div key={callout.k} className="pointer-events-none absolute left-0 right-0 text-center font-black" style={{ top: '46%', zIndex: 4, fontSize: 'clamp(22px,7vw,44px)', color: '#fff', textShadow: `0 0 18px ${mode.colour}, 0 2px 0 rgba(0,0,0,.5)`, animation: 'raceCallout .9s ease-out forwards' }} data-testid="race-callout">
+        <div key={callout.k} className="pointer-events-none absolute left-0 right-0 text-center font-black" style={{ top: '58%', zIndex: 4, fontSize: 'clamp(22px,7vw,44px)', color: '#fff', textShadow: `0 0 18px ${mode.colour}, 0 2px 0 rgba(0,0,0,.5)`, animation: 'raceCallout .9s ease-out forwards' }} data-testid="race-callout">
           {callout.text}
         </div>
       )}
+      <style>{RACE_CUT_CSS}</style>
       <style>{`body[data-race-cover] > *:not([data-testid=race]){visibility:hidden!important}@keyframes raceCallout{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-18px) scale(1)}}`}</style>
 
       {phase === 'load' && (
@@ -990,7 +1023,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         </div>
       )}
       {phase === 'ready' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/45 px-6 text-center" style={{ zIndex: 6 }}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/45 px-6 text-center" style={{ zIndex: 6, zoom: ov }}>
           <div className="text-[clamp(22px,6vw,40px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
             RECORD RACE
           </div>
@@ -1011,7 +1044,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         </div>
       )}
       {phase === 'end' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-6 backdrop-blur-sm" style={{ zIndex: 6 }} data-testid="race-end">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-6" style={{ zIndex: 6, zoom: ov }} data-testid="race-end">
           <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
             LAP CLEAR
           </div>
@@ -1042,3 +1075,33 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     document.body,
   );
 }
+
+/** the cut-in's look (pre-made CSS: the band and its focus lines are one static background; only transforms move) */
+const RACE_CUT_CSS = `
+.rcCut{position:absolute;right:0;height:clamp(150px,30vh,300px);pointer-events:none;animation:rcIn .32s cubic-bezier(.2,1.25,.35,1) both}
+.rcCut.rcOut{animation:rcAway .36s cubic-bezier(.6,0,.8,.4) both}
+@keyframes rcIn{from{transform:translateX(-112%)}to{transform:none}}
+@keyframes rcAway{from{transform:none;opacity:1}to{transform:translateX(112%);opacity:.6}}
+.rcBand{position:absolute;inset:0 -6%;transform:skewY(-6deg);transform-origin:50% 0;border-top:3px solid #fff;border-bottom:3px solid #fff;
+ background:repeating-conic-gradient(from 0deg at 24% 50%,rgba(255,255,255,.2) 0deg 1.2deg,rgba(255,255,255,0) 1.2deg 6.5deg),
+ linear-gradient(100deg,#07030d 0%,color-mix(in srgb,var(--c) 78%,#000) 42%,#140820 100%);
+ box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 55%,transparent),0 14px 40px rgba(0,0,0,.55);
+ animation:rcShake .3s steps(6) both,rcStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes rcStrip{to{transform:skewY(-6deg) scaleY(.62)}}
+@keyframes rcShake{0%{translate:0 0}25%{translate:-6px 3px}50%{translate:5px -3px}75%{translate:-3px 2px}100%{translate:0 0}}
+.rcFlash{position:fixed;inset:0;background:#fff;opacity:0;animation:rcFlashA .28s ease-out both}
+@keyframes rcFlashA{0%{opacity:.55}100%{opacity:0}}
+.rcBody{position:absolute;inset:0;display:flex;align-items:center;gap:3%;padding:0 4%;transform-origin:0 0;animation:rcBodyStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes rcBodyStrip{to{transform:scale(.62)}}
+.rcFace{position:relative;flex:0 0 auto;align-self:stretch;margin:-4% 0;width:min(40%,30vh);overflow:hidden;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 70%,#fff) 0%,color-mix(in srgb,var(--c) 40%,#000) 70%,#07030d 100%)}
+.rcFace img{width:100%;height:100%;object-fit:cover;object-position:50% 0%;transform:scale(1.22);transform-origin:50% 0%;animation:rcZoom 3.2s ease-out both}
+@keyframes rcZoom{from{transform:scale(1.12)}to{transform:scale(1.3)}}
+.rcNoFace{width:100%;height:100%;border-radius:50%;background:#ffd7ef}
+.rcText{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:.2em}
+.rcName{font-weight:900;color:#fff;font-size:clamp(24px,7vw,52px);line-height:1.05;letter-spacing:.04em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+ -webkit-text-stroke:.08em color-mix(in srgb,var(--c) 85%,#000);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.45)}
+.rcWords{width:100%}
+.rcWords .cyLyric{justify-content:flex-start;max-width:100%;font-size:calc(clamp(20px,5.4vw,40px) * var(--fit,1))}
+@media (prefers-reduced-motion: reduce){.rcFlash{display:none}.rcBand{animation:rcStrip .01s .8s forwards}.rcFace img{animation:none}}
+`;

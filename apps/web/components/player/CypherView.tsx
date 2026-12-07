@@ -2,21 +2,23 @@
 
 import { gachaColour, type HomeWork } from '@obolo/shared';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
-import { crowdBob, flashAt, kicksOf, lyricTokens, shotFor, type Shot } from '@/lib/player/cypher/stage';
+import { crowdBob, flashAt, kicksOf, shotFor, type Shot } from '@/lib/player/cypher/stage';
 import { marsColourOfWork } from '@/lib/player/marsRoom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
 import { CYPHER_MODES, type CypherMode } from '@/lib/player/cypher/modes';
 import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
-import { splitWords } from '@/lib/player/cypher/plan';
 import { canRecordClip, clipName, nextStreak, orderByCheers, recordClip, saveClip, shareClip, CLIP_SECONDS } from '@/lib/player/cypher/clip';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { GestureHint, useGestures } from './useGestures';
 import { useWideStage } from './stage/wide';
+import { useStageScale } from './stage';
 import { RaceView } from './RaceView';
+import { captionFor, LyricBurst } from './LyricBurst';
+export { captionOf } from './LyricBurst';
 
 /**
  * Saturn サイファーモード (client 2026-12-07: 「もっとワクワクするエンタメ的な感じ」). Press サイファー → pick the
@@ -102,6 +104,8 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   }, []);
   // a wide screen (a phone on its side, a computer): the ring on the left, who is on the mic on the right
   const side = vp.W > vp.H * 1.25;
+  // audit (R54, desktop): the overlays (who is on the mic, the call-out, the next card) grow with a big screen
+  const ov = Math.min(1.6, useStageScale());
   // client 2026-12-07 (cypher 4): upright, the bottom is kept for the crowd and the big words, so the ring never sits
   // under them — on a short phone the ring gets a little smaller instead
   const crowdH = Math.max(56, Math.min(124, vp.H * 0.11));
@@ -312,13 +316,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
     });
   };
   /** the caption now: the post's words shared out over the take's phrases by how long each sounds */
-  const captionNow = (e: CypherEngine, s: CypherState): { text: string; said: number } => {
-    if (s.active < 0) return { text: '', said: 0 };
-    const words = wordsOf(voiceOfPerson(singers[s.active]));
-    const voiced = e.voicedOf(s.active);
-    if (!voiced?.length) return { text: captionOf(words, s.phrase, s.phrases || 1), said: s.said };
-    return { text: splitWords(words, voiced)[s.phraseIdx] ?? '', said: s.said };
-  };
+  const captionNow = (e: CypherEngine, s: CypherState) => captionFor(e, s, wordsOf(s.active >= 0 ? voiceOfPerson(singers[s.active]) : null));
 
   const leave = () => {
     engine.current?.stop();
@@ -417,9 +415,9 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       </div>
 
       {phase === 'pick' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4" data-testid="cypher-pick">
+        <div className={`absolute inset-0 flex flex-col items-center overflow-y-auto px-4 ${side ? 'justify-start gap-2 pb-3' : 'justify-center gap-4'}`} style={side ? { paddingTop: 'calc(env(safe-area-inset-top) + 64px)', zoom: ov } : { zoom: ov }} data-testid="cypher-pick">
           <div className="text-center" style={{ fontFamily: MAGIC_SERIF }}>
-            <div className="text-[clamp(22px,6vw,40px)] font-bold tracking-[0.2em]">サイファーモード</div>
+            <div className={`${side ? 'text-[clamp(18px,4.2vh,28px)]' : 'text-[clamp(22px,6vw,40px)]'} font-bold tracking-[0.2em]`}>サイファーモード</div>
             <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/75">どのビートで回す？</div>
           </div>
           <div className="flex rounded-full border border-white/25 bg-black/35 p-1" role="tablist" data-testid="cypher-kind">
@@ -438,13 +436,13 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
               </button>
             ))}
           </div>
-          <div className="grid w-full max-w-[560px] grid-cols-2 gap-3">
+          <div className={`grid w-full gap-3 ${side ? 'max-w-[900px] grid-cols-4' : 'max-w-[560px] grid-cols-2'}`}>
             {CYPHER_MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => begin(m)}
-                className="cyCard relative min-h-[112px] overflow-hidden rounded-2xl border p-3 text-left"
+                className={`cyCard relative overflow-hidden rounded-2xl border p-3 text-left ${side ? 'min-h-[96px]' : 'min-h-[112px]'}`}
                 style={{ borderColor: tint(m.colour, 0.75), background: `linear-gradient(150deg, ${tint(m.colour, 0.38)}, ${tint(m.colour, 0.08)})`, boxShadow: `0 0 22px ${tint(m.colour, 0.35)}` } as CSSProperties}
                 data-testid={`cypher-mode-${m.id}`}
               >
@@ -546,25 +544,32 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                 <div ref={lyricRef} className="mx-auto max-w-[620px]" style={{ ['--said' as string]: '0' } as CSSProperties}>
                   <LyricBurst key={`${active}-${st?.phraseIdx ?? 0}`} text={cap.text} colour={mode.colour} accent={accents[active] ?? mode.colour} />
                 </div>
-                <div className="mt-1 text-[clamp(12px,3.2vw,16px)] font-black tracking-wider" style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}, 0 2px 6px rgba(0,0,0,.7)` }}>
+                <div className="mt-1 text-[clamp(12px,3.2vw,16px)] font-black tracking-wider" style={{ zoom: ov, color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}, 0 2px 6px rgba(0,0,0,.7)` }}>
                   ON MIC ・ {onMic.name}
                   {mode.voices && engine.current && active >= 0 && <span className="ml-2 inline-block whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[0.7em] font-bold" style={{ borderColor: tint(mode.colour, 0.7) }} data-testid="cypher-voice">{PRESET_LABEL[engine.current.voices[active]]}</span>}
                 </div>
               </>
             ) : (
-              phase === 'play' && <div className="text-[clamp(12px,3.4vw,16px)] text-white/70">{next >= 0 ? `次は ${singers[next]?.name}` : ''}</div>
+              phase === 'play' &&
+              next >= 0 && (
+                // audit (R54): the count-in's 「次は〇〇」 was a small grey line — a centred NEXT card
+                <div key={`next-${next}`} className="cyPop mx-auto inline-flex flex-col items-center rounded-2xl border px-6 py-2" style={{ zoom: ov, borderColor: tint(mode.colour, 0.7), background: 'rgba(10,4,20,.62)', boxShadow: `0 0 24px ${tint(mode.colour, 0.45)}` }} data-testid="cypher-next">
+                  <div className="text-[12px] font-black tracking-[0.45em]" style={{ color: mode.colour }}>NEXT</div>
+                  <div className="whitespace-nowrap text-[clamp(22px,6.4vw,36px)] font-black tracking-wider" style={{ fontFamily: MAGIC_SERIF, textShadow: `0 0 14px ${tint(mode.colour, 0.8)}` }}>{singers[next]?.name}</div>
+                </div>
+              )
             )}
           </div>
           {/* the name call-out when someone takes the mic */}
           {onMic && (
-            <div key={`callout-${active}`} className="cyCallout pointer-events-none absolute left-1/2 -translate-x-1/2 text-center" style={{ top: side ? '14%' : 'calc(env(safe-area-inset-top) + 74px)', zIndex: 5 }} data-testid="cypher-callout">
-              <div className="text-[11px] font-bold tracking-[0.4em] text-white/80">MIC CHECK</div>
+            <div key={`callout-${active}`} className="cyCallout pointer-events-none absolute left-1/2 -translate-x-1/2 text-center" style={{ top: side ? '14%' : 'calc(env(safe-area-inset-top) + 74px)', zIndex: 8, zoom: ov }} data-testid="cypher-callout">
+              <div className="inline-block rounded-full px-3 py-0.5 text-[13px] font-black tracking-[0.42em]" style={{ background: mode.colour, color: '#1a0c24', boxShadow: `0 0 18px ${tint(mode.colour, 0.8)}` }}>MIC CHECK</div>
               <div className="whitespace-nowrap text-[clamp(26px,8vw,48px)] font-black tracking-wider" style={{ color: '#fff', textShadow: `0 0 18px ${mode.colour}, 0 4px 0 ${tint(mode.colour, 0.9)}`, fontFamily: MAGIC_SERIF }}>
                 {onMic.name}
               </div>
             </div>
           )}
-          {phase === 'play' && <GestureHint id="saturn-cypher" text="コロリンをタップでマイクを渡す・左右で次の人へ・ダブルタップで応援・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />}
+          {phase === 'play' && <GestureHint id="saturn-cypher" text="タップでマイク・左右で次へ・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />}
 
           {/* the intro countdown into the drop */}
           {phase === 'play' && !!st?.count && (
@@ -831,29 +836,6 @@ function Beam({ side, colour, dur }: { side: 'L' | 'R'; colour: string; dur: num
   );
 }
 
-/**
- * The words being rapped now, popping in one piece at a time as they are heard (client 2026-12-07 pick 2): big rounded
- * type with a dark outline, each piece scaling/tilting into place; the big pieces in the singer's own colour. Which
- * pieces are in is pure CSS from the `--said` variable the frame loop writes on the parent (no React update per frame).
- */
-function LyricBurst({ text, colour, accent }: { text: string; colour: string; accent: string }) {
-  const toks = useMemo(() => lyricTokens(text), [text]);
-  if (!toks.length) return null;
-  return (
-    <div className="cyLyric" style={{ ['--n' as string]: String(toks.length), fontFamily: MAGIC_ROUND } as CSSProperties} data-testid="cypher-caption" data-pieces={toks.length}>
-      {toks.map((t, i) => (
-        <span
-          key={i}
-          className={t.big ? 'cyTok cyBig' : 'cyTok'}
-          style={{ ['--i' as string]: String(i), ['--r' as string]: String(t.rot), color: t.big ? accent : '#ffffff', textShadow: `0 0 18px ${tint(t.big ? accent : colour, 0.75)}, 0 4px 0 rgba(10,4,20,.55)` } as CSSProperties}
-        >
-          {t.text}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 /** one row of the crowd: heads and shoulders as one drawn shape (cheap), a few hands up on a cheer streak */
 function Crowd({ row, colour, hands }: { row: 0 | 1; colour: string; hands: boolean }) {
   const shape = useMemo(() => {
@@ -882,27 +864,6 @@ function Crowd({ row, colour, hands }: { row: 0 | 1; colour: string; hands: bool
   );
 }
 
-/** the part of a post being rapped now: the words cut into as many pieces as the voice has phrases */
-export function captionOf(words: string, phrase: number, phrases: number): string {
-  const w = words.trim();
-  if (!w || phrases <= 1) return w;
-  // cut at the natural breaks first (。！？、 and spaces), then share them out over the phrases by length
-  const bits = w.split(/(?<=[。！？!?、,\s])/).filter((x) => x.trim());
-  if (bits.length < phrases) {
-    const per = Math.ceil(w.length / phrases);
-    return w.slice(phrase * per, (phrase + 1) * per) || w.slice(-per);
-  }
-  const total = w.length;
-  const out: string[] = Array.from({ length: phrases }, () => '');
-  let acc = 0;
-  for (const b of bits) {
-    const k = Math.min(phrases - 1, Math.floor((acc / total) * phrases));
-    out[k] += b;
-    acc += b.length;
-  }
-  return (out[Math.min(phrase, phrases - 1)] || w).trim();
-}
-
 const CYPHER_CSS = `
 .cyCallout { animation: cyCall 1.4s cubic-bezier(.2,1.2,.3,1) both; }
 @keyframes cyCall { 0% { opacity: 0; transform: translate(-50%, 0) scale(1.6); } 14% { opacity: 1; transform: translate(-50%, 0) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px) scale(.96); } }
@@ -929,15 +890,6 @@ const CYPHER_CSS = `
 .cyCard { transition: transform .15s; }
 .cyCard:active { transform: scale(.97); }
 @media (hover: hover) { .cyCard:hover { transform: translateY(-2px); } }
-.cyLyric { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; line-height: 1.12; font-weight: 900; font-size: clamp(26px, 7.2vw, 54px); letter-spacing: .02em; max-height: 3.5em; overflow: hidden; animation: cyFade .18s ease-out both; }
-.cyTok {
-  display: inline-block; margin: 0 .1em; white-space: nowrap; -webkit-text-stroke: .1em rgba(10,4,20,.82); paint-order: stroke fill;
-  --p: clamp(0, calc((var(--said, 0) * var(--n, 1) - var(--i, 0)) * 2.4 + .3), 1);
-  opacity: var(--p);
-  transform: translateY(calc((1 - var(--p)) * .42em)) rotate(calc(var(--r, 0) * var(--p) * 1deg)) scale(calc(.82 + var(--p) * .18 + (1 - var(--p)) * var(--p) * .9));
-  will-change: transform, opacity;
-}
-.cyBig { font-size: 1.24em; }
 .cyBeam { position: absolute; top: -10%; width: 18%; height: 120%; opacity: .75; will-change: transform; animation: cySweep ease-in-out infinite alternate; }
 .cyBeamL { left: 6%; transform-origin: 50% 0%; }
 .cyBeamR { right: 6%; transform-origin: 50% 0%; animation-direction: alternate-reverse; }

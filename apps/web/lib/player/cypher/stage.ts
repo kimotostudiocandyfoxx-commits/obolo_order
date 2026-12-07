@@ -120,7 +120,9 @@ export function lyricTokens(text: string): LyricToken[] {
   // long words split so no piece is huge
   const pieces = out.flatMap((w) => {
     const c = Array.from(w);
-    if (c.length <= MAX_CHUNK + 2) return [w.trim()];
+    // (audit R54: never cut a real word in the middle — the screen shrinks the words to fit instead; only a run longer
+    // than a phone line at the smallest size is split)
+    if (c.length <= 12) return [w.trim()];
     const r: string[] = [];
     for (let i = 0; i < c.length; i += MAX_CHUNK) r.push(c.slice(i, i + MAX_CHUNK).join('').trim());
     return r;

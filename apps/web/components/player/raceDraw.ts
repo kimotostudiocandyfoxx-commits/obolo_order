@@ -9,6 +9,35 @@ import { tint } from './controls';
 import { MAGIC_ROUND } from './controls';
 import type { Projected } from '@/lib/player/race/track';
 
+/**
+ * Does this browser's 2D canvas run `filter`? (client 2026-12-07, R54 on iPad: Safari has no canvas filter — a
+ * `filter` there is silently ignored, so nothing may depend on one.)
+ */
+let filterOk: boolean | null = null;
+export function canvasFilter(): boolean {
+  if (filterOk != null) return filterOk;
+  try {
+    const g = document.createElement('canvas').getContext('2d');
+    if (!g || !('filter' in g)) return (filterOk = false);
+    g.filter = 'blur(2px)';
+    filterOk = g.filter === 'blur(2px)';
+  } catch {
+    filterOk = false;
+  }
+  return filterOk;
+}
+
+/** a shape's silhouette in one colour (no filter: the picture, then the colour kept only where it is) */
+function silhouette(src: CanvasImageSource, w: number, h: number, colour: string): HTMLCanvasElement {
+  const c = mk(w, h);
+  const g = c.getContext('2d')!;
+  g.drawImage(src, 0, 0, w, h);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = colour;
+  g.fillRect(0, 0, w, h);
+  return c;
+}
+
 export const mk = (w: number, h: number): HTMLCanvasElement => {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w));
@@ -148,9 +177,9 @@ export function buildRide(kart: HTMLCanvasElement, rider: { img: CanvasImageSour
     const r = mk(place.w * dpr, place.h * dpr);
     const rg = r.getContext('2d')!;
     rg.scale(dpr, dpr);
-    if (rider.filter) rg.filter = rider.filter;
+    if (rider.filter && canvasFilter()) rg.filter = rider.filter;
     rg.drawImage(rider.img, place.sx, place.sy, place.sw, place.sh, 0, 0, place.w, place.h);
-    rg.filter = 'none';
+    if (canvasFilter()) rg.filter = 'none';
     rg.globalCompositeOperation = 'source-atop';
     rg.fillStyle = tint(colour, 0.14);
     rg.fillRect(0, 0, place.w, place.h);
@@ -170,8 +199,7 @@ export function buildRide(kart: HTMLCanvasElement, rider: { img: CanvasImageSour
     // the contact shadow on the seat back, then the rider
     g.save();
     g.globalAlpha = 0.38;
-    g.filter = 'brightness(0)';
-    g.drawImage(r, place.x + kw * 0.012, place.y + kw * 0.018, place.w, place.h);
+    g.drawImage(silhouette(r, r.width, r.height, '#000'), place.x + kw * 0.012, place.y + kw * 0.018, place.w, place.h);
     g.restore();
     g.drawImage(r, place.x, place.y, place.w, place.h);
     // the cockpit's front over the hips: the kart again, only below the seat line
@@ -183,9 +211,21 @@ export function buildRide(kart: HTMLCanvasElement, rider: { img: CanvasImageSour
   const blurPx = Math.max(0.6, kw / 320) * dpr;
   const out = mk(c.width + 8, c.height + 8);
   const og = out.getContext('2d')!;
-  og.filter = `blur(${blurPx.toFixed(2)}px)`;
-  og.drawImage(c, 4, 4);
-  og.filter = 'none';
+  if (canvasFilter()) {
+    og.filter = `blur(${blurPx.toFixed(2)}px)`;
+    og.drawImage(c, 4, 4);
+    og.filter = 'none';
+  } else {
+    // (no canvas filter, Safari: a soft blur from four half-strength copies a fraction of a pixel apart)
+    const d = Math.min(1.2, blurPx * 0.6);
+    og.globalAlpha = 0.5;
+    og.drawImage(c, 4 - d, 4);
+    og.drawImage(c, 4 + d, 4);
+    og.globalAlpha = 0.5;
+    og.drawImage(c, 4, 4 - d);
+    og.drawImage(c, 4, 4 + d);
+    og.globalAlpha = 1;
+  }
   return { canvas: out, top: topCss, pad: 4 / dpr };
 }
 
@@ -214,30 +254,43 @@ export function buildHologram(img: HTMLImageElement, colour: string, px: number)
   const s = px / Math.max(iw, ih);
   const w = Math.max(8, Math.round(iw * s));
   const h = Math.max(8, Math.round(ih * s));
-  const pad = Math.round(px * 0.06);
+  const pad = Math.round(px * 0.08);
   const c = mk(w + pad * 2, h + pad * 2);
   const g = c.getContext('2d')!;
-  // the shape in light: brightened, desaturated, then washed with cyan and the member's colour
+  // the shape in light: desaturated (a blend — Safari has no canvas filter), then washed with cyan and the member's colour
   const body = mk(w, h);
   const bg = body.getContext('2d')!;
-  bg.filter = 'grayscale(1) brightness(1.05) contrast(1.15)';
   bg.drawImage(img, 0, 0, w, h);
-  bg.filter = 'none';
+  bg.globalCompositeOperation = 'saturation';
+  bg.fillStyle = '#808080';
+  bg.fillRect(0, 0, w, h);
+  bg.globalCompositeOperation = 'destination-in';
+  bg.drawImage(img, 0, 0, w, h);
   bg.globalCompositeOperation = 'source-atop';
   const wash = bg.createLinearGradient(0, 0, 0, h);
-  wash.addColorStop(0, 'rgba(90,225,255,.58)');
-  wash.addColorStop(1, tint(colour, 0.58));
+  wash.addColorStop(0, 'rgba(90,225,255,.5)');
+  wash.addColorStop(1, tint(colour, 0.5));
   bg.fillStyle = wash;
   bg.fillRect(0, 0, w, h);
   // scanlines: every third line darker
-  bg.fillStyle = 'rgba(0,10,30,.38)';
+  bg.fillStyle = 'rgba(0,10,30,.3)';
   for (let y = 0; y < h; y += 3) bg.fillRect(0, y, w, 1);
-  // the glowing edge: the shape blurred in cyan under it
-  g.filter = `blur(${Math.max(2, Math.round(px * 0.025))}px)`;
-  g.globalAlpha = 0.85;
-  g.drawImage(body, pad, pad);
-  g.filter = 'none';
-  g.globalAlpha = 0.92;
+  // a soft dark panel behind (audit R54: on a bright sky the light figure was too faint to read)
+  const pr = g.createRadialGradient(c.width / 2, c.height * 0.55, 0, c.width / 2, c.height * 0.55, Math.max(c.width, c.height) * 0.55);
+  pr.addColorStop(0, 'rgba(6,10,28,.55)');
+  pr.addColorStop(0.7, 'rgba(6,10,28,.25)');
+  pr.addColorStop(1, 'rgba(6,10,28,0)');
+  g.fillStyle = pr;
+  g.fillRect(0, 0, c.width, c.height);
+  // the glowing edge: the shape's cyan silhouette in eight soft offset copies (no blur filter)
+  const glow = silhouette(body, w, h, 'rgb(120,240,255)');
+  const r = Math.max(2, Math.round(px * 0.018));
+  g.globalAlpha = 0.22;
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    g.drawImage(glow, pad + Math.cos(a) * r, pad + Math.sin(a) * r);
+  }
+  g.globalAlpha = 0.96;
   g.drawImage(body, pad, pad);
   g.globalAlpha = 1;
   return c;
@@ -461,7 +514,7 @@ const at = (v: number) => () => v;
 
 /**
  * The road as a record: label-coloured rims with a white edge, black vinyl, fine grooves, a glossy highlight that slides
- * across with the motion, record labels on the road, Saturn-ring gates that flash. A handful of long strips and strokes.
+ * across with the motion, Saturn-ring gates that flash (the record labels on the road are gone: client 2026-12-07 「黄色い円盤は何の役目？」). A handful of long strips and strokes.
  */
 export function drawRecordRoad(g: CanvasRenderingContext2D, runs: Projected[][], z: number, now: number, pulse: number, colour: string, flash: Map<number, number>) {
   const fill = (style: string, add: (run: Projected[]) => void) => {
@@ -501,7 +554,7 @@ export function drawRecordRoad(g: CanvasRenderingContext2D, runs: Projected[][],
   // the glossy sheen: a wide soft band and a narrow bright one, sliding across with the motion
   const s1 = Math.sin(z / 9000 + now / 2600) * 0.5;
   const s2 = s1 + 0.32;
-  fill('rgba(255,255,255,.05)', (r) => strip(g, r, (p) => s1 + Math.sin(p.n * 0.05) * 0.06, 0.2));
+  // (the wide 5% sheen band was dropped: barely visible, a fifth of the road filled again every frame)
   fill('rgba(255,255,255,.1)', (r) => strip(g, r, (p) => s2 + Math.sin(p.n * 0.05) * 0.06, 0.035, 80));
   // label-coloured inner rings near the rims
   fill(tint(colour, 0.7), (r) => {
@@ -522,30 +575,12 @@ export function drawRecordRoad(g: CanvasRenderingContext2D, runs: Projected[][],
     }
   g.fillStyle = tint(colour, 0.5 + pulse * 0.3);
   g.fill();
-  // record labels on the road, and Saturn-ring gates over it (drawn far → near)
+  // Saturn-ring gates over it (drawn far → near)
   for (let ri = runs.length - 1; ri >= 0; ri--) {
     const run = runs[ri];
     for (let i = run.length - 2; i >= 0; i--) {
       const a = run[i];
       const b = run[i + 1];
-      // (not near the camera, where on the wide road a label would fill the screen)
-      if (a.seg.label && a.n > 14) {
-        const ry = Math.min(a.w * 0.16, Math.max(2, (a.y - b.y) * 6));
-        g.globalAlpha = 0.9;
-        g.fillStyle = colour;
-        g.beginPath();
-        g.ellipse(a.x, a.y, a.w * 0.5, ry, 0, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = tint(colour, 0.6);
-        g.beginPath();
-        g.ellipse(a.x, a.y, a.w * 0.34, ry * 0.68, 0, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = '#100c15';
-        g.beginPath();
-        g.ellipse(a.x, a.y, a.w * 0.04, ry * 0.08 + 1, 0, 0, Math.PI * 2);
-        g.fill();
-        g.globalAlpha = 1;
-      }
       if (a.seg.gate && a.n > 1) {
         const f = flash.get(a.seg.i) ?? 0;
         const lw = Math.max(2, a.w * 0.045);
@@ -561,12 +596,6 @@ export function drawRecordRoad(g: CanvasRenderingContext2D, runs: Projected[][],
         g.beginPath();
         g.ellipse(a.x, cy, a.w * 1.22, a.w * 0.62, 0, 0, Math.PI * 2);
         g.stroke();
-        g.globalAlpha = 0.45;
-        g.lineWidth = lw * 0.5;
-        g.beginPath();
-        g.ellipse(a.x, cy, a.w * 1.34, a.w * 0.7, 0, 0, Math.PI * 2);
-        g.stroke();
-        g.globalAlpha = 1;
         g.globalCompositeOperation = 'source-over';
       }
     }
