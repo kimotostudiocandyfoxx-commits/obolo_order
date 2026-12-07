@@ -1,6 +1,7 @@
 import type { CypherMode } from '../cypher/modes';
 import { barSeconds, beatSeconds, withBeat } from '../cypher/modes';
 import { CHILL_BEATS, JUPITER_FLY_BEATS, JUPITER_PARTY_BEATS } from '../beatPool';
+import { flapSeconds } from '../../planetTemplate/jupiter';
 
 /**
  * Jupiter ショータイム (client 2026-12-07: 「木星の世界観にあった木製プロペラ機…蝶が飛んでいて虫取り網でキャッチしたら
@@ -236,7 +237,9 @@ export function flyerAt(f: Flyer, t: number, mode: ShowModeId, beat: number, lif
   } else {
     y += -(1 - ease) * 0.6 - leave * 1.0;
   }
-  const flap = 0.5 + 0.5 * Math.sin(a * 14 + f.phase);
+  // the home's wing beat (wflap): open → folded in flapSeconds (0.26–0.38 s, each butterfly its own), and back
+  const half = flapSeconds(Math.floor(f.phase * 10));
+  const flap = 0.5 + 0.5 * Math.cos((Math.PI * a) / half + f.phase);
   return { x, y, flap, alpha: Math.max(0, Math.min(1, enter * 2)) * (leave > 0.9 ? Math.max(0, 1 - (leave - 0.9) * 5) : 1) };
 }
 

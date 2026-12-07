@@ -47,7 +47,7 @@ import { lookOfMe } from '@/lib/planetTemplate/people';
 import { getApi } from '@/lib/api';
 import { ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
-import { blitH, blitV, drawFlyer, framedThumb, glowSprite, hStrip, makerSprite, mk, planeSprite, vStrip, wideTrunk, wingSprite, type FlyerSprite, type PlaneSprite } from './jupiterDraw';
+import { blitH, blitV, drawFlyer, framedThumb, glowSprite, hStrip, makerSprite, mk, planeSprite, vStrip, wideTrunk, wingSprite, type FlyerSprite, type PlaneSprite, type WingSplit } from './jupiterDraw';
 import { loadDecoded } from './RaceView';
 import { star } from './raceDraw';
 import { useStageScale } from './stage';
@@ -412,7 +412,11 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     let planeRear: PlaneSprite | null = null;
     let planeW = 0;
     let built = { trunk: false, rear: false, floorBack: false, floorFront: false };
-    const wings: HTMLCanvasElement[] = [];
+    const wings: { full: HTMLCanvasElement; parts: WingSplit }[] = [];
+    const blankWings = () => {
+      const c = mk(1, 1);
+      return { full: c, parts: { left: c, right: c, body: c, hl: 0, hr: 0, hy: 0, fold: 1 } };
+    };
     const glows: HTMLCanvasElement[] = [];
     const flyerSprites = new Map<number, FlyerSprite>();
     let flyerPx = 0;
@@ -438,7 +442,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       wings.length = 0;
       glows.length = 0;
       p.bfly.forEach((b, i) => {
-        wings.push(b ? wingSprite(b, flyerPx) : mk(1, 1));
+        wings.push(b ? wingSprite(b, flyerPx) : blankWings());
         glows.push(glowSprite(GLOW[i], Math.round(flyerPx * 1.6)));
       });
       flyerSprites.clear();
@@ -489,9 +493,13 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         const a = p.arts.get(f.art);
         // the maker themselves when their Jupiter figure is there; else the plain butterfly. The artwork keeps its
         // size while the butterfly got smaller (「でかすぎる」), so it stays readable.
-        s = fig
-          ? { wings: makerSprite(fig, Math.round(flyerPx * 1.2)), maker: true, art: a ? framedThumb(a, Math.round(flyerPx * 0.98)) : null }
-          : { wings: wings[f.colour] ?? wings[0] ?? mk(1, 1), art: a ? framedThumb(a, Math.round(flyerPx * 1.0)) : null };
+        // Only the wings fold (like the home), cut where the figure's wings meet its body.
+        const it = arts[f.art];
+        const m = fig ? makerSprite(fig, Math.round(flyerPx * 1.2), it?.figure ?? null, it?.wings ?? null) : null;
+        const plain = wings[f.colour] ?? wings[0] ?? blankWings();
+        s = m
+          ? { wings: m.full, parts: m.parts, maker: true, art: a ? framedThumb(a, Math.round(flyerPx * 0.98)) : null }
+          : { wings: plain.full, parts: plain.parts, art: a ? framedThumb(a, Math.round(flyerPx * 1.0)) : null };
         flyerSprites.set(f.art, s);
       }
       return s;

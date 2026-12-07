@@ -1,5 +1,7 @@
 'use client';
 
+import type { FigureWings } from '@obolo/shared';
+import { DEFAULT_WING_CUT, WING_FOLD, WING_OVERLAP, wingCutOf } from '@/lib/planetTemplate/jupiter';
 import { measureBack, type BackShape } from './raceDraw';
 
 /**
@@ -207,32 +209,82 @@ export function planeSprite(plane: HTMLImageElement, pilot: HTMLImageElement | n
 }
 
 export interface FlyerSprite {
+  /** the whole picture (its size; the frame draws the three parts below) */
   wings: HTMLCanvasElement;
-  /** the maker's own butterfly figure (a whole character): a gentler flap, so they are never squashed flat */
+  /**
+   * The Jupiter home's cut (03 §1, jupiter.ts wingParts): the same picture in three — left wing, right wing, and the
+   * body drawn over both — each wing folding around its hinge at the body's edge, 52% down. Same size as `wings`.
+   */
+  parts: WingSplit;
+  /** the maker's own butterfly figure (a whole character) */
   maker?: boolean;
   /** the framed artwork it carries (null: still loading) */
   art: HTMLCanvasElement | null;
 }
 
-/** a butterfly (`size` device px) — the flap is drawn at blit time by squeezing its width around the body */
-export function wingSprite(img: HTMLImageElement, size: number): HTMLCanvasElement {
+export interface WingSplit {
+  left: HTMLCanvasElement;
+  right: HTMLCanvasElement;
+  body: HTMLCanvasElement;
+  /** the hinges: x of the body's left / right edge, y at 52% (device px in the sprite) */
+  hl: number;
+  hr: number;
+  hy: number;
+  /** a wing folds to this much of its width at the top of the beat */
+  fold: number;
+}
+
+/** a plain butterfly's body: the middle strip (percent of its width) */
+export const PLAIN_CUT: readonly [number, number] = [43, 57];
+/** where the cut is only the default guess (a member's figure not measured), a wing folds less */
+export const GUESSED_FOLD = 0.62;
+
+/**
+ * Split a sprite into the home's three parts. `x0`/`fw` place the figure inside the sprite (a maker's figure is fitted
+ * whole into the square, so its cut is in percent of the FIGURE's width), `[L, R]` the cut, `fold` how far a wing folds.
+ * Each part is a canvas of the sprite's size with only its strip drawn (the wings overlap the body by WING_OVERLAP).
+ */
+export function splitWings(full: HTMLCanvasElement, x0: number, fw: number, [L, R]: readonly [number, number], fold: number): WingSplit {
+  const w = full.width;
+  const h = full.height;
+  const hl = x0 + (L / 100) * fw;
+  const hr = x0 + (R / 100) * fw;
+  const ov = (WING_OVERLAP / 100) * fw;
+  const part = (a: number, b: number) => {
+    const c = mk(w, h);
+    const sx = Math.max(0, Math.floor(a));
+    const ex = Math.min(w, Math.ceil(b));
+    if (ex > sx) c.getContext('2d')!.drawImage(full, sx, 0, ex - sx, h, sx, 0, ex - sx, h);
+    return c;
+  };
+  return { left: part(0, hl + ov), right: part(hr - ov, w), body: part(hl, hr), hl, hr, hy: h * 0.52, fold };
+}
+
+/** a plain butterfly (`size` device px), cut into its wings and body */
+export function wingSprite(img: HTMLImageElement, size: number): { full: HTMLCanvasElement; parts: WingSplit } {
   const c = mk(size, size);
   c.getContext('2d')!.drawImage(img, 0, 0, size, size);
-  return c;
+  return { full: c, parts: splitWings(c, 0, size, PLAIN_CUT, WING_FOLD) };
 }
 
 /**
  * The maker's own Jupiter butterfly figure (client 2026-12-07: the butterflies are the makers themselves), fitted whole
- * into a `size` device px square (figures are not all square), centred, its bottom at the square's bottom.
+ * into a `size` device px square (figures are not all square), centred, its bottom at the square's bottom — and cut into
+ * wings and body exactly like the home: their measured cut, else the residents' table, else the default (a softer fold).
  */
-export function makerSprite(img: HTMLImageElement, size: number): HTMLCanvasElement {
+export function makerSprite(img: HTMLImageElement, size: number, src: string | null = null, wings: FigureWings | null = null): { full: HTMLCanvasElement; parts: WingSplit } {
   const a = iw(img) / Math.max(1, ih(img));
   const w = a >= 1 ? size : size * a;
   const h = a >= 1 ? size / a : size;
   const c = mk(size, size);
-  c.getContext('2d')!.drawImage(img, (size - w) / 2, size - h, w, h);
-  return c;
+  const x0 = (size - w) / 2;
+  c.getContext('2d')!.drawImage(img, x0, size - h, w, h);
+  const cut = wingCutOf(src, wings);
+  return { full: c, parts: splitWings(c, x0, w, cut, cut === DEFAULT_WING_CUT ? GUESSED_FOLD : WING_FOLD) };
 }
+
+/** the wing's scale for a beat `flap` (1 open … 0 folded), like the home's wflap (scaleX 1 → fold) */
+export const wingScale = (flap: number, fold: number) => fold + (1 - fold) * Math.max(0, Math.min(1, flap));
 
 /** the little gold-framed artwork a butterfly carries (`size` device px wide), the art fitted whole inside */
 export function framedThumb(art: HTMLImageElement, size: number): HTMLCanvasElement {
@@ -258,7 +310,10 @@ export function framedThumb(art: HTMLImageElement, size: number): HTMLCanvasElem
   return c;
 }
 
-/** draw one butterfly with its artwork hanging under it on a thread; `flap` 0…1 squeezes the wings */
+/**
+ * Draw one butterfly with its artwork hanging under it on a thread. Like the Jupiter home: only the wings fold, around
+ * their hinges at the body's edges; the body is drawn over them and only floats a little.
+ */
 export function drawFlyer(g: CanvasRenderingContext2D, s: FlyerSprite, x: number, y: number, flap: number, alpha: number, bob: number) {
   const w = s.wings.width;
   const h = s.wings.height;
@@ -275,10 +330,23 @@ export function drawFlyer(g: CanvasRenderingContext2D, s: FlyerSprite, x: number
     g.stroke();
     g.drawImage(s.art, x - aw / 2 + Math.sin(bob) * aw * 0.06, ty, aw, ah);
   }
-  // a maker's figure flaps gently (0.84…1, with a small lift); a plain butterfly beats its wings fully
-  const sx = s.maker ? 0.84 + 0.16 * flap : 0.42 + 0.58 * flap;
-  if (s.maker) y -= h * 0.03 * flap;
-  g.drawImage(s.wings, 0, 0, w, h, x - (w * sx) / 2, y - h / 2, w * sx, h);
+  const p = s.parts;
+  const left = x - w / 2;
+  // the body floats a few px (the home's bodybob), the wings with it
+  const top = y - h / 2 - h * 0.015 * (0.5 + 0.5 * Math.sin(bob * 1.7));
+  const k = wingScale(flap, p.fold);
+  g.save();
+  g.translate(left + p.hl, top + p.hy);
+  g.scale(k, 1);
+  g.drawImage(p.left, -p.hl, -p.hy);
+  g.restore();
+  g.save();
+  g.translate(left + p.hr, top + p.hy);
+  g.scale(k, 1);
+  g.drawImage(p.right, -p.hr, -p.hy);
+  g.restore();
+  // the body over both wings (a folding wing never covers the face)
+  g.drawImage(p.body, left, top);
   g.globalAlpha = 1;
 }
 

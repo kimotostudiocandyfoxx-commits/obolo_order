@@ -8,7 +8,7 @@ import { galleryPic } from '@/lib/player/galleryPlace';
 import type { JupiterBeat } from '@/lib/player/jupiter/show';
 import type { Shades } from '@/lib/player/jupiter/shades';
 import { artTitleOf } from '@/lib/planetTemplate/jupiter';
-import type { HomeWork } from '@obolo/shared';
+import type { FigureWings, HomeWork } from '@obolo/shared';
 import { AnimeCutIn } from './stage';
 
 /** shared by Jupiter's 森の旅 (JupiterShow) and パーティー (JupiterParty) */
@@ -21,6 +21,8 @@ export interface ShowArt {
   face: string | null;
   /** the maker's own Jupiter butterfly figure (null: the generic butterfly) */
   figure?: string | null;
+  /** where the figure's wings meet its body (measured when it was painted; the home cuts its wings the same way) */
+  wings?: FigureWings | null;
   work: HomeWork;
 }
 
