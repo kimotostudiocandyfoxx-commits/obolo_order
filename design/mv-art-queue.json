@@ -46473,21 +46473,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT of a dark boy's bedroom at night: in the foreground, a metal trash bin with a silver envelope sealed with a dark wax seal sticking out of the crumpled paper; in the background, SOUTA (the boy from the reference: messy black hair, wearing a grey T-shirt at home) seen from behind, walking out through the open bedroom door into a dim hallway, shoulders slumped. No logos, no brand names, no letters on any bottle or object."
     },
     {
-      "id": "mikiemv/d/p2-19-06-trash-glow",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2048,
-      "h": 2048,
-      "size": [
-        1440,
-        1440
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/p1-08-trash.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP of a metal trash bin in a dark bedroom at night: a silver envelope sealed with a dark wax seal inside it begins to glow with a mysterious soft silver-blue light, its edges dissolving into shimmering floating particles of light. Magical, quiet. No logos, no brand names, no letters on any bottle or object."
-    },
-    {
       "id": "mikiemv/d/p2-19-07-light-sky",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2048,
@@ -46533,6 +46518,22 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind: a mysterious GATEKEEPER (tall man, long dark coat with fine silver trim, black leather gloves), seen ONLY from the back, standing alone in front of a colossal mysterious headquarters building with a giant ornate iron gate, faint silver light glowing from inside, night fog, holding a silver envelope sealed with a dark wax seal at his side. Epic, quiet, mysterious. No logos, no brand names, no letters on any bottle or object."
     },
     {
+      "id": "mikiemv/d/p2-19-06-trash-glow",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-19-06-trash-glow.jpg",
+        "design/mv-art/out/mikiemv/d/p2-19-05-souta-leave.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP of a metal trash bin standing alone on the floor of an EMPTY dark bedroom at night (nobody in the room, NO hands, NO people): a silver envelope sealed with a dark wax seal lying inside on crumpled paper begins to glow with a mysterious soft silver-blue light, its edges dissolving into shimmering floating particles rising upward. Magical, quiet. No logos, no brand names, no letters on any bottle or object."
+    },
+    {
       "id": "mikiemv/d/p2-19-10-gate-vanish",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2048,
@@ -46543,22 +46544,18 @@
       ],
       "always": false,
       "refs": [
-        "design/mv-art/out/mikiemv/d/p1-08-trash.jpg"
+        "design/mv-art/out/mikiemv/d/p2-19-09-gate-back.jpg",
+        "design/mv-art/out/mikiemv/d/p2-19-08-gate-hand.jpg"
       ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP of the gloved hand of a mysterious GATEKEEPER (tall man, long dark coat with fine silver trim, black leather gloves) holding up a silver envelope sealed with a dark wax seal; the envelope glows brightly silver and dissolves into a stream of sparkling particles flying upward into the night sky. Face NOT visible. No logos, no brand names, no letters on any bottle or object."
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP outdoors at night in front of a colossal ornate dark iron gate (as in the reference), fog: the gloved hand of a mysterious GATEKEEPER (tall man, long dark coat with fine silver trim, black leather gloves) holds up a silver envelope sealed with a dark wax seal; the envelope glows brightly silver and dissolves into a stream of sparkling particles flying upward into the starry night sky. Face NOT visible. No logos, no brand names, no letters on any bottle or object."
     }
   ],
-  "redo": [],
-  "only": [
-    "mikiemv/d/p1-08-yui-desk",
-    "mikiemv/d/p1-08-yui-tv",
-    "mikiemv/d/p2-19-02-yui-tvoff",
-    "mikiemv/d/p2-19-04-souta-haze",
-    "mikiemv/d/p2-19-05-souta-leave",
+  "redo": [
     "mikiemv/d/p2-19-06-trash-glow",
-    "mikiemv/d/p2-19-07-light-sky",
-    "mikiemv/d/p2-19-08-gate-hand",
-    "mikiemv/d/p2-19-09-gate-back",
+    "mikiemv/d/p2-19-10-gate-vanish"
+  ],
+  "only": [
+    "mikiemv/d/p2-19-06-trash-glow",
     "mikiemv/d/p2-19-10-gate-vanish"
   ]
 }
