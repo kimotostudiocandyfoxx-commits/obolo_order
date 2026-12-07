@@ -317,8 +317,7 @@ export function buildBeam(colour: string): HTMLCanvasElement {
 
 /** offscreen caches keyed by what they depend on */
 export class RaceCache {
-  private skyKey = '';
-  private skyC: HTMLCanvasElement | null = null;
+  private skies = new Map<string, HTMLCanvasElement>();
   private groundKey = '';
   private groundG: CanvasGradient | null = null;
   private tints = new Map<string, string>();
@@ -334,8 +333,23 @@ export class RaceCache {
    * side, so tiling it never shows an edge; sized to the screen (device px) once, then only blitted.
    */
   sky(img: HTMLImageElement, W: number, H: number, horizon: number, dpr: number): HTMLCanvasElement {
+    // client 2026-12-08 (the scenery changes during a lap): up to three skies kept (the one shown, the one fading in,
+    // the next one made ahead); the sky is soft anyway, so it is kept at ≤ 1.25× to stay light on an iPad's memory
+    dpr = Math.min(dpr, 1.25);
     const key = `${img.src}|${W}|${H}|${Math.round(horizon)}|${dpr}`;
-    if (this.skyC && key === this.skyKey) return this.skyC;
+    const hit = this.skies.get(key);
+    if (hit) {
+      this.skies.delete(key);
+      this.skies.set(key, hit);
+      return hit;
+    }
+    const c = this.paintSky(img, W, H, horizon, dpr);
+    this.skies.set(key, c);
+    while (this.skies.size > 3) this.skies.delete(this.skies.keys().next().value as string);
+    return c;
+  }
+
+  private paintSky(img: HTMLImageElement, W: number, H: number, horizon: number, dpr: number): HTMLCanvasElement {
     let sh = horizon + H * 0.14;
     let sw = (img.naturalWidth / img.naturalHeight) * sh * 1.15;
     if (sw < W * 0.7) {
@@ -353,8 +367,6 @@ export class RaceCache {
     g.scale(-1, 1);
     g.drawImage(img, 0, 0, pw, ph);
     g.restore();
-    this.skyC = c;
-    this.skyKey = key;
     return c;
   }
 

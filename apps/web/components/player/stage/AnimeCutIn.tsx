@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { LyricBurst } from '../LyricBurst';
 import { MAGIC_SERIF } from '../controls';
 
@@ -37,6 +37,9 @@ export function AnimeCutIn({
   style?: CSSProperties;
   testId?: string;
 }) {
+  // a picture without its own cut-out (a member's photo face) gets a soft round vignette instead of standing on the band
+  const [opaque, setOpaque] = useState(false);
+  useLayoutEffect(() => setOpaque(false), [face]);
   // a long name shrinks to fit its room (down to 60%, never under 20 px) before it is ever cut with "…"
   const nameRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -67,7 +70,9 @@ export function AnimeCutIn({
         <div className="rcFlash" aria-hidden />
         <div className="rcBand" aria-hidden />
         <div className="rcBody" style={{ zoom }}>
-          <div className="rcFace">{face ? <img src={face} alt="" draggable={false} /> : <div className="rcNoFace" />}</div>
+          <div className={`rcFace${opaque ? ' rcRound' : ''}`}>
+            {face ? <img src={face} alt="" draggable={false} onLoad={(e) => setOpaque(isOpaqueCorner(e.currentTarget))} /> : <div className="rcNoFace" />}
+          </div>
           <div className="rcText">
             <div ref={nameRef} className="rcName" style={{ fontFamily: MAGIC_SERIF }}>{name}</div>
             <div ref={wordsRef} className="rcWords" style={{ ['--said' as string]: '0' } as CSSProperties}>
@@ -78,6 +83,26 @@ export function AnimeCutIn({
       </div>
     </>
   );
+}
+
+/**
+ * Whether a loaded picture has no transparency at its corners (a square photo, not a cut-out). A picture the page may
+ * not read (another host without CORS) counts as a cut-out: the chibis, the usual case, all carry alpha.
+ */
+export function isOpaqueCorner(img: HTMLImageElement): boolean {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 8;
+    c.height = 8;
+    const x = c.getContext('2d');
+    if (!x) return false;
+    x.drawImage(img, 0, 0, 8, 8);
+    const d = x.getImageData(0, 0, 8, 8).data;
+    const corner = (px: number, py: number) => d[(py * 8 + px) * 4 + 3];
+    return [corner(0, 0), corner(7, 0), corner(0, 7), corner(7, 7)].every((a) => a > 240);
+  } catch {
+    return false;
+  }
 }
 
 const CUT_CSS = `
@@ -96,11 +121,19 @@ const CUT_CSS = `
 @keyframes rcFlashA{0%{opacity:.55}100%{opacity:0}}
 .rcBody{position:absolute;inset:0;display:flex;align-items:center;gap:3%;padding:0 4%;transform-origin:0 0;animation:rcBodyStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes rcBodyStrip{to{transform:scale(.62)}}
-.rcFace{position:relative;flex:0 0 auto;align-self:stretch;margin:-4% 0;width:min(40%,30vh);overflow:hidden;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);
- background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 70%,#fff) 0%,color-mix(in srgb,var(--c) 40%,#000) 70%,#07030d 100%)}
-.rcFace img{width:100%;height:100%;object-fit:cover;object-position:50% 0%;transform:scale(1.22);transform-origin:50% 0%;animation:rcZoom 3.2s ease-out both}
-@keyframes rcZoom{from{transform:scale(1.12)}to{transform:scale(1.3)}}
-.rcNoFace{width:100%;height:100%;border-radius:50%;background:#ffd7ef}
+/* client 2026-12-08 (「キャラの背景やキャラが四角く切り取られている」): the close-up is the chibi's own cut-out (every chibi
+   carries alpha) — no panel behind it and no crop box: it stands on the band, its head may rise above the band's top
+   edge, only its feet fade out where they meet the band's lower edge; a soft round glow in their colour sits behind */
+.rcFace{position:relative;flex:0 0 auto;align-self:stretch;width:min(40%,32vh);margin-right:2%;overflow:visible}
+.rcFace::before{content:"";position:absolute;left:-18%;right:-18%;top:-6%;bottom:-6%;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 62%,#fff) 0%,color-mix(in srgb,var(--c) 45%,transparent) 48%,transparent 100%);opacity:.85}
+.rcFace img{position:absolute;left:50%;bottom:0;height:128%;width:auto;max-width:108%;object-fit:contain;object-position:50% 100%;
+ transform:translateX(-50%) scale(1);transform-origin:50% 100%;animation:rcZoom 3.2s ease-out both;
+ -webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);
+ filter:drop-shadow(0 0 3px #fff) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+@keyframes rcZoom{from{transform:translateX(-50%) scale(.96)}to{transform:translateX(-50%) scale(1.06)}}
+.rcRound img{height:100%;bottom:0;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);filter:none}
+.rcNoFace{position:absolute;inset:12% 8%;border-radius:50%;background:#ffd7ef}
 .rcText{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:.2em}
 .rcName{font-weight:900;color:#fff;font-size:clamp(26px,7vw,52px);line-height:1.05;letter-spacing:.04em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
  -webkit-text-stroke:.08em color-mix(in srgb,var(--c) 85%,#000);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.45)}
