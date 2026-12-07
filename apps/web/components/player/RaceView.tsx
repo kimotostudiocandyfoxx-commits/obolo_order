@@ -718,7 +718,8 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       }
       // the sky: one seamless panorama (the picture and its mirror side by side), blitted at whole device pixels;
       // client 2026-12-08: a new section of scenery every couple of picks, crossfading from the last one
-      const si = sceneIndex(picked.length, scenes.length);
+      // (the local preview's ?raceDbg=scene2 starts two sections in, to look at them without driving a lap)
+      const si = sceneIndex(picked.length + Number(/scene(\d)/.exec(dbg)?.[1] ?? 0) * 2, scenes.length);
       if (si !== sceneAt) {
         scenePrev = sceneAt;
         sceneAt = si;
