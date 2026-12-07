@@ -317,7 +317,7 @@ export function GestureHint({ id, text, bottom, top = bottom ? undefined : HINT_
   return (
     <div
       className={`pointer-events-none absolute left-1/2 z-[60] whitespace-nowrap rounded-full font-bold text-white ${compact ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-[12px]'}`}
-      style={{ ...(top ? { top } : { bottom }), ...(left ? { left } : {}), background: 'rgba(10,8,24,.72)', border: '1px solid rgba(255,255,255,.22)', backdropFilter: 'blur(8px)', letterSpacing: '0.08em', animation: `gestureHint ${HINT_MS}ms ease-out both` }}
+      style={{ ...(top ? { top } : { bottom }), ...(left ? { left } : {}), background: 'rgba(8,6,20,.86)', border: '1px solid rgba(255,255,255,.28)', boxShadow: '0 4px 14px rgba(0,0,0,.45)', textShadow: '0 1px 2px rgba(0,0,0,.6)', backdropFilter: 'blur(8px)', letterSpacing: '0.08em', animation: `gestureHint ${HINT_MS}ms ease-out both` }}
       data-testid="gesture-hint"
     >
       <style>{CHEER_CSS}</style>

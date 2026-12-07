@@ -217,7 +217,7 @@ export function NeptuneArcade({
       <style>{ARCADE_CSS}</style>
       {/* ---- the arcade ---- */}
       <div className="absolute inset-0 touch-manipulation" {...arcadeG.bind}>
-        <RoomBackdrop src={bg} area={area} w={size.w} h={size.h} fill={(() => { const c = coverOf(now); return c.kind === 'art' ? c.src : null; })()} glow={glow} base="#141a52" testId="arcade-room" />
+        <RoomBackdrop src={bg} area={area} w={size.w} h={size.h} fill={portrait ? (() => { const c = coverOf(now); return c.kind === 'art' ? c.src : null; })() : null /* audit 3: sideways / a computer — the room's own screen is a soft glow, not a second big cover */} glow={glow} base="#141a52" testId="arcade-room" />
         <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at ${portrait ? '50% 36%' : '28% 50%'}, ${tint(glow, 0.22)}, transparent 60%), linear-gradient(rgba(4,8,30,.55), rgba(4,8,30,.12) 35%, rgba(4,8,30,.72))` }} />
         <div className="absolute inset-x-0 z-[10] flex items-center gap-2 px-3" style={{ top: bar }}>
           <button

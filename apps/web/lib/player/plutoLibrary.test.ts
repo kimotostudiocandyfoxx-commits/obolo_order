@@ -100,6 +100,10 @@ describe('the reading view', () => {
     expect(readingSize(15, true, 1)).toBeGreaterThan(15);
     expect(readingSize(15, false, 1.5)).toBeGreaterThan(readingSize(15, false, 1));
     expect(readingSize(15, false, 3)).toBe(Math.round(15 * 1.4));
+    // audit 3: a computer's big spread (900 px tall) gets bigger letters; a phone's short side changes nothing
+    expect(readingSize(15, true, 1, 900)).toBeGreaterThan(readingSize(15, true, 1));
+    expect(readingSize(15, false, 1, 390)).toBe(15);
+    expect(readingSize(15, false, 1, 4000)).toBe(Math.round(15 * 1.9));
   });
 
   it("the lectern's cover: the first picture, else the work's own", () => {

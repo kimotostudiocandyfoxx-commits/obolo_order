@@ -296,7 +296,8 @@ export function VenusRadio({
         <div ref={air} className="absolute inset-0 z-[40] touch-manipulation overflow-hidden bg-[#140818]" style={{ animation: 'venusIn .35s both' }} {...airG.bind} data-testid="radio-onair" data-orient={L.orient}>
           <BlurFill src={src.pic} />
           <i aria-hidden className="absolute inset-0 block" style={{ background: `radial-gradient(circle at ${L.orient === 'portrait' ? '50% 38%' : '28% 50%'}, ${tint(glow, 0.3)}, transparent 55%), linear-gradient(rgba(12,4,18,.55), rgba(12,4,18,.25) 40%, rgba(12,4,18,.8))` }} />
-          {L.orient === 'portrait' && (
+          {/* audit 3: hidden while the controls' title bar is up (they overlapped at the top) */}
+          {L.orient === 'portrait' && !((chrome.shown || blocked) && !ended) && (
             <div className="pointer-events-none absolute inset-x-0 flex justify-center px-4" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 18px)' }}>
               <OnAirBadge maker={maker} size={12 * k} />
             </div>
@@ -353,7 +354,7 @@ export function VenusRadio({
             />
           )}
           {(chrome.shown || blocked) && !ended && (
-            <FullscreenChrome title={src.title} maker={maker} glow={glow} blocked={blocked} onBack={toStation} onPlay={toggle} playLabel="放送を聴く" testId="radio" upNext={list.map((w, i) => ({ key: w.id, pic: radioOf(w).pic, title: radioOf(w).title, current: i === at, onPick: () => go(i) }))}>
+            <FullscreenChrome title={src.title} maker={maker} glow={glow} blocked={blocked} bigPlay={false} onBack={toStation} onPlay={toggle} playLabel="放送を聴く" testId="radio" upNext={list.map((w, i) => ({ key: w.id, pic: radioOf(w).pic, title: radioOf(w).title, current: i === at, onPick: () => go(i) }))}>
               <div className="flex w-[min(86vw,420px)] flex-col gap-2">
                 <TransportButtons playing={playing} color={glow} onPrev={prev ?? undefined} onToggle={toggle} onNext={next ?? undefined} testIds={{ prev: 'radio-prev', toggle: 'radio-toggle', next: 'radio-next' }} />
                 {duration ? <SeekBar sec={sec} duration={duration} color={glow} onSeek={src.audio ? seek : undefined} playing={playing} testId="radio-progress" /> : null}
@@ -363,7 +364,7 @@ export function VenusRadio({
           {airG.hearts}
           {stationG.hearts}
           {/* the first-time hint under the ON AIR light (never over the end card: gone once the show ends) */}
-          {!ended && <GestureHint id="venus-onair" text="タップで操作・左右で次の番組・下にスワイプでもどる" top="calc(env(safe-area-inset-top, 0px) + 56px)" compact />}
+          {!ended && <GestureHint id="venus-onair" text="タップで操作・左右で次の番組・下にスワイプでもどる" top="calc(env(safe-area-inset-top, 0px) + 74px)" compact />}
           {ended && (
             <EndCard
               planet="venus"

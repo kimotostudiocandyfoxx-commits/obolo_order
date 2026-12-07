@@ -1,0 +1,81 @@
+{
+ "note": "依頼主 2026-12-07（木星ショータイムの遊び方A・B・Cのイメージ画像）：木星のホームのタッチで、木製プロペラ機・蝶・虫取り網。イメージ確認用、アプリには入れない。上限15円・1枚約2.4円の見込み。",
+ "dir": "../../../design/cast/jupiter-show",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/jupiter-show/costs.md",
+ "maxYen": 15,
+ "expectYen": 2.4,
+ "items": [
+  {
+   "id": "concept-a",
+   "ja": "案A：横スクロールで自由に飛ぶ（横から見た森）",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-jupiter.webp"
+   ],
+   "prompt": "A side-view, side-scrolling game scene on Jupiter's forest planet: a cute small WOODEN PROPELLER PLANE (light wood planks, round friendly shape, a spinning wooden propeller, little leaf decorations, a tiny flag) piloted by a cute chibi pilot with round goggles and a scarf fluttering, holding a long bug-catching NET (a white mesh net on a wooden pole), flying to the RIGHT in the middle-left of the picture, seen exactly from the side so the pilot is clearly visible. Layered parallax forest: big blurred leaves and ferns in the foreground at the bottom and corners, mid-distance cute round trees, and far away a gigantic glowing world tree under a swirling golden-cream sky with Jupiter-like bands. Ahead of the plane, several glowing pastel BUTTERFLIES, each carrying a tiny framed painting (small colourful abstract artworks in little golden frames, no letters) under its body flutter at different heights; the pilot is swinging the net and is just catching one butterfly with a sparkle burst. Motion lines and drifting petals show speed. Leave a little calm space along the very top edge (for a small game header). STYLE: match the attached reference picture's art style exactly - a bright, cute POP anime illustration of a magical forest planet (pastel greens, warm golden light, soft glowing particles, clean line art, soft cel shading, glossy highlights), highly detailed like a top anime film, joyful and playful. NOT realistic, NOT photoreal, NOT a 3D render, NOT gritty. No text, no letters, no numbers, no logos, no watermark, no UI elements. Vertical 9:16."
+  },
+  {
+   "id": "concept-b",
+   "ja": "案B：大樹をのぼっていく縦スクロール",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-jupiter.webp"
+   ],
+   "prompt": "A vertical game scene climbing a GIGANTIC tree trunk on Jupiter's forest planet: the huge mossy trunk with spiral bark runs up through the whole picture, big branches with round leaf clusters stick out left and right at different heights, tiny glowing mushrooms and lanterns on the bark. a cute small WOODEN PROPELLER PLANE (light wood planks, round friendly shape, a spinning wooden propeller, little leaf decorations, a tiny flag) piloted by a cute chibi pilot with round goggles and a scarf fluttering, holding a long bug-catching NET (a white mesh net on a wooden pole), seen from slightly below and behind as it rises upward between the branches, the pilot looking up. Several glowing pastel BUTTERFLIES, each carrying a tiny framed painting (small colourful abstract artworks in little golden frames, no letters) under its body flutter between the branches above; warm golden light pours down from the bright canopy opening at the top, with sparkles and drifting leaves. Strong sense of rising upward. STYLE: match the attached reference picture's art style exactly - a bright, cute POP anime illustration of a magical forest planet (pastel greens, warm golden light, soft glowing particles, clean line art, soft cel shading, glossy highlights), highly detailed like a top anime film, joyful and playful. NOT realistic, NOT photoreal, NOT a 3D render, NOT gritty. No text, no letters, no numbers, no logos, no watermark, no UI elements. Vertical 9:16."
+  },
+  {
+   "id": "concept-c",
+   "ja": "案C：森の上を見下ろして飛ぶ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-jupiter.webp"
+   ],
+   "prompt": "A TOP-DOWN game scene looking STRAIGHT DOWN at the canopy of Jupiter's magical forest: a carpet of round, fluffy, pastel tree crowns (greens with pink and yellow blossom trees), a winding sparkling river, little clearings with glowing flowers, soft cloud shadows. a cute small WOODEN PROPELLER PLANE (light wood planks, round friendly shape, a spinning wooden propeller, little leaf decorations, a tiny flag) piloted by a cute chibi pilot with round goggles and a scarf fluttering, holding a long bug-catching NET (a white mesh net on a wooden pole), seen exactly from above (wings spread, propeller blur, the chibi pilot's head and goggles visible from above), in the lower middle, sweeping the net in a wide arc with a sparkle trail. Around it, a swirling ring of glowing pastel BUTTERFLIES, each carrying a tiny framed painting (small colourful abstract artworks in little golden frames, no letters) under its body seen from above, one just caught in the net. STYLE: match the attached reference picture's art style exactly - a bright, cute POP anime illustration of a magical forest planet (pastel greens, warm golden light, soft glowing particles, clean line art, soft cel shading, glossy highlights), highly detailed like a top anime film, joyful and playful. NOT realistic, NOT photoreal, NOT a 3D render, NOT gritty. No text, no letters, no numbers, no logos, no watermark, no UI elements. Vertical 9:16."
+  },
+  {
+   "id": "concept-reveal",
+   "ja": "アートが出る瞬間（カットイン）",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 864,
+   "h": 1536,
+   "size": [
+    864,
+    1536
+   ],
+   "quality": "medium",
+   "always": false,
+   "refs": [
+    "apps/web/public/planets/bg-jupiter.webp"
+   ],
+   "prompt": "The 'art reveal' moment of a game on Jupiter's forest planet: in the centre, a caught glowing butterfly bursting into light and transforming into a BIG ornate golden picture frame holding a colourful abstract painting (soft swirls and shapes, no letters), surrounded by sparkles, petals and radiating light beams. Across the lower third, a dynamic diagonal ANIME CUT-IN BAND (a bold slanted strip with radial speed lines and a bright edge glow) showing a big expressive close-up of a cute chibi character (round face, big shining eyes, happy proud smile) — the band has empty space where a name and words would go (no actual text). The background is the softly blurred pastel forest with a giant world tree. Very lively, celebratory, cinematic. STYLE: match the attached reference picture's art style exactly - a bright, cute POP anime illustration of a magical forest planet (pastel greens, warm golden light, soft glowing particles, clean line art, soft cel shading, glossy highlights), highly detailed like a top anime film, joyful and playful. NOT realistic, NOT photoreal, NOT a 3D render, NOT gritty. No text, no letters, no numbers, no logos, no watermark, no UI elements. Vertical 9:16."
+  }
+ ]
+}
