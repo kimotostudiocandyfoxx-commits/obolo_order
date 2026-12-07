@@ -2,9 +2,10 @@ import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { MUTE_KEY } from '@/lib/planetTemplate/sound';
 import { primeMedia } from '@/lib/player/mediaPool';
 import { synthBeat } from './beats';
-import { applyPreset, SCALES, stretch, type Stereo, type VoicePreset } from './dsp';
+import { SCALES, stretch, type Stereo, type VoicePreset } from './dsp';
+import { processTake, type TakeJob, type TakeReady } from './fx';
 import { barSeconds, beatSeconds, dealVoices, downbeatOf, loopOf, rootHz, type CypherMode } from './modes';
-import { envelope, phrasesOf, placePerson, type Placed } from './plan';
+import { handoffFrom, placePerson, type Placed } from './plan';
 
 /**
  * Saturn サイファーモード's player (client 2026-12-07). One AudioContext clock for everything, so the beat and the
@@ -53,6 +54,103 @@ export interface CypherState {
   next: number;
   /** the round is over (everyone had their turn) */
   done: boolean;
+  /** the active singer's phrase now (0-based) and how many they have — the on-screen caption follows it */
+  phrase: number;
+  phrases: number;
+}
+
+// --- the effects worker (client 2026-12-07: the beat and the hopping never stutter while a voice is made) ---------
+
+let worker: Worker | null | undefined;
+let jobId = 0;
+const waiting = new Map<number, { ok: (r: TakeReady) => void; no: (e: unknown) => void }>();
+
+function fxWorker(): Worker | null {
+  if (worker !== undefined) return worker;
+  try {
+    if (typeof Worker === 'undefined') return (worker = null);
+    const w = new Worker(new URL('./fx.worker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = (e: MessageEvent<{ id: number; ok: boolean; r?: TakeReady; error?: string }>) => {
+      const h = waiting.get(e.data.id);
+      if (!h) return;
+      waiting.delete(e.data.id);
+      if (e.data.ok && e.data.r) h.ok(e.data.r);
+      else h.no(new Error(e.data.error ?? 'fx'));
+    };
+    w.onerror = () => {
+      // the worker could not load (an old browser): every job from now on runs on the page
+      for (const h of waiting.values()) h.no(new Error('worker'));
+      waiting.clear();
+      worker = null;
+    };
+    return (worker = w);
+  } catch {
+    return (worker = null);
+  }
+}
+
+/** a take through the mode's speed and voice, off the main thread when a worker can run (else on the page) */
+function runTake(job: TakeJob): Promise<TakeReady> {
+  const w = fxWorker();
+  if (!w) return Promise.resolve(processTake(job));
+  const id = ++jobId;
+  return new Promise<TakeReady>((ok, no) => {
+    waiting.set(id, { ok, no });
+    // the take is copied (it stays cached for the other voices)
+    w.postMessage({ id, job: { ...job, x: job.x.slice() } });
+  }).catch(() => processTake(job));
+}
+
+// --- little sounds made in code: the DJ scratch between people, the air horn and the crowd on a cheer ---------------
+
+function noiseBuf(ctx: BaseAudioContext, sec: number, shape: (t: number, k: number) => number): AudioBuffer {
+  const n = Math.round(sec * ctx.sampleRate);
+  const b = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let k = 0; k < n; k++) d[k] = shape(k / ctx.sampleRate, k);
+  return b;
+}
+
+/** a "wika-wika" record scratch, ~0.3 s: a tone and grit swept back and forth like a hand on the record */
+export function scratchBuffer(ctx: BaseAudioContext): AudioBuffer {
+  let ph = 0;
+  return noiseBuf(ctx, 0.32, (t) => {
+    const sweep = Math.sin(t * Math.PI * 2 * 6.2); // two back-and-forth strokes
+    const hz = 260 + 900 * Math.abs(sweep);
+    ph += hz / ctx.sampleRate;
+    const env = Math.sin(Math.PI * Math.min(1, t / 0.32)) * (0.55 + 0.45 * Math.abs(sweep));
+    const tone = Math.sin(2 * Math.PI * ph) + 0.35 * Math.sin(4 * Math.PI * ph);
+    return (tone * 0.5 + (Math.random() * 2 - 1) * 0.35 * Math.abs(sweep)) * env * 0.55;
+  });
+}
+
+/** an air horn blast (three detuned saws, the pitch falling a little), ~0.55 s */
+export function hornBuffer(ctx: BaseAudioContext): AudioBuffer {
+  const ph = [0, 0, 0];
+  return noiseBuf(ctx, 0.55, (t) => {
+    const f = 466 * (1 - 0.06 * Math.min(1, t / 0.5));
+    let v = 0;
+    [1, 1.007, 0.994].forEach((d, i) => {
+      ph[i] += (f * d) / ctx.sampleRate;
+      v += 2 * (ph[i] - Math.floor(ph[i])) - 1;
+    });
+    const env = Math.min(1, t / 0.015) * (t > 0.45 ? Math.max(0, 1 - (t - 0.45) / 0.1) : 1);
+    return (v / 3) * env * 0.42;
+  });
+}
+
+/** a crowd "ooh!": noise through a vowel-ish band, swelling and falling, ~0.9 s */
+export function crowdBuffer(ctx: BaseAudioContext): AudioBuffer {
+  let a = 0;
+  let b = 0;
+  return noiseBuf(ctx, 0.9, (t) => {
+    // a cheap resonant band around 500–700 Hz (two one-pole stages on white noise, the "oh")
+    const w = Math.random() * 2 - 1;
+    a += 0.18 * (w - a);
+    b += 0.12 * (a - b);
+    const env = Math.sin(Math.PI * Math.min(1, t / 0.9)) ** 1.5;
+    return (a - b) * env * 2.2;
+  });
 }
 
 const LOOKAHEAD_S = 2.5;
@@ -118,6 +216,8 @@ export class CypherEngine {
   private t0 = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   private ready = new Map<number, Ready | null>();
+  private beatGain: GainNode | null = null;
+  private fx: { scratch: AudioBuffer; horn: AudioBuffer; crowd: AudioBuffer } | null = null;
   private turns: Scheduled[] = [];
   /** who goes next (index into singers) and when the next turn may start (beat time) */
   private queue: number[] = [];
@@ -163,7 +263,7 @@ export class CypherEngine {
       return null;
     }
     const preset = this.voices[i] ?? this.mode.voice;
-    const key = `${s.url}|${preset}|${this.mode.beat.key.root}|${ctx.sampleRate}`;
+    const key = `${s.url}|${preset}|${this.mode.beat.key.root}|${this.mode.speed}|${ctx.sampleRate}`;
     const hit = fxCache.get(key);
     if (hit) {
       this.ready.set(i, hit);
@@ -175,13 +275,11 @@ export class CypherEngine {
       if (!x) this.failed.add(i);
       return null;
     }
-    // let a frame through before the work (the effects take ~0.1 s per take)
-    await new Promise((r) => setTimeout(r, 0));
     const sr = ctx.sampleRate;
     const bar = barSeconds(this.mode.beat);
-    const phrases = phrasesOf(envelope(x, sr), 0.01, bar * 1.05);
-    const stereo = applyPreset(x, sr, preset, { rootHz: rootHz(this.mode.beat.key.root), scale: SCALES[this.mode.beat.key.scale] });
-    const r: Ready = { stereo, phrases };
+    // sped up to the mode's tempo, through the voice and cut into phrases — in the worker (no stutter on the page)
+    const done = await runTake({ x, sr, preset, rootHz: rootHz(this.mode.beat.key.root), scale: SCALES[this.mode.beat.key.scale], speed: this.mode.speed, maxPhraseS: bar * 1.05 });
+    const r: Ready = { stereo: [done.L, done.R], phrases: done.phrases };
     fxCache.set(key, r);
     if (fxCache.size > 48) fxCache.delete(fxCache.keys().next().value!);
     this.ready.set(i, r);
@@ -204,8 +302,10 @@ export class CypherEngine {
     src.loopStart = loop.from;
     src.loopEnd = Math.min(this.beatBuf.duration, loop.to);
     const g = ctx.createGain();
-    g.gain.value = Math.pow(10, this.mode.beat.gainDb / 20);
+    g.gain.value = this.beatLevel();
     src.connect(g).connect(out);
+    this.beatGain = g;
+    this.fx = { scratch: scratchBuffer(ctx), horn: hornBuffer(ctx), crowd: crowdBuffer(ctx) };
     this.t0 = ctx.currentTime + 0.12;
     src.start(this.t0);
     this.beatSrc = src;
@@ -251,9 +351,42 @@ export class CypherEngine {
     }
   }
 
+  private beatLevel(duck = false): number {
+    return Math.pow(10, (this.mode.beat.gainDb + (duck ? this.mode.duckDb : 0)) / 20);
+  }
+
+  /** a one-shot sound on the clock (scratch / horn / crowd) */
+  private shot(buf: AudioBuffer | undefined, at: number, gain = 1): void {
+    const ctx = this.ctx;
+    if (!ctx || !buf || !this.out) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(this.out);
+    src.start(Math.max(ctx.currentTime, at));
+  }
+
+  /** a cheer tap: the air horn and the crowd, right now */
+  cheer(): void {
+    const ctx = this.ctx;
+    if (!ctx || this.stopped) return;
+    this.shot(this.fx?.horn, ctx.currentTime + 0.01, 0.7);
+    this.shot(this.fx?.crowd, ctx.currentTime + 0.05, 0.8);
+  }
+
   private lay(who: number, r: Ready, from: number): void {
     const ctx = this.ctx!;
-    const { placed, end } = placePerson(r.phrases, this.mode.beat, from);
+    const first = !this.turns.length;
+    const { placed, end } = placePerson(r.phrases, this.mode.beat, from, { entry: first ? 'bar' : 'beat', phraseStep: this.mode.phraseStep });
+    // the DJ hands over: a scratch just before the next person comes in (not before the first)
+    if (!first && placed.length) this.shot(this.fx?.scratch, this.t0 + placed[0].at - 0.3, 0.55);
+    // the beat dips under the voice (the words on top), back up after
+    const bg = this.beatGain;
+    if (bg && placed.length) {
+      bg.gain.setTargetAtTime(this.beatLevel(true), this.t0 + placed[0].at - 0.05, 0.04);
+      bg.gain.setTargetAtTime(this.beatLevel(false), this.t0 + end + 0.1, 0.12);
+    }
     const sr = ctx.sampleRate;
     const sources: AudioBufferSourceNode[] = [];
     placed.forEach((p, i) => {
@@ -263,7 +396,8 @@ export class CypherEngine {
       if (b <= a) return;
       let L: Float32Array = r.stereo[0].slice(a, b);
       let R: Float32Array = r.stereo[1].slice(a, b);
-      if (p.stretch !== 1) {
+      // a fit of a couple of percent is not heard: skipped (less work on the page while the beat plays)
+      if (Math.abs(p.stretch - 1) > 0.02) {
         L = stretch(L, sr, p.stretch);
         R = stretch(R, sr, p.stretch);
       }
@@ -285,7 +419,8 @@ export class CypherEngine {
       sources.push(src);
     });
     this.turns.push({ who, placed, start: placed[0]?.at ?? from, end, sources });
-    this.cursor = end + beatSeconds(this.mode.beat);
+    // the next person on the beat after this one finished (client: no long gaps between people)
+    this.cursor = handoffFrom(end, this.mode.beat);
   }
 
   /**
@@ -321,6 +456,10 @@ export class CypherEngine {
       turn.end = Math.min(turn.end, t);
     }
     this.turns = this.turns.filter((x) => x.start <= t);
+    if (this.beatGain && this.ctx) {
+      this.beatGain.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.beatGain.gain.setTargetAtTime(this.beatLevel(false), this.ctx.currentTime, 0.05);
+    }
     const rest = this.singers.map((_, i) => i).filter((i) => i !== who);
     const k = rest.findIndex((i) => i > who);
     this.queue = [who, ...(k < 0 ? rest : [...rest.slice(k), ...rest.slice(0, k)])].filter((i) => !this.failed.has(i));
@@ -340,7 +479,11 @@ export class CypherEngine {
     const g = t - downbeatOf(this.mode.beat);
     const pos = (v: number, step: number) => ((v / step) % 1 + 1) % 1;
     const beat = Math.floor(g / b1);
+    let phrase = 0;
+    if (turn) for (let i = 0; i < turn.placed.length; i++) if (t >= turn.placed[i].at - 0.05) phrase = i;
     return {
+      phrase,
+      phrases: turn ? turn.placed.length : 0,
       t,
       beatPhase: t < 0 ? 0 : pos(g, b1),
       barPhase: t < 0 ? 0 : pos(g, bar),
