@@ -54,6 +54,7 @@ export function Place({
   background = null,
   onAirNow = false,
   playNow = false,
+  readNow = false,
   onShow,
   onBack,
 }: {
@@ -78,6 +79,8 @@ export function Place({
   onAirNow?: boolean;
   /** client 2026-12-07 (海王星のショー): a cabinet tapped / docked — the game starts at once over the whole screen */
   playNow?: boolean;
+  /** client 2026-12-07 (冥王星のショー): a book tapped / read from the show — it opens at once over the whole screen, and closing it goes back to the show */
+  readNow?: boolean;
   /** client 2026-12-07: マイラジオ局's 〔ショー〕 (the planet's show); none: no pill */
   onShow?: () => void;
   onBack: () => void;
@@ -146,7 +149,7 @@ export function Place({
           {(def.kind === 'art' || def.kind === 'goods') && (
             <GalleryPlace planet={def.kind === 'art' ? 'jupiter' : 'uranus'} list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} area={background ? null : (room?.area ?? null)} onBack={back} />
           )}
-          {def.kind === 'book' && <PlutoLibrary list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} area={background ? null : (room?.area ?? null)} onBack={back} />}
+          {def.kind === 'book' && <PlutoLibrary list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} area={background ? null : (room?.area ?? null)} readNow={readNow} onShow={onShow} onBack={back} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}
           {sign && !warp && (
             <div className="pointer-events-none absolute inset-x-0 z-[20] flex justify-center" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 58px)' }} data-testid="place-sign">

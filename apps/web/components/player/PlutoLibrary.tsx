@@ -80,6 +80,8 @@ export function PlutoLibrary({
   background = null,
   area = null,
   autoOpen = true,
+  readNow = false,
+  onShow,
   onBack,
 }: {
   list: HomeWork[];
@@ -93,6 +95,10 @@ export function PlutoLibrary({
   area?: BackdropArea | null;
   /** the first book opens by itself after a moment in front of the lectern */
   autoOpen?: boolean;
+  /** client 2026-12-07 (冥王星のショー): opened from the show — the book opens at once, and closing it goes back to the show */
+  readNow?: boolean;
+  /** client 2026-12-07: マイ図書館's 〔ショー〕 (冥王星のショー); none: no pill */
+  onShow?: () => void;
   onBack: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -109,8 +115,8 @@ export function PlutoLibrary({
   }, []);
   const k = useStageScale();
   const [at, setAt] = useState(0);
-  const [mode, setMode] = useState<'library' | 'read'>('library');
-  const [auto, setAuto] = useState(autoOpen);
+  const [mode, setMode] = useState<'library' | 'read'>(readNow ? 'read' : 'library');
+  const [auto, setAuto] = useState(autoOpen && !readNow);
   const [page, setPage] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [end, setEnd] = useState(false);
@@ -134,8 +140,10 @@ export function PlutoLibrary({
   };
   const toLibrary = useCallback(() => {
     setEnd(false);
+    // from the show: closing the book is leaving the library (back to the show, where it was)
+    if (readNow) return onBack();
     setMode('library');
-  }, []);
+  }, [readNow, onBack]);
   const next = at + 1 < list.length ? () => {
     setAt(at + 1);
     setPage(0);
@@ -248,8 +256,9 @@ export function PlutoLibrary({
           >
             ← もどる
           </button>
+          {onShow && <GlowPill label="ショー" color={glow} compact icon={<PillGlyph kind="book" size={18} />} onPress={onShow} testId="library-show" />}
           <div className="min-w-0 flex-1 pr-14 text-center">
-            <WhereChip planet="pluto" label={name} glow={glow} testId="library-name" />
+            <WhereChip planet="pluto"label={name} glow={glow} testId="library-name" />
           </div>
         </div>
         {/* the lectern: the book glowing in its gold frame (never black) */}

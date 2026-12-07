@@ -76,3 +76,8 @@ export const NEPTUNE_AQUA_BEATS: readonly CypherBeat[] = [...CHILL_BEATS];
 /** 海王星のショー（潜水艦ダイブ）: the liquid emo and the chill tracks (muffled deeper under water), until its own beats come */
 export const NEPTUNE_DIVE_BEATS: readonly CypherBeat[] = [...EMO_BEATS, ...CHILL_BEATS];
 
+/** 冥王星のショー（本の流れ星）: the chill tracks, until its own beats come */
+export const PLUTO_METEOR_BEATS: readonly CypherBeat[] = [...CHILL_BEATS];
+
+/** 冥王星のショー（雪原のそり）: the bright Jupiter flight and the chill tracks, until its own beats come */
+export const PLUTO_SLED_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...CHILL_BEATS];

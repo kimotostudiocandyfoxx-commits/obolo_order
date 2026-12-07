@@ -8,6 +8,7 @@ import { Theater, type WarpFrom } from '@/components/player/Theater';
 import { MarsShow } from '@/components/player/MarsShow';
 import { VenusShow } from '@/components/player/VenusShow';
 import { NeptuneShow } from '@/components/player/NeptuneShow';
+import { PlutoShow } from '@/components/player/PlutoShow';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { CoverCard } from '@/components/player/NeptuneArcade';
 import { coverOf } from '@/lib/player/neptuneArcade';
@@ -510,6 +511,8 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
       ...(planet === 'venus' ? { show: ({ people, own, onOpenPerson, onClose }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <VenusShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} /> } : {}),
       // client 2026-12-07 (海王星のショー): 深海の水族館 / 潜水艦ダイブ, from 〔ショー〕 on the home and in マイゲームセンター
       ...(planet === 'neptune' ? { show: ({ people, own, onOpenPerson, onClose }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <NeptuneShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} /> } : {}),
+      // client 2026-12-07 (冥王星のショー): 本の流れ星 / 雪原のそり, from 〔ショー〕 on the home and in マイ図書館
+      ...(planet === 'pluto' ? { show: ({ people, own, onOpenPerson, onClose }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <PlutoShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} /> } : {}),
       nameColour: (p) => {
         const c = memberColourOfWork(p.works[0] ?? null);
         return c ? marsColourHex(c) : null;
