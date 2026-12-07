@@ -5,7 +5,7 @@ import { applyPreset, autotune, pitchShift, pitchTrack, SCALES, snapToScale, str
 import { synthBeat } from './beats';
 import { CYPHER_MODES, barSeconds, beatSeconds, dealVoices, downbeatOf, loopOf, modeOf, rootHz } from './modes';
 import type { VoicePreset } from './dsp';
-import { CURVE_POINTS, envelope, introOf, MAX_STRETCH, nextGrid, phrasesOf, placePerson, planRound, planTrades, saidAt, splitWords, voicedCurve } from './plan';
+import { CURVE_POINTS, envelope, introOf, MAX_STRETCH, nextGrid, phrasesOf, placePerson, planRound, saidAt, splitWords, voicedCurve } from './plan';
 import { resetFxWorker, runTake, WORKER_TIMEOUT_MS } from './engine';
 import { clipMime, nextStreak, orderByCheers } from './clip';
 import { CYPHER_SFX } from './sfxTable';
@@ -238,7 +238,7 @@ describe('client 2026-12-07 (土星のサイファー, demo 1): faster, clearer'
   });
 });
 
-describe('client 2026-12-07 (土星のサイファー, cypher 3): the drop, the cut, battles, captions that follow the voice', () => {
+describe('client 2026-12-07 (土星のサイファー, cypher 3): the drop, the cut, captions that follow the voice', () => {
   const rap = modeOf('hiphop').beat;
   const four = modeOf('ageage').beat;
 
@@ -265,20 +265,6 @@ describe('client 2026-12-07 (土星のサイファー, cypher 3): the drop, the 
     expect(last.start - round[2].end).toBeGreaterThanOrEqual(beatSeconds(rap) - 1e-6);
     // 2 people: no cut
     expect(planRound(takes.slice(0, 2), rap, downbeatOf(rap), { cutBeforeLast: true }).cut).toBeUndefined();
-  });
-
-  it('a battle trades bars: A, B, A, B… each side cycling its own phrases', () => {
-    expect(planTrades(3, 1)).toEqual([
-      { side: 0, phrase: 0 },
-      { side: 1, phrase: 0 },
-      { side: 0, phrase: 1 },
-      { side: 1, phrase: 0 },
-      { side: 0, phrase: 2 },
-      { side: 1, phrase: 0 },
-    ]);
-    expect(planTrades(1, 1)).toHaveLength(4);
-    expect(planTrades(9, 9)).toHaveLength(8);
-    expect(planTrades(0, 3)).toEqual([]);
   });
 
   it('captions are shared out by how long each phrase sounds, cut at natural breaks', () => {

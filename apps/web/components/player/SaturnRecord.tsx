@@ -102,7 +102,7 @@ function placeBall(b: Ball, f: Floor) {
  * The record floor with the person's kororins (the profile's whole middle, and the place's room). `works` newest first;
  * `load` (optional) fetches their past kororins (Saturn's GET /planet-home/saturn/person/:id) and replaces them.
  */
-export function RecordFloor({ person, works: given, load, glow, onBusy }: { person: RecordPerson; works: readonly HomeWork[]; load?: () => Promise<HomeWork[]>; glow: string; onBusy?: (talking: boolean) => void }) {
+export function RecordFloor({ person, works: given, load, glow, onBusy, paused = false }: { person: RecordPerson; works: readonly HomeWork[]; load?: () => Promise<HomeWork[]>; glow: string; onBusy?: (talking: boolean) => void; /** covered by the cypher / record race: the floor stops moving (client 2026-12-07: レースがカタカタ) */ paused?: boolean }) {
   const { ref, W, H } = useBox<HTMLDivElement>();
   const [works, setWorks] = useState<readonly HomeWork[]>(given);
   useEffect(() => {
@@ -126,6 +126,8 @@ export function RecordFloor({ person, works: given, load, glow, onBusy }: { pers
   const floor = { ...base, k: (base.k ?? 1) * Math.min(1.05, Math.max(0.78, 1.12 - shown.length * 0.025)) };
   const fRef = useRef(floor);
   fRef.current = floor;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   const balls = useRef<Ball[]>([]);
   const els = useRef(new Map<number, HTMLDivElement>());
@@ -154,6 +156,10 @@ export function RecordFloor({ person, works: given, load, glow, onBusy }: { pers
     const step = (now: number) => {
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
+      if (pausedRef.current) {
+        raf = requestAnimationFrame(step);
+        return;
+      }
       const f = fRef.current;
       const live = balls.current;
       // while one talks, the others hop on the beat
@@ -520,7 +526,7 @@ export function SaturnRecordPlace({
         <Warp dir="in" ms={ms} from={from} picture={person.figure} glow={glow} shape="record" anchor={0.55} phase="trip" onSkip={() => setPhase('in')} testId="saturn" />
       ) : (
         <>
-          <RecordFloor person={person} works={works} load={load} glow={glow} onBusy={setTalking} />
+          <RecordFloor person={person} works={works} load={load} glow={glow} onBusy={setTalking} paused={cypher} />
           {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={person.figure} glow={glow} shape="record" anchor={0.55} phase="leave" testId="saturn" />}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-[130] flex items-center gap-3 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-6" style={{ background: 'linear-gradient(rgba(20,6,40,.55), transparent)' }}>
             <button

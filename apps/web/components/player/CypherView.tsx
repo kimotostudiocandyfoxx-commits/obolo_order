@@ -36,8 +36,9 @@ export interface CypherPerson {
   works: HomeWork[];
 }
 
-type Phase = 'pick' | 'duel' | 'load' | 'play' | 'end';
-type Kind = 'ring' | 'race' | 'battle';
+type Phase = 'pick' | 'load' | 'play' | 'end';
+// client 2026-12-07: バトル removed (「2人で順番にやっても会話が通じない…なしで」) — サイファー or レース
+type Kind = 'ring' | 'race';
 
 interface Confetto {
   id: number;
@@ -60,10 +61,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const [kind, setKind] = useState<Kind>('ring');
   const [race, setRace] = useState<CypherMode | null>(null);
   const engine = useRef<CypherEngine | null>(null);
-  // battle mode: the two picked kororins (indices into singers)
-  const [duel, setDuel] = useState<number[]>([]);
-  const [battle, setBattle] = useState<[number, number] | null>(null);
-  // cheers this round, per singer (the next round goes most-cheered first; a battle's winner)
+  // cheers this round, per singer (the next round goes most-cheered first)
   const cheers = useRef<Record<number, number>>({});
   const order = useRef<number[] | null>(null);
   const streak = useRef<{ at: number; n: number } | null>(null);
@@ -215,20 +213,12 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
     if (clip) URL.revokeObjectURL(clip.url);
   }, [clip]);
 
-  const begin = (m: CypherMode, o: { again?: boolean; pair?: [number, number] } = {}) => {
+  const begin = (m: CypherMode, o: { again?: boolean } = {}) => {
     // inside the tap: open the sound (iPhone)
     CypherEngine.unlock();
     if (kind === 'race' && !o.again) {
       setMode(m);
       setRace(m);
-      return;
-    }
-    // battle: pick the two first (the mode is kept for after the pick)
-    const pair = o.pair ?? (kind === 'battle' ? battle : null);
-    if (kind === 'battle' && !pair) {
-      setMode(m);
-      setDuel([]);
-      setPhase('duel');
       return;
     }
     engine.current?.stop();
@@ -239,7 +229,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
     streak.current = null;
     // the next round: the most cheered go first (client: 応援が多い人から順番に)
     const prev = order.current ?? singers.map((_, i) => i);
-    const nextOrder = o.again && !pair ? orderByCheers(singers.length, cheers.current, prev) : singers.map((_, i) => i);
+    const nextOrder = o.again ? orderByCheers(singers.length, cheers.current, prev) : singers.map((_, i) => i);
     order.current = nextOrder;
     cheers.current = {};
     const e = new CypherEngine(
@@ -251,7 +241,6 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
           engine.current?.applause();
           setPhase((p) => (p === 'play' ? 'end' : p));
         },
-        battle: pair ?? undefined,
       },
     );
     engine.current = e;
@@ -346,7 +335,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   };
   const g = useGestures(
     {
-      onClose: () => (phase === 'pick' ? leave() : phase === 'duel' ? setPhase('pick') : phase === 'play' || phase === 'end' ? (recRun.current?.stop(), engine.current?.stop(), setPhase('pick')) : undefined),
+      onClose: () => (phase === 'pick' ? leave() : phase === 'play' || phase === 'end' ? (recRun.current?.stop(), engine.current?.stop(), setPhase('pick')) : undefined),
       onNext: () => pass(1),
       onPrev: () => pass(-1),
       // a cheer: the air horn and the crowd, piling up on a streak (client: もっとエンタメ)
@@ -373,15 +362,11 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
     transition: camera.cut ? 'none' : `transform ${Math.min(1.4, barSec * 0.45).toFixed(2)}s cubic-bezier(.22,.8,.2,1)`,
     willChange: 'transform',
   };
-  const winner = (() => {
-    if (!battle) return null;
-    const [a, b] = battle;
-    const ca = cheers.current[a] ?? 0;
-    const cb = cheers.current[b] ?? 0;
-    return ca === cb ? null : ca > cb ? a : b;
-  })();
 
   return createPortal(
+    <>
+    {/* an ultrawide screen: the blurred sides UNDER the stage (it sat inside the stage, over the picker, and took its taps) */}
+    {wide.back}
     <div
       className="fixed inset-0 z-[1001] overflow-hidden text-white touch-manipulation select-none"
       style={{ ...wide.style, background: `radial-gradient(120% 90% at 50% 40%, ${tint(mode.colour, 0.28)} 0%, #12081f 55%, #07030d 100%), #0b0612`, fontFamily: MAGIC_ROUND }}
@@ -391,7 +376,6 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       data-phase={phase}
       data-mode={mode.id}
     >
-      {wide.back}
       <style>{CYPHER_CSS}</style>
       {/* the camera (client 2026-12-07 pick 1: like a music video): the stage and the ring move together — a hard cut
           to whoever takes the mic, then a slow push / tilt / low angle on each bar line, now and then wide again */}
@@ -439,16 +423,13 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
             <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/75">どのビートで回す？</div>
           </div>
           <div className="flex rounded-full border border-white/25 bg-black/35 p-1" role="tablist" data-testid="cypher-kind">
-            {([['ring', 'サイファー'], ['battle', 'バトル'], ['race', 'レース']] as const).filter(([k]) => k !== 'battle' || ring >= 2).map(([k, label]) => (
+            {([['ring', 'サイファー'], ['race', 'レース']] as const).map(([k, label]) => (
               <button
                 key={k}
                 type="button"
                 role="tab"
                 aria-selected={kind === k}
-                onClick={() => {
-                  setKind(k);
-                  setBattle(null);
-                }}
+                onClick={() => setKind(k)}
                 className="min-h-[40px] min-w-[96px] rounded-full px-4 text-sm font-black tracking-wider transition-colors"
                 style={kind === k ? { background: mode.colour, color: '#1a0c24' } : { color: 'rgba(255,255,255,.8)' }}
                 data-testid={`cypher-kind-${k}`}
@@ -475,53 +456,8 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
             ))}
           </div>
           <div className="text-[12px] text-white/60">
-            {kind === 'race' ? 'レコードのコースを走って、コロリンにぶつかるとマイクが回るよ' : kind === 'battle' ? 'ふたりを選んで、交互にラップで勝負。応援が多いほうの勝ち！' : `${ring}人のコロリンが順番にマイクを回すよ`}
+            {kind === 'race' ? 'レコードのコースを走って、聴きたいコロリンを選ぶとマイクが回るよ' : `${ring}人のコロリンが順番にマイクを回すよ`}
           </div>
-        </div>
-      )}
-
-      {phase === 'duel' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4" data-testid="cypher-duel">
-          <div className="text-center" style={{ fontFamily: MAGIC_SERIF }}>
-            <div className="text-[clamp(22px,6vw,38px)] font-bold tracking-[0.2em]" style={{ color: mode.colour }}>
-              BATTLE
-            </div>
-            <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/80">勝負するふたりを選んでね（{duel.length}/2）</div>
-          </div>
-          <div className="grid w-full max-w-[560px] grid-cols-3 gap-3 sm:grid-cols-4">
-            {singers.map((p, i) => {
-              const k = duel.indexOf(i);
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setDuel((d) => (d.includes(i) ? d.filter((x) => x !== i) : d.length >= 2 ? [d[1], i] : [...d, i]))}
-                  className="relative flex min-h-[96px] flex-col items-center justify-center rounded-2xl border p-2"
-                  style={{ borderColor: k >= 0 ? mode.colour : 'rgba(255,255,255,.2)', background: k >= 0 ? tint(mode.colour, 0.25) : 'rgba(0,0,0,.3)', boxShadow: k >= 0 ? `0 0 18px ${tint(mode.colour, 0.5)}` : undefined }}
-                  aria-pressed={k >= 0}
-                  data-testid={`cypher-duel-${i}`}
-                >
-                  {k >= 0 && <span className="absolute left-2 top-1.5 text-[11px] font-black" style={{ color: mode.colour }}>{k === 0 ? 'A' : 'B'}</span>}
-                  <img src={p.figure ?? p.chibi ?? ''} alt="" draggable={false} className="h-[52px] w-[52px] object-contain" />
-                  <div className="mt-1 w-full truncate text-center text-[12px] font-bold">{p.name}</div>
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            disabled={duel.length !== 2}
-            onClick={() => {
-              const pair = [duel[0], duel[1]] as [number, number];
-              setBattle(pair);
-              begin(mode, { pair });
-            }}
-            className="min-h-[48px] w-full max-w-[320px] rounded-full font-black tracking-wider disabled:opacity-40"
-            style={{ background: mode.colour, color: '#1a0c24' }}
-            data-testid="cypher-duel-go"
-          >
-            {duel.length === 2 ? `${singers[duel[0]]?.name} vs ${singers[duel[1]]?.name}` : 'バトル開始'}
-          </button>
         </div>
       )}
 
@@ -545,12 +481,10 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
             )}
             <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: 'scale(calc(1 + var(--pulse, 0) * .08))' }} />
             {/* the ring turns (faster as the round goes on); each kororin turns back so it stays upright */}
-            <div className="absolute inset-0" style={{ transform: battle ? undefined : 'rotate(calc(var(--spin, 0) * 1deg))' }} data-testid="cypher-ring">
+            <div className="absolute inset-0" style={{ transform: 'rotate(calc(var(--spin, 0) * 1deg))' }} data-testid="cypher-ring">
             {singers.map((p, i) => {
-              if (battle && !battle.includes(i)) return null;
               const on = i === active;
-              // battle: the two face each other left and right; else everyone round the ring
-              const ang = battle ? (battle.indexOf(i) === 0 ? Math.PI : 0) : (i / Math.max(1, ring)) * Math.PI * 2 - Math.PI / 2;
+              const ang = (i / Math.max(1, ring)) * Math.PI * 2 - Math.PI / 2;
               const r = 40;
               const x = on ? 50 : 50 + Math.cos(ang) * r;
               const y = on ? 50 : 50 + Math.sin(ang) * r;
@@ -566,7 +500,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                     buzz('tap');
                   }}
                   className="absolute rounded-full"
-                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transform: battle ? 'translate(-50%, -50%)' : 'translate(-50%, -50%) rotate(calc(var(--spin, 0) * -1deg))', transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
+                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transform: 'translate(-50%, -50%) rotate(calc(var(--spin, 0) * -1deg))', transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
                   aria-label={`${p.name}にマイクを渡す`}
                   data-testid={`cypher-kororin-${i}`}
                   data-on={on ? '1' : undefined}
@@ -727,27 +661,11 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       {phase === 'end' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-6 backdrop-blur-sm" style={{ zIndex: 6 }} data-testid="cypher-end">
           <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
-            {battle ? (winner != null ? 'WINNER' : 'DRAW') : "ALL MIC'D UP"}
+            ALL MIC'D UP
           </div>
-          {battle ? (
-            <div className="text-center" data-testid="cypher-winner">
-              {winner != null ? (
-                <>
-                  {singers[winner]?.chibi && <img src={singers[winner].chibi!} alt="" draggable={false} className="cyPop mx-auto h-[120px] w-auto" />}
-                  <div className="mt-1 text-[clamp(18px,5vw,28px)] font-black">{singers[winner]?.name}</div>
-                </>
-              ) : (
-                <div className="text-sm text-white/80">応援が同じ数！いい勝負だった</div>
-              )}
-              <div className="mt-1 text-[12px] text-white/65">
-                応援 {singers[battle[0]]?.name} {cheers.current[battle[0]] ?? 0} ・ {singers[battle[1]]?.name} {cheers.current[battle[1]] ?? 0}
-              </div>
-            </div>
-          ) : (
-            <div className="text-sm text-white/80">みんなマイクを回したよ。次は応援が多かった人から</div>
-          )}
-          <button type="button" onClick={() => begin(mode, { again: true, pair: battle ?? undefined })} className="min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="cypher-again">
-            {battle ? 'もう1回バトル' : 'もう1周'}
+          <div className="text-sm text-white/80">みんなマイクを回したよ。次は応援が多かった人から</div>
+          <button type="button" onClick={() => begin(mode, { again: true })} className="min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="cypher-again">
+            もう1周
           </button>
           <button type="button" onClick={() => (engine.current?.stop(), setPhase('pick'))} className="min-h-[46px] w-full max-w-[320px] rounded-full border border-white/40 bg-white/10 font-bold" data-testid="cypher-modes">
             ほかのビートで
@@ -758,7 +676,8 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
         </div>
       )}
       {g.hearts}
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }

@@ -403,6 +403,10 @@ export function PlanetTemplateHome({
   sizeRef.current = size;
   const busy = useRef(false);
   busy.current = !!opened || !!playing;
+  // client 2026-12-07 (レースがカタカタ): the cypher / record race covers the whole screen — the home under it stops
+  // moving (its figures, shadows and names were restyled every frame behind the race, costing every frame)
+  const covered = useRef(false);
+  covered.current = !!cypher;
   // the sounds (lib/planetTemplate/sfx.ts): armed while the home is open; all of them stop when it goes
   const snd = useRef(soundScope());
   useEffect(() => {
@@ -426,6 +430,10 @@ export function PlanetTemplateHome({
     const step = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      if (covered.current) {
+        raf = requestAnimationFrame(step);
+        return;
+      }
       const { W, H } = sizeRef.current;
       // Saturn: while ▶'s club music plays, the kororins hop on its beat (every other one on each beat)
       const beat = motion.beat ? clubBeat() : null;

@@ -21,7 +21,7 @@ export const CYPHER_SFX: Record<CypherSfx, readonly string[]> = {
   crowd: ['/sfx/cypher/crowd-cheer.mp3', '/sfx/cypher/crowd-swell-a.mp3', '/sfx/cypher/crowd-swell-b.mp3'],
   // the end of a round: cheering and applause (Pixabay)
   applause: ['/sfx/cypher/crowd-applause.mp3'],
-  // the crowd's "oh!" when the beat drops out before the last person, and at the battle's result (Pixabay)
+  // the crowd's "oh!" when the beat drops out before the last person (Pixabay)
   shocked: ['/sfx/cypher/crowd-shocked.mp3'],
   // a playful "aww" when someone is skipped mid-turn (sparingly) (Pixabay)
   aww: ['/sfx/cypher/crowd-aww.mp3'],

@@ -8,25 +8,26 @@ import type { CypherMode } from '@/lib/player/cypher/modes';
 import { barSeconds } from '@/lib/player/cypher/modes';
 import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
 import {
-  barsPerRow,
   buildCourse,
   camFollow,
+  catchOf,
   chooseRow,
   curveAt,
   DRAW,
   isJust,
-  laneOf,
   makeRow,
   onBeat,
   project,
   rng,
   rowReached,
   SEG_LEN,
+  slotXs,
   steer,
-  toBar,
-  type Projected,
+  tiltAngle,
+  tiltSteer,
   type Row,
 } from '@/lib/player/race/track';
+import { drawCodeKart, drawRecordRoad, measureBack, RaceCache, reducedMotion, star, tintedKart, visibleRuns, type BackShape } from './raceDraw';
 import { playRaceSfx, startEngineHum, type EngineHum } from '@/lib/player/race/sfx';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
@@ -55,11 +56,39 @@ const FALLBACK_BACK = '/onboarding/mikie-back.webp';
 const SPEED = 5200;
 /** a row comes into view this many seconds before it arrives */
 const LEAD = 3.4;
+/** a row reaches the kart this long before its beat line, so the pick lands in time to sing ON that beat */
+const ARRIVE_EARLY = 0.3;
+/** a row never arrives sooner than this from now (seen coming, never sprung on you) */
+const MIN_AHEAD = 1.8;
+/**
+ * the voices' speed in the race (client 2026-12-07: 「レースでもコロリンの声を速く」, pitch kept): about the cypher's
+ * rapper speed, per beat
+ */
+const RACE_SPEED: Record<CypherMode['id'], number> = { ageage: 1.15, hiphop: 1.15, emo: 1.1, chill: 1.08 };
+const raceSpeed = (m: CypherMode) => Math.max(m.speed, RACE_SPEED[m.id] ?? 1.12);
 
 type Phase = 'load' | 'ready' | 'play' | 'end';
 
-/** each singer's own trail colour (the light on the road that leads to the kororin you are heading for) */
-const SINGER_COLOURS = ['#ff6fb5', '#5fd7ff', '#ffd23f', '#8cff7a', '#c38bff', '#ff8a4c', '#4cf0c0', '#ff5f6d', '#7aa8ff', '#f9a8ff', '#b8ff4c', '#ffb86b'];
+/**
+ * the race's layout on a screen: the horizon, the kart's width (round 3: right in front of the camera, much bigger), the
+ * hologram's height and bottom (in the sky over the road ahead, under the HUD)
+ */
+function layoutOf(W: number, H: number) {
+  const wide = W > H;
+  const horizonBase = H * (wide ? 0.42 : 0.4);
+  const kw = wide ? Math.min(W * 0.34, H * 0.5) : Math.min(W * 0.72, H * 0.4);
+  // (portrait: under the HUD's on-mic line and the coming row's faces, so the hologram is never behind them)
+  const top = wide ? 54 : Math.max(180, H * 0.2);
+  // the hologram stands clear of the road's far end (a hill's crest can rise above the horizon)
+  const holoBottom = horizonBase - Math.max(14, H * 0.045);
+  const holoH = Math.max(0, Math.min(holoBottom - top, H * 0.23, 280));
+  return { wide, horizonBase, kw, holoH, holoBottom };
+}
+
+/** the local preview only: ?raceBack=… tries another back view on the kart (never in production) */
+const previewBack = () => (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('raceBack') : null);
+
+const previewFlag = (k: string) => (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
 const voiceOf = (p: CypherPerson) => p.works.find((w) => w.url && !w.url.startsWith('tts:')) ?? null;
 
@@ -78,23 +107,6 @@ function useImage(src: string | null): HTMLImageElement | null {
   return img;
 }
 
-/** the kart painted in a colour: the white/grey body multiplied by the colour, its alpha kept */
-function tintedKart(kart: HTMLImageElement | null, colour: string): HTMLCanvasElement | null {
-  if (!kart || !kart.naturalWidth) return null;
-  const c = document.createElement('canvas');
-  c.width = kart.naturalWidth;
-  c.height = kart.naturalHeight;
-  const g = c.getContext('2d')!;
-  g.drawImage(kart, 0, 0);
-  g.globalCompositeOperation = 'multiply';
-  g.fillStyle = colour;
-  g.fillRect(0, 0, c.width, c.height);
-  g.globalCompositeOperation = 'destination-in';
-  g.drawImage(kart, 0, 0);
-  g.globalCompositeOperation = 'source-over';
-  return c;
-}
-
 /** a sparkle: a 4-point star that spins, shrinks and fades (drawn additively) */
 interface Spark {
   x: number;
@@ -111,6 +123,8 @@ interface Spark {
 /** what the HUD shows of the row coming up: who stands in each lane, and the lane the kart is in */
 interface Preview {
   who: (number | null)[];
+  /** where each stands across the road (road half-widths) */
+  xs: number[];
   lane: number;
 }
 
@@ -147,15 +161,62 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
   const input = useRef({ drag: null as null | { x0: number; v0: number }, value: 0, keys: { l: false, r: false }, tilt: 0, idle: 0 });
   const kartC = useMemo(() => (typeof document === 'undefined' ? null : tintedKart(kart, mode.colour)), [kart, mode.colour]);
   const hum = useRef<EngineHum | null>(null);
+  // the offscreen drawings (made ahead on the start screen, so the first frames of the race never hitch)
+  const cacheRef = useRef<RaceCache | null>(null);
+  if (!cacheRef.current && typeof document !== 'undefined') cacheRef.current = new RaceCache();
+  // the hologram pictures of whoever is on the mic (their chibi; the kororin picture if they have none)
+  const chibis = useRef(new Map<number, HTMLImageElement>());
+  // the screen's size, from a ResizeObserver (reading clientWidth every frame forced a layout each frame)
+  const size = useRef({ W: 0, H: 0 });
+  useEffect(() => {
+    const cv = canvas.current;
+    if (!cv) return;
+    const fit = () => {
+      const r = cv.getBoundingClientRect();
+      size.current = { W: r.width, H: r.height };
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(cv);
+    return () => ro.disconnect();
+  }, [mounted]);
+  // the rider: their back view measured once (head, shoulders, waist), so it sits IN the kart's seat at any proportions
+  const [riderC, setRiderC] = useState<{ img: HTMLImageElement; shape: BackShape; filter: string; key: string } | null>(null);
+  useEffect(() => {
+    if (!rider || !back) return;
+    let alive = true;
+    const filter = backFilter(back) || '';
+    const done = (shape: BackShape) => alive && setRiderC({ img: rider, shape, filter, key: `${back}|${rider.naturalWidth}` });
+    const shape = measureBack(rider);
+    // the picture could not be read (another host without CORS): read it again with CORS, else typical proportions
+    if (shape.shoulder === rider.naturalWidth * 0.5 && shape.head === rider.naturalHeight * 0.03) {
+      const probe = new Image();
+      probe.crossOrigin = 'anonymous';
+      probe.onload = () => done(measureBack(probe));
+      probe.onerror = () => done(shape);
+      probe.src = rider.src;
+    } else done(shape);
+    return () => {
+      alive = false;
+    };
+  }, [rider, back]);
 
   useEffect(() => setMounted(true), []);
+  // the race covers the whole screen: everything under it (the home, マイレコード, the cypher's picker) is hidden while
+  // it runs, so the browser stops painting and compositing their animations behind the race every frame
+  useEffect(() => {
+    document.body.dataset.raceCover = '1';
+    return () => {
+      delete document.body.dataset.raceCover;
+    };
+  }, []);
   // the member's own back view (never someone else's; a dark silhouette of their look until it is painted)
   useEffect(() => {
     let alive = true;
     getApi()
       .me()
-      .then((me) => alive && setBack(ownBack(me) ?? FALLBACK_BACK))
-      .catch(() => alive && setBack(FALLBACK_BACK));
+      .then((me) => alive && setBack(previewBack() ?? ownBack(me) ?? FALLBACK_BACK))
+      .catch(() => alive && setBack(previewBack() ?? FALLBACK_BACK));
     return () => {
       alive = false;
     };
@@ -168,6 +229,13 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       const im = new Image();
       im.src = src;
       figures.current.set(i, im);
+      const hs = p.chibi ?? p.figure;
+      if (hs && !chibis.current.has(i)) {
+        const h = new Image();
+        h.decoding = 'async';
+        h.src = hs;
+        chibis.current.set(i, h);
+      }
     });
   }, [singers]);
 
@@ -185,7 +253,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     const e = new CypherEngine(
       mode,
       singers.map((p) => ({ id: p.id, name: p.name, url: voiceOf(p)?.url ?? null })),
-      { manual: true },
+      { manual: true, speed: raceSpeed(mode) },
     );
     engine.current = e;
     void e.prepare().then((ok) => {
@@ -222,36 +290,103 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
       /* refused: drag and keys still work */
     }
   };
+  // make the drawings ahead, a little at a time while the browser is idle (the start screen): every kororin's sprite
+  // and name plates, every singer's hologram, the kart with its rider, the sky — so nothing is built mid-race
+  useEffect(() => {
+    if (phase !== 'ready' && phase !== 'play') return;
+    const cache = cacheRef.current;
+    if (!cache) return;
+    const dprMax = Math.min(2, window.devicePixelRatio || 1);
+    const jobs: (() => void)[] = [];
+    const { W, H } = size.current.W ? size.current : { W: window.innerWidth, H: window.innerHeight };
+    const L = layoutOf(W, H);
+    singers.forEach((p, i) => {
+      jobs.push(() => void cache.figure(i, figures.current.get(i)));
+      jobs.push(() => {
+        for (let fs = 10; fs <= 15; fs++) {
+          cache.tag(p.name, fs, '#fff', dprMax);
+          cache.tag(p.name, fs, mode.colour, dprMax);
+        }
+        cache.tag(p.name, 13, '#c8fbff', dprMax);
+      });
+      jobs.push(() => void cache.holo(p.chibi ?? p.figure ?? '', chibis.current.get(i), mode.colour, L.holoH * dprMax));
+    });
+    if (kartC) jobs.push(() => void cache.ride(kartC, riderC, L.kw, dprMax, mode.colour));
+    if (sky) jobs.push(() => void cache.sky(sky, W, H, L.horizonBase, dprMax));
+    let k = 0;
+    let id = 0;
+    const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const run = () => {
+      const t0 = performance.now();
+      while (k < jobs.length && performance.now() - t0 < 8) jobs[k++]();
+      if (k < jobs.length) id = idle ? idle(run, { timeout: 300 }) : window.setTimeout(run, 30);
+    };
+    id = idle ? idle(run, { timeout: 300 }) : window.setTimeout(run, 30);
+    return () => {
+      const cancel = (window as unknown as { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback;
+      if (idle && cancel) cancel(id);
+      else clearTimeout(id);
+    };
+  }, [phase, singers, kartC, riderC, sky, mode.colour]);
+
+  // tilt steering (client 2026-12-07: 「逆に曲がる」): right-tilt steers right in every orientation (lib/player/race/track
+  // tiltSteer), from the hold when steering started (calibrated over the first few readings, again on a rotation)
   useEffect(() => {
     if (!tilt) {
       input.current.tilt = 0;
       return;
     }
+    let neutral: number | null = null;
+    let samples: number[] = [];
+    let lastAngle = NaN;
+    const angleNow = () => {
+      const a = screen.orientation?.angle;
+      if (typeof a === 'number') return a;
+      const w = (window as unknown as { orientation?: number }).orientation;
+      return typeof w === 'number' ? w : window.innerWidth > window.innerHeight ? 90 : 0;
+    };
     const on = (ev: DeviceOrientationEvent) => {
-      const portrait = window.innerHeight >= window.innerWidth;
-      const a = (portrait ? ev.gamma : ev.beta) ?? 0;
-      const sign = !portrait && (screen.orientation?.angle ?? 0) === 270 ? -1 : 1;
-      const v = (a * sign) / 22;
-      input.current.tilt = Math.abs(v) < 0.12 ? 0 : Math.max(-1, Math.min(1, v));
+      if (ev.beta == null || ev.gamma == null) return;
+      const ang = angleNow();
+      if (ang !== lastAngle) {
+        lastAngle = ang;
+        neutral = null;
+        samples = [];
+      }
+      if (neutral == null) {
+        samples.push(tiltAngle(ev.beta, ev.gamma, ang));
+        if (samples.length < 8) return;
+        neutral = samples.reduce((p, q) => p + q, 0) / samples.length;
+      }
+      input.current.tilt = tiltSteer(ev.beta, ev.gamma, ang, neutral);
     };
     window.addEventListener('deviceorientation', on);
     return () => window.removeEventListener('deviceorientation', on);
   }, [tilt]);
 
-  // the game loop
+  // the game loop (client 2026-12-07: 「カタカタ」 → measured and rebuilt for a steady 60 fps on mid phones:
+  // the size comes from a ResizeObserver (no layout read per frame), the sky / sprites / name tags / the kart with its
+  // rider are drawn once into offscreen canvases and only blitted, the road is a few long strips + stroked grooves
+  // instead of thousands of tiny quads, React state changes only when what it shows changes, the steering and camera
+  // ease, the beat pulse follows a smoothed clock, and the resolution steps down if a phone can't keep up)
   useEffect(() => {
     if (phase !== 'play') return;
     const cv = canvas.current;
     if (!cv) return;
-    const g = cv.getContext('2d', { alpha: false })!;
+    const g = cv.getContext('2d', { alpha: false, desynchronized: true })!;
     let raf = 0;
-    let last = performance.now();
+    let last = -1;
     let z = 0;
     let x = 0;
+    let inpS = 0;
+    let camS = 0;
+    let camV = 0;
     let shake = 0;
     let boost = 0;
     let rows: Row[] = [];
-    let nextBar: number | null = null;
+    // the next row's arrival (beat time, as state().t): one row at a time, arriving when the last voice ends
+    let nextAt: number | null = null;
+    let waitFor: { who: number; at: number } | null = null;
     let cursor = 0;
     const heardSet = new Set<number>();
     const picked: number[] = [];
@@ -261,9 +396,24 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     let lastPreview = '';
     const e = engine.current!;
     const barS = barSeconds(mode.beat);
-    const perRow = barsPerRow(barS);
+    const beatS = barS / 4;
     const rand = rng(seed * 31 + 5);
-    let kartX = cv.clientWidth / 2;
+    let kartX = size.current.W / 2;
+    // a smoothed beat clock: the audio clock moves in steps on some phones; the pulse follows this instead
+    let tS = -1;
+    // adaptive resolution: a phone that can't hold 60 fps steps down (2 → 1.75 → 1.5 → 1.25 → 1), never flickering
+    const dprMax = Math.min(2, window.devicePixelRatio || 1);
+    let dpr = dprMax;
+    let slow = 0;
+    let settled = 0;
+    let frames = 0;
+    let lastPick = -1;
+    const cache = cacheRef.current!;
+    // the hologram of whoever is on the mic: materialises when their voice starts, dissolves when it ends
+    let holo: { who: number; t0: number; out: number | null } | null = null;
+    let lvS = 0;
+    const calm = reducedMotion();
+    const dbg = previewFlag('raceDbg') ?? '';
 
     const burst = (sx: number, sy: number, n: number, big: boolean) => {
       for (let s = 0; s < n; s++) {
@@ -272,60 +422,124 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         const life = 0.5 + Math.random() * 0.5;
         sparks.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 140, life, max: life, size: (big ? 7 : 5) + Math.random() * 6, rot: Math.random() * 3, hue: s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#fff1b0' : mode.colour });
       }
-      if (sparks.length > 220) sparks.splice(0, sparks.length - 220);
+      if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
+    };
+    /** seconds from beat time `t` to the next bar line at or after time `at` */
+    const barLineAfter = (st: { t: number; barPhase: number }, at: number) => {
+      const nextLine = st.t + (1 - st.barPhase) * barS;
+      return nextLine + Math.max(0, Math.ceil((at - nextLine) / barS - 1e-6)) * barS;
+    };
+    const beatLineAfter = (st: { t: number; beatPhase: number }, at: number) => {
+      const nextLine = st.t + (1 - st.beatPhase) * beatS;
+      return nextLine + Math.max(0, Math.ceil((at - nextLine) / beatS - 1e-6)) * beatS;
     };
 
+    if (dbg.includes('time')) (window as unknown as { __slow?: unknown[] }).__slow = [];
     const frame = (now: number) => {
-      // a frame's time can come in a hair before the loop started: never step backwards
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+      raf = requestAnimationFrame(frame);
+      const T: [string, number][] | null = dbg.includes('time') ? [['start', performance.now()]] : null;
+      if (last < 0) last = now;
+      // a frame's time can come in a hair before the loop started: never step backwards; a long stall moves at most 50 ms
+      const rawDt = Math.max(0, (now - last) / 1000);
+      const dt = Math.min(0.05, rawDt);
       last = now;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const W = cv.clientWidth;
-      const H = cv.clientHeight;
-      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-        cv.width = Math.round(W * dpr);
-        cv.height = Math.round(H * dpr);
+      const { W, H } = size.current;
+      if (W < 2 || H < 2) return;
+      // the resolution: measured over the first second, then set ONCE (each change redraws the sky at the new size —
+      // stepping up and down caused hitches of their own); a phone still slow after that steps down once more
+      if (settled < 1.2) {
+        settled += rawDt;
+        if (settled > 0.25 && rawDt < 0.25) {
+          slow += rawDt;
+          frames++;
+        }
+        if (settled >= 1.2 && frames > 0) {
+          const avg = slow / frames;
+          if (avg > 0.019) dpr = Math.max(1, Math.round(dprMax * Math.sqrt(0.0167 / avg) * 4) / 4);
+          slow = 0;
+          frames = 0;
+        }
+      } else if (dpr > 1) {
+        if (rawDt > 0.0205 && rawDt < 0.25) slow += rawDt;
+        else slow = Math.max(0, slow - rawDt * 0.3);
+        if (slow > 1.5) {
+          dpr = Math.max(1, dpr - 0.5);
+          slow = 0;
+        }
+      }
+      const cw = Math.round(W * dpr);
+      const ch = Math.round(H * dpr);
+      if (cv.width !== cw || cv.height !== ch) {
+        cv.width = cw;
+        cv.height = ch;
+        cv.dataset.dpr = String(dpr);
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const st = e.state();
-      const pulse = st.t > 0 ? Math.pow(1 - st.beatPhase, 3) : 0;
+      // the smoothed beat clock: steps with the frame, eases toward the audio clock (a big gap snaps)
+      if (st.t <= 0) tS = st.t;
+      else if (tS < 0 || Math.abs(st.t - tS) > 0.12) tS = st.t;
+      else tS += dt + (st.t - tS - dt) * Math.min(1, dt * 8);
+      const phaseS = st.t > 0 ? (((st.beatPhase + (tS - st.t) / beatS) % 1) + 1) % 1 : 0;
+      const pulse = st.t > 0 ? Math.pow(1 - phaseS, 3) : 0;
       const wide = W > H;
 
-      // --- move
+      if (T) T.push(['move', performance.now()]);
+      // --- move (the input eases in and out, so a key or a drag never jerks the kart)
       const curve = curveAt(course, z);
       const k = input.current;
       const keyIn = (k.keys.r ? 1 : 0) - (k.keys.l ? 1 : 0);
       const inp = keyIn || k.value || k.tilt;
+      inpS += (inp - inpS) * (1 - Math.exp(-dt / 0.07));
       k.idle = Math.abs(inp) > 0.15 || k.drag ? 0 : k.idle + dt;
-      x = steer({ x, input: inp, dt, speed: 1 + boost, curve, idle: k.idle });
+      x = steer({ x, input: inpS, dt, speed: 1 + boost, curve, idle: k.idle });
       if (!k.drag && !keyIn) k.value *= Math.pow(0.02, dt);
       boost = Math.max(0, boost - dt * 0.9);
       const lastZ = z;
-      // the course always runs at SPEED (the rows are placed by time at this speed, so they reach the kart exactly on
-      // their bar line); a boost is only seen and heard — the kart surges forward on screen, more speed lines, a wider
-      // view — never a change of z's pace that would shift the beat
+      // the course always runs at SPEED (rows are placed by time at this speed, so they reach the kart on their beat);
+      // a boost is only seen and heard — the kart surges forward on screen, more speed lines — never a change of pace
       z += SPEED * dt;
       hum.current?.set(1 + boost);
 
-      // --- rows: one every `perRow` bars, each arriving on its bar line
-      const barPos = st.bar + st.barPhase;
-      if (nextBar == null) nextBar = Math.ceil(barPos + (LEAD + 0.4) / barS);
-      while (st.t > 0 && toBar(nextBar, st.bar, st.barPhase, barS) < LEAD) {
-        const ahead = Math.max(0.6, toBar(nextBar, st.bar, st.barPhase, barS));
+      if (T) T.push(['rows', performance.now()]);
+      // --- rows: one at a time. The first on a bar line after the lead; then each next row reaches the kart right when
+      // the voice just picked ends (the beat after it), so a pick plays at once and nobody talks over anyone
+      if (st.t > 0 && nextAt == null && !waitFor && !rows.some((r) => !r.done)) nextAt = barLineAfter(st, st.t + LEAD + 0.4) - ARRIVE_EARLY;
+      if (waitFor) {
+        const laid = e.lastLaid();
+        if (laid && laid.who === waitFor.who && laid.start >= waitFor.at - 0.5) {
+          // on the beat line the next voice will start on (the engine enters on the next beat at or after `next`)
+          nextAt = beatLineAfter(st, Math.max(laid.next, st.t + MIN_AHEAD)) - ARRIVE_EARLY;
+          waitFor = null;
+        } else if (e.skipped(waitFor.who) || st.t - waitFor.at > 6) {
+          nextAt = barLineAfter(st, st.t + MIN_AHEAD) - ARRIVE_EARLY;
+          waitFor = null;
+        }
+      }
+      if (nextAt != null && st.t > 0 && nextAt - st.t <= LEAD) {
+        const ahead = Math.max(0.6, nextAt - st.t);
         const who = chooseRow(singers.length, heardSet, cursor, rand);
         cursor = (cursor + who.length) % Math.max(1, singers.length);
-        rows.push(makeRow(z + SPEED * ahead, who));
-        nextBar += perRow;
+        rows.push(makeRow(z + SPEED * ahead, who, slotXs(who.length, rand)));
+        nextAt = null;
       }
       for (const row of rows) {
+        if (row.done) continue;
         if (row.z - z < SPEED * (LEAD + 0.6)) for (const w of row.lanes) if (w != null) e.warm(w);
         if (!rowReached(row, z)) continue;
         row.done = true;
-        const { lane, off } = laneOf(row, x);
-        const who = row.lanes[lane];
-        if (who == null) continue;
+        // round 3: caught only near a kororin — a sloppy steer between them misses (they come back in a later row)
+        const { lane, off } = catchOf(row, x);
+        const who = lane >= 0 ? row.lanes[lane] : null;
+        if (who == null) {
+          nextAt = barLineAfter(st, st.t + MIN_AHEAD) - ARRIVE_EARLY;
+          playRaceSfx('gate');
+          setCallout({ text: 'おしい！', k: now });
+          continue;
+        }
         row.picked = lane;
         e.enqueue(who);
+        waitFor = { who, at: st.t };
         picked.push(who);
         if (!heardSet.has(who)) {
           heardSet.add(who);
@@ -336,22 +550,25 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         if (just) boost = Math.max(boost, 0.28);
         playRaceSfx(just ? 'just' : 'pickup');
         buzz(just ? 'cheer' : 'tap');
+        lastPick = now;
         setCallout({ text: just ? 'ジャスト！' : singers[who]?.name ?? '', k: now });
-        burst(kartX, H * (wide ? 0.66 : 0.72), just ? 46 : 28, just);
+        burst(kartX, H * (wide ? 0.66 : 0.72), just ? 40 : 24, just);
       }
-      rows = rows.filter((r) => !r.done || r.z > z - SEG_LEN * 3);
-      // the row coming up in the HUD (faces + names; which lane the kart is in)
-      const coming = rows.find((r) => !r.done && r.z - z < SPEED * 2.8);
-      const pv = coming ? `${coming.lanes.join(',')}|${laneOf(coming, x).lane}` : '';
+      if (rows.length > 4) rows = rows.filter((r) => !r.done || r.z > z - SEG_LEN * 3);
+      // the row coming up in the HUD (faces + names; which lane the kart is in) — React only when it changes
+      let coming: Row | undefined;
+      for (const r of rows) if (!r.done && r.z - z < SPEED * 2.8) { coming = r; break; }
+      const comingLane = coming ? catchOf(coming, x).lane : -1;
+      const pv = coming ? `${coming.z}|${comingLane}` : '';
       if (pv !== lastPreview) {
         lastPreview = pv;
-        setPreview(coming ? { who: coming.lanes, lane: laneOf(coming, x).lane } : null);
+        setPreview(coming ? { who: coming.lanes, xs: coming.xs, lane: comingLane } : null);
       }
       // ring gates: passed on the beat = a flash, a chime and a little push
       for (let gz = Math.ceil(lastZ / SEG_LEN); gz * SEG_LEN <= z; gz++) {
         const seg = course[gz % course.length];
         if (!seg.gate) continue;
-        const hit = onBeat(st.beatPhase);
+        const hit = onBeat(phaseS);
         gateFlash.set(gz % course.length, hit ? 1 : 0.35);
         playRaceSfx(hit ? 'gateBeat' : 'gate');
         if (hit) {
@@ -364,101 +581,91 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         if (nv <= 0) gateFlash.delete(key);
         else gateFlash.set(key, nv);
       }
-      if (heardSet.size >= singers.length && st.active < 0 && st.next < 0) {
+      if (heardSet.size >= singers.length && st.active < 0 && st.next < 0 && !waitFor) {
         hum.current?.stop();
         hum.current = null;
         setOrder(picked.slice());
         setPhase('end');
+        cancelAnimationFrame(raf);
         return;
       }
       if (st.active !== lastActive) {
         lastActive = st.active;
         setOnMic(st.active);
+        if (holo && holo.out == null) holo.out = now;
+        if (st.active >= 0) holo = { who: st.active, t0: now, out: null };
       }
 
+      if (T) T.push(['cam', performance.now()]);
+      // --- the camera: follows the kart sideways on a critically damped spring (no snapping)
+      const follow = camFollow(W, H);
+      const camT = x * follow;
+      const om = 14;
+      camV += (-om * om * (camS - camT) - 2 * om * camV) * dt;
+      camS += camV * dt;
+
+      if (T) T.push(['draw', performance.now()]);
       // --- draw
-      const horizon = H * (wide ? 0.42 : 0.4) + boost * H * 0.035;
-      g.fillStyle = '#1a0f33';
-      g.fillRect(0, 0, W, H);
-      if (sky) {
-        let sh = horizon + H * 0.14;
-        let sw = (sky.naturalWidth / sky.naturalHeight) * sh * 1.15;
-        // wide screens: one sky as wide as the screen, scaled evenly (its lower part goes under the ground)
-        if (sw < W * 1.25) {
-          sh *= (W * 1.25) / sw;
-          sw = W * 1.25;
-        }
-        const off = ((-(z / SEG_LEN) * curve * 0.6) % sw + sw) % sw;
-        for (let sx = -off - sw; sx < W + sw; sx += sw) g.drawImage(sky, sx + (W - sw) / 2, 0, sw, sh);
+      const { horizonBase, kw } = layoutOf(W, H);
+      const horizon = horizonBase + boost * H * 0.035;
+      // (no full-screen clear: the sky covers down past the horizon, the ground the rest — one less screenful to paint)
+      if (!sky) {
+        g.fillStyle = '#1a0f33';
+        g.fillRect(0, 0, W, H);
       }
-      const grd = g.createLinearGradient(0, horizon, 0, H);
-      grd.addColorStop(0, 'rgba(58,31,94,0)');
-      grd.addColorStop(0.12, '#2c1748');
-      grd.addColorStop(1, '#0d0617');
-      g.fillStyle = grd;
+      // the sky: one seamless panorama (the picture and its mirror side by side), blitted at whole device pixels
+      if (sky && !dbg.includes('nosky')) {
+        const pano = cache.sky(sky, W, H, horizonBase, dpr);
+        const per = pano.width / dpr;
+        const off = ((((z / SEG_LEN) * curve * -0.6 + camS * -60) % per) + per) % per;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        const y0 = Math.round(boost * H * 0.035 * dpr * 0.5);
+        for (let sx = -off; sx < W; sx += per) g.drawImage(pano, Math.round(sx * dpr), y0);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      g.fillStyle = cache.ground(g, horizonBase, H);
       g.fillRect(0, horizon, W, H - horizon);
 
-      const follow = camFollow(W, H);
-      const segs = project(course, z, x * follow, W, H, horizon);
-      const { pairs, hidden } = visiblePairs(segs, H);
-      drawRecordRoad(g, pairs, z, now, pulse, mode.colour, gateFlash);
-      // the trail: a line of light in that singer's colour from the kart to the kororin in the lane you are in
-      const aim = rows.find((r) => !r.done && r.z - z < SPEED * 2.8);
-      if (aim) {
-        const { lane } = laneOf(aim, x);
-        const who = aim.lanes[lane];
-        if (who != null) {
-          const rn = Math.floor((aim.z - z) / SEG_LEN);
-          const col = SINGER_COLOURS[who % SINGER_COLOURS.length];
-          g.save();
-          g.globalCompositeOperation = 'lighter';
-          for (let n = 3; n < rn; n += 2) {
-            const s = segs[n];
-            if (!s || hidden.has(n)) continue;
-            const t = (n - 3) / Math.max(1, rn - 3);
-            const lx = x + (aim.xs[lane] - x) * t;
-            const flow = 0.5 + 0.5 * Math.sin(n * 0.7 - now / 90);
-            g.fillStyle = tint(col, (0.25 + flow * 0.35) * (1 - t * 0.4));
-            g.beginPath();
-            g.ellipse(s.x + s.w * lx, s.y, Math.max(2, s.w * 0.08), Math.max(1, s.w * 0.02), 0, 0, Math.PI * 2);
-            g.fill();
-          }
-          g.restore();
-        }
-      }
+      const segs = project(course, z, camS, W, H, horizon);
+      const { runs, hidden } = visibleRuns(segs, H);
+      if (!dbg.includes('noroad')) drawRecordRoad(g, runs, z, now, pulse, mode.colour, gateFlash);
 
+      if (T) T.push(['koro', performance.now()]);
       // kororins in their rows (far → near), with a glowing marker far away and their names early
-      const live = rows.filter((r) => !r.done && r.z > z - SEG_LEN && r.z - z < DRAW * SEG_LEN).sort((p, q) => q.z - p.z);
-      for (const row of live) {
+      for (let ri = rows.length - 1; ri >= 0; ri--) {
+        const row = rows[ri];
+        if (row.done || row.z <= z - SEG_LEN || row.z - z >= DRAW * SEG_LEN) continue;
         const n = Math.floor((row.z - z) / SEG_LEN);
         const s = segs[Math.max(0, Math.min(segs.length - 1, n))];
         if (!s || hidden.has(s.n)) continue;
-        const myLane = laneOf(row, x).lane;
-        row.lanes.forEach((who, li) => {
-          if (who == null) return;
-          const size = Math.max(22, s.w * 0.4);
+        const myLane = catchOf(row, x).lane;
+        const near = row.z - z < SPEED * 1.6;
+        // appear softly (a row that had to come in closer than the horizon fades in instead of popping)
+        const fadeIn = Math.min(1, (DRAW - n) / 12);
+        g.globalAlpha = fadeIn;
+        for (let li = 0; li < row.lanes.length; li++) {
+          const who = row.lanes[li];
+          if (who == null) continue;
+          // round 3: the road is half as wide again, so a kororin is a smaller share of it (gaps between them)
+          const size = Math.max(22, Math.min(s.w * 0.27, layoutOf(W, H).kw * 0.6));
           const bob = Math.sin((now / 1000) * 6 + who) * size * 0.05 + (st.beat % 2 === li % 2 ? pulse * size * 0.12 : 0);
           const px = s.x + s.w * row.xs[li];
           const py = s.y - size - bob;
-          const near = row.z - z < SPEED * 1.6;
           const chosen = near && li === myLane;
-          // the glow pad on the record
-          g.save();
           g.globalCompositeOperation = 'lighter';
-          g.fillStyle = tint(mode.colour, chosen ? 0.55 : 0.28);
+          g.fillStyle = chosen ? cache.tint(mode.colour, 0.55) : cache.tint(mode.colour, 0.28);
           g.beginPath();
           g.ellipse(px, s.y, size * 0.55, size * 0.13, 0, 0, Math.PI * 2);
           g.fill();
-          g.restore();
-          // far away: a light beam and a diamond marker so the row is seen early
+          g.globalCompositeOperation = 'source-over';
           if (size < 60) {
-            // (no gradients or shadow blur per kororin: plain stacked shapes stay fast on big screens)
-            g.fillStyle = tint(mode.colour, 0.16);
+            // far away: a light beam and a diamond marker so the row is seen early
+            g.fillStyle = cache.tint(mode.colour, 0.16);
             g.fillRect(px - size * 0.11, py - size * 2.2, size * 0.22, size * 3.2);
-            g.fillStyle = tint(mode.colour, 0.3);
+            g.fillStyle = cache.tint(mode.colour, 0.3);
             g.fillRect(px - size * 0.04, py - size * 1.6, size * 0.08, size * 2.6);
             const d = Math.max(5, size * 0.18) * (1 + pulse * 0.25);
-            g.fillStyle = tint(mode.colour, 0.45);
+            g.fillStyle = cache.tint(mode.colour, 0.45);
             g.beginPath();
             g.arc(px, py - size * 0.55 - d, d * 1.7, 0, Math.PI * 2);
             g.fill();
@@ -471,9 +678,8 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
             g.closePath();
             g.fill();
           }
-          const im = figures.current.get(who);
           if (chosen) {
-            g.strokeStyle = tint(mode.colour, 0.45);
+            g.strokeStyle = cache.tint(mode.colour, 0.45);
             g.lineWidth = Math.max(5, size * 0.14);
             g.beginPath();
             g.arc(px, py + size / 2, size * 0.62, 0, Math.PI * 2);
@@ -484,7 +690,8 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
             g.arc(px, py + size / 2, size * 0.6, 0, Math.PI * 2);
             g.stroke();
           }
-          if (im && im.complete && im.naturalWidth) g.drawImage(im, px - size / 2, py, size, size);
+          const sprite = cache.figure(who, figures.current.get(who));
+          if (sprite) g.drawImage(sprite, px - size / 2, py, size, size);
           else {
             g.fillStyle = '#ffd7ef';
             g.beginPath();
@@ -492,92 +699,151 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
             g.fill();
           }
           if (size > 26) {
-            const fs = Math.max(10, Math.min(15, size * 0.2));
-            const name = singers[who]?.name ?? '';
-            g.font = `bold ${fs}px ${MAGIC_ROUND}`;
-            g.textAlign = 'center';
-            const tw = g.measureText(name).width + fs;
-            g.fillStyle = 'rgba(10,6,18,.62)';
-            g.beginPath();
-            g.roundRect(px - tw / 2, py - fs * 1.75, tw, fs * 1.45, fs * 0.7);
-            g.fill();
-            g.fillStyle = chosen ? mode.colour : '#fff';
-            g.fillText(name, px, py - fs * 0.62);
+            const fs = Math.round(Math.max(10, Math.min(15, size * 0.2)));
+            const tag = cache.tag(singers[who]?.name ?? '', fs, chosen ? mode.colour : '#fff', dprMax);
+            g.drawImage(tag, px - tag.width / dprMax / 2, py - fs * 1.75, tag.width / dprMax, tag.height / dprMax);
           }
-        });
+        }
+        g.globalAlpha = 1;
       }
-      // speed lines (more with a boost)
-      g.strokeStyle = `rgba(255,255,255,${0.18 + boost * 0.6})`;
+      // speed lines (more with a boost) — one path, one stroke
+      g.strokeStyle = `rgba(255,255,255,${(0.18 + boost * 0.6).toFixed(3)})`;
       g.lineWidth = 2;
+      g.beginPath();
       const lines = 10 + Math.round(boost * 30);
       for (let s = 0; s < lines; s++) {
         const side = s % 2 ? 1 : -1;
         const t = ((now / (380 - boost * 160) + s * 0.37) % 1) ** 2;
         const sx = W / 2 + side * (W * 0.12 + t * W * 0.5);
         const sy = horizon + t * (H - horizon);
-        g.beginPath();
         g.moveTo(sx, sy);
         g.lineTo(sx + side * t * 40, sy + t * 60);
-        g.stroke();
       }
-      // the kart + the rider (their back view), bobbing on the beat; sideways it moves on screen (the camera follows less)
-      const kw = wide ? Math.min(W * 0.24, H * 0.3) : Math.min(W * 0.46, H * 0.3);
+      g.stroke();
+      if (T) T.push(['holo', performance.now()]);
+      // the hologram (client 2026-12-07: 「ホログラムみたいに」): the one on the mic projected in the sky over the road
+      // ahead — a cone of light from the road's far end, their chibi in light with scanlines, materialising in a sweep,
+      // floating, bobbing with their voice's level, flickering a little at first, dissolving in slices at the end
+      if (holo) {
+        const outAge = holo.out == null ? 0 : (now - holo.out) / 1000;
+        if (outAge > 0.45) holo = null;
+      }
+      if (holo && !dbg.includes('noholo')) {
+        const p = singers[holo.who];
+        const src = p?.chibi ?? p?.figure ?? '';
+        const { holoH: hh, holoBottom: bottom } = layoutOf(W, H);
+        const sprite = hh > 56 ? cache.holo(src, chibis.current.get(holo.who), mode.colour, hh * dprMax) : null;
+        if (sprite) {
+          const age = (now - holo.t0) / 1000;
+          const appear = Math.min(1, age / 0.35);
+          const dissolve = holo.out == null ? 1 : Math.max(0, 1 - (now - holo.out) / 400);
+          lvS += (e.voiceLevel() - lvS) * Math.min(1, dt * 12);
+          const sh = hh;
+          const sw = (sprite.width / sprite.height) * sh;
+          const cx = W / 2;
+          const float = Math.sin(now / 700) * sh * 0.02;
+          const by = bottom - sh + float - lvS * sh * 0.03;
+          let alpha = dissolve;
+          if (!calm) alpha *= age < 0.45 ? (Math.random() > 0.25 ? 1 : 0.45) : 0.9 + 0.1 * Math.sin(now / 41);
+          g.globalCompositeOperation = 'lighter';
+          // the cone of light from the far road up to the figure
+          g.globalAlpha = 0.55 * alpha * appear;
+          g.drawImage(cache.beam(mode.colour), cx - sw * 0.62, by + sh * 0.35, sw * 1.24, horizon - (by + sh * 0.35) + 2);
+          // the figure: revealed from the bottom up in a bright sweep, bobbing with the voice (drawn normally so it keeps
+          // its shape on a bright sky; a light additive pass on top gives the glow)
+          g.globalCompositeOperation = 'source-over';
+          g.globalAlpha = alpha * 0.88;
+          const reveal = appear;
+          const sy = by + sh * (1 - reveal);
+          const stretch = 1 + lvS * 0.05;
+          const dh = sh * stretch;
+          if (dissolve < 1) {
+            const slices = 8;
+            for (let k = 0; k < slices; k++) {
+              const off = (Math.sin(k * 12.9898 + now / 60) * 0.5) * sw * 0.12 * (1 - dissolve);
+              const srcY = (sprite.height / slices) * k;
+              g.drawImage(sprite, 0, srcY, sprite.width, sprite.height / slices, cx - sw / 2 + off, by - (dh - sh) + (dh / slices) * k, sw, dh / slices);
+            }
+          } else {
+            const cut = sprite.height * (1 - reveal);
+            g.drawImage(sprite, 0, cut, sprite.width, sprite.height - cut, cx - sw / 2, sy - (dh - sh), sw, (dh * (sprite.height - cut)) / sprite.height);
+            g.globalCompositeOperation = 'lighter';
+            g.globalAlpha = alpha * 0.22;
+            g.drawImage(sprite, 0, cut, sprite.width, sprite.height - cut, cx - sw / 2, sy - (dh - sh), sw, (dh * (sprite.height - cut)) / sprite.height);
+          }
+          if (reveal < 1) {
+            g.globalAlpha = 0.9;
+            g.fillStyle = 'rgba(190,250,255,.9)';
+            g.fillRect(cx - sw * 0.55, sy - 1, sw * 1.1, 2);
+          }
+          g.globalCompositeOperation = 'source-over';
+          // the name under the figure
+          g.globalAlpha = alpha * appear;
+          const tag = cache.tag(p?.name ?? '', 13, '#c8fbff', dprMax);
+          g.drawImage(tag, cx - tag.width / dprMax / 2, bottom - tag.height / dprMax + 2, tag.width / dprMax, tag.height / dprMax);
+          g.globalAlpha = 1;
+        }
+      }
+      if (T) T.push(['kart', performance.now()]);
+      // the kart with its rider SITTING in it (one sprite: kart → rider → the cockpit's front over their hips), bobbing
+      // on the beat and leaning with the steering together; sideways it moves on screen (the camera follows less)
       const shakeX = shake > 0 ? Math.sin(now / 18) * shake * 10 : 0;
       shake = Math.max(0, shake - dt);
-      // the road's half-width where the kart's wheels touch it (not the giant segment under the camera), so the kart
-      // sits on its lane at every screen shape
+      // the road's half-width where the kart's wheels touch it, so the kart sits on its lane at every screen shape
       const contact = H - Math.max(8, H * 0.02) - kw * 0.32;
       let roadW = W * 0.4;
       for (const sg of segs) if (sg.y <= contact) { roadW = sg.w; break; }
-      const kx = W / 2 + shakeX + x * (1 - follow) * roadW + inp * 6;
+      const kx = W / 2 + shakeX + (x - camS) * roadW + inpS * 6;
       kartX = kx;
-      const ky = H - kw * 0.82 - Math.max(8, H * 0.02) - pulse * 4 - boost * kw * 0.35;
-      const lean = -inp * 0.08 - curve * 0.01;
-      // the kart's shadow on the vinyl
+      const ky = H - kw * 0.9 - pulse * 4 - boost * kw * 0.3;
+      const lean = -inpS * 0.08 - curve * 0.01;
       g.fillStyle = 'rgba(0,0,0,.45)';
       g.beginPath();
-      g.ellipse(kx, ky + kw * 0.48, kw * 0.42, kw * 0.07, 0, 0, Math.PI * 2);
+      g.ellipse(kx, ky + kw * 0.98, kw * 0.42, kw * 0.07, 0, 0, Math.PI * 2);
       g.fill();
+      const ride = kartC ? cache.ride(kartC, riderC, kw, dprMax, mode.colour) : null;
       g.save();
-      g.translate(kx, ky + kw * 0.5);
+      g.translate(kx, ky + kw);
       g.rotate(lean);
-      if (rider && rider.naturalWidth) {
-        const rw = kw * 0.5;
-        const rh = (rider.naturalHeight / rider.naturalWidth) * rw;
-        const vis = Math.min(rh, rw * 1.05);
-        g.filter = backFilter(back) || 'none';
-        g.drawImage(rider, 0, 0, rider.naturalWidth, rider.naturalHeight * (vis / rh), -rw / 2, kw * 0.06 - vis + pulse * 3, rw, vis);
-        g.filter = 'none';
+      if (ride) g.drawImage(ride.canvas, -kw / 2 - ride.pad, -kw - ride.top - ride.pad, kw + ride.pad * 2, kw + ride.top + ride.pad * 2);
+      else {
+        g.translate(0, -kw * 0.5);
+        drawCodeKart(g, kw, mode.colour);
       }
-      if (kartC) g.drawImage(kartC, -kw / 2, -kw * 0.5, kw, kw);
-      else drawCodeKart(g, kw, mode.colour);
       g.restore();
+      if (T) T.push(['spark', performance.now()]);
       // sparkles: spinning 4-point stars, additive
-      g.save();
-      g.globalCompositeOperation = 'lighter';
-      for (let s = sparks.length - 1; s >= 0; s--) {
-        const p = sparks[s];
-        p.life -= dt;
-        if (p.life <= 0) {
-          sparks.splice(s, 1);
-          continue;
+      if (sparks.length) {
+        g.globalCompositeOperation = 'lighter';
+        for (let s = sparks.length - 1; s >= 0; s--) {
+          const p = sparks[s];
+          p.life -= dt;
+          if (p.life <= 0) {
+            sparks.splice(s, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 380 * dt;
+          p.vx *= Math.pow(0.4, dt);
+          p.rot += dt * 6;
+          const f = p.life / p.max;
+          g.globalAlpha = Math.min(1, f * 1.6);
+          star(g, p.x, p.y, p.size * (0.4 + f * 0.6), p.rot, p.hue);
         }
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 380 * dt;
-        p.vx *= Math.pow(0.4, dt);
-        p.rot += dt * 6;
-        const f = p.life / p.max;
-        g.globalAlpha = Math.min(1, f * 1.6);
-        star(g, p.x, p.y, p.size * (0.4 + f * 0.6), p.rot, p.hue);
+        g.globalCompositeOperation = 'source-over';
+        g.globalAlpha = 1;
       }
-      g.restore();
-      g.globalAlpha = 1;
-      raf = requestAnimationFrame(frame);
+      void lastPick;
+      if (T) {
+        T.push(['end', performance.now()]);
+        const tot = T[T.length - 1][1] - T[0][1];
+        if (tot > 12) (window as unknown as { __slow?: unknown[] }).__slow?.push({ tot: +tot.toFixed(1), parts: T.slice(1).map((m, i) => `${T[i][0]}=${(m[1] - T[i][1]).toFixed(1)}`).join(' ') });
+      }
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [phase, course, singers, sky, kartC, rider, back, mode, seed]);
+  }, [phase, course, singers, sky, kartC, riderC, mode, seed]);
 
   // keys: ← → steer, Esc leaves, Space / Enter starts
   useEffect(() => {
@@ -618,7 +884,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
   };
   const again = () => {
     engine.current?.stop();
-    const e = new CypherEngine(mode, singers.map((p) => ({ id: p.id, name: p.name, url: voiceOf(p)?.url ?? null })), { manual: true });
+    const e = new CypherEngine(mode, singers.map((p) => ({ id: p.id, name: p.name, url: voiceOf(p)?.url ?? null })), { manual: true, speed: raceSpeed(mode) });
     engine.current = e;
     setHeard(0);
     setOnMic(-1);
@@ -652,16 +918,15 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
 
   if (!mounted) return null;
   const mic = onMic >= 0 ? singers[onMic] : null;
-  const laneLabel = ['ひだり', 'まんなか', 'みぎ'];
   return createPortal(
     <div className="fixed inset-0 z-[1002] overflow-hidden bg-[#0b0612] text-white select-none" style={{ fontFamily: MAGIC_ROUND, touchAction: 'none' }} data-testid="race" data-phase={phase}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 5 }}>
-        <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/40 px-4 text-sm font-bold backdrop-blur" data-testid="race-back">
+        <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/55 px-4 text-sm font-bold" data-testid="race-back">
           ←
         </button>
-        <div className="rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(mode.colour, 0.7), background: tint(mode.colour, 0.2), fontFamily: MAGIC_SERIF }}>
+        <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(mode.colour, 0.7), background: tint(mode.colour, 0.2), fontFamily: MAGIC_SERIF }}>
           RECORD RACE ・ {mode.label}
         </div>
         <div className="flex items-center gap-2">
@@ -680,7 +945,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
         >
           <div data-testid="race-mic">
             {mic ? (
-              <div className="inline-block rounded-2xl bg-black/45 px-4 py-1.5 backdrop-blur-sm">
+              <div className="inline-block rounded-2xl bg-black/60 px-4 py-1.5">
                 <div className="text-[clamp(13px,3.6vw,19px)] font-black tracking-wider" style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}` }}>
                   ON MIC ・ {mic.name}
                   {engine.current && <span className="ml-2 rounded-full border px-2 py-0.5 text-[0.65em]" style={{ borderColor: tint(mode.colour, 0.7) }}>{PRESET_LABEL[engine.current.voices[onMic]]}</span>}
@@ -691,10 +956,11 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
             )}
           </div>
           {preview && (
-            <div className={`flex gap-1.5 rounded-2xl bg-black/40 p-1.5 backdrop-blur-sm ${side ? 'flex-col' : 'items-stretch'}`} data-testid="race-preview">
+            <div className={`flex gap-1.5 rounded-2xl bg-black/60 p-1.5 ${side ? 'flex-col' : 'items-stretch'}`} data-testid="race-preview">
               {preview.who.map((who, li) => {
                 const p = who == null ? null : singers[who];
-                const lane = preview.who.length === 3 ? laneLabel[li] : preview.who.length === 2 ? laneLabel[li * 2] : laneLabel[1];
+                const px = preview.xs[li] ?? 0;
+                const lane = px < -0.5 ? 'ひだり' : px < -0.18 ? 'ひだり寄り' : px <= 0.18 ? 'まんなか' : px <= 0.5 ? 'みぎ寄り' : 'みぎ';
                 const on = li === preview.lane;
                 return (
                   <div key={li} className={side ? "flex w-[150px] flex-row items-center gap-1.5 rounded-xl px-1.5 py-1 text-left" : "flex w-[clamp(74px,22vw,110px)] flex-col items-center rounded-xl px-1 py-1"} style={{ background: on ? tint(mode.colour, 0.35) : 'rgba(255,255,255,.06)', boxShadow: on ? `0 0 0 2px ${mode.colour}` : undefined }}>
@@ -715,7 +981,7 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
           {callout.text}
         </div>
       )}
-      <style>{`@keyframes raceCallout{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-18px) scale(1)}}`}</style>
+      <style>{`body[data-race-cover] > *:not([data-testid=race]){visibility:hidden!important}@keyframes raceCallout{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-18px) scale(1)}}`}</style>
 
       {phase === 'load' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" data-testid="race-load">
@@ -729,9 +995,9 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
             RECORD RACE
           </div>
           <div className="text-sm text-white/85">
-            コロリンが3人ずつ並んでやってくるよ
+            コロリンが3人ずつ、すきまをあけて並んでやってくるよ
             <br />
-            聴きたいコロリンのレーンに入ると、ビートにのって歌うよ
+            聴きたいコロリンにぶつかると、ビートにのって歌うよ（すきまに入るとおしい！）
           </div>
           <div className="text-xs text-white/60">左右にスワイプ（パソコンは ← →）でハンドル・ど真ん中で取ると「ジャスト」</div>
           <button type="button" onClick={go} className="min-h-[52px] w-full max-w-[300px] rounded-full text-lg font-black" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="race-go">
@@ -775,185 +1041,4 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     </div>,
     document.body,
   );
-}
-
-/** a 4-point star */
-function star(g: CanvasRenderingContext2D, x: number, y: number, r: number, rot: number, colour: string) {
-  g.save();
-  g.translate(x, y);
-  g.rotate(rot);
-  g.fillStyle = colour;
-  g.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const rr = i % 2 === 0 ? r : r * 0.28;
-    g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-  }
-  g.closePath();
-  g.fill();
-  g.globalAlpha *= 0.35;
-  g.beginPath();
-  g.arc(0, 0, r * 0.6, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-}
-
-/**
- * The road pieces that can be seen, far → near: going near → far, a piece is kept only where it rises above everything
- * nearer (a hill's crest hides what is behind it), so the pieces never overlap and each layer can be one path.
- * `hidden` are the segments behind a crest (their kororins are not drawn).
- */
-function visiblePairs(segs: Projected[], H: number): { pairs: [Projected, Projected][]; hidden: Set<number> } {
-  const pairs: [Projected, Projected][] = [];
-  const hidden = new Set<number>();
-  let maxY = H;
-  for (let n = 0; n < segs.length - 1; n++) {
-    const a = segs[n];
-    const b = segs[n + 1];
-    if (b.y >= maxY || b.y >= a.y) {
-      if (a.y >= maxY) hidden.add(a.n);
-      continue;
-    }
-    pairs.push([a.y > maxY ? { ...a, y: maxY } : a, b]);
-    maxY = b.y;
-  }
-  return { pairs: pairs.reverse(), hidden };
-}
-
-/** add one road quad (near edge a, far edge b) at lateral offset f (road half-widths) and half-width hw to the path */
-function quadPath(g: CanvasRenderingContext2D, a: Projected, b: Projected, f: number, hw: number) {
-  g.moveTo(a.x + a.w * (f - hw), a.y);
-  g.lineTo(b.x + b.w * (f - hw), b.y - 1);
-  g.lineTo(b.x + b.w * (f + hw), b.y - 1);
-  g.lineTo(a.x + a.w * (f + hw), a.y);
-  g.closePath();
-}
-
-/** the grooves: fine lines across the record's surface (denser near the rim, like a real record) */
-const GROOVES = [-0.95, -0.88, -0.8, -0.71, -0.6, -0.48, -0.36, -0.22, -0.1, 0.1, 0.22, 0.36, 0.48, 0.6, 0.71, 0.8, 0.88, 0.95];
-
-/**
- * The road as a record: label-coloured rims with a white edge, black vinyl, fine grooves (one path per tone: cheap),
- * a glossy highlight that slides across with the motion, record labels on the road, Saturn-ring gates that flash.
- * Each group is ONE path filled once, so it stays fast on mid phones.
- */
-function drawRecordRoad(g: CanvasRenderingContext2D, pairs: [Projected, Projected][], z: number, now: number, pulse: number, colour: string, flash: Map<number, number>) {
-  // the rim: label colour with a thin white edge
-  g.beginPath();
-  for (const [a, b] of pairs) quadPath(g, a, b, 0, 1.12);
-  g.fillStyle = colour;
-  g.fill();
-  g.beginPath();
-  for (const [a, b] of pairs) {
-    quadPath(g, a, b, -1.09, 0.012);
-    quadPath(g, a, b, 1.09, 0.012);
-  }
-  g.fillStyle = 'rgba(255,255,255,.85)';
-  g.fill();
-  // the vinyl
-  g.beginPath();
-  for (const [a, b] of pairs) quadPath(g, a, b, 0, 1.0);
-  g.fillStyle = '#100c15';
-  g.fill();
-  // grooves, two tones (only the nearer part: far away they blur into the vinyl)
-  const near = pairs.filter(([a]) => a.n < 80);
-  g.beginPath();
-  for (const [a, b] of near) for (let i = 0; i < GROOVES.length; i += 2) quadPath(g, a, b, GROOVES[i], 0.0045);
-  g.fillStyle = `rgba(200,190,225,${0.13 + pulse * 0.08})`;
-  g.fill();
-  g.beginPath();
-  for (const [a, b] of near) for (let i = 1; i < GROOVES.length; i += 2) quadPath(g, a, b, GROOVES[i], 0.003);
-  g.fillStyle = 'rgba(160,150,190,.09)';
-  g.fill();
-  // the glossy sheen: a wide soft band and a narrow bright one, sliding across with the motion
-  const s1 = Math.sin(z / 9000 + now / 2600) * 0.5;
-  const s2 = s1 + 0.32;
-  g.beginPath();
-  for (const [a, b] of pairs) quadPath(g, a, b, s1 + Math.sin(a.n * 0.05) * 0.06, 0.2);
-  g.fillStyle = 'rgba(255,255,255,.05)';
-  g.fill();
-  g.beginPath();
-  for (const [a, b] of near) quadPath(g, a, b, s2 + Math.sin(a.n * 0.05) * 0.06, 0.035);
-  g.fillStyle = 'rgba(255,255,255,.1)';
-  g.fill();
-  // label-coloured inner rings near the rims, and a faint centre ring
-  g.beginPath();
-  for (const [a, b] of pairs) {
-    quadPath(g, a, b, -0.97, 0.008);
-    quadPath(g, a, b, 0.97, 0.008);
-  }
-  g.fillStyle = tint(colour, 0.7);
-  g.fill();
-  g.beginPath();
-  for (const [a, b] of pairs) if ((a.seg.i >> 2) % 2 === 0) quadPath(g, a, b, 0, 0.006);
-  g.fillStyle = tint(colour, 0.5 + pulse * 0.3);
-  g.fill();
-  // record labels on the road, and Saturn-ring gates over it
-  for (const [a, b] of pairs) {
-    // (not right under the camera, where a label would fill the screen)
-    if (a.seg.label && a.n > 5) {
-      const ry = Math.min(a.w * 0.16, Math.max(2, (a.y - b.y) * 6));
-      g.fillStyle = colour;
-      g.globalAlpha = 0.9;
-      g.beginPath();
-      g.ellipse(a.x, a.y, a.w * 0.5, ry, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = tint(colour, 0.6);
-      g.beginPath();
-      g.ellipse(a.x, a.y, a.w * 0.34, ry * 0.68, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#100c15';
-      g.beginPath();
-      g.ellipse(a.x, a.y, a.w * 0.04, ry * 0.08 + 1, 0, 0, Math.PI * 2);
-      g.fill();
-      g.globalAlpha = 1;
-    }
-    if (a.seg.gate && a.n > 1) {
-      const f = flash.get(a.seg.i) ?? 0;
-      const lw = Math.max(2, a.w * 0.045);
-      const cy = a.y - a.w * 0.5;
-      g.save();
-      g.globalCompositeOperation = 'lighter';
-      // the glow: a wide soft stroke under the ring (brighter and wider when it flashes)
-      g.strokeStyle = tint(colour, 0.22 + f * 0.4);
-      g.lineWidth = lw * (3.2 + f * 3);
-      g.beginPath();
-      g.ellipse(a.x, cy, a.w * 1.22, a.w * 0.62, 0, 0, Math.PI * 2);
-      g.stroke();
-      g.strokeStyle = f > 0.5 ? '#ffffff' : tint(colour, 0.85);
-      g.lineWidth = lw * (1 + f * 0.8);
-      g.beginPath();
-      g.ellipse(a.x, cy, a.w * 1.22, a.w * 0.62, 0, 0, Math.PI * 2);
-      g.stroke();
-      g.globalAlpha = 0.45;
-      g.lineWidth = lw * 0.5;
-      g.beginPath();
-      g.ellipse(a.x, cy, a.w * 1.34, a.w * 0.7, 0, 0, Math.PI * 2);
-      g.stroke();
-      g.restore();
-    }
-  }
-}
-
-/** until the painted kart loads: a simple code kart (rounded body, record wheels) */
-function drawCodeKart(g: CanvasRenderingContext2D, kw: number, colour: string) {
-  const h = kw * 0.42;
-  g.fillStyle = '#111';
-  for (const s of [-1, 1]) {
-    g.beginPath();
-    g.arc(s * kw * 0.36, h * 0.15, kw * 0.12, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = colour;
-    g.beginPath();
-    g.arc(s * kw * 0.36, h * 0.15, kw * 0.035, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#111';
-  }
-  g.fillStyle = colour;
-  g.beginPath();
-  g.roundRect(-kw * 0.3, -h * 0.35, kw * 0.6, h * 0.55, kw * 0.08);
-  g.fill();
-  g.fillStyle = '#ff5f7a';
-  g.fillRect(-kw * 0.24, -h * 0.05, kw * 0.08, h * 0.08);
-  g.fillRect(kw * 0.16, -h * 0.05, kw * 0.08, h * 0.08);
 }
