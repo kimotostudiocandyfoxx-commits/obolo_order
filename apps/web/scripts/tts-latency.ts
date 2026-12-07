@@ -5,6 +5,7 @@
  * Run by .github/workflows/tts-latency.yml.
  */
 import { storyVoicePrompt } from '../../../packages/shared/src/storyVoice';
+import { BATI_FIXED_VOICES, BATI_VOICE_SPEED } from '../../../packages/shared/src/batiFixedVoice';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 const BRIEF = "Bati: a tiny newborn magical creature, the player's partner; a cheerful, innocent, childlike voice, bright and bouncy, curious about everything, kind";
@@ -27,12 +28,13 @@ async function gemini(model: string, text: string): Promise<{ ms: number; ok: bo
   return { ms: Date.now() - t0, ok: !!data, note: data ? `${sec.toFixed(1)}s of audio` : `status ${res.status}` };
 }
 
-async function fish(text: string): Promise<{ ms: number; ok: boolean; note: string }> {
+/** client 2026-12-07: {bati}'s fixed voice at its speed, as the chat asks for it — 'normal' (today) vs 'balanced' */
+async function fish(text: string, latency: 'normal' | 'balanced' = 'balanced'): Promise<{ ms: number; ok: boolean; note: string }> {
   const t0 = Date.now();
   const res = await fetch('https://api.fish.audio/v1/tts', {
     method: 'POST',
     headers: { authorization: `Bearer ${process.env.FISH_API_KEY}`, 'content-type': 'application/json', model: process.env.FISH_MODEL || 's2.1-pro' },
-    body: JSON.stringify({ text, reference_id: process.env.FISH_DEFAULT_VOICE_ID || undefined, format: 'mp3', latency: 'balanced' }),
+    body: JSON.stringify({ text, reference_id: BATI_FIXED_VOICES.moon, format: 'mp3', mp3_bitrate: 128, normalize: true, latency, prosody: { speed: BATI_VOICE_SPEED, volume: 0 } }),
   });
   const reader = res.body?.getReader();
   let first = 0;
@@ -48,7 +50,8 @@ async function fish(text: string): Promise<{ ms: number; ok: boolean; note: stri
 
 async function main() {
   const rows: string[] = ['| service | line | ms | result |', '|---|---|---|---|'];
-  for (const model of ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts']) {
+  // the Gemini voices only on request (TTS_GEMINI=1): {bati} speaks in Fish since M-R342
+  for (const model of process.env.TTS_GEMINI ? ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'] : []) {
     for (const [k, text] of LINES.entries()) {
       for (let n = 0; n < 2; n++) {
         const r = await gemini(model, text).catch((e) => ({ ms: 0, ok: false, note: String(e) }));
@@ -57,10 +60,12 @@ async function main() {
     }
   }
   if (process.env.FISH_API_KEY) {
-    for (const [k, text] of LINES.entries()) {
-      for (let n = 0; n < 2; n++) {
-        const r = await fish(text).catch((e) => ({ ms: 0, ok: false, note: String(e) }));
-        rows.push(`| fish | ${k + 1} | ${r.ms} | ${r.note} |`);
+    for (const latency of ['normal', 'balanced'] as const) {
+      for (const [k, text] of LINES.entries()) {
+        for (let n = 0; n < 2; n++) {
+          const r = await fish(text, latency).catch((e) => ({ ms: 0, ok: false, note: String(e) }));
+          rows.push(`| fish ${latency} | ${k + 1} | ${r.ms} | ${r.note} |`);
+        }
       }
     }
   }
