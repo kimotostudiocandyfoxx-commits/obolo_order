@@ -33,6 +33,8 @@ import { buzz } from '@/lib/player/haptics';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { SCREEN_KEYFRAMES, usePlaceAmbience, Warp, type WarpFrom } from './stage';
 import { GestureHint, useGestures } from './useGestures';
+import { CypherView } from './CypherView';
+import { MicGlyph } from './controls/MicGlyph';
 
 /**
  * Client 2026-12-06 (Saturn as good as Mars): a person's マイレコード. No screen, no frame (the client's rule) — their room
@@ -501,8 +503,10 @@ export function SaturnRecordPlace({
     };
   }, []);
   const [talking, setTalking] = useState(false);
-  usePlaceAmbience(STAGE.saturn.ambience, phase === 'in' && !talking);
-  const g = useGestures({ onClose: leave, onCheer: () => undefined }, { off: phase !== 'in' });
+  // client 2026-12-07 (サイファーモード): this person's kororins pass the mic round on a beat
+  const [cypher, setCypher] = useState(false);
+  usePlaceAmbience(STAGE.saturn.ambience, phase === 'in' && !talking && !cypher);
+  const g = useGestures({ onClose: leave, onCheer: () => undefined }, { off: phase !== 'in' || cypher });
   const name = recordName(person.name, mine);
   // client 2026-12-06 (パソコンの横長も): an ultrawide screen keeps マイレコード a centred stage
   const wide = useWideStage(personRoom('saturn', person.id, works[0] ?? null).src);
@@ -545,7 +549,28 @@ export function SaturnRecordPlace({
               <img src="/planets/icon-saturn.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${glow}` }} data-testid="where-chip" data-planet="saturn" />{" "}
               {name}
             </div>
+            <div className="flex-1" />
+            {works.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setCypher(true)}
+                className="pointer-events-auto flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold backdrop-blur-sm"
+                style={{ borderColor: tint(glow, 0.7), background: tint(glow, 0.22), boxShadow: `0 0 14px ${tint(glow, 0.4)}` }}
+                aria-label="サイファーモード"
+                data-testid="record-cypher"
+              >
+                <MicGlyph />
+                サイファー
+              </button>
+            )}
           </div>
+          {cypher && (
+            <CypherView
+              picture={personRoom('saturn', person.id, works[0] ?? null).src}
+              people={works.slice(0, 12).map((w) => ({ id: `${person.id}:${w.id}`, name: person.name, figure: person.figure, chibi: person.chibi ?? null, works: [w] }))}
+              onClose={() => setCypher(false)}
+            />
+          )}
           {g.hearts}
           <GestureHint id="saturn-record" text="タップで声・ドラッグで投げる・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />
         </>
