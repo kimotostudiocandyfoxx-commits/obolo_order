@@ -390,19 +390,19 @@ const PARTY_CSS = `
 .jpLights i:nth-child(3){right:18%;transform:rotate(10deg);background:linear-gradient(to bottom,#7fe3ff,transparent 85%)}
 .jpLights i:nth-child(4){right:-12vmax;transform:rotate(28deg);background:linear-gradient(to bottom,#b9ff7a,transparent 85%)}
 .jpLights[data-b="1"] i:nth-child(odd),.jpLights[data-b="3"] i:nth-child(even){opacity:.14}
-.jpThrone{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2vh);width:min(78vw,46vh,460px);aspect-ratio:1;transform:translateX(-50%);z-index:2}
-.jpThrone.jpWide{left:30%;width:min(40vw,62vh,520px)}
+.jpThrone{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16vh);width:min(74vw,42vh,440px);aspect-ratio:1;transform:translateX(-50%);z-index:2}
+.jpThrone.jpWide{left:30%;bottom:calc(env(safe-area-inset-bottom) + 2vh);width:min(40vw,62vh,520px)}
 .jpSeat{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .jpSeatFallback{border-radius:40% 40% 8% 8%;background:linear-gradient(#d9a43a,#7a4a14);inset:6% 16% 0 16%;width:auto;height:auto}
 .jpMe{position:absolute;left:31%;top:24%;width:38%;aspect-ratio:1/1.35}
 .jpMe img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-.jpRunner{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14vh);width:min(64vw,40vh,380px);margin-left:calc(min(64vw,40vh,380px) / -2);z-index:3;display:flex;align-items:flex-end;justify-content:center;will-change:transform}
+.jpRunner{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 4vh);width:min(56vw,32vh,340px);margin-left:calc(min(56vw,32vh,340px) / -2);z-index:3;display:flex;align-items:flex-end;justify-content:center;will-change:transform}
 .jpRunner.jpWide{left:62%;bottom:calc(env(safe-area-inset-bottom) + 10vh);width:min(34vw,50vh,420px);margin-left:calc(min(34vw,50vh,420px) / -2)}
-.jpMaker{position:relative;width:62%;aspect-ratio:1/1.3}
+.jpMaker{position:relative;width:86%;aspect-ratio:1/1.25}
 .jpMaker > img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .jpFlipX{transform:scaleX(-1)}
 .jpNoFace{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#d9a43a;color:#2a1a04;font-size:3rem;font-weight:900}
-.jpCard{position:absolute;left:50%;top:22%;width:58%;aspect-ratio:1;margin-left:-29%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,1.5,.5,1);transform:perspective(900px) rotateY(180deg)}
+.jpCard{position:absolute;left:50%;top:52%;width:44%;aspect-ratio:1;margin-left:-22%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,1.5,.5,1);transform:perspective(900px) rotateY(180deg)}
 .jpCard.jpTurn{transform:perspective(900px) rotateY(0deg) scale(1.12)}
 .jpBackFace,.jpFrontFace{position:absolute;inset:0;border-radius:6px;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:6px solid #d9a43a;box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .jpBackFace{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#6b3a14 0 10px,#7d4818 10px 20px)}

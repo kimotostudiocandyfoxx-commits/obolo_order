@@ -21,6 +21,10 @@ ITEMS = {
     "bfly-pink": ("bfly-pink.png", 384, True),
     "bfly-sky": ("bfly-sky.png", 384, True),
     "bfly-gold": ("bfly-gold.png", 384, True),
+    # 森の旅's forest floor and パーティー's stage (client 2026-12-07 after R55)
+    "floor-back": ("floor-back.jpg", 1536, False),
+    "party": ("party.jpg", 864, False),
+    "throne": ("throne.png", 768, True),
 }
 
 
@@ -71,4 +75,7 @@ def save(name: str, im: Image.Image, maxw: int, alpha: bool):
 
 for name, (src, maxw, alpha) in ITEMS.items():
     save(name, Image.open(SRC / src), maxw, alpha)
+# the roots: only their band (the cut's empty top is dropped, so the strip's height is the roots')
+ff = Image.open(SRC / "floor-front.png").convert("RGBA")
+save("floor-front", ff.crop((0, ff.getbbox()[1], ff.width, ff.height)), 1536, True)
 save("frame", key_grey(Image.open(SRC / "frame.jpg")), 768, True)

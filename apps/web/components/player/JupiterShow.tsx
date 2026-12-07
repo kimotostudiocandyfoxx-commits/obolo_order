@@ -12,6 +12,8 @@ import {
   beatSeconds,
   catchRadius,
   depthTarget,
+  DIVE_S,
+  JOURNEY,
   flightOf,
   netOffset,
   caught,
@@ -97,6 +99,11 @@ const previewCount = () => {
   if (process.env.NODE_ENV === 'production' || typeof window === 'undefined') return null;
   const n = Number(new URLSearchParams(window.location.search).get('showN'));
   return n > 0 ? n : null;
+};
+/** the local preview only: ?showSec=floor starts the journey at a stretch; ?showAuto=1 steers the net to a butterfly */
+const previewFlag = (k: string) => {
+  if (process.env.NODE_ENV === 'production' || typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get(k);
 };
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
@@ -257,7 +264,8 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     g.reveal = null;
     g.done = false;
     g.endAt = 0;
-    g.sec = 'sky';
+    const from = previewFlag('showSec') as JourneySec | null;
+    g.sec = from && JOURNEY.includes(from) ? from : 'sky';
     g.secSeen = 0;
     g.depth = 0;
     g.trans = null;
@@ -266,12 +274,17 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     g.vx = g.px;
     g.vy = g.py;
     g.t0 = b.start();
-    g.secStart = g.t0;
+    g.secStart = g.t0 - (g.sec === 'floor' ? DIVE_S : 0);
+    g.depth = depthTarget(g.sec, 99);
+    if (g.sec === 'climb') {
+      g.vx = 0.5;
+      g.vy = reach('tree').y1 - 0.08;
+    }
     g.clock = audioCtx()?.currentTime ?? 0;
     g.nextWave = g.t0;
     setSeen([]);
     setReveal(null);
-    setSecChip({ sec: 'sky', k: Date.now() });
+    setSecChip({ sec: g.sec, k: Date.now() });
     setPhase('play');
     playSample('riser', 0.55);
     buzz('tap');
@@ -431,6 +444,17 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       const wide = W > H;
       if (!built.floorBack && p.floorBack) {
         floorBack = hStrip(p.floorBack, DH);
+        // a soft top edge, so the floor rising under the sky layers during the dive has no hard line
+        const fc = floorBack.getContext('2d');
+        if (fc) {
+          const gr = fc.createLinearGradient(0, 0, 0, floorBack.height * 0.22);
+          gr.addColorStop(0, 'rgba(0,0,0,0)');
+          gr.addColorStop(1, 'rgba(0,0,0,1)');
+          fc.globalCompositeOperation = 'destination-in';
+          fc.fillStyle = gr;
+          fc.fillRect(0, 0, floorBack.width, floorBack.height);
+          fc.globalCompositeOperation = 'source-over';
+        }
         built.floorBack = true;
       }
       if (!built.floorFront && p.floorFront) {
@@ -536,6 +560,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     let raf = 0;
     const bt = beatSeconds(beat.mode.beat);
     const life = waveSeconds(beat.mode);
+    const auto = previewFlag('showAuto') === '1';
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -561,7 +586,15 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       const inp = input.current;
       const kx = (inp.keys.r ? 1 : 0) - (inp.keys.l ? 1 : 0) + inp.tiltX;
       const ky = (inp.keys.d ? 1 : 0) - (inp.keys.u ? 1 : 0) - inp.tiltY;
-      if (!inp.drag) {
+      if (auto && !g.reveal) {
+        const f = g.flyers.find((o) => !o.done && flyerAt(o, t, flight, bt, g.life).alpha > 0.6);
+        if (f) {
+          const pos = flyerAt(f, t, flight, bt, g.life);
+          const no = netOffset(flight, W > H);
+          g.vx = pos.x - no.dx;
+          g.vy = pos.y - no.dy;
+        }
+      } else if (!inp.drag) {
         g.vx = (g.vx || g.px) + kx * dt * 0.75;
         g.vy = (g.vy || g.py) + ky * dt * 0.75;
       }
