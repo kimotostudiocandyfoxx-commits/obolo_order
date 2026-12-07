@@ -1,8 +1,8 @@
-# UI art — 2026-12-07T07:17:51.085Z
+# UI art — 2026-12-07T07:22:53.951Z
 
-bytedance:seedream@5.0-flash / 4枚 / 約12円
+bytedance:seedream@5.0-pro / 4枚 / 約62円
 
-- ✅ mikiemv/test/flash/a-mikie-close-h
-- ✅ mikiemv/test/flash/a-mikie-close-v
-- ✅ mikiemv/test/flash/c-hook-point-h
-- ✅ mikiemv/test/flash/c-hook-point-v
+- ✅ mikiemv/test/pro/a-mikie-close-h
+- ✅ mikiemv/test/pro/a-mikie-close-v
+- ✅ mikiemv/test/pro/c-hook-point-h
+- ✅ mikiemv/test/pro/c-hook-point-v
