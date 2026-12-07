@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { getApi } from '@/lib/api';
 import { memberColourOfWork } from '@/lib/player/marsRoom';
 import { placeLabel, type PlacePlanet } from '@/lib/player/places';
+import { showOpener } from '@/lib/player/showOpener';
 import { Place } from './Place';
 import { PillGlyph } from './controls/GlowPill';
 
@@ -70,7 +71,15 @@ export function MyPlaceButton({ planet, personId, name, mine = false, works, cla
       {list && (() => {
         // client 2026-12-06: the place glows in its owner's member colour
         const c = memberColourOfWork(list[0]);
-        return <Place planet={planet} work={null} maker={name} more={list} trip={false} accent={c ? marsColourHex(c) : null} onBack={() => setList(null)} />;
+        // client 2026-12-07 (金星のショー): your own radio station has 〔ショー〕 while the Venus home (its show) is up
+        const opener = mine && planet === 'venus' ? showOpener(planet) : null;
+        const onShow = opener
+          ? () => {
+              setList(null);
+              opener();
+            }
+          : undefined;
+        return <Place planet={planet} work={null} maker={name} more={list} trip={false} accent={c ? marsColourHex(c) : null} onShow={onShow} onBack={() => setList(null)} />;
       })()}
     </>
   );

@@ -66,3 +66,6 @@ export const JUPITER_PARTY_BEATS: readonly CypherBeat[] = [
 
 /** 火星のショー（UFOチェイス）: the race and age-age tracks, until its own beats come */
 export const MARS_BEATS: readonly CypherBeat[] = [...RACE_BEATS, ...AGEAGE_BEATS];
+
+/** 金星のショー（ダイヤルを回す・雲のサーフィン）: the chill and the bright Jupiter flight tracks, until its own beats come */
+export const VENUS_BEATS: readonly CypherBeat[] = [...CHILL_BEATS, ...JUPITER_FLY_BEATS];

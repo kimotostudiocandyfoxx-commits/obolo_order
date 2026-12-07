@@ -75,6 +75,7 @@ import { setAssistScreen, useBatiNav } from "@/lib/bati/assistNav";
 import { marsColourHex, type AssistPersonIn } from "@obolo/shared";
 import { getApi } from "@/lib/api";
 import { isPlacePlanet } from "@/lib/player/places";
+import { registerShowOpener } from "@/lib/player/showOpener";
 import { memberColourOfWork } from "@/lib/player/marsRoom";
 import { Place } from "@/components/player/Place";
 
@@ -917,6 +918,18 @@ export function PlanetTemplateHome({
     [...crowd.seats.map((x) => x.person), ...crowd.queue].filter(
       (p) => p.rel !== "own",
     );
+  // client 2026-12-07 (金星のショー): マイラジオ局 (and the other places' own pages) may open this planet's show while the
+  // home is up — the profile over it closes first, as from your own theater
+  const playOrderRef = useRef(playOrder);
+  playOrderRef.current = playOrder;
+  const hasShow = !!hooks.show;
+  useEffect(() => {
+    if (!hasShow) return;
+    return registerShowOpener(planet, () => {
+      closeProfile();
+      setPlanetShow(playOrderRef.current());
+    });
+  }, [hasShow, planet, closeProfile]);
 
   // client 2026-12-06 (H2, Saturn as good as Mars): Saturn's picture has its own box — sideways the record's back half
   // under the floor, upright a little closer so the record is bigger and the sky smaller (saturnHomeBox)

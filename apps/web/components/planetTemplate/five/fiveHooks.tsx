@@ -6,6 +6,7 @@ import { GameFull } from '@/components/atelier/GamePlay';
 import { Place } from '@/components/player/Place';
 import { Theater, type WarpFrom } from '@/components/player/Theater';
 import { MarsShow } from '@/components/player/MarsShow';
+import { VenusShow } from '@/components/player/VenusShow';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { CoverCard } from '@/components/player/NeptuneArcade';
 import { coverOf } from '@/lib/player/neptuneArcade';
@@ -504,6 +505,8 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
   if (isPlacePlanet(planet))
     return {
       ...base,
+      // client 2026-12-07 (金星のショー): ダイヤルを回す / 雲のサーフィン, from 〔ショー〕 on the home and in マイラジオ局
+      ...(planet === 'venus' ? { show: ({ people, own, onOpenPerson, onClose }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <VenusShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} /> } : {}),
       nameColour: (p) => {
         const c = memberColourOfWork(p.works[0] ?? null);
         return c ? marsColourHex(c) : null;

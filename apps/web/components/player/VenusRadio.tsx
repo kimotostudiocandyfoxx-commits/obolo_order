@@ -85,6 +85,8 @@ export function VenusRadio({
   autoStart = true,
   bg = PLACES.venus.bg,
   area = null,
+  onAirNow = false,
+  onShow,
 }: {
   list: HomeWork[];
   maker: string;
@@ -98,6 +100,10 @@ export function VenusRadio({
   bg?: string;
   /** where the room picture's own display is (planetRoomsRig.json): it shows the show now on, never blank */
   area?: BackdropArea | null;
+  /** client 2026-12-07 (金星のショー): opened from a digest — the show goes ON AIR at once (no wait in the station) */
+  onAirNow?: boolean;
+  /** client 2026-12-07: マイラジオ局's 〔ショー〕 (金星のショー) by ← もどる; none: no pill */
+  onShow?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const air = useRef<HTMLDivElement>(null);
@@ -114,13 +120,13 @@ export function VenusRadio({
   const k = useStageScale();
   const [at, setAt] = useState(0);
   const [take, setTake] = useState(0);
-  const [mode, setMode] = useState<'station' | 'onair'>('station');
+  const [mode, setMode] = useState<'station' | 'onair'>(onAirNow ? 'onair' : 'station');
   const [ended, setEnded] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [sec, setSec] = useState(0);
   const [duration, setDuration] = useState<number | null>(null);
-  const [auto, setAuto] = useState(autoStart);
+  const [auto, setAuto] = useState(autoStart && !onAirNow);
   const resume = useRef(0);
   const media = useRef<HTMLMediaElement | null>(null);
   const now = list[Math.min(at, list.length - 1)];
@@ -250,6 +256,7 @@ export function VenusRadio({
           >
             ← もどる
           </button>
+          {onShow && <GlowPill label="ショー" color={glow} compact icon={<PillGlyph kind="record" size={18} />} onPress={onShow} testId="radio-show" />}
           <div className="min-w-0 flex-1 pr-14 text-center">
             <WhereChip planet="venus" label={name} glow={glow} />
           </div>

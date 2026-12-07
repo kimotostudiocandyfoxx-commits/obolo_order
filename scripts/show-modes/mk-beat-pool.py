@@ -43,7 +43,10 @@ for key, ts in tracks.items():
     out.append('];')
     out.append('')
 # pools with no tracks of their own yet: they borrow others' until their real beats come (client 2026-12-07)
-BORROWED = {'MARS': ('火星のショー（UFOチェイス）: the race and age-age tracks', ['race', 'ageage'])}
+BORROWED = {
+    'MARS': ('火星のショー（UFOチェイス）: the race and age-age tracks', ['race', 'ageage']),
+    'VENUS': ('金星のショー（ダイヤルを回す・雲のサーフィン）: the chill and the bright Jupiter flight tracks', ['chill', 'jfly']),
+}
 for name, (why, keys) in BORROWED.items():
     keys = [k for k in keys if k in tracks]
     if not keys:
