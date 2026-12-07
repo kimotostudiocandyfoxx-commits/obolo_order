@@ -31,6 +31,27 @@
 | apps/web/public/sfx/cypher/crowd-shocked.mp3 | crowd-shocked-352766.mp3 | Universfield "crowd shocked reaction" 352766 | 最後の人の前でビートが止まるとき（「オー！」） | Pixabay Content License |
 | apps/web/public/sfx/cypher/crowd-aww.mp3 | crowd-disappointment-352718.mp3 | Universfield "crowd disappointment reaction" 352718 | 順番を飛ばしたとき（たまに、軽く） | Pixabay Content License |
 
-## まだ入っていない音
+## Mixkit の音（土星のサイファーのDJスクラッチ）
 
-- **DJスクラッチ**: 送ってもらったスクラッチは YouTube から取った音でライセンスが確かめられないため、使っていません。アプリではプログラムが作ったスクラッチのままです。使う場合は Pixabay（https://pixabay.com/sound-effects/search/record%20scratch/）など、ライセンスがはっきりした音を選んでください。
+Mixkit の「Sound Effects Free License」（https://mixkit.co/license/#sfxFree 、2026-12-07 に確認）より：
+
+> Items under the Mixkit Sound Effects Free License can be used in your commercial and non-commercial projects for free.
+> You are licensed to use the Item to create an End Product that incorporates the Item as well as other things, so that it is larger in scope and different in nature than the Item. … in video games …
+> You can't redistribute the Item on its own, as stock, in a tool or template, or with source files. You're also not allowed to claim them as your own or register them on any rights management service.
+
+アプリ（音を組み込んだ、より大きな作品）の中で使うのはOK。クレジット表記は求められていません。音だけを単体で配ること、自分の物だと主張すること、権利管理サービスへの登録はしません。
+（Mixkit の一覧の先頭に出る Envato Elements の音は有料なので、使っていません。）
+
+| アプリ内のファイル | Mixkit の音（ID とタイトル） | ページ | 使いどころ | ライセンス |
+|---|---|---|---|---|
+| apps/web/public/sfx/cypher/scratch-wiki.mp3 | 703 "Vinyl forward and back fast scratch" | https://mixkit.co/free-sound-effects/scratch/ | 人が交代するときのスクラッチ（5つを順番に） | Mixkit Sound Effects Free License |
+| apps/web/public/sfx/cypher/scratch-baby.mp3 | 705 "Vinyl forward and back scratch" | https://mixkit.co/free-sound-effects/scratch/ | 同上 | Mixkit Sound Effects Free License |
+| apps/web/public/sfx/cypher/scratch-flourish.mp3 | 702 "Record player vinyl scratch" | https://mixkit.co/free-sound-effects/scratch/ | 同上 | Mixkit Sound Effects Free License |
+| apps/web/public/sfx/cypher/scratch-swipe.mp3 | 708 "DJ record swipe" | https://mixkit.co/free-sound-effects/scratch/ | 同上 | Mixkit Sound Effects Free License |
+| apps/web/public/sfx/cypher/scratch-grit.mp3 | 712 "Vinyl record distorted scratch" | https://mixkit.co/free-sound-effects/scratch/ | 同上 | Mixkit Sound Effects Free License |
+
+どれも前後の無音を切り、いちばん音の詰まった最大 0.42 秒だけを使い（アプリは次の人の 0.3 秒前に鳴らすので、声にかぶらない長さ）、モノラルにして、約 −20 LUFS（控えめ）・ピーク −1 dB 以下にそろえています。
+
+## 使っていない音
+
+- **YouTube から取ったスクラッチ**（送ってもらったもの）: ライセンスが確かめられないため、使っていません。

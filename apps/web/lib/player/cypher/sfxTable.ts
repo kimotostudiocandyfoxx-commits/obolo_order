@@ -5,8 +5,16 @@
  * drop the file under public/sfx/ and list it here — nothing else changes.
  */
 export const CYPHER_SFX: Record<CypherSfx, readonly string[]> = {
-  // the DJ hand-over between people: still made in code (no recorded scratch yet)
-  scratch: [],
+  // the DJ hand-over between people: five Mixkit record scratches (Mixkit Sound Effects Free License), taken in
+  // turn — a fast back-and-forth, a baby scratch, an 8-stroke flourish, a short swipe, a gritty distorted one.
+  // Kept quiet (~-20 LUFS) so they colour the hand-over instead of covering the beat.
+  scratch: [
+    '/sfx/cypher/scratch-wiki.mp3',
+    '/sfx/cypher/scratch-baby.mp3',
+    '/sfx/cypher/scratch-flourish.mp3',
+    '/sfx/cypher/scratch-swipe.mp3',
+    '/sfx/cypher/scratch-grit.mp3',
+  ],
   // a cheer tap (stacked on cheer streaks): the client's two Pixabay air horns, alternated
   horn: ['/sfx/cypher/horn-a.mp3', '/sfx/cypher/horn-b.mp3'],
   // the crowd on a cheer: a cheer and two swells cut from the auditorium crowd (Pixabay)

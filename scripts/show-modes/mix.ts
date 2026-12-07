@@ -191,11 +191,17 @@ export function mixCypher(
     const e = Math.sin(Math.PI * Math.min(1, t / 0.32)) * (0.55 + 0.45 * Math.abs(sweep));
     scratch[k] = ((Math.sin(2 * Math.PI * ph) + 0.35 * Math.sin(4 * Math.PI * ph)) * 0.5 + (Math.random() * 2 - 1) * 0.35 * Math.abs(sweep)) * e * 0.55 * 0.55;
   }
-  turns.slice(1).forEach((turn) => {
+  // the recorded scratches from the sound table, taken in turn like the engine's pick(); the code-made one if none load
+  const recorded = CYPHER_SFX.scratch.map((p) => sfx(o.webRoot ?? 'apps/web/public', p)).filter((b): b is Float32Array[] => !!b);
+  turns.slice(1).forEach((turn, i) => {
     const at = Math.round((turn.start - 0.3) * SR);
-    for (let k = 0; k < scratch.length && at + k < n; k++) if (at + k >= 0) {
-      L[at + k] += scratch[k];
-      R[at + k] += scratch[k];
+    const rec = recorded.length ? recorded[i % recorded.length] : null;
+    const sl = rec ? rec[0] : scratch;
+    const sr2 = rec ? rec[1] ?? rec[0] : scratch;
+    const g2 = rec ? 0.55 : 1;
+    for (let k = 0; k < sl.length && at + k < n; k++) if (at + k >= 0) {
+      L[at + k] += sl[k] * g2;
+      R[at + k] += sr2[k] * g2;
     }
   });
   for (const turn of turns) {

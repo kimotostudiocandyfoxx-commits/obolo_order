@@ -356,10 +356,13 @@ describe('client 2026-12-07 (土星のサイファー, cypher 3): the drop, the 
     resetFxWorker();
   });
 
-  it("the sound table: the client's Pixabay horns and crowds, every file present and licensed; no unverified scratch", () => {
+  it("the sound table: the client's Pixabay horns and crowds, Mixkit scratches, every file present and licensed; no unverified scratch", () => {
     expect(CYPHER_SFX.horn.length).toBe(2);
     expect(CYPHER_SFX.crowd.length).toBeGreaterThanOrEqual(2);
-    expect(CYPHER_SFX.scratch).toEqual([]);
+    // the hand-over scratches are Mixkit's (licence checked on mixkit.co/license, Sound Effects Free License) — never the
+    // client's YouTube-ripped scratch, whose licence could not be verified
+    expect(CYPHER_SFX.scratch.length).toBeGreaterThanOrEqual(3);
+    for (const f of CYPHER_SFX.scratch) expect(f).toMatch(/^\/sfx\/cypher\/scratch-[a-z]+\.mp3$/);
     const lic = readFileSync(join(__dirname, '../../../../../docs/sfx/LICENSES.md'), 'utf8');
     for (const list of Object.values(CYPHER_SFX))
       for (const f of list) {
