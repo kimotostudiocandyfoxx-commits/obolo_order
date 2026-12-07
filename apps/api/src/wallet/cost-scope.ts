@@ -48,6 +48,8 @@ export function featureOfPath(path: string): UsageFeature {
     [/^\/moon\/novel/, 'novel'],
     // client 2026-11-28: the first journey's own book and game made real — the operator's (ABSORBED_FEATURES)
     [/^\/moon\/story-first\//, 'storyFirst'],
+    // client 2026-12-07: the {bati} button on the planets (バティに話すだけで, phase 1)
+    [/^\/buddy\/assist/, 'assist'],
     [/^\/buddy\/picture/, 'draw'],
     [/^\/buddy\/story/, 'story'],
     [/^\/buddy\//, 'chat'],

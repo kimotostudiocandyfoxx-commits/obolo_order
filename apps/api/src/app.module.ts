@@ -33,6 +33,7 @@ import { fishVoiceModels, VOICE_MODELS } from './voice/voice-models';
 import { AppConfig, CONFIG } from './config';
 import { BuddyController } from './buddy/buddy.controller';
 import { BuddyService } from './buddy/buddy.service';
+import { AssistService } from './buddy/assist.service';
 import { CompassService } from './buddy/compass.service';
 import { StoryService } from './buddy/story.service';
 import { PictureService } from './buddy/picture.service';
@@ -202,6 +203,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     StorageWorksService,
     { provide: APP_INTERCEPTOR, useClass: StorageGate },
     BuddyService,
+    AssistService,
     PictureService,
     CompassService,
     StoryService,
