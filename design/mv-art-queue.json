@@ -46678,23 +46678,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at lunch break in a classroom: two SEPARATE school desks standing side by side in the same row, facing the blackboard, with a small gap between them. LEFT desk: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) seated behind it, slumped, scrolling his glowing smartphone with a dull, glazed face, a thick dark grey smoky HAZE swelling and swirling above his head. RIGHT desk: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) seated squarely behind HER OWN desk, body facing forward, her gatling arm and hook resting on top of her own desk (nothing reaching onto his desk), only her eyes turned sideways through her sunglasses toward the haze above his head, deadpan. Other students eating lunch in the background. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
     },
     {
-      "id": "mikiemv/d/p2-19-09-gate-back",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2048,
-      "h": 2048,
-      "size": [
-        1440,
-        1440
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/day1-gate-back.jpg",
-        "design/mv-art/out/mikiemv/d/day1-gate.jpg",
-        "design/mv-art/out/mikiemv/d/day1-monban.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind: MONBAN, the gatekeeper from the reference: a tall figure in a long BLACK HOODED ROBE embroidered with fine muted-gold sacred-geometry patterns, the hood deep and shadowed, face hidden in darkness, black gloves, seen ONLY from the back, standing alone before the HEADQUARTERS GATE from the reference: a colossal dark gothic stone gate with tall spires and a large circular emblem crowning the arch, the gate closed. Mood: eerie yet mystical — NOT bright or sparkly: cold dim moonlight, deep blue-black shadows, drifting night fog, only a faint muted golden glow seeping through the gate and from the embroidery. Anime illustration style matching the rest of the drama."
-    },
-    {
       "id": "mikiemv/d/p2-19-08-gate-hand",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2048,
@@ -46727,14 +46710,29 @@
         "design/mv-art/out/mikiemv/d/day1-monban.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP of the black-gloved hand of MONBAN, the gatekeeper from the reference: a tall figure in a long BLACK HOODED ROBE embroidered with fine muted-gold sacred-geometry patterns, the hood deep and shadowed, face hidden in darkness, black gloves holding up a silver envelope sealed with a dark wax seal in front of the HEADQUARTERS GATE from the reference: a colossal dark gothic stone gate with tall spires and a large circular emblem crowning the arch; the envelope glows softly and dissolves into a stream of faint silver particles drifting up into the foggy night sky. Face NOT visible. Mood: eerie yet mystical — NOT bright or sparkly: cold dim moonlight, deep blue-black shadows, drifting night fog, only a faint muted golden glow seeping through the gate and from the embroidery. Anime illustration style matching the rest of the drama."
+    },
+    {
+      "id": "mikiemv/d/p2-19-09-gate-back",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-19-09-gate-back.jpg",
+        "design/mv-art/out/mikiemv/d/day1-gate-back.jpg",
+        "design/mv-art/out/mikiemv/d/day1-monban.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind: MONBAN, the gatekeeper from the reference: a tall figure in a long BLACK HOODED ROBE embroidered with fine muted-gold sacred-geometry patterns, the hood deep and shadowed, face hidden in darkness, black gloves, seen ONLY from the back, standing alone before the HEADQUARTERS GATE from the reference: a colossal dark gothic stone gate with tall spires and a large circular emblem crowning the arch, the gate closed. ABSOLUTELY NO TEXT, no letters, no words, no signs anywhere on the gate or in the image. Mood: eerie yet mystical — NOT bright or sparkly: cold dim moonlight, deep blue-black shadows, drifting night fog, only a faint muted golden glow seeping through the gate and from the embroidery. Anime illustration style matching the rest of the drama."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p2-19-09-gate-back"
+  ],
   "only": [
-    "mikiemv/d/s1-d13-yui-pov",
-    "mikiemv/d/p1-04-haze-side-c",
-    "mikiemv/d/p2-19-09-gate-back",
-    "mikiemv/d/p2-19-08-gate-hand",
-    "mikiemv/d/p2-19-10-gate-vanish"
+    "mikiemv/d/p2-19-09-gate-back"
   ]
 }
