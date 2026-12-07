@@ -72,18 +72,21 @@ describe('client 2026-12-07 (土星のサイファー): the voice effects', () =
     expect(Math.abs(12 * Math.log2(median(pitchTrack(y, SR).f0) / 220))).toBeLessThan(0.4);
   });
 
-  it('every preset gives finite stereo, never clipping', () => {
+  it('every preset gives finite stereo, never clipping', { timeout: 30_000 }, () => {
     const x = buzz(1, () => 180, [[0.4, 0.6]]);
     const all: VoicePreset[] = ['rapper', 'deep', 'anon', 'phone', 'grit', 'slap', 'robot', 'emo', 'hype', 'chill', 'dry'];
     for (const p of all) {
       const [l, r] = applyPreset(x, SR, p, { rootHz: rootHz('D'), scale: SCALES.minor });
       expect(l.length).toBe(r.length);
       expect(l.length).toBeGreaterThanOrEqual(x.length);
+      // one check per preset, not one expect() per sample (that alone took seconds on the CI runner)
       let peak = 0;
+      let finite = true;
       for (let k = 0; k < l.length; k++) {
-        expect(Number.isFinite(l[k]) && Number.isFinite(r[k])).toBe(true);
+        if (!Number.isFinite(l[k]) || !Number.isFinite(r[k])) finite = false;
         peak = Math.max(peak, Math.abs(l[k]), Math.abs(r[k]));
       }
+      expect(finite, p).toBe(true);
       expect(peak).toBeLessThanOrEqual(1);
       expect(peak).toBeGreaterThan(0.3);
     }
