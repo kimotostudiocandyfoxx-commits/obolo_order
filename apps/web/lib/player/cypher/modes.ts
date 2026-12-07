@@ -48,6 +48,8 @@ export interface CypherMode {
   voices?: readonly VoicePreset[];
   /** the mode's own background picture (else the room / the dark stage) */
   background?: string;
+  /** where the background's own stage (its record) sits: centre height as a share of the picture (the ring goes there) */
+  stageY?: number;
   /** the placeholder groove (ignored once `beat.src` is set) */
   synth: 'four' | 'boombap' | 'emotrap' | 'lofi';
 }
@@ -83,6 +85,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     },
     voice: 'rapper',
     voices: ['rapper', 'deep', 'anon', 'phone', 'grit', 'slap', 'robot'],
+    // GPT-2.5 Sunburst, 2 candidates (design/cast/cypher/rapper-a / -b): A, the night cypher with spotlights
+    background: '/planets/saturn/cypher-rapper.webp',
+    stageY: 0.62,
     synth: 'boombap',
   },
   {

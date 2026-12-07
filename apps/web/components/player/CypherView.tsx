@@ -44,6 +44,26 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   // the mode's own background once a groove is picked (ラッパー: the hip-hop night on Saturn), else the room
   const back = phase !== 'pick' && mode.background ? mode.background : picture ?? null;
   const wide = useWideStage(back, 1001);
+  // the ring sits on the painted record (object-cover maps the picture's height share to the screen)
+  const painted = !!mode.background && back === mode.background;
+  const [vp, setVp] = useState({ W: 390, H: 844 });
+  useEffect(() => {
+    const fit = () => setVp({ W: window.innerWidth, H: window.innerHeight });
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  // a wide screen (a phone on its side, a computer): the ring on the left, who is on the mic on the right
+  const side = vp.W > vp.H * 1.25;
+  const ringTop = (() => {
+    if (!painted || mode.stageY == null) return '50%';
+    const ar = 864 / 1536;
+    const W = Math.min(vp.W, vp.H * (16 / 9));
+    const s = Math.max(W / ar, vp.H); // the picture's drawn height
+    const y = (vp.H - s) / 2 + mode.stageY * s;
+    const half = Math.min(0.43 * Math.min(vp.W, vp.H), 320);
+    return `${Math.max(half + 70, Math.min(vp.H - half - 40, y))}px`;
+  })();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -194,8 +214,13 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       {(phase === 'play' || phase === 'end') && (
         <>
           {/* the record under the ring, turning on the beat */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: 'min(86vmin, 640px)', height: 'min(86vmin, 640px)' }}>
-            <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s`, boxShadow: `0 0 ${30 + beatPulse * 40}px ${tint(mode.colour, 0.35 + beatPulse * 0.3)}` }} />
+          <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: side ? '31%' : '50%', top: side ? '54%' : ringTop, width: 'min(86vmin, 640px)', height: 'min(86vmin, 640px)' }}>
+            {painted ? (
+              // the painted record is the stage: only a beat glow over it
+              <div className="absolute inset-[6%] rounded-full" style={{ boxShadow: `0 0 ${24 + beatPulse * 40}px ${tint(mode.colour, 0.25 + beatPulse * 0.35)}, inset 0 0 ${20 + beatPulse * 30}px ${tint(mode.colour, 0.2 + beatPulse * 0.25)}` }} />
+            ) : (
+              <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s`, boxShadow: `0 0 ${30 + beatPulse * 40}px ${tint(mode.colour, 0.35 + beatPulse * 0.3)}` }} />
+            )}
             <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: `scale(${1 + beatPulse * 0.08})` }} />
             {singers.map((p, i) => {
               const on = i === active;
@@ -234,12 +259,20 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
           </div>
 
           {/* who is on the mic, and their words */}
-          <div className="pointer-events-none absolute left-0 right-0 px-5 text-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 22px)', zIndex: 4 }}>
+          <div
+            className="pointer-events-none absolute px-5 text-center"
+            style={
+              side
+                ? { left: '58%', right: 0, top: '50%', transform: 'translateY(-50%)', zIndex: 4 }
+                : { left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom) + 22px)', zIndex: 4 }
+            }
+            data-testid="cypher-mic"
+          >
             {onMic ? (
               <>
                 <div className="text-[clamp(14px,3.8vw,20px)] font-black tracking-wider" style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}` }}>
                   ON MIC ・ {onMic.name}
-                  {mode.voices && engine.current && active >= 0 && <span className="ml-2 rounded-full border px-2 py-0.5 align-middle text-[0.7em] font-bold" style={{ borderColor: tint(mode.colour, 0.7) }} data-testid="cypher-voice">{PRESET_LABEL[engine.current.voices[active]]}</span>}
+                  {mode.voices && engine.current && active >= 0 && <span className="ml-2 inline-block whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[0.7em] font-bold" style={{ borderColor: tint(mode.colour, 0.7) }} data-testid="cypher-voice">{PRESET_LABEL[engine.current.voices[active]]}</span>}
                 </div>
                 <div className="mx-auto mt-1 line-clamp-2 max-w-[560px] text-[clamp(13px,3.6vw,18px)] text-white/90" style={{ fontFamily: MAGIC_SERIF }}>
                   {wordsOf(voiceOfPerson(onMic))}
