@@ -19,6 +19,12 @@ import {
   rowReached,
   SEG_LEN,
   steer,
+  slotXs,
+  SLOTS,
+  CATCH,
+  catchOf,
+  tiltAngle,
+  tiltSteer,
   toBar,
   X_MAX,
 } from './track';
@@ -64,8 +70,10 @@ describe('Saturn record race: the course', () => {
   });
 
   it('the road is never a giant on a wide screen, and sideways screens follow the kart less', () => {
-    expect(roadHalf(844, 390)).toBeLessThanOrEqual(390 * 0.65 + 1);
-    expect(roadHalf(390, 844)).toBeCloseTo((844 * 0.62) / 2);
+    // round 3 (「道をもっと広く」): about half as wide again, still capped on a wide screen
+    expect(roadHalf(844, 390)).toBeLessThanOrEqual(390 * 0.95 + 1);
+    expect(roadHalf(3440, 1440)).toBeLessThanOrEqual(1440 * 0.95 + 1);
+    expect(roadHalf(390, 844)).toBeCloseTo((844 * 0.93) / 2);
     expect(camFollow(844, 390)).toBeLessThan(camFollow(390, 844));
   });
 
@@ -106,6 +114,10 @@ describe('Saturn record race: rows of kororins (a choice line)', () => {
     expect(laneOf(row, 0.7).lane).toBe(2);
     expect(isJust(laneOf(row, 0.65).off)).toBe(true);
     expect(isJust(laneOf(row, 0.4).off)).toBe(false);
+    // round 3: caught only near a kororin — between them it is missed
+    expect(catchOf(row, 0.05).lane).toBe(1);
+    expect(catchOf(row, 0.31).lane).toBe(-1);
+    expect(catchOf(row, 0.5).lane).toBe(2);
     expect(rowReached(row, 9000)).toBe(false);
     expect(rowReached(row, 10000)).toBe(true);
   });
@@ -124,12 +136,32 @@ describe('Saturn record race: rows of kororins (a choice line)', () => {
   });
 });
 
+describe('client 2026-12-07 (round 3): a wide road, rows of three with gaps', () => {
+  it('a row of three stands on three of the five places, always with a gap; two and one too', () => {
+    const r = rng(9);
+    for (let k = 0; k < 60; k++) {
+      const xs = slotXs(3, r);
+      expect(xs).toHaveLength(3);
+      for (const x of xs) expect(SLOTS).toContain(x);
+      // sorted left → right, and somewhere two neighbours are more than one place apart (a gap to miss into)
+      const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+      expect(gaps.every((g) => g > 0)).toBe(true);
+      expect(Math.max(...gaps)).toBeGreaterThan(0.5);
+    }
+    expect(slotXs(2, r)).toHaveLength(2);
+    expect(slotXs(1, r)).toHaveLength(1);
+    // the catch radius leaves real gaps between neighbouring places
+    expect(CATCH * 2).toBeLessThan(0.36);
+  });
+});
+
 describe('Saturn record race: steering', () => {
   it('the assist only settles you onto the nearest lane when you let go — it never picks a kororin for you', () => {
     let x = 0.4;
     for (let k = 0; k < 240; k++) x = steer({ x, input: 0, dt: 1 / 60, speed: 1, curve: 0, idle: 1 });
-    expect(Math.abs(x - 0.62)).toBeLessThan(0.05);
-    let y = 0.2;
+    // round 3: the nearest of the five places
+    expect(Math.abs(x - 0.36)).toBeLessThan(0.05);
+    let y = 0.1;
     for (let k = 0; k < 240; k++) y = steer({ x: y, input: 0, dt: 1 / 60, speed: 1, curve: 0, idle: 1 });
     expect(Math.abs(y)).toBeLessThan(0.05);
     // no assist while the finger moves or just after
@@ -137,5 +169,30 @@ describe('Saturn record race: steering', () => {
     let z = 0;
     for (let k = 0; k < 600; k++) z = steer({ x: z, input: 1, dt: 1 / 60, speed: 1, curve: 0, idle: 0 });
     expect(z).toBeLessThanOrEqual(X_MAX);
+  });
+});
+
+describe('client 2026-12-07 (傾けると逆に曲がる): tilt steering in every orientation', () => {
+  it('tilting right steers right: upright, upside down, and both ways sideways', () => {
+    // portrait: the right edge going down makes gamma negative
+    expect(tiltSteer(60, -15, 0, tiltAngle(60, 0, 0))).toBeGreaterThan(0.5);
+    expect(tiltSteer(60, 15, 0, tiltAngle(60, 0, 0))).toBeLessThan(-0.5);
+    // upside down: the screen's right is the device's left
+    expect(tiltSteer(-60, 15, 180, tiltAngle(-60, 0, 180))).toBeGreaterThan(0.5);
+    // landscape, top to the left (90): the screen's right side down lifts the device's top → beta up
+    expect(tiltSteer(15, -70, 90, tiltAngle(0, -70, 90))).toBeGreaterThan(0.5);
+    expect(tiltSteer(-15, -70, 90, tiltAngle(0, -70, 90))).toBeLessThan(-0.5);
+    // landscape, top to the right (270)
+    expect(tiltSteer(-15, 70, 270, tiltAngle(0, 70, 270))).toBeGreaterThan(0.5);
+    expect(tiltSteer(15, 70, 270, tiltAngle(0, 70, 270))).toBeLessThan(-0.5);
+    // −90 (iOS window.orientation) is the same as 270
+    expect(tiltAngle(10, 0, -90)).toBe(tiltAngle(10, 0, 270));
+  });
+  it('only the change from the starting hold steers, with a small dead zone, clamped', () => {
+    const n = tiltAngle(45, -30, 0); // held tilted when the race started
+    expect(tiltSteer(45, -30, 0, n)).toBe(0);
+    expect(tiltSteer(45, -31, 0, n)).toBe(0); // inside the dead zone
+    expect(tiltSteer(45, -90, 0, n)).toBe(1);
+    expect(tiltSteer(45, 30, 0, n)).toBe(-1);
   });
 });

@@ -28,7 +28,7 @@ export function useWideStage(picture?: string | null, z = 999): { style: CSSProp
       <div
         aria-hidden
         data-testid="wide-stage-back"
-        className="fixed inset-0 overflow-hidden bg-[#06040f]"
+        className="pointer-events-none fixed inset-0 overflow-hidden bg-[#06040f]"
         style={{ zIndex: z }}
       >
         {picture ? (

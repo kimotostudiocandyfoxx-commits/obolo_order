@@ -1,0 +1,617 @@
+/**
+ * The record race's drawing (client 2026-12-07: 「レースのところはいろんな部分がカタカタ」). Measured on a 4×-slowed
+ * phone at devicePixelRatio 3: the frame was spent closing thousands of tiny road quads, resampling the big sky picture,
+ * scaling the full-size sprites and name text every frame, and running a canvas `filter` on the rider. Everything that
+ * doesn't change frame to frame is now drawn ONCE into an offscreen canvas and only blitted; the road is a few long
+ * strips plus stroked grooves.
+ */
+import { tint } from './controls';
+import { MAGIC_ROUND } from './controls';
+import type { Projected } from '@/lib/player/race/track';
+
+export const mk = (w: number, h: number): HTMLCanvasElement => {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+};
+
+/** what a back view's alpha says: where the head starts, how wide the shoulders are, where the waist is (image px) */
+export interface BackShape {
+  head: number;
+  shoulder: number;
+  waist: number;
+  cx: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Measure a back view (client 2026-12-07: 「カートに乗ってるように見えない」): the head's top, the shoulder width (the
+ * body's typical width just below the head) and the waist (the narrowest row in the middle band), from its alpha —
+ * so every member's back and every cast back sits in the seat the same way. A picture that can't be read (a host
+ * without CORS) gets typical standing-figure proportions.
+ */
+export function measureBack(img: CanvasImageSource & { naturalWidth?: number; naturalHeight?: number; width: number; height: number }): BackShape {
+  const iw = (img.naturalWidth || img.width) as number;
+  const ih = (img.naturalHeight || img.height) as number;
+  const guess: BackShape = { head: ih * 0.03, shoulder: iw * 0.5, waist: ih * 0.52, cx: iw / 2, w: iw, h: ih };
+  try {
+    const S = 160 / Math.max(iw, ih);
+    const w = Math.max(8, Math.round(iw * S));
+    const h = Math.max(8, Math.round(ih * S));
+    const c = mk(w, h);
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    const rows: { l: number; r: number }[] = [];
+    let top = -1;
+    let bottom = -1;
+    for (let y = 0; y < h; y++) {
+      let l = -1;
+      let r = -1;
+      for (let x = 0; x < w; x++)
+        if (d[(y * w + x) * 4 + 3] > 96) {
+          if (l < 0) l = x;
+          r = x;
+        }
+      rows.push({ l, r });
+      if (l >= 0) {
+        if (top < 0) top = y;
+        bottom = y;
+      }
+    }
+    if (top < 0 || bottom - top < 10) return guess;
+    const fh = bottom - top;
+    const widths = (from: number, to: number) => {
+      const out: number[] = [];
+      for (let y = Math.round(top + fh * from); y <= Math.round(top + fh * to); y++) if (rows[y].l >= 0) out.push(rows[y].r - rows[y].l + 1);
+      return out.sort((a, b) => a - b);
+    };
+    const sh = widths(0.14, 0.34);
+    const shoulder = sh.length ? sh[Math.floor(sh.length * 0.6)] : w * 0.5;
+    // the waist: the narrowest row between 40 % and 62 % (arms by the sides can hide it: then 52 %)
+    let waist = top + fh * 0.52;
+    let minW = Infinity;
+    for (let y = Math.round(top + fh * 0.4); y <= Math.round(top + fh * 0.62); y++) {
+      const rw = rows[y].l >= 0 ? rows[y].r - rows[y].l : Infinity;
+      if (rw < minW * 0.97) {
+        minW = rw;
+        waist = y;
+      }
+    }
+    let cx = 0;
+    let n = 0;
+    for (let y = Math.round(top + fh * 0.14); y <= Math.round(top + fh * 0.34); y++)
+      if (rows[y].l >= 0) {
+        cx += (rows[y].l + rows[y].r) / 2;
+        n++;
+      }
+    return { head: top / S, shoulder: shoulder / S, waist: waist / S, cx: (n ? cx / n : w / 2) / S, w: iw, h: ih };
+  } catch {
+    return guess;
+  }
+}
+
+/**
+ * Where the rider sits on the kart picture (fractions of its square), from the painted kart (640 px): the seat's cushion
+ * line, behind the tonearm bar, is at about y 0.545; the seat is 0.21 wide; the cockpit body is drawn over everything
+ * below that line (the rider's hips sink in, like the Mercury minis' boat → character → front layer).
+ */
+export const SEAT = { waistY: 0.57, cutY: 0.546, shoulder: 0.34, cx: 0.5 };
+
+export interface Ride {
+  canvas: HTMLCanvasElement;
+  /** extra height above the kart's square (css px at this kart width) where the rider's head goes */
+  top: number;
+  /** the blur's margin on every side (css px) */
+  pad: number;
+}
+
+/**
+ * The kart with its rider sitting IN it, as one sprite: the tinted kart → the rider's contact shadow on the seat → the
+ * rider (scaled by their shoulders, waist on the seat line, tinted with the kart's colour, shaded toward the cockpit, a
+ * rim of the colour on their top edge) → the kart's front (everything below the seat line) over their hips.
+ */
+export function buildRide(kart: HTMLCanvasElement, rider: { img: CanvasImageSource; shape: BackShape; filter: string } | null, kw: number, dpr: number, colour: string): Ride {
+  const K = kw * dpr;
+  let topCss = 0;
+  let place: { x: number; y: number; w: number; h: number; sx: number; sy: number; sw: number; sh: number } | null = null;
+  if (rider) {
+    const s = rider.shape;
+    let scale = (SEAT.shoulder * kw) / Math.max(1, s.shoulder);
+    // a long torso (a tall coat, a hood) never towers over the kart: head-to-seat at most 0.42 of the kart
+    const torso = (s.waist - s.head) * scale;
+    if (torso > kw * 0.42) scale *= (kw * 0.42) / torso;
+    const waistCss = SEAT.waistY * kw;
+    const headCss = waistCss - (s.waist - s.head) * scale;
+    // only what is above the cockpit is drawn (a little below the waist so no gap shows at the rim)
+    const cropTo = s.waist + (s.waist - s.head) * 0.12;
+    topCss = Math.max(0, -headCss + 4);
+    place = {
+      x: SEAT.cx * kw - s.cx * scale,
+      y: headCss + topCss,
+      w: s.w * scale,
+      h: (cropTo - s.head) * scale,
+      sx: 0,
+      sy: s.head,
+      sw: s.w,
+      sh: cropTo - s.head,
+    };
+  }
+  const c = mk(K, (kw + topCss) * dpr);
+  const g = c.getContext('2d')!;
+  g.scale(dpr, dpr);
+  g.drawImage(kart, 0, topCss, kw, kw);
+  if (rider && place) {
+    // the rider alone, with the kart's colour on them
+    const r = mk(place.w * dpr, place.h * dpr);
+    const rg = r.getContext('2d')!;
+    rg.scale(dpr, dpr);
+    if (rider.filter) rg.filter = rider.filter;
+    rg.drawImage(rider.img, place.sx, place.sy, place.sw, place.sh, 0, 0, place.w, place.h);
+    rg.filter = 'none';
+    rg.globalCompositeOperation = 'source-atop';
+    rg.fillStyle = tint(colour, 0.14);
+    rg.fillRect(0, 0, place.w, place.h);
+    // shaded toward the cockpit (the lower body is in the seat's shadow)
+    const sh = rg.createLinearGradient(0, place.h * 0.55, 0, place.h);
+    sh.addColorStop(0, 'rgba(10,6,20,0)');
+    sh.addColorStop(1, 'rgba(10,6,20,.55)');
+    rg.fillStyle = sh;
+    rg.fillRect(0, 0, place.w, place.h);
+    // a rim of the kart's colour on the top edges (light from the course's glow)
+    const rim = rg.createLinearGradient(0, 0, 0, place.h * 0.35);
+    rim.addColorStop(0, tint(colour, 0.35));
+    rim.addColorStop(1, tint(colour, 0));
+    rg.globalCompositeOperation = 'source-atop';
+    rg.fillStyle = rim;
+    rg.fillRect(0, 0, place.w, place.h);
+    // the contact shadow on the seat back, then the rider
+    g.save();
+    g.globalAlpha = 0.38;
+    g.filter = 'brightness(0)';
+    g.drawImage(r, place.x + kw * 0.012, place.y + kw * 0.018, place.w, place.h);
+    g.restore();
+    g.drawImage(r, place.x, place.y, place.w, place.h);
+    // the cockpit's front over the hips: the kart again, only below the seat line
+    const cut = SEAT.cutY * kw;
+    g.drawImage(kart, 0, cut * (kart.height / kw), kart.width, kart.height - cut * (kart.height / kw), 0, topCss + cut, kw, kw - cut);
+  }
+  // a touch of depth of field (client 2026-12-07: the kart is right in front of the camera; the road ahead stays sharp),
+  // made once here — never a filter per frame
+  const blurPx = Math.max(0.6, kw / 320) * dpr;
+  const out = mk(c.width + 8, c.height + 8);
+  const og = out.getContext('2d')!;
+  og.filter = `blur(${blurPx.toFixed(2)}px)`;
+  og.drawImage(c, 4, 4);
+  og.filter = 'none';
+  return { canvas: out, top: topCss, pad: 4 / dpr };
+}
+
+/** the kart painted in a colour: the white/grey body multiplied by the colour, its alpha kept */
+export function tintedKart(kart: HTMLImageElement | null, colour: string): HTMLCanvasElement | null {
+  if (!kart || !kart.naturalWidth) return null;
+  const c = mk(kart.naturalWidth, kart.naturalHeight);
+  const g = c.getContext('2d')!;
+  g.drawImage(kart, 0, 0);
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = colour;
+  g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(kart, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  return c;
+}
+
+/**
+ * The hologram of whoever is on the mic (client 2026-12-07: 「ホログラムみたいに」): their chibi recoloured to a
+ * light-only cyan + member-colour projection with scanlines and a glowing edge, made once per chibi.
+ */
+export function buildHologram(img: HTMLImageElement, colour: string, px: number): HTMLCanvasElement {
+  const iw = img.naturalWidth || 1;
+  const ih = img.naturalHeight || 1;
+  const s = px / Math.max(iw, ih);
+  const w = Math.max(8, Math.round(iw * s));
+  const h = Math.max(8, Math.round(ih * s));
+  const pad = Math.round(px * 0.06);
+  const c = mk(w + pad * 2, h + pad * 2);
+  const g = c.getContext('2d')!;
+  // the shape in light: brightened, desaturated, then washed with cyan and the member's colour
+  const body = mk(w, h);
+  const bg = body.getContext('2d')!;
+  bg.filter = 'grayscale(1) brightness(1.05) contrast(1.15)';
+  bg.drawImage(img, 0, 0, w, h);
+  bg.filter = 'none';
+  bg.globalCompositeOperation = 'source-atop';
+  const wash = bg.createLinearGradient(0, 0, 0, h);
+  wash.addColorStop(0, 'rgba(90,225,255,.58)');
+  wash.addColorStop(1, tint(colour, 0.58));
+  bg.fillStyle = wash;
+  bg.fillRect(0, 0, w, h);
+  // scanlines: every third line darker
+  bg.fillStyle = 'rgba(0,10,30,.38)';
+  for (let y = 0; y < h; y += 3) bg.fillRect(0, y, w, 1);
+  // the glowing edge: the shape blurred in cyan under it
+  g.filter = `blur(${Math.max(2, Math.round(px * 0.025))}px)`;
+  g.globalAlpha = 0.85;
+  g.drawImage(body, pad, pad);
+  g.filter = 'none';
+  g.globalAlpha = 0.92;
+  g.drawImage(body, pad, pad);
+  g.globalAlpha = 1;
+  return c;
+}
+
+/** the projector's cone of light (drawn once; stretched to the hologram's size) */
+export function buildBeam(colour: string): HTMLCanvasElement {
+  const c = mk(128, 256);
+  const g = c.getContext('2d')!;
+  const grd = g.createLinearGradient(0, 256, 0, 0);
+  grd.addColorStop(0, 'rgba(160,250,255,.55)');
+  grd.addColorStop(0.5, tint(colour, 0.18));
+  grd.addColorStop(1, 'rgba(160,250,255,0)');
+  g.fillStyle = grd;
+  g.beginPath();
+  g.moveTo(64 - 6, 256);
+  g.lineTo(64 + 6, 256);
+  g.lineTo(128, 0);
+  g.lineTo(0, 0);
+  g.closePath();
+  g.fill();
+  return c;
+}
+
+/** offscreen caches keyed by what they depend on */
+export class RaceCache {
+  private skyKey = '';
+  private skyC: HTMLCanvasElement | null = null;
+  private groundKey = '';
+  private groundG: CanvasGradient | null = null;
+  private tints = new Map<string, string>();
+  private figs = new Map<number, HTMLCanvasElement>();
+  private tags = new Map<string, HTMLCanvasElement>();
+  private rideKey = '';
+  private rideV: Ride | null = null;
+  private holos = new Map<string, HTMLCanvasElement>();
+  private beamC: HTMLCanvasElement | null = null;
+
+  /**
+   * The sky as one seamless strip (client 2026-12-07: 「空の継ぎ目が見える」): the picture and its mirror image side by
+   * side, so tiling it never shows an edge; sized to the screen (device px) once, then only blitted.
+   */
+  sky(img: HTMLImageElement, W: number, H: number, horizon: number, dpr: number): HTMLCanvasElement {
+    const key = `${img.src}|${W}|${H}|${Math.round(horizon)}|${dpr}`;
+    if (this.skyC && key === this.skyKey) return this.skyC;
+    let sh = horizon + H * 0.14;
+    let sw = (img.naturalWidth / img.naturalHeight) * sh * 1.15;
+    if (sw < W * 0.7) {
+      sh *= (W * 0.7) / sw;
+      sw = W * 0.7;
+    }
+    const pw = Math.round(sw * dpr);
+    const ph = Math.round(sh * dpr);
+    const c = mk(pw * 2, ph);
+    const g = c.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, pw, ph);
+    g.save();
+    g.translate(pw * 2, 0);
+    g.scale(-1, 1);
+    g.drawImage(img, 0, 0, pw, ph);
+    g.restore();
+    this.skyC = c;
+    this.skyKey = key;
+    return c;
+  }
+
+  ground(g: CanvasRenderingContext2D, horizon: number, H: number): CanvasGradient {
+    const key = `${Math.round(horizon)}|${H}`;
+    if (this.groundG && key === this.groundKey) return this.groundG;
+    const grd = g.createLinearGradient(0, horizon, 0, H);
+    grd.addColorStop(0, 'rgba(58,31,94,0)');
+    grd.addColorStop(0.12, '#2c1748');
+    grd.addColorStop(1, '#0d0617');
+    this.groundG = grd;
+    this.groundKey = key;
+    return grd;
+  }
+
+  tint(colour: string, a: number): string {
+    const key = `${colour}|${a}`;
+    let v = this.tints.get(key);
+    if (!v) {
+      v = tint(colour, a);
+      this.tints.set(key, v);
+    }
+    return v;
+  }
+
+  /** a kororin's picture at a fixed small size (scaling a 1024-px picture every frame was costly) */
+  figure(who: number, img: HTMLImageElement | undefined): HTMLCanvasElement | null {
+    const hit = this.figs.get(who);
+    if (hit) return hit;
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    const S = 288;
+    const c = mk(S, S);
+    const g = c.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    const r = Math.min(S / img.naturalWidth, S / img.naturalHeight);
+    const w = img.naturalWidth * r;
+    const h = img.naturalHeight * r;
+    g.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+    this.figs.set(who, c);
+    return c;
+  }
+
+  /** a name plate, drawn once per name / size / colour */
+  tag(name: string, fs: number, colour: string, dpr: number): HTMLCanvasElement {
+    const key = `${name}|${fs}|${colour}|${dpr}`;
+    const hit = this.tags.get(key);
+    if (hit) return hit;
+    const probe = mk(4, 4).getContext('2d')!;
+    probe.font = `bold ${fs}px ${MAGIC_ROUND}`;
+    const tw = Math.ceil(probe.measureText(name).width + fs);
+    const th = Math.ceil(fs * 1.45);
+    const c = mk(tw * dpr, th * dpr);
+    const g = c.getContext('2d')!;
+    g.scale(dpr, dpr);
+    g.fillStyle = 'rgba(10,6,18,.62)';
+    g.beginPath();
+    g.roundRect(0, 0, tw, th, fs * 0.7);
+    g.fill();
+    g.font = `bold ${fs}px ${MAGIC_ROUND}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = colour;
+    g.fillText(name, tw / 2, th / 2 + 0.5);
+    if (this.tags.size > 600) this.tags.clear();
+    this.tags.set(key, c);
+    return c;
+  }
+
+  ride(kart: HTMLCanvasElement, rider: { img: CanvasImageSource; shape: BackShape; filter: string; key: string } | null, kw: number, dpr: number, colour: string): Ride {
+    const key = `${Math.round(kw)}|${dpr}|${colour}|${rider?.key ?? ''}|${kart.width}`;
+    if (this.rideV && key === this.rideKey) return this.rideV;
+    this.rideV = buildRide(kart, rider, kw, dpr, colour);
+    this.rideKey = key;
+    return this.rideV;
+  }
+
+  holo(src: string, img: HTMLImageElement | undefined, colour: string, px: number): HTMLCanvasElement | null {
+    const key = `${src}|${colour}|${Math.round(px / 32)}`;
+    const hit = this.holos.get(key);
+    if (hit) return hit;
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    const c = buildHologram(img, colour, Math.round(px / 32) * 32);
+    if (this.holos.size > 16) this.holos.clear();
+    this.holos.set(key, c);
+    return c;
+  }
+
+  beam(colour: string): HTMLCanvasElement {
+    if (!this.beamC) this.beamC = buildBeam(colour);
+    return this.beamC;
+  }
+}
+
+/**
+ * The road pieces that can be seen, as RUNS of points near → far: going near → far, a point is kept only where it rises
+ * above everything nearer (a hill's crest hides what is behind it). Each run is one long strip per layer (instead of a
+ * quad per segment). `hidden` are the segments behind a crest (their kororins are not drawn).
+ */
+export function visibleRuns(segs: Projected[], H: number): { runs: Projected[][]; hidden: Set<number> } {
+  const runs: Projected[][] = [];
+  const hidden = new Set<number>();
+  let maxY = H;
+  let cur: Projected[] | null = null;
+  for (let n = 0; n < segs.length - 1; n++) {
+    const a = segs[n];
+    const b = segs[n + 1];
+    if (b.y >= maxY || b.y >= a.y) {
+      if (a.y >= maxY) hidden.add(a.n);
+      cur = null;
+      continue;
+    }
+    if (!cur) {
+      cur = [a.y > maxY ? { ...a, y: maxY } : a];
+      runs.push(cur);
+    }
+    cur.push(b);
+    maxY = b.y;
+  }
+  return { runs, hidden };
+}
+
+/** one strip of the road at lateral offset f (road half-widths), half-width hw: left edge out, right edge back */
+function strip(g: CanvasRenderingContext2D, run: Projected[], f: (p: Projected) => number, hw: number, upto = Infinity) {
+  let last = run.length - 1;
+  while (last > 0 && run[last].n >= upto) last--;
+  if (last < 1) return;
+  let p = run[0];
+  g.moveTo(p.x + p.w * (f(p) - hw), p.y);
+  for (let i = 1; i <= last; i++) {
+    p = run[i];
+    g.lineTo(p.x + p.w * (f(p) - hw), p.y);
+  }
+  for (let i = last; i >= 0; i--) {
+    p = run[i];
+    g.lineTo(p.x + p.w * (f(p) + hw), p.y);
+  }
+  g.closePath();
+}
+
+/** a groove: a polyline along the road at lateral offset f, between depths from…to */
+function groove(g: CanvasRenderingContext2D, run: Projected[], f: number, from: number, to: number) {
+  let started = false;
+  for (const p of run) {
+    if (p.n < from) continue;
+    if (p.n > to) break;
+    const x = p.x + p.w * f;
+    if (!started) {
+      g.moveTo(x, p.y);
+      started = true;
+    } else g.lineTo(x, p.y);
+  }
+}
+
+/** the grooves: fine lines across the record's surface (denser near the rim, like a real record) */
+const GROOVES = [-0.95, -0.88, -0.8, -0.71, -0.6, -0.48, -0.36, -0.22, -0.1, 0.1, 0.22, 0.36, 0.48, 0.6, 0.71, 0.8, 0.88, 0.95];
+const at = (v: number) => () => v;
+
+/**
+ * The road as a record: label-coloured rims with a white edge, black vinyl, fine grooves, a glossy highlight that slides
+ * across with the motion, record labels on the road, Saturn-ring gates that flash. A handful of long strips and strokes.
+ */
+export function drawRecordRoad(g: CanvasRenderingContext2D, runs: Projected[][], z: number, now: number, pulse: number, colour: string, flash: Map<number, number>) {
+  const fill = (style: string, add: (run: Projected[]) => void) => {
+    g.beginPath();
+    for (const run of runs) add(run);
+    g.fillStyle = style;
+    g.fill();
+  };
+  // the rims only (the vinyl covers the middle: no need to paint the whole road twice)
+  fill(colour, (r) => {
+    strip(g, r, at(-1.06), 0.065);
+    strip(g, r, at(1.06), 0.065);
+  });
+  fill('rgba(255,255,255,.85)', (r) => {
+    strip(g, r, at(-1.09), 0.012);
+    strip(g, r, at(1.09), 0.012);
+  });
+  fill('#100c15', (r) => strip(g, r, at(0), 1.0));
+  // the grooves: thin strokes, a little thicker near the camera (three depth bands), two tones
+  const bands: [number, number, number][] = [
+    [0, 18, 2.2],
+    [18, 42, 1.4],
+    [42, 80, 0.9],
+  ];
+  for (const [from, to, lw] of bands) {
+    g.lineWidth = lw;
+    g.beginPath();
+    for (const run of runs) for (let i = 0; i < GROOVES.length; i += 2) groove(g, run, GROOVES[i], from, to + 1);
+    g.strokeStyle = `rgba(200,190,225,${(0.16 + pulse * 0.08).toFixed(3)})`;
+    g.stroke();
+    g.lineWidth = lw * 0.7;
+    g.beginPath();
+    for (const run of runs) for (let i = 1; i < GROOVES.length; i += 2) groove(g, run, GROOVES[i], from, to + 1);
+    g.strokeStyle = 'rgba(160,150,190,.12)';
+    g.stroke();
+  }
+  // the glossy sheen: a wide soft band and a narrow bright one, sliding across with the motion
+  const s1 = Math.sin(z / 9000 + now / 2600) * 0.5;
+  const s2 = s1 + 0.32;
+  fill('rgba(255,255,255,.05)', (r) => strip(g, r, (p) => s1 + Math.sin(p.n * 0.05) * 0.06, 0.2));
+  fill('rgba(255,255,255,.1)', (r) => strip(g, r, (p) => s2 + Math.sin(p.n * 0.05) * 0.06, 0.035, 80));
+  // label-coloured inner rings near the rims
+  fill(tint(colour, 0.7), (r) => {
+    strip(g, r, at(-0.97), 0.008);
+    strip(g, r, at(0.97), 0.008);
+  });
+  // the centre dashes (every other run of four segments)
+  g.beginPath();
+  for (const run of runs)
+    for (let i = 0; i < run.length - 1; i++) {
+      const a = run[i];
+      if ((a.seg.i >> 2) % 2) continue;
+      const b = run[i + 1];
+      g.moveTo(a.x - a.w * 0.006, a.y);
+      g.lineTo(b.x - b.w * 0.006, b.y - 0.5);
+      g.lineTo(b.x + b.w * 0.006, b.y - 0.5);
+      g.lineTo(a.x + a.w * 0.006, a.y);
+    }
+  g.fillStyle = tint(colour, 0.5 + pulse * 0.3);
+  g.fill();
+  // record labels on the road, and Saturn-ring gates over it (drawn far → near)
+  for (let ri = runs.length - 1; ri >= 0; ri--) {
+    const run = runs[ri];
+    for (let i = run.length - 2; i >= 0; i--) {
+      const a = run[i];
+      const b = run[i + 1];
+      // (not near the camera, where on the wide road a label would fill the screen)
+      if (a.seg.label && a.n > 14) {
+        const ry = Math.min(a.w * 0.16, Math.max(2, (a.y - b.y) * 6));
+        g.globalAlpha = 0.9;
+        g.fillStyle = colour;
+        g.beginPath();
+        g.ellipse(a.x, a.y, a.w * 0.5, ry, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = tint(colour, 0.6);
+        g.beginPath();
+        g.ellipse(a.x, a.y, a.w * 0.34, ry * 0.68, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#100c15';
+        g.beginPath();
+        g.ellipse(a.x, a.y, a.w * 0.04, ry * 0.08 + 1, 0, 0, Math.PI * 2);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+      if (a.seg.gate && a.n > 1) {
+        const f = flash.get(a.seg.i) ?? 0;
+        const lw = Math.max(2, a.w * 0.045);
+        const cy = a.y - a.w * 0.5;
+        g.globalCompositeOperation = 'lighter';
+        g.strokeStyle = tint(colour, 0.22 + f * 0.4);
+        g.lineWidth = lw * (3.2 + f * 3);
+        g.beginPath();
+        g.ellipse(a.x, cy, a.w * 1.22, a.w * 0.62, 0, 0, Math.PI * 2);
+        g.stroke();
+        g.strokeStyle = f > 0.5 ? '#ffffff' : tint(colour, 0.85);
+        g.lineWidth = lw * (1 + f * 0.8);
+        g.beginPath();
+        g.ellipse(a.x, cy, a.w * 1.22, a.w * 0.62, 0, 0, Math.PI * 2);
+        g.stroke();
+        g.globalAlpha = 0.45;
+        g.lineWidth = lw * 0.5;
+        g.beginPath();
+        g.ellipse(a.x, cy, a.w * 1.34, a.w * 0.7, 0, 0, Math.PI * 2);
+        g.stroke();
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'source-over';
+      }
+    }
+  }
+}
+
+/** a 4-point star */
+export function star(g: CanvasRenderingContext2D, x: number, y: number, r: number, rot: number, colour: string) {
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  g.fillStyle = colour;
+  g.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const rr = i % 2 === 0 ? r : r * 0.28;
+    const px = Math.cos(a) * rr;
+    const py = Math.sin(a) * rr;
+    g.lineTo(x + px * c - py * s, y + px * s + py * c);
+  }
+  g.closePath();
+  g.fill();
+}
+
+/** until the painted kart loads: a simple code kart (rounded body, record wheels) */
+export function drawCodeKart(g: CanvasRenderingContext2D, kw: number, colour: string) {
+  const h = kw * 0.42;
+  g.fillStyle = '#111';
+  for (const s of [-1, 1]) {
+    g.beginPath();
+    g.arc(s * kw * 0.36, h * 0.15, kw * 0.12, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = colour;
+    g.beginPath();
+    g.arc(s * kw * 0.36, h * 0.15, kw * 0.035, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#111';
+  }
+  g.fillStyle = colour;
+  g.beginPath();
+  g.roundRect(-kw * 0.3, -h * 0.35, kw * 0.6, h * 0.55, kw * 0.08);
+  g.fill();
+  g.fillStyle = '#ff5f7a';
+  g.fillRect(-kw * 0.24, -h * 0.05, kw * 0.08, h * 0.08);
+  g.fillRect(kw * 0.16, -h * 0.05, kw * 0.08, h * 0.08);
+}
+
+/** prefers-reduced-motion (the hologram flickers less) */
+export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

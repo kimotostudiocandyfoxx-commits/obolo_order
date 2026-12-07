@@ -13,10 +13,23 @@
 
 export const SEG_LEN = 200;
 export const ROAD_W = 2000; // half-width in world units
-export const CAM_H = 1000;
+// client 2026-12-07 (round 3: 「道をもっと広く・カメラを低く」): the camera rides lower, closer to the vinyl
+export const CAM_H = 780;
 export const DEPTH = 0.84; // 1 / tan(fov / 2) for a ~100° fov
 export const DRAW = 140; // segments drawn ahead
 export const LANES = [-0.62, 0, 0.62] as const;
+/**
+ * client 2026-12-07 (round 3): the road is much wider, with FIVE places across; a row of three stands on three of them
+ * with gaps between, so a sloppy steer can miss (a kororin is caught only within CATCH of it)
+ */
+export const SLOTS = [-0.72, -0.36, 0, 0.36, 0.72] as const;
+export const CATCH = 0.17;
+/** the slot patterns for a row of three (every one has a gap somewhere), two, one */
+const PATTERNS: Record<number, number[][]> = {
+  3: [[0, 2, 4], [0, 1, 3], [1, 3, 4], [0, 2, 3], [1, 2, 4], [0, 3, 4], [0, 1, 4]],
+  2: [[0, 3], [1, 4], [0, 2], [2, 4], [1, 3]],
+  1: [[2], [1], [3]],
+};
 /** how far the kart may go sideways (the lanes are ±0.62; the record's edge is ±1) */
 export const X_MAX = 0.92;
 /** how high the hills go (world units; the camera rides 1000 above the road) */
@@ -112,8 +125,11 @@ export function hillAt(segs: Segment[], z: number): number {
   return a.hill + (b.hill - a.hill) * f;
 }
 
-/** how wide the road's half is on screen (px per road half-width at scale 1): never a giant road on a wide screen */
-export const roadHalf = (W: number, H: number) => Math.min(Math.max(W, H * 0.62), H * 1.3) / 2;
+/**
+ * how wide the road's half is on screen (px per road half-width at scale 1). Round 3 (「道をもっと広く」): about half as
+ * wide again as before; still capped on a wide screen so it never becomes a giant
+ */
+export const roadHalf = (W: number, H: number) => Math.min(Math.max(W * 1.1, H * 0.93), H * 1.9) / 2;
 /** how much the camera follows the kart sideways (the rest the kart moves on screen): sideways screens follow less */
 export const camFollow = (W: number, H: number) => (W > H ? 0.55 : 0.85);
 
@@ -171,8 +187,14 @@ export interface Row {
   done: boolean;
 }
 
-/** the lane xs for a row of k kororins (1: centre, 2: left and right, 3: all three) */
+/** the lane xs for a row of k kororins (1: centre, 2: left and right, 3: all three) — the old fixed lanes */
 export const laneXs = (k: number): number[] => (k >= 3 ? [...LANES] : k === 2 ? [LANES[0], LANES[2]] : [0]);
+
+/** round 3: the places a row of k stands on — k of the five slots, always with a gap somewhere */
+export function slotXs(k: number, r: () => number = Math.random): number[] {
+  const list = PATTERNS[Math.max(1, Math.min(3, k))];
+  return list[Math.floor(r() * list.length) % list.length].map((i) => SLOTS[i]);
+}
 
 /**
  * Who stands in the next row: up to three different singers, the ones not heard yet first (going round from
@@ -191,8 +213,8 @@ export function chooseRow(singers: number, heard: ReadonlySet<number>, cursor: n
   return pick;
 }
 
-export function makeRow(z: number, who: number[]): Row {
-  return { z, lanes: who, xs: laneXs(who.length), picked: null, done: false };
+export function makeRow(z: number, who: number[], xs: number[] = laneXs(who.length)): Row {
+  return { z, lanes: who, xs, picked: null, done: false };
 }
 
 /** the lane the kart is in (nearest lane centre) and how far off its centre (road half-widths) */
@@ -202,8 +224,14 @@ export function laneOf(row: Row, x: number): { lane: number; off: number } {
   return { lane, off: Math.abs(row.xs[lane] - x) };
 }
 
+/** the kororin the kart catches, or -1: between them (or past the end) it is missed — it comes back in a later row */
+export function catchOf(row: Row, x: number): { lane: number; off: number } {
+  const l = laneOf(row, x);
+  return l.off <= CATCH ? l : { lane: -1, off: l.off };
+}
+
 /** a "just" pick: right on the kororin's line (a small boost) */
-export const isJust = (off: number) => off < 0.1;
+export const isJust = (off: number) => off < 0.07;
 
 /** the row has reached the kart */
 export const rowReached = (row: Row, z: number) => !row.done && z >= row.z - SEG_LEN * 0.3;
@@ -229,9 +257,42 @@ export function steer(o: { x: number; input: number; dt: number; speed: number; 
   x += o.input * dt * 1.9;
   x -= curve * dt * 0.08 * speed;
   if (Math.abs(o.input) < 0.15 && o.idle > 0.35) {
-    let lane: number = LANES[0];
-    for (const l of LANES) if (Math.abs(l - x) < Math.abs(lane - x)) lane = l;
-    x += (lane - x) * Math.min(1, dt * 1.6 * assist);
+    // round 3: a mild settle onto the nearest of the five places (it helps hold a line, it never aims for you)
+    let lane: number = SLOTS[0];
+    for (const l of SLOTS) if (Math.abs(l - x) < Math.abs(lane - x)) lane = l;
+    x += (lane - x) * Math.min(1, dt * 1.1 * assist);
   }
   return Math.max(-X_MAX, Math.min(X_MAX, x));
+}
+
+/**
+ * Tilt steering (client 2026-12-07: 「傾けると逆に曲がる」). The DeviceOrientation frame: x to the device's right, y to its
+ * top, z out of the screen; gamma turns about y (positive = the RIGHT edge goes UP), beta about x (positive = the TOP
+ * edge goes up). "Tilt right" = the screen's right side goes down, whichever way the phone is held:
+ *  - portrait (screen angle 0): the right edge down → gamma falls → −gamma
+ *  - upside down (180): the screen's right is the device's left → +gamma
+ *  - landscape, top to the left (90): the screen's right is the device's bottom; it going down lifts the top → +beta
+ *  - landscape, top to the right (270 / −90): the screen's right is the device's top → −beta
+ */
+export function tiltAngle(beta: number, gamma: number, angle: number): number {
+  const a = (((Math.round(angle / 90) * 90) % 360) + 360) % 360;
+  if (a === 0) return -gamma;
+  if (a === 180) return gamma;
+  if (a === 90) return beta;
+  return -beta;
+}
+
+/** degrees for a full turn, and the dead zone (a share of a full turn) */
+export const TILT_FULL = 22;
+export const TILT_DEAD = 0.08;
+
+/**
+ * −1 … 1 (right positive). `neutral` is tiltAngle() taken when steering started (the phone is never held flat), so
+ * only the change steers; a small dead zone keeps a steady hand straight.
+ */
+export function tiltSteer(beta: number, gamma: number, angle: number, neutral: number): number {
+  const v = (tiltAngle(beta, gamma, angle) - neutral) / TILT_FULL;
+  if (Math.abs(v) < TILT_DEAD) return 0;
+  const s = (Math.sign(v) * (Math.abs(v) - TILT_DEAD)) / (1 - TILT_DEAD);
+  return Math.max(-1, Math.min(1, s));
 }

@@ -19,6 +19,12 @@ export interface Grid {
   entry?: 'bar' | 'beat';
   /** the step between a person's own phrases, as a share of a beat (1 = on beats, 0.5 = on eighths) */
   phraseStep?: number;
+  /**
+   * fit each phrase's end onto a beat by stretching it a little (the cypher). The record race turns it off
+   * (client 2026-12-07: 「カタカタ」 — the stretch ran on the page right as a kororin was picked); phrases still start on
+   * the grid, and never overlap
+   */
+  fit?: boolean;
 }
 
 export interface Phrase {
@@ -126,7 +132,7 @@ export function placePerson(phrases: Phrase[], beat: CypherBeat, from: number, g
     // landing: the phrase ends just past a beat → squeeze it onto that beat (and just short → stretch onto it)
     const natural = at + len;
     const onBeat = Math.round((natural - at) / b1) * b1;
-    if (onBeat > 0) {
+    if (onBeat > 0 && grid.fit !== false) {
       const f = onBeat / len;
       if (Math.abs(f - 1) <= MAX_STRETCH) stretch = f;
     }
@@ -174,7 +180,7 @@ export function planRound(takes: Phrase[][], beat: CypherBeat, startAt: number, 
   return turns;
 }
 
-// --- client 2026-12-07 (cypher 3): the drop, the beat cut before the last person, battle trades, captions -----------
+// --- client 2026-12-07 (cypher 3): the drop, the beat cut before the last person, captions -----------
 
 /**
  * The intro's drop: the beat plays filtered (muffled) from its start until the first voice, then opens all at once on
@@ -197,20 +203,6 @@ export function lastEntry(prevEnd: number, beat: CypherBeat): { at: number; cut:
   let at = nextGrid(handoffFrom(prevEnd, beat), bar, downbeatOf(beat));
   if (at - prevEnd < b1) at += bar;
   return { at, cut: { from: Math.max(prevEnd + 0.1, at - bar), to: at } };
-}
-
-/**
- * Battle mode: two people trade bars — A's phrase, B's phrase, A's next, … — each side cycling through its own phrases,
- * twice the longer side's phrases (at least 4 trades, at most `max`).
- */
-export function planTrades(a: number, b: number, max = 8): { side: 0 | 1; phrase: number }[] {
-  if (!a || !b) return [];
-  const n = Math.min(max, 2 * Math.max(a, b, 2));
-  return Array.from({ length: n }, (_, k) => {
-    const side = (k % 2) as 0 | 1;
-    const turn = Math.floor(k / 2);
-    return { side, phrase: turn % (side === 0 ? a : b) };
-  });
 }
 
 /**
