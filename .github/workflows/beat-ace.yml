@@ -1,0 +1,60 @@
+name: Beat ACE
+
+# Placeholder show-mode beats with ACE-Step (client 2026-12-07): scripts/show-modes/beat-ace.mjs reads
+# design/beats/ace-queue.json and saves to design/beats/ace/. Run by hand; MAX_YEN caps the whole ledger.
+on:
+  workflow_dispatch:
+    inputs:
+      max_yen:
+        description: 'stop before the whole ledger would pass this many yen'
+        required: false
+        default: '60'
+      round:
+        description: 'queue round to make (empty = all)'
+        required: false
+        default: ''
+
+concurrency:
+  group: beat-ace-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the beats
+        env:
+          MAX_YEN: ${{ github.event.inputs.max_yen }}
+          ROUND: ${{ github.event.inputs.round }}
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          case "${ROUND:-}" in *[!0-9]*) echo "bad round"; exit 1 ;; esac
+          node scripts/show-modes/beat-ace.mjs design/beats/ace-queue.json design/beats/ace $ROUND
+      - name: Save the beats to the branch
+        if: always()
+        run: |
+          git config user.name "beat-ace"
+          git config user.email "beat-ace@users.noreply.github.com"
+          [ -d design/beats/ace ] && git add -f design/beats/ace
+          git diff --cached --quiet && exit 0
+          git commit -m "Beat ACE: new beats [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

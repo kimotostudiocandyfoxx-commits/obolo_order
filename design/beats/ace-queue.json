@@ -1,0 +1,191 @@
+[
+ {
+  "id": "ageage-t1",
+  "mode": "アゲアゲ",
+  "round": 1,
+  "bpm": 145,
+  "key": "F minor",
+  "style": "t",
+  "prompt": "uplifting trance, hard trance, festival edm, hands up, punchy four-on-the-floor kick, rolling offbeat bass, huge bright supersaw lead, sidechained pads, white noise risers, crash cymbals, euphoric, energetic, explosive, joyful, 145 bpm, instrumental"
+ },
+ {
+  "id": "ageage-d1",
+  "mode": "アゲアゲ",
+  "round": 1,
+  "bpm": 145,
+  "key": "F minor",
+  "style": "d",
+  "prompt": "Instrumental, a peak-time festival trance anthem that hits hard from the first bar, with euphoric supersaw hooks and a big drop. 145 BPM in F minor. Instruments: punchy four-on-the-floor kick, rolling offbeat bass, huge bright supersaw lead, sidechained pads, white noise risers, crash cymbals. Mood: euphoric, energetic, explosive, joyful. professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity. No vocals."
+ },
+ {
+  "id": "ageage-p1",
+  "mode": "アゲアゲ",
+  "round": 1,
+  "bpm": 145,
+  "key": "F minor",
+  "style": "p",
+  "prompt": "uplifting trance, hard trance, festival edm, hands up, punchy four-on-the-floor kick, rolling offbeat bass, huge bright supersaw lead, sidechained pads, white noise risers, crash cymbals, euphoric, energetic, explosive, joyful, 145 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "rapper-t1",
+  "mode": "ラッパー",
+  "round": 1,
+  "bpm": 140,
+  "key": "G minor",
+  "style": "t",
+  "prompt": "trap, uk drill, dark trance, hip hop beat, hard 808 sub bass with slides, rolling triplet hi-hats, sharp snare on beat three, dark trance pad, haunting plucked lead, deep reverb, dark, menacing, confident, hypnotic, 140 bpm, instrumental"
+ },
+ {
+  "id": "rapper-d1",
+  "mode": "ラッパー",
+  "round": 1,
+  "bpm": 140,
+  "key": "G minor",
+  "style": "d",
+  "prompt": "Instrumental, a modern half-time trap and drill cypher beat for rappers, with dark trance pads floating over hard 808s. 140 BPM in G minor. Instruments: hard 808 sub bass with slides, rolling triplet hi-hats, sharp snare on beat three, dark trance pad, haunting plucked lead, deep reverb. Mood: dark, menacing, confident, hypnotic. professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity. No vocals."
+ },
+ {
+  "id": "rapper-p1",
+  "mode": "ラッパー",
+  "round": 1,
+  "bpm": 140,
+  "key": "G minor",
+  "style": "p",
+  "prompt": "trap, uk drill, dark trance, hip hop beat, hard 808 sub bass with slides, rolling triplet hi-hats, sharp snare on beat three, dark trance pad, haunting plucked lead, deep reverb, dark, menacing, confident, hypnotic, 140 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "emo-t1",
+  "mode": "エモ",
+  "round": 1,
+  "bpm": 172,
+  "key": "C# minor",
+  "style": "t",
+  "prompt": "melodic drum and bass, emotional trance, liquid dnb, future bass, fast breakbeat drums, rolling reese bass, emotional supersaw chords, sparkling piano arpeggio, airy pads, emotional, bittersweet, nostalgic, soaring, 172 bpm, instrumental"
+ },
+ {
+  "id": "emo-d1",
+  "mode": "エモ",
+  "round": 1,
+  "bpm": 172,
+  "key": "C# minor",
+  "style": "d",
+  "prompt": "Instrumental, a fast emotional melodic drum and bass track with soaring trance chords and a bittersweet piano hook. 172 BPM in C# minor. Instruments: fast breakbeat drums, rolling reese bass, emotional supersaw chords, sparkling piano arpeggio, airy pads. Mood: emotional, bittersweet, nostalgic, soaring. professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity. No vocals."
+ },
+ {
+  "id": "emo-p1",
+  "mode": "エモ",
+  "round": 1,
+  "bpm": 172,
+  "key": "C# minor",
+  "style": "p",
+  "prompt": "melodic drum and bass, emotional trance, liquid dnb, future bass, fast breakbeat drums, rolling reese bass, emotional supersaw chords, sparkling piano arpeggio, airy pads, emotional, bittersweet, nostalgic, soaring, 172 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "chill-t1",
+  "mode": "チル",
+  "round": 1,
+  "bpm": 124,
+  "key": "A minor",
+  "style": "t",
+  "prompt": "melodic house, progressive trance, deep house, warm four-on-the-floor kick, round sub bass, plucky arpeggios, lush evolving pads, soft shakers, gentle claps, chill, dreamy, warm, smooth, sunset, 124 bpm, instrumental"
+ },
+ {
+  "id": "chill-d1",
+  "mode": "チル",
+  "round": 1,
+  "bpm": 124,
+  "key": "A minor",
+  "style": "d",
+  "prompt": "Instrumental, a smooth melodic progressive house groove for a sunset rooftop, warm and dreamy but still danceable. 124 BPM in A minor. Instruments: warm four-on-the-floor kick, round sub bass, plucky arpeggios, lush evolving pads, soft shakers, gentle claps. Mood: chill, dreamy, warm, smooth, sunset. professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity. No vocals."
+ },
+ {
+  "id": "chill-p1",
+  "mode": "チル",
+  "round": 1,
+  "bpm": 124,
+  "key": "A minor",
+  "style": "p",
+  "prompt": "melodic house, progressive trance, deep house, warm four-on-the-floor kick, round sub bass, plucky arpeggios, lush evolving pads, soft shakers, gentle claps, chill, dreamy, warm, smooth, sunset, 124 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "race-t1",
+  "mode": "レース",
+  "round": 1,
+  "bpm": 148,
+  "key": "A minor",
+  "style": "t",
+  "prompt": "psytrance, full on psytrance, driving techno, tight punchy kick, galloping rolling bassline, acid 303 squelch, fast arpeggiated synths, laser zaps, snare rolls, driving, fast, intense, adrenaline, futuristic, 148 bpm, instrumental"
+ },
+ {
+  "id": "race-d1",
+  "mode": "レース",
+  "round": 1,
+  "bpm": 148,
+  "key": "A minor",
+  "style": "d",
+  "prompt": "Instrumental, a high speed driving psytrance track for a racing game, relentless rolling bass and acid lines with constant forward motion. 148 BPM in A minor. Instruments: tight punchy kick, galloping rolling bassline, acid 303 squelch, fast arpeggiated synths, laser zaps, snare rolls. Mood: driving, fast, intense, adrenaline, futuristic. professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity. No vocals."
+ },
+ {
+  "id": "race-p1",
+  "mode": "レース",
+  "round": 1,
+  "bpm": 148,
+  "key": "A minor",
+  "style": "p",
+  "prompt": "psytrance, full on psytrance, driving techno, tight punchy kick, galloping rolling bassline, acid 303 squelch, fast arpeggiated synths, laser zaps, snare rolls, driving, fast, intense, adrenaline, futuristic, 148 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "jfly-t1",
+  "mode": "木星・森の旅",
+  "round": 1,
+  "bpm": 130,
+  "key": "E major",
+  "style": "t",
+  "prompt": "melodic trance, future bass, uplifting progressive, bouncy kick, bright plucks, glossy supersaw chords, chopped synth vocal-like leads without words, sparkling bells, wind chimes, bright, adventurous, magical, happy, airy, 130 bpm, instrumental"
+ },
+ {
+  "id": "jfly-d1",
+  "mode": "木星・森の旅",
+  "round": 1,
+  "bpm": 130,
+  "key": "E major",
+  "style": "d",
+  "prompt": "Instrumental, a bright magical melodic trance and future bass track for flying through an enchanted forest, light and adventurous. 130 BPM in E major. Instruments: bouncy kick, bright plucks, glossy supersaw chords, chopped synth vocal-like leads without words, sparkling bells, wind chimes. Mood: bright, adventurous, magical, happy, airy. professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity. No vocals."
+ },
+ {
+  "id": "jfly-p1",
+  "mode": "木星・森の旅",
+  "round": 1,
+  "bpm": 130,
+  "key": "E major",
+  "style": "p",
+  "prompt": "melodic trance, future bass, uplifting progressive, bouncy kick, bright plucks, glossy supersaw chords, chopped synth vocal-like leads without words, sparkling bells, wind chimes, bright, adventurous, magical, happy, airy, 130 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ },
+ {
+  "id": "jparty-t1",
+  "mode": "木星・パーティー",
+  "round": 1,
+  "bpm": 128,
+  "key": "B minor",
+  "style": "t",
+  "prompt": "festival house, big room, party trance, electro house, big room kick, bouncy bass stabs, brass-like synth hits, hands-up supersaw lead, claps on two and four, party risers, party, celebration, fun, bouncy, festive, 128 bpm, instrumental"
+ },
+ {
+  "id": "jparty-d1",
+  "mode": "木星・パーティー",
+  "round": 1,
+  "bpm": 128,
+  "key": "B minor",
+  "style": "d",
+  "prompt": "Instrumental, a fun festival party house and trance track for a celebration, bouncy and catchy with big hands-in-the-air moments. 128 BPM in B minor. Instruments: big room kick, bouncy bass stabs, brass-like synth hits, hands-up supersaw lead, claps on two and four, party risers. Mood: party, celebration, fun, bouncy, festive. professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity. No vocals."
+ },
+ {
+  "id": "jparty-p1",
+  "mode": "木星・パーティー",
+  "round": 1,
+  "bpm": 128,
+  "key": "B minor",
+  "style": "p",
+  "prompt": "festival house, big room, party trance, electro house, big room kick, bouncy bass stabs, brass-like synth hits, hands-up supersaw lead, claps on two and four, party risers, party, celebration, fun, bouncy, festive, 128 bpm, short 2-bar intro, then main groove, build-up, drop, steady loopable groove, professional mixing and mastering, polished modern production, punchy, crisp highs, tight low end, wide stereo, high fidelity, instrumental"
+ }
+]
