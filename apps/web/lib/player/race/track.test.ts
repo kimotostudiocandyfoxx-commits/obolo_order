@@ -174,11 +174,11 @@ describe('Saturn record race: steering', () => {
 
 describe('client 2026-12-07 (傾けると逆に曲がる): tilt steering in every orientation', () => {
   it('tilting right steers right: upright, upside down, and both ways sideways', () => {
-    // portrait: the right edge going down makes gamma negative
-    expect(tiltSteer(60, -15, 0, tiltAngle(60, 0, 0))).toBeGreaterThan(0.5);
-    expect(tiltSteer(60, 15, 0, tiltAngle(60, 0, 0))).toBeLessThan(-0.5);
+    // portrait, held fairly flat: the right edge going down makes gamma POSITIVE (W3C; the earlier test had it backwards)
+    expect(tiltSteer(30, 25, 0, tiltAngle(30, 0, 0))).toBeGreaterThan(0.5);
+    expect(tiltSteer(30, -25, 0, tiltAngle(30, 0, 0))).toBeLessThan(-0.5);
     // upside down: the screen's right is the device's left
-    expect(tiltSteer(-60, 15, 180, tiltAngle(-60, 0, 180))).toBeGreaterThan(0.5);
+    expect(tiltSteer(-30, -25, 180, tiltAngle(-30, 0, 180))).toBeGreaterThan(0.5);
     // landscape, top to the left (90): the screen's right side down lifts the device's top → beta up
     expect(tiltSteer(15, -70, 90, tiltAngle(0, -70, 90))).toBeGreaterThan(0.5);
     expect(tiltSteer(-15, -70, 90, tiltAngle(0, -70, 90))).toBeLessThan(-0.5);
@@ -192,7 +192,7 @@ describe('client 2026-12-07 (傾けると逆に曲がる): tilt steering in ever
     const n = tiltAngle(45, -30, 0); // held tilted when the race started
     expect(tiltSteer(45, -30, 0, n)).toBe(0);
     expect(tiltSteer(45, -31, 0, n)).toBe(0); // inside the dead zone
-    expect(tiltSteer(45, -90, 0, n)).toBe(1);
-    expect(tiltSteer(45, 30, 0, n)).toBe(-1);
+    expect(tiltSteer(45, -90, 0, n)).toBe(-1);
+    expect(tiltSteer(45, 30, 0, n)).toBe(1);
   });
 });

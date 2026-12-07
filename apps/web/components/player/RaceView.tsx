@@ -23,10 +23,9 @@ import {
   SEG_LEN,
   slotXs,
   steer,
-  tiltAngle,
-  tiltSteer,
   type Row,
 } from '@/lib/player/race/track';
+import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import { drawCodeKart, drawRecordRoad, measureBack, RaceCache, star, tintedKart, visibleRuns, type BackShape } from './raceDraw';
 import { playRaceSfx, startEngineHum, type EngineHum } from '@/lib/player/race/sfx';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
@@ -168,6 +167,22 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
   const [callout, setCallout] = useState<{ text: string; k: number } | null>(null);
   const [order, setOrder] = useState<number[]>([]);
   const [tilt, setTilt] = useState(false);
+  const [tiltNote, setTiltNote] = useState('');
+  const [tiltFlip, setTiltFlip] = useState(() => {
+    try {
+      return localStorage.getItem('obolo.tiltFlip') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const tiltRef = useRef(new TiltSteer());
+  useEffect(() => {
+    if (!tiltNote) return;
+    const id = window.setTimeout(() => setTiltNote(''), 4500);
+    return () => clearTimeout(id);
+  }, [tiltNote]);
+  const indicatorRef = useRef<HTMLDivElement | null>(null);
+  tiltRef.current.invert = tiltFlip;
   // the cut-in (client 2026-12-07: the hologram was too faint → an anime-style cut-in): who is in it, sliding out or not,
   // and the phrase of theirs being rapped now
   const [cut, setCut] = useState<{ who: number; out: boolean; k: number } | null>(null);
@@ -381,39 +396,35 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
     };
   }, [phase, singers, kartC, riderC, sky, mode.colour, picsReady]);
 
-  // tilt steering (client 2026-12-07: 「逆に曲がる」): right-tilt steers right in every orientation (lib/player/race/track
-  // tiltSteer), from the hold when steering started (calibrated over the first few readings, again on a rotation)
+  // tilt steering (client 2026-12-07: 「逆に曲がる」, then 「ずっと左に寄ってしまう」 on an iPad): the shared lib/player/tilt —
+  // gravity-based (no lock-up near an upright hold), neutral from the first 0.4 s of real readings and again on a
+  // rotation or 「まっすぐにする」, slowly re-centred so a constant offset never steers for ever; no readings within 1 s →
+  // back to the finger, said once
   useEffect(() => {
     if (!tilt) {
       input.current.tilt = 0;
       return;
     }
-    let neutral: number | null = null;
-    let samples: number[] = [];
-    let lastAngle = NaN;
-    const angleNow = () => {
-      const a = screen.orientation?.angle;
-      if (typeof a === 'number') return a;
-      const w = (window as unknown as { orientation?: number }).orientation;
-      return typeof w === 'number' ? w : window.innerWidth > window.innerHeight ? 90 : 0;
-    };
+    const st = tiltRef.current;
+    st.recalibrate();
+    let got = false;
     const on = (ev: DeviceOrientationEvent) => {
       if (ev.beta == null || ev.gamma == null) return;
-      const ang = angleNow();
-      if (ang !== lastAngle) {
-        lastAngle = ang;
-        neutral = null;
-        samples = [];
-      }
-      if (neutral == null) {
-        samples.push(tiltAngle(ev.beta, ev.gamma, ang));
-        if (samples.length < 8) return;
-        neutral = samples.reduce((p, q) => p + q, 0) / samples.length;
-      }
-      input.current.tilt = tiltSteer(ev.beta, ev.gamma, ang, neutral);
+      got = true;
+      input.current.tilt = st.feed(performance.now() / 1000, ev.beta, ev.gamma, screenAngleNow());
+      if (indicatorRef.current) indicatorRef.current.style.setProperty('--tilt', String(st.calibrated ? st.value : 0));
     };
     window.addEventListener('deviceorientation', on);
-    return () => window.removeEventListener('deviceorientation', on);
+    const none = window.setTimeout(() => {
+      if (got) return;
+      setTilt(false);
+      setTiltNote('この端末では かたむけ操作が使えないみたい。指でなぞって操作してね');
+    }, 1000);
+    return () => {
+      window.removeEventListener('deviceorientation', on);
+      clearTimeout(none);
+      input.current.tilt = 0;
+    };
   }, [tilt]);
 
   // the game loop (client 2026-12-07: 「カタカタ」 → measured and rebuilt for a steady 60 fps on mid phones:
@@ -984,6 +995,40 @@ export function RaceView({ people, mode, onClose }: { people: CypherPerson[]; mo
               })}
             </div>
           )}
+        </div>
+      )}
+      {/* tilt mode (client 2026-12-07: 「ずっと左に寄る」): a small live indicator; tap 「まっすぐにする」 to set the hold as
+          straight again, and 「左右反対」 if this device reads tilt the other way round (kept for next time) */}
+      {tilt && phase === 'play' && (
+        <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 10px)', zIndex: 5, zoom: ov }} data-testid="race-tilt-ui">
+          <button type="button" onClick={() => tiltRef.current.recalibrate()} className="flex min-h-[44px] items-center gap-2 rounded-full bg-black/55 px-3 text-xs font-bold text-white/90" data-testid="race-tilt-center">
+            <div ref={indicatorRef} className="relative h-2 w-20 rounded-full bg-white/20" style={{ ['--tilt' as string]: 0 } as React.CSSProperties}>
+              <div className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full" style={{ left: 'calc(50% + var(--tilt) * 40px - 7px)', background: mode.colour, boxShadow: `0 0 8px ${mode.colour}` }} />
+              <div className="absolute left-1/2 top-[-3px] h-[14px] w-px bg-white/50" />
+            </div>
+            まっすぐにする
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const v = !tiltFlip;
+              setTiltFlip(v);
+              try {
+                localStorage.setItem('obolo.tiltFlip', v ? '1' : '0');
+              } catch {
+                /* private mode: this visit only */
+              }
+            }}
+            className="min-h-[44px] rounded-full bg-black/55 px-3 text-xs font-bold text-white/80"
+            data-testid="race-tilt-flip"
+          >
+            左右反対{tiltFlip ? '：オン' : ''}
+          </button>
+        </div>
+      )}
+      {tiltNote && (
+        <div className="absolute left-1/2 -translate-x-1/2 rounded-2xl bg-black/70 px-4 py-2 text-center text-sm text-white" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 64px)', zIndex: 7, maxWidth: '86vw' }} onClick={() => setTiltNote('')} data-testid="race-tilt-note">
+          {tiltNote}
         </div>
       )}
       {cut && phase === 'play' && (() => {

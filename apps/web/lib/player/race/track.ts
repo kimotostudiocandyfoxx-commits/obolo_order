@@ -1,3 +1,5 @@
+import { screenTilt, tiltCurve } from '../tilt';
+
 /**
  * Saturn レコードレース (client 2026-12-07): the course is a record — a pseudo-3D road whose surface is vinyl grooves,
  * curving and rolling through Saturn's sky. This file is the pure part (no DOM): the course, the projection, the rows
@@ -266,33 +268,11 @@ export function steer(o: { x: number; input: number; dt: number; speed: number; 
 }
 
 /**
- * Tilt steering (client 2026-12-07: 「傾けると逆に曲がる」). The DeviceOrientation frame: x to the device's right, y to its
- * top, z out of the screen; gamma turns about y (positive = the RIGHT edge goes UP), beta about x (positive = the TOP
- * edge goes up). "Tilt right" = the screen's right side goes down, whichever way the phone is held:
- *  - portrait (screen angle 0): the right edge down → gamma falls → −gamma
- *  - upside down (180): the screen's right is the device's left → +gamma
- *  - landscape, top to the left (90): the screen's right is the device's bottom; it going down lifts the top → +beta
- *  - landscape, top to the right (270 / −90): the screen's right is the device's top → −beta
+ * Tilt steering lives in the shared lib/player/tilt.ts (client 2026-12-07: 「ずっと左に寄ってしまう」 — the old Euler-angle
+ * mapping locked up near an upright hold). These stay for older callers: `tiltAngle` is the screen tilt in degrees, and
+ * `tiltSteer` the steering (−1 … 1) off a neutral hold.
  */
-export function tiltAngle(beta: number, gamma: number, angle: number): number {
-  const a = (((Math.round(angle / 90) * 90) % 360) + 360) % 360;
-  if (a === 0) return -gamma;
-  if (a === 180) return gamma;
-  if (a === 90) return beta;
-  return -beta;
-}
-
-/** degrees for a full turn, and the dead zone (a share of a full turn) */
-export const TILT_FULL = 22;
-export const TILT_DEAD = 0.08;
-
-/**
- * −1 … 1 (right positive). `neutral` is tiltAngle() taken when steering started (the phone is never held flat), so
- * only the change steers; a small dead zone keeps a steady hand straight.
- */
+export { TILT_DEAD, TILT_FULL, screenTilt as tiltAngle } from '../tilt';
 export function tiltSteer(beta: number, gamma: number, angle: number, neutral: number): number {
-  const v = (tiltAngle(beta, gamma, angle) - neutral) / TILT_FULL;
-  if (Math.abs(v) < TILT_DEAD) return 0;
-  const s = (Math.sign(v) * (Math.abs(v) - TILT_DEAD)) / (1 - TILT_DEAD);
-  return Math.max(-1, Math.min(1, s));
+  return tiltCurve(screenTilt(beta, gamma, angle) - neutral);
 }
