@@ -105,6 +105,8 @@ export function isOpaqueCorner(img: HTMLImageElement): boolean {
   }
 }
 
+// audit 2026-12-07 (金星のショー, 4× CPU): the zooming face (its drop-shadow) and the band each on their own layer, so
+// their filter and gradient are drawn once and only moved — they were re-drawn every frame of the 3 s zoom
 const CUT_CSS = `
 .rcCut{position:absolute;right:0;height:clamp(150px,30vh,300px);pointer-events:none;animation:rcIn .32s cubic-bezier(.2,1.25,.35,1) both}
 .rcCut.rcOut{animation:rcAway .36s cubic-bezier(.6,0,.8,.4) both}
@@ -114,7 +116,7 @@ const CUT_CSS = `
  background:repeating-conic-gradient(from 0deg at 24% 50%,rgba(255,255,255,.2) 0deg 1.2deg,rgba(255,255,255,0) 1.2deg 6.5deg),
  linear-gradient(100deg,#07030d 0%,color-mix(in srgb,var(--c) 78%,#000) 42%,#140820 100%);
  box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 55%,transparent),0 14px 40px rgba(0,0,0,.55);
- animation:rcShake .3s steps(6) both,rcStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards}
+ animation:rcShake .3s steps(6) both,rcStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards;will-change:transform}
 @keyframes rcStrip{to{transform:skewY(-6deg) scaleY(.62)}}
 @keyframes rcShake{0%{translate:0 0}25%{translate:-6px 3px}50%{translate:5px -3px}75%{translate:-3px 2px}100%{translate:0 0}}
 .rcFlash{position:fixed;inset:0;background:#fff;opacity:0;animation:rcFlashA .28s ease-out both}
@@ -128,7 +130,7 @@ const CUT_CSS = `
 .rcFace::before{content:"";position:absolute;left:-18%;right:-18%;top:-6%;bottom:-6%;
  background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 62%,#fff) 0%,color-mix(in srgb,var(--c) 45%,transparent) 48%,transparent 100%);opacity:.85}
 .rcFace img{position:absolute;left:50%;bottom:0;height:128%;width:auto;max-width:108%;object-fit:contain;object-position:50% 100%;
- transform:translateX(-50%) scale(1);transform-origin:50% 100%;animation:rcZoom 3.2s ease-out both;
+ transform:translateX(-50%) scale(1);transform-origin:50% 100%;animation:rcZoom 3.2s ease-out both;will-change:transform;
  -webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);
  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 @keyframes rcZoom{from{transform:translateX(-50%) scale(.96)}to{transform:translateX(-50%) scale(1.06)}}

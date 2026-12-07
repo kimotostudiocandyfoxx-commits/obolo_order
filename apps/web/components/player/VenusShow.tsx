@@ -81,6 +81,9 @@ import { AnimeCutIn, useStageScale } from './stage';
 type Phase = 'pick' | VenusShowMode;
 
 const VENUS = '#ffb35c';
+/** the cloud strips' own shapes (public/planets/venus-show/cloud-*.webp) */
+const CLOUD_MID_ASPECT = 1536 / 309;
+const CLOUD_FRONT_ASPECT = 1536 / 425;
 const INK = '#2a0f22';
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
@@ -638,7 +641,7 @@ function useViewport() {
 
 const SHOW_CSS = `
 @keyframes vsBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-1.2%) } }
-@keyframes vsDrift { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@keyframes vsDrift { from { transform: translateX(0) } to { transform: translateX(var(--pair)) } }
 @keyframes vsRing { 0% { transform: translate(-50%,-50%) scale(.8); opacity: .0 } 15% { opacity: .75 } 100% { transform: translate(-50%,-50%) scale(1.75); opacity: 0 } }
 @keyframes vsCard { from { opacity: 0; transform: translateY(10px) scale(.97) } to { opacity: 1; transform: none } }
 @keyframes vsFig { from { opacity: 0; transform: translateY(8%) scale(.92) } to { opacity: 1; transform: none } }
@@ -647,16 +650,35 @@ const SHOW_CSS = `
 @keyframes vsOnAir { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
 `;
 
-/** a cloud strip drifting sideways for ever (two copies side by side moved by CSS: no per-frame work) */
-function CloudStrip({ src, style, seconds, flip = false }: { src: string; style: CSSProperties; seconds: number; flip?: boolean }) {
+/**
+ * a cloud strip drifting sideways for ever: the picture at its own shape, at `h` px tall, tiled (each next copy mirrored,
+ * so it joins with no seam) as many times as the screen needs, moved one mirrored pair by CSS — no per-frame work, and
+ * never cropped (audit 2026-12-07: a cropped top showed as a hard line across a wide screen)
+ */
+function CloudStrip({ src, aspect, h, w, style, seconds, flip = false }: { src: string; aspect: number; h: number; w: number; style: CSSProperties; seconds: number; flip?: boolean }) {
+  const tile = Math.max(1, h * aspect);
+  const pairs = Math.ceil(w / (tile * 2)) + 1;
   return (
-    <div aria-hidden className="pointer-events-none absolute left-0 overflow-hidden" style={{ width: '100%', ...style }}>
-      <div className="flex h-full" style={{ width: '200%', animation: `vsDrift ${seconds}s linear infinite`, willChange: 'transform' }}>
-        <img src={src} alt="" className="h-full w-1/2 object-cover object-bottom" style={{ transform: flip ? 'scaleX(-1)' : undefined }} draggable={false} />
-        <img src={src} alt="" className="h-full w-1/2 object-cover object-bottom" style={{ transform: flip ? undefined : 'scaleX(-1)' }} draggable={false} />
+    <div aria-hidden className="pointer-events-none absolute left-0 overflow-hidden" style={{ width: '100%', height: h, ...style }}>
+      <div className="flex h-full" style={{ width: tile * pairs * 2, animation: `vsDrift ${seconds}s linear infinite`, willChange: 'transform', ['--pair' as string]: `${-tile * 2}px` } as CSSProperties}>
+        {Array.from({ length: pairs * 2 }, (_, i) => (
+          <img key={i} src={src} alt="" className="block h-full shrink-0" style={{ width: tile, transform: (i % 2 === 1) !== flip ? 'scaleX(-1)' : undefined }} draggable={false} />
+        ))}
       </div>
     </div>
   );
+}
+
+/**
+ * the pop-in words' progress (`--said`, read by LyricBurst's CSS) — written only when it moved by a step, and not at all
+ * once every word is in (each write restyles every word: audit 2026-12-07, a few frames a second on a slow phone)
+ */
+function saySaid(el: HTMLDivElement | null, v: number) {
+  if (!el) return;
+  const q = Math.round(Math.min(1, Math.max(0, v)) * 60) / 60;
+  if (el.dataset.said === String(q)) return;
+  el.dataset.said = String(q);
+  el.style.setProperty('--said', String(q));
 }
 
 // ═══ ダイヤルを回す ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -758,7 +780,8 @@ function DialRadio({
   const wordsRef = useRef<HTMLDivElement | null>(null);
   const dialEl = useRef<HTMLDivElement | null>(null);
   const freqs = useMemo(() => stations.map((s) => s.freq), [stations]);
-  const st = useRef({ freq: FM_LO + 0.6, phase: 'sweep' as 'sweep' | 'tuned' | 'drag', from: FM_LO + 0.6, to: freqs[0] ?? 88, t0: 0, cur: 0, span: DIAL.sweep as number, grab: 0, grabFreq: 0, ducked: null as boolean | null, saidAt: 0, last: -1 });
+  // the first sweep is slow (the hint is read while the needle travels in through the static)
+  const st = useRef({ freq: FM_LO + 0.6, phase: 'sweep' as 'sweep' | 'tuned' | 'drag', from: FM_LO + 0.6, to: freqs[0] ?? 88, t0: 0, cur: 0, span: (DIAL.sweep * 1.8) as number, grab: 0, grabFreq: 0, ducked: null as boolean | null, saidAt: 0, last: -1 });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -809,7 +832,8 @@ function DialRadio({
   const wide = W > H * 1.05;
   // sideways the cut-in and the card sit to the right of the radio, so the radio takes the whole height
   const top = wide ? 62 : 64 + Math.min(300, Math.max(150, H * 0.3)) * 0.68 * Math.min(1.3, ov);
-  const bottom = wide ? 14 : Math.max(150, H * 0.2);
+  // (sideways the radio's feet sink into the front clouds, never its dial: they cover the lowest ~8 %)
+  const bottom = wide ? Math.max(14, H * 0.04) : Math.max(150, H * 0.2);
   const rh = Math.max(180, Math.min(H - top - bottom, ((wide ? W * 0.44 : W * 0.86) / box.aspect), 900));
   const rw = rh * box.aspect;
   const rx = wide ? Math.max(16, W * 0.27 - rw / 2) : (W - rw) / 2;
@@ -884,7 +908,7 @@ function DialRadio({
         s.ducked = duck;
         beat.to(duck ? 0.22 : 1, duck ? 0.15 : 0.5);
       }
-      if (wordsRef.current) wordsRef.current.style.setProperty('--said', String(Math.min(1, Math.max(0, (now - s.saidAt) / 3.2))));
+      saySaid(wordsRef.current, (now - s.saidAt) / 3.2);
       if (needle.current) needle.current.style.transform = `translate(-50%, -100%) rotate(${angleOf(s.freq)}rad)`;
       if (readout.current && frame % 3 === 0) readout.current.textContent = fm(s.freq);
       if (glow.current) glow.current.style.opacity = String(0.25 + sig * 0.75);
@@ -980,7 +1004,7 @@ function DialRadio({
     <div className="absolute inset-0" data-testid="show-dial" data-stations={n} data-tuned={tuned.i}>
       <style>{SHOW_CSS}</style>
       <img src={sky} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" draggable={false} />
-      <CloudStrip src={VENUS_SHOW_PIC.cloudMid} style={{ bottom: wide ? '22%' : '26%', height: wide ? '30%' : '20%', opacity: 0.95 }} seconds={140} />
+      <CloudStrip src={VENUS_SHOW_PIC.cloudMid} aspect={CLOUD_MID_ASPECT} h={H * (wide ? 0.24 : 0.16)} w={W} style={{ bottom: wide ? '22%' : '26%', opacity: 0.95 }} seconds={140} />
       {!ready && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(VENUS, 0.25), borderTopColor: VENUS }} />
@@ -1017,8 +1041,8 @@ function DialRadio({
           <div ref={dialEl} className="absolute cursor-grab rounded-full" style={{ left: dcx - dR * 1.2, top: dcy - dR * 1.2, width: dR * 2.4, height: dR * 2.4, touchAction: 'none' }} onPointerDown={onDialDown} onPointerMove={onDialMove} onPointerUp={onDialUp} onPointerCancel={onDialUp} aria-label="ダイヤル（まわして選局）" role="slider" aria-valuemin={FM_LO} aria-valuemax={FM_HI} aria-valuenow={shown?.freq ?? FM_LO} data-testid="dial-knob" />
         </div>
       )}
-      <CloudStrip src={VENUS_SHOW_PIC.cloudFront} style={{ bottom: 0, height: wide ? '26%' : '19%', zIndex: 3 }} seconds={90} flip />
-      {ready && hint && (
+      <CloudStrip src={VENUS_SHOW_PIC.cloudFront} aspect={CLOUD_FRONT_ASPECT} h={H * (wide ? 0.13 : 0.19)} w={W} style={{ bottom: 0, zIndex: 3 }} seconds={90} flip />
+      {ready && hint && !cur && (
         <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 5, zoom: ov }}>
           <span className="inline-block rounded-full bg-black/45 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">ダイヤルがひとりでに回るよ。まわして選んでも OK</span>
         </div>
@@ -1500,7 +1524,7 @@ function CloudSurf({
         s.ducked = duck;
         beat.to(duck ? 0.2 : 1, duck ? 0.12 : 0.45);
       }
-      if (wordsRef.current) wordsRef.current.style.setProperty('--said', String(Math.min(1, Math.max(0, (now - s.saidAt) / 3.2))));
+      saySaid(wordsRef.current, (now - s.saidAt) / 3.2);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
@@ -1534,15 +1558,15 @@ function CloudSurf({
       ctx.globalCompositeOperation = 'lighter';
       if (A.gold) {
         const g = 2.4;
-        for (let i = Math.floor(camZ / g); i * g < camZ + 40; i++) {
+        for (let i = Math.floor(camZ / g); i * g < camZ + 30; i++) {
           const dz = i * g - camZ;
           if (dz < 0.6) continue;
-          for (let j = 0; j < 4; j++) {
-            const hx = (hash(i * 4 + j) - 0.5) * 8;
+          for (let j = 0; j < 3; j++) {
+            const hx = (hash(i * 3 + j) - 0.5) * 7;
             const p = surfProject(hx, 0, dz, camX, W, H);
             if (!p) continue;
             const w = 1.6 * p.s * xk;
-            const fade = Math.min(1, (40 - dz) / 14) * Math.min(1, (dz - 0.6) / 2);
+            const fade = Math.min(1, (30 - dz) / 10) * Math.min(1, (dz - 0.6) / 2);
             ctx.globalAlpha = 0.42 * fade;
             ctx.drawImage(A.gold, p.sx - w / 2, p.sy - w * 0.07, w, w * 0.14);
           }
@@ -1568,6 +1592,8 @@ function CloudSurf({
             if (!p) return;
             const w = pf.size * 1.12 * p.s * xk;
             const h = w * (img.height / img.width);
+            // off the screen or a speck: not drawn (the near ones are huge — most of a frame's fill on a slow phone)
+            if (w < 5 || p.sx + w / 2 < 0 || p.sx - w / 2 > W) return;
             ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.5) / 1.5);
             ctx.drawImage(img, p.sx - w / 2, p.sy - h * 0.8, w, h);
           },
@@ -1587,6 +1613,7 @@ function CloudSurf({
             if (!p) return;
             const w = 4.2 * p.s * xk;
             const h = w * (img.height / img.width);
+            if (p.sx + w / 2 < 0 || p.sx - w / 2 > W) return;
             ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.5) / 2);
             ctx.drawImage(img, p.sx - w / 2, p.sy - h * 0.85, w, h);
           },
@@ -1599,10 +1626,10 @@ function CloudSurf({
           dz,
           draw: () => {
             const fade = fadeOf(dz) * (dz < 1.2 ? Math.max(0, dz / 1.2) : 1);
-            // the sound wave: a glowing line rolling across the whole sea, three strokes (wide haze, colour, white core)
+            // the sound wave: a glowing line rolling across the whole sea, two strokes (its colour, a white core)
             const pts: { x: number; y: number }[] = [];
-            for (let k = -14; k <= 14; k++) {
-              const wx = k * 0.3;
+            for (let k = -10; k <= 10; k++) {
+              const wx = k * 0.42;
               const wy = 0.22 + Math.sin(wx * 2.4 + t * 3.2 + r.n) * 0.1 * (1 + 0.6 * Math.sin(t * 1.7 + k * 0.4));
               const p = surfProject(wx, wy, dz, camX, W, H);
               if (p) pts.push({ x: p.sx, y: p.sy });
@@ -1612,9 +1639,8 @@ function CloudSurf({
             const lw = Math.max(1.5, (p0?.s ?? 10) * 0.05);
             ctx.globalCompositeOperation = 'lighter';
             for (const [wk, a, c] of [
-              [5, 0.18, col],
-              [2, 0.5, col],
-              [0.7, 0.9, '#fff6e0'],
+              [2.6, 0.45, col],
+              [0.8, 0.9, '#fff6e0'],
             ] as const) {
               ctx.globalAlpha = a * fade;
               ctx.strokeStyle = c;
