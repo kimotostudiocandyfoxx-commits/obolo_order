@@ -54,7 +54,7 @@ const MODELS = [
   // the dearest last, so a capped run drops one of these before a cheaper one
   {
     id: 'minimax-2-6', air: 'minimax:music@2.6', label: 'MiniMax Music 2.6', expectUsd: 0.15,
-    task: () => ({ settings: { instrumental: true, lyrics: '[Intro]\n[Inst]\n[Inst]\n[Inst]\n[Outro]' } }),
+    task: () => ({ settings: { instrumental: true } }), // lyrics may not be sent with instrumental (400)
   },
 ];
 
