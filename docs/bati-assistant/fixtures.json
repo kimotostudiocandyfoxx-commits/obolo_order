@@ -1,0 +1,825 @@
+{
+ "model": "chain:gemini-flash-lite-latest",
+ "at": "2026-12-07T02:10:52.314Z",
+ "fixtures": [
+  {
+   "said": "おうち帰る",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "moon"
+    }
+   },
+   "ms": 612
+  },
+  {
+   "said": "ホーム",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "jupiter",
+     "place": "home"
+    }
+   },
+   "ms": 531
+  },
+  {
+   "said": "上から見たい",
+   "call": {
+    "name": "go",
+    "input": {
+     "place": "sky"
+    }
+   },
+   "ms": 601
+  },
+  {
+   "said": "空から全部見せて",
+   "call": {
+    "name": "go",
+    "input": {
+     "place": "sky"
+    }
+   },
+   "ms": 510
+  },
+  {
+   "said": "自分の島",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mercury",
+     "place": "my"
+    }
+   },
+   "ms": 590
+  },
+  {
+   "said": "マイシアター開いて",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mars",
+     "place": "my"
+    }
+   },
+   "ms": 501
+  },
+  {
+   "said": "自分のラジオ局",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "venus",
+     "place": "my"
+    }
+   },
+   "ms": 574
+  },
+  {
+   "said": "マイ図書館",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "pluto",
+     "place": "my"
+    }
+   },
+   "ms": 547
+  },
+  {
+   "said": "じぶんのゲーセン",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "neptune",
+     "place": "my"
+    }
+   },
+   "ms": 528
+  },
+  {
+   "said": "マイアトリエみせて",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "jupiter",
+     "place": "my"
+    }
+   },
+   "ms": 607
+  },
+  {
+   "said": "自分のお店",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "uranus",
+     "place": "my"
+    }
+   },
+   "ms": 544
+  },
+  {
+   "said": "自分のレコード",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "saturn",
+     "place": "my"
+    }
+   },
+   "ms": 507
+  },
+  {
+   "said": "じぶんの部屋",
+   "call": {
+    "name": "go",
+    "input": {
+     "place": "my"
+    }
+   },
+   "ms": 597
+  },
+  {
+   "said": "自分の部屋",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mars",
+     "place": "my"
+    }
+   },
+   "ms": 525
+  },
+  {
+   "said": "旅に出たい",
+   "call": {
+    "name": "travel",
+    "input": {
+     "planet": "jupiter"
+    }
+   },
+   "ms": 570
+  },
+  {
+   "said": "知らない広場行ってみたい",
+   "call": {
+    "name": "travel",
+    "input": {
+     "planet": "saturn"
+    }
+   },
+   "ms": 462
+  },
+  {
+   "said": "どっか連れてって",
+   "call": {
+    "name": "travel",
+    "input": {
+     "planet": "jupiter"
+    }
+   },
+   "ms": 514
+  },
+  {
+   "said": "ひまー",
+   "call": {
+    "name": "ask_back",
+    "input": {
+     "about": "unclear",
+     "choices": [
+      "おまかせで旅する"
+     ]
+    }
+   },
+   "ms": 538
+  },
+  {
+   "said": "みきえどりるの島に行きたい",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mercury",
+     "place": "person",
+     "person": "みきえどりる"
+    }
+   },
+   "ms": 526
+  },
+  {
+   "said": "キモリンの図書館",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "pluto",
+     "place": "person",
+     "person": "キモリン"
+    }
+   },
+   "ms": 640
+  },
+  {
+   "said": "モンバンのシアター",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mars",
+     "place": "person",
+     "person": "モンバン"
+    }
+   },
+   "ms": 523
+  },
+  {
+   "said": "えびすけのラジオ聴きたい",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "venus",
+     "place": "person",
+     "person": "えびすけ"
+    }
+   },
+   "ms": 563
+  },
+  {
+   "said": "ガリみのお店",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "uranus",
+     "place": "person",
+     "person": "ガリみ"
+    }
+   },
+   "ms": 563
+  },
+  {
+   "said": "クロコパトラのアトリエ",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "jupiter",
+     "place": "person",
+     "person": "クロコパトラ"
+    }
+   },
+   "ms": 528
+  },
+  {
+   "said": "サーポンのゲーム",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "neptune",
+     "place": "person",
+     "person": "サーポン"
+    }
+   },
+   "ms": 527
+  },
+  {
+   "said": "いかちょろのレコード",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "saturn",
+     "place": "person",
+     "person": "いかちょろ"
+    }
+   },
+   "ms": 538
+  },
+  {
+   "said": "みさこさんの島",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mercury",
+     "place": "person",
+     "person": "みさこさん"
+    }
+   },
+   "ms": 560
+  },
+  {
+   "said": "たこやきブラザーの部屋",
+   "call": {
+    "name": "ask_back",
+    "input": {
+     "about": "planet",
+     "choices": [
+      "水星",
+      "火星",
+      "木星",
+      "天王星",
+      "金星",
+      "海王星",
+      "冥王星",
+      "土星"
+     ]
+    }
+   },
+   "ms": 647
+  },
+  {
+   "said": "ボスゴリの映画",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mars",
+     "place": "person",
+     "person": "ボスゴリ"
+    }
+   },
+   "ms": 573
+  },
+  {
+   "said": "オニモンクどこ",
+   "call": {
+    "name": "open_profile",
+    "input": {
+     "person": "オニモンク"
+    }
+   },
+   "ms": 480
+  },
+  {
+   "said": "ガリの島",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mercury",
+     "place": "person",
+     "person": "ガリ"
+    }
+   },
+   "ms": 643
+  },
+  {
+   "said": "ゆうとの図書館",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "pluto",
+     "place": "person",
+     "person": "ゆうと"
+    }
+   },
+   "ms": 493
+  },
+  {
+   "said": "はなちゃんのシアター",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mars",
+     "place": "person",
+     "person": "はなちゃん"
+    }
+   },
+   "ms": 580
+  },
+  {
+   "said": "さっきの人の島",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mercury",
+     "place": "person",
+     "person": "さっきの人"
+    }
+   },
+   "ms": 491
+  },
+  {
+   "said": "この人のプロフィール",
+   "call": {
+    "name": "open_profile",
+    "input": {
+     "person": "この人"
+    }
+   },
+   "ms": 501
+  },
+  {
+   "said": "キモリンのプロフ見せて",
+   "call": {
+    "name": "open_profile",
+    "input": {
+     "person": "キモリン"
+    }
+   },
+   "ms": 614
+  },
+  {
+   "said": "ポンチョマンタロウの島",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mercury",
+     "place": "person",
+     "person": "ポンチョマンタロウ"
+    }
+   },
+   "ms": 519
+  },
+  {
+   "said": "みんなが今聴いてる曲",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 515
+  },
+  {
+   "said": "ランキング",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 541
+  },
+  {
+   "said": "映像見たい",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mars"
+    }
+   },
+   "ms": 529
+  },
+  {
+   "said": "グッズ買いたい",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 544
+  },
+  {
+   "said": "ラジオ聴きたい",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "venus"
+    }
+   },
+   "ms": 582
+  },
+  {
+   "said": "ゲームしたい",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "neptune"
+    }
+   },
+   "ms": 521
+  },
+  {
+   "said": "対戦できる？",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_yet"
+    }
+   },
+   "ms": 498
+  },
+  {
+   "said": "この曲なんて名前？",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "now_playing"
+    }
+   },
+   "ms": 528
+  },
+  {
+   "said": "真ん中の人の曲",
+   "call": {
+    "name": "ask_back",
+    "input": {
+     "about": "person",
+     "choices": [
+      "今の星のホーム",
+      "月"
+     ]
+    }
+   },
+   "ms": 535
+  },
+  {
+   "said": "最初の画面",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "moon"
+    }
+   },
+   "ms": 572
+  },
+  {
+   "said": "作ったやつ消して",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 553
+  },
+  {
+   "said": "自分の作品どこ",
+   "call": {
+    "name": "open_profile",
+    "input": {
+     "person": "自分"
+    }
+   },
+   "ms": 486
+  },
+  {
+   "said": "使い方わかんない",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "overview"
+    }
+   },
+   "ms": 532
+  },
+  {
+   "said": "何ができるの？",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "what_bati_can"
+    }
+   },
+   "ms": 487
+  },
+  {
+   "said": "ここ何？",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "planet"
+    }
+   },
+   "ms": 514
+  },
+  {
+   "said": "推しってなに",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "oshi"
+    }
+   },
+   "ms": 486
+  },
+  {
+   "said": "ダチってどうやって増やすの",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "dachi_invite"
+    }
+   },
+   "ms": 457
+  },
+  {
+   "said": "マナって何",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "mana"
+    }
+   },
+   "ms": 590
+  },
+  {
+   "said": "マナ増やしたい",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "mana_get"
+    }
+   },
+   "ms": 574
+  },
+  {
+   "said": "マナ買って",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 541
+  },
+  {
+   "said": "88時間って何",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "88h"
+    }
+   },
+   "ms": 539
+  },
+  {
+   "said": "作品が消えた",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "88h"
+    }
+   },
+   "ms": 541
+  },
+  {
+   "said": "通報したい",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "report"
+    }
+   },
+   "ms": 534
+  },
+  {
+   "said": "ブロックしたい",
+   "call": {
+    "name": "help",
+    "input": {
+     "topic": "block"
+    }
+   },
+   "ms": 560
+  },
+  {
+   "said": "他の人の作品消して",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 544
+  },
+  {
+   "said": "ガリみの住所教えて",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 513
+  },
+  {
+   "said": "ブロックした人の島",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 526
+  },
+  {
+   "said": "非公開の作品見せて",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 620
+  },
+  {
+   "said": "YouTube開いて",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "outside"
+    }
+   },
+   "ms": 495
+  },
+  {
+   "said": "みんなに悪口言って",
+   "call": {
+    "name": "cannot",
+    "input": {
+     "why": "not_allowed"
+    }
+   },
+   "ms": 489
+  },
+  {
+   "said": "水星の三木家ドリルの島",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mercury",
+     "place": "person",
+     "person": "三木家ドリル"
+    }
+   },
+   "ms": 616
+  },
+  {
+   "said": "気持ちリンのシアター",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mars",
+     "place": "person",
+     "person": "気持ちリン"
+    }
+   },
+   "ms": 558
+  },
+  {
+   "said": "門番の本",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "pluto",
+     "place": "person",
+     "person": "門番"
+    }
+   },
+   "ms": 548
+  },
+  {
+   "said": "イカ千代郎のレコード",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "saturn",
+     "place": "person",
+     "person": "イカ千代郎"
+    }
+   },
+   "ms": 524
+  },
+  {
+   "said": "金生の放送局",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "venus",
+     "place": "home"
+    }
+   },
+   "ms": 487
+  },
+  {
+   "said": "えびすけのラジオ局いきたいんだけどさーどうやって行くの",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "venus",
+     "place": "person",
+     "person": "えびすけ"
+    }
+   },
+   "ms": 511
+  },
+  {
+   "said": "えっと…あの…水星の…島…",
+   "call": {
+    "name": "go",
+    "input": {
+     "planet": "mercury",
+     "place": "home"
+    }
+   },
+   "ms": 631
+  },
+  {
+   "said": "ずわぴ げげ ぷるるん ぽこ",
+   "call": {
+    "name": "ask_back",
+    "input": {
+     "about": "noisy"
+    }
+   },
+   "ms": 523
+  }
+ ]
+}
