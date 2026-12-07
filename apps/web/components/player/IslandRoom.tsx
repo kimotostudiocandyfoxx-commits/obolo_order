@@ -11,6 +11,7 @@ import { stageSize } from '@/lib/planetTemplate/viewport';
 import { createPortal } from "react-dom";
 import { getApi } from "@/lib/api";
 import { RoomButtons } from "./RoomButtons";
+import { GlowPill, PillGlyph } from "./controls/GlowPill";
 import { firstFocus, focusAfterDrag, islandBackLabel, islandBox, islandLayoutOf, islandPicture, islandZoom, isSwipeDown, recordAt, RECORD_SIZE, RECORD_STEP, ISLAND_ENTER_MS, ISLAND_LEAVE_MS, type IslandFrom } from "@/lib/player/island";
 import { GestureHint, useGestures } from "./useGestures";
 import type { DiscCenter, DiscEffects } from "@/lib/player/vinyl";
@@ -77,6 +78,7 @@ export function IslandRoom({
   strip,
   heart,
   from = "home",
+  onShow,
 }: {
   personId: string;
   name: string;
@@ -94,6 +96,8 @@ export function IslandRoom({
   strip?: { people: readonly IslandStripPerson[]; onPick: (id: string) => void };
   /** the ♡ (推す) of a resident, as the common profile had it */
   heart?: { on: boolean; toggle: () => void } | null;
+  /** client 2026-12-07 (水星のショー): your own island offers 〔ショー〕 (the parade / island hop of everyone's songs) */
+  onShow?: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
   const [size, setSize] = useState({ w: 390, h: 844 });
@@ -451,7 +455,10 @@ export function IslandRoom({
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="island-rooms"
         >
-          <RoomButtons personId={personId} name={name} mine={mine} exclude={["mercury"]} className="flex flex-wrap justify-center gap-2" />
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <RoomButtons personId={personId} name={name} mine={mine} exclude={["mercury"]} className="flex flex-wrap justify-center gap-2" />
+            {mine && onShow && <ShowPill glow={glow} onShow={onShow} />}
+          </div>
         </div>
       )}
 
@@ -514,7 +521,10 @@ export function IslandRoom({
                 </span>
               </div>
               <div onPointerDown={(e) => e.stopPropagation()} data-testid="island-rooms">
-                <RoomButtons personId={personId} name={name} mine={mine} exclude={["mercury"]} className="flex flex-wrap gap-2" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <RoomButtons personId={personId} name={name} mine={mine} exclude={["mercury"]} className="flex flex-wrap gap-2" />
+                  {mine && onShow && <ShowPill glow={glow} onShow={onShow} />}
+                </div>
               </div>
               {songs.length > 0 && (
                 <button type="button" className="flex items-center gap-4 rounded-2xl p-2 text-left" style={{ background: "rgba(255,255,255,.05)", border: `1px solid ${tint(glow, 0.28)}` }} onClick={() => (setFocus(songs.length - 1), play(songs.length - 1))} data-testid="island-panel-latest">
@@ -591,4 +601,9 @@ export function IslandRoom({
     </>,
     document.body,
   );
+}
+
+/** 〔ショー〕 on your own island (client 2026-12-07): Mercury's show of everyone's songs */
+function ShowPill({ glow, onShow }: { glow: string; onShow: () => void }) {
+  return <GlowPill label="ショー" color={glow} compact icon={<PillGlyph kind="record" size={18} />} onPress={onShow} testId="island-show" />;
 }

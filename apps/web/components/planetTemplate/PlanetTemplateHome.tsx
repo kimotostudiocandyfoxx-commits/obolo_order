@@ -139,7 +139,14 @@ export interface TemplateHooks {
     onPick: (id: string) => void;
     onBack: () => void;
     heart: { on: boolean; toggle: () => void } | null;
+    /** the planet's show, opened from your own page (Mercury: 〔ショー〕 on your island) */
+    openShow?: () => void;
   }) => ReactNode;
+  /**
+   * client 2026-12-07 (水星のショー): the planet's show, opened from 〔ショー〕 next to ▶ (and from your own page): the
+   * people of the home, you, how to open a person's page, and how to close it
+   */
+  show?: (o: { people: HomePerson[]; own: ProfilePerson; onOpenPerson: (id: string) => void; onClose: () => void }) => ReactNode;
   /** a person's own drawing on the home in place of their figure picture (Mercury: their ship with their DJ, client 2026-12-04); null: the usual figure */
   /** `far`: the figure is in the back row (small on the screen — a lighter picture will do, audit M8) */
   personFigure?: (p: HomePerson, i: number, far?: boolean) => ReactNode | null;
@@ -335,6 +342,7 @@ export function PlanetTemplateHome({
   const [cypher, setCypher] = useState<HomePerson[] | null>(null);
   // client 2026-12-07: Jupiter's ショータイム (fly and catch the butterflies carrying the art)
   const [showtime, setShowtime] = useState<ShowArtIn[] | null>(null);
+  const [planetShow, setPlanetShow] = useState<HomePerson[] | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
   const [sky, setSky] = useState(false);
   // client 2026-12-07 (the {bati} button, fix): 「自分のラジオ局」「〇〇の図書館」 open that person's place (Place), and
@@ -1253,6 +1261,13 @@ export function PlanetTemplateHome({
           <span>ショータイム</span>
         </button>
       )}
+      {hooks.show && !firstVisit && !story?.playOnly && !playing && (
+        <button type="button" className={hasPlayShow(planet) ? s.cypher : `${s.cypher} ${s.showCorner}`} onClick={() => setPlanetShow(playOrder())} aria-label="ショー" data-testid="planet-show-open">
+          <PillGlyph kind="record" size={20} />
+          <span>ショー</span>
+        </button>
+      )}
+      {planetShow && hooks.show?.({ people: planetShow, own, onOpenPerson: openProfile, onClose: () => setPlanetShow(null) })}
       {showtime && <JupiterShow arts={showtime} pilot={me.chibi ?? me.dance ?? null} back={me.back ?? null} onClose={() => setShowtime(null)} />}
       {/* client 2026-12-04 (M-R412): Uranus's ▶ is a goods show — one item at a time from the shelf; a tap opens it */}
       {playing && planet === "uranus" && (
@@ -1310,7 +1325,7 @@ export function PlanetTemplateHome({
       {profile && hooks.profileRoom && (() => {
         const who = profilePeople.find((p) => p.id === profile) ?? profilePeople[0];
         return who
-          ? hooks.profileRoom({ person: who, people: profilePeople, onPick: setProfile, onBack: closeProfile, heart: heart?.(who) ?? null })
+          ? hooks.profileRoom({ person: who, people: profilePeople, onPick: setProfile, onBack: closeProfile, heart: heart?.(who) ?? null, openShow: hooks.show && who.mine ? () => (closeProfile(), setPlanetShow(playOrder())) : undefined })
           : null;
       })()}
       {batiPlace && isPlacePlanet(planet) && (() => {

@@ -7,6 +7,7 @@ import { MercuryRadioLayer } from '@/components/player/MercuryPlayer';
 import { MiniBoat, SHIP_KEYFRAMES } from '@/components/player/ShipArt';
 import { GestureHint } from '@/components/player/useGestures';
 import { miniLookOf } from '@/lib/player/ship';
+import { MercuryShow } from '@/components/player/MercuryShow';
 import { castMercuryWorks, castOfWork } from '@/lib/planetTemplate/castWorks';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { songQueue } from '@/lib/player/mercury';
@@ -100,7 +101,7 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
     // client 2026-12-05 (production R48): a person's page on Mercury is their island (IslandRoom), never the old beach
     // client 2026-12-06 (水星の島への行き方): opened from the ship player, the island's ← reads 〔← 船にもどる〕 and brings
     // the player back with the song going on; from the home's name tag, 〔← 水星の海へ〕
-    profileRoom: ({ person, people, onPick, onBack, heart }) => {
+    profileRoom: ({ person, people, onPick, onBack, heart, openShow }) => {
       const from = radio.islandFrom() === 'player' ? 'player' : 'home';
       return (
         <IslandRoom
@@ -117,6 +118,7 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
           }}
           strip={{ people: people.map((p) => ({ ...p, figure: miniLookOf(p.id, p.works[0]?.author, p.works[0] ?? null).src, works: islandWorks(p.works) })), onPick }}
           heart={heart}
+          onShow={openShow}
         />
       );
     },
@@ -129,6 +131,8 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
         <MercuryRadioLayer />
       </>
     ),
+    // client 2026-12-07 (水星のショー): 船のパレード / 島めぐり — everyone's songs on the night sea
+    show: ({ people, own, onOpenPerson, onClose }) => <MercuryShow people={people} own={own} load={o.load} onOpenPerson={onOpenPerson} onClose={onClose} />,
     personFigure: mercuryShip,
     useLeavers: usePlayedLeave,
   };

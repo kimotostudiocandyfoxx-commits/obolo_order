@@ -153,7 +153,9 @@ function Preview() {
     const who = CAST_WORKS.find((c) => c.key === island) ?? CAST_WORKS[0];
     // client 2026-12-05: their own songs (the story team's first and their further ones)
     const songs = castMercuryWorks(who, 'stranger', new Date().toISOString());
-    return <IslandRoom personId={`cast-${who.key}`} name={who.name} mine={false} works={songs} onBack={() => history.back()} />;
+    // &mine=1 (client 2026-12-07): as your own island, with 〔ショー〕
+    const mine = q.get('mine') === '1';
+    return <IslandRoom personId={`cast-${who.key}`} name={who.name} mine={mine} works={songs} onBack={() => history.back()} onShow={mine ? () => undefined : undefined} />;
   }
   // client 2026-12-07: the {bati} button with a sample {bati} (?bati=body|face, &bs=listening|hold|typing|answer|hint|tip)
   const bati = q.get('bati');

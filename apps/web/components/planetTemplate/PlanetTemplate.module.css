@@ -566,6 +566,13 @@
 .cypher:active {
   filter: brightness(0.92);
 }
+.cypher.showCorner {
+  /* client 2026-12-07 (水星のショー): a planet with no ▶ — 〔ショー〕 sits in the top row, left of 〔マイアイランド〕 */
+  top: calc(env(safe-area-inset-top, 0px) + 12px * var(--ui, 1));
+  right: calc(env(safe-area-inset-right, 0px) + 12px + 140px * var(--ui, 1));
+  transform: none;
+  transform-origin: right top;
+}
 .skyUp .cypher,
 .opened .cypher {
   visibility: hidden;

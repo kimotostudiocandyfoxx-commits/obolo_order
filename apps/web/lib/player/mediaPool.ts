@@ -15,7 +15,7 @@ let silent: string | null = null;
 let primed = false;
 
 /** a 0.05 s silent WAV (what the elements "play" while being unlocked) */
-function silentSrc(): string {
+export function silentSrc(): string {
   if (silent) return silent;
   const n = 2205;
   const buf = new ArrayBuffer(44 + n * 2);
