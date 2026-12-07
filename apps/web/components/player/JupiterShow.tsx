@@ -14,6 +14,7 @@ import {
   barSeconds,
   beatSeconds,
   catchRadius,
+  netOffset,
   caught,
   flyerAt,
   flyerGone,
@@ -38,7 +39,7 @@ import { lookOfMe } from '@/lib/planetTemplate/people';
 import { getApi } from '@/lib/api';
 import { ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
-import { blitH, blitV, drawFlyer, framedThumb, glowSprite, hStrip, mk, planeSprite, vStrip, wingSprite, type FlyerSprite, type PlaneSprite } from './jupiterDraw';
+import { blitH, blitV, drawFlyer, framedThumb, glowSprite, hStrip, makerSprite, mk, planeSprite, vStrip, wideTrunk, wingSprite, type FlyerSprite, type PlaneSprite } from './jupiterDraw';
 import { loadDecoded } from './RaceView';
 import { star } from './raceDraw';
 import { AnimeCutIn, useStageScale } from './stage';
@@ -62,6 +63,8 @@ export interface ShowArt {
   name: string;
   /** the maker's close-up for the cut-in (their chibi; else their figure / face) */
   face: string | null;
+  /** the maker's own Jupiter butterfly figure (null: the generic butterfly) */
+  figure?: string | null;
   work: HomeWork;
 }
 
@@ -232,7 +235,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   }, []);
 
   // ── pictures (decoded before they are drawn) ─────────────────────────────────────────────────────────────────────
-  const pics = useRef<{ far?: HTMLImageElement | null; mid?: HTMLImageElement | null; front?: HTMLImageElement | null; trunk?: HTMLImageElement | null; side?: HTMLImageElement | null; rear?: HTMLImageElement | null; bfly: (HTMLImageElement | null)[]; pilot?: HTMLImageElement | null; back?: HTMLImageElement | null; arts: Map<number, HTMLImageElement | null> }>({ bfly: [], arts: new Map() });
+  const pics = useRef<{ far?: HTMLImageElement | null; mid?: HTMLImageElement | null; front?: HTMLImageElement | null; trunk?: HTMLImageElement | null; side?: HTMLImageElement | null; rear?: HTMLImageElement | null; bfly: (HTMLImageElement | null)[]; pilot?: HTMLImageElement | null; back?: HTMLImageElement | null; arts: Map<number, HTMLImageElement | null>; figs: Map<number, HTMLImageElement | null> }>({ bfly: [], arts: new Map(), figs: new Map() });
   const loadAll = async () => {
     const p = pics.current;
     const want: Promise<unknown>[] = [];
@@ -252,13 +255,17 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       set('back', back ?? pilot);
     }
     if (!p.bfly.length) want.push(Promise.all(PIC.bfly.map((s) => loadDecoded(s))).then((l) => (p.bfly = l)));
-    // the first few artworks now; the rest while flying
+    // the first few artworks (and their makers' butterfly figures) now; the rest while flying
+    const fig = (a: ShowArt, i: number) => (a.figure && !p.figs.has(i) ? loadDecoded(a.figure).then((img) => p.figs.set(i, img)) : null);
     arts.slice(0, 4).forEach((a, i) => {
       if (!p.arts.has(i)) want.push(loadDecoded(galleryPic('jupiter', a.work)!).then((img) => p.arts.set(i, img)));
+      const f = fig(a, i);
+      if (f) want.push(f);
     });
     await Promise.all(want);
     arts.forEach((a, i) => {
       if (!p.arts.has(i)) void loadDecoded(galleryPic('jupiter', a.work)!).then((img) => p.arts.set(i, img));
+      void fig(a, i);
     });
   };
 
@@ -439,16 +446,16 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         far = p.far ? hStrip(p.far, DH) : null;
         mid = p.mid ? hStrip(p.mid, Math.round(DH * (wide ? 0.62 : 0.5))) : null;
         front = p.front ? hStrip(p.front, Math.round(DH * (wide ? 0.42 : 0.34))) : null;
-        planeW = Math.round(Math.min(DW * (wide ? 0.24 : 0.46), DH * 0.3));
+        planeW = Math.round(Math.min(DW * (wide ? 0.3 : 0.64), DH * (wide ? 0.38 : 0.4)));
         plane = p.side ? planeSprite(p.side, p.pilot ?? null, 'side', planeW) : null;
       } else {
         far = p.far ? hStrip(p.far, DH) : null;
         const tw = Math.round(Math.min(DW, DH * 0.62));
-        trunk = p.trunk ? vStrip(p.trunk, tw) : null;
-        planeW = Math.round(Math.min(DW * (wide ? 0.26 : 0.5), DH * 0.28));
+        trunk = p.trunk ? wideTrunk(vStrip(p.trunk, tw), DW) : null;
+        planeW = Math.round(Math.min(DW * (wide ? 0.32 : 0.68), DH * (wide ? 0.36 : 0.38)));
         plane = p.rear ? planeSprite(p.rear, p.back ?? null, 'rear', planeW) : null;
       }
-      flyerPx = Math.round(Math.min(DW, DH) * (wide ? 0.16 : 0.21));
+      flyerPx = Math.round(Math.min(DW, DH) * (wide ? 0.22 : 0.31));
       wings.length = 0;
       glows.length = 0;
       p.bfly.forEach((b, i) => {
@@ -463,9 +470,13 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
 
     const spriteOf = (f: Flyer): FlyerSprite => {
       let s = flyerSprites.get(f.art);
-      if (!s || (!s.art && p.arts.get(f.art))) {
+      const fig = p.figs.get(f.art);
+      if (!s || (!s.art && p.arts.get(f.art)) || (!s.maker && fig)) {
         const a = p.arts.get(f.art);
-        s = { wings: wings[f.colour] ?? wings[0] ?? mk(1, 1), art: a ? framedThumb(a, Math.round(flyerPx * 0.62)) : null };
+        // the maker themselves when their Jupiter figure is there; else the plain butterfly
+        s = fig
+          ? { wings: makerSprite(fig, Math.round(flyerPx * 1.2)), maker: true, art: a ? framedThumb(a, Math.round(flyerPx * 0.78)) : null }
+          : { wings: wings[f.colour] ?? wings[0] ?? mk(1, 1), art: a ? framedThumb(a, Math.round(flyerPx * 0.8)) : null };
         flyerSprites.set(f.art, s);
       }
       return s;
@@ -530,8 +541,9 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
           }
         }
         // catch
-        const netX = (g.px + (mode === 'sky' ? 0.09 : 0)) * W;
-        const netY = (g.py - (mode === 'sky' ? 0.04 : 0.11)) * H;
+        const no = netOffset(mode, W > H);
+        const netX = (g.px + no.dx) * W;
+        const netY = (g.py + no.dy) * H;
         const cr = catchRadius(W, H);
         if (!g.reveal) {
           for (const f of g.flyers) {
@@ -596,14 +608,8 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         const open = g.done ? Math.min(1, Math.max(0, 1 - (g.endAt - t) / 2.2)) : 0;
         if (trunk) {
           ctx.globalAlpha = 1 - open * 0.85;
+          // the trunk scene is as wide as the screen (wideTrunk: mirrored outward + a leafy haze), so no hard edges
           const tx = Math.round((DW - trunk.width) / 2);
-          // the misty forest air either side of the trunk
-          const air = ctx.createLinearGradient(0, 0, DW, 0);
-          air.addColorStop(0, 'rgba(120,150,70,.55)');
-          air.addColorStop(0.5, 'rgba(255,240,190,0)');
-          air.addColorStop(1, 'rgba(120,150,70,.55)');
-          ctx.fillStyle = air;
-          ctx.fillRect(0, 0, DW, DH);
           blitV(ctx, trunk, tx, g.scroll, DH);
           ctx.globalAlpha = 1;
         }
@@ -637,9 +643,10 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         ctx.drawImage(plane.canvas, -plane.canvas.width / 2, -planeW / 2 - plane.top);
         ctx.restore();
         // the net: a hoop on a pole reaching ahead (A: to the right; B: up)
-        const nx = (g.px + (mode === 'sky' ? 0.09 : 0)) * DW;
-        const ny = (g.py - (mode === 'sky' ? 0.04 : 0.11)) * DH + bob;
-        const hr = Math.min(DW, DH) * 0.035;
+        const no = netOffset(mode, DW > DH);
+        const nx = (g.px + no.dx) * DW;
+        const ny = (g.py + no.dy) * DH + bob;
+        const hr = Math.min(DW, DH) * (DW > DH ? 0.04 : 0.05);
         ctx.strokeStyle = '#8a5a2b';
         ctx.lineWidth = Math.max(2, hr * 0.18);
         ctx.beginPath();

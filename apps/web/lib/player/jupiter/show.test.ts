@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JUPITER_BEATS, REVEAL_BARS, approach, barSeconds, catchRadius, caught, flyerAt, flyerGone, nextBar, pickWave, reach, rng, showBudget, wave, waveAt } from './show';
+import { JUPITER_BEATS, REVEAL_BARS, approach, barSeconds, catchRadius, caught, netOffset, flyerAt, flyerGone, nextBar, pickWave, reach, rng, showBudget, wave, waveAt } from './show';
 
 const mode = JUPITER_BEATS[0].mode;
 const bar = barSeconds(mode.beat);
@@ -69,7 +69,18 @@ describe('Jupiter ショータイム: flying', () => {
   });
   it('the reach keeps the plane off the header (A) and in the lower half (B)', () => {
     expect(reach('sky').y0).toBeGreaterThan(0.1);
-    expect(reach('tree').y0).toBeGreaterThan(0.4);
+    expect(reach('tree').y0).toBeGreaterThanOrEqual(0.4);
+    // the net (bigger plane, client 2026-12-07) still reaches every wave spot in both modes
+    for (const m of ['sky', 'tree'] as const) {
+      const r = reach(m);
+      const n = netOffset(m, false);
+      for (const f of wave([0, 1, 2], m, 0, rng(3))) {
+        expect(f.hy).toBeGreaterThanOrEqual(r.y0 + n.dy - 0.08);
+        expect(f.hy).toBeLessThanOrEqual(r.y1 + n.dy + 0.08);
+        expect(f.hx).toBeGreaterThanOrEqual(r.x0 + n.dx - 0.08);
+        expect(f.hx).toBeLessThanOrEqual(r.x1 + n.dx + 0.08);
+      }
+    }
   });
   it('approach is smooth and never overshoots', () => {
     let v = 0;

@@ -138,9 +138,9 @@ export function wave(arts: readonly number[], mode: ShowModeId, t0: number, rnd:
           { x: 0.62, y: 0.72 },
         ]
       : [
-          { x: 0.22, y: 0.3 },
-          { x: 0.5, y: 0.2 },
-          { x: 0.78, y: 0.32 },
+          { x: 0.24, y: 0.32 },
+          { x: 0.5, y: 0.25 },
+          { x: 0.76, y: 0.33 },
         ];
   const order = [0, 1, 2].sort(() => rnd() - 0.5).slice(0, n);
   return arts.map((art, i) => ({
@@ -184,7 +184,14 @@ export function flyerGone(f: Flyer, t: number, beat: number, life: number): bool
 }
 
 /** the net catches a butterfly within this radius (css px) of the net's centre — generous: it should feel easy */
-export const catchRadius = (W: number, H: number) => Math.max(34, Math.min(W, H) * 0.085);
+export const catchRadius = (W: number, H: number) => Math.max(42, Math.min(W, H) * (W > H ? 0.09 : 0.115));
+
+/**
+ * Where the net's hoop is, relative to the plane (screen fractions): A ahead and a little up, B straight up. Client
+ * 2026-12-07 (「小さい」): the plane and the butterflies are bigger, so the net reaches further with them.
+ */
+export const netOffset = (mode: ShowModeId, wide: boolean): { dx: number; dy: number } =>
+  mode === 'sky' ? { dx: wide ? 0.1 : 0.15, dy: wide ? -0.05 : -0.05 } : { dx: 0, dy: wide ? -0.15 : -0.13 };
 
 export function caught(nx: number, ny: number, bx: number, by: number, r: number): boolean {
   const dx = nx - bx;
@@ -197,7 +204,7 @@ export function caught(nx: number, ny: number, bx: number, by: number, r: number
  * (the foreground leaves); B the width and a band in the lower half (it climbs, the butterflies come from above).
  */
 export function reach(mode: ShowModeId): { x0: number; x1: number; y0: number; y1: number } {
-  return mode === 'sky' ? { x0: 0.12, x1: 0.82, y0: 0.18, y1: 0.8 } : { x0: 0.14, x1: 0.86, y0: 0.42, y1: 0.78 };
+  return mode === 'sky' ? { x0: 0.16, x1: 0.74, y0: 0.22, y1: 0.78 } : { x0: 0.2, x1: 0.8, y0: 0.4, y1: 0.78 };
 }
 
 /** a critically damped approach of `v` to `target` over dt (s), with a time constant tau (s) — smooth, no overshoot */
