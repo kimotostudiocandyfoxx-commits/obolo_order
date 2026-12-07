@@ -1,0 +1,37 @@
+{
+ "note": "依頼主 2026-12-08（レースの背景がずっと同じ→途中で景色が変わるように）：土星レコードレースの空を3枚追加。コースは描かない。上限12円。",
+ "dir": "../../../design/cast/race",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/race/costs.md",
+ "maxYen": 12,
+ "expectYen": 2.3,
+ "items": [
+  {
+   "id": "sky-c",
+   "ja": "背景C：レコードの街の夜景（ネオンのビル群、遠くに土星の輪）",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536, "h": 864, "size": [1536, 864], "quality": "medium", "always": false,
+   "refs": ["apps/web/public/planets/bg-saturn.webp"],
+   "prompt": "a wide panoramic NIGHT CITY SKYLINE on Saturn for a racing game background: a far-away futuristic city whose towers are stacked like vinyl records and turntables, glowing neon signs in hot pink, cyan and gold (abstract shapes only, no readable letters), searchlight beams sweeping up into a deep navy sky, Saturn's ring a thin glowing arc high above, sparkling stars, light trails between the towers. The BOTTOM THIRD of the picture is only a low distant horizon of glowing city haze (the race track will be drawn over it later): no road, no track, nothing big in the bottom third. The left and right edges should be similar in brightness and colour so it can tile sideways. STYLE: match the attached reference picture's style exactly - a cute POP anime illustration, clean line art, soft cel shading, glossy highlights, highly detailed like a top anime film background, cool club energy. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no vehicles, no animals. No text, no letters, no numbers, no logos, no UI. Wide 16:9."
+  },
+  {
+   "id": "sky-d",
+   "ja": "背景D：星のトンネル（宇宙を高速で抜ける、星の光の筋）",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536, "h": 864, "size": [1536, 864], "quality": "medium", "always": false,
+   "refs": ["apps/web/public/planets/bg-saturn.webp"],
+   "prompt": "a wide panoramic DEEP SPACE STARFIELD TUNNEL for a racing game background on Saturn: a swirling violet and teal nebula, countless stars stretched into soft light streaks converging toward the centre of the horizon as if travelling at great speed, small glowing ringed planets and floating vinyl-record asteroids, a bright warm glow at the vanishing point in the middle. The BOTTOM THIRD of the picture is only a low distant horizon of soft glowing nebula haze (the race track will be drawn over it later): no road, no track, nothing big in the bottom third. The left and right edges should be similar in brightness and colour so it can tile sideways. STYLE: match the attached reference picture's style exactly - a cute POP anime illustration, clean line art, soft cel shading, glossy highlights, highly detailed like a top anime film background, thrilling and fast. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no vehicles, no animals. No text, no letters, no numbers, no logos, no UI. Wide 16:9."
+  },
+  {
+   "id": "sky-e",
+   "ja": "背景E：朝焼けの土星、金色の巨大な輪が何本も",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536, "h": 864, "size": [1536, 864], "quality": "medium", "always": false,
+   "refs": ["apps/web/public/planets/bg-saturn.webp"],
+   "prompt": "a wide panoramic SUNRISE SKY on Saturn for a racing game background: a blazing orange and gold sunrise behind the horizon, several giant golden Saturn rings crossing the sky in layered arcs catching the light, peach and coral clouds, sparkles of ice crystals in the air, a pale moon, warm lens glow. The BOTTOM THIRD of the picture is only a low distant horizon of glowing golden haze (the race track will be drawn over it later): no road, no track, nothing big in the bottom third. The left and right edges should be similar in brightness and colour so it can tile sideways. STYLE: match the attached reference picture's style exactly - a cute POP anime illustration, clean line art, soft cel shading, glossy highlights, highly detailed like a top anime film background, uplifting and exciting. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no vehicles, no animals. No text, no letters, no numbers, no logos, no UI. Wide 16:9."
+  }
+ ]
+}
