@@ -14,18 +14,71 @@ import { barSeconds, beatSeconds } from '../cypher/modes';
  * off and come back in later waves. A round ends when every artwork was seen once. No scores, no combos — the works first.
  */
 
+/** how the plane flies in a stretch of the journey: sideways (the sky, the dive, the forest floor) or up the trunk */
 export type ShowModeId = 'sky' | 'tree';
 
+/**
+ * Client 2026-12-07 (after R55): A and B felt too alike as two modes, so they are one controlled journey, and a second,
+ * hands-free mode joins it (like Saturn's レース and サイファー):
+ *  - 「森の旅」 (操作して遊ぶ): sky → dive into the forest → the forest floor → up the great tree → out into the sky → …
+ *  - 「パーティー」 (見て楽しむ): you sit on a forest throne; the makers run up on the beat and flip their artwork open.
+ */
+export type ShowPlay = 'journey' | 'party';
+
 export interface ShowMode {
-  id: ShowModeId;
+  id: ShowPlay;
   label: string;
+  /** what kind of fun it is */
+  sub: string;
   blurb: string;
 }
 
 export const SHOW_MODES: readonly ShowMode[] = [
-  { id: 'sky', label: 'そらをとぶ', blurb: '森の空を自由に飛んで、アートを運ぶ蝶をつかまえよう' },
-  { id: 'tree', label: '大樹をのぼる', blurb: '大きな木をぐんぐんのぼって、枝のあいだの蝶をつかまえよう' },
+  { id: 'journey', label: '森の旅', sub: '操作して遊ぶ', blurb: '空から森へ、地面を走って大樹をのぼる。アートを運ぶ蝶をつかまえよう' },
+  { id: 'party', label: 'パーティー', sub: '見て楽しむ', blurb: '森の玉座で待っていると、みんながアートを持ってやってくる' },
 ];
+
+/** the journey's stretches, in order (it loops) */
+export type JourneySec = 'sky' | 'dive' | 'floor' | 'climb';
+export const JOURNEY: readonly JourneySec[] = ['sky', 'dive', 'floor', 'climb'];
+/** artworks seen in one stretch before the journey moves on */
+export const PER_SECTION = 2;
+/** a cross-fade between two stretches (s); no butterflies come during it */
+export const TRANS_S = 1.6;
+/** the dive takes this long to reach the forest floor (s) */
+export const DIVE_S = 7;
+export const SECTION_LABEL: Readonly<Record<JourneySec, string>> = { sky: 'そらをとぶ', dive: '森へダイブ！', floor: '森の地面', climb: '大樹をのぼる' };
+
+export const nextSection = (s: JourneySec): JourneySec => JOURNEY[(JOURNEY.indexOf(s) + 1) % JOURNEY.length];
+/** the plane flies sideways everywhere but up the trunk */
+export const flightOf = (s: JourneySec): ShowModeId => (s === 'climb' ? 'tree' : 'sky');
+/**
+ * How far down the camera is (0 = the sky, 1 = the forest floor): the dive goes down over DIVE_S, the floor stays down,
+ * the sky (and the climb, which draws its own scene) stay up.
+ */
+export function depthTarget(s: JourneySec, since: number): number {
+  if (s === 'floor') return 1;
+  if (s === 'dive') return Math.max(0, Math.min(1, since / DIVE_S));
+  return 0;
+}
+
+/**
+ * How long a reveal stays: REVEAL_BARS, or longer when the maker's voice is longer (whole bars, so the next wave still
+ * lands on a bar line). `voice`: its length in seconds (null: no voice).
+ */
+export function revealLength(mode: CypherMode, voice: number | null): number {
+  const base = REVEAL_BARS * barSeconds(mode.beat);
+  if (!voice || voice <= 0) return base;
+  const bar = barSeconds(mode.beat);
+  return Math.max(base, Math.ceil((voice + 0.5) / bar - 1e-6) * bar);
+}
+
+/** パーティー: a maker runs up over this many bars before they flip their artwork open on a bar line */
+export const PARTY_RUN_BARS = 1;
+/** パーティー: the first flip is this many bars after the beat starts (time to see the stage) */
+export const PARTY_FIRST_BARS = 2;
+/** パーティー: when the next maker flips — on the bar the last reveal ends (they ran up during its last bar) */
+export const partyFlipAfter = (revealEnd: number, t0: number, mode: CypherMode) => nextBar(revealEnd, t0, barSeconds(mode.beat));
 
 /**
  * Jupiter's beats (placeholders synthesised in code until the client's own arrive — drop a file in
@@ -81,6 +134,7 @@ export function waveAt(endedAt: number, t0: number, mode: CypherMode): number {
   return nextBar(endedAt + WAVE_GAP_S, t0, barSeconds(mode.beat));
 }
 
+/** (kept for callers) a reveal with no voice */
 export const revealSeconds = (mode: CypherMode) => REVEAL_BARS * barSeconds(mode.beat);
 export const waveSeconds = (mode: CypherMode) => WAVE_BARS * barSeconds(mode.beat);
 export { barSeconds, beatSeconds };

@@ -4,34 +4,39 @@ import type { HomeWork } from '@obolo/shared';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
-import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
-import { synthBeat } from '@/lib/player/cypher/beats';
-import { loopOf, downbeatOf } from '@/lib/player/cypher/modes';
+import { audioCtx, unlockAudio } from '@/lib/onboarding/audio';
 import { buzz } from '@/lib/player/haptics';
 import { galleryPic } from '@/lib/player/galleryPlace';
 import {
   approach,
-  barSeconds,
   beatSeconds,
   catchRadius,
+  depthTarget,
+  flightOf,
   netOffset,
   caught,
   flyerAt,
   flyerGone,
   JUPITER_BEATS,
+  nextSection,
+  PER_SECTION,
   pickWave,
   reach,
-  revealSeconds,
+  revealLength,
   rng,
+  SECTION_LABEL,
   SHOW_MODES,
   showBudget,
+  TRANS_S,
   wave,
   waveAt,
   waveSeconds,
   type Flyer,
+  type JourneySec,
   type JupiterBeat,
-  type ShowModeId,
+  type ShowPlay,
 } from '@/lib/player/jupiter/show';
+import { ShowVoices, showVoiceOf } from '@/lib/player/jupiter/voice';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
 import { artTitleOf } from '@/lib/planetTemplate/jupiter';
@@ -42,13 +47,21 @@ import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { blitH, blitV, drawFlyer, framedThumb, glowSprite, hStrip, makerSprite, mk, planeSprite, vStrip, wideTrunk, wingSprite, type FlyerSprite, type PlaneSprite } from './jupiterDraw';
 import { loadDecoded } from './RaceView';
 import { star } from './raceDraw';
-import { AnimeCutIn, useStageScale } from './stage';
+import { useStageScale } from './stage';
+import { ArtReveal, SHOW_ASSET as ASSET, SHOW_CSS, ShowBeat, type ShowArt } from './jupiterShared';
+import { JupiterParty } from './JupiterParty';
+
+export type { ShowArt } from './jupiterShared';
 
 /**
  * Jupiter ショータイム (client 2026-12-07: 「木星の世界観にあった木製プロペラ機…自由に飛ぶ。蝶が飛んでいて虫取り網で
- * キャッチしたらアートが表示される」; modes A and B from the concept sheet). Pick a way to fly and a beat, then:
- *  - A 「そらをとぶ」: a side view, the forest scrolls by in layers; the plane flies freely (drag, ← ↑ → ↓, or tilt).
- *  - B 「大樹をのぼる」: the camera climbs the giant trunk; the plane moves across (and a little up and down).
+ * キャッチしたらアートが表示される」). Pick 「森の旅」 or 「パーティー」 (JupiterParty) and a beat. 森の旅 (client 2026-12-07
+ * after R55: A and B felt alike as two modes → one journey) flies through stretches, PER_SECTION artworks each:
+ *  - そらをとぶ: a side view, the forest scrolls by in layers; the plane flies freely (drag, ← ↑ → ↓, or tilt);
+ *  - 森へダイブ: the camera sinks diagonally down through the forest toward the floor;
+ *  - 森の地面: low along the forest floor, still flying freely;
+ *  - 大樹をのぼる: the camera climbs the giant trunk, the plane moves across (and a little up and down);
+ *  - then out of the canopy into the sky again, and round.
  * Butterflies come in small waves, each carrying a framed artwork; touch one with the net and its artwork bursts out in a
  * gold frame with the maker's anime cut-in (their close-up, name, the title popping in on the beat). The next wave comes
  * on the bar line after the reveal ends; missed ones come back later. A round = every artwork seen once. No scores or
@@ -57,18 +70,6 @@ import { AnimeCutIn, useStageScale } from './stage';
  * only, no ctx.filter / shadowBlur, a ~2.4 MP budget, one rAF loop, React only when something changes).
  */
 
-export interface ShowArt {
-  /** the maker */
-  id: string;
-  name: string;
-  /** the maker's close-up for the cut-in (their chibi; else their figure / face) */
-  face: string | null;
-  /** the maker's own Jupiter butterfly figure (null: the generic butterfly) */
-  figure?: string | null;
-  work: HomeWork;
-}
-
-const ASSET = '/planets/jupiter/show';
 const PIC = {
   far: `${ASSET}/a-far.webp`,
   mid: `${ASSET}/a-mid.webp`,
@@ -76,7 +77,8 @@ const PIC = {
   trunk: `${ASSET}/b-trunk.webp`,
   side: `${ASSET}/plane-side.webp`,
   rear: `${ASSET}/plane-rear.webp`,
-  frame: `${ASSET}/frame.webp`,
+  floorBack: `${ASSET}/floor-back.webp`,
+  floorFront: `${ASSET}/floor-front.webp`,
   bfly: [`${ASSET}/bfly-pink.webp`, `${ASSET}/bfly-sky.webp`, `${ASSET}/bfly-gold.webp`],
 };
 const GLOW = ['rgba(255,170,210,.55)', 'rgba(150,225,255,.55)', 'rgba(255,220,120,.6)'];
@@ -85,8 +87,10 @@ const MAX_ARTS = 12;
 /** forest scroll speed (css px / s at the front layer, A) / climb speed (css px / s at the trunk, B) */
 const SPEED_A = 150;
 const SPEED_B = 120;
+/** butterflies' size (of the screen's short side): client 2026-12-07 after R55 「でかすぎる」 → ¾ of before on phones */
+const FLYER_K = { phone: 0.235, wide: 0.19 };
 
-type Phase = 'pick' | 'load' | 'play' | 'end';
+type Phase = 'pick' | 'load' | 'play' | 'end' | 'party';
 
 /** the local preview only: ?showN=2 makes a short round (to see the end); never in production */
 const previewCount = () => {
@@ -97,75 +101,6 @@ const previewCount = () => {
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-/** the beat on the shared audio clock: the intro once, then its loop, into the app's master limiter */
-class ShowBeat {
-  private src: AudioBufferSourceNode | null = null;
-  private out: GainNode | null = null;
-  buf: AudioBuffer | null = null;
-  /** audio time of bar 0 (the first bar after the intro) */
-  t0 = 0;
-  constructor(private beat: JupiterBeat) {}
-  async prepare(): Promise<boolean> {
-    const c = audioCtx();
-    if (!c) return false;
-    const b = this.beat.mode.beat;
-    if (b.src) {
-      try {
-        const r = await fetch(b.src);
-        if (r.ok) this.buf = await c.decodeAudioData(await r.arrayBuffer());
-      } catch {
-        // the placeholder below
-      }
-    }
-    if (!this.buf) {
-      const [l, r] = synthBeat(this.beat.mode, c.sampleRate);
-      const buf = c.createBuffer(2, l.length, c.sampleRate);
-      buf.copyToChannel(new Float32Array(l), 0);
-      buf.copyToChannel(new Float32Array(r), 1);
-      this.buf = buf;
-    }
-    return true;
-  }
-  start(): number {
-    const c = unlockAudio();
-    if (!c || !this.buf) return 0;
-    this.stop();
-    const b = this.beat.mode.beat;
-    const out = c.createGain();
-    out.gain.value = Math.pow(10, b.gainDb / 20) * 0.8;
-    out.connect(masterBus(c));
-    const s = c.createBufferSource();
-    s.buffer = this.buf;
-    const lp = loopOf(b);
-    s.loop = true;
-    s.loopStart = lp.from;
-    s.loopEnd = Math.min(lp.to, this.buf.duration);
-    s.connect(out);
-    const at = c.currentTime + 0.12;
-    s.start(at);
-    this.src = s;
-    this.out = out;
-    this.t0 = at + downbeatOf(b);
-    return this.t0;
-  }
-  fade(sec = 0.6) {
-    const c = audioCtx();
-    if (!c || !this.out) return;
-    this.out.gain.setTargetAtTime(0, c.currentTime, sec / 3);
-  }
-  stop() {
-    try {
-      this.src?.stop();
-    } catch {
-      /* already stopped */
-    }
-    this.src?.disconnect();
-    this.out?.disconnect();
-    this.src = null;
-    this.out = null;
-  }
-}
 
 interface Spark {
   x: number;
@@ -179,15 +114,16 @@ interface Spark {
   hue: string;
 }
 
-export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClose }: { arts: ShowArt[]; /** your chibi (A: seen from the side) */ pilot: string | null; /** your back view (B: seen from behind) */ back: string | null; onClose: () => void }) {
+export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClose }: { arts: ShowArt[]; /** your chibi (seen from the side; on the throne) */ pilot: string | null; /** your back view (climbing: seen from behind) */ back: string | null; onClose: () => void }) {
   const arts = useMemo(() => allArts.filter((a) => galleryPic('jupiter', a.work)).slice(0, previewCount() ?? MAX_ARTS), [allArts]);
   const [phase, setPhase] = useState<Phase>('pick');
-  const [mode, setMode] = useState<ShowModeId>('sky');
+  const [play, setPlay] = useState<ShowPlay>('journey');
   const [beatId, setBeatId] = useState<JupiterBeat['id']>('sunny');
   const beat = JUPITER_BEATS.find((b) => b.id === beatId) ?? JUPITER_BEATS[0];
   const [mounted, setMounted] = useState(false);
   const [seen, setSeen] = useState<number[]>([]);
   const [reveal, setReveal] = useState<{ art: number; out: boolean; k: number } | null>(null);
+  const [secChip, setSecChip] = useState<{ sec: JourneySec; k: number } | null>(null);
   const [tilt, setTilt] = useState(false);
   const [hint, setHint] = useState(true);
   // sideways / a computer: the artwork stands on the right, the maker's cut-in on the left (they never overlap)
@@ -219,6 +155,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   }, [pilotIn, backIn]);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const beatRef = useRef<ShowBeat | null>(null);
+  const voices = useRef(new ShowVoices());
   const wordsRef = useRef<HTMLDivElement | null>(null);
   const size = useRef({ W: 390, H: 844 });
   const input = useRef({ drag: null as null | { x: number; y: number; px: number; py: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
@@ -227,45 +164,45 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     setMounted(true);
     document.body.dataset.raceCover = '1';
     const release = holdMusic(0);
+    const v = voices.current;
     return () => {
       delete document.body.dataset.raceCover;
       release();
       beatRef.current?.stop();
+      v.stop();
     };
   }, []);
 
-  // ── pictures (decoded before they are drawn) ─────────────────────────────────────────────────────────────────────
-  const pics = useRef<{ far?: HTMLImageElement | null; mid?: HTMLImageElement | null; front?: HTMLImageElement | null; trunk?: HTMLImageElement | null; side?: HTMLImageElement | null; rear?: HTMLImageElement | null; bfly: (HTMLImageElement | null)[]; pilot?: HTMLImageElement | null; back?: HTMLImageElement | null; arts: Map<number, HTMLImageElement | null>; figs: Map<number, HTMLImageElement | null> }>({ bfly: [], arts: new Map(), figs: new Map() });
+  // ── pictures (decoded before they are drawn) and the makers' voices (decoded into the audio context) ─────────────
+  const pics = useRef<{ far?: HTMLImageElement | null; mid?: HTMLImageElement | null; front?: HTMLImageElement | null; trunk?: HTMLImageElement | null; side?: HTMLImageElement | null; rear?: HTMLImageElement | null; floorBack?: HTMLImageElement | null; floorFront?: HTMLImageElement | null; bfly: (HTMLImageElement | null)[]; pilot?: HTMLImageElement | null; back?: HTMLImageElement | null; arts: Map<number, HTMLImageElement | null>; figs: Map<number, HTMLImageElement | null> }>({ bfly: [], arts: new Map(), figs: new Map() });
   const loadAll = async () => {
     const p = pics.current;
     const want: Promise<unknown>[] = [];
-    const set = <K extends 'far' | 'mid' | 'front' | 'trunk' | 'side' | 'rear' | 'pilot' | 'back'>(k: K, src: string | null) => {
+    const set = <K extends 'far' | 'mid' | 'front' | 'trunk' | 'side' | 'rear' | 'floorBack' | 'floorFront' | 'pilot' | 'back'>(k: K, src: string | null) => {
       if (!src || p[k] !== undefined) return;
       want.push(loadDecoded(src).then((i) => (p[k] = i)));
     };
-    set('far', PIC.far);
-    if (mode === 'sky') {
-      set('mid', PIC.mid);
-      set('front', PIC.front);
-      set('side', PIC.side);
-      set('pilot', pilot);
-    } else {
-      set('trunk', PIC.trunk);
-      set('rear', PIC.rear);
-      set('back', back ?? pilot);
-    }
+    // the journey passes every stretch, so all its layers (the climb and the floor a little later are fine)
+    for (const k of ['far', 'mid', 'front', 'side'] as const) set(k, PIC[k]);
+    set('pilot', pilot);
     if (!p.bfly.length) want.push(Promise.all(PIC.bfly.map((s) => loadDecoded(s))).then((l) => (p.bfly = l)));
-    // the first few artworks (and their makers' butterfly figures) now; the rest while flying
     const fig = (a: ShowArt, i: number) => (a.figure && !p.figs.has(i) ? loadDecoded(a.figure).then((img) => p.figs.set(i, img)) : null);
     arts.slice(0, 4).forEach((a, i) => {
       if (!p.arts.has(i)) want.push(loadDecoded(galleryPic('jupiter', a.work)!).then((img) => p.arts.set(i, img)));
       const f = fig(a, i);
       if (f) want.push(f);
     });
+    // the first stretch's voices before the start, the rest while flying
+    arts.slice(0, 3).forEach((a) => want.push(voices.current.load(showVoiceOf(a.work))));
     await Promise.all(want);
+    for (const k of ['trunk', 'rear', 'floorBack', 'floorFront'] as const) {
+      if (p[k] === undefined) void loadDecoded(PIC[k]).then((i) => (p[k] = i));
+    }
+    if (p.back === undefined) void (back ?? pilot ? loadDecoded((back ?? pilot)!).then((i) => (p.back = i)) : null);
     arts.forEach((a, i) => {
       if (!p.arts.has(i)) void loadDecoded(galleryPic('jupiter', a.work)!).then((img) => p.arts.set(i, img));
       void fig(a, i);
+      void voices.current.load(showVoiceOf(a.work));
     });
   };
 
@@ -278,22 +215,33 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     flyers: [] as Flyer[],
     life: 0,
     nextWave: 0,
-    reveal: null as null | { art: number; start: number; end: number; out: boolean },
+    reveal: null as null | { art: number; start: number; end: number; out: boolean; voice: { start: number; seconds: number } | null },
     endAt: 0,
     px: 0.32,
     py: 0.5,
     vx: 0,
     vy: 0,
     scroll: 0,
+    climb: 0,
     sparks: [] as Spark[],
     seed: 1,
     rnd: rng(1),
     done: false,
+    // the journey
+    sec: 'sky' as JourneySec,
+    secStart: 0,
+    secSeen: 0,
+    depth: 0,
+    trans: null as null | { from: JourneySec; to: JourneySec; start: number },
   });
 
   const start = async () => {
     unlockAudio();
     playSample('tap', 0.6);
+    if (play === 'party') {
+      setPhase('party');
+      return;
+    }
     setPhase('load');
     const b = new ShowBeat(beat);
     beatRef.current = b;
@@ -301,7 +249,6 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     if (beatRef.current !== b) return;
     if (!ok || !arts.length) return onClose();
     const g = game.current;
-    const r = reach(mode);
     g.seed = (Date.now() & 0xffff) | 1;
     g.rnd = rng(g.seed);
     g.left = arts.map((_, i) => i);
@@ -310,15 +257,21 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     g.reveal = null;
     g.done = false;
     g.endAt = 0;
-    g.px = mode === 'sky' ? 0.3 : 0.5;
-    g.py = mode === 'sky' ? 0.5 : r.y1 - 0.08;
+    g.sec = 'sky';
+    g.secSeen = 0;
+    g.depth = 0;
+    g.trans = null;
+    g.px = 0.3;
+    g.py = 0.5;
     g.vx = g.px;
     g.vy = g.py;
     g.t0 = b.start();
+    g.secStart = g.t0;
     g.clock = audioCtx()?.currentTime ?? 0;
     g.nextWave = g.t0;
     setSeen([]);
     setReveal(null);
+    setSecChip({ sec: 'sky', k: Date.now() });
     setPhase('play');
     playSample('riser', 0.55);
     buzz('tap');
@@ -327,6 +280,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
 
   const leave = () => {
     beatRef.current?.fade(0.3);
+    voices.current.stop();
     setTimeout(() => {
       beatRef.current?.stop();
       onClose();
@@ -334,8 +288,16 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   };
   const again = () => {
     beatRef.current?.stop();
+    voices.current.stop();
     setPhase('pick');
   };
+
+  // the stretch's name pops up for a moment when the journey moves on
+  useEffect(() => {
+    if (!secChip) return;
+    const id = setTimeout(() => setSecChip(null), 2200);
+    return () => clearTimeout(id);
+  }, [secChip]);
 
   // ── tilt (asked once; the race's rule: the side of the screen that goes down is where you go) ───────────────────
   const askTilt = async () => {
@@ -400,8 +362,8 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     const d = input.current.drag;
     if (!d) return;
     const { W, H } = size.current;
-    const r = reach(mode);
     const g = game.current;
+    const r = reach(flightOf(g.sec));
     g.vx = Math.max(r.x0, Math.min(r.x1, d.px + ((e.clientX - d.x) / W) * 1.15));
     g.vy = Math.max(r.y0, Math.min(r.y1, d.py + ((e.clientY - d.y) / H) * 1.15));
   };
@@ -424,9 +386,13 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     let far: HTMLCanvasElement | null = null;
     let mid: HTMLCanvasElement | null = null;
     let front: HTMLCanvasElement | null = null;
+    let floorBack: HTMLCanvasElement | null = null;
+    let floorFront: HTMLCanvasElement | null = null;
     let trunk: HTMLCanvasElement | null = null;
-    let plane: PlaneSprite | null = null;
+    let planeSide: PlaneSprite | null = null;
+    let planeRear: PlaneSprite | null = null;
     let planeW = 0;
+    let built = { trunk: false, rear: false, floorBack: false, floorFront: false };
     const wings: HTMLCanvasElement[] = [];
     const glows: HTMLCanvasElement[] = [];
     const flyerSprites = new Map<number, FlyerSprite>();
@@ -442,20 +408,14 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       const DW = cv.width;
       const DH = cv.height;
       const wide = W > H;
-      if (mode === 'sky') {
-        far = p.far ? hStrip(p.far, DH) : null;
-        mid = p.mid ? hStrip(p.mid, Math.round(DH * (wide ? 0.62 : 0.5))) : null;
-        front = p.front ? hStrip(p.front, Math.round(DH * (wide ? 0.42 : 0.34))) : null;
-        planeW = Math.round(Math.min(DW * (wide ? 0.3 : 0.64), DH * (wide ? 0.38 : 0.4)));
-        plane = p.side ? planeSprite(p.side, p.pilot ?? null, 'side', planeW) : null;
-      } else {
-        far = p.far ? hStrip(p.far, DH) : null;
-        const tw = Math.round(Math.min(DW, DH * 0.62));
-        trunk = p.trunk ? wideTrunk(vStrip(p.trunk, tw), DW) : null;
-        planeW = Math.round(Math.min(DW * (wide ? 0.32 : 0.68), DH * (wide ? 0.36 : 0.38)));
-        plane = p.rear ? planeSprite(p.rear, p.back ?? null, 'rear', planeW) : null;
-      }
-      flyerPx = Math.round(Math.min(DW, DH) * (wide ? 0.22 : 0.31));
+      far = p.far ? hStrip(p.far, DH) : null;
+      mid = p.mid ? hStrip(p.mid, Math.round(DH * (wide ? 0.62 : 0.5))) : null;
+      front = p.front ? hStrip(p.front, Math.round(DH * (wide ? 0.42 : 0.34))) : null;
+      planeW = Math.round(Math.min(DW * (wide ? 0.3 : 0.64), DH * (wide ? 0.38 : 0.4)));
+      planeSide = p.side ? planeSprite(p.side, p.pilot ?? null, 'side', planeW) : null;
+      built = { trunk: false, rear: false, floorBack: false, floorFront: false };
+      buildLate();
+      flyerPx = Math.round(Math.min(DW, DH) * (wide ? FLYER_K.wide : FLYER_K.phone));
       wings.length = 0;
       glows.length = 0;
       p.bfly.forEach((b, i) => {
@@ -463,6 +423,30 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         glows.push(glowSprite(GLOW[i], Math.round(flyerPx * 1.6)));
       });
       flyerSprites.clear();
+    };
+    // the layers that load a little later (the floor, the trunk, the plane seen from behind): built once they are in
+    const buildLate = () => {
+      const DW = cv.width;
+      const DH = cv.height;
+      const wide = W > H;
+      if (!built.floorBack && p.floorBack) {
+        floorBack = hStrip(p.floorBack, DH);
+        built.floorBack = true;
+      }
+      if (!built.floorFront && p.floorFront) {
+        floorFront = hStrip(p.floorFront, Math.round(DH * (wide ? 0.44 : 0.36)));
+        built.floorFront = true;
+      }
+      if (!built.trunk && p.trunk) {
+        const tw = Math.round(Math.min(DW, DH * 0.62));
+        trunk = wideTrunk(vStrip(p.trunk, tw), DW);
+        built.trunk = true;
+      }
+      if (!built.rear && p.rear && p.back !== undefined) {
+        const rw = Math.round(Math.min(DW * (wide ? 0.32 : 0.68), DH * (wide ? 0.36 : 0.38)));
+        planeRear = planeSprite(p.rear, p.back ?? null, 'rear', rw);
+        built.rear = true;
+      }
     };
     build();
     const ro = new ResizeObserver(() => build());
@@ -473,10 +457,11 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       const fig = p.figs.get(f.art);
       if (!s || (!s.art && p.arts.get(f.art)) || (!s.maker && fig)) {
         const a = p.arts.get(f.art);
-        // the maker themselves when their Jupiter figure is there; else the plain butterfly
+        // the maker themselves when their Jupiter figure is there; else the plain butterfly. The artwork keeps its
+        // size while the butterfly got smaller (「でかすぎる」), so it stays readable.
         s = fig
-          ? { wings: makerSprite(fig, Math.round(flyerPx * 1.2)), maker: true, art: a ? framedThumb(a, Math.round(flyerPx * 0.78)) : null }
-          : { wings: wings[f.colour] ?? wings[0] ?? mk(1, 1), art: a ? framedThumb(a, Math.round(flyerPx * 0.8)) : null };
+          ? { wings: makerSprite(fig, Math.round(flyerPx * 1.2)), maker: true, art: a ? framedThumb(a, Math.round(flyerPx * 0.98)) : null }
+          : { wings: wings[f.colour] ?? wings[0] ?? mk(1, 1), art: a ? framedThumb(a, Math.round(flyerPx * 1.0)) : null };
         flyerSprites.set(f.art, s);
       }
       return s;
@@ -492,17 +477,71 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       if (g.sparks.length > 80) g.sparks.splice(0, g.sparks.length - 80);
     };
 
+    /** the ground stretches (sky, dive, floor): the sky layers rise away as the camera sinks to the floor (d 0 → 1) */
+    const drawGround = (d: number, alpha: number) => {
+      const g = game.current;
+      const DW = cv.width;
+      const DH = cv.height;
+      const up = -d * DH * 0.95;
+      ctx.globalAlpha = alpha;
+      if (far && d < 0.999) blitH(ctx, far, g.scroll * 0.12, up, DW);
+      else if (!far && d < 0.999) {
+        ctx.fillStyle = '#f6dfb0';
+        ctx.fillRect(0, 0, DW, DH);
+      }
+      if (mid && d < 0.999) blitH(ctx, mid, g.scroll * 0.45, DH - mid.height + Math.round(DH * 0.02) + up, DW);
+      if (d > 0.001) {
+        const fy = Math.round((1 - d) * DH * 0.95);
+        if (floorBack) blitH(ctx, floorBack, g.scroll * 0.5, fy, DW);
+        else {
+          ctx.fillStyle = '#3d5a2c';
+          ctx.fillRect(0, fy, DW, DH - fy);
+        }
+      }
+      ctx.globalAlpha = alpha;
+      return (fg: boolean) => {
+        // the foreground over the plane and butterflies: the sky's leaves give way to the floor's roots as it sinks
+        if (!fg) return;
+        if (front && d < 0.999) {
+          ctx.globalAlpha = alpha * (1 - d);
+          blitH(ctx, front, g.scroll * 1.1, DH - front.height, DW);
+        }
+        if (floorFront && d > 0.001) {
+          ctx.globalAlpha = alpha * d;
+          blitH(ctx, floorFront, g.scroll * 1.1, DH - floorFront.height, DW);
+        }
+        ctx.globalAlpha = 1;
+      };
+    };
+    /** the climb: the sky behind the trunk (still), the trunk scrolling down as the camera rises */
+    const drawTree = (alpha: number, open: number) => {
+      const g = game.current;
+      const DW = cv.width;
+      const DH = cv.height;
+      ctx.globalAlpha = alpha;
+      if (far) blitH(ctx, far, 0, 0, DW);
+      else {
+        ctx.fillStyle = '#e9d39c';
+        ctx.fillRect(0, 0, DW, DH);
+      }
+      if (trunk) {
+        ctx.globalAlpha = alpha * (1 - open * 0.85);
+        const tx = Math.round((DW - trunk.width) / 2);
+        blitV(ctx, trunk, tx, g.climb, DH);
+      }
+      ctx.globalAlpha = 1;
+    };
+
     let last = performance.now();
     let raf = 0;
-    const bar = barSeconds(beat.mode.beat);
     const bt = beatSeconds(beat.mode.beat);
     const life = waveSeconds(beat.mode);
-    const revealLen = revealSeconds(beat.mode);
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
       const g = game.current;
+      buildLate();
       // the clock: smooth between the audio clock's coarse ticks, gently pulled back to it (no snapping)
       const ac = audioCtx()?.currentTime ?? g.clock + dt;
       g.clock += dt;
@@ -510,50 +549,68 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       if (Math.abs(err) > 0.08) g.clock = ac;
       else g.clock += err * 0.12;
       const t = g.clock;
-      const r = reach(mode);
+      const tr = g.trans;
+      const k = tr ? Math.min(1, (t - tr.start) / TRANS_S) : 1;
+      if (tr && k >= 1) g.trans = null;
+      const flight = flightOf(g.sec);
+      const r = reach(flight);
       const DW = cv.width;
       const DH = cv.height;
 
-      // the plane: drag target, keys, tilt — eased (critically damped)
+      // the plane: drag target, keys, tilt — eased (critically damped), kept inside this stretch's reach
       const inp = input.current;
       const kx = (inp.keys.r ? 1 : 0) - (inp.keys.l ? 1 : 0) + inp.tiltX;
       const ky = (inp.keys.d ? 1 : 0) - (inp.keys.u ? 1 : 0) - inp.tiltY;
       if (!inp.drag) {
-        g.vx = Math.max(r.x0, Math.min(r.x1, (g.vx || g.px) + kx * dt * 0.75));
-        g.vy = Math.max(r.y0, Math.min(r.y1, (g.vy || g.py) + ky * dt * 0.75));
+        g.vx = (g.vx || g.px) + kx * dt * 0.75;
+        g.vy = (g.vy || g.py) + ky * dt * 0.75;
       }
-      g.px = approach(g.px, g.vx || g.px, dt, 0.11);
-      g.py = approach(g.py, g.vy || g.py, dt, 0.11);
-      const climbing = phase === 'play' || g.done;
-      g.scroll += (mode === 'sky' ? SPEED_A : SPEED_B) * dpr * dt * (climbing ? 1 : 0.3);
+      g.vx = Math.max(r.x0, Math.min(r.x1, g.vx || g.px));
+      g.vy = Math.max(r.y0, Math.min(r.y1, g.vy || g.py));
+      g.px = approach(g.px, g.vx, dt, 0.11);
+      g.py = approach(g.py, g.vy, dt, 0.11);
+      const moving = phase === 'play' || g.done;
+      g.scroll += SPEED_A * dpr * dt * (moving ? 1 : 0.3);
+      // climbing — and faster out of the canopy into the sky
+      const outOfTree = tr && tr.from === 'climb';
+      g.climb += SPEED_B * dpr * dt * (moving ? 1 : 0.3) * (outOfTree ? 3.2 : 1);
+      g.depth = approach(g.depth, g.sec === 'climb' ? g.depth : depthTarget(g.sec, t - g.secStart), dt, 0.9);
+      if (tr && tr.to === 'sky') g.depth = 0;
 
       // ── the waves ──
       if (phase === 'play' && !g.done) {
-        if (!g.reveal && !g.flyers.length && t >= g.nextWave - 1.5 * bt) {
+        if (!g.reveal && !g.trans && !g.flyers.length && t >= g.nextWave - 1.5 * bt) {
           const pick = pickWave(g.left, g.offered, g.rnd);
           if (!pick.length) {
             g.done = true;
-            g.endAt = t + (mode === 'tree' ? 2.4 : 1.2);
+            g.endAt = t + 1.2;
           } else {
-            g.flyers = wave(pick, mode, g.nextWave - 1.5 * bt, g.rnd);
+            g.flyers = wave(pick, flight, g.nextWave - 1.5 * bt, g.rnd);
             g.life = life;
             pick.forEach((a) => g.offered.set(a, (g.offered.get(a) ?? 0) + 1));
           }
         }
         // catch
-        const no = netOffset(mode, W > H);
+        const no = netOffset(flight, W > H);
         const netX = (g.px + no.dx) * W;
         const netY = (g.py + no.dy) * H;
         const cr = catchRadius(W, H);
         if (!g.reveal) {
           for (const f of g.flyers) {
             if (f.done) continue;
-            const pos = flyerAt(f, t, mode, bt, g.life);
+            const pos = flyerAt(f, t, flight, bt, g.life);
             if (pos.alpha < 0.6) continue;
             if (caught(netX, netY, pos.x * W, pos.y * H, cr)) {
               f.done = true;
-              g.reveal = { art: f.art, start: t, end: t + revealLen, out: false };
+              // the maker's voice (their title in their own voice), the beat dipping under it; the reveal lasts at
+              // least as long as the voice, in whole bars
+              const url = showVoiceOf(arts[f.art].work);
+              const v = voices.current.play(url, t + 0.12, 1);
+              const len = revealLength(beat.mode, v?.seconds ?? null);
+              if (v) beatRef.current?.duck(v.start, v.start + v.seconds, -5);
+              g.reveal = { art: f.art, start: t, end: t + len, out: false, voice: v };
               g.left = g.left.filter((a) => a !== f.art);
+              g.secSeen += 1;
               burst(pos.x * DW, pos.y * DH, 22, GLOW[f.colour]);
               // the others fly off now and come back in a later wave
               for (const o of g.flyers) if (!o.done) o.t0 = t - g.life;
@@ -566,20 +623,36 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
           }
         }
         g.flyers = g.flyers.filter((f) => !f.done && !flyerGone(f, t, bt, g.life));
-        if (!g.reveal && g.flyers.length === 0 && g.nextWave < t) g.nextWave = waveAt(t, g.t0, beat.mode);
-        // the reveal's words pop in on the beat; it slides out at its end
+        if (!g.reveal && g.flyers.length === 0 && g.nextWave < t && !g.trans) g.nextWave = waveAt(t, g.t0, beat.mode);
+        // the reveal's words pop in as the voice says them (else on the beat); it slides out at its end
         if (g.reveal) {
-          const said = Math.max(0, Math.min(1, (t - g.reveal.start) / (revealLen * 0.55)));
-          wordsRef.current?.style.setProperty('--said', said.toFixed(3));
+          const v = g.reveal.voice;
+          const said = v ? (t - v.start) / Math.max(0.3, v.seconds * 0.9) : (t - g.reveal.start) / ((g.reveal.end - g.reveal.start) * 0.55);
+          wordsRef.current?.style.setProperty('--said', Math.max(0, Math.min(1, said)).toFixed(3));
           if (t >= g.reveal.end - 0.36 && !g.reveal.out) {
             g.reveal.out = true;
-            setReveal((v) => (v ? { ...v, out: true } : v));
+            setReveal((x) => (x ? { ...x, out: true } : x));
           }
           if (t >= g.reveal.end) {
             const ended = g.reveal.end;
             g.reveal = null;
             setReveal(null);
-            g.nextWave = waveAt(ended, g.t0, beat.mode);
+            // enough seen in this stretch: the journey moves on (a cross-fade; the next wave after it)
+            if (g.secSeen >= PER_SECTION && g.left.length) {
+              const to = nextSection(g.sec);
+              g.trans = { from: g.sec, to, start: t };
+              g.sec = to;
+              g.secStart = t;
+              g.secSeen = 0;
+              g.flyers = [];
+              g.nextWave = waveAt(t + TRANS_S, g.t0, beat.mode);
+              setSecChip({ sec: to, k: Math.round(t * 1000) });
+              playSample('riser', 0.4);
+              if (to === 'climb') {
+                g.vx = 0.5;
+                g.vy = reach('tree').y1 - 0.08;
+              }
+            } else g.nextWave = waveAt(ended, g.t0, beat.mode);
           }
         }
       }
@@ -589,35 +662,27 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         setPhase('end');
       }
 
-      // ── draw ──
+      // ── draw ── (a stretch change cross-fades the two scenes)
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      if (mode === 'sky') {
-        if (far) blitH(ctx, far, g.scroll * 0.12, 0, DW);
-        else {
-          ctx.fillStyle = '#f6dfb0';
-          ctx.fillRect(0, 0, DW, DH);
+      const isTree = (s: JourneySec) => s === 'climb';
+      let fg: ((on: boolean) => void) | null = null;
+      if (tr && isTree(tr.from) !== isTree(g.sec)) {
+        const ease = k * k * (3 - 2 * k);
+        if (isTree(tr.from)) {
+          drawTree(1, ease);
+          fg = drawGround(g.depth, ease);
+        } else {
+          fg = drawGround(g.depth, 1);
+          drawTree(ease, 0);
+          fg = null;
         }
-        if (mid) blitH(ctx, mid, g.scroll * 0.45, DH - mid.height + Math.round(DH * 0.02), DW);
-      } else {
-        // B: the sky behind the trunk (still), the trunk climbing; at the end the canopy opens to the sky
-        if (far) blitH(ctx, far, 0, 0, DW);
-        else {
-          ctx.fillStyle = '#e9d39c';
-          ctx.fillRect(0, 0, DW, DH);
-        }
-        const open = g.done ? Math.min(1, Math.max(0, 1 - (g.endAt - t) / 2.2)) : 0;
-        if (trunk) {
-          ctx.globalAlpha = 1 - open * 0.85;
-          // the trunk scene is as wide as the screen (wideTrunk: mirrored outward + a leafy haze), so no hard edges
-          const tx = Math.round((DW - trunk.width) / 2);
-          blitV(ctx, trunk, tx, g.scroll, DH);
-          ctx.globalAlpha = 1;
-        }
-      }
+      } else if (isTree(g.sec)) drawTree(1, 0);
+      else fg = drawGround(g.depth, 1);
+      ctx.globalAlpha = 1;
 
       // butterflies (with a soft glow under each so they read against busy leaves)
       for (const f of g.flyers) {
-        const pos = flyerAt(f, t, mode, bt, g.life);
+        const pos = flyerAt(f, t, flight, bt, g.life);
         if (pos.alpha <= 0) continue;
         const s = spriteOf(f);
         const x = pos.x * DW;
@@ -631,27 +696,29 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         drawFlyer(ctx, s, x, y, reduced ? 0.8 : pos.flap, pos.alpha, t * 2 + f.phase);
       }
 
-      // the plane (a gentle bob on the beat; a lean into its motion)
+      // the plane (a gentle bob on the beat; a lean into its motion): seen from the side, or from behind up the trunk
+      const plane = flight === 'tree' ? planeRear ?? planeSide : planeSide;
       if (plane) {
+        const pw = plane.canvas.width;
         const bob = reduced ? 0 : Math.sin(((t - g.t0) / bt) * Math.PI * 2) * planeW * 0.012;
-        const lean = Math.max(-0.18, Math.min(0.18, (g.vy - g.py) * 2.4 * (mode === 'sky' ? 1 : 0) + (mode === 'tree' ? (g.vx - g.px) * 1.6 : 0)));
+        const lean = Math.max(-0.18, Math.min(0.18, flight === 'sky' ? (g.vy - g.py) * 2.4 : (g.vx - g.px) * 1.6));
         const x = g.px * DW;
         const y = g.py * DH + bob;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(lean);
-        ctx.drawImage(plane.canvas, -plane.canvas.width / 2, -planeW / 2 - plane.top);
+        ctx.drawImage(plane.canvas, -pw / 2, -planeW / 2 - plane.top);
         ctx.restore();
-        // the net: a hoop on a pole reaching ahead (A: to the right; B: up)
-        const no = netOffset(mode, DW > DH);
+        // the net: a hoop on a pole reaching ahead (sideways: to the right; climbing: up)
+        const no = netOffset(flight, DW > DH);
         const nx = (g.px + no.dx) * DW;
         const ny = (g.py + no.dy) * DH + bob;
         const hr = Math.min(DW, DH) * (DW > DH ? 0.04 : 0.05);
         ctx.strokeStyle = '#8a5a2b';
         ctx.lineWidth = Math.max(2, hr * 0.18);
         ctx.beginPath();
-        ctx.moveTo(x + (mode === 'sky' ? planeW * 0.05 : 0), y - planeW * 0.12);
-        ctx.lineTo(nx, ny + (mode === 'sky' ? hr * 0.5 : hr));
+        ctx.moveTo(x + (flight === 'sky' ? planeW * 0.05 : 0), y - planeW * 0.12);
+        ctx.lineTo(nx, ny + (flight === 'sky' ? hr * 0.5 : hr));
         ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,.95)';
         ctx.lineWidth = Math.max(1.5, hr * 0.14);
@@ -662,8 +729,8 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         ctx.fill();
       }
 
-      // A: the foreground leaves over everything, fastest
-      if (mode === 'sky' && front) blitH(ctx, front, g.scroll * 1.1, DH - front.height, DW);
+      // the foreground leaves / roots over everything, fastest
+      fg?.(true);
 
       // sparkles (additive)
       if (g.sparks.length) {
@@ -689,15 +756,22 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, mode, beatId]);
+  }, [phase, beatId]);
 
   if (!mounted) return null;
   const ov = Math.min(1.6, stageK);
   const col = beat.colour;
   const rv = reveal ? arts[reveal.art] : null;
-  const rvPic = rv ? galleryPic('jupiter', rv.work) : null;
+  if (phase === 'party')
+    return createPortal(
+      <div data-testid="jupiter-show" data-phase="party" data-mode="party">
+        <JupiterParty arts={arts} pilot={pilot} beat={beat} onAgain={again} onLeave={onClose} />
+        <style>{SHOW_CSS}</style>
+      </div>,
+      document.body,
+    );
   return createPortal(
-    <div className="fixed inset-0 z-[1002] overflow-hidden bg-[#1c1408] text-white select-none" style={{ fontFamily: MAGIC_ROUND, touchAction: 'none' }} data-testid="jupiter-show" data-phase={phase} data-mode={mode}>
+    <div className="fixed inset-0 z-[1002] overflow-hidden bg-[#1c1408] text-white select-none" style={{ fontFamily: MAGIC_ROUND, touchAction: 'none' }} data-testid="jupiter-show" data-phase={phase} data-mode={play} data-sec={secChip?.sec}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
 
       {/* top bar */}
@@ -707,7 +781,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         </button>
         <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(col, 0.7), background: 'rgba(40,24,6,.55)', fontFamily: MAGIC_SERIF }}>
           <span className="hidden sm:inline">SHOWTIME ・ </span>
-          {SHOW_MODES.find((m) => m.id === mode)?.label}
+          {SHOW_MODES.find((m) => m.id === play)?.label}
         </div>
         <div className="flex items-center gap-2">
           {phase === 'play' && (
@@ -727,28 +801,17 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         </div>
       )}
 
-      {/* the reveal: the artwork bursts out in a gold frame with light rays, the maker's cut-in under it */}
-      {rv && rvPic && (
-        <div key={reveal!.k} className={`${reveal!.out ? 'jsReveal jsOut' : 'jsReveal'}${wide ? ' jsWide' : ''}`} style={{ zIndex: 4 }} data-testid="show-reveal">
-          <div className="jsRays" style={{ ['--c' as string]: col } as CSSProperties} aria-hidden />
-          <div className="jsFrame">
-            <img className="jsArt" src={rvPic} alt={artTitleOf(rv.work)} draggable={false} />
-            <img className="jsGold" src={PIC.frame} alt="" draggable={false} onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
-          </div>
-          <AnimeCutIn
-            out={reveal!.out}
-            name={rv.name}
-            face={rv.face}
-            colour={col}
-            words={artTitleOf(rv.work)}
-            wordsKey={`${reveal!.k}`}
-            wordsRef={wordsRef}
-            zoom={ov}
-            testId="show-cutin"
-            style={wide ? { top: 'auto', bottom: 'calc(env(safe-area-inset-bottom) + 8vh)', left: 0, right: '46vw', zIndex: 5 } : { top: 'auto', bottom: 'calc(env(safe-area-inset-bottom) + 4vh)', left: 0, zIndex: 5 }}
-          />
+      {/* the stretch's name, for a moment when the journey moves on */}
+      {phase === 'play' && secChip && !reveal && (
+        <div key={secChip.k} className="jsSec pointer-events-none absolute left-0 right-0 text-center" style={{ top: '34%', zIndex: 4, zoom: ov }} data-testid="show-sec">
+          <span className="inline-block rounded-full px-6 py-2 text-[clamp(20px,6vw,34px)] font-black tracking-[0.14em]" style={{ fontFamily: MAGIC_SERIF, color: col, background: 'rgba(30,18,4,.55)', textShadow: '0 2px 10px rgba(0,0,0,.6)' }}>
+            {SECTION_LABEL[secChip.sec]}
+          </span>
         </div>
       )}
+
+      {/* the reveal: the artwork bursts out in a gold frame with light rays, the maker's cut-in under it */}
+      {rv && <ArtReveal art={rv} k={reveal!.k} out={reveal!.out} wide={wide} colour={col} zoom={ov} wordsRef={wordsRef} />}
 
       {phase === 'pick' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 overflow-y-auto px-5 py-16 text-center" style={{ zIndex: 6, background: 'radial-gradient(circle at 50% 30%, #3a2a10 0%, #140c03 75%)' }} data-testid="show-pick">
@@ -756,22 +819,23 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
             <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em]" style={{ fontFamily: MAGIC_SERIF, color: col }}>
               ショータイム
             </div>
-            <div className="text-sm text-white/80">アートを運ぶ蝶を、虫取り網でつかまえよう</div>
+            <div className="text-sm text-white/80">森のみんなのアートを楽しもう</div>
             <div className="grid w-full grid-cols-2 gap-2" role="radiogroup" aria-label="あそびかた">
               {SHOW_MODES.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   role="radio"
-                  aria-checked={mode === m.id}
-                  onClick={() => setMode(m.id)}
-                  className="min-h-[96px] rounded-2xl border p-3 text-left"
-                  style={{ borderColor: mode === m.id ? col : 'rgba(255,255,255,.18)', background: mode === m.id ? tint(col, 0.22) : 'rgba(255,255,255,.05)' }}
+                  aria-checked={play === m.id}
+                  onClick={() => setPlay(m.id)}
+                  className="min-h-[104px] rounded-2xl border p-3 text-left"
+                  style={{ borderColor: play === m.id ? col : 'rgba(255,255,255,.18)', background: play === m.id ? tint(col, 0.22) : 'rgba(255,255,255,.05)' }}
                   data-testid={`show-mode-${m.id}`}
                 >
-                  <div className="text-base font-black" style={{ color: mode === m.id ? col : '#fff' }}>
+                  <div className="text-base font-black" style={{ color: play === m.id ? col : '#fff' }}>
                     {m.label}
                   </div>
+                  <div className="text-[11px] font-bold text-white/60">{m.sub}</div>
                   <div className="mt-1 text-[12px] leading-snug text-white/75">{m.blurb}</div>
                 </button>
               ))}
@@ -801,7 +865,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
               スタート
             </button>
             {!arts.length && <div className="text-xs text-white/60">まだアートがないみたい</div>}
-            {isDeviceOrientation() && !hoverMouse() && (
+            {play === 'journey' && isDeviceOrientation() && !hoverMouse() && (
               <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 px-4 text-sm font-bold text-white/85" data-testid="show-tilt">
                 {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
               </button>
@@ -819,7 +883,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 px-6 text-center" style={{ zIndex: 6 }} data-testid="show-end">
           <div style={{ zoom: ov }} className="flex w-full max-w-[560px] flex-col items-center gap-3">
             <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: col }}>
-              {mode === 'tree' ? 'てっぺんに着いた！' : 'ぜんぶ見たよ！'}
+              ぜんぶ見たよ！
             </div>
             <div className="flex flex-wrap justify-center gap-2" data-testid="show-recap">
               {seen.map((a, i) => {
@@ -837,30 +901,14 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
           </div>
         </div>
       )}
-      <style>{SHOW_CSS}</style>
+      <style>{SHOW_CSS + SEC_CSS}</style>
     </div>,
     document.body,
   );
 }
 
-const SHOW_CSS = `
-body[data-race-cover] > *:not([data-testid=race]):not([data-testid=jupiter-show]){visibility:hidden!important}
-.jsReveal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(255,220,140,.28) 0%,rgba(20,10,0,.62) 70%);animation:jsFade .25s ease-out both}
-.jsReveal.jsOut{animation:jsAway .36s ease-in both}
-@keyframes jsFade{from{opacity:0}to{opacity:1}}
-@keyframes jsAway{to{opacity:0}}
-.jsRays{position:absolute;left:50%;top:42%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;border-radius:50%;
- background:repeating-conic-gradient(from 0deg,rgba(255,236,170,.34) 0deg 6deg,rgba(255,236,170,0) 6deg 18deg);
- -webkit-mask:radial-gradient(circle,#000 0%,#000 18%,transparent 60%);mask:radial-gradient(circle,#000 0%,#000 18%,transparent 60%);
- animation:jsSpin 14s linear infinite}
-@keyframes jsSpin{to{transform:rotate(360deg)}}
-.jsFrame{position:relative;width:min(74vw,52vh,520px);aspect-ratio:1;margin-top:-14vh;animation:jsBurst .5s cubic-bezier(.2,1.4,.35,1) both}
-@keyframes jsBurst{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
-.jsArt{position:absolute;left:18%;top:18%;width:65%;height:60%;object-fit:contain;background:#20140a;border-radius:4px}
-.jsGold{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-/* sideways: the frame on the right, the cut-in band on the left */
-.jsWide{justify-content:flex-end}
-.jsWide .jsFrame{width:min(72vh,42vw,600px);margin:0 6vw 0 0}
-.jsWide .jsRays{left:72%}
-@media (prefers-reduced-motion: reduce){.jsRays{animation:none}.jsFrame{animation:jsFade .2s both}}
+const SEC_CSS = `
+.jsSec{animation:jsSecIn 2.2s ease-out both}
+@keyframes jsSecIn{0%{opacity:0;transform:translateY(12px) scale(.9)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion: reduce){.jsSec{animation:jsFade .2s both}}
 `;

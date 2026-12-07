@@ -1,0 +1,413 @@
+'use client';
+
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { audioCtx } from '@/lib/onboarding/audio';
+import { galleryPic } from '@/lib/player/galleryPlace';
+import { barSeconds, beatSeconds, nextBar, PARTY_FIRST_BARS, PARTY_RUN_BARS, partyFlipAfter, revealLength, rng, type JupiterBeat } from '@/lib/player/jupiter/show';
+import { MEMBER_SHADES, shadesFor } from '@/lib/player/jupiter/shades';
+import { ShowVoices, showVoiceOf } from '@/lib/player/jupiter/voice';
+import { artTitleOf } from '@/lib/planetTemplate/jupiter';
+import { playSample } from '@/lib/planetTemplate/sfx';
+import { buzz } from '@/lib/player/haptics';
+import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
+import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
+import { ArtReveal, SHOW_ASSET, ShowBeat, Sunglasses, type ShowArt } from './jupiterShared';
+import { loadDecoded } from './RaceView';
+import { useStageScale } from './stage';
+
+/**
+ * Jupiter ショータイム 「パーティー」 (client 2026-12-07 after R55: 「見て楽しむモード…自分は森の豪華な椅子に座っていて、
+ * グラサンをかけたみんなが裏返しの額縁を持ってリズムに合わせて走ってきて、目の前でひっくり返してアートを見せる」). Hands-free:
+ * you sit on the forest throne; on the bar line a maker runs in (from the left, then the right…) holding a face-down
+ * frame, stops before you, flips it on the downbeat and the art reveal plays (gold frame, cut-in, their voice); the next
+ * maker is already running in as it ends. Everyone wears party sunglasses (lib: shades, measured per chibi). Confetti
+ * bursts and the party lights pulse on the beat.
+ * Drawing: DOM pictures moved by one rAF loop through refs (transforms only), a small confetti canvas (no ctx.filter),
+ * React state only when the step changes.
+ */
+
+const PIC = { party: `${SHOW_ASSET}/party.webp`, throne: `${SHOW_ASSET}/throne.webp` };
+const CONFETTI = ['#ffd36b', '#ff7eb6', '#7fe3ff', '#b9ff7a', '#ffffff', '#ff9f43'];
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+type Stage = 'run' | 'flip' | 'reveal';
+interface Step {
+  i: number;
+  /** audio times: running in from, the flip, the reveal's end */
+  arrive: number;
+  flip: number;
+  end: number;
+  from: 'l' | 'r';
+  voice: { start: number; seconds: number } | null;
+}
+interface Bit {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  vr: number;
+  w: number;
+  c: string;
+  life: number;
+}
+
+export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: ShowArt[]; pilot: string | null; beat: JupiterBeat; onAgain: () => void; onLeave: () => void }) {
+  const [phase, setPhase] = useState<'load' | 'play' | 'end'>('load');
+  const [view, setView] = useState<{ i: number; stage: Stage; from: 'l' | 'r'; k: number; out: boolean } | null>(null);
+  const [seen, setSeen] = useState(0);
+  const [wide, setWide] = useState(false);
+  const [bgOk, setBgOk] = useState(true);
+  const [throneOk, setThroneOk] = useState(true);
+  const stageK = useStageScale();
+  const beatRef = useRef<ShowBeat | null>(null);
+  const voices = useRef(new ShowVoices());
+  const wordsRef = useRef<HTMLDivElement | null>(null);
+  const runner = useRef<HTMLDivElement | null>(null);
+  const card = useRef<HTMLDivElement | null>(null);
+  const lights = useRef<HTMLDivElement | null>(null);
+  const confetti = useRef<HTMLCanvasElement | null>(null);
+  const t0 = useRef(0);
+
+  useEffect(() => {
+    const f = () => setWide(window.innerWidth > window.innerHeight * 1.15);
+    f();
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+
+  // ── load: the beat, the stage pictures, the makers' faces, the first voices ─────────────────────────────────────
+  useEffect(() => {
+    let alive = true;
+    const b = new ShowBeat(beat);
+    beatRef.current = b;
+    const v = voices.current;
+    const want: Promise<unknown>[] = [b.prepare()];
+    want.push(loadDecoded(PIC.party).then((i) => alive && setBgOk(!!i)));
+    want.push(loadDecoded(PIC.throne).then((i) => alive && setThroneOk(!!i)));
+    if (pilot) want.push(loadDecoded(pilot));
+    arts.slice(0, 3).forEach((a) => {
+      if (a.face) want.push(loadDecoded(a.face));
+      want.push(loadDecoded(galleryPic('jupiter', a.work)!));
+      want.push(v.load(showVoiceOf(a.work)));
+    });
+    void Promise.all(want).then(() => {
+      if (!alive) return;
+      arts.forEach((a) => {
+        if (a.face) void loadDecoded(a.face);
+        void loadDecoded(galleryPic('jupiter', a.work)!);
+        void v.load(showVoiceOf(a.work));
+      });
+      t0.current = b.start();
+      playSample('riser', 0.5);
+      setPhase('play');
+    });
+    return () => {
+      alive = false;
+      b.stop();
+      v.stop();
+    };
+  }, [arts, beat, pilot]);
+
+  // ── the show: one rAF loop on the audio clock ───────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (phase !== 'play' || !arts.length) return;
+    const bar = barSeconds(beat.mode.beat);
+    const bt = beatSeconds(beat.mode.beat);
+    const reduced = reducedMotion();
+    const rnd = rng((Date.now() & 0xffff) | 1);
+    const cv = confetti.current;
+    const ctx = cv?.getContext('2d') ?? null;
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    const fit = () => {
+      if (!cv) return;
+      const r = cv.getBoundingClientRect();
+      W = Math.max(1, r.width);
+      H = Math.max(1, r.height);
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    const bits: Bit[] = [];
+    const pop = (n: number, x: number, y: number, up: boolean) => {
+      if (reduced) n = Math.round(n / 4);
+      for (let k = 0; k < n; k++) {
+        const a = up ? -Math.PI / 2 + (rnd() - 0.5) * 1.6 : rnd() * Math.PI * 2;
+        const s = (up ? 420 : 160) + rnd() * 320;
+        bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rnd() * 6, vr: (rnd() - 0.5) * 14, w: 5 + rnd() * 6, c: CONFETTI[Math.floor(rnd() * CONFETTI.length)], life: 2.4 + rnd() * 1.2 });
+      }
+      if (bits.length > 260) bits.splice(0, bits.length - 260);
+    };
+
+    const startAt = nextBar((audioCtx()?.currentTime ?? 0) + PARTY_FIRST_BARS * bar * 0.5, t0.current, bar);
+    let n = 0;
+    const plan = (flip: number, i: number): Step => ({ i, arrive: flip - PARTY_RUN_BARS * bar, flip, end: flip + revealLength(beat.mode, null), from: i % 2 ? 'r' : 'l', voice: null });
+    let cur: Step = plan(Math.max(startAt + PARTY_RUN_BARS * bar, t0.current + PARTY_FIRST_BARS * bar), 0);
+    let stage: Stage | null = null;
+    let lastBeat = -1;
+    let done = false;
+    let raf = 0;
+    let last = performance.now();
+    const show = (st: Stage, out = false) => {
+      stage = st;
+      setView({ i: cur.i, stage: st, from: cur.from, k: Math.round(cur.flip * 1000), out });
+    };
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const t = audioCtx()?.currentTime ?? 0;
+      // the beat: lights pulse, a little confetti on every bar's downbeat
+      const bi = Math.floor((t - t0.current) / bt);
+      if (bi !== lastBeat && t >= t0.current) {
+        lastBeat = bi;
+        const ph = ((bi % 4) + 4) % 4;
+        lights.current?.style.setProperty('--hit', '1');
+        lights.current?.setAttribute('data-b', String(ph));
+        if (ph === 0 && W) {
+          pop(14, W * (0.1 + rnd() * 0.15) * dpr, H * dpr, true);
+          pop(14, W * (0.75 + rnd() * 0.15) * dpr, H * dpr, true);
+        }
+      }
+      const into = (t - t0.current) / bt - bi;
+      lights.current?.style.setProperty('--hit', Math.max(0, 1 - into * 1.6).toFixed(3));
+
+      if (!done) {
+        // the maker runs in (a hop on each beat), holding the face-down frame
+        if (t >= cur.arrive && t < cur.flip) {
+          if (stage !== 'run') show('run');
+          const k = Math.min(1, (t - cur.arrive) / (cur.flip - cur.arrive - bt * 0.25));
+          const e = 1 - Math.pow(1 - k, 3);
+          const x = (cur.from === 'l' ? -1 : 1) * (1 - e) * 70;
+          const hop = reduced ? 0 : Math.abs(Math.sin(((t - t0.current) / bt) * Math.PI)) * -2.4 * (1 - e * 0.7);
+          if (runner.current) runner.current.style.transform = `translate3d(${x.toFixed(2)}vw, ${hop.toFixed(2)}vh, 0)`;
+        }
+        // on the downbeat: the flip (the card turns over), confetti; the reveal and the voice follow
+        if (t >= cur.flip && stage === 'run') {
+          if (runner.current) runner.current.style.transform = 'translate3d(0,0,0)';
+          show('flip');
+          pop(46, W * 0.5 * dpr, H * 0.42 * dpr, false);
+          playSample('pickup', 0.8);
+          buzz('cheer');
+        }
+        if (t >= cur.flip + bt * 0.5 && stage === 'flip') {
+          const v = voices.current.play(showVoiceOf(arts[cur.i].work), t + 0.05, 1);
+          cur.voice = v;
+          cur.end = cur.flip + revealLength(beat.mode, v ? v.seconds + (v.start - cur.flip) : null);
+          if (v) beatRef.current?.duck(v.start, v.start + v.seconds, -5);
+          show('reveal');
+          setSeen((s) => s + 1);
+        }
+        if (stage === 'reveal') {
+          const v = cur.voice;
+          const said = v ? (t - v.start) / Math.max(0.3, v.seconds * 0.9) : (t - cur.flip) / ((cur.end - cur.flip) * 0.55);
+          wordsRef.current?.style.setProperty('--said', Math.max(0, Math.min(1, said)).toFixed(3));
+          // the next maker is already on the way while this one ends
+          if (t >= cur.end - 0.36) {
+            n += 1;
+            if (n >= arts.length) {
+              done = true;
+              setView((x) => (x ? { ...x, out: true } : x));
+              setTimeout(() => setView(null), 360);
+              pop(80, W * 0.5 * dpr, H * dpr, true);
+              playSample('fanfare', 0.7);
+              setTimeout(() => {
+                beatRef.current?.fade(1.6);
+                setPhase('end');
+              }, 1400);
+            } else {
+              setView((x) => (x ? { ...x, out: true } : x));
+              cur = plan(partyFlipAfter(cur.end, t0.current, beat.mode) + (PARTY_RUN_BARS - 1) * bar, n);
+              // the run-in starts no earlier than now (so a long voice never makes the next maker jump in)
+              if (cur.arrive < t) {
+                cur.arrive = t;
+                if (cur.flip - cur.arrive < bar * 0.75) cur = { ...cur, flip: cur.flip + bar, end: cur.end + bar };
+              }
+              stage = null;
+            }
+          }
+        }
+      }
+
+      // confetti (falls, flutters)
+      if (ctx && cv) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        for (const b of bits) {
+          b.life -= dt;
+          b.vy += 520 * dt * dpr;
+          b.vx *= 1 - 1.6 * dt;
+          b.vy *= 1 - 1.2 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.r += b.vr * dt;
+          if (b.life <= 0) continue;
+          ctx.globalAlpha = Math.min(1, b.life);
+          ctx.fillStyle = b.c;
+          const w = b.w * dpr;
+          ctx.setTransform(Math.cos(b.r), Math.sin(b.r) * 0.5, -Math.sin(b.r), Math.cos(b.r), b.x, b.y);
+          ctx.fillRect(-w / 2, -w * 0.3, w, w * 0.6 * Math.abs(Math.cos(b.r * 1.7)) + 1);
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        for (let k = bits.length - 1; k >= 0; k--) if (bits[k].life <= 0 || bits[k].y > cv.height + 40) bits.splice(k, 1);
+      }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', fit);
+    };
+  }, [phase, arts, beat]);
+
+  const leave = () => {
+    beatRef.current?.fade(0.3);
+    voices.current.stop();
+    setTimeout(() => {
+      beatRef.current?.stop();
+      onLeave();
+    }, 220);
+  };
+  const again = () => {
+    beatRef.current?.stop();
+    voices.current.stop();
+    onAgain();
+  };
+
+  const ov = Math.min(1.6, stageK);
+  const col = beat.colour;
+  const a = view ? arts[view.i] : null;
+  const faceShades = a ? shadesFor(a.face) : null;
+  const meShades = pilot ? shadesFor(pilot) ?? MEMBER_SHADES : null;
+  const flipped = view && view.stage !== 'run';
+  const runnerStyle: CSSProperties = { transform: view?.stage === 'run' ? `translate3d(${view.from === 'l' ? -70 : 70}vw,0,0)` : undefined };
+
+  return (
+    <div className="fixed inset-0 z-[1002] overflow-hidden text-white select-none" style={{ fontFamily: MAGIC_ROUND, background: '#160d1e' }} data-testid="party">
+      {/* the party clearing at dusk (painted; a gradient while it loads or if it is missing) */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: bgOk ? `url(${PIC.party}) center bottom / cover no-repeat, #24142a` : 'radial-gradient(ellipse at 50% 80%, #6b3a1a 0%, #2a1530 55%, #120a18 100%)',
+        }}
+        aria-hidden
+      />
+      {/* party lights on the beat */}
+      <div ref={lights} className="jpLights absolute inset-0" style={{ ['--c' as string]: col } as CSSProperties} aria-hidden>
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+
+      {/* the throne and you on it, in sunglasses */}
+      <div className={`jpThrone${wide ? ' jpWide' : ''}`} data-testid="party-throne">
+        {throneOk ? <img src={PIC.throne} alt="" draggable={false} className="jpSeat" /> : <div className="jpSeat jpSeatFallback" />}
+        {pilot && (
+          <div className="jpMe" data-testid="party-me">
+            <img src={pilot} alt="あなた" draggable={false} />
+            {meShades && <Sunglasses s={meShades} colour={col} />}
+          </div>
+        )}
+      </div>
+
+      {/* the maker running in with the frame, face-down until the flip */}
+      {a && !view?.out && view?.stage !== 'reveal' && (
+        <div key={view!.k} ref={runner} className={`jpRunner${wide ? ' jpWide' : ''}`} style={runnerStyle} data-testid="party-runner" data-stage={view!.stage}>
+          <div className="jpMaker">
+            {a.face ? <img src={a.face} alt={a.name} draggable={false} className={view!.from === 'r' ? 'jpFlipX' : ''} /> : <div className="jpNoFace">{a.name.slice(0, 1)}</div>}
+            {faceShades && <Sunglasses s={view!.from === 'r' ? { ...faceShades, cx: 1 - faceShades.cx } : faceShades} colour={col} />}
+          </div>
+          <div ref={card} className={`jpCard${flipped ? ' jpTurn' : ''}`}>
+            <div className="jpBackFace" />
+            <div className="jpFrontFace">
+              <img src={galleryPic('jupiter', a.work)!} alt={artTitleOf(a.work)} draggable={false} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* the reveal (the same as the journey's: gold frame, rays, cut-in with the title words) */}
+      {a && view?.stage === 'reveal' && <ArtReveal art={a} k={view.k} out={view.out} wide={wide} colour={col} zoom={ov} wordsRef={wordsRef} frameStyle={wide ? undefined : { marginTop: '-22vh' }} />}
+
+      <canvas ref={confetti} className="pointer-events-none absolute inset-0 h-full w-full" style={{ zIndex: 6 }} aria-hidden />
+
+      {/* top bar */}
+      <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 7 }}>
+        <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/45 px-4 text-sm font-bold" data-testid="show-back">
+          ←
+        </button>
+        <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(col, 0.7), background: 'rgba(40,16,40,.55)', fontFamily: MAGIC_SERIF }}>
+          <span className="hidden sm:inline">SHOWTIME ・ </span>パーティー
+        </div>
+        <div className="flex items-center gap-2">
+          {phase === 'play' && (
+            <div className="min-w-[44px] rounded-full bg-black/40 px-3 py-1 text-center text-xs font-bold" data-testid="show-count">
+              {seen}/{arts.length}
+            </div>
+          )}
+          <SfxVolumeButton />
+        </div>
+      </div>
+
+      {phase === 'load' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 8, background: 'rgba(16,8,20,.7)' }} data-testid="show-load">
+          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(col, 0.25), borderTopColor: col }} />
+          <div className="text-sm text-white/80">パーティーの準備中…</div>
+        </div>
+      )}
+      {phase === 'end' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/45 px-6 text-center" style={{ zIndex: 8 }} data-testid="show-end">
+          <div style={{ zoom: ov }} className="flex w-full max-w-[560px] flex-col items-center gap-3">
+            <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: col }}>
+              パーティーおしまい！
+            </div>
+            <button type="button" onClick={again} className="mt-1 min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: col, color: '#2a1a04' }} data-testid="show-again">
+              もう一回
+            </button>
+            <button type="button" onClick={leave} className="min-h-[44px] w-full max-w-[320px] rounded-full font-bold text-white/75">
+              もどる
+            </button>
+          </div>
+        </div>
+      )}
+      <style>{PARTY_CSS}</style>
+    </div>
+  );
+}
+
+const PARTY_CSS = `
+.jpLights{pointer-events:none;mix-blend-mode:screen}
+.jpLights i{position:absolute;top:-20vh;width:46vmax;height:120vh;transform-origin:50% 0;opacity:calc(.18 + var(--hit,0) * .5);
+ background:linear-gradient(to bottom,var(--c),transparent 85%);-webkit-mask:linear-gradient(to right,transparent,#000 45%,#000 55%,transparent);mask:linear-gradient(to right,transparent,#000 45%,#000 55%,transparent)}
+.jpLights i:nth-child(1){left:-12vmax;transform:rotate(-28deg);background:linear-gradient(to bottom,#ff7eb6,transparent 85%)}
+.jpLights i:nth-child(2){left:18%;transform:rotate(-10deg)}
+.jpLights i:nth-child(3){right:18%;transform:rotate(10deg);background:linear-gradient(to bottom,#7fe3ff,transparent 85%)}
+.jpLights i:nth-child(4){right:-12vmax;transform:rotate(28deg);background:linear-gradient(to bottom,#b9ff7a,transparent 85%)}
+.jpLights[data-b="1"] i:nth-child(odd),.jpLights[data-b="3"] i:nth-child(even){opacity:.14}
+.jpThrone{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2vh);width:min(78vw,46vh,460px);aspect-ratio:1;transform:translateX(-50%);z-index:2}
+.jpThrone.jpWide{left:30%;width:min(40vw,62vh,520px)}
+.jpSeat{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.jpSeatFallback{border-radius:40% 40% 8% 8%;background:linear-gradient(#d9a43a,#7a4a14);inset:6% 16% 0 16%;width:auto;height:auto}
+.jpMe{position:absolute;left:31%;top:24%;width:38%;aspect-ratio:1/1.35}
+.jpMe img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.jpRunner{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14vh);width:min(64vw,40vh,380px);margin-left:calc(min(64vw,40vh,380px) / -2);z-index:3;display:flex;align-items:flex-end;justify-content:center;will-change:transform}
+.jpRunner.jpWide{left:62%;bottom:calc(env(safe-area-inset-bottom) + 10vh);width:min(34vw,50vh,420px);margin-left:calc(min(34vw,50vh,420px) / -2)}
+.jpMaker{position:relative;width:62%;aspect-ratio:1/1.3}
+.jpMaker > img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.jpFlipX{transform:scaleX(-1)}
+.jpNoFace{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#d9a43a;color:#2a1a04;font-size:3rem;font-weight:900}
+.jpCard{position:absolute;left:50%;top:22%;width:58%;aspect-ratio:1;margin-left:-29%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,1.5,.5,1);transform:perspective(900px) rotateY(180deg)}
+.jpCard.jpTurn{transform:perspective(900px) rotateY(0deg) scale(1.12)}
+.jpBackFace,.jpFrontFace{position:absolute;inset:0;border-radius:6px;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:6px solid #d9a43a;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.jpBackFace{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#6b3a14 0 10px,#7d4818 10px 20px)}
+.jpBackFace::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd36b;font-weight:900;font-size:min(14vw,9vh)}
+.jpFrontFace{background:#20140a}
+.jpFrontFace img{width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion: reduce){.jpCard{transition:none}}
+`;
