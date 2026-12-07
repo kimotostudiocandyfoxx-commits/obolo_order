@@ -400,7 +400,11 @@ export function resolveCall(raw: unknown, ctx: AssistCtx): BatiAct {
     case 'back':
       return { kind: 'back' };
     case 'travel':
-      return { kind: 'travel', ...(c.input.planet ? { planet: c.input.planet } : {}) };
+      {
+        // 「知らない広場」 said on a planet: that planet's sky (from the Moon: whichever)
+        const planet = c.input.planet ?? homePlanet(ctx.here.planet) ?? undefined;
+        return { kind: 'travel', ...(planet ? { planet } : {}) };
+      }
     case 'help':
       return { kind: 'help', topic: c.input.topic };
     case 'cannot':
