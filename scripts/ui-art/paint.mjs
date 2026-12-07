@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * UI art (client request 2026-10-12: "イケてる UI", Seedream 5.0 Pro): the pictures a screen is built
+ * UI art (client request 2026-10-12: "イケてる UI"; default model Seedream 5.0 Pro, an item's `model` overrides it): the pictures a screen is built
  * from — the Venus DJ's jog wheel, knob caps, metal, backdrop… Run by .github/workflows/ui-art.yml when
  * design/ui-art-queue.json changes.
  *
@@ -220,7 +220,7 @@ for (const x of left) {
 }
 // redo is done once: keep only what was not painted (failed, waiting, out of time)
 if ((queue.redo ?? []).length) writeFileSync(QUEUE, JSON.stringify({ ...queue, redo: (queue.redo ?? []).filter((id) => failed.has(id)) }, null, 2) + '\n');
-const report = [`# UI art — ${new Date().toISOString()}`, '', `Seedream 5.0 Pro / ${todo.length}枚 / 約${Math.round(yen)}円`, ...(stopped ? ['', `**${stopped}**`] : []), '', ...log.sort(), ''].join('\n');
+const report = [`# UI art — ${new Date().toISOString()}`, '', `${[...new Set(todo.map((x) => (x.cutFrom ? 'runware:109@1 (cut only)' : (x.model ?? 'bytedance:seedream@5.0-pro'))))].join(', ')} / ${todo.length}枚 / 約${Math.round(yen)}円`, ...(stopped ? ['', `**${stopped}**`] : []), '', ...log.sort(), ''].join('\n');
 writeFileSync(join(OUT, 'last-run.md'), report);
 if (queue.ledger && spent.length) {
   const head = existsSync(queue.ledger) ? readFileSync(queue.ledger, 'utf8') : '# 止め絵の費用（1枚ごと）\n\n| 日時 (UTC) | 絵 | 費用 |\n|---|---|---|\n';
