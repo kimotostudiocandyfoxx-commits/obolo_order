@@ -29,11 +29,12 @@ export const MARS_SHOW_PIC = {
   skyWide: P('sky-b'),
   skylineFar: P('skyline-far'),
   skylineMid: P('skyline-mid'),
-  towers: ['a', 'b', 'c', 'd', 'e', 'f'].map((k) => P(`tower-${k}`)),
+  towers: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((k) => P(`tower-${k}`)),
   arch: P('arch-holo'),
+  ring: P('arch-ring'),
   bridge: P('bridge'),
   boards: ['a', 'b', 'c'].map((k) => P(`board-${k}`)),
-  discs: ['a', 'b', 'c'].map((k) => P(`disc-${k}`)),
+  discs: ['a', 'b', 'c', 'd'].map((k) => P(`disc-${k}`)),
   drive: P('drivein'),
   driveWide: P('drivein-wide'),
   screen: P('screen-frame'),
@@ -154,19 +155,26 @@ export function dragAxes(dx: number, dy: number, reach: number): { x: number; y:
   return { x: Math.abs(x) < 0.06 ? 0 : x, y: Math.abs(y) < 0.06 ? 0 : y };
 }
 
+/** how wide one world unit across is drawn (×s): 1.15 on a wide screen, down to 0.8 upright */
+export const xScale = (W: number, H: number) => 0.8 + 0.35 * Math.max(0, Math.min(1, (W / H - 0.5) / 0.8));
+
 /** world → screen: the point (x, y) at depth dz ahead of the camera; null behind it. `s` is the scale there */
 export function project(x: number, y: number, dz: number, cam: { x: number; y: number }, W: number, H: number): { sx: number; sy: number; s: number } | null {
   if (dz <= 0.05) return null;
   const f = Math.min(W, H) * CHASE.focal;
   const s = f / dz;
-  // the canyon is a little wider than it is high on the screen
-  return { sx: W / 2 + (x - cam.x) * s * 1.15, sy: H * 0.46 - (y - cam.y) * s * 0.75, s };
+  // the canyon is a little wider than it is high on the screen; on an upright screen it is drawn narrower, so its walls
+  // stay in view
+  return { sx: W / 2 + (x - cam.x) * s * xScale(W, H), sy: H * 0.46 - (y - cam.y) * s * 0.75, s };
 }
+
+/** how many tower pictures there are */
+export const TOWER_KINDS = MARS_SHOW_PIC.towers.length;
 
 export interface TowerSlot {
   side: -1 | 1;
   z: number;
-  /** which of the six towers */
+  /** which tower picture */
   pic: number;
   /** how far beyond the wall it stands (world x beyond 1) */
   out: number;
@@ -185,7 +193,7 @@ export function towersIn(z0: number, z1: number): TowerSlot[] {
       const r = hash01(i * 2 + (side > 0 ? 1 : 0));
       const z = i * g + (side > 0 ? g / 2 : 0) + r * 0.6;
       if (z < z0 || z >= z1) continue;
-      out.push({ side, z, pic: Math.floor(r * 6) % 6, out: 0.45 + hash01(i * 7 + side) * 0.9, h: 4.2 + hash01(i * 13 + side * 3) * 3.4, flip: side < 0 });
+      out.push({ side, z, pic: Math.floor(r * TOWER_KINDS) % TOWER_KINDS, out: 0.45 + hash01(i * 7 + side) * 0.9, h: 4.2 + hash01(i * 13 + side * 3) * 3.4, flip: side < 0 });
     }
   }
   return out;
@@ -193,7 +201,7 @@ export function towersIn(z0: number, z1: number): TowerSlot[] {
 
 export interface SpanSlot {
   z: number;
-  kind: 'arch' | 'bridge';
+  kind: 'arch' | 'ring' | 'bridge';
   /** a bridge's height (world y) */
   y: number;
 }
@@ -208,7 +216,7 @@ export function spansIn(z0: number, z1: number): SpanSlot[] {
     const bz = z / CHASE.boardGap;
     if (Math.abs(bz - Math.round(bz)) * CHASE.boardGap < 4) continue;
     const r = hash01(i * 31 + 5);
-    out.push({ z, kind: r < 0.5 ? 'arch' : 'bridge', y: 1.05 + r * 0.6 });
+    out.push({ z, kind: r < 0.36 ? 'arch' : r < 0.6 ? 'ring' : 'bridge', y: 1.05 + r * 0.6 });
   }
   return out;
 }
@@ -271,7 +279,7 @@ export function trafficOf(n: number): Traffic[] {
     y: (hash01(i * 9 + 2) - 0.5) * 1.8 + 0.3,
     z0: 6 + i * 7.5,
     v: 3 + hash01(i * 3 + 7) * 3.5,
-    pic: i % 3,
+    pic: i % MARS_SHOW_PIC.discs.length,
   }));
 }
 

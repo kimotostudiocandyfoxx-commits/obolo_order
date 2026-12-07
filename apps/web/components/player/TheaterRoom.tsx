@@ -14,6 +14,7 @@ import { firstPoster, MARS_ROOM_NAMES, marsRiderPicture, marsRoomLayoutOf, other
 import { roomLabel } from "@/lib/player/rooms";
 import { signalTheater, theaterOf } from "@/lib/player/theater";
 import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
+import { GlowPill, PillGlyph } from "./controls/GlowPill";
 import { RoomButtons } from "./RoomButtons";
 import { BlurFill, EndCard, FullscreenChrome, FullscreenLine, IdleScreen, Leader, LEADER_MS, PlaceholderPoster, PooledMedia, Preload, SCREEN_KEYFRAMES, useChrome, useFullscreen, usePlaceAmbience, useStageScale } from "./stage";
 import { GestureHint, useGestures } from "./useGestures";
@@ -77,6 +78,7 @@ export function TheaterRoom({
   onVisit,
   arrive = false,
   leaving = false,
+  onShow,
 }: {
   personId: string;
   name: string;
@@ -100,6 +102,8 @@ export function TheaterRoom({
   arrive?: boolean;
   /** the warp back is drawn over it: the room fades away */
   leaving?: boolean;
+  /** client 2026-12-07 (火星のショー): 〔ショー〕 in your own theater opens the planet's show */
+  onShow?: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
   const [size, setSize] = useState({ w: 390, h: 844 });
@@ -693,7 +697,10 @@ export function TheaterRoom({
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="theater-rooms"
         >
-          <RoomButtons personId={personId} name={name} mine={mine} exclude={["mars"]} className="flex flex-wrap justify-center gap-2" />
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <RoomButtons personId={personId} name={name} mine={mine} exclude={["mars"]} className="flex flex-wrap justify-center gap-2" />
+            {mine && onShow && <GlowPill label="ショー" color={glowHex} compact icon={<PillGlyph kind="record" size={18} />} onPress={onShow} testId="theater-show" />}
+          </div>
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { GameFull } from '@/components/atelier/GamePlay';
 import { Place } from '@/components/player/Place';
 import { Theater, type WarpFrom } from '@/components/player/Theater';
+import { MarsShow } from '@/components/player/MarsShow';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { CoverCard } from '@/components/player/NeptuneArcade';
 import { coverOf } from '@/lib/player/neptuneArcade';
@@ -512,7 +513,7 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
   return {
     ...base,
     // client 2026-12-05 (Mars phase 2): a person's page on Mars is their theater room (= Mercury's island)
-    profileRoom: ({ person, people, onPick, onBack, heart }) => (
+    profileRoom: ({ person, people, onPick, onBack, heart, openShow }) => (
       <TheaterRoom
         key={person.id}
         personId={person.id}
@@ -525,8 +526,11 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
         onBack={onBack}
         strip={{ people: people.map((p) => ({ ...p, figure: marsRiderPicture(p.id, p.works[0] ?? null) })), onPick }}
         heart={heart}
+        onShow={openShow}
       />
     ),
+    // client 2026-12-07 (火星のショー): UFOチェイス / 空のドライブインシアター, from 〔ショー〕 by マイシアター and in your theater
+    show: ({ people, own, onOpenPerson, onClose }) => <MarsShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} />,
     personFigure: marsRider,
     nameColour: (p) => marsColourHex(marsColourOfWork(p.id, p.works[0] ?? null)),
     useLeavers: useMarsLeave,

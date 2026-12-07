@@ -31,6 +31,7 @@ import {
   towersIn,
   trafficOf,
   trafficZ,
+  xScale,
   type Flyer,
   type MarsShowMode,
   type ScreenBox,
@@ -494,6 +495,7 @@ interface ChaseArt {
   haze: HTMLImageElement | null;
   towers: (HTMLCanvasElement | null)[];
   arch: HTMLCanvasElement | null;
+  ring: HTMLCanvasElement | null;
   bridge: HTMLCanvasElement | null;
   frames: (HTMLCanvasElement | null)[];
   discs: (HTMLCanvasElement | null)[];
@@ -610,7 +612,7 @@ function UfoChase({
   const [hint, setHint] = useState(true);
   const [burst, setBurst] = useState<Burst | null>(null);
   const [passed, setPassed] = useState(0);
-  const art = useRef<ChaseArt>({ sky: null, skyWide: null, far: null, mid: null, haze: null, towers: [], arch: null, bridge: null, frames: [], discs: [], rider: null, glow: null, posters: [] });
+  const art = useRef<ChaseArt>({ sky: null, skyWide: null, far: null, mid: null, haze: null, towers: [], arch: null, ring: null, bridge: null, frames: [], discs: [], rider: null, glow: null, posters: [] });
   const input = useRef({ drag: null as null | { x: number; y: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
   const st = useRef({ f: { x: 0, y: -0.1, vx: 0, vy: 0, z: 0 } as Flyer, live: -1, burstAt: -1e9, burstFilm: -1, saidAt: 0, W: 390, H: 844, dpr: 1, discX: 0, discY: 0 });
   const n = films.length;
@@ -647,13 +649,14 @@ function UfoChase({
     let live = true;
     void (async () => {
       const P = MARS_SHOW_PIC;
-      const [sky, skyWide, far, mid, haze, arch, bridge, me, ...rest] = await Promise.all([
+      const [sky, skyWide, far, mid, haze, arch, ring, bridge, me, ...rest] = await Promise.all([
         loadDecoded(P.sky),
         loadDecoded(P.skyWide),
         loadDecoded(P.skylineFar),
         loadDecoded(P.skylineMid),
         loadDecoded(P.haze),
         loadDecoded(P.arch),
+        loadDecoded(P.ring),
         loadDecoded(P.bridge),
         loadDecoded(rider),
         ...P.towers.map((t) => loadDecoded(t)),
@@ -675,6 +678,7 @@ function UfoChase({
       A.mid = mirrorStrip(mid, 560);
       A.haze = haze;
       A.arch = shrink(arch, 1200);
+      A.ring = shrink(ring, 1200);
       A.bridge = shrink(bridge, 1200);
       A.rider = me;
       A.towers = rest.slice(0, nt).map((t) => shrink(t, 900));
@@ -807,7 +811,7 @@ function UfoChase({
       const { W, H, dpr } = s;
       const inp = input.current;
       const now = nowMs / 1000;
-      const bursting = now - s.burstAt < DIGEST_S;
+      let bursting = now - s.burstAt < DIGEST_S;
 
       // steering: the finger pulls the disc, else keys, else tilt
       let ax = 0;
@@ -828,6 +832,7 @@ function UfoChase({
       const f = stepFlyer(s.f, ax, ay, dt, bursting ? CHASE.speed * 0.45 : CHASE.speed);
       s.f = f;
       const cam = { x: f.x * 0.5, y: f.y * 0.5 + 0.3 };
+      const xk = xScale(W, H);
       const camZ = f.z - CHASE.camBack;
 
       // the billboard ahead plays its digest live (muted until you fly through it)
@@ -837,7 +842,16 @@ function UfoChase({
           s.live = ahead.film;
           screen.show(films[ahead.film], false);
         }
-        for (const b of boardsIn(prevZ - 0.01, f.z + 0.01, n)) if (throughBoard(prevZ, f, b)) fire(b.film);
+        for (const b of boardsIn(prevZ - 0.01, f.z + 0.01, n))
+          if (throughBoard(prevZ, f, b)) {
+            fire(b.film);
+            bursting = true;
+          }
+        // where you are and the billboard ahead, a few times a second (for the play-throughs and tests to aim by)
+        if (frames % 8 === 0) {
+          cv.dataset.me = `${f.x.toFixed(2)},${f.y.toFixed(2)},${f.z.toFixed(1)}`;
+          cv.dataset.board = ahead ? `${ahead.x.toFixed(2)},${ahead.y.toFixed(2)},${ahead.z}` : '';
+        }
       }
       if (!bursting && s.burstAt > 0) endBurst();
       screen.tick();
@@ -907,7 +921,7 @@ function UfoChase({
         items.push({
           dz,
           draw: () => {
-            const p = project(tw.side * (1.25 + tw.out), -2.6, dz, cam, W, H);
+            const p = project(tw.side * (1.15 + tw.out * 0.5), -2.6, dz, cam, W, H);
             if (!p) return;
             const h = tw.h * p.s * 0.75;
             const w = h * (img.width / img.height);
@@ -925,19 +939,20 @@ function UfoChase({
         });
       }
       for (const sp of spansIn(z0, z1)) {
-        const img = sp.kind === 'arch' ? A.arch : A.bridge;
+        const img = sp.kind === 'arch' ? A.arch : sp.kind === 'ring' ? A.ring : A.bridge;
         if (!img) continue;
         const dz = sp.z - camZ;
         items.push({
           dz,
           draw: () => {
-            const span = sp.kind === 'arch' ? 5.4 : 6;
-            const p = project(0, sp.kind === 'arch' ? -2.2 : sp.y, dz, cam, W, H);
+            const span = sp.kind === 'arch' ? 5.4 : sp.kind === 'ring' ? 4.2 : 6;
+            const p = project(0, sp.kind === 'arch' ? -2.2 : sp.kind === 'ring' ? 0 : sp.y, dz, cam, W, H);
             if (!p) return;
-            const w = span * p.s * 1.15;
+            const w = span * p.s * xk;
             const h = w * (img.height / img.width);
             ctx.globalAlpha = fadeOf(dz) * (dz < 2.2 ? Math.max(0, (dz - 0.6) / 1.6) : 1);
             if (sp.kind === 'arch') ctx.drawImage(img, p.sx - w / 2, p.sy - h, w, h);
+            else if (sp.kind === 'ring') ctx.drawImage(img, p.sx - w / 2, p.sy - h / 2, w, h);
             else ctx.drawImage(img, p.sx - w / 2, p.sy - h * 0.3, w, h);
           },
         });
@@ -951,8 +966,11 @@ function UfoChase({
           draw: () => {
             const p = project(b.x, b.y, dz, cam, W, H);
             if (!p) return;
-            const sw = BOARD_W * p.s * 1.15;
-            const sh = sw * (9 / 16);
+            const sw = BOARD_W * p.s * xk;
+            // the frame sized by its screen's width; the digest fills that screen (each frame's screen has its own shape)
+            const fw = sw / box[2];
+            const fh = fr ? fw * (fr.height / fr.width) : sw * (9 / 16);
+            const sh = fr ? fh * box[3] : sw * (9 / 16);
             const fade = fadeOf(dz) * (dz < 2.4 ? Math.max(0, (dz - 0.7) / 1.7) : 1);
             ctx.globalAlpha = fade;
             // the light it throws (added light, pre-made)
@@ -976,11 +994,15 @@ function UfoChase({
               ctx.restore();
             } else {
               const po = A.posters[b.film];
-              if (po) ctx.drawImage(po, p.sx - sw / 2, p.sy - sh / 2, sw, sh);
+              if (po) {
+                // the poster cover-fitted into the screen
+                const k = Math.max(sw / po.width, sh / po.height);
+                const cw = Math.min(po.width, sw / k);
+                const ch = Math.min(po.height, sh / k);
+                ctx.drawImage(po, (po.width - cw) / 2, (po.height - ch) / 2, cw, ch, p.sx - sw / 2, p.sy - sh / 2, sw, sh);
+              }
             }
             if (fr) {
-              const fw = sw / box[2];
-              const fh = fw * (fr.height / fr.width);
               ctx.drawImage(fr, p.sx - sw / 2 - box[0] * fw, p.sy - sh / 2 - box[1] * fh, fw, fh);
             }
           },
@@ -997,7 +1019,7 @@ function UfoChase({
           draw: () => {
             const p = project(c.x + Math.sin(t * 0.6 + c.z0) * 0.25, c.y + Math.sin(t * 1.3 + c.z0) * 0.08, dz, cam, W, H);
             if (!p) return;
-            const w = (c.pic === 2 ? 1.1 : 0.75) * p.s * 1.15;
+            const w = (c.pic === 2 ? 1.1 : 0.75) * p.s * xk;
             const h = w * (img.height / img.width);
             ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.8) / 1.2);
             ctx.drawImage(img, p.sx - w / 2, p.sy - h / 2, w, h);
@@ -1040,9 +1062,10 @@ function UfoChase({
       // your disc: your rider, a little behind the camera's aim, leaning into the turn
       {
         const p = project(f.x, f.y, CHASE.camBack, cam, W, H)!;
-        const h = Math.min(W, H) * (W > H ? 0.42 : 0.36);
+        const h = Math.min(H * 0.34, W * 0.56);
         const w = h * (2 / 3);
-        const y = Math.min(H - h * 0.05, p.sy + h * 0.55);
+        // low on the screen (the billboards ahead stay clear), following your height a little
+        const y = Math.min(H - h * 0.04, H * 0.84 + (p.sy - H * 0.5) * 0.45);
         s.discX = p.sx;
         s.discY = y - h * 0.5;
         if (A.glow) {
@@ -1097,6 +1120,8 @@ function UfoChase({
         data-testid="chase-digest"
         data-on={burst && !burst.out ? '1' : '0'}
       >
+        {/* its poster under the video, until the film's first frame is there */}
+        {bf && burst && !burst.out && <img src={theaterOf(bf.work, bf.person.name).pic ?? bf.work.thumbUrl ?? ''} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
         <div ref={vidBox} className="absolute inset-0" />
       </div>
       {!ready && (
