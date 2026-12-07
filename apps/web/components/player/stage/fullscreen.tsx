@@ -138,7 +138,7 @@ export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, 
   return (
     <div className="pointer-events-none absolute inset-0 z-[70]" style={{ animation: "theaterFade .25s both" }} data-testid={`${testId}-chrome`}>
       <div className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-8" style={{ background: "linear-gradient(rgba(5,2,12,.7), transparent)" }} onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" onClick={onBack} aria-label="もどる" className="rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-sm font-bold backdrop-blur-sm" data-testid={`${testId}-full-back`}>
+        <button type="button" onClick={onBack} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-sm font-bold backdrop-blur-sm" data-testid={`${testId}-full-back`}>
           ←
         </button>
         <span className="flex min-w-0 flex-1 flex-col">

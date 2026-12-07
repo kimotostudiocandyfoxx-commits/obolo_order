@@ -423,18 +423,20 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
             <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/75">どのビートで回す？</div>
           </div>
           <div className="flex rounded-full border border-white/25 bg-black/35 p-1" role="tablist" data-testid="cypher-kind">
-            {([['ring', 'サイファー'], ['race', 'レース']] as const).map(([k, label]) => (
+            {([['ring', 'サイファー', '見て楽しむ'], ['race', 'レース', '動かして遊ぶ']] as const).map(([k, label, sub]) => (
               <button
                 key={k}
                 type="button"
                 role="tab"
                 aria-selected={kind === k}
                 onClick={() => setKind(k)}
-                className="min-h-[40px] min-w-[96px] rounded-full px-4 text-sm font-black tracking-wider transition-colors"
+                className="flex min-h-[48px] min-w-[104px] flex-col items-center justify-center rounded-full px-4 text-sm font-black leading-tight tracking-wider transition-colors"
                 style={kind === k ? { background: mode.colour, color: '#1a0c24' } : { color: 'rgba(255,255,255,.8)' }}
                 data-testid={`cypher-kind-${k}`}
               >
                 {label}
+                {/* audit 2: the same words as every other planet's picker */}
+                <span className="text-[11px] font-bold tracking-normal opacity-80">{sub}</span>
               </button>
             ))}
           </div>
@@ -516,7 +518,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                       <img src={p.figure ?? p.chibi ?? ''} alt="" draggable={false} className="mx-auto w-full" />
                     )}
                   </div>
-                  {!on && <div className="mt-0.5 truncate text-center text-[clamp(9px,2.4vmin,12px)] font-bold text-white/85">{p.name}</div>}
+                  {!on && <div className="mt-0.5 truncate text-center text-[clamp(11px,2.6vmin,13px)] font-bold text-white/85">{p.name}</div>}
                 </button>
               );
             })}

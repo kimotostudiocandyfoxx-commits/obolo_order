@@ -55,6 +55,7 @@ import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { Place } from './Place';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
+import { LoadProgress } from './stage/LoadProgress';
 
 /**
  * Venus's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Venus home and in マイラジオ局:
@@ -204,7 +205,7 @@ class DigestVoice {
         /* not yet */
       }
     }
-    if (a.paused && a.readyState >= 2) void a.play().catch(() => undefined);
+    if (a.paused && a.readyState >= 2 && document.visibilityState !== 'hidden') void a.play().catch(() => undefined);
   }
   /** the radio station is open: the element goes back to the pool (its ON AIR borrows it, sound unlocked) */
   suspend() {
@@ -649,6 +650,8 @@ const SHOW_CSS = `
 @keyframes vsSpark { 0% { transform: translateY(0) scale(.4); opacity: 0 } 20% { opacity: 1 } 100% { transform: translateY(-140px) scale(1); opacity: 0 } }
 @keyframes vsNice { 0% { transform: translate(-50%,0) scale(.5); opacity: 0 } 18% { transform: translate(-50%,-10px) scale(1.12); opacity: 1 } 70% { opacity: 1 } 100% { transform: translate(-50%,-34px) scale(1); opacity: 0 } }
 @keyframes vsOnAir { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
+/* audit 2: reduce motion — the slow drifting and bobbing stop (the show itself still moves) */
+@media (prefers-reduced-motion: reduce) { [style*="vsBob"],[style*="vsDrift"],[style*="vsRing"] { animation: none !important } }
 `;
 
 /**
@@ -1010,6 +1013,7 @@ function DialRadio({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(VENUS, 0.25), borderTopColor: VENUS }} />
           <div className="text-sm text-white/90">ラジオを出す準備中…</div>
+          <LoadProgress colour={VENUS} />
         </div>
       )}
       {ready && (
@@ -1767,6 +1771,7 @@ function CloudSurf({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(colour, 0.25), borderTopColor: colour }} />
           <div className="text-sm text-white/90">雲のボードを出す準備中…</div>
+          <LoadProgress colour={colour} />
         </div>
       )}
       {ready && hint && (

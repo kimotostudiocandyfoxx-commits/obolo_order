@@ -228,7 +228,9 @@ function CheerHearts({ bursts }: { bursts: { id: number; x: number; y: number }[
   if (typeof document === 'undefined') return null;
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-[2000]" aria-hidden data-testid="cheer-hearts">
-      <style>{CHEER_CSS}</style>
+      <style href="gesture-cheer" precedence="default">
+        {CHEER_CSS}
+      </style>
       {bursts.map((b) =>
         Array.from({ length: CHEER_HEARTS }, (_, k) => {
           const c = cheerHeart(k);
@@ -320,7 +322,9 @@ export function GestureHint({ id, text, bottom, top = bottom ? undefined : HINT_
       style={{ ...(top ? { top } : { bottom }), ...(left ? { left } : {}), background: 'rgba(8,6,20,.86)', border: '1px solid rgba(255,255,255,.28)', boxShadow: '0 4px 14px rgba(0,0,0,.45)', textShadow: '0 1px 2px rgba(0,0,0,.6)', backdropFilter: 'blur(8px)', letterSpacing: '0.08em', animation: `gestureHint ${HINT_MS}ms ease-out both` }}
       data-testid="gesture-hint"
     >
-      <style>{CHEER_CSS}</style>
+      <style href="gesture-cheer" precedence="default">
+        {CHEER_CSS}
+      </style>
       {pointerFine() ? hintForPointer(text) : text}
     </div>
   );

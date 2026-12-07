@@ -225,7 +225,7 @@ class DigestScreen {
         /* not yet */
       }
     }
-    if (m.paused && m.readyState >= 2) void m.play().catch(() => undefined);
+    if (m.paused && m.readyState >= 2 && document.visibilityState !== 'hidden') void m.play().catch(() => undefined);
   }
   /** a frame to draw (null while it has none) */
   get frame(): HTMLVideoElement | null {
@@ -1360,6 +1360,7 @@ function UfoChase({
             ? { left: '50%', top: `calc(${DIGEST_TOP} + max(0px, (${DIGEST_ROOM} - ${DIGEST_W} * 9 / 16) / 2))`, width: DIGEST_W, aspectRatio: '16 / 9', transform: 'translateX(-50%)', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: `0 0 34px ${tint(bColour, 0.55)}`, background: '#000' }
             : { left: 0, bottom: 0, width: 4, height: 4, opacity: 0.01, zIndex: 0 }
         }
+        data-cut-focus=""
         data-testid="chase-digest"
         data-on={burst && !burst.out ? '1' : '0'}
       >
@@ -1615,6 +1616,7 @@ function DriveIn({
             style={{ left: `${box[0] * 100}%`, top: `${box[1] * 100}%`, width: `${box[2] * 100}%`, height: `${box[3] * 100}%` }}
             onClick={() => onTheater(f)}
             aria-label={`${title || f.person.name}をシアターで観る`}
+            data-cut-focus=""
             data-testid="drive-screen"
           >
             {pic && <img src={pic} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}

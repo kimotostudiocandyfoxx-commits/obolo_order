@@ -91,22 +91,35 @@ export function AnimeCutIn({
         .map((r) => ({ top: r.top - hr.top, bottom: r.bottom - hr.top, left: r.left - hr.left, right: r.right - hr.left }))
         .filter((r) => r.left < x1 - 6 && r.right > x0 + 6);
       if (!rs.length) return;
-      const f = { top: Math.min(...rs.map((r) => r.top)), bottom: Math.max(...rs.map((r) => r.bottom)) };
-      const hits = (t: number) => t < f.bottom - 6 && t + h > f.top + 6;
+      // the free gaps in the band's columns: above the first focus, between two (the big screen and the figure under it),
+      // below the last (audit 2: the focus used to count as one block from the top one's top to the bottom one's bottom)
+      const merged: { top: number; bottom: number }[] = [];
+      for (const r of [...rs].sort((a, b) => a.top - b.top)) {
+        const m = merged[merged.length - 1];
+        if (m && r.top <= m.bottom + 6) m.bottom = Math.max(m.bottom, r.bottom);
+        else merged.push({ top: r.top, bottom: r.bottom });
+      }
+      const hits = (t: number, hh = h) => merged.some((m) => t < m.bottom - 6 && t + hh > m.top + 6);
       if (!hits(t0)) return;
       const minTop = 52;
-      const maxTop = hr.height - h - 64;
-      const tries = [f.top - h - 8, f.bottom + 8].filter((t) => t >= minTop && t <= maxTop && !hits(t));
-      // no room at full height: a slimmer band (never under 140 px) in the larger gap above or below
-      const above = f.top - 8 - minTop;
-      const below = hr.height - 64 - (f.bottom + 8);
-      const slim = Math.min(h, Math.max(above, below));
-      if (tries.length) {
-        tries.sort((a, b) => Math.abs(a - t0) - Math.abs(b - t0));
-        setMoveTop(tries[0]);
-      } else if (slim >= 140) {
-        setMoveH(slim);
-        setMoveTop(above >= below ? f.top - 8 - slim : f.bottom + 8);
+      const maxBottom = hr.height - 64;
+      const gaps: { a: number; b: number }[] = [];
+      let from = minTop;
+      for (const m of merged) {
+        gaps.push({ a: from, b: m.top - 8 });
+        from = Math.max(from, m.bottom + 8);
+      }
+      gaps.push({ a: from, b: maxBottom });
+      const open = gaps.filter((g) => g.b - g.a > 0);
+      // the whole band in a gap (nearest to where it sits), else a slimmer band (never under 140 px) in the biggest gap
+      const full = open.filter((g) => g.b - g.a >= h).map((g) => Math.min(Math.max(t0, g.a), g.b - h));
+      const big = open.sort((x, y) => y.b - y.a - (x.b - x.a))[0];
+      if (full.length) {
+        full.sort((a, b) => Math.abs(a - t0) - Math.abs(b - t0));
+        setMoveTop(full[0]);
+      } else if (big && big.b - big.a >= 140) {
+        setMoveH(big.b - big.a);
+        setMoveTop(big.a);
       } else if (!away) {
         away = window.setTimeout(() => setEarly(true), 1300);
       }
@@ -121,7 +134,11 @@ export function AnimeCutIn({
   }, [zoom]);
   return (
     <>
-      <style>{CUT_CSS}</style>
+      {/* audit 2: hoisted into <head> once and kept (React 19's precedence): a <style> mounted with every cut-in made the
+          browser restyle and re-lay out the whole page under the show (~200 ms on a slow phone, once per cut-in) */}
+      <style href="anime-cut-in" precedence="default">
+        {CUT_CSS}
+      </style>
       <div
         ref={cutRef}
         className={out || early ? 'rcCut rcOut' : 'rcCut'}

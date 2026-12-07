@@ -19,12 +19,14 @@ import { GoodsMock } from '@/components/planetTemplate/five/GoodsMock';
 import { JupiterShow } from './JupiterShow';
 import { makerFace, makerFigure, makerWings } from '@/lib/player/jupiter/showArts';
 
+const GAL_TURN_CSS = '@keyframes galTurn { 0%,100% { transform: rotateY(-14deg) translateY(0) } 50% { transform: rotateY(14deg) translateY(-4px) } }';
+
 const GALLERY_CSS = `
 @keyframes galIn { from { opacity: 0; transform: scale(1.03) } to { opacity: 1; transform: none } }
 @keyframes galBeam { 0%,100% { opacity: .55 } 50% { opacity: .85 } }
 @keyframes galPetal { from { transform: translate3d(0,-8vh,0) rotate(0deg) } to { transform: translate3d(-40px,108vh,0) rotate(320deg) } }
 @keyframes galTwinkle { 0%,100% { opacity: .15; transform: scale(.6) } 50% { opacity: 1; transform: scale(1) } }
-@keyframes galTurn { 0%,100% { transform: rotateY(-14deg) translateY(0) } 50% { transform: rotateY(14deg) translateY(-4px) } }
+${GAL_TURN_CSS}
 @keyframes galShow { 0% { opacity: 0; transform: translateY(24px) scale(.92) } 100% { opacity: 1; transform: none } }
 @keyframes galSwing { 0%,100% { transform: translateX(-50%) rotate(-5deg) } 50% { transform: translateX(-50%) rotate(5deg) } }
 @keyframes galShine { 0% { transform: translateX(-120%) skewX(-18deg) } 60%,100% { transform: translateX(220%) skewX(-18deg) } }
@@ -91,7 +93,16 @@ export function GalleryItem({ planet, work, w, h, turning = false }: { planet: G
   return (
     <span className="relative flex h-full w-full items-center justify-center [perspective:900px]" data-testid="gallery-goods">
       {/* a member's goods on its mock-up turn slowly; client 2026-12-07: a resident's goods, cut out of its photo, turn too */}
-      <span className="block" style={{ animation: turning ? 'galTurn 5.5s ease-in-out infinite' : undefined, filter: 'drop-shadow(0 14px 22px rgba(0,0,0,.45))' }}>
+      {/* turning: the shadow is a soft ellipse on the floor that stays put (audit 2: a blurred drop-shadow re-drawn every
+          frame of the turn was most of a slow phone's frame); standing still it hugs the goods' own outline */}
+      {/* the turn's keyframes travel with the item (the show's big screen and gacha use it outside the place) */}
+      {turning && (
+        <style href="gallery-turn" precedence="default">
+          {GAL_TURN_CSS}
+        </style>
+      )}
+      {turning && <span aria-hidden className="pointer-events-none absolute left-1/2 block -translate-x-1/2 rounded-[50%]" style={{ bottom: '4%', width: size * 0.62, height: size * 0.1, background: 'radial-gradient(ellipse, rgba(0,0,0,.38), transparent 70%)' }} />}
+      <span className="block" style={turning ? { animation: 'galTurn 5.5s ease-in-out infinite' } : { filter: 'drop-shadow(0 14px 22px rgba(0,0,0,.45))' }}>
         {isCastGoods(work) || !pic ? (
           // eslint-disable-next-line @next/next/no-img-element
           pic ? <img src={pic} alt="" draggable={false} className="block object-contain" style={{ width: size * 0.86, height: size * 0.86 }} /> : <span className="block" style={{ width: size * 0.6, height: size * 0.6 }} />

@@ -68,7 +68,10 @@ export function LyricBurst({ text, colour, accent }: { text: string; colour: str
   if (!toks.length) return null;
   return (
     <>
-    <style>{LYRIC_CSS}</style>
+    {/* audit 2: hoisted into <head> once (a <style> mounted with every phrase restyled the whole page) */}
+    <style href="lyric-burst" precedence="default">
+      {LYRIC_CSS}
+    </style>
     <div ref={box} className="cyLyric" style={{ ['--n' as string]: String(toks.length), fontFamily: MAGIC_ROUND } as CSSProperties} data-testid="cypher-caption" data-pieces={toks.length}>
       {toks.map((t, i) => (
         <span

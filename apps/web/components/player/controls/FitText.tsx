@@ -17,8 +17,16 @@ export function FitText({ text, max, min, className = '', style, testId }: { tex
       // measure the words themselves (scrollWidth rounds: 54.4px of letters reads as a fit in a 54px box and shows
       // 「MIKIE⭐︎DR…」), then shrink in half-pixel steps — a name is short, a few steps at most
       const inner = el.firstElementChild as HTMLElement | null;
-      const wide = () => (inner ? inner.getBoundingClientRect().width : el.scrollWidth) > el.clientWidth - 1;
-      while (size > min && wide()) {
+      const width = () => (inner ? inner.getBoundingClientRect().width : el.scrollWidth);
+      const room = el.clientWidth - 1;
+      const w0 = width();
+      if (w0 <= room || room <= 0) return;
+      // audit 2: the letters' width goes with their size — one measured guess, then at most a few half-pixel steps
+      // (stepping down from the top one half pixel at a time forced a layout per step: a long title as the runway's
+      // model stopped was ~30 of them, the hitch you could see)
+      size = Math.max(min, Math.floor(((max * room) / w0) * 2) / 2);
+      el.style.fontSize = `${size}px`;
+      for (let k = 0; k < 4 && size > min && width() > room; k++) {
         size = Math.max(min, size - 0.5);
         el.style.fontSize = `${size}px`;
       }

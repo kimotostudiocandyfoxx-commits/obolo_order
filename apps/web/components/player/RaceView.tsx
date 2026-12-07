@@ -38,6 +38,7 @@ import { AnimeCutIn } from './stage/AnimeCutIn';
 import { SCENE_FADE_S, sceneIndex, scenesFor } from '@/lib/player/race/scenery';
 import { captionFor } from './LyricBurst';
 import { useStageScale } from './stage';
+import { countAsked, countDone } from '@/lib/player/loadCount';
 import type { CypherPerson } from './CypherView';
 
 /**
@@ -108,7 +109,8 @@ const wordsOfRace = (w: { text?: string | null; title?: string | null } | null) 
  * but not yet decoded as nothing — and that empty drawing was cached, so the hologram showed only its rings).
  */
 export function loadDecoded(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((done) => {
+  countAsked();
+  return new Promise<HTMLImageElement | null>((done) => {
     const i = new Image();
     i.onload = () => {
       const dec = typeof i.decode === 'function' ? i.decode() : Promise.resolve();
@@ -116,7 +118,7 @@ export function loadDecoded(src: string): Promise<HTMLImageElement | null> {
     };
     i.onerror = () => done(null);
     i.src = src.replace(/#.*$/, '');
-  });
+  }).finally(countDone);
 }
 function useImage(src: string | null): HTMLImageElement | null {
   const [img, setImg] = useState<HTMLImageElement | null>(null);

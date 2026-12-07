@@ -1105,7 +1105,7 @@ function IslandHop({
           </div>
         </div>
       )}
-      <style>{`.msCard{animation:msCard .3s cubic-bezier(.2,1.2,.4,1) both}@keyframes msCard{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){.msCard{animation:none}}`}</style>
+      <style href="mercury-hop-card" precedence="default">{`.msCard{animation:msCard .3s cubic-bezier(.2,1.2,.4,1) both}@keyframes msCard{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){.msCard{animation:none}}`}</style>
     </div>
   );
 }

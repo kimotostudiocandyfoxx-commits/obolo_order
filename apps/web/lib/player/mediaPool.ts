@@ -80,17 +80,50 @@ export function primeMedia(): void {
   }
 }
 
+/**
+ * audit 2 (a show's beat kept playing with the phone on another app): every borrowed element that is playing when the
+ * page is hidden is paused, and played again when the page comes back. Elements in the page (a theater's <video>) too.
+ */
+const lent = new Set<HTMLMediaElement>();
+const held = new Set<HTMLMediaElement>();
+let watching = false;
+function watchVisibility() {
+  if (watching || typeof document === 'undefined') return;
+  watching = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      const all = new Set<HTMLMediaElement>([...lent, ...document.querySelectorAll<HTMLMediaElement>('audio,video')]);
+      for (const el of all) {
+        if (el.paused || el.ended) continue;
+        held.add(el);
+        el.pause();
+      }
+    } else {
+      for (const el of held) void Promise.resolve(el.play()).catch(() => undefined);
+      held.clear();
+    }
+  });
+}
+
 /** borrow the kept element (a fresh one if it is already borrowed); give it back with `release` */
 export function borrow(kind: MediaKind): HTMLMediaElement {
   if (typeof document === 'undefined') throw new Error('no document');
-  if (busy[kind]) return make(kind);
+  watchVisibility();
+  if (busy[kind]) {
+    const el = make(kind);
+    lent.add(el);
+    return el;
+  }
   busy[kind] = true;
   const el = pooled(kind);
   el.pause();
+  lent.add(el);
   return el;
 }
 
 export function release(kind: MediaKind, el: HTMLMediaElement): void {
+  lent.delete(el);
+  held.delete(el);
   try {
     el.pause();
     el.removeAttribute('src');

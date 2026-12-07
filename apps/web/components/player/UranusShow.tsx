@@ -56,6 +56,7 @@ import { GalleryItem } from './GalleryPlace';
 import { Place } from './Place';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
+import { LoadProgress } from './stage/LoadProgress';
 
 /**
  * Uranus's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Uranus home and in マイショップ:
@@ -727,6 +728,8 @@ const SHOW_CSS = `
 @keyframes usBob { 0%,100% { transform: translateY(0) rotate(-3deg) } 50% { transform: translateY(-5%) rotate(3deg) } }
 @keyframes usSpinHint { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
 @keyframes usShelfIn { from { opacity: 0; transform: translateY(-14px) scale(.4) } to { opacity: 1; transform: none } }
+/* audit 2: reduce motion — the slow drifting and bobbing stop (the show itself still moves) */
+@media (prefers-reduced-motion: reduce) { [style*="usPan"],[style*="usBob"],[style*="usRays"] { animation: none !important } [style*="usFlash"] { display: none !important } }
 `;
 
 /** a little capsule drawn in CSS (the shelf), in its maker's colours */
@@ -758,6 +761,14 @@ function runwayFrame(W: number, H: number, box: RunwayBox, m: { x: number; y: nu
   return { fromY, toY, k, short };
 }
 
+/** audit 2: the viewer asked for less motion (no camera-flash bursts, no white flash as they stop) */
+let calmQuery: MediaQueryList | null = null;
+function calmMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  calmQuery ??= window.matchMedia('(prefers-reduced-motion: reduce)');
+  return calmQuery.matches;
+}
+
 /** the spotlights' canvas is drawn at this share of the screen (they are soft light: nothing to see in their pixels) */
 const BEAM_RES = 0.2;
 
@@ -778,7 +789,8 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
   const [cut, setCut] = useState<{ k: number; out: boolean } | null>(null);
   const [hint, setHint] = useState(true);
   const art = useRef<RunArt>({ beam: [], glow: null, white: null, star: null });
-  const st = useRef({ t0: performance.now() / 1000, i: 0, said: false, stage: 'walk' as 'walk' | 'pose' | 'leave', cutOut: false, ducked: null as boolean | null, lastPoseT: 0, bits: [] as Bit[], side: 1 as 1 | -1, cheered: false });
+  const st = useRef({ t0: performance.now() / 1000, i: 0, said: false, stage: 'walk' as 'walk' | 'pose' | 'leave', cutOut: false, ducked: null as boolean | null, lastPoseT: 0, bits: [] as Bit[], side: 1 as 1 | -1, cheered: false, cutAt: 0 });
+  const wordsRef = useRef<HTMLDivElement | null>(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const wide = vp.w > vp.h * 1.05;
@@ -801,7 +813,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
     let live = true;
     void (async () => {
       const P = URANUS_SHOW_PIC;
-      const [bx, star] = await Promise.all([loadBoxes(), loadDecoded(P.star), loadDecoded(P.runway), loadDecoded(P.runwayWide), ...digests.slice(0, 3).map((x) => (x.figure ? loadDecoded(x.figure) : Promise.resolve(null)))]);
+      const [bx, star] = await Promise.all([loadBoxes(), loadDecoded(P.star), loadDecoded(P.runway), loadDecoded(P.runwayWide), ...digests.slice(0, 3).map((x) => (x.figure ? loadDecoded(x.figure) : Promise.resolve(null))), ...goods.slice(0, 2).map((x) => { const pic = galleryPic('uranus', x.work); return pic ? loadDecoded(pic) : Promise.resolve(null); })]);
       if (!live) return;
       const A = art.current;
       A.beam = ['#ffd6f2', '#c9f2ff', '#fff2c4'].map(beamSprite);
@@ -814,7 +826,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
     return () => {
       live = false;
     };
-  }, [digests]);
+  }, [digests, goods]);
 
   /** a model's turn starts now (they step out of the light at the end of the catwalk) */
   const go = useCallback(
@@ -827,6 +839,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
       s.cutOut = false;
       s.cheered = false;
       s.lastPoseT = 0;
+      s.cutAt = 0;
       s.side = s.side === 1 ? -1 : 1;
       voice.hush();
       setCur(i);
@@ -836,8 +849,13 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
       // the next one's figure decoded ahead
       const nx = digests[stepOf(i, 1, digests.length)];
       if (nx?.figure) void loadDecoded(nx.figure);
+      // audit 2: their goods' picture decoded while they walk (decoding it as they stopped was the pose's hitch)
+      for (const j of [i, stepOf(i, 1, goods.length)]) {
+        const pic = goods[j] ? galleryPic('uranus', goods[j].work) : null;
+        if (pic) void loadDecoded(pic);
+      }
     },
-    [voice, digests],
+    [voice, digests, goods],
   );
   const skip = useCallback(
     (dir: 1 | -1) => {
@@ -917,9 +935,18 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
         s.stage = 'pose';
         setStage('pose');
         setCut({ k: s.t0, out: false });
+        s.cutAt = now;
         crowd(APPLAUSE, 0.42);
         for (let j = 0; j < 4; j++) shutter(0.7 + Math.random() * 0.5, 0.05 + j * 0.13 + Math.random() * 0.05);
         buzz('cheer');
+      }
+      // audit 2: the cut-in's words pop in letter by letter (nothing wrote their progress: only 「 ever showed)
+      if (wordsRef.current && s.cutAt > 0) {
+        const q = (Math.round(Math.min(1, Math.max(0, (now - s.cutAt) / 1.8)) * 40) / 40).toString();
+        if (wordsRef.current.dataset.said !== q) {
+          wordsRef.current.dataset.said = q;
+          wordsRef.current.style.setProperty('--said', q);
+        }
       }
       if (phase === 'pose' && !s.said && p * stay > 0.5) {
         s.said = true;
@@ -1014,7 +1041,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
         ctx.drawImage(A.glow, fx - r / 2, fy - hPx * 0.95, r, r * 1.05);
       }
       // the flashes from the seats while they pose
-      if (phase === 'pose' && A.white) {
+      if (phase === 'pose' && A.white && !calmMotion()) {
         const t1 = p * stay;
         for (const [ax, ay] of flashesIn(s.lastPoseT, t1, s.i * 13 + Math.round(s.t0))) {
           s.bits.push({ x: ax * W, y: H * (0.45 + ay * 0.45), vx: 0, vy: 0, r: 26 + Math.random() * 26, rot: 0, vr: 0, life: 0, max: 0.22 + Math.random() * 0.12, c: '#fff', kind: 1 });
@@ -1064,10 +1091,18 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(URANUS, 0.25), borderTopColor: URANUS }} />
           <div className="text-sm text-white/90">ショーの準備中…</div>
+          <LoadProgress colour={URANUS} />
         </div>
       )}
       {ready && g && d && (
         <>
+          {/* audit 2: the pose's words set once, off screen, while they walk — the title's letters (the web font's Japanese
+              parts load per letter) and their shaping were most of the hitch as they stopped */}
+          {!posing && (
+            <span aria-hidden className="pointer-events-none absolute whitespace-nowrap font-black" style={{ left: -9999, top: 0, fontFamily: MAGIC_SERIF }}>
+              {`${d.title}「」${g.person.name}${digests[stepOf(cur, 1, digests.length)]?.title ?? ''}`}
+            </span>
+          )}
           {/* the big screen: the live close-up while they walk, their goods turning once they pose */}
           <button
             type="button"
@@ -1106,7 +1141,10 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
 
           {/* the model's shadow on the catwalk and the model (their figure with balloons) */}
           <div ref={shadowEl} aria-hidden className="pointer-events-none absolute left-0 top-0 rounded-[50%]" style={{ width: nearPx * 0.55, height: nearPx * 0.09, zIndex: 2, background: 'radial-gradient(ellipse, rgba(60,20,80,.45), transparent 70%)', transform: 'translate3d(-999px,-999px,0)', willChange: 'transform' }} />
-          <div ref={modelEl} key={turn} className="pointer-events-none absolute left-0 top-0" style={{ height: nearPx, width: nearPx * 0.8, zIndex: 2, transformOrigin: '50% 100%', transform: 'translate3d(-999px,-999px,0)', willChange: 'transform', opacity: 0 }} data-cut-focus="" data-testid="runway-model">
+          <div ref={modelEl} key={turn} className="pointer-events-none absolute left-0 top-0" style={{ height: nearPx, width: nearPx * 0.8, zIndex: 2, transformOrigin: '50% 100%', transform: 'translate3d(-999px,-999px,0)', willChange: 'transform', opacity: 0 }} data-testid="runway-model">
+            {/* the cut-in keeps off the person, not their balloons (audit 2: on a phone held upright the band now fits in
+                the gap between the big screen and them, over the balloons, instead of leaving early) */}
+            <span aria-hidden className="pointer-events-none absolute inset-x-[18%] bottom-0 top-[40%] block" data-cut-focus="" />
             {d.figure ? (
               <img src={d.figure} alt="" className="absolute inset-0 h-full w-full object-contain object-bottom" draggable={false} />
             ) : (
@@ -1147,6 +1185,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
               colour={d.colour}
               words={`「${d.title}」`}
               wordsKey={String(cut.k)}
+              wordsRef={wordsRef}
               zoom={Math.min(ov, Math.max(0.6, vp.h / 680))}
               style={{ top: 'calc(env(safe-area-inset-top) + 60px)', left: 0, zIndex: 6 }}
               testId="runway-cut"
@@ -1568,6 +1607,7 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(URANUS, 0.25), borderTopColor: URANUS }} />
           <div className="text-sm text-white/90">ガチャの準備中…</div>
+          <LoadProgress colour={URANUS} />
         </div>
       )}
       {ready && (

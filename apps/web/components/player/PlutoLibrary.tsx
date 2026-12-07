@@ -352,6 +352,7 @@ export function PlutoLibrary({
           {readG.hearts}
           {chrome.shown && !end && (
             <FullscreenChrome title={title} maker={maker} glow={glow} blocked={false} onBack={toLibrary} onPlay={() => undefined} testId="book">
+              <div className="flex flex-col items-center gap-3">
               <div className="flex items-center gap-4" data-testid="book-controls">
                 <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[13px] font-black" onClick={() => setTextAt((i) => bookTextStep(i, 'in'))} aria-label="文字を小さく" data-testid="book-smaller">
                   Aa
@@ -370,6 +371,13 @@ export function PlutoLibrary({
                 <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[17px] font-black" onClick={() => setTextAt((i) => bookTextStep(i, 'out'))} aria-label="文字を大きく" data-testid="book-bigger">
                   Aa
                 </button>
+              </div>
+              {/* audit 2: マイ図書館 opens its first book by itself, so the library's 〔ショー〕 was hidden behind it — it is here too */}
+              {onShow && !readNow && (
+                <div className="flex justify-center">
+                  <GlowPill label="ショー" color={glow} compact icon={<PillGlyph kind="book" size={18} />} onPress={onShow} testId="book-show" />
+                </div>
+              )}
               </div>
             </FullscreenChrome>
           )}

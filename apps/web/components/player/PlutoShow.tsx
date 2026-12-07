@@ -59,6 +59,7 @@ import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { Place } from './Place';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
+import { LoadProgress } from './stage/LoadProgress';
 
 /**
  * Pluto's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Pluto home and in マイ図書館:
@@ -657,6 +658,8 @@ const SHOW_CSS = `
 @keyframes psFloat { from { opacity: 0; transform: translate(-50%, 18px) scale(.96) } to { opacity: 1; transform: translate(-50%, 0) } }
 @keyframes psHint { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
 @keyframes psCaret { 0%,49% { opacity: 1 } 50%,100% { opacity: 0 } }
+/* audit 2: reduce motion — the slow drifting and bobbing stop (the show itself still moves) */
+@media (prefers-reduced-motion: reduce) { [style*="psLeaf"],[style*="psFloat"] { animation: none !important } }
 `;
 
 /**
@@ -708,6 +711,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
   const openEl = useRef<HTMLDivElement | null>(null);
   const closedEl = useRef<HTMLDivElement | null>(null);
   const wordsEl = useRef<HTMLDivElement | null>(null);
+  const wordsRef = useRef<HTMLDivElement | null>(null);
   const figEl = useRef<HTMLImageElement | null>(null);
   const [ready, setReady] = useState(false);
   const [boxes, setBoxes] = useState<PlutoBoxes>(PLUTO_BOXES);
@@ -717,7 +721,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
   const [cut, setCut] = useState<{ k: number; out: boolean } | null>(null);
   const [hint, setHint] = useState(true);
   const art = useRef<MeteorArt>({ closed: null, open: null, star: null, far: [], glow: null, flake: null });
-  const st = useRef({ t0: performance.now() / 1000, i: 0, said: -1, read: -1, ducked: null as boolean | null, stage: 'fly' as 'fly' | 'open' | 'gone', cutOut: false, pausedAt: 0, flakes: [] as Flake[], sparks: [] as { x: number; y: number; vx: number; vy: number; life: number; max: number }[] });
+  const st = useRef({ t0: performance.now() / 1000, i: 0, said: -1, read: -1, ducked: null as boolean | null, stage: 'fly' as 'fly' | 'open' | 'gone', cutOut: false, cutAt: 0, pausedAt: 0, flakes: [] as Flake[], sparks: [] as { x: number; y: number; vx: number; vy: number; life: number; max: number }[] });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const d = digests[cur] ?? null;
@@ -772,6 +776,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
       s.read = -1;
       s.stage = 'fly';
       s.cutOut = false;
+      s.cutAt = 0;
       voice.hush();
       setCur(i);
       setTurn((k) => k + 1);
@@ -886,6 +891,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
         s.stage = 'open';
         setStage('open');
         setCut({ k: s.t0, out: false });
+        s.cutAt = now;
         bell(0.8);
         buzz('cheer');
         for (let j = 0; j < 22; j++) {
@@ -896,6 +902,14 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
       if (phase === 'read' && s.read < 0 && p * rd > 0.6 && !voice.sounding) {
         s.read = now;
         voice.say(g.readVoice);
+      }
+      // audit 2: the cut-in's words pop in letter by letter (nothing wrote their progress: only 「 ever showed)
+      if (wordsRef.current && s.cutAt > 0) {
+        const q = (Math.round(Math.min(1, Math.max(0, (now - s.cutAt) / 1.8)) * 40) / 40).toString();
+        if (wordsRef.current.dataset.said !== q) {
+          wordsRef.current.dataset.said = q;
+          wordsRef.current.style.setProperty('--said', q);
+        }
       }
       if (s.stage === 'open' && !s.cutOut && tt > METEOR.fly + METEOR.open + METEOR.cut) {
         s.cutOut = true;
@@ -1097,6 +1111,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(PLUTO, 0.25), borderTopColor: PLUTO }} />
           <div className="text-sm text-white/90">星空を広げる準備中…</div>
+          <LoadProgress colour={PLUTO} />
         </div>
       )}
       {ready && b && d && (
@@ -1127,7 +1142,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
                     </span>
                   )}
                 </div>
-                <div className="line-clamp-2 w-full leading-tight" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, fontSize: Math.max(10, Math.min(fs, (L.pageW * 0.9) / Math.max(5, Math.min(9, d.title.length)))), letterSpacing: '0.02em' }} data-testid="meteor-title">
+                <div className="line-clamp-2 w-full leading-tight" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, fontSize: Math.max(10, Math.min(fs, (L.pageW * 0.9) / Math.max(5, Math.min(9, d.title.length)))), letterSpacing: '0.02em', wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-title">
                   {d.title}
                 </div>
                 <div className="truncate w-full" style={{ fontSize: Math.max(10, Math.min(13, fs * 0.72)), fontWeight: 800, color: tint(d.colour === PLUTO ? '#6a5acd' : d.colour, 1) }}>
@@ -1136,7 +1151,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
               </div>
               {/* the right page: its first lines, written out */}
               <div className="absolute flex flex-col overflow-hidden px-[6%] py-[5%]" style={{ ...pages('right'), background: PAPER, borderRadius: 4, justifyContent: 'safe center' }}>
-                <div ref={wordsEl} className="whitespace-pre-wrap" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: fs, lineHeight: 1.75, color: PAPER_INK }} data-testid="meteor-words">
+                <div ref={wordsEl} className="whitespace-pre-wrap" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: fs, lineHeight: 1.75, color: PAPER_INK, wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-words">
                   <span />
                   <i className="not-italic" style={{ color: d.colour === PLUTO ? '#6a5acd' : d.colour, animation: 'psCaret 1s steps(1) infinite' }}>
                     ▍
@@ -1230,6 +1245,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
               colour={d.colour}
               words={`「${d.title}」`}
               wordsKey={String(cut.k)}
+              wordsRef={wordsRef}
               zoom={ov}
               style={{ top: 'calc(env(safe-area-inset-top) + 64px)', left: 0, zIndex: 6 }}
               testId="meteor-cut"
@@ -1832,6 +1848,7 @@ function SnowSled({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(colour, 0.25), borderTopColor: colour }} />
           <div className="text-sm text-white/90">そりを出す準備中…</div>
+          <LoadProgress colour={colour} />
         </div>
       )}
       {ready && hint && (
@@ -1861,14 +1878,14 @@ function SnowSled({
               <div className="truncate text-[12px] font-black tracking-widest" style={{ color: ud.colour }}>
                 {ub.person.name} の本
               </div>
-              <div className="line-clamp-2 text-[16px] font-black leading-snug" style={{ fontFamily: MAGIC_SERIF }} data-testid="sled-title">
+              <div className="line-clamp-2 text-[16px] font-black leading-snug" style={{ fontFamily: MAGIC_SERIF, wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="sled-title">
                 {ud.title}
               </div>
             </div>
           </div>
           {ud.excerpt && (
             <div className="rounded-xl px-3 py-2" style={{ background: PAPER }}>
-              <div ref={wordsEl} className="whitespace-pre-wrap text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, lineHeight: 1.75, color: PAPER_INK }} data-testid="sled-words">
+              <div ref={wordsEl} className="whitespace-pre-wrap text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, lineHeight: 1.75, color: PAPER_INK, wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="sled-words">
                 <span />
                 <i className="not-italic" style={{ color: '#6a5acd', animation: 'psCaret 1s steps(1) infinite' }}>
                   ▍

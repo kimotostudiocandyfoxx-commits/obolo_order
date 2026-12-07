@@ -61,6 +61,7 @@ import { CoverCard } from './NeptuneArcade';
 import { Place, placeGame } from './Place';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
+import { LoadProgress } from './stage/LoadProgress';
 
 /**
  * Neptune's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Neptune home and in マイゲームセンター:
@@ -652,6 +653,8 @@ const SHOW_CSS = `
 @keyframes nsBlink { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
 @keyframes nsHint { 0% { opacity: 0 } 12% { opacity: 1 } 88% { opacity: 1 } 100% { opacity: 0 } }
 @keyframes nsDocked { 0% { transform: translate(-50%,-50%) scale(.6); opacity: 0 } 25% { transform: translate(-50%,-50%) scale(1.08); opacity: 1 } 100% { transform: translate(-50%,-50%) scale(1); opacity: 1 } }
+/* audit 2: reduce motion — the slow drifting and bobbing stop (the show itself still moves) */
+@media (prefers-reduced-motion: reduce) { [style*="nsDrift"],[style*="nsRay"],[style*="nsBob"] { animation: none !important } }
 `;
 
 /** a game's demo inside a screen box: rendered at a fixed size and scaled down, so a small screen shows the whole game */
@@ -661,8 +664,10 @@ function DemoScreen({ game, w, h, testId }: { game: GameView; w: number; h: numb
   const k = w / vw;
   return (
     <div className="pointer-events-none absolute left-0 top-0 overflow-hidden" style={{ width: w, height: h }}>
-      <GameDemo game={game} className="absolute left-0 top-0 origin-top-left" testId={testId} key={game.id} />
-      <style>{`[data-testid="${testId ?? 'game-demo'}"]{width:${vw}px;height:${vh}px;transform:scale(${k})}`}</style>
+      {/* audit 2: the game at a fixed size, scaled by its wrapper (a <style> per cabinet restyled the whole page) */}
+      <div className="absolute left-0 top-0 origin-top-left" style={{ width: vw, height: vh, transform: `scale(${k})` }}>
+        <GameDemo game={game} className="absolute inset-0 h-full w-full" testId={testId} key={game.id} />
+      </div>
     </div>
   );
 }
@@ -1073,8 +1078,9 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
     <div className="absolute inset-0" data-testid="show-aquarium" data-cabinets={n} data-front={front?.i ?? -1} data-settled={settled ? 1 : 0} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)}>
       <style>{SHOW_CSS}</style>
       {/* the deep water, drifting slowly past as you glide along the tunnel */}
-      <div aria-hidden className="pointer-events-none absolute inset-[-6%] bg-cover bg-center" style={{ backgroundImage: `url(${wide ? NEPTUNE_SHOW_PIC.deepWide : NEPTUNE_SHOW_PIC.deep})`, animation: 'nsDrift 46s ease-in-out infinite alternate', willChange: 'transform' }} />
-      <Rays />
+      {/* the deep water, its light shafts and the glass's sheen: ONE picture drawn once, drifting slowly by CSS (audit 2:
+          three full-screen layers here were most of an iPad's / desktop's frame) */}
+      <AquaBack src={wide ? NEPTUNE_SHOW_PIC.deepWide : NEPTUNE_SHOW_PIC.deep} w={vp.w} h={vp.h} />
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" data-testid="aqua-canvas" />
       {/* the cabinets in front (DOM: the game's demo runs inside the screen) */}
       {slots.map((sl, j) => {
@@ -1121,11 +1127,11 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
       })}
       {/* the glass tunnel around you */}
       <img src={wide ? NEPTUNE_SHOW_PIC.tunnelH : NEPTUNE_SHOW_PIC.tunnelV} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ zIndex: 2 }} />
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ zIndex: 6, background: 'linear-gradient(115deg, rgba(200,250,255,.07) 0%, rgba(200,250,255,0) 30%, rgba(200,250,255,.05) 55%, rgba(200,250,255,0) 70%)' }} />
       {!ready && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 9 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(NEPTUNE, 0.25), borderTopColor: NEPTUNE }} />
           <div className="text-sm text-white/90">水族館をひらく準備中…</div>
+          <LoadProgress colour={NEPTUNE} />
         </div>
       )}
       {ready && hint && (
@@ -1209,6 +1215,62 @@ const RAYS_SVG = (() => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bef9ff" stop-opacity=".55"/><stop offset=".6" stop-color="#78dcff" stop-opacity=".12"/><stop offset="1" stop-color="#78dcff" stop-opacity="0"/></linearGradient></defs>${shafts}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
+
+/** the aquarium's back: the deep water (cover-fit, 6% larger all round so the drift never shows an edge), the light shafts
+ *  and the glass's faint sheen, drawn once into one canvas at ≤1 px per CSS px (soft water needs no more) */
+function AquaBack({ src, w, h }: { src: string; w: number; h: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let gone = false;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    const paint = () => {
+      const c = ref.current;
+      if (gone || !c) return;
+      const W = Math.round(w * 1.12);
+      const H = Math.round(h * 1.12);
+      c.width = W;
+      c.height = H;
+      const x = c.getContext('2d', { alpha: false })!;
+      x.fillStyle = '#03142e';
+      x.fillRect(0, 0, W, H);
+      if (img.naturalWidth) drawCover(x, img, 0, 0, W, H);
+      // five soft slanted shafts from above (the same shapes as <Rays />)
+      for (let i = 0; i < 5; i++) {
+        const sx = (-0.02 + (0.06 + i * 0.21) * 1.04) * W;
+        const sw = (0.09 + 0.05 * hash01(i + 9)) * W;
+        const g = x.createLinearGradient(0, 0, 0, H * 0.96);
+        g.addColorStop(0, 'rgba(190,249,255,.55)');
+        g.addColorStop(0.6, 'rgba(120,220,255,.12)');
+        g.addColorStop(1, 'rgba(120,220,255,0)');
+        x.globalAlpha = 0.75 * (0.32 + 0.4 * hash01(i + 30));
+        x.fillStyle = g;
+        x.beginPath();
+        x.moveTo(sx + sw * 0.34, 0);
+        x.lineTo(sx + sw * 0.66, 0);
+        x.lineTo(sx + sw + 0.04 * W, H * 0.96);
+        x.lineTo(sx - 0.04 * W, H * 0.96);
+        x.closePath();
+        x.fill();
+      }
+      x.globalAlpha = 1;
+      const s = x.createLinearGradient(0, 0, W, H * 0.47);
+      s.addColorStop(0, 'rgba(200,250,255,.07)');
+      s.addColorStop(0.3, 'rgba(200,250,255,0)');
+      s.addColorStop(0.55, 'rgba(200,250,255,.05)');
+      s.addColorStop(0.7, 'rgba(200,250,255,0)');
+      x.fillStyle = s;
+      x.fillRect(0, 0, W, H);
+    };
+    paint();
+    img.decode().then(paint, paint);
+    return () => {
+      gone = true;
+    };
+  }, [src, w, h]);
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-[-6%] h-[112%] w-[112%]" style={{ animation: 'nsDrift 46s ease-in-out infinite alternate' }} data-testid="aqua-back" />;
+}
 
 /** light shafts falling from far above: one layer, swaying and breathing by CSS (no drawing every frame) */
 function Rays() {
@@ -2158,6 +2220,7 @@ function Dive({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 9 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(colour, 0.25), borderTopColor: colour }} />
           <div className="text-sm text-white/90">潜水艦を出す準備中…</div>
+          <LoadProgress colour={colour} />
         </div>
       )}
       {/* the depth meter: a slim gauge on the right, the zone's name */}
@@ -2191,7 +2254,7 @@ function Dive({
           onClick={() => {
             input.current.sonar = true;
           }}
-          className="absolute flex h-14 w-14 flex-col items-center justify-center rounded-full border text-[10px] font-black"
+          className="absolute flex h-14 w-14 flex-col items-center justify-center rounded-full border text-[11px] font-black"
           style={{ left: 'max(14px, env(safe-area-inset-left))', bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 6, borderColor: tint(NEPTUNE, 0.7), background: 'rgba(3,20,46,.6)', boxShadow: `0 0 16px ${tint(NEPTUNE, 0.35)}`, zoom: Math.min(1.3, ov) }}
           aria-label="ソナー"
           data-testid="dive-sonar"

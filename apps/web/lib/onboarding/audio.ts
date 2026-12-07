@@ -133,8 +133,22 @@ export function armAudioUnlock(): () => void {
     armed = true;
     for (const e of UNLOCK_EVENTS) window.addEventListener(e, unlockOnce, { capture: true, passive: true });
   };
+  // audit 2: the page hidden (another app, the screen off) holds the shared context — a show's beat and its effects stop
+  // instead of playing on in the background — and the page coming back lets it out again
+  let held = false;
   const back = () => {
-    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') arm();
+    if (document.visibilityState === 'hidden') {
+      if (ctx && ctx.state === 'running') {
+        held = true;
+        void ctx.suspend().catch(() => undefined);
+      }
+      return;
+    }
+    if (held && ctx) {
+      held = false;
+      void ctx.resume().catch(() => undefined);
+    }
+    if (ctx && ctx.state !== 'running') arm();
   };
   arm();
   document.addEventListener('visibilitychange', back);
