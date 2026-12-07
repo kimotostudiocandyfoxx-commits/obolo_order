@@ -33,6 +33,8 @@ export interface BatiAssistSetup {
   hrefOf: (p: HomePlanet) => string;
   /** 'body' (default): the whole {bati} on a base; 'face': the face in a circle */
   look?: 'body' | 'face';
+  /** the preview pages only: open in one state with sample words (no mic, no request) */
+  preview?: 'listening' | 'hold' | 'typing' | 'answer' | 'hint' | 'tip';
 }
 
 export const BatiAssistContext = createContext<BatiAssistSetup | null>(null);
@@ -65,6 +67,31 @@ export function BatiButton({ planet }: { planet: HomePlanet }) {
   textRef.current = `${finals}${interim}`.trim();
   const colour = setup?.colour ?? '#9fd8ff';
 
+  // the preview pages: one state with sample words
+  useEffect(() => {
+    const p = setup?.preview;
+    if (!p) return;
+    if (p === 'listening' || p === 'hold') {
+      setMode('listening');
+      setFinals('水星の、みきえどりるの');
+      setInterim('島に行きたい');
+      setLevel(0.55);
+      setLocked(p === 'listening');
+      if (p === 'listening') setQuietTick(1);
+    } else if (p === 'tip') {
+      setMode('listening');
+      setLevel(0.04);
+      setTip(MIC_TIPS.quiet);
+    } else if (p === 'typing') setMode('typing');
+    else if (p === 'answer') {
+      setAnswer({ act: { kind: 'ask', choices: [{ label: 'ガリみ♡' }, { label: 'ガリガリ' }] }, say: 'どれにする？', quick: 'ask', heard: 'ガリの島', by: 'model' });
+      setMode('answer');
+    } else if (p === 'hint') {
+      setAnswer({ act: { kind: 'cannot' }, say: 'ごめん、それはできないんだ。行きたい場所や会いたい人なら、すぐ連れていくよ！', quick: 'cannot', heard: '三木家ドリルの曲', by: 'model' });
+      setMode('answer');
+    }
+  }, [setup?.preview]);
+
   // a fullscreen view hides the button; a tap anywhere shows it for a while
   useEffect(() => {
     if (!fullscreen) return setPeek(false);
@@ -79,7 +106,7 @@ export function BatiButton({ planet }: { planet: HomePlanet }) {
 
   // Bati's answer steps away by itself (not while choices wait for a tap)
   useEffect(() => {
-    if (mode !== 'answer' || !answer || answer.act.kind === 'ask') return;
+    if (mode !== 'answer' || !answer || answer.act.kind === 'ask' || setup?.preview) return;
     const id = setTimeout(() => setMode('idle'), 6500);
     return () => clearTimeout(id);
   }, [mode, answer]);
