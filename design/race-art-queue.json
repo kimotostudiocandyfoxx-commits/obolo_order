@@ -1,0 +1,37 @@
+{
+ "note": "依頼主 2026-12-07（土星レコードレースの試作）：レコードの盤面がレースコースになった土星。背景（空と土星の輪、コースは描かない）2案と、後ろから見たカート1台（中間色、色はアプリで付ける）。上限45円。",
+ "dir": "../../../design/cast/race",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/cast/race/costs.md",
+ "maxYen": 45,
+ "expectYen": 3,
+ "items": [
+  {
+   "id": "sky-a",
+   "ja": "背景A：夕暮れの土星、巨大な輪が地平線にかかる",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536, "h": 864, "size": [1536, 864], "quality": "medium", "always": false,
+   "refs": ["apps/web/public/planets/bg-saturn.webp"],
+   "prompt": "a wide panoramic SKY and far horizon on Saturn for a racing game background: a huge glowing Saturn ring arcs across the sky from left to right like a giant highway in the sky, the big pastel planet body half above the horizon, a dusk gradient from deep violet at the top to warm pink and gold near the horizon, sparkling stars, soft clouds shaped like cotton candy, far-away floating record-shaped islands with tiny city lights, distant crystal spires on the left and right horizon. The BOTTOM THIRD of the picture is only a low distant horizon line of soft pastel clouds and glowing haze (the race track will be drawn over it later): no road, no track, nothing big in the bottom third. STYLE: match the attached reference picture's style exactly - a cute POP anime illustration, clean line art, soft cel shading, glossy highlights, highly detailed like a top anime film background, exciting and cool. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no vehicles, no animals. No text, no letters, no numbers, no logos, no UI. Wide 16:9."
+  },
+  {
+   "id": "sky-b",
+   "ja": "背景B：夜の土星、ネオンの星空とオーロラ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536, "h": 864, "size": [1536, 864], "quality": "medium", "always": false,
+   "refs": ["apps/web/public/planets/bg-saturn.webp"],
+   "prompt": "a wide panoramic NIGHT SKY on Saturn for a racing game background: Saturn's rings glowing neon pink, mint and gold, tilted across the starry indigo sky, a purple and mint aurora rippling, shooting stars, a giant glossy planet body low on the right, floating vinyl-record-shaped moons with glowing grooves, neon light trails in the sky. The BOTTOM THIRD of the picture is only a low distant horizon of glowing violet haze and tiny far city lights (the race track will be drawn over it later): no road, no track, nothing big in the bottom third. STYLE: match the attached reference picture's style exactly - a cute POP anime illustration, clean line art, soft cel shading, glossy highlights, highly detailed like a top anime film background, but COOL and nocturnal, club energy. NOT realistic, NOT photoreal, NOT a 3D render. No people, no characters, no vehicles, no animals. No text, no letters, no numbers, no logos, no UI. Wide 16:9."
+  },
+  {
+   "id": "kart",
+   "ja": "カート：後ろから見た小さなレーシングカート（白とグレー、座席は空）",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024, "h": 1024, "size": [1024, 1024], "quality": "medium", "always": false, "cut": true,
+   "refs": ["apps/web/public/planets/bg-saturn.webp"],
+   "prompt": "a single small cute futuristic go-kart seen EXACTLY FROM BEHIND (rear view, straight on, slightly from above), centred, the seat EMPTY and visible (a rider will be added later), chunky round rear wheels shaped like little vinyl records with grooves, a rounded glossy body painted WHITE and LIGHT GREY only (it will be recoloured later), small glowing rear lights, a tiny spoiler shaped like a record tonearm, two short exhaust pipes giving off little sparkles. Original design, NOT based on any existing game or brand. Plain flat light-grey background (#C8C8C8), no shadow on the background, no road. STYLE: cute POP anime illustration matching the attached reference's style, clean line art, soft cel shading, glossy highlights. No people, no characters, no text, no letters, no logos."
+  }
+ ]
+}
