@@ -1,8 +1,8 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
-import { ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, type AssistBrain } from '@obolo/ai';
+import { ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, LlmAssistBrain, type AssistBrain, type LlmProvider } from '@obolo/ai';
 import { BATI_ASSIST_DAILY, lineOf, resolveCall, ruleAct, type BatiAct, type BatiAssistBody, type BatiAssistResponse } from '@obolo/shared';
-import { KV } from '../infra/tokens';
+import { KV, LLM } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
 import type { KvStore } from '../infra/kv';
 import { Database } from '../db/db';
@@ -16,7 +16,7 @@ export const ASSIST_BRAIN = Symbol('ASSIST_BRAIN');
 /**
  * バティに話すだけで, phase 1 (docs/bati-assistant/phase0.md): what the member said → one act the app runs. Our own rules
  * answer the plainest requests (back, a planet alone) without a model call; everything else is Claude's pick from the
- * fixed list (packages/ai batiAssist), checked and resolved by @obolo/shared resolveCall — names matched against the
+ * fixed list (packages/ai batiAssist; without the Claude key, the ordinary chain answering as JSON), checked and resolved by @obolo/shared resolveCall — names matched against the
  * people the member's screen knows. Bati's line is always ours (lineOf). The words are not kept: nothing is written to
  * the database, and the voice never reaches the server (the phone's recogniser; the recorder's dictation keeps nothing).
  * A member may ask BATI_ASSIST_DAILY times a day (testers: no limit); the model's cost is booked as 'assist'
@@ -31,8 +31,17 @@ export class AssistService {
     @Inject(KV) private readonly kv: KvStore,
     private readonly db: Database,
     @Optional() @Inject(ASSIST_BRAIN) brain?: AssistBrain | null,
+    /** the ordinary chain (Gemini), while the Claude key is not stored */
+    @Optional() @Inject(LLM) llm?: LlmProvider,
   ) {
-    this.brain = brain !== undefined ? brain : cfg.ANTHROPIC_API_KEY ? new ClaudeAssistBrain(cfg.ANTHROPIC_API_KEY, cfg.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL) : null;
+    this.brain =
+      brain !== undefined
+        ? brain
+        : cfg.ANTHROPIC_API_KEY
+          ? new ClaudeAssistBrain(cfg.ANTHROPIC_API_KEY, cfg.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL)
+          : llm && llm.name !== 'mock'
+            ? new LlmAssistBrain(llm)
+            : null;
   }
 
   private dayKey(userId: string) {
