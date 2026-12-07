@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyPreset, autotune, pitchShift, pitchTrack, SCALES, snapToScale, stretch } from './dsp';
 import { synthBeat } from './beats';
-import { CYPHER_MODES, barSeconds, beatSeconds, rootHz } from './modes';
+import { CYPHER_MODES, barSeconds, beatSeconds, dealVoices, downbeatOf, loopOf, modeOf, rootHz } from './modes';
+import type { VoicePreset } from './dsp';
 import { envelope, MAX_STRETCH, nextGrid, phrasesOf, placePerson, planRound } from './plan';
 
 const SR = 44100;
@@ -66,8 +67,9 @@ describe('client 2026-12-07 (土星のサイファー): the voice effects', () =
 
   it('every preset gives finite stereo, never clipping', () => {
     const x = buzz(1, () => 180, [[0.4, 0.6]]);
-    for (const m of CYPHER_MODES) {
-      const [l, r] = applyPreset(x, SR, m.voice, { rootHz: rootHz(m.beat.key.root), scale: SCALES[m.beat.key.scale] });
+    const all: VoicePreset[] = ['rapper', 'deep', 'anon', 'phone', 'grit', 'slap', 'robot', 'emo', 'hype', 'chill', 'dry'];
+    for (const p of all) {
+      const [l, r] = applyPreset(x, SR, p, { rootHz: rootHz('D'), scale: SCALES.minor });
       expect(l.length).toBe(r.length);
       expect(l.length).toBeGreaterThanOrEqual(x.length);
       let peak = 0;
@@ -96,13 +98,41 @@ describe('client 2026-12-07 (土星のサイファー): the placeholder beats', 
   });
 
   it('the modes are the four the client named, each with its own voice', () => {
-    expect(CYPHER_MODES.map((m) => m.label)).toEqual(['アゲアゲ', 'ヒップホップ', 'エモ', 'チル']);
+    expect(CYPHER_MODES.map((m) => m.label)).toEqual(['アゲアゲ', 'ラッパー', 'エモ', 'チル']);
     expect(new Set(CYPHER_MODES.map((m) => m.voice)).size).toBe(4);
+  });
+
+  it('ラッパー plays the client\'s beat: 89 BPM, the first kororin on its drop at ~4 s, looping on whole bars', () => {
+    const m = modeOf('hiphop');
+    expect(m.beat.src).toBe('/planets/saturn/beats/rapper.mp3');
+    expect(downbeatOf(m.beat)).toBeCloseTo(4.084, 3);
+    const loop = loopOf(m.beat);
+    const bars = (loop.to - loop.from) / barSeconds(m.beat);
+    expect(Math.abs(bars - Math.round(bars))).toBeLessThan(1e-6);
+    expect(loop.to).toBeLessThanOrEqual(113.08);
+    const turns = planRound([[{ from: 0.1, to: 2 }], [{ from: 0, to: 1.2 }]], m.beat, downbeatOf(m.beat));
+    expect(turns[0].start).toBeCloseTo(4.084, 6);
+    // every start is on the beat grid from the drop
+    for (const t of turns) for (const p of t.placed) {
+      const k = (p.at - 4.084) / beatSeconds(m.beat);
+      expect(Math.abs(k - Math.round(k))).toBeLessThan(1e-6);
+    }
+  });
+
+  it('ラッパー deals the kororins different voices (no two neighbours alike, the same for the whole round)', () => {
+    const m = modeOf('hiphop');
+    let s = 1;
+    const v = dealVoices(m, 12, () => ((s = (s * 16807) % 2147483647) / 2147483647));
+    expect(v).toHaveLength(12);
+    expect(new Set(v).size).toBeGreaterThanOrEqual(5);
+    for (let i = 1; i < v.length; i++) expect(v[i]).not.toBe(v[i - 1]);
+    for (const p of v) expect(m.voices).toContain(p);
+    expect(new Set(dealVoices(modeOf('emo'), 5))).toEqual(new Set(['emo']));
   });
 });
 
 describe('client 2026-12-07 (土星のサイファー): on the beat', () => {
-  const beat = { ...CYPHER_MODES[1].beat }; // 90 BPM
+  const beat = { ...CYPHER_MODES[1].beat, bpm: 90, src: null, downbeat: undefined, loop: undefined, introBars: 0 }; // a plain 90 BPM grid from 0
   const bar = barSeconds(beat);
   const b1 = beatSeconds(beat);
 

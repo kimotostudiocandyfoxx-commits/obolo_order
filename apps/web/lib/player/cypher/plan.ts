@@ -1,4 +1,4 @@
-import { barSeconds, beatSeconds, type CypherBeat } from './modes';
+import { barSeconds, beatSeconds, downbeatOf, type CypherBeat } from './modes';
 
 /**
  * Saturn サイファーモード's timing (client 2026-12-07: 「読み上げるタイミングもビートにぴったり」「長めの投稿はちゃんと
@@ -95,8 +95,8 @@ export function phrasesOf(env: Float32Array, hopS: number, maxS: number): Phrase
   return cut;
 }
 
-/** the time of the next grid line (step seconds) at or after `t` */
-export const nextGrid = (t: number, step: number) => Math.ceil(t / step - 1e-6) * step;
+/** the time of the next grid line (step seconds, lines at origin + k·step) at or after `t` */
+export const nextGrid = (t: number, step: number, origin = 0) => origin + Math.ceil((t - origin) / step - 1e-6) * step;
 
 /**
  * Lays one person's phrases on the beat, starting at or after `from` (beat time). Returns the placed phrases and the
@@ -106,11 +106,12 @@ export function placePerson(phrases: Phrase[], beat: CypherBeat, from: number): 
   const bar = barSeconds(beat);
   const b1 = beatSeconds(beat);
   const placed: Placed[] = [];
-  let t = nextGrid(from, bar);
+  const origin = downbeatOf(beat);
+  let t = nextGrid(from, bar, origin);
   let end = t;
   phrases.forEach((p, i) => {
     const len = p.to - p.from;
-    const at = i === 0 ? t : nextGrid(end + b1 / 2, b1);
+    const at = i === 0 ? t : nextGrid(end + b1 / 2, b1, origin);
     let stretch = 1;
     // landing: the phrase ends just past a beat → squeeze it onto that beat (and just short → stretch onto it)
     const natural = at + len;

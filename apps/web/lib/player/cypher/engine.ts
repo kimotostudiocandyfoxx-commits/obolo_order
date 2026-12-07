@@ -2,8 +2,8 @@ import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { MUTE_KEY } from '@/lib/planetTemplate/sound';
 import { primeMedia } from '@/lib/player/mediaPool';
 import { synthBeat } from './beats';
-import { applyPreset, SCALES, stretch, type Stereo } from './dsp';
-import { barSeconds, beatSeconds, rootHz, type CypherMode } from './modes';
+import { applyPreset, SCALES, stretch, type Stereo, type VoicePreset } from './dsp';
+import { barSeconds, beatSeconds, dealVoices, downbeatOf, loopOf, rootHz, type CypherMode } from './modes';
 import { envelope, phrasesOf, placePerson, type Placed } from './plan';
 
 /**
@@ -124,12 +124,16 @@ export class CypherEngine {
   private cursor = 0;
   private stopped = false;
   private failed = new Set<number>();
+  /** each singer's voice for this round (the mode's pool, dealt at random; stable for the round) */
+  readonly voices: VoicePreset[];
 
   constructor(
     readonly mode: CypherMode,
     readonly singers: CypherSinger[],
     private readonly on: { roundEnd?: () => void } = {},
-  ) {}
+  ) {
+    this.voices = dealVoices(mode, singers.length);
+  }
 
   /** call inside the tap that picks the mode (opens the sound on iPhone) */
   static unlock(): void {
@@ -157,7 +161,8 @@ export class CypherEngine {
       this.ready.set(i, null);
       return null;
     }
-    const key = `${s.url}|${this.mode.voice}|${this.mode.beat.key.root}|${ctx.sampleRate}`;
+    const preset = this.voices[i] ?? this.mode.voice;
+    const key = `${s.url}|${preset}|${this.mode.beat.key.root}|${ctx.sampleRate}`;
     const hit = fxCache.get(key);
     if (hit) {
       this.ready.set(i, hit);
@@ -174,7 +179,7 @@ export class CypherEngine {
     const sr = ctx.sampleRate;
     const bar = barSeconds(this.mode.beat);
     const phrases = phrasesOf(envelope(x, sr), 0.01, bar * 1.05);
-    const stereo = applyPreset(x, sr, this.mode.voice, { rootHz: rootHz(this.mode.beat.key.root), scale: SCALES[this.mode.beat.key.scale] });
+    const stereo = applyPreset(x, sr, preset, { rootHz: rootHz(this.mode.beat.key.root), scale: SCALES[this.mode.beat.key.scale] });
     const r: Ready = { stereo, phrases };
     fxCache.set(key, r);
     if (fxCache.size > 48) fxCache.delete(fxCache.keys().next().value!);
@@ -192,11 +197,11 @@ export class CypherEngine {
     this.out = out;
     const src = ctx.createBufferSource();
     src.buffer = this.beatBuf;
-    const bar = barSeconds(this.mode.beat);
-    const intro = this.mode.beat.introBars * bar;
+    // a real track plays through from its start; a round that outlasts it goes back to the loop's bar (sample-exact)
+    const loop = loopOf(this.mode.beat);
     src.loop = true;
-    src.loopStart = intro;
-    src.loopEnd = Math.min(this.beatBuf.duration, intro + this.mode.beat.loopBars * bar);
+    src.loopStart = loop.from;
+    src.loopEnd = Math.min(this.beatBuf.duration, loop.to);
     const g = ctx.createGain();
     g.gain.value = Math.pow(10, this.mode.beat.gainDb / 20);
     src.connect(g).connect(out);
@@ -204,7 +209,8 @@ export class CypherEngine {
     src.start(this.t0);
     this.beatSrc = src;
     this.queue = order ?? this.singers.map((_, i) => i);
-    this.cursor = intro;
+    // the first kororin on the first bar line the beat allows (the client's rapper beat: its drop at 4.08 s)
+    this.cursor = downbeatOf(this.mode.beat);
     this.timer = setInterval(() => this.tick(), TICK_MS);
     this.tick();
   }
@@ -312,13 +318,16 @@ export class CypherEngine {
     const bar = barSeconds(this.mode.beat);
     const turn = this.turns.find((x) => t >= x.start - 0.05 && t < x.end + 0.25);
     const ahead = this.turns.find((x) => x.start > t);
-    const beat = Math.floor(t / b1);
+    // the grid from the beat's own bar line (a real track's first bar is not at 0)
+    const g = t - downbeatOf(this.mode.beat);
+    const pos = (v: number, step: number) => ((v / step) % 1 + 1) % 1;
+    const beat = Math.floor(g / b1);
     return {
       t,
-      beatPhase: t < 0 ? 0 : (t / b1) % 1,
-      barPhase: t < 0 ? 0 : (t / bar) % 1,
+      beatPhase: t < 0 ? 0 : pos(g, b1),
+      barPhase: t < 0 ? 0 : pos(g, bar),
       beat,
-      bar: Math.floor(t / bar),
+      bar: Math.floor(g / bar),
       active: turn ? turn.who : -1,
       next: ahead ? ahead.who : (this.queue[0] ?? -1),
       done: !this.queue.length && !ahead && !turn && this.turns.length > 0,

@@ -18,7 +18,7 @@ const med = (a: Float32Array) => {
   return v[Math.floor(v.length / 2)] ?? 0;
 };
 const root = rootHz('F#');
-for (const f of ['fx-0-dry.wav', 'fx-hiphop-rapper.wav', 'cmp-psola-minus3.wav', 'cmp-rubberband-minus3.wav', 'fx-emo-emo.wav', 'cmp-psola-autotune-plus3.wav', 'cmp-rubberband-plus3.wav']) {
+for (const f of ['fx-00-dry.wav', 'fx-rapper.wav', 'cmp-psola-minus3.wav', 'cmp-rubberband-minus3.wav', 'fx-emo.wav', 'cmp-psola-autotune-plus3.wav', 'cmp-rubberband-plus3.wav']) {
   const t = pitchTrack(dec(f), SR);
   let near = 0;
   let all = 0;

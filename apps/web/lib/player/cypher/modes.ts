@@ -20,6 +20,13 @@ export interface CypherBeat {
   key: { root: NoteName; scale: ScaleName };
   /** level trim for the beat, dB (the voices sit on top) */
   gainDb: number;
+  /**
+   * a real track (not a short loop): the first bar line the voices may start on (seconds into the file) — every bar
+   * line is this plus whole bars — and the loop taken when a round outlasts the track (seconds, on bar lines).
+   * Unset: the intro bars' end, and intro → intro + loopBars (the placeholders).
+   */
+  downbeat?: number;
+  loop?: { from: number; to: number };
 }
 
 export type NoteName = 'C' | 'C#' | 'D' | 'D#' | 'E' | 'F' | 'F#' | 'G' | 'G#' | 'A' | 'A#' | 'B';
@@ -34,6 +41,13 @@ export interface CypherMode {
   colour: string;
   beat: CypherBeat;
   voice: VoicePreset;
+  /**
+   * several voices to pick from (client 2026-12-07, ラッパー: 「全部同じじゃなく」): each kororin gets one at random
+   * for the whole round. Unset: everyone `voice`.
+   */
+  voices?: readonly VoicePreset[];
+  /** the mode's own background picture (else the room / the dark stage) */
+  background?: string;
   /** the placeholder groove (ignored once `beat.src` is set) */
   synth: 'four' | 'boombap' | 'emotrap' | 'lofi';
 }
@@ -50,11 +64,25 @@ export const CYPHER_MODES: readonly CypherMode[] = [
   },
   {
     id: 'hiphop',
-    label: 'ヒップホップ',
-    blurb: 'ブーンバップでラップ。声は低く太く',
+    label: 'ラッパー',
+    blurb: 'ヒップホップのビートでラップ。声はコロリンごとに変身',
     colour: '#f5b942',
-    beat: { src: null, bpm: 90, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'D', scale: 'minor' }, gainDb: -3 },
+    // the client's beat (2026-12-07): 113 s, 89.0 BPM (scripts/show-modes/analyse-beat.py + a fit on the kick and
+    // snare); the full beat drops on the bar at 4.084 s — the first kororin comes in right there; 40 bars later
+    // (111.95 s, the track's last bar line) it goes back to that drop
+    beat: {
+      src: '/planets/saturn/beats/rapper.mp3',
+      bpm: 89.0,
+      beatsPerBar: 4,
+      introBars: 1,
+      loopBars: 40,
+      key: { root: 'D', scale: 'minor' },
+      gainDb: -2,
+      downbeat: 4.084,
+      loop: { from: 4.084, to: 4.084 + 40 * (240 / 89) },
+    },
     voice: 'rapper',
+    voices: ['rapper', 'deep', 'anon', 'phone', 'grit', 'slap', 'robot'],
     synth: 'boombap',
   },
   {
@@ -85,5 +113,30 @@ export function rootHz(n: NoteName): number {
   return 220 * Math.pow(2, (NOTES.indexOf(n) - 9) / 12);
 }
 
-export const barSeconds = (b: Pick<CypherBeat, 'bpm' | 'beatsPerBar'>) => (60 / b.bpm) * b.beatsPerBar;
+/** the first bar line voices may start on, seconds into the beat file */
+export const downbeatOf = (b: CypherBeat) => b.downbeat ?? b.introBars * barSeconds(b);
+/** the loop region, seconds into the beat file */
+export const loopOf = (b: CypherBeat) => b.loop ?? { from: b.introBars * barSeconds(b), to: (b.introBars + b.loopBars) * barSeconds(b) };
+
+/** each singer's voice for one round: the mode's pool, shuffled and dealt so neighbours differ */
+export function dealVoices(mode: CypherMode, n: number, rnd: () => number = Math.random): VoicePreset[] {
+  const pool = mode.voices?.length ? [...mode.voices] : [mode.voice];
+  const out: VoicePreset[] = [];
+  let bag: VoicePreset[] = [];
+  for (let i = 0; i < n; i++) {
+    if (!bag.length) {
+      bag = [...pool];
+      for (let k = bag.length - 1; k > 0; k--) {
+        const j = Math.floor(rnd() * (k + 1));
+        [bag[k], bag[j]] = [bag[j], bag[k]];
+      }
+      // never the same voice twice in a row across a reshuffle
+      if (out.length && bag.length > 1 && bag[bag.length - 1] === out[out.length - 1]) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+    }
+    out.push(bag.pop()!);
+  }
+  return out;
+}
+
+export const barSeconds =(b: Pick<CypherBeat, 'bpm' | 'beatsPerBar'>) => (60 / b.bpm) * b.beatsPerBar;
 export const beatSeconds = (b: Pick<CypherBeat, 'bpm'>) => 60 / b.bpm;

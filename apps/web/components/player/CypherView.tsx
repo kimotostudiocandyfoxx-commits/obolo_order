@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom';
 import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
 import { CYPHER_MODES, type CypherMode } from '@/lib/player/cypher/modes';
+import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
@@ -40,7 +41,9 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const [mode, setMode] = useState<CypherMode>(CYPHER_MODES[0]);
   const [st, setSt] = useState<CypherState | null>(null);
   const engine = useRef<CypherEngine | null>(null);
-  const wide = useWideStage(picture ?? null, 1001);
+  // the mode's own background once a groove is picked (ラッパー: the hip-hop night on Saturn), else the room
+  const back = phase !== 'pick' && mode.background ? mode.background : picture ?? null;
+  const wide = useWideStage(back, 1001);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -134,7 +137,13 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       data-mode={mode.id}
     >
       {wide.back}
-      {picture && <img src={picture} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 blur-[6px]" draggable={false} />}
+      {back &&
+        (back === mode.background ? (
+          <img src={back} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90" draggable={false} data-testid="cypher-bg" />
+        ) : (
+          <img src={back} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 blur-[6px]" draggable={false} />
+        ))}
+      {back === mode.background && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 55% at 50% 50%, rgba(8,4,16,.15), rgba(8,4,16,.6))' }} />}
       <style>{CYPHER_CSS}</style>
 
       {/* top bar */}
@@ -230,6 +239,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
               <>
                 <div className="text-[clamp(14px,3.8vw,20px)] font-black tracking-wider" style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}` }}>
                   ON MIC ・ {onMic.name}
+                  {mode.voices && engine.current && active >= 0 && <span className="ml-2 rounded-full border px-2 py-0.5 align-middle text-[0.7em] font-bold" style={{ borderColor: tint(mode.colour, 0.7) }} data-testid="cypher-voice">{PRESET_LABEL[engine.current.voices[active]]}</span>}
                 </div>
                 <div className="mx-auto mt-1 line-clamp-2 max-w-[560px] text-[clamp(13px,3.6vw,18px)] text-white/90" style={{ fontFamily: MAGIC_SERIF }}>
                   {wordsOf(voiceOfPerson(onMic))}

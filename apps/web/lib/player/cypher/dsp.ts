@@ -431,7 +431,49 @@ function mixInto(dst: Float32Array, src: Float32Array, gain = 1, at = 0) {
 
 // --- the presets ---------------------------------------------------------------------------------------------------
 
-export type VoicePreset = 'rapper' | 'emo' | 'hype' | 'chill' | 'dry';
+export type VoicePreset = 'rapper' | 'deep' | 'anon' | 'phone' | 'grit' | 'slap' | 'robot' | 'emo' | 'hype' | 'chill' | 'dry';
+
+/** the presets' names in the app (the ON MIC line shows which voice a kororin got) */
+export const PRESET_LABEL: Record<VoicePreset, string> = {
+  rapper: 'ロー',
+  deep: 'ダーク',
+  anon: '匿名ボイス',
+  phone: 'テレフォン',
+  grit: 'ダブル歪み',
+  slap: 'スラップエコー',
+  robot: 'ロボ',
+  emo: 'オートチューン',
+  hype: 'キラキラダブル',
+  chill: 'ローファイ',
+  dry: 'そのまま',
+};
+
+/** pitch AND formants moved together (the tape / "anonymous witness" sound): stretch, then resample back */
+export function tapeShift(x: Float32Array, sr: number, semitones: number): Float32Array {
+  const r = Math.pow(2, semitones / 12);
+  const long = stretch(x, sr, r);
+  const n = Math.round(long.length / r);
+  const y = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    const p = k * r;
+    const i = Math.floor(p);
+    const f = p - i;
+    y[k] = (long[i] ?? 0) * (1 - f) + (long[i + 1] ?? 0) * f;
+  }
+  return y;
+}
+
+/** a robot: every voiced frame held on one note of the key (the monotone vocoder feel), with a light ring modulator */
+export function robot(x: Float32Array, sr: number, noteHz: number): Float32Array {
+  const track = pitchTrack(x, sr);
+  const y = psola(x, sr, track, (_, hz) => {
+    // the key's note nearest the voice's own octave
+    const oct = Math.round(Math.log2(hz / noteHz));
+    return (noteHz * Math.pow(2, oct)) / hz;
+  });
+  for (let k = 0; k < y.length; k++) y[k] *= 0.7 + 0.3 * Math.sin((2 * Math.PI * 55 * k) / sr);
+  return y;
+}
 
 export interface PresetOptions {
   /** the beat's key root (any octave) for the autotune */
@@ -459,6 +501,78 @@ export function applyPreset(x: Float32Array, sr: number, preset: VoicePreset, o:
       v = filter(v, biquad('peak', sr, 2800, 1, 2));
       v = compress(v, sr, { thresholdDb: -22, ratio: 4.5, attackMs: 3, releaseMs: 90, makeupDb: 6 });
       v = saturate(v, 2.2, 0.55);
+      v = normalise(v);
+      const d = pad(v);
+      return [d, d.slice()];
+    }
+    case 'deep': {
+      // very low, the formants down too: a dark, masked voice
+      v = tapeShift(v, sr, -5);
+      v = filter(v, biquad('lowshelf', sr, 150, 0.7, 2));
+      v = compress(v, sr, { thresholdDb: -22, ratio: 4, makeupDb: 6 });
+      v = saturate(v, 1.8, 0.4);
+      v = normalise(v);
+      const d = pad(v);
+      return [d, d.slice()];
+    }
+    case 'anon': {
+      // high and squeaky, formants up: the "anonymous" tape voice
+      v = tapeShift(v, sr, 5);
+      v = filter(v, biquad('highpass', sr, 160));
+      v = compress(v, sr, { thresholdDb: -22, ratio: 4, makeupDb: 5 });
+      v = normalise(v);
+      const d = pad(v);
+      return [d, d.slice()];
+    }
+    case 'phone': {
+      // a call over a cheap line: band-limited, crunchy
+      v = filter(v, biquad('highpass', sr, 450, 0.9));
+      v = filter(v, biquad('lowpass', sr, 3200, 0.9));
+      v = filter(v, biquad('peak', sr, 1500, 1.2, 5));
+      v = compress(v, sr, { thresholdDb: -26, ratio: 6, attackMs: 2, makeupDb: 8 });
+      v = saturate(v, 3.2, 0.7);
+      v = normalise(v, 0.8);
+      const d = pad(v);
+      return [d, d.slice()];
+    }
+    case 'grit': {
+      // distorted and doubled hard left / right
+      v = compress(v, sr, { thresholdDb: -24, ratio: 5, attackMs: 2, makeupDb: 7 });
+      v = saturate(v, 4.5, 0.8);
+      v = filter(v, biquad('lowpass', sr, 7000, 0.7));
+      v = normalise(v, 0.8);
+      const track = pitchTrack(v, sr);
+      const up = psola(v, sr, track, () => Math.pow(2, 0.12 / 12));
+      const dry = pad(v);
+      const L = new Float32Array(dry.length);
+      const R = new Float32Array(dry.length);
+      mixInto(L, dry, 0.85);
+      mixInto(R, delayed(pad(up), Math.round(sr * 0.022), 0.85));
+      mixInto(L, delayed(dry, Math.round(sr * 0.011), 0.25));
+      mixInto(R, dry, 0.25);
+      return [normalise(L), normalise(R)];
+    }
+    case 'slap': {
+      // a dry voice with a quick slapback echo (the old-school rap room)
+      v = filter(v, biquad('peak', sr, 2500, 1, 3));
+      v = compress(v, sr, { thresholdDb: -22, ratio: 4, makeupDb: 6 });
+      v = saturate(v, 1.6, 0.35);
+      v = normalise(v, 0.8);
+      const dry = pad(v);
+      const L = new Float32Array(dry.length);
+      const R = new Float32Array(dry.length);
+      mixInto(L, dry);
+      mixInto(R, dry);
+      mixInto(L, delayed(dry, Math.round(sr * 0.105), 0.42));
+      mixInto(R, delayed(dry, Math.round(sr * 0.118), 0.42));
+      mixInto(L, delayed(dry, Math.round(sr * 0.21), 0.16));
+      mixInto(R, delayed(dry, Math.round(sr * 0.236), 0.16));
+      return [normalise(L), normalise(R)];
+    }
+    case 'robot': {
+      v = robot(v, sr, o.rootHz ?? 146.8);
+      v = filter(v, biquad('peak', sr, 1200, 1, 3));
+      v = compress(v, sr, { thresholdDb: -22, ratio: 4, makeupDb: 6 });
       v = normalise(v);
       const d = pad(v);
       return [d, d.slice()];
