@@ -524,6 +524,76 @@
         "apps/web/public/planets/bg-mars.webp"
       ],
       "prompt": "Soft glowing NEON HAZE and bokeh: drifting mist lit in magenta, violet and cyan, scattered out-of-focus round light dots and thin light streaks like speeding traffic lights, on a pure black background. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "sky-screen-a",
+      "ja": "ドライブイン：空のスクリーン（新・レトロ未来の金と電球のマーキー、切り抜き・画面はマゼンタ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single GIANT OPEN-AIR DRIVE-IN CINEMA SCREEN floating high in the night sky, seen from the front: a retro-futuristic 'googie' design, NOT a billboard - a thick rounded frame of polished champagne-gold and pearl-white enamel, a tall scalloped MARQUEE CROWN on top lined with rows of warm round light bulbs (the marquee sign panel is blank), two slender tapering gold pylons at the sides ending in glowing teal ring hover-engines below the screen, a row of small warm spotlights along the bottom edge; the SCREEN AREA is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture (16:9), with nothing on it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "sky-screen-b",
+      "ja": "ドライブイン：空のスクリーン（新・白い曲面と光の輪、切り抜き・画面はマゼンタ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single GIANT CURVED CINEMA SCREEN floating in the night sky like a huge theatre in the air, seen from the front: a wide gently CURVED screen in a smooth glossy white-and-silver shell frame with soft warm-gold light strips, held by two big glowing teal-and-gold ANTI-GRAVITY RINGS at its lower left and right corners, a small arched crown with a row of warm round bulbs on top (blank, no sign text), thin curtains of golden light falling from its bottom edge; NOT a billboard, NOT violet; the SCREEN AREA is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture (16:9), with nothing on it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "card-chase",
+      "ja": "ショー選択カード：UFOチェイス（横長キーアート）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "Dynamic anime key-art of a high-speed chase: seen from behind and slightly above, a single glowing light disc (a thin semi-transparent hover disc with a bright pink-violet rim, nobody on it) races away from the camera down a deep NEON MEGACITY CANYON on Mars at night, motion-blur streaks and speed lines, giant glowing holographic billboards (blank glowing panels) on the canyon walls ahead, other small glowing discs in the distance, sky bridges overhead, a red ringed planet at the vanishing point. Horizontal 16:9. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "card-drive",
+      "ja": "ショー選択カード：空のドライブインシアター（横長キーアート）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "Dreamy anime key-art of a DRIVE-IN THEATER IN THE NIGHT SKY over a near-future Mars city: a huge glowing cinema screen floats in the starry sky (the screen shows only soft white light, no image), below it a floating glass deck with many small parked glowing hover discs (nobody on them) lined up in rows facing the screen, warm searchlight beams, crimson clouds, a red ringed planet. Horizontal 16:9. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
     }
   ]
 }
