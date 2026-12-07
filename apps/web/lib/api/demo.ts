@@ -222,6 +222,7 @@ import {
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
+import { BatiAssistBody, lineOf, ruleAct, type BatiAct } from '@obolo/shared';
 import { autoRecordColour, DAY2_COLOUR_KEY } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
@@ -928,6 +929,12 @@ export class DemoApi implements Api {
     return { usedToday: this.s.quota[`${this.uid()}:${today()}`] ?? 0, freeDaily: BUDDY_FREE_DAILY_MESSAGES };
   }
 
+  /** the demo answers with our own rules only (no model): a planet alone, back; everything else is "soon" */
+  async batiAssist(body: Parameters<Api['batiAssist']>[0]) {
+    const b = BatiAssistBody.parse(body);
+    const act: BatiAct = ruleAct(b.text) ?? { kind: 'cannot', later: true };
+    return { act, ...lineOf(act, { here: b.here.planet }), heard: b.text, by: 'rule' as const };
+  }
   async buddyChat(text: string, locale: Locale, opts?: BuddyChatOpts) {
     // the review page with no account: {bati} answers with the stand-ins (no memory, no quota)
     if (!this.signedIn()) return guestBuddyChat(text, locale, undefined, opts);

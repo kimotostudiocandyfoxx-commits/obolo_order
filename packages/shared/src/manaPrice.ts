@@ -738,7 +738,7 @@ export const MAKE_COST: Readonly<ManaPrices> = Object.freeze(manaPrices());
  * (about one mana every 30 short messages) — and capped a day (VOICE_MIX_DAILY_CAP). The 「きれい」 version's hearing of
  * the take (voiceVersion.ts) is filed here too; its read voice is the paid making 'cuteVoice'.
  */
-export const USAGE_FEATURES = ['chat', 'search', 'draw', 'voice', 'spell', 'lyrics', 'compass', 'songEdit', 'videoEdit', 'novel', 'unfurl', 'listen', 'memory', 'look', 'story', 'dachi', 'figures', 'titleVoice', 'cutRetry', 'voiceMix', 'voiceRemake', 'storyFirst', 'lookGachaFirst', 'other'] as const;
+export const USAGE_FEATURES = ['chat', 'search', 'draw', 'voice', 'spell', 'lyrics', 'compass', 'songEdit', 'videoEdit', 'novel', 'unfurl', 'listen', 'memory', 'look', 'story', 'dachi', 'figures', 'titleVoice', 'cutRetry', 'voiceMix', 'voiceRemake', 'storyFirst', 'lookGachaFirst', 'assist', 'other'] as const;
 export type UsageFeature = (typeof USAGE_FEATURES)[number];
 /**
  * the free costs the operator absorbs (recorded, never taken from the member). 'voiceRemake' (M-R342): a member's

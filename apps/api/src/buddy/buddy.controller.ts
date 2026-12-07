@@ -1,11 +1,12 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { BuddyChatBody, BuddyPictureBody, CompassBody, StoryBody, UpdateBuddyProfileBody } from '@obolo/shared';
+import { BatiAssistBody, BuddyChatBody, BuddyPictureBody, CompassBody, StoryBody, UpdateBuddyProfileBody } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
+import { AssistService } from './assist.service';
 import { BuddyService } from './buddy.service';
 import { CompassService } from './compass.service';
 import { StoryService } from './story.service';
@@ -23,7 +24,17 @@ export class BuddyController {
     private readonly compass: CompassService,
     private readonly story: StoryService,
     @Inject(KV) private readonly kv: KvStore,
+    private readonly assistant: AssistService,
   ) {}
+
+  /** client 2026-12-07 (バティに話すだけで, phase 1): what was said to the {bati} button → one act the app runs */
+  @Post('assist')
+  @HttpCode(200)
+  async assist(@UserId() userId: string, @Body() body: unknown) {
+    const b = parseBody(BatiAssistBody, body);
+    await rateLimit(this.kv, `assist:${userId}`, 20, 60);
+    return this.assistant.assist(userId, b);
+  }
 
   @Get('profile')
   profile(@UserId() userId: string) {
