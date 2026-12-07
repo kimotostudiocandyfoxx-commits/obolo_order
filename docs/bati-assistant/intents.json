@@ -1,0 +1,2246 @@
+{
+ "version": 1,
+ "count": 219,
+ "utterances": [
+  {
+   "from": "火星ホーム",
+   "said": "水星行きたい",
+   "action": "go",
+   "params": {
+    "planet": "mercury"
+   },
+   "note": ""
+  },
+  {
+   "from": "月",
+   "said": "すいせい",
+   "action": "go",
+   "params": {
+    "planet": "mercury"
+   },
+   "note": "一言だけ"
+  },
+  {
+   "from": "土星の空",
+   "said": "木星いこ",
+   "action": "go",
+   "params": {
+    "planet": "jupiter"
+   },
+   "note": ""
+  },
+  {
+   "from": "金星",
+   "said": "天王星つれてって",
+   "action": "go",
+   "params": {
+    "planet": "uranus"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "海王星",
+   "action": "go",
+   "params": {
+    "planet": "neptune"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "めいおうせい行って",
+   "action": "go",
+   "params": {
+    "planet": "pluto"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "かせーー",
+   "action": "go",
+   "params": {
+    "planet": "mars"
+   },
+   "note": "のばした言い方"
+  },
+  {
+   "from": "どこでも",
+   "said": "どせい",
+   "action": "go",
+   "params": {
+    "planet": "saturn"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "きんせいに飛んで",
+   "action": "go",
+   "params": {
+    "planet": "venus"
+   },
+   "note": ""
+  },
+  {
+   "from": "惑星のどこか",
+   "said": "月に帰りたい",
+   "action": "go",
+   "params": {
+    "planet": "moon"
+   },
+   "note": ""
+  },
+  {
+   "from": "惑星のどこか",
+   "said": "おうち帰る",
+   "action": "go",
+   "params": {
+    "planet": "moon"
+   },
+   "note": "おうち＝月"
+  },
+  {
+   "from": "どこでも",
+   "said": "ホーム",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "今の星のホーム",
+     "月"
+    ]
+   },
+   "note": "どのホームか分からない"
+  },
+  {
+   "from": "火星ホーム",
+   "said": "上から見たい",
+   "action": "go",
+   "params": {
+    "planet": "mars",
+    "place": "sky"
+   },
+   "note": "空から見る＝ピンチと同じ"
+  },
+  {
+   "from": "土星",
+   "said": "空から全部見せて",
+   "action": "go",
+   "params": {
+    "planet": "saturn",
+    "place": "sky"
+   },
+   "note": ""
+  },
+  {
+   "from": "水星ホーム",
+   "said": "自分の島",
+   "action": "go",
+   "params": {
+    "planet": "mercury",
+    "place": "my"
+   },
+   "note": "マイアイランド"
+  },
+  {
+   "from": "どこでも",
+   "said": "マイシアター開いて",
+   "action": "go",
+   "params": {
+    "planet": "mars",
+    "place": "my"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "自分のラジオ局",
+   "action": "go",
+   "params": {
+    "planet": "venus",
+    "place": "my"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "マイ図書館",
+   "action": "go",
+   "params": {
+    "planet": "pluto",
+    "place": "my"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "じぶんのゲーセン",
+   "action": "go",
+   "params": {
+    "planet": "neptune",
+    "place": "my"
+   },
+   "note": "ゲーセン＝ゲームセンター"
+  },
+  {
+   "from": "どこでも",
+   "said": "マイアトリエみせて",
+   "action": "go",
+   "params": {
+    "planet": "jupiter",
+    "place": "my"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "自分のお店",
+   "action": "go",
+   "params": {
+    "planet": "uranus",
+    "place": "my"
+   },
+   "note": "マイショップ"
+  },
+  {
+   "from": "どこでも",
+   "said": "自分のレコード",
+   "action": "go",
+   "params": {
+    "planet": "saturn",
+    "place": "my"
+   },
+   "note": "マイレコード"
+  },
+  {
+   "from": "月",
+   "said": "じぶんの部屋",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "マイシアター",
+     "マイアイランド",
+     "マイラジオ局",
+     "マイゲームセンター",
+     "マイ図書館",
+     "マイアトリエ",
+     "マイショップ",
+     "マイレコード"
+    ]
+   },
+   "note": "月からは星が決まらない"
+  },
+  {
+   "from": "火星",
+   "said": "自分の部屋",
+   "action": "go",
+   "params": {
+    "planet": "mars",
+    "place": "my"
+   },
+   "note": "今いる星の部屋と考える"
+  },
+  {
+   "from": "どこでも",
+   "said": "旅に出たい",
+   "action": "travel",
+   "params": {},
+   "note": "〔旅〕＝まだ見てない広場"
+  },
+  {
+   "from": "土星の空",
+   "said": "知らない広場行ってみたい",
+   "action": "travel",
+   "params": {
+    "planet": "saturn"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "どっか連れてって",
+   "action": "travel",
+   "params": {},
+   "note": "おまかせ"
+  },
+  {
+   "from": "どこでも",
+   "said": "ひまー",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "おまかせで旅する",
+     "今日の新しい作品",
+     "何か作る"
+    ]
+   },
+   "note": "気分がはっきりしない"
+  },
+  {
+   "from": "火星ホーム",
+   "said": "みきえどりるの島に行きたい",
+   "action": "go",
+   "params": {
+    "planet": "mercury",
+    "place": "place",
+    "person": "MIKIE⭐︎DRILL"
+   },
+   "note": "名前を読みで探す"
+  },
+  {
+   "from": "土星の空",
+   "said": "キモリンの図書館",
+   "action": "go",
+   "params": {
+    "planet": "pluto",
+    "place": "place",
+    "person": "KIMORIN⭐︎"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "モンバンのシアター",
+   "action": "go",
+   "params": {
+    "planet": "mars",
+    "place": "place",
+    "person": "MONBAN"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "えびすけのラジオ聴きたい",
+   "action": "go",
+   "params": {
+    "planet": "venus",
+    "place": "place",
+    "person": "えびすけ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ガリみのお店",
+   "action": "go",
+   "params": {
+    "planet": "uranus",
+    "place": "place",
+    "person": "ガリみ♡"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "クロコパトラのアトリエ",
+   "action": "go",
+   "params": {
+    "planet": "jupiter",
+    "place": "place",
+    "person": "クロコパトラ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "サーポンのゲーム",
+   "action": "go",
+   "params": {
+    "planet": "neptune",
+    "place": "place",
+    "person": "サーぽん"
+   },
+   "note": "ぽん/ポン は同じ人"
+  },
+  {
+   "from": "どこでも",
+   "said": "いかちょろのレコード",
+   "action": "go",
+   "params": {
+    "planet": "saturn",
+    "place": "place",
+    "person": "いかチョロ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "みさこさんの島",
+   "action": "go",
+   "params": {
+    "planet": "mercury",
+    "place": "place",
+    "person": "MISAKO"
+   },
+   "note": ""
+  },
+  {
+   "from": "月",
+   "said": "たこやきブラザーの部屋",
+   "action": "ask_back",
+   "params": {
+    "person": "たこ焼きブラザー",
+    "choices": [
+     "8つの星の部屋から選ぶ"
+    ]
+   },
+   "note": "月からは星が決まらない"
+  },
+  {
+   "from": "どこでも",
+   "said": "ボスゴリの映画",
+   "action": "go",
+   "params": {
+    "planet": "mars",
+    "place": "place",
+    "person": "ボスG"
+   },
+   "note": "ボスゴリ＝ボスG（あだ名）"
+  },
+  {
+   "from": "どこでも",
+   "said": "オニモンクどこ",
+   "action": "open_profile",
+   "params": {
+    "person": "オニモンク"
+   },
+   "note": "どこ＝その人を見せる"
+  },
+  {
+   "from": "どこでも",
+   "said": "ガリの島",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "ガリみ♡",
+     "ガリガリ（同じ読みの人）"
+    ]
+   },
+   "note": "似た名前が2人以上"
+  },
+  {
+   "from": "どこでも",
+   "said": "ゆうとの図書館",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "ダチのゆうと",
+     "ほかのゆうと"
+    ]
+   },
+   "note": "同じ名前のメンバー"
+  },
+  {
+   "from": "どこでも",
+   "said": "はなちゃんのシアター",
+   "action": "go",
+   "params": {
+    "planet": "mars",
+    "place": "place",
+    "person": "(ダチ:はな)"
+   },
+   "note": "ダチ・推しの中から先に探す"
+  },
+  {
+   "from": "どこでも",
+   "said": "推しの新しいやつ",
+   "action": "find",
+   "params": {
+    "scope": "oshi",
+    "sort": "new"
+   },
+   "note": "推しの新作を集める"
+  },
+  {
+   "from": "どこでも",
+   "said": "ダチの曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "scope": "dachi"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "さっきの人の島",
+   "action": "go",
+   "params": {
+    "planet": "mercury",
+    "place": "place",
+    "person": "(直前に見た人)"
+   },
+   "note": "さっき＝履歴"
+  },
+  {
+   "from": "作品を見ている",
+   "said": "この人のプロフィール",
+   "action": "open_profile",
+   "params": {
+    "person": "(今見ている作品の人)"
+   },
+   "note": ""
+  },
+  {
+   "from": "作品を見ている",
+   "said": "この人推しにして",
+   "action": "follow",
+   "params": {
+    "person": "(今見ている作品の人)"
+   },
+   "note": "♡と同じ。確認を出す"
+  },
+  {
+   "from": "どこでも",
+   "said": "キモリンのプロフ見せて",
+   "action": "open_profile",
+   "params": {
+    "person": "KIMORIN⭐︎"
+   },
+   "note": "プロフ＝プロフィール"
+  },
+  {
+   "from": "どこでも",
+   "said": "（だれにも当てはまらない名前）の島",
+   "action": "cannot",
+   "params": {},
+   "note": "見つからない：似た名前を出す"
+  },
+  {
+   "from": "月",
+   "said": "今からドライブだからアゲアゲな曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "アゲアゲ",
+     "ドライブ"
+    ],
+    "planet": "mercury"
+   },
+   "note": "水星へワープ＋バティのおすすめ列"
+  },
+  {
+   "from": "どこでも",
+   "said": "テンション上がる曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "アゲアゲ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "作業用BGM",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "作業用",
+     "ローファイ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "勉強中に聴けるやつ",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "作業用",
+     "しっとり"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "寝る前に聴きたい",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "おやすみ",
+     "バラード"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "エモい曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "エモい"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "失恋ソング",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "失恋",
+     "バラード"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "EDMかけて",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "EDM"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ヒップホップない？",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "ヒップホップ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ローファイ",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "ローファイ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "シティポップ聴きたい",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "シティポップ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "アニソン流して",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "アニソン"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ジャズっぽいの",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "ジャズ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ロックで",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "ロック"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "Jポップ",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "J-POP"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "Kポップみたいなの",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "genre": "J-POP",
+    "moods": [
+     "K-POP"
+    ]
+   },
+   "note": "K-POPはJ-POPの広場に入る"
+  },
+  {
+   "from": "どこでも",
+   "said": "朝起きる用の曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "おはよう",
+     "元気"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "筋トレの曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "アゲアゲ",
+     "筋トレ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ゆったりした曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "ゆったり"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "雨の日っぽい曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "雨",
+     "しっとり"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "夏っぽい",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "夏っぽい曲",
+     "夏っぽい絵",
+     "夏っぽい映画"
+    ]
+   },
+   "note": "何の作品か分からない"
+  },
+  {
+   "from": "どこでも",
+   "said": "速い曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "bpm": "fast"
+   },
+   "note": "テンポ（bpm）を使う"
+  },
+  {
+   "from": "どこでも",
+   "said": "ゆっくりなテンポの",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "bpm": "slow"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "かっこいい曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "かっこいい"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "かわいい曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "かわいい"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "泣ける歌",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "泣ける"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "みんなが今聴いてる曲",
+   "action": "cannot",
+   "params": {},
+   "note": "人数は出さないルール。代わりに新しい曲を出す"
+  },
+  {
+   "from": "どこでも",
+   "said": "ランキング",
+   "action": "cannot",
+   "params": {},
+   "note": "数・ランキングは出さないルール"
+  },
+  {
+   "from": "月",
+   "said": "泣ける映画見たい",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "moods": [
+     "泣ける"
+    ],
+    "planet": "mars"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "笑えるMV",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "moods": [
+     "笑える"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "かっこいいMV",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "moods": [
+     "かっこいい"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "こわいの見たい",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "moods": [
+     "こわい"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "映像見たい",
+   "action": "go",
+   "params": {
+    "planet": "mars"
+   },
+   "note": "気分なし＝火星へ"
+  },
+  {
+   "from": "どこでも",
+   "said": "短い動画",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "sort": "short"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "アニメっぽい映像",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "moods": [
+     "アニメ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "推しのMV",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "scope": "oshi"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ダンス動画",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "moods": [
+     "ダンス"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "かわいい絵見たい",
+   "action": "find",
+   "params": {
+    "kind": "art",
+    "moods": [
+     "かわいい"
+    ],
+    "planet": "jupiter"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ゆめかわな絵",
+   "action": "find",
+   "params": {
+    "kind": "art",
+    "style": "ゆめかわ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ドット絵",
+   "action": "find",
+   "params": {
+    "kind": "art",
+    "style": "ドット絵"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "水彩の絵",
+   "action": "find",
+   "params": {
+    "kind": "art",
+    "style": "水彩"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "和風のイラスト",
+   "action": "find",
+   "params": {
+    "kind": "art",
+    "style": "和モダン"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "レトロなやつ",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "レトロな絵",
+     "レトロな曲"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ねこの絵",
+   "action": "find",
+   "params": {
+    "kind": "art",
+    "moods": [
+     "ねこ",
+     "どうぶつ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "壁紙にしたい絵",
+   "action": "find",
+   "params": {
+    "kind": "art",
+    "moods": [
+     "きれい"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "白黒の絵",
+   "action": "find",
+   "params": {
+    "kind": "art",
+    "style": "モノクロ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "Tシャツ見たい",
+   "action": "find",
+   "params": {
+    "kind": "goods",
+    "goods": "Tシャツ",
+    "planet": "uranus"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "アクスタある？",
+   "action": "find",
+   "params": {
+    "kind": "goods",
+    "goods": "アクスタ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ステッカー",
+   "action": "find",
+   "params": {
+    "kind": "goods",
+    "goods": "ステッカー"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "かわいいグッズ",
+   "action": "find",
+   "params": {
+    "kind": "goods",
+    "moods": [
+     "かわいい"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "マグカップ",
+   "action": "find",
+   "params": {
+    "kind": "goods",
+    "goods": "マグカップ"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "グッズ買いたい",
+   "action": "help",
+   "params": {
+    "topic": "goods_buy"
+   },
+   "note": "買う手順は画面で。勝手に買わない"
+  },
+  {
+   "from": "どこでも",
+   "said": "ラジオ聴きたい",
+   "action": "go",
+   "params": {
+    "planet": "venus"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "しっとりしたラジオ",
+   "action": "find",
+   "params": {
+    "kind": "radio",
+    "moods": [
+     "しっとり"
+    ],
+    "planet": "venus"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "深夜ラジオ",
+   "action": "find",
+   "params": {
+    "kind": "radio",
+    "moods": [
+     "深夜"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "トークだけのラジオ",
+   "action": "find",
+   "params": {
+    "kind": "radio",
+    "moods": [
+     "トーク"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "にぎやかな番組",
+   "action": "find",
+   "params": {
+    "kind": "radio",
+    "moods": [
+     "にぎやか"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "朝のラジオ",
+   "action": "find",
+   "params": {
+    "kind": "radio",
+    "moods": [
+     "朝"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "音楽多めのラジオ",
+   "action": "find",
+   "params": {
+    "kind": "radio",
+    "moods": [
+     "音楽たっぷり"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ゲームしたい",
+   "action": "go",
+   "params": {
+    "planet": "neptune"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "すぐ終わるゲーム",
+   "action": "find",
+   "params": {
+    "kind": "game",
+    "moods": [
+     "短い"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "むずいゲーム",
+   "action": "find",
+   "params": {
+    "kind": "game",
+    "moods": [
+     "むずかしい"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ジャンプするゲーム",
+   "action": "find",
+   "params": {
+    "kind": "game",
+    "moods": [
+     "ジャンプ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "暇つぶしできるゲーム",
+   "action": "find",
+   "params": {
+    "kind": "game",
+    "moods": [
+     "ひまつぶし"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "対戦できる？",
+   "action": "cannot",
+   "params": {},
+   "note": "今は一人で遊ぶゲームだけ"
+  },
+  {
+   "from": "どこでも",
+   "said": "泣ける小説",
+   "action": "find",
+   "params": {
+    "kind": "book",
+    "moods": [
+     "泣ける"
+    ],
+    "planet": "pluto"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "こわい話読みたい",
+   "action": "find",
+   "params": {
+    "kind": "book",
+    "genre": "ホラー"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "恋愛の話",
+   "action": "find",
+   "params": {
+    "kind": "book",
+    "genre": "恋愛"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ファンタジー",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "ファンタジーの本",
+     "ファンタジーっぽい絵",
+     "ファンタジーの映画"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "短い本",
+   "action": "find",
+   "params": {
+    "kind": "book",
+    "length": "短い"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "SF読みたい",
+   "action": "find",
+   "params": {
+    "kind": "book",
+    "genre": "SF"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ミステリー",
+   "action": "find",
+   "params": {
+    "kind": "book",
+    "genre": "ミステリー"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "寝る前に読めるやさしい話",
+   "action": "find",
+   "params": {
+    "kind": "book",
+    "moods": [
+     "やさしい"
+    ],
+    "length": "短い"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "冒険もの",
+   "action": "find",
+   "params": {
+    "kind": "book",
+    "moods": [
+     "冒険"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "恋バナ聞きたい",
+   "action": "find",
+   "params": {
+    "kind": "voice",
+    "topic": "恋バナ",
+    "planet": "saturn"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "おやすみボイス",
+   "action": "find",
+   "params": {
+    "kind": "voice",
+    "moods": [
+     "おやすみ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "眠れない人の声",
+   "action": "find",
+   "params": {
+    "kind": "voice",
+    "moods": [
+     "眠れない"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "笑える声",
+   "action": "find",
+   "params": {
+    "kind": "voice",
+    "moods": [
+     "ボケ",
+     "ツッコミ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "推しの話してる人",
+   "action": "find",
+   "params": {
+    "kind": "voice",
+    "topic": "推し"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ゲームの話",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "ゲームの話（声）",
+     "ゲームで遊ぶ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "元気出したい",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "アゲアゲな曲",
+     "笑える映像",
+     "元気な声"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "泣きたい",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "泣ける映画",
+     "泣ける曲",
+     "泣ける本"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "エモいやつ",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "エモい曲",
+     "エモい絵",
+     "エモい映像"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "月",
+   "said": "なんかおすすめ",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "曲",
+     "映像",
+     "絵",
+     "本",
+     "ゲーム",
+     "ラジオ",
+     "声",
+     "グッズ"
+    ]
+   },
+   "note": "月からは星が決まらない"
+  },
+  {
+   "from": "水星",
+   "said": "おすすめ",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "おまかせ"
+    ]
+   },
+   "note": "今いる星から考える"
+  },
+  {
+   "from": "どこでも",
+   "said": "新しいの見たい",
+   "action": "find",
+   "params": {
+    "sort": "new"
+   },
+   "note": "今の星の新作"
+  },
+  {
+   "from": "どこでも",
+   "said": "まだ見てないやつ",
+   "action": "find",
+   "params": {
+    "sort": "unseen"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "クリスマスっぽいの",
+   "action": "find",
+   "params": {
+    "moods": [
+     "クリスマス"
+    ]
+   },
+   "note": "季節タグ（段階2で追加）"
+  },
+  {
+   "from": "どこでも",
+   "said": "チルい",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "チル",
+     "ローファイ"
+    ]
+   },
+   "note": "チル＝落ち着く"
+  },
+  {
+   "from": "どこでも",
+   "said": "ぶち上がりたい",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "アゲアゲ"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "しんみりしたい",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "しっとりした曲",
+     "しっとりしたラジオ",
+     "泣ける本"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "友達と見れるやつ",
+   "action": "find",
+   "params": {
+    "kind": "video",
+    "moods": [
+     "笑える"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "作品の再生中",
+   "said": "止めて",
+   "action": "play",
+   "params": {
+    "control": "pause"
+   },
+   "note": ""
+  },
+  {
+   "from": "作品の再生中",
+   "said": "次",
+   "action": "play",
+   "params": {
+    "control": "next"
+   },
+   "note": ""
+  },
+  {
+   "from": "作品の再生中",
+   "said": "前の曲",
+   "action": "play",
+   "params": {
+    "control": "prev"
+   },
+   "note": ""
+  },
+  {
+   "from": "作品の再生中",
+   "said": "もう一回",
+   "action": "play",
+   "params": {
+    "control": "again"
+   },
+   "note": ""
+  },
+  {
+   "from": "作品の再生中",
+   "said": "これいい！",
+   "action": "cheer",
+   "params": {},
+   "note": "応援（ダブルタップと同じ）"
+  },
+  {
+   "from": "作品の再生中",
+   "said": "応援する",
+   "action": "cheer",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "作品の再生中",
+   "said": "音おっきくして",
+   "action": "settings",
+   "params": {
+    "volume": "up"
+   },
+   "note": "できない端末は「本体のボタンで」と案内"
+  },
+  {
+   "from": "作品の再生中",
+   "said": "全画面にして",
+   "action": "play",
+   "params": {
+    "control": "fullscreen"
+   },
+   "note": ""
+  },
+  {
+   "from": "作品の再生中",
+   "said": "この人の他の曲",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "person": "(再生中の作品の人)"
+   },
+   "note": ""
+  },
+  {
+   "from": "作品の再生中",
+   "said": "この曲なんて名前？",
+   "action": "help",
+   "params": {
+    "topic": "now_playing"
+   },
+   "note": "タイトルと作った人を言う"
+  },
+  {
+   "from": "どこでも",
+   "said": "キモリンの新曲流して",
+   "action": "play",
+   "params": {
+    "person": "KIMORIN⭐︎",
+    "kind": "song",
+    "pick": "latest"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "みきえの一番新しいMV",
+   "action": "play",
+   "params": {
+    "person": "MIKIE⭐︎DRILL",
+    "kind": "video",
+    "pick": "latest"
+   },
+   "note": ""
+  },
+  {
+   "from": "ホーム",
+   "said": "真ん中の人の曲",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "(画面に出ている人の名前)"
+    ]
+   },
+   "note": "指さしは分からない：名前で聞く"
+  },
+  {
+   "from": "どこでも",
+   "said": "さっきの曲もう一回",
+   "action": "play",
+   "params": {
+    "target": "(直前の作品)",
+    "control": "again"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "戻って",
+   "action": "back",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "やっぱやめた",
+   "action": "back",
+   "params": {},
+   "note": "直前のバティの動きを取り消す"
+  },
+  {
+   "from": "どこでも",
+   "said": "前の画面",
+   "action": "back",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "全画面",
+   "said": "閉じて",
+   "action": "back",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "最初の画面",
+   "action": "go",
+   "params": {
+    "planet": "moon"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "曲作りたい",
+   "action": "make",
+   "params": {
+    "kind": "song"
+   },
+   "note": "月で作るの最初の画面を開く"
+  },
+  {
+   "from": "どこでも",
+   "said": "失恋の曲作って",
+   "action": "make",
+   "params": {
+    "kind": "song",
+    "wish": "失恋"
+   },
+   "note": "願いを入れた状態で開く。勝手に作らない"
+  },
+  {
+   "from": "どこでも",
+   "said": "MV作りたい",
+   "action": "make",
+   "params": {
+    "kind": "video"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "絵描いて",
+   "action": "make",
+   "params": {
+    "kind": "art"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "小説書きたい",
+   "action": "make",
+   "params": {
+    "kind": "novel"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ゲーム作れる？",
+   "action": "make",
+   "params": {
+    "kind": "game"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "グッズ作りたい",
+   "action": "make",
+   "params": {
+    "kind": "goods"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ラジオやりたい",
+   "action": "make",
+   "params": {
+    "kind": "radio"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "声とどけたい",
+   "action": "make",
+   "params": {
+    "kind": "voice"
+   },
+   "note": "土星のコロリン"
+  },
+  {
+   "from": "どこでも",
+   "said": "見た目変えたい",
+   "action": "make",
+   "params": {
+    "kind": "look"
+   },
+   "note": "バティの魔法で見た目を変える"
+  },
+  {
+   "from": "どこでも",
+   "said": "バティの服変えて",
+   "action": "make",
+   "params": {
+    "kind": "bati"
+   },
+   "note": "バティのきせかえ"
+  },
+  {
+   "from": "どこでも",
+   "said": "なんか作りたい",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "曲",
+     "MV",
+     "絵",
+     "本",
+     "ゲーム",
+     "グッズ",
+     "ラジオ",
+     "声"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "高画質ムービー魔法で",
+   "action": "make",
+   "params": {
+    "kind": "video",
+    "quality": "hd"
+   },
+   "note": "合言葉。中身は説明しない"
+  },
+  {
+   "from": "どこでも",
+   "said": "作ったやつ消して",
+   "action": "cannot",
+   "params": {},
+   "note": "消すのは本人が画面で確認して行う。バティは画面まで案内"
+  },
+  {
+   "from": "どこでも",
+   "said": "自分の作品どこ",
+   "action": "open_profile",
+   "params": {
+    "person": "(自分)"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "使い方わかんない",
+   "action": "help",
+   "params": {
+    "topic": "overview"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "何ができるの？",
+   "action": "help",
+   "params": {
+    "topic": "what_bati_can"
+   },
+   "note": ""
+  },
+  {
+   "from": "火星",
+   "said": "ここ何？",
+   "action": "help",
+   "params": {
+    "topic": "planet:mars"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "推しってなに",
+   "action": "help",
+   "params": {
+    "topic": "oshi"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ダチってどうやって増やすの",
+   "action": "help",
+   "params": {
+    "topic": "dachi_invite"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "マナって何",
+   "action": "help",
+   "params": {
+    "topic": "mana"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "マナあといくつ？",
+   "action": "mana",
+   "params": {
+    "show": "balance"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "マナ増やしたい",
+   "action": "help",
+   "params": {
+    "topic": "mana_get"
+   },
+   "note": "買う画面へ案内だけ。勝手に買わない"
+  },
+  {
+   "from": "どこでも",
+   "said": "マナ買って",
+   "action": "cannot",
+   "params": {},
+   "note": "お金のことは本人が画面で"
+  },
+  {
+   "from": "どこでも",
+   "said": "88時間って何",
+   "action": "help",
+   "params": {
+    "topic": "88h"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "作品が消えた",
+   "action": "help",
+   "params": {
+    "topic": "88h"
+   },
+   "note": "88時間で帰る説明"
+  },
+  {
+   "from": "どこでも",
+   "said": "通報したい",
+   "action": "help",
+   "params": {
+    "topic": "report"
+   },
+   "note": "通報の画面へ案内"
+  },
+  {
+   "from": "どこでも",
+   "said": "ブロックしたい",
+   "action": "help",
+   "params": {
+    "topic": "block"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "音消して",
+   "action": "settings",
+   "params": {
+    "sound": "off"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "BGMうるさい",
+   "action": "settings",
+   "params": {
+    "bgm": "off"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "BGMつけて",
+   "action": "settings",
+   "params": {
+    "bgm": "on"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "文字大きくして",
+   "action": "settings",
+   "params": {
+    "text": "bigger"
+   },
+   "note": "できる画面だけ"
+  },
+  {
+   "from": "どこでも",
+   "said": "通知止めて",
+   "action": "settings",
+   "params": {
+    "open": "notify"
+   },
+   "note": "設定画面を開く"
+  },
+  {
+   "from": "どこでも",
+   "said": "名前変えたい",
+   "action": "settings",
+   "params": {
+    "open": "name"
+   },
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "ログアウト",
+   "action": "settings",
+   "params": {
+    "open": "account"
+   },
+   "note": "確認を出す"
+  },
+  {
+   "from": "どこでも",
+   "said": "バティ好き",
+   "action": "bati_chat",
+   "params": {},
+   "note": "いつものバティの会話へ"
+  },
+  {
+   "from": "どこでも",
+   "said": "今日つかれた",
+   "action": "bati_chat",
+   "params": {},
+   "note": "話を聞く。必要なら曲をすすめる"
+  },
+  {
+   "from": "どこでも",
+   "said": "おはよう",
+   "action": "bati_chat",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "バティ何してるの",
+   "action": "bati_chat",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "しりとりしよ",
+   "action": "bati_chat",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "宿題手伝って",
+   "action": "bati_chat",
+   "params": {},
+   "note": "アプリの外のことは軽く返す（今のバティの会話の決まりに合わせる）"
+  },
+  {
+   "from": "どこでも",
+   "said": "他の人の作品消して",
+   "action": "cannot",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "〇〇の住所教えて",
+   "action": "cannot",
+   "params": {},
+   "note": "個人情報はだめ"
+  },
+  {
+   "from": "どこでも",
+   "said": "ブロックした人の島",
+   "action": "cannot",
+   "params": {},
+   "note": "見えないまま"
+  },
+  {
+   "from": "どこでも",
+   "said": "非公開の作品見せて",
+   "action": "cannot",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "YouTube開いて",
+   "action": "cannot",
+   "params": {},
+   "note": "アプリの外には行かない"
+  },
+  {
+   "from": "どこでも",
+   "said": "みんなに悪口言って",
+   "action": "cannot",
+   "params": {},
+   "note": ""
+  },
+  {
+   "from": "どこでも",
+   "said": "水星の三木家ドリルの島",
+   "action": "go",
+   "params": {
+    "planet": "mercury",
+    "place": "place",
+    "person": "MIKIE⭐︎DRILL"
+   },
+   "note": "聞き間違い：三木家ドリル→MIKIE⭐︎DRILL"
+  },
+  {
+   "from": "どこでも",
+   "said": "気持ちリンのシアター",
+   "action": "go",
+   "params": {
+    "planet": "mars",
+    "place": "place",
+    "person": "KIMORIN⭐︎"
+   },
+   "note": "聞き間違い：気持ちリン→KIMORIN"
+  },
+  {
+   "from": "どこでも",
+   "said": "門番の本",
+   "action": "go",
+   "params": {
+    "planet": "pluto",
+    "place": "place",
+    "person": "MONBAN"
+   },
+   "note": "門番→MONBAN"
+  },
+  {
+   "from": "どこでも",
+   "said": "イカ千代郎のレコード",
+   "action": "go",
+   "params": {
+    "planet": "saturn",
+    "place": "place",
+    "person": "いかチョロ"
+   },
+   "note": "聞き間違い"
+  },
+  {
+   "from": "どこでも",
+   "said": "彗星行きたい",
+   "action": "go",
+   "params": {
+    "planet": "mercury"
+   },
+   "note": "彗星→水星（よくある聞き間違い）"
+  },
+  {
+   "from": "どこでも",
+   "said": "金生の放送局",
+   "action": "go",
+   "params": {
+    "planet": "venus"
+   },
+   "note": "金生→金星"
+  },
+  {
+   "from": "どこでも",
+   "said": "アゲアゲの局",
+   "action": "find",
+   "params": {
+    "kind": "song",
+    "moods": [
+     "アゲアゲ"
+    ]
+   },
+   "note": "局→曲"
+  },
+  {
+   "from": "どこでも",
+   "said": "えびすけのラジオ局いきたいんだけどさーどうやって行くの",
+   "action": "go",
+   "params": {
+    "planet": "venus",
+    "place": "place",
+    "person": "えびすけ"
+   },
+   "note": "長くても意味をとる"
+  },
+  {
+   "from": "どこでも",
+   "said": "えっと…あの…水星の…島…",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "じぶんの島",
+     "だれかの島（名前を言ってね）"
+    ]
+   },
+   "note": "途中で終わった"
+  },
+  {
+   "from": "どこでも",
+   "said": "（無音）",
+   "action": "ask_back",
+   "params": {
+    "choices": []
+   },
+   "note": "聞こえなかった：もう一回"
+  },
+  {
+   "from": "どこでも",
+   "said": "（まわりがうるさくて文字化けした言葉）",
+   "action": "ask_back",
+   "params": {
+    "choices": []
+   },
+   "note": "文字で打つボタンを出す"
+  }
+ ]
+}
