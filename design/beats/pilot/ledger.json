@@ -1,0 +1,92 @@
+[
+  {
+    "name": "acestep-xl-sft__ageage",
+    "model": "ACE-Step v1.5 XL SFT",
+    "air": "runware:ace-step@v1.5-xl-sft",
+    "brief": "ageage",
+    "mode": "アゲアゲ",
+    "bpmAsked": 145,
+    "cost": 0.009,
+    "yen": 1.39,
+    "ms": 13330,
+    "file": "design/beats/pilot/acestep-xl-sft__ageage/track.mp3"
+  },
+  {
+    "name": "lyria-3-pro__ageage",
+    "model": "Lyria 3 Pro",
+    "air": "google:lyria@3-pro",
+    "brief": "ageage",
+    "mode": "アゲアゲ",
+    "bpmAsked": 145,
+    "cost": 0.08,
+    "yen": 12.4,
+    "ms": 28675,
+    "file": "design/beats/pilot/lyria-3-pro__ageage/track.mp3"
+  },
+  {
+    "name": "minimax-2-6__ageage",
+    "model": "MiniMax Music 2.6",
+    "brief": "ageage",
+    "error": "Error: 400 [{\"code\":\"unsupportedLyricsWithInstrumental\",\"message\":\"Unsupported use of '[settings][lyrics]' parameter. '[settings][lyrics]' cannot be used when 'settings.instrumental' is true.\",\"parameter\":\"[settings][lyrics]\",\"conflictingParameter\":\"settings.instrumental\",\"documentation\":\"https://ru"
+  },
+  {
+    "name": "acestep-xl-sft__rapper",
+    "model": "ACE-Step v1.5 XL SFT",
+    "air": "runware:ace-step@v1.5-xl-sft",
+    "brief": "rapper",
+    "mode": "ラッパー",
+    "bpmAsked": 140,
+    "cost": 0.009,
+    "yen": 1.39,
+    "ms": 11467,
+    "file": "design/beats/pilot/acestep-xl-sft__rapper/track.mp3"
+  },
+  {
+    "name": "lyria-3-pro__rapper",
+    "model": "Lyria 3 Pro",
+    "air": "google:lyria@3-pro",
+    "brief": "rapper",
+    "mode": "ラッパー",
+    "bpmAsked": 140,
+    "cost": 0.08,
+    "yen": 12.4,
+    "ms": 39736,
+    "file": "design/beats/pilot/lyria-3-pro__rapper/track.mp3"
+  },
+  {
+    "name": "minimax-2-6__rapper",
+    "model": "MiniMax Music 2.6",
+    "brief": "rapper",
+    "error": "Error: 400 [{\"code\":\"unsupportedLyricsWithInstrumental\",\"message\":\"Unsupported use of '[settings][lyrics]' parameter. '[settings][lyrics]' cannot be used when 'settings.instrumental' is true.\",\"parameter\":\"[settings][lyrics]\",\"conflictingParameter\":\"settings.instrumental\",\"documentation\":\"https://ru"
+  },
+  {
+    "name": "acestep-xl-sft__race",
+    "model": "ACE-Step v1.5 XL SFT",
+    "air": "runware:ace-step@v1.5-xl-sft",
+    "brief": "race",
+    "mode": "レース",
+    "bpmAsked": 148,
+    "cost": 0.009,
+    "yen": 1.39,
+    "ms": 12586,
+    "file": "design/beats/pilot/acestep-xl-sft__race/track.mp3"
+  },
+  {
+    "name": "lyria-3-pro__race",
+    "model": "Lyria 3 Pro",
+    "air": "google:lyria@3-pro",
+    "brief": "race",
+    "mode": "レース",
+    "bpmAsked": 148,
+    "cost": 0.08,
+    "yen": 12.4,
+    "ms": 33636,
+    "file": "design/beats/pilot/lyria-3-pro__race/track.mp3"
+  },
+  {
+    "name": "minimax-2-6__race",
+    "model": "MiniMax Music 2.6",
+    "brief": "race",
+    "error": "Error: 400 [{\"code\":\"unsupportedLyricsWithInstrumental\",\"message\":\"Unsupported use of '[settings][lyrics]' parameter. '[settings][lyrics]' cannot be used when 'settings.instrumental' is true.\",\"parameter\":\"[settings][lyrics]\",\"conflictingParameter\":\"settings.instrumental\",\"documentation\":\"https://ru"
+  }
+]
