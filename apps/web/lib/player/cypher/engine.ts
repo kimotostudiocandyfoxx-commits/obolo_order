@@ -5,7 +5,8 @@ import { synthBeat } from './beats';
 import { SCALES, stretch, type Stereo, type VoicePreset } from './dsp';
 import { processTake, type TakeJob, type TakeReady } from './fx';
 import { barSeconds, beatSeconds, dealVoices, downbeatOf, loopOf, rootHz, type CypherMode } from './modes';
-import { handoffFrom, placePerson, type Placed } from './plan';
+import { handoffFrom, introOf, lastEntry, placePerson, planTrades, saidAt, type Placed } from './plan';
+import { CYPHER_SFX, type CypherSfx } from './sfxTable';
 
 /**
  * Saturn サイファーモード's player (client 2026-12-07). One AudioContext clock for everything, so the beat and the
@@ -30,11 +31,15 @@ export interface CypherSinger {
 interface Ready {
   stereo: Stereo;
   phrases: { from: number; to: number }[];
+  voiced: number[];
+  curves: number[][];
 }
 
 interface Scheduled {
   who: number;
   placed: Placed[];
+  /** each placed phrase's index among the take's own phrases (battle mode lays one phrase at a time) */
+  idx: number[];
   start: number;
   end: number;
   sources: AudioBufferSourceNode[];
@@ -57,6 +62,16 @@ export interface CypherState {
   /** the active singer's phrase now (0-based) and how many they have — the on-screen caption follows it */
   phrase: number;
   phrases: number;
+  /** that phrase's index among the take's own phrases (the caption's piece) and the share of its words heard (0..1) */
+  phraseIdx: number;
+  said: number;
+  /** the intro countdown: 3, 2, 1 on the last beats before the first voice, then 0 */
+  count: number;
+  /** the beat is cut now (the bar of silence before the last person) */
+  cut: boolean;
+  /** turns started / turns in the round (the ring spins faster as it goes) */
+  turnsDone: number;
+  turnsTotal: number;
 }
 
 // --- the effects worker (client 2026-12-07: the beat and the hopping never stutter while a voice is made) ---------
@@ -89,16 +104,32 @@ function fxWorker(): Worker | null {
   }
 }
 
+/** a worker that has not answered in this long is given up on: this take is made on the page (the round goes on) */
+export const WORKER_TIMEOUT_MS = 8000;
+
 /** a take through the mode's speed and voice, off the main thread when a worker can run (else on the page) */
-function runTake(job: TakeJob): Promise<TakeReady> {
+export function runTake(job: TakeJob): Promise<TakeReady> {
   const w = fxWorker();
   if (!w) return Promise.resolve(processTake(job));
   const id = ++jobId;
   return new Promise<TakeReady>((ok, no) => {
-    waiting.set(id, { ok, no });
+    // a worker that loaded but never answers (a bundler or CSP quirk): the page takes over after the timeout
+    const timer = setTimeout(() => {
+      if (waiting.delete(id)) no(new Error('worker timeout'));
+    }, WORKER_TIMEOUT_MS);
+    waiting.set(id, {
+      ok: (r) => (clearTimeout(timer), ok(r)),
+      no: (e) => (clearTimeout(timer), no(e)),
+    });
     // the take is copied (it stays cached for the other voices)
     w.postMessage({ id, job: { ...job, x: job.x.slice() } });
   }).catch(() => processTake(job));
+}
+
+/** for tests: forget the worker (the next take creates or skips it again) */
+export function resetFxWorker(): void {
+  worker = undefined;
+  waiting.clear();
 }
 
 // --- little sounds made in code: the DJ scratch between people, the air horn and the crowd on a cheer ---------------
@@ -152,6 +183,44 @@ export function crowdBuffer(ctx: BaseAudioContext): AudioBuffer {
     return (a - b) * env * 2.2;
   });
 }
+
+/** a rising noise sweep into the drop, ~1.2 s (the fallback for the recorded riser) */
+export function riserBuffer(ctx: BaseAudioContext): AudioBuffer {
+  let a = 0;
+  return noiseBuf(ctx, 1.2, (t) => {
+    const k = Math.min(1, t / 1.2);
+    a += (0.02 + 0.5 * k * k) * ((Math.random() * 2 - 1) - a);
+    return a * k * k * 0.6;
+  });
+}
+
+/** a short bright ping (the fallback for the recorded sparkle) */
+export function sparkleBuffer(ctx: BaseAudioContext): AudioBuffer {
+  return noiseBuf(ctx, 0.35, (t) => Math.sin(2 * Math.PI * 1760 * t) * Math.exp(-t * 14) * 0.35 + Math.sin(2 * Math.PI * 2637 * t) * Math.exp(-t * 18) * 0.2);
+}
+
+const sfxCache = new Map<string, Promise<AudioBuffer | null>>();
+/** a sound from the table: every listed file that loads, else [the one made in code] */
+async function loadSfx(ctx: AudioContext, name: CypherSfx, made: (c: BaseAudioContext) => AudioBuffer): Promise<AudioBuffer[]> {
+  const got = await Promise.all(
+    CYPHER_SFX[name].map((src) => {
+      let p = sfxCache.get(src);
+      if (!p) {
+        p = fetch(src)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+          .then((b) => ctx.decodeAudioData(b))
+          .catch(() => null);
+        sfxCache.set(src, p);
+      }
+      return p;
+    }),
+  );
+  const ok = got.filter((b): b is AudioBuffer => !!b);
+  return ok.length ? ok : [made(ctx)];
+}
+
+/** a crowd for the end of a round when no recording loads: the code-made crowd, longer */
+const applauseMade = (c: BaseAudioContext) => crowdBuffer(c);
 
 const LOOKAHEAD_S = 2.5;
 const TICK_MS = 60;
@@ -208,6 +277,27 @@ async function loadBeat(ctx: AudioContext, mode: CypherMode): Promise<AudioBuffe
   return buf;
 }
 
+export interface EngineOptions {
+  roundEnd?: () => void;
+  /** manual: nobody is laid on their own; `enqueue` lays a singer on the next bar (the record race's pickups) */
+  manual?: boolean;
+  /**
+   * battle mode (client 2026-12-07, cypher 3): these two singers trade bars — one phrase each, on bar lines, back and
+   * forth (plan.ts planTrades); the round ends after the trades
+   */
+  battle?: [number, number];
+}
+
+interface Trade {
+  who: number;
+  phrase: number;
+}
+
+/** the beat's level a cut drops to (silence, with a whisper of the hats left so it is not dead air) */
+const CUT_LEVEL = 0.04;
+/** the intro's muffle: a low-pass this low until the drop */
+const INTRO_HZ = 420;
+
 export class CypherEngine {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
@@ -216,22 +306,31 @@ export class CypherEngine {
   private t0 = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   private ready = new Map<number, Ready | null>();
+  /** the beat's chain: source → intro filter → cut gain → duck gain → out */
   private beatGain: GainNode | null = null;
-  private fx: { scratch: AudioBuffer; horn: AudioBuffer; crowd: AudioBuffer } | null = null;
+  private cutGain: GainNode | null = null;
+  private filter: BiquadFilterNode | null = null;
+  private fx: Partial<Record<CypherSfx, AudioBuffer[]>> = {};
+  private fxTurn: Partial<Record<CypherSfx, number>> = {};
+  private lastAww = -Infinity;
   private turns: Scheduled[] = [];
   /** who goes next (index into singers) and when the next turn may start (beat time) */
   private queue: number[] = [];
+  private trades: Trade[] = [];
   private cursor = 0;
   private stopped = false;
   private failed = new Set<number>();
+  private total = 0;
+  private cuts: { from: number; to: number }[] = [];
+  private firstAt = 0;
+  private tapDest: MediaStreamAudioDestinationNode | null = null;
   /** each singer's voice for this round (the mode's pool, dealt at random; stable for the round) */
   readonly voices: VoicePreset[];
 
   constructor(
     readonly mode: CypherMode,
     readonly singers: CypherSinger[],
-    /** manual: nobody is laid on their own; `enqueue` lays a singer on the next bar (the record race's pickups) */
-    private readonly on: { roundEnd?: () => void; manual?: boolean } = {},
+    private readonly on: EngineOptions = {},
   ) {
     this.voices = dealVoices(mode, singers.length);
   }
@@ -242,15 +341,28 @@ export class CypherEngine {
     unlockAudio();
   }
 
-  /** load the beat and the first voices; resolves when it can start */
+  /** load the beat, the sounds and the first voices; resolves when it can start */
   async prepare(): Promise<boolean> {
     const ctx = audioCtx();
     if (!ctx) return false;
     this.ctx = ctx;
-    this.beatBuf = await loadBeat(ctx, this.mode);
-    // the first two singers before the start, the rest while the beat plays
-    await Promise.all(this.singers.slice(0, 2).map((_, i) => this.readyOf(i)));
-    for (let i = 2; i < this.singers.length; i++) void this.readyOf(i);
+    const [beat, scratch, horn, crowd, applause, shocked, aww, riser, sparkle] = await Promise.all([
+      loadBeat(ctx, this.mode),
+      loadSfx(ctx, 'scratch', scratchBuffer),
+      loadSfx(ctx, 'horn', hornBuffer),
+      loadSfx(ctx, 'crowd', crowdBuffer),
+      loadSfx(ctx, 'applause', applauseMade),
+      loadSfx(ctx, 'shocked', crowdBuffer),
+      loadSfx(ctx, 'aww', crowdBuffer),
+      loadSfx(ctx, 'riser', riserBuffer),
+      loadSfx(ctx, 'sparkle', sparkleBuffer),
+    ]);
+    this.beatBuf = beat;
+    this.fx = { scratch, horn, crowd, applause, shocked, aww, riser, sparkle };
+    // the first two singers before the start (both battlers), the rest while the beat plays
+    const first = this.on.battle ?? [0, 1];
+    await Promise.all(first.filter((i) => i < this.singers.length).map((i) => this.readyOf(i)));
+    if (!this.on.battle) for (let i = 0; i < this.singers.length; i++) if (!first.includes(i)) void this.readyOf(i);
     return !this.stopped;
   }
 
@@ -279,14 +391,19 @@ export class CypherEngine {
     const bar = barSeconds(this.mode.beat);
     // sped up to the mode's tempo, through the voice and cut into phrases — in the worker (no stutter on the page)
     const done = await runTake({ x, sr, preset, rootHz: rootHz(this.mode.beat.key.root), scale: SCALES[this.mode.beat.key.scale], speed: this.mode.speed, maxPhraseS: bar * 1.05 });
-    const r: Ready = { stereo: [done.L, done.R], phrases: done.phrases };
+    const r: Ready = { stereo: [done.L, done.R], phrases: done.phrases, voiced: done.voiced, curves: done.curves };
     fxCache.set(key, r);
     if (fxCache.size > 48) fxCache.delete(fxCache.keys().next().value!);
     this.ready.set(i, r);
     return r;
   }
 
-  /** start the beat now (the first voice comes in after the intro) */
+  /** each singer's caption material: the voiced seconds of their phrases (null until their voice is made) */
+  voicedOf(who: number): number[] | null {
+    return this.ready.get(who)?.voiced ?? null;
+  }
+
+  /** start the beat now (the first voice comes in on the drop) */
   start(order?: number[]): void {
     const ctx = this.ctx;
     if (!ctx || !this.beatBuf || this.stopped) return;
@@ -301,15 +418,39 @@ export class CypherEngine {
     src.loop = true;
     src.loopStart = loop.from;
     src.loopEnd = Math.min(this.beatBuf.duration, loop.to);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.value = 0.9;
+    const cut = ctx.createGain();
     const g = ctx.createGain();
     g.gain.value = this.beatLevel();
-    src.connect(g).connect(out);
+    src.connect(filter).connect(cut).connect(g).connect(out);
+    this.filter = filter;
+    this.cutGain = cut;
     this.beatGain = g;
-    this.fx = { scratch: scratchBuffer(ctx), horn: hornBuffer(ctx), crowd: crowdBuffer(ctx) };
     this.t0 = ctx.currentTime + 0.12;
+    // the drop (client: もっとワクワク): muffled from the start, wide open on the first voice's bar line, a riser into it
+    const { firstAt } = introOf(this.mode.beat);
+    this.firstAt = firstAt;
+    filter.frequency.setValueAtTime(INTRO_HZ, ctx.currentTime);
+    filter.frequency.setValueAtTime(INTRO_HZ, this.t0 + Math.max(0, firstAt - 0.06));
+    filter.frequency.exponentialRampToValueAtTime(20000, this.t0 + firstAt);
+    const riser = this.pick('riser');
+    if (riser && firstAt > 0.6) this.shot(riser, this.t0 + firstAt - Math.min(riser.duration, firstAt - 0.1), 0.55);
+    this.shot(this.pick('horn'), this.t0 + firstAt, 0.45);
     src.start(this.t0);
     this.beatSrc = src;
-    this.queue = order ?? this.singers.map((_, i) => i);
+    if (this.on.battle) {
+      const [a, b] = this.on.battle;
+      const ra = this.ready.get(a);
+      const rb = this.ready.get(b);
+      this.trades = planTrades(ra?.phrases.length ?? 0, rb?.phrases.length ?? 0).map((x) => ({ who: x.side === 0 ? a : b, phrase: x.phrase }));
+      this.total = this.trades.length;
+      this.queue = [];
+    } else {
+      this.queue = (order ?? this.singers.map((_, i) => i)).filter((i) => i < this.singers.length);
+      this.total = this.on.manual ? 0 : this.queue.length;
+    }
     // the first kororin on the first bar line the beat allows (the client's rapper beat: its drop at 4.08 s)
     this.cursor = downbeatOf(this.mode.beat);
     this.timer = setInterval(() => this.tick(), TICK_MS);
@@ -328,26 +469,48 @@ export class CypherEngine {
     const ctx = this.ctx;
     if (!ctx || this.stopped) return;
     const t = ctx.currentTime - this.t0;
+    if (this.on.battle) this.tickBattle(t);
     // lay the next people while the last laid turn ends within the look-ahead
-    while (this.queue.length) {
-      const lastEnd = this.turns.length ? this.turns[this.turns.length - 1].end : -Infinity;
-      const from = Math.max(this.cursor, t + 0.2);
-      if (lastEnd > t + LOOKAHEAD_S) break;
-      const who = this.queue[0];
-      const r = this.ready.get(who);
-      if (r === undefined) {
-        // still being made: try again next tick (the beat goes on, the bar it starts on moves along)
-        void this.readyOf(who);
-        break;
+    else
+      while (this.queue.length) {
+        const lastEnd = this.turns.length ? this.turns[this.turns.length - 1].end : -Infinity;
+        const from = Math.max(this.cursor, t + 0.2);
+        if (lastEnd > t + LOOKAHEAD_S) break;
+        const who = this.queue[0];
+        const r = this.ready.get(who);
+        if (r === undefined) {
+          // still being made: try again next tick (the beat goes on, the bar it starts on moves along)
+          void this.readyOf(who);
+          break;
+        }
+        this.queue.shift();
+        if (!r || !r.phrases.length) continue;
+        // the last of 3+ people: a bar of the beat cut out before them, then the beat crashes back in with their voice
+        const last = !this.on.manual && !this.queue.length && this.turns.length >= 2;
+        this.lay(who, r, from, r.phrases.map((_, k) => k), last ? 'cut' : undefined);
       }
-      this.queue.shift();
-      if (!r || !r.phrases.length) continue;
-      this.lay(who, r, from);
-    }
     const last = this.turns[this.turns.length - 1];
-    if (!this.queue.length && (!last || t > last.end + barSeconds(this.mode.beat))) {
+    const empty = this.on.battle ? !this.trades.length : !this.queue.length;
+    if (empty && (!last || t > last.end + barSeconds(this.mode.beat))) {
       this.clearTimer();
       if (!this.on.manual) this.on.roundEnd?.();
+    }
+  }
+
+  /** battle: the next trade, one phrase on the next bar line, while the last one ends within the look-ahead */
+  private tickBattle(t: number): void {
+    while (this.trades.length) {
+      const lastEnd = this.turns.length ? this.turns[this.turns.length - 1].end : -Infinity;
+      if (lastEnd > t + LOOKAHEAD_S) break;
+      const next = this.trades[0];
+      const r = this.ready.get(next.who);
+      if (r === undefined) {
+        void this.readyOf(next.who);
+        break;
+      }
+      this.trades.shift();
+      if (!r || !r.phrases[next.phrase]) continue;
+      this.lay(next.who, r, Math.max(this.cursor, t + 0.2), [next.phrase], 'bar');
     }
   }
 
@@ -355,32 +518,80 @@ export class CypherEngine {
     return Math.pow(10, (this.mode.beat.gainDb + (duck ? this.mode.duckDb : 0)) / 20);
   }
 
-  /** a one-shot sound on the clock (scratch / horn / crowd) */
-  private shot(buf: AudioBuffer | undefined, at: number, gain = 1): void {
+  /** a one-shot sound on the clock (scratch / horn / crowd / riser / sparkle) */
+  private shot(buf: AudioBuffer | undefined, at: number, gain = 1, rate = 1): void {
     const ctx = this.ctx;
     if (!ctx || !buf || !this.out) return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
+    src.playbackRate.value = rate;
     const g = ctx.createGain();
     g.gain.value = gain;
     src.connect(g).connect(this.out);
     src.start(Math.max(ctx.currentTime, at));
   }
 
-  /** a cheer tap: the air horn and the crowd, right now */
-  cheer(): void {
-    const ctx = this.ctx;
-    if (!ctx || this.stopped) return;
-    this.shot(this.fx?.horn, ctx.currentTime + 0.01, 0.7);
-    this.shot(this.fx?.crowd, ctx.currentTime + 0.05, 0.8);
+  /** the next variant of a sound (the two air horns alternate, the crowds take turns) */
+  private pick(name: CypherSfx): AudioBuffer | undefined {
+    const list = this.fx[name];
+    if (!list?.length) return undefined;
+    const k = this.fxTurn[name] ?? Math.floor(Math.random() * list.length);
+    this.fxTurn[name] = (k + 1) % list.length;
+    return list[k % list.length];
   }
 
-  private lay(who: number, r: Ready, from: number): void {
+  /**
+   * a cheer tap: an air horn and the crowd, right now. A streak (client 2026-12-07: 「応援が続くとどんどん」) piles
+   * them up — from 3 in a row the other horn on top, from 5 a third blast and a louder crowd, a sparkle on 3, 5 and 8.
+   */
+  cheer(streak = 1): void {
+    const ctx = this.ctx;
+    if (!ctx || this.stopped) return;
+    const now = ctx.currentTime;
+    this.shot(this.pick('horn'), now + 0.01, 0.62);
+    if (streak >= 3) this.shot(this.pick('horn'), now + 0.12, 0.45);
+    if (streak >= 5) this.shot(this.pick('horn'), now + 0.26, 0.4);
+    this.shot(this.pick('crowd'), now + 0.05, Math.min(1.1, 0.6 + streak * 0.08));
+    if (streak === 3 || streak === 5 || streak === 8) this.shot(this.pick('sparkle'), now + 0.02, 0.6);
+  }
+
+  /** the end of a round: the crowd cheers and claps */
+  applause(): void {
+    const ctx = this.ctx;
+    if (!ctx || this.stopped) return;
+    this.shot(this.pick('applause'), ctx.currentTime + 0.02, 0.85);
+    this.shot(this.pick('horn'), ctx.currentTime + 0.05, 0.5);
+  }
+
+  private lay(who: number, r: Ready, from: number, idx: number[], entry?: 'cut' | 'bar'): void {
     const ctx = this.ctx!;
     const first = !this.turns.length;
-    const { placed, end } = placePerson(r.phrases, this.mode.beat, from, { entry: first ? 'bar' : 'beat', phraseStep: this.mode.phraseStep });
-    // the DJ hands over: a scratch just before the next person comes in (not before the first)
-    if (!first && placed.length) this.shot(this.fx?.scratch, this.t0 + placed[0].at - 0.3, 0.55);
+    const phrases = idx.map((k) => r.phrases[k]);
+    let start = from;
+    if (entry === 'cut') {
+      // the beat drops out from just after the last person until the bar line this one comes in on
+      const prevEnd = this.turns[this.turns.length - 1].end;
+      const { at, cut } = lastEntry(prevEnd, this.mode.beat);
+      start = at;
+      this.cuts.push(cut);
+      const cg = this.cutGain;
+      if (cg) {
+        cg.gain.setTargetAtTime(CUT_LEVEL, this.t0 + cut.from, 0.03);
+        cg.gain.setValueAtTime(CUT_LEVEL, this.t0 + cut.to - 0.01);
+        cg.gain.linearRampToValueAtTime(1, this.t0 + cut.to);
+      }
+      // the crowd gasps as the beat drops out, a riser through the silence, the horn as the beat crashes back in
+      this.shot(this.pick('shocked'), this.t0 + cut.from + 0.05, 0.8);
+      const riser = this.pick('riser');
+      if (riser) this.shot(riser, this.t0 + Math.max(cut.from, cut.to - riser.duration), 0.5);
+      this.shot(this.pick('horn'), this.t0 + cut.to, 0.5);
+    }
+    const { placed, end } = placePerson(phrases, this.mode.beat, start, {
+      entry: first || entry ? 'bar' : 'beat',
+      phraseStep: this.mode.phraseStep,
+    });
+    // the DJ hands over: a scratch just before the next person comes in (not before the first, not into a cut)
+    if (!first && entry !== 'cut' && placed.length) this.shot(this.pick('scratch'), this.t0 + placed[0].at - 0.3, 0.55);
     // the beat dips under the voice (the words on top), back up after
     const bg = this.beatGain;
     if (bg && placed.length) {
@@ -418,8 +629,8 @@ export class CypherEngine {
       src.start(this.t0 + p.at);
       sources.push(src);
     });
-    this.turns.push({ who, placed, start: placed[0]?.at ?? from, end, sources });
-    // the next person on the beat after this one finished (client: no long gaps between people)
+    this.turns.push({ who, placed, idx, start: placed[0]?.at ?? start, end, sources });
+    // the next person on the beat after this one finished (client: no long gaps between people); battle: the next bar
     this.cursor = handoffFrom(end, this.mode.beat);
   }
 
@@ -440,10 +651,16 @@ export class CypherEngine {
     void this.readyOf(who);
   }
 
-  /** jump to a singer now: what was laid ahead is cancelled, they come in on the next bar */
+  /** jump to a singer now: what was laid ahead is cancelled, they come in on the next beat (not in battle mode) */
   jumpTo(who: number): void {
-    if (!this.ctx || this.stopped) return;
+    if (!this.ctx || this.stopped || this.on.battle) return;
     const t = this.ctx.currentTime - this.t0;
+    // someone cut off mid-turn: a playful "aww" from the crowd (at most once in 20 s, so it stays a joke)
+    const cutOff = this.turns.some((x) => x.start <= t && x.end > t + 0.5 && x.who !== who);
+    if (cutOff && this.ctx.currentTime - this.lastAww > 20) {
+      this.lastAww = this.ctx.currentTime;
+      this.shot(this.pick('aww'), this.ctx.currentTime + 0.02, 0.55);
+    }
     for (const turn of this.turns) {
       if (turn.end <= t) continue;
       for (const s of turn.sources) {
@@ -456,13 +673,23 @@ export class CypherEngine {
       turn.end = Math.min(turn.end, t);
     }
     this.turns = this.turns.filter((x) => x.start <= t);
-    if (this.beatGain && this.ctx) {
-      this.beatGain.gain.cancelScheduledValues(this.ctx.currentTime);
-      this.beatGain.gain.setTargetAtTime(this.beatLevel(false), this.ctx.currentTime, 0.05);
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      if (this.beatGain) {
+        this.beatGain.gain.cancelScheduledValues(now);
+        this.beatGain.gain.setTargetAtTime(this.beatLevel(false), now, 0.05);
+      }
+      // a cut laid ahead is called off too
+      if (this.cutGain) {
+        this.cutGain.gain.cancelScheduledValues(now);
+        this.cutGain.gain.setTargetAtTime(1, now, 0.03);
+      }
+      this.cuts = this.cuts.filter((c) => c.from <= t);
     }
     const rest = this.singers.map((_, i) => i).filter((i) => i !== who);
     const k = rest.findIndex((i) => i > who);
     this.queue = [who, ...(k < 0 ? rest : [...rest.slice(k), ...rest.slice(0, k)])].filter((i) => !this.failed.has(i));
+    this.total = this.turns.length + this.queue.length;
     this.cursor = t + 0.05;
     if (!this.timer) this.timer = setInterval(() => this.tick(), TICK_MS);
     this.tick();
@@ -481,18 +708,54 @@ export class CypherEngine {
     const beat = Math.floor(g / b1);
     let phrase = 0;
     if (turn) for (let i = 0; i < turn.placed.length; i++) if (t >= turn.placed[i].at - 0.05) phrase = i;
+    let said = 0;
+    let phraseIdx = 0;
+    if (turn && turn.placed[phrase]) {
+      const p = turn.placed[phrase];
+      phraseIdx = turn.idx[phrase] ?? phrase;
+      const len = Math.max(0.05, (p.to - p.from) * p.stretch);
+      said = saidAt(this.ready.get(turn.who)?.curves[phraseIdx], (t - p.at) / len);
+    }
+    const toFirst = this.firstAt - t;
+    // 3 · 2 · 1 on the last three beats before the drop
+    const count = toFirst > 0 && toFirst <= 3 * b1 + 0.02 ? Math.min(3, Math.ceil(toFirst / b1 - 1e-6)) : 0;
+    const turnsDone = this.turns.filter((x) => x.start <= t).length;
     return {
       phrase,
       phrases: turn ? turn.placed.length : 0,
+      phraseIdx,
+      said,
+      count,
+      cut: this.cuts.some((c) => t >= c.from && t < c.to),
+      turnsDone,
+      turnsTotal: Math.max(this.total, turnsDone),
       t,
       beatPhase: t < 0 ? 0 : pos(g, b1),
       barPhase: t < 0 ? 0 : pos(g, bar),
       beat,
       bar: Math.floor(g / bar),
       active: turn ? turn.who : -1,
-      next: ahead ? ahead.who : (this.queue[0] ?? -1),
-      done: !this.queue.length && !ahead && !turn && this.turns.length > 0,
+      next: ahead ? ahead.who : this.on.battle ? (this.trades[0]?.who ?? -1) : (this.queue[0] ?? -1),
+      done: (this.on.battle ? !this.trades.length : !this.queue.length) && !ahead && !turn && this.turns.length > 0,
     };
+  }
+
+  /**
+   * the mix as a MediaStream (the 15-second clip recorder, client 2026-12-07): everything the cypher plays — beat,
+   * voices and sounds — also goes to this stream. Nothing leaves the phone.
+   */
+  captureStream(): MediaStream | null {
+    const ctx = this.ctx;
+    if (!ctx || !this.out) return null;
+    if (!this.tapDest) {
+      try {
+        this.tapDest = ctx.createMediaStreamDestination();
+        this.out.connect(this.tapDest);
+      } catch {
+        return null;
+      }
+    }
+    return this.tapDest.stream;
   }
 
   setMuted(m: boolean): void {

@@ -152,14 +152,143 @@ export const handoffFrom = (end: number, beat: CypherBeat) => end + beatSeconds(
  * A whole round: everyone in order — the first on the bar line at or after `startAt` (the beat's drop), each next one
  * on the beat after the last one finished (half a beat of breath). `phraseStep` as in Grid.
  */
-export function planRound(takes: Phrase[][], beat: CypherBeat, startAt: number, o: { phraseStep?: number } = {}): Turn[] {
-  const turns: Turn[] = [];
+export type Round = Turn[] & { cut?: { from: number; to: number } };
+
+export function planRound(takes: Phrase[][], beat: CypherBeat, startAt: number, o: { phraseStep?: number; cutBeforeLast?: boolean } = {}): Round {
+  const turns: Round = [];
   let t = startAt;
-  takes.forEach((phrases, who) => {
-    if (!phrases.length) return;
+  const live = takes.map((p, who) => ({ p, who })).filter((x) => x.p.length);
+  live.forEach(({ p: phrases, who }, k) => {
+    // the beat cut before the last person (3+ people): they come in on a bar line after up to a bar of silence
+    if (o.cutBeforeLast && k === live.length - 1 && turns.length >= 2) {
+      const { at, cut } = lastEntry(turns[turns.length - 1].end, beat);
+      const { placed, end } = placePerson(phrases, beat, at, { entry: 'bar', phraseStep: o.phraseStep });
+      turns.push({ who, placed, start: placed[0].at, end });
+      turns.cut = cut;
+      return;
+    }
     const { placed, end } = placePerson(phrases, beat, t, { entry: turns.length ? 'beat' : 'bar', phraseStep: o.phraseStep });
     turns.push({ who, placed, start: placed[0].at, end });
     t = handoffFrom(end, beat);
   });
   return turns;
+}
+
+// --- client 2026-12-07 (cypher 3): the drop, the beat cut before the last person, battle trades, captions -----------
+
+/**
+ * The intro's drop: the beat plays filtered (muffled) from its start until the first voice, then opens all at once on
+ * that bar line; the last 3 beats before it count down 3·2·1 on the screen. `firstAt` is the first bar line a voice
+ * may start on (the client's rapper beat: its drop at 4.08 s; a placeholder: after its one intro bar).
+ */
+export function introOf(beat: CypherBeat): { firstAt: number; countFrom: number } {
+  const firstAt = downbeatOf(beat);
+  return { firstAt, countFrom: Math.max(0, firstAt - 3 * beatSeconds(beat)) };
+}
+
+/**
+ * The last person's entry with the beat cut: they come in on a bar line, and the beat drops out from just after the
+ * person before them finished until that bar line — at most one bar, at least a beat (a bar line closer than a beat
+ * moves one bar on).
+ */
+export function lastEntry(prevEnd: number, beat: CypherBeat): { at: number; cut: { from: number; to: number } } {
+  const bar = barSeconds(beat);
+  const b1 = beatSeconds(beat);
+  let at = nextGrid(handoffFrom(prevEnd, beat), bar, downbeatOf(beat));
+  if (at - prevEnd < b1) at += bar;
+  return { at, cut: { from: Math.max(prevEnd + 0.1, at - bar), to: at } };
+}
+
+/**
+ * Battle mode: two people trade bars — A's phrase, B's phrase, A's next, … — each side cycling through its own phrases,
+ * twice the longer side's phrases (at least 4 trades, at most `max`).
+ */
+export function planTrades(a: number, b: number, max = 8): { side: 0 | 1; phrase: number }[] {
+  if (!a || !b) return [];
+  const n = Math.min(max, 2 * Math.max(a, b, 2));
+  return Array.from({ length: n }, (_, k) => {
+    const side = (k % 2) as 0 | 1;
+    const turn = Math.floor(k / 2);
+    return { side, phrase: turn % (side === 0 ? a : b) };
+  });
+}
+
+/**
+ * Captions that follow the voice (client 2026-12-07: not cut by text length): the post's words are shared out over the
+ * take's phrases by how long each phrase actually SOUNDS (its voiced seconds); each cut moves to a natural break
+ * (、。！？ or a space) when one is near.
+ */
+export function splitWords(words: string, voiced: number[]): string[] {
+  const w = words.trim();
+  const n = voiced.length;
+  if (!n) return [];
+  if (!w || n === 1) return [w, ...Array<string>(n - 1).fill('')];
+  const total = voiced.reduce((s, v) => s + Math.max(0, v), 0);
+  const chars = Array.from(w);
+  const N = chars.length;
+  const breakAfter = (i: number) => i > 0 && i < N && /[。！？!?、,，\s]/.test(chars[i - 1]);
+  const cuts: number[] = [];
+  let acc = 0;
+  for (let k = 0; k < n - 1; k++) {
+    acc += total > 0 ? Math.max(0, voiced[k]) / total : 1 / n;
+    const target = Math.round(acc * N);
+    const reach = Math.max(1, Math.round((N / n) * 0.3));
+    let best = target;
+    for (let d = 0; d <= reach; d++) {
+      if (breakAfter(target + d)) {
+        best = target + d;
+        break;
+      }
+      if (breakAfter(target - d)) {
+        best = target - d;
+        break;
+      }
+    }
+    const prev = cuts[cuts.length - 1] ?? 0;
+    cuts.push(Math.min(N, Math.max(prev, best)));
+  }
+  const out: string[] = [];
+  let from = 0;
+  for (const c of [...cuts, N]) {
+    out.push(chars.slice(from, c).join('').trim());
+    from = c;
+  }
+  return out;
+}
+
+/** how many steps a phrase's "words said so far" curve keeps */
+export const CURVE_POINTS = 16;
+
+/**
+ * A phrase's voiced seconds and its "words said" curve: CURVE_POINTS + 1 values from 0 to 1 — the share of the
+ * phrase's voiced frames heard by each equal step of its length (energy-based: a pause inside a phrase holds the
+ * caption still, a fast run moves it on quickly).
+ */
+export function voicedCurve(env: Float32Array, hopS: number, p: Phrase): { voiced: number; curve: number[] } {
+  let top = 0;
+  for (const v of env) top = Math.max(top, v);
+  const a = Math.max(0, Math.floor(p.from / hopS));
+  const b = Math.min(env.length, Math.ceil(p.to / hopS));
+  const on: number[] = [];
+  for (let f = a; f < b; f++) on.push(top > 0 && env[f] > top * 0.08 ? 1 : 0);
+  const sum = on.reduce((s, v) => s + v, 0);
+  const curve: number[] = [0];
+  for (let k = 1; k <= CURVE_POINTS; k++) {
+    const upto = Math.round((k / CURVE_POINTS) * on.length);
+    let s = 0;
+    for (let f = 0; f < upto; f++) s += on[f];
+    curve.push(sum ? s / sum : k / CURVE_POINTS);
+  }
+  return { voiced: sum * hopS, curve };
+}
+
+/** the share of a phrase's words heard at u (0..1 of its length), from its curve */
+export function saidAt(curve: number[] | undefined, u: number): number {
+  const x0 = Math.max(0, Math.min(1, u));
+  if (!curve?.length) return x0;
+  const x = x0 * (curve.length - 1);
+  const i = Math.floor(x);
+  const f = x - i;
+  const at = (k: number) => curve[Math.min(curve.length - 1, k)];
+  return at(i) * (1 - f) + at(i + 1) * f;
 }

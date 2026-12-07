@@ -6,6 +6,8 @@ import { createPortal } from 'react-dom';
 import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
 import { CYPHER_MODES, type CypherMode } from '@/lib/player/cypher/modes';
 import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
+import { splitWords } from '@/lib/player/cypher/plan';
+import { canRecordClip, clipName, nextStreak, orderByCheers, recordClip, saveClip, shareClip, CLIP_SECONDS } from '@/lib/player/cypher/clip';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
@@ -31,7 +33,17 @@ export interface CypherPerson {
   works: HomeWork[];
 }
 
-type Phase = 'pick' | 'load' | 'play' | 'end';
+type Phase = 'pick' | 'duel' | 'load' | 'play' | 'end';
+type Kind = 'ring' | 'race' | 'battle';
+
+interface Confetto {
+  id: number;
+  x: number;
+  hue: number;
+  delay: number;
+  spin: number;
+  size: number;
+}
 
 const voiceOfPerson = (p: CypherPerson) => p.works.find((w) => w.url && !w.url.startsWith('tts:')) ?? null;
 const wordsOf = (w: HomeWork | null) => (w?.text || w?.title || '').trim();
@@ -42,9 +54,28 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const [mode, setMode] = useState<CypherMode>(CYPHER_MODES[0]);
   const [st, setSt] = useState<CypherState | null>(null);
   // client 2026-12-07: 「レース」 next to the ring — the record race (RaceView) with the same beats and voices
-  const [kind, setKind] = useState<'ring' | 'race'>('ring');
+  const [kind, setKind] = useState<Kind>('ring');
   const [race, setRace] = useState<CypherMode | null>(null);
   const engine = useRef<CypherEngine | null>(null);
+  // battle mode: the two picked kororins (indices into singers)
+  const [duel, setDuel] = useState<number[]>([]);
+  const [battle, setBattle] = useState<[number, number] | null>(null);
+  // cheers this round, per singer (the next round goes most-cheered first; a battle's winner)
+  const cheers = useRef<Record<number, number>>({});
+  const order = useRef<number[] | null>(null);
+  const streak = useRef<{ at: number; n: number } | null>(null);
+  const [streakN, setStreakN] = useState(0);
+  const [confetti, setConfetti] = useState<Confetto[]>([]);
+  const confettiId = useRef(0);
+  // the ring turns, faster as the round goes on (degrees, kept across frames)
+  const [spin, setSpin] = useState(0);
+  // the 15-second clip: recording (seconds left) / done (the file) / off
+  const [rec, setRec] = useState<{ left: number } | null>(null);
+  const [clip, setClip] = useState<{ blob: Blob; url: string } | null>(null);
+  const recRun = useRef<{ stop: () => void } | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const imgs = useRef(new Map<string, HTMLImageElement>());
+  const recordable = useMemo(() => (typeof window !== 'undefined' ? canRecordClip() : false), []);
   // the mode's own background once a groove is picked (ラッパー: the hip-hop night on Saturn), else the room
   const back = phase !== 'pick' && mode.background ? mode.background : picture ?? null;
   const wide = useWideStage(back, 1001);
@@ -75,19 +106,25 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   useEffect(() => (phase === 'play' || phase === 'load' ? holdMusic(0) : undefined), [phase]);
   useEffect(() => () => engine.current?.stop(), []);
 
-  // follow the beat on the screen
+  // follow the beat on the screen; the ring turns a little faster with every turn of the round
   useEffect(() => {
     if (phase !== 'play') return;
     let raf = 0;
     let lastBeat = -1;
+    let last = performance.now();
     const loop = () => {
       const e = engine.current;
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
       if (e) {
         const s = e.state();
-        if (s.beat !== lastBeat) {
+        const progress = s.turnsTotal ? s.turnsDone / s.turnsTotal : 0;
+        setSpin((a) => (a + dt * (5 + 40 * progress)) % 360);
+        if (s.beat !== lastBeat || s.count) {
           lastBeat = s.beat;
           setSt(s);
-        } else setSt((p) => (p && p.active === s.active && Math.abs(p.beatPhase - s.beatPhase) < 0.08 ? p : s));
+        } else setSt((p) => (p && p.active === s.active && p.cut === s.cut && Math.abs(p.beatPhase - s.beatPhase) < 0.08 && Math.abs(p.said - s.said) < 0.04 ? p : s));
       }
       raf = requestAnimationFrame(loop);
     };
@@ -95,22 +132,62 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
     return () => cancelAnimationFrame(raf);
   }, [phase]);
 
-  const begin = (m: CypherMode, from?: number) => {
+  // the pictures the clip draws (same-origin cast art; a member's picture that refuses CORS is simply left out)
+  useEffect(() => {
+    if (!recordable) return;
+    const want = [mode.background, picture, ...singers.flatMap((p) => [p.figure, p.chibi])].filter((x): x is string => !!x);
+    for (const src of want) {
+      if (imgs.current.has(src)) continue;
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.decoding = 'async';
+      im.src = src;
+      imgs.current.set(src, im);
+    }
+  }, [recordable, mode.background, picture, singers]);
+  useEffect(() => () => {
+    recRun.current?.stop();
+    if (clip) URL.revokeObjectURL(clip.url);
+  }, [clip]);
+
+  const begin = (m: CypherMode, o: { again?: boolean; pair?: [number, number] } = {}) => {
     // inside the tap: open the sound (iPhone)
     CypherEngine.unlock();
-    if (kind === 'race' && from == null) {
+    if (kind === 'race' && !o.again) {
       setMode(m);
       setRace(m);
+      return;
+    }
+    // battle: pick the two first (the mode is kept for after the pick)
+    const pair = o.pair ?? (kind === 'battle' ? battle : null);
+    if (kind === 'battle' && !pair) {
+      setMode(m);
+      setDuel([]);
+      setPhase('duel');
       return;
     }
     engine.current?.stop();
     setMode(m);
     setPhase('load');
     setSt(null);
+    setStreakN(0);
+    streak.current = null;
+    // the next round: the most cheered go first (client: 応援が多い人から順番に)
+    const prev = order.current ?? singers.map((_, i) => i);
+    const nextOrder = o.again && !pair ? orderByCheers(singers.length, cheers.current, prev) : singers.map((_, i) => i);
+    order.current = nextOrder;
+    cheers.current = {};
     const e = new CypherEngine(
       m,
       singers.map((p) => ({ id: p.id, name: p.name, url: voiceOfPerson(p)?.url ?? null })),
-      { roundEnd: () => setPhase((p) => (p === 'play' ? 'end' : p)) },
+      {
+        // the crowd cheers and claps when the round is over
+        roundEnd: () => {
+          engine.current?.applause();
+          setPhase((p) => (p === 'play' ? 'end' : p));
+        },
+        battle: pair ?? undefined,
+      },
     );
     engine.current = e;
     void e.prepare().then((ok) => {
@@ -119,10 +196,77 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
         setPhase('pick');
         return;
       }
-      const order = singers.map((_, i) => i);
-      e.start(from != null ? [...order.slice(from), ...order.slice(0, from)] : order);
+      e.start(nextOrder);
       setPhase('play');
     });
+  };
+
+  // a cheer: the air horn and the crowd; a streak piles them up and throws confetti (client: もっとエンタメ)
+  const cheer = () => {
+    const e = engine.current;
+    if (!e || phase !== 'play') return;
+    const s = nextStreak(streak.current, performance.now());
+    streak.current = s;
+    setStreakN(s.n);
+    e.cheer(s.n);
+    const on = e.state().active;
+    if (on >= 0) cheers.current[on] = (cheers.current[on] ?? 0) + 1;
+    const n = Math.min(30, 6 + s.n * 4);
+    const add: Confetto[] = Array.from({ length: n }, () => ({
+      id: ++confettiId.current,
+      x: Math.random() * 100,
+      hue: Math.floor(Math.random() * 360),
+      delay: Math.random() * 0.25,
+      spin: (Math.random() * 2 - 1) * 720,
+      size: 6 + Math.random() * 8,
+    }));
+    setConfetti((c) => [...c, ...add].slice(-140));
+    const ids = new Set(add.map((x) => x.id));
+    setTimeout(() => setConfetti((c) => c.filter((x) => !ids.has(x.id))), 2200);
+    buzz('tap');
+  };
+
+  // the 15-second clip (drawn again on a canvas + the cypher's own mix; saved / shared on the phone, never uploaded)
+  const startClip = () => {
+    const e = engine.current;
+    const cv = canvasRef.current;
+    if (!e || !cv || rec) return;
+    const run = recordClip({
+      canvas: cv,
+      audio: e.captureStream(),
+      seconds: CLIP_SECONDS,
+      onTick: (left) => setRec((r) => (r && Math.ceil(r.left) === Math.ceil(left) ? r : { left })),
+      draw: (g2, w, h) => drawClip(g2, w, h, {
+        mode,
+        st: e.state(),
+        singers,
+        spin: spinRef.current,
+        img: (src) => {
+          const im = src ? imgs.current.get(src) : undefined;
+          return im && im.complete && im.naturalWidth ? im : null;
+        },
+        caption: captionNow(e, e.state()),
+        back: mode.background ?? picture ?? null,
+      }),
+    });
+    recRun.current = run;
+    setRec({ left: CLIP_SECONDS });
+    void run.done.then((blob) => {
+      recRun.current = null;
+      setRec(null);
+      if (blob) setClip({ blob, url: URL.createObjectURL(blob) });
+    });
+  };
+  const spinRef = useRef(0);
+  spinRef.current = spin;
+
+  /** the caption now: the post's words shared out over the take's phrases by how long each sounds */
+  const captionNow = (e: CypherEngine, s: CypherState): { text: string; said: number } => {
+    if (s.active < 0) return { text: '', said: 0 };
+    const words = wordsOf(voiceOfPerson(singers[s.active]));
+    const voiced = e.voicedOf(s.active);
+    if (!voiced?.length) return { text: captionOf(words, s.phrase, s.phrases || 1), said: s.said };
+    return { text: splitWords(words, voiced)[s.phraseIdx] ?? '', said: s.said };
   };
 
   const leave = () => {
@@ -140,14 +284,11 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   };
   const g = useGestures(
     {
-      onClose: () => (phase === 'pick' ? leave() : phase === 'play' || phase === 'end' ? (engine.current?.stop(), setPhase('pick')) : undefined),
+      onClose: () => (phase === 'pick' ? leave() : phase === 'duel' ? setPhase('pick') : phase === 'play' || phase === 'end' ? (recRun.current?.stop(), engine.current?.stop(), setPhase('pick')) : undefined),
       onNext: () => pass(1),
       onPrev: () => pass(-1),
-      // a cheer: the air horn and the crowd (client: もっとエンタメ)
-      onCheer: () => {
-        engine.current?.cheer();
-        buzz('tap');
-      },
+      // a cheer: the air horn and the crowd, piling up on a streak (client: もっとエンタメ)
+      onCheer: cheer,
     },
     {},
   );
@@ -158,8 +299,17 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const active = st?.active ?? -1;
   const next = st?.next ?? -1;
   const onMic = active >= 0 ? singers[active] : null;
-  const caption = onMic ? captionOf(wordsOf(voiceOfPerson(onMic)), st?.phrase ?? 0, st?.phrases ?? 1) : '';
+  const cap = engine.current && st ? captionNow(engine.current, st) : { text: '', said: 0 };
+  const capChars = Array.from(cap.text);
+  const capSaid = Math.round(cap.said * capChars.length);
   const beatPulse = st ? Math.pow(1 - st.beatPhase, 3) : 0;
+  const winner = (() => {
+    if (!battle) return null;
+    const [a, b] = battle;
+    const ca = cheers.current[a] ?? 0;
+    const cb = cheers.current[b] ?? 0;
+    return ca === cb ? null : ca > cb ? a : b;
+  })();
 
   return createPortal(
     <div
@@ -199,14 +349,17 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
             <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/75">どのビートで回す？</div>
           </div>
           <div className="flex rounded-full border border-white/25 bg-black/35 p-1" role="tablist" data-testid="cypher-kind">
-            {([['ring', 'サイファー'], ['race', 'レース']] as const).map(([k, label]) => (
+            {([['ring', 'サイファー'], ['battle', 'バトル'], ['race', 'レース']] as const).filter(([k]) => k !== 'battle' || ring >= 2).map(([k, label]) => (
               <button
                 key={k}
                 type="button"
                 role="tab"
                 aria-selected={kind === k}
-                onClick={() => setKind(k)}
-                className="min-h-[40px] min-w-[120px] rounded-full px-4 text-sm font-black tracking-wider transition-colors"
+                onClick={() => {
+                  setKind(k);
+                  setBattle(null);
+                }}
+                className="min-h-[40px] min-w-[96px] rounded-full px-4 text-sm font-black tracking-wider transition-colors"
                 style={kind === k ? { background: mode.colour, color: '#1a0c24' } : { color: 'rgba(255,255,255,.8)' }}
                 data-testid={`cypher-kind-${k}`}
               >
@@ -231,7 +384,54 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
               </button>
             ))}
           </div>
-          <div className="text-[12px] text-white/60">{kind === 'race' ? 'レコードのコースを走って、コロリンにぶつかるとマイクが回るよ' : `${ring}人のコロリンが順番にマイクを回すよ`}</div>
+          <div className="text-[12px] text-white/60">
+            {kind === 'race' ? 'レコードのコースを走って、コロリンにぶつかるとマイクが回るよ' : kind === 'battle' ? 'ふたりを選んで、交互にラップで勝負。応援が多いほうの勝ち！' : `${ring}人のコロリンが順番にマイクを回すよ`}
+          </div>
+        </div>
+      )}
+
+      {phase === 'duel' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4" data-testid="cypher-duel">
+          <div className="text-center" style={{ fontFamily: MAGIC_SERIF }}>
+            <div className="text-[clamp(22px,6vw,38px)] font-bold tracking-[0.2em]" style={{ color: mode.colour }}>
+              BATTLE
+            </div>
+            <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/80">勝負するふたりを選んでね（{duel.length}/2）</div>
+          </div>
+          <div className="grid w-full max-w-[560px] grid-cols-3 gap-3 sm:grid-cols-4">
+            {singers.map((p, i) => {
+              const k = duel.indexOf(i);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setDuel((d) => (d.includes(i) ? d.filter((x) => x !== i) : d.length >= 2 ? [d[1], i] : [...d, i]))}
+                  className="relative flex min-h-[96px] flex-col items-center justify-center rounded-2xl border p-2"
+                  style={{ borderColor: k >= 0 ? mode.colour : 'rgba(255,255,255,.2)', background: k >= 0 ? tint(mode.colour, 0.25) : 'rgba(0,0,0,.3)', boxShadow: k >= 0 ? `0 0 18px ${tint(mode.colour, 0.5)}` : undefined }}
+                  aria-pressed={k >= 0}
+                  data-testid={`cypher-duel-${i}`}
+                >
+                  {k >= 0 && <span className="absolute left-2 top-1.5 text-[11px] font-black" style={{ color: mode.colour }}>{k === 0 ? 'A' : 'B'}</span>}
+                  <img src={p.figure ?? p.chibi ?? ''} alt="" draggable={false} className="h-[52px] w-[52px] object-contain" />
+                  <div className="mt-1 w-full truncate text-center text-[12px] font-bold">{p.name}</div>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            disabled={duel.length !== 2}
+            onClick={() => {
+              const pair = [duel[0], duel[1]] as [number, number];
+              setBattle(pair);
+              begin(mode, { pair });
+            }}
+            className="min-h-[48px] w-full max-w-[320px] rounded-full font-black tracking-wider disabled:opacity-40"
+            style={{ background: mode.colour, color: '#1a0c24' }}
+            data-testid="cypher-duel-go"
+          >
+            {duel.length === 2 ? `${singers[duel[0]]?.name} vs ${singers[duel[1]]?.name}` : 'バトル開始'}
+          </button>
         </div>
       )}
 
@@ -253,9 +453,13 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
               <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s`, boxShadow: `0 0 ${30 + beatPulse * 40}px ${tint(mode.colour, 0.35 + beatPulse * 0.3)}` }} />
             )}
             <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: `scale(${1 + beatPulse * 0.08})` }} />
+            {/* the ring turns (faster as the round goes on); each kororin turns back so it stays upright */}
+            <div className="absolute inset-0" style={{ transform: `rotate(${spin}deg)` }} data-testid="cypher-ring">
             {singers.map((p, i) => {
+              if (battle && !battle.includes(i)) return null;
               const on = i === active;
-              const ang = (i / Math.max(1, ring)) * Math.PI * 2 - Math.PI / 2;
+              // battle: the two face each other left and right; else everyone round the ring
+              const ang = battle ? (battle.indexOf(i) === 0 ? Math.PI : 0) - (spin * Math.PI) / 180 : (i / Math.max(1, ring)) * Math.PI * 2 - Math.PI / 2;
               const r = 40;
               const x = on ? 50 : 50 + Math.cos(ang) * r;
               const y = on ? 50 : 50 + Math.sin(ang) * r;
@@ -270,8 +474,8 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                     engine.current?.jumpTo(i);
                     buzz('tap');
                   }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
-                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
+                  className="absolute rounded-full"
+                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transform: `translate(-50%, -50%) rotate(${-spin}deg)`, transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
                   aria-label={`${p.name}にマイクを渡す`}
                   data-testid={`cypher-kororin-${i}`}
                   data-on={on ? '1' : undefined}
@@ -287,6 +491,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                 </button>
               );
             })}
+            </div>
           </div>
 
           {/* who is on the mic, and their words */}
@@ -305,9 +510,10 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                   ON MIC ・ {onMic.name}
                   {mode.voices && engine.current && active >= 0 && <span className="ml-2 inline-block whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[0.7em] font-bold" style={{ borderColor: tint(mode.colour, 0.7) }} data-testid="cypher-voice">{PRESET_LABEL[engine.current.voices[active]]}</span>}
                 </div>
-                {/* the line being rapped now (the words cut to the phrases, the current one big) */}
-                <div key={`${active}-${st?.phrase ?? 0}`} className="cyLine mx-auto mt-1 line-clamp-2 max-w-[560px] text-[clamp(15px,4.2vw,22px)] font-bold text-white" style={{ fontFamily: MAGIC_SERIF, textShadow: `0 2px 10px rgba(0,0,0,.6), 0 0 14px ${tint(mode.colour, 0.5)}` }} data-testid="cypher-caption">
-                  {caption}
+                {/* the line being rapped now: the words shared out by how long each phrase sounds, lit as they are heard */}
+                <div key={`${active}-${st?.phraseIdx ?? 0}`} className="cyLine mx-auto mt-1 line-clamp-2 max-w-[560px] text-[clamp(15px,4.2vw,22px)] font-bold" style={{ fontFamily: MAGIC_SERIF, textShadow: `0 2px 10px rgba(0,0,0,.6), 0 0 14px ${tint(mode.colour, 0.5)}` }} data-testid="cypher-caption" data-said={capSaid}>
+                  <span className="text-white">{capChars.slice(0, capSaid).join('')}</span>
+                  <span className="text-white/45">{capChars.slice(capSaid).join('')}</span>
                 </div>
               </>
             ) : (
@@ -323,18 +529,124 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
               </div>
             </div>
           )}
-          {phase === 'play' && <GestureHint id="saturn-cypher" text="コロリンをタップでマイクを渡す・左右で次の人へ・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />}
+          {phase === 'play' && <GestureHint id="saturn-cypher" text="コロリンをタップでマイクを渡す・左右で次の人へ・ダブルタップで応援・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />}
+
+          {/* the intro countdown into the drop */}
+          {phase === 'play' && !!st?.count && (
+            <div key={`count-${st.count}`} className="cyCount pointer-events-none absolute inset-0 flex items-center justify-center" style={{ zIndex: 6 }} data-testid="cypher-count">
+              <div className="text-[clamp(80px,26vmin,220px)] font-black" style={{ color: '#fff', textShadow: `0 0 30px ${mode.colour}, 0 8px 0 ${tint(mode.colour, 0.85)}`, fontFamily: MAGIC_SERIF }}>
+                {st.count}
+              </div>
+            </div>
+          )}
+          {/* the beat cut before the last person */}
+          {phase === 'play' && st?.cut && (
+            <div className="cyCut pointer-events-none absolute inset-0 flex items-center justify-center" style={{ zIndex: 5, background: 'rgba(5,2,10,.55)' }} data-testid="cypher-cut">
+              <div className="text-center">
+                <div className="text-[12px] font-bold tracking-[0.5em] text-white/70">LAST MIC</div>
+                <div className="mt-1 text-[clamp(22px,6vw,40px)] font-black tracking-wider" style={{ color: mode.colour, fontFamily: MAGIC_SERIF }}>
+                  {next >= 0 ? singers[next]?.name : ''}
+                </div>
+              </div>
+            </div>
+          )}
+          {/* a cheer streak */}
+          {phase === 'play' && streakN >= 2 && (
+            <div key={`streak-${streakN}`} className="cyStreak pointer-events-none absolute right-4 text-right" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 6 }} data-testid="cypher-streak">
+              <div className="text-[11px] font-bold tracking-[0.3em] text-white/75">CHEER</div>
+              <div className="text-[clamp(26px,7vw,40px)] font-black leading-none" style={{ color: mode.colour, textShadow: `0 0 14px ${tint(mode.colour, 0.8)}` }}>
+                ×{streakN}
+              </div>
+            </div>
+          )}
+          {/* the 15-second clip */}
+          {phase === 'play' && recordable && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (rec) recRun.current?.stop();
+                else startClip();
+              }}
+              className="absolute left-3 flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3 text-[12px] font-black tracking-wider backdrop-blur"
+              style={{ bottom: side ? 'calc(env(safe-area-inset-bottom) + 14px)' : 'calc(env(safe-area-inset-bottom) + 108px)', zIndex: 6 }}
+              aria-label={rec ? '録画をとめる' : '15秒の動画をとる'}
+              data-testid="cypher-rec"
+            >
+              <span className={rec ? 'cyRecDot h-3 w-3 rounded-full' : 'h-3 w-3 rounded-full'} style={{ background: '#ff3b5c' }} />
+              {rec ? `${Math.ceil(rec.left)}s` : 'REC 15s'}
+            </button>
+          )}
         </>
       )}
+
+      {/* confetti from cheers */}
+      {confetti.length > 0 && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 7 }} aria-hidden>
+          {confetti.map((c) => (
+            <i key={c.id} className="cyConfetto absolute block" style={{ left: `${c.x}%`, top: '-4%', width: c.size, height: c.size * 0.45, background: `hsl(${c.hue} 95% 62%)`, animationDelay: `${c.delay}s`, ['--spin' as string]: `${c.spin}deg` } as CSSProperties} />
+          ))}
+        </div>
+      )}
+
+      {/* the clip: share or save (made on the phone, never uploaded) */}
+      {clip && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 px-6 backdrop-blur" style={{ zIndex: 9 }} data-testid="cypher-clip">
+          <div className="text-[clamp(18px,5vw,28px)] font-black tracking-[0.18em]" style={{ color: mode.colour, fontFamily: MAGIC_SERIF }}>
+            CLIP READY
+          </div>
+          <video src={clip.url} className="max-h-[52vh] w-auto max-w-full rounded-2xl border border-white/20" controls playsInline loop />
+          <button
+            type="button"
+            onClick={() => void shareClip(clip.blob, clipName(mode.id, clip.blob))}
+            className="min-h-[48px] w-full max-w-[320px] rounded-full font-black"
+            style={{ background: mode.colour, color: '#1a0c24' }}
+            data-testid="cypher-clip-share"
+          >
+            シェアする
+          </button>
+          <button type="button" onClick={() => saveClip(clip.blob, clipName(mode.id, clip.blob))} className="min-h-[46px] w-full max-w-[320px] rounded-full border border-white/40 bg-white/10 font-bold">
+            保存する
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              URL.revokeObjectURL(clip.url);
+              setClip(null);
+            }}
+            className="min-h-[44px] w-full max-w-[320px] rounded-full font-bold text-white/75"
+          >
+            とじる
+          </button>
+        </div>
+      )}
+      {/* the canvas the clip is drawn on (never shown) */}
+      {recordable && <canvas ref={canvasRef} width={720} height={1280} className="pointer-events-none absolute -left-[9999px] top-0 h-px w-px opacity-0" aria-hidden />}
 
       {phase === 'end' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-6 backdrop-blur-sm" style={{ zIndex: 6 }} data-testid="cypher-end">
           <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
-            ALL MIC'D UP
+            {battle ? (winner != null ? 'WINNER' : 'DRAW') : "ALL MIC'D UP"}
           </div>
-          <div className="text-sm text-white/80">みんなマイクを回したよ</div>
-          <button type="button" onClick={() => begin(mode)} className="min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="cypher-again">
-            もう1周
+          {battle ? (
+            <div className="text-center" data-testid="cypher-winner">
+              {winner != null ? (
+                <>
+                  {singers[winner]?.chibi && <img src={singers[winner].chibi!} alt="" draggable={false} className="cyPop mx-auto h-[120px] w-auto" />}
+                  <div className="mt-1 text-[clamp(18px,5vw,28px)] font-black">{singers[winner]?.name}</div>
+                </>
+              ) : (
+                <div className="text-sm text-white/80">応援が同じ数！いい勝負だった</div>
+              )}
+              <div className="mt-1 text-[12px] text-white/65">
+                応援 {singers[battle[0]]?.name} {cheers.current[battle[0]] ?? 0} ・ {singers[battle[1]]?.name} {cheers.current[battle[1]] ?? 0}
+              </div>
+            </div>
+          ) : (
+            <div className="text-sm text-white/80">みんなマイクを回したよ。次は応援が多かった人から</div>
+          )}
+          <button type="button" onClick={() => begin(mode, { again: true, pair: battle ?? undefined })} className="min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="cypher-again">
+            {battle ? 'もう1回バトル' : 'もう1周'}
           </button>
           <button type="button" onClick={() => (engine.current?.stop(), setPhase('pick'))} className="min-h-[46px] w-full max-w-[320px] rounded-full border border-white/40 bg-white/10 font-bold" data-testid="cypher-modes">
             ほかのビートで
@@ -348,6 +660,127 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
     </div>,
     document.body,
   );
+}
+
+/**
+ * One frame of the 15-second clip (720×1280): the cypher drawn again on a canvas — the background, the record and its
+ * glow on the beat, the ring of kororins (the one on the mic big in the middle), the name and the caption lit as heard,
+ * and a small SATURN CYPHER mark. Pictures that are not loaded (or refuse CORS) are drawn as soft discs.
+ */
+export function drawClip(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  o: {
+    mode: CypherMode;
+    st: CypherState;
+    singers: CypherPerson[];
+    spin: number;
+    img: (src: string | null | undefined) => HTMLImageElement | null;
+    caption: { text: string; said: number };
+    back: string | null;
+  },
+): void {
+  const { mode, st } = o;
+  g.fillStyle = '#0b0612';
+  g.fillRect(0, 0, w, h);
+  const bg = o.img(o.back);
+  if (bg) {
+    const s = Math.max(w / bg.naturalWidth, h / bg.naturalHeight);
+    const bw = bg.naturalWidth * s;
+    const bh = bg.naturalHeight * s;
+    g.globalAlpha = 0.85;
+    g.drawImage(bg, (w - bw) / 2, (h - bh) / 2, bw, bh);
+    g.globalAlpha = 1;
+  }
+  const vg = g.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h / 2, h * 0.7);
+  vg.addColorStop(0, 'rgba(8,4,16,0.1)');
+  vg.addColorStop(1, 'rgba(8,4,16,0.75)');
+  g.fillStyle = vg;
+  g.fillRect(0, 0, w, h);
+  const pulse = Math.pow(1 - st.beatPhase, 3);
+  const cx = w / 2;
+  const cy = h * 0.46;
+  const R = w * 0.4;
+  // the record's glow on the beat
+  g.save();
+  g.shadowColor = mode.colour;
+  g.shadowBlur = 20 + pulse * 40;
+  g.strokeStyle = mode.colour;
+  g.globalAlpha = 0.35 + pulse * 0.4;
+  g.lineWidth = 4;
+  g.beginPath();
+  g.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
+  g.stroke();
+  g.restore();
+  const n = o.singers.length;
+  const drawPic = (src: string | null | undefined, x: number, y: number, size: number, glow = false) => {
+    const im = o.img(src);
+    if (glow) {
+      g.save();
+      g.shadowColor = mode.colour;
+      g.shadowBlur = 24;
+    }
+    if (im) {
+      const s = size / Math.max(im.naturalWidth, im.naturalHeight);
+      g.drawImage(im, x - (im.naturalWidth * s) / 2, y - (im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
+    } else {
+      g.fillStyle = 'rgba(255,255,255,0.18)';
+      g.beginPath();
+      g.arc(x, y, size * 0.4, 0, Math.PI * 2);
+      g.fill();
+    }
+    if (glow) g.restore();
+  };
+  o.singers.forEach((p, i) => {
+    if (i === st.active) return;
+    const ang = (i / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2 + (o.spin * Math.PI) / 180;
+    const hop = st.beat % 2 === i % 2 ? Math.sin(Math.PI * Math.min(1, st.beatPhase * 1.6)) : 0;
+    drawPic(p.figure ?? p.chibi, cx + Math.cos(ang) * R, cy + Math.sin(ang) * R - hop * 14, w * 0.14, i === st.next);
+  });
+  const on = st.active >= 0 ? o.singers[st.active] : null;
+  if (on) drawPic(on.chibi ?? on.figure, cx, cy, w * 0.36 * (1 + pulse * 0.05), true);
+  // the name and the caption, lit as heard
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  if (on) {
+    g.font = `900 ${Math.round(w * 0.05)}px sans-serif`;
+    g.fillStyle = mode.colour;
+    g.shadowColor = mode.colour;
+    g.shadowBlur = 12;
+    g.fillText(`ON MIC ・ ${on.name}`, cx, h * 0.8);
+    g.shadowBlur = 0;
+    const chars = Array.from(o.caption.text);
+    const said = Math.round(o.caption.said * chars.length);
+    g.font = `700 ${Math.round(w * 0.046)}px serif`;
+    const full = chars.join('');
+    const fullW = g.measureText(full).width;
+    const scale = fullW > w * 0.9 ? (w * 0.9) / fullW : 1;
+    g.save();
+    g.translate(cx, h * 0.86);
+    g.scale(scale, scale);
+    let x = -fullW / 2;
+    chars.forEach((c, k) => {
+      g.fillStyle = k < said ? '#ffffff' : 'rgba(255,255,255,0.45)';
+      g.textAlign = 'left';
+      g.fillText(c, x, 0);
+      x += g.measureText(c).width;
+    });
+    g.restore();
+  }
+  if (st.count) {
+    g.textAlign = 'center';
+    g.font = `900 ${Math.round(w * 0.3)}px serif`;
+    g.fillStyle = '#ffffff';
+    g.shadowColor = mode.colour;
+    g.shadowBlur = 30;
+    g.fillText(String(st.count), cx, cy + w * 0.1);
+    g.shadowBlur = 0;
+  }
+  g.textAlign = 'center';
+  g.font = `700 ${Math.round(w * 0.028)}px serif`;
+  g.fillStyle = 'rgba(255,255,255,0.8)';
+  g.fillText(`SATURN CYPHER ・ ${mode.label}`, cx, h * 0.06);
 }
 
 /** a little equaliser on the mode card */
@@ -395,6 +828,16 @@ const CYPHER_CSS = `
 .cySpin { animation: cyTurn .9s linear infinite; }
 .cyEq { height: 30%; animation: cyEqA .7s ease-in-out infinite alternate; }
 @keyframes cyEqA { from { height: 20%; } to { height: 100%; } }
+.cyCount { animation: cyCountIn .55s cubic-bezier(.2,1.3,.3,1) both; }
+@keyframes cyCountIn { from { opacity: 0; transform: scale(1.8); } 35% { opacity: 1; transform: scale(1); } to { opacity: .8; transform: scale(.94); } }
+.cyCut { animation: cyFade .25s ease-out both; }
+@keyframes cyFade { from { opacity: 0; } to { opacity: 1; } }
+.cyStreak { animation: cyStreakIn .35s cubic-bezier(.2,1.5,.3,1) both; }
+@keyframes cyStreakIn { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.cyConfetto { animation: cyFall 1.9s cubic-bezier(.3,.6,.5,1) forwards; border-radius: 2px; }
+@keyframes cyFall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(110vh) rotate(var(--spin)); opacity: .9; } }
+.cyRecDot { animation: cyBlink 1s steps(2) infinite; }
+@keyframes cyBlink { 50% { opacity: .2; } }
 .cyCard { transition: transform .15s; }
 .cyCard:active { transform: scale(.97); }
 @media (hover: hover) { .cyCard:hover { transform: translateY(-2px); } }

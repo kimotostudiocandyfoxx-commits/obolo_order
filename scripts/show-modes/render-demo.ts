@@ -7,12 +7,21 @@ import { PRESET_LABEL } from '../../apps/web/lib/player/cypher/dsp';
 import { modeOf } from '../../apps/web/lib/player/cypher/modes';
 import { decode, mixCypher, SR, toMp3, wav } from './mix';
 
-const [id = 'hiphop', out = 'cypher-demo.mp3', ...rest] = process.argv.slice(2);
+const args = process.argv.slice(2);
+// --show: cypher 3 (the drop, the beat cut before the last person, recorded cheers on turns 2 and 3, applause)
+const show = args.includes('--show');
+const [id = 'hiphop', out = 'cypher-demo.mp3', ...rest] = args.filter((a) => a !== '--show');
 const keys = rest.length ? rest : ['kimorin', 'mikie', 'bossg', 'sapon', 'monban'];
 const mode = modeOf(id);
 const takes = keys.map((k) => decode(join('apps/web/public/planets/cast', k, 'saturn.mp3'))[0]);
 const t = performance.now();
-const { L, R, turns, voices } = mixCypher(mode, takes, { seed: 11 });
+const first = mixCypher(mode, takes, { seed: 11 });
+const cheersAt = show ? first.turns.slice(1, 3).map((x) => (x.start + x.end) / 2) : [];
+const { L, R, turns, voices } = show ? mixCypher(mode, takes, { seed: 11, show: { cheersAt } }) : first;
+if (show) {
+  const cut = (turns as typeof turns & { cut?: { from: number; to: number } }).cut;
+  console.log(`drop at ${(mode.beat.downbeat ?? 0).toFixed(3)} s; cheers at ${cheersAt.map((c) => c.toFixed(2)).join(', ')} s; beat cut ${cut ? `${cut.from.toFixed(2)} → ${cut.to.toFixed(2)} s` : 'none'}`);
+}
 const w = out.replace(/\.mp3$/, '.wav');
 wav(w, [L, R]);
 toMp3(w, out);

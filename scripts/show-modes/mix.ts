@@ -10,6 +10,7 @@ import { processTake } from '../../apps/web/lib/player/cypher/fx';
 import { synthBeat } from '../../apps/web/lib/player/cypher/beats';
 import { barSeconds, dealVoices, downbeatOf, loopOf, rootHz, type CypherMode } from '../../apps/web/lib/player/cypher/modes';
 import { planRound, type Turn } from '../../apps/web/lib/player/cypher/plan';
+import { CYPHER_SFX } from '../../apps/web/lib/player/cypher/sfxTable';
 
 export const SR = 44100;
 
@@ -69,7 +70,27 @@ export interface MixResult {
 }
 
 /** one cypher round: the mode's beat (its file or the placeholder) with each voice laid on the beat, through its preset */
-export function mixCypher(mode: CypherMode, takes: Float32Array[], o: { seed?: number; webRoot?: string; tailBars?: number } = {}): MixResult {
+/** a recorded one-shot from public/sfx (mono or stereo → stereo at SR), or null */
+function sfx(webRoot: string, path: string | undefined): Float32Array[] | null {
+  if (!path) return null;
+  try {
+    return decode(join(webRoot, path), { stereo: true });
+  } catch {
+    return null;
+  }
+}
+
+export function mixCypher(
+  mode: CypherMode,
+  takes: Float32Array[],
+  o: {
+    seed?: number;
+    webRoot?: string;
+    tailBars?: number;
+    /** cypher 3: the drop (muffled intro + riser + horn), the beat cut before the last person, recorded cheers and applause */
+    show?: { cheersAt?: number[] };
+  } = {},
+): MixResult {
   const [bl, br]: Stereo = mode.beat.src ? (decode(join(o.webRoot ?? 'apps/web/public', mode.beat.src), { stereo: true }) as Stereo) : synthBeat(mode, SR);
   const bar = barSeconds(mode.beat);
   const loop = loopOf(mode.beat);
@@ -77,7 +98,7 @@ export function mixCypher(mode: CypherMode, takes: Float32Array[], o: { seed?: n
   // the same step as the app's worker: sped up to the mode's tempo, through the voice, cut into phrases
   const ready = takes.map((x, i) => processTake({ x, sr: SR, preset: voices[i], rootHz: rootHz(mode.beat.key.root), scale: SCALES[mode.beat.key.scale], speed: mode.speed, maxPhraseS: bar * 1.05 }));
   const fx: Stereo[] = ready.map((r) => [r.L, r.R]);
-  const turns = planRound(ready.map((r) => r.phrases), mode.beat, downbeatOf(mode.beat), { phraseStep: mode.phraseStep });
+  const turns = planRound(ready.map((r) => r.phrases), mode.beat, downbeatOf(mode.beat), { phraseStep: mode.phraseStep, cutBeforeLast: !!o.show });
   const end = (turns[turns.length - 1]?.end ?? downbeatOf(mode.beat)) + bar * (o.tailBars ?? 2);
   const n = Math.round(end * SR);
   const L = new Float32Array(n);
@@ -103,9 +124,62 @@ export function mixCypher(mode: CypherMode, takes: Float32Array[], o: { seed?: n
       env[k] = Math.min(env[k], 1 - (1 - duck) * into * out);
     }
   }
+  if (o.show) {
+    // the drop: the beat muffled (a two-pole low-pass at ~420 Hz) until the first voice's bar line
+    const first = downbeatOf(mode.beat);
+    const a1 = Math.exp((-2 * Math.PI * 420) / SR);
+    let l1 = 0, l2 = 0, r1 = 0, r2 = 0;
+    for (let k = 0; k < Math.min(n, Math.round(first * SR)); k++) {
+      l1 = (1 - a1) * L[k] + a1 * l1;
+      l2 = (1 - a1) * l1 + a1 * l2;
+      r1 = (1 - a1) * R[k] + a1 * r1;
+      r2 = (1 - a1) * r1 + a1 * r2;
+      L[k] = l2 * 1.4;
+      R[k] = r2 * 1.4;
+    }
+    // the beat cut before the last person
+    const cut = turns.cut;
+    if (cut) for (let k = Math.round(cut.from * SR); k < Math.min(n, Math.round(cut.to * SR)); k++) env[k] *= 0.04;
+  }
   for (let k = 0; k < n; k++) {
     L[k] *= env[k];
     R[k] *= env[k];
+  }
+  if (o.show) {
+    const root = o.webRoot ?? 'apps/web/public';
+    const add = (buf: Float32Array[] | null, at: number, gain: number) => {
+      if (!buf) return;
+      const a0 = Math.round(at * SR);
+      for (let k = 0; k < buf[0].length && a0 + k < n; k++)
+        if (a0 + k >= 0) {
+          L[a0 + k] += buf[0][k] * gain;
+          R[a0 + k] += (buf[1] ?? buf[0])[k] * gain;
+        }
+    };
+    const first = downbeatOf(mode.beat);
+    const riser = sfx(root, CYPHER_SFX.riser[0]);
+    if (riser) add(riser, first - Math.min(riser[0].length / SR, first - 0.1), 0.55);
+    const horns = CYPHER_SFX.horn.map((p) => sfx(root, p));
+    const crowds = CYPHER_SFX.crowd.map((p) => sfx(root, p));
+    add(horns[0], first, 0.45);
+    const cut = turns.cut;
+    if (cut) {
+      add(sfx(root, CYPHER_SFX.shocked[0]), cut.from + 0.05, 0.8);
+      if (riser) add(riser, Math.max(cut.from, cut.to - riser[0].length / SR), 0.5);
+      add(horns[1] ?? horns[0], cut.to, 0.5);
+    }
+    // cheer taps (a streak on the second one: the other horn on top)
+    (o.show.cheersAt ?? []).forEach((t, i) => {
+      add(horns[i % horns.length], t, 0.62);
+      if (i % 2 === 1) add(horns[(i + 1) % horns.length], t + 0.12, 0.45);
+      add(crowds[i % crowds.length], t + 0.05, 0.75);
+    });
+    // the end of the round: applause
+    const last = turns[turns.length - 1];
+    if (last) {
+      add(sfx(root, CYPHER_SFX.applause[0]), last.end + 0.3, 0.85);
+      add(horns[0], last.end + 0.35, 0.5);
+    }
   }
   // the DJ scratch just before each hand-over (the same sound as the app's: a swept tone with grit)
   const scratch = new Float32Array(Math.round(0.32 * SR));

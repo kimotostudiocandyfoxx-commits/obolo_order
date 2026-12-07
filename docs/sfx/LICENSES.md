@@ -16,10 +16,21 @@
 | apps/web/public/sfx/endcard/fanfare.mp3 | Steel jingles/jingles_STEEL02.ogg | Music Jingles — https://kenney.nl/assets/music-jingles | Kenney | CC0 1.0 |
 | apps/web/public/sfx/endcard/fanfare-sax.mp3 | Sax jingles/jingles_SAX03.ogg | Music Jingles — https://kenney.nl/assets/music-jingles | Kenney | CC0 1.0 |
 
-## まだ入っていない音（Pixabay からユーザーが手で選ぶもの）
+## Pixabay の音（土星のサイファー）
 
-DJスクラッチ・エアホーン・観客の歓声は Kenney のパックにありません。Pixabay はブラウザ確認（JavaScript）が必要で自動ダウンロードできないため、ユーザーが下のページで選んでダウンロードし、送ってください（Pixabay Content License: 商用利用OK・クレジット不要）。届くまではアプリ内でプログラムが作った音を使います。
+ユーザーが pixabay.com から手でダウンロードして送ってくれた音です（元ファイルは design/sfx-src/pixabay/）。**Pixabay Content License**: 商用利用OK・クレジット表記は不要。受け取り日: 2026-12-07。加工: 先頭の無音を削除、長さを短く切ってフェードアウト、ラウドネスを調整（エアホーン −14 LUFS / 観客 −16〜−17 LUFS）、MP3 に変換（エアホーンはモノラル、観客はステレオ）。
 
-- DJスクラッチ（3〜4個）: https://pixabay.com/sound-effects/search/record%20scratch/
-- ヒップホップのエアホーン（2個）: https://pixabay.com/sound-effects/search/air%20horn/
-- 観客の歓声・「オー！」（短いもの 2〜3個）: https://pixabay.com/sound-effects/search/crowd%20cheer/ と https://pixabay.com/sound-effects/search/crowd%20ooh/
+| アプリ内のファイル | 元のファイル | Pixabay の音（作者 "タイトル" ID） | 使いどころ | ライセンス |
+|---|---|---|---|---|
+| apps/web/public/sfx/cypher/horn-a.mp3 | airhorn-dj-39405.mp3 | freesound_community "DJ airhorn sound" 39405 | 応援のエアホーン（2つを交互に）・ドロップ | Pixabay Content License |
+| apps/web/public/sfx/cypher/horn-b.mp3 | airhorn-273892.mp3 | waitwhatimsignedin "air horn" 273892 | 応援のエアホーン（2つを交互に） | Pixabay Content License |
+| apps/web/public/sfx/cypher/crowd-cheer.mp3 | crowd-cheer-406646.mp3 | Dragon Studio "crowd cheer" 406646 | 応援の歓声 | Pixabay Content License |
+| apps/web/public/sfx/cypher/crowd-applause.mp3 | crowd-applause-406644.mp3 | Dragon Studio "crowd cheer and applause" 406644 | 1周の終わりの拍手 | Pixabay Content License |
+| apps/web/public/sfx/cypher/crowd-swell-a.mp3 | crowd-auditorium-236699.mp3（1.0–4.9 秒） | driken5482 "crowd cheer in school auditorium" 236699 | 応援の歓声（盛り上がり） | Pixabay Content License |
+| apps/web/public/sfx/cypher/crowd-swell-b.mp3 | crowd-auditorium-236699.mp3（7.9–12.4 秒） | driken5482 "crowd cheer in school auditorium" 236699 | 応援の歓声（盛り上がり） | Pixabay Content License |
+| apps/web/public/sfx/cypher/crowd-shocked.mp3 | crowd-shocked-352766.mp3 | Universfield "crowd shocked reaction" 352766 | 最後の人の前でビートが止まるとき（「オー！」） | Pixabay Content License |
+| apps/web/public/sfx/cypher/crowd-aww.mp3 | crowd-disappointment-352718.mp3 | Universfield "crowd disappointment reaction" 352718 | 順番を飛ばしたとき（たまに、軽く） | Pixabay Content License |
+
+## まだ入っていない音
+
+- **DJスクラッチ**: 送ってもらったスクラッチは YouTube から取った音でライセンスが確かめられないため、使っていません。アプリではプログラムが作ったスクラッチのままです。使う場合は Pixabay（https://pixabay.com/sound-effects/search/record%20scratch/）など、ライセンスがはっきりした音を選んでください。

@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
 import { applyPreset, autotune, pitchShift, pitchTrack, SCALES, snapToScale, stretch } from './dsp';
 import { synthBeat } from './beats';
 import { CYPHER_MODES, barSeconds, beatSeconds, dealVoices, downbeatOf, loopOf, modeOf, rootHz } from './modes';
 import type { VoicePreset } from './dsp';
-import { envelope, MAX_STRETCH, nextGrid, phrasesOf, placePerson, planRound } from './plan';
+import { CURVE_POINTS, envelope, introOf, MAX_STRETCH, nextGrid, phrasesOf, placePerson, planRound, planTrades, saidAt, splitWords, voicedCurve } from './plan';
+import { resetFxWorker, runTake, WORKER_TIMEOUT_MS } from './engine';
+import { clipMime, nextStreak, orderByCheers } from './clip';
+import { CYPHER_SFX } from './sfxTable';
 import { processTake } from './fx';
 import { captionOf } from '@/components/player/CypherView';
 
@@ -227,5 +232,139 @@ describe('client 2026-12-07 (土星のサイファー, demo 1): faster, clearer'
     expect(captionOf('こんにちは、元気？今日もやるよ！', 1, 2)).toContain('やるよ');
     expect(captionOf('ひとこと', 0, 1)).toBe('ひとこと');
     expect(captionOf('', 0, 3)).toBe('');
+  });
+});
+
+describe('client 2026-12-07 (土星のサイファー, cypher 3): the drop, the cut, battles, captions that follow the voice', () => {
+  const rap = modeOf('hiphop').beat;
+  const four = modeOf('ageage').beat;
+
+  it("the drop: the first voice on the beat's first bar line, the countdown on the 3 beats before it", () => {
+    expect(introOf(rap).firstAt).toBeCloseTo(4.084, 3);
+    expect(introOf(rap).countFrom).toBeCloseTo(4.084 - 3 * beatSeconds(rap), 3);
+    // a placeholder: after its one intro bar
+    expect(introOf(four).firstAt).toBeCloseTo(barSeconds(four), 6);
+  });
+
+  it('the beat cut before the last person: they come in on a bar line after up to a bar of silence (at least a beat)', () => {
+    const takes = [0, 1, 2, 3].map(() => [{ from: 0, to: 1.2 }]);
+    const round = planRound(takes, rap, downbeatOf(rap), { phraseStep: 0.5, cutBeforeLast: true });
+    expect(round).toHaveLength(4);
+    const cut = round.cut!;
+    expect(cut).toBeDefined();
+    const last = round[3];
+    expect(last.start).toBeCloseTo(cut.to, 6);
+    // on a bar line of the beat's own grid
+    const bars = (last.start - downbeatOf(rap)) / barSeconds(rap);
+    expect(Math.abs(bars - Math.round(bars))).toBeLessThan(1e-6);
+    expect(cut.from).toBeGreaterThan(round[2].end);
+    expect(cut.to - cut.from).toBeLessThanOrEqual(barSeconds(rap) + 1e-6);
+    expect(last.start - round[2].end).toBeGreaterThanOrEqual(beatSeconds(rap) - 1e-6);
+    // 2 people: no cut
+    expect(planRound(takes.slice(0, 2), rap, downbeatOf(rap), { cutBeforeLast: true }).cut).toBeUndefined();
+  });
+
+  it('a battle trades bars: A, B, A, B… each side cycling its own phrases', () => {
+    expect(planTrades(3, 1)).toEqual([
+      { side: 0, phrase: 0 },
+      { side: 1, phrase: 0 },
+      { side: 0, phrase: 1 },
+      { side: 1, phrase: 0 },
+      { side: 0, phrase: 2 },
+      { side: 1, phrase: 0 },
+    ]);
+    expect(planTrades(1, 1)).toHaveLength(4);
+    expect(planTrades(9, 9)).toHaveLength(8);
+    expect(planTrades(0, 3)).toEqual([]);
+  });
+
+  it('captions are shared out by how long each phrase sounds, cut at natural breaks', () => {
+    // the first phrase sounds 3× as long as the second: it gets most of the words
+    const parts = splitWords('今日もサイファーで回していく、みんな準備はいい？', [3, 1]);
+    expect(parts).toHaveLength(2);
+    expect(parts[0].length).toBeGreaterThan(parts[1].length);
+    expect(parts[0].endsWith('、')).toBe(true);
+    expect(parts.join('')).toBe('今日もサイファーで回していく、みんな準備はいい？');
+    expect(splitWords('ひとこと', [1])).toEqual(['ひとこと']);
+    expect(splitWords('', [1, 1])).toEqual(['', '']);
+    expect(splitWords('あいうえお', [])).toEqual([]);
+  });
+
+  it('the caption lights up as the words are heard: a pause in the phrase holds it still', () => {
+    // 1 s of voice, 1 s of pause, 1 s of voice — at the half-way point half the words are heard and it stays there
+    const env = new Float32Array(300);
+    for (let f = 0; f < 300; f++) env[f] = f < 100 || f >= 200 ? 1 : 0;
+    const { voiced, curve } = voicedCurve(env, 0.01, { from: 0, to: 3 });
+    expect(voiced).toBeCloseTo(2, 1);
+    expect(curve[0]).toBe(0);
+    expect(curve[CURVE_POINTS]).toBeCloseTo(1, 6);
+    expect(saidAt(curve, 0.5)).toBeCloseTo(0.5, 1);
+    expect(saidAt(curve, 0.45)).toBeCloseTo(saidAt(curve, 0.6), 1);
+    expect(saidAt(undefined, 0.3)).toBeCloseTo(0.3, 6);
+    expect(saidAt(curve, 2)).toBeCloseTo(1, 6);
+  });
+
+  it("a made take carries each phrase's voiced time and curve (what the caption follows)", () => {
+    const x = buzz(2, () => 180, [[0.8, 1.2]]);
+    const r = processTake({ x, sr: SR, preset: 'dry', rootHz: rootHz('D'), scale: SCALES.minor, speed: 1, maxPhraseS: 0.9 });
+    expect(r.voiced).toHaveLength(r.phrases.length);
+    expect(r.curves).toHaveLength(r.phrases.length);
+    for (const c of r.curves) expect(c).toHaveLength(CURVE_POINTS + 1);
+  });
+
+  it('the next round goes most-cheered first; cheer streaks', () => {
+    expect(orderByCheers(4, { 2: 5, 0: 1, 3: 5 })).toEqual([2, 3, 0, 1]);
+    expect(orderByCheers(3, {}, [2, 0, 1])).toEqual([2, 0, 1]);
+    let s = nextStreak(null, 0);
+    expect(s.n).toBe(1);
+    s = nextStreak(s, 900);
+    s = nextStreak(s, 1800);
+    expect(s.n).toBe(3);
+    expect(nextStreak(s, 5000).n).toBe(1);
+  });
+
+  it('the clip records in what the browser can (iPhone mp4 first, else webm), or not at all', () => {
+    expect(clipMime((t) => t.startsWith('video/mp4'))).toMatch(/^video\/mp4/);
+    expect(clipMime((t) => t === 'video/webm')).toBe('video/webm');
+    expect(clipMime(() => false)).toBeNull();
+  });
+
+  it('the effects worker: no Worker → the take is made on the page; a worker that never answers is given up on', async () => {
+    const x = buzz(0.6, () => 200);
+    const job = { x, sr: SR, preset: 'dry' as const, rootHz: rootHz('D'), scale: SCALES.minor, speed: 1, maxPhraseS: 0.9 };
+    const g = globalThis as { Worker?: unknown };
+    const W = g.Worker;
+    delete g.Worker;
+    resetFxWorker();
+    const a = await runTake(job);
+    expect(a.phrases.length).toBeGreaterThan(0);
+    // a worker that loads but never posts back
+    class Silent {
+      onmessage: unknown = null;
+      onerror: unknown = null;
+      postMessage() {}
+    }
+    g.Worker = Silent;
+    resetFxWorker();
+    vi.useFakeTimers();
+    const p = runTake(job);
+    vi.advanceTimersByTime(WORKER_TIMEOUT_MS + 10);
+    vi.useRealTimers();
+    const b = await p;
+    expect(b.phrases.length).toBe(a.phrases.length);
+    g.Worker = W;
+    resetFxWorker();
+  });
+
+  it("the sound table: the client's Pixabay horns and crowds, every file present and licensed; no unverified scratch", () => {
+    expect(CYPHER_SFX.horn.length).toBe(2);
+    expect(CYPHER_SFX.crowd.length).toBeGreaterThanOrEqual(2);
+    expect(CYPHER_SFX.scratch).toEqual([]);
+    const lic = readFileSync(join(__dirname, '../../../../../docs/sfx/LICENSES.md'), 'utf8');
+    for (const list of Object.values(CYPHER_SFX))
+      for (const f of list) {
+        expect(existsSync(join(__dirname, '../../../public', f)), f).toBe(true);
+        expect(lic, f).toContain(`apps/web/public${f}`);
+      }
   });
 });
