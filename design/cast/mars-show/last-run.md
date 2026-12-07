@@ -1,28 +1,11 @@
-# UI art — 2026-12-07T12:22:39.093Z
+# UI art — 2026-12-07T12:34:55.658Z
 
-openai:gpt-image@2.5-sunburst / 24枚 / 約59円
+openai:gpt-image@2.5-sunburst / 7枚 / 約18円
 
-- ✅ arch-holo
-- ✅ beams
-- ✅ board-a
+- ✅ arch-ring
 - ✅ board-b
-- ✅ board-c
-- ✅ bridge
 - ✅ deck-front
-- ✅ disc-a
-- ✅ disc-b
-- ✅ disc-c
-- ✅ drivein
-- ✅ drivein-wide
-- ✅ neon-haze
-- ✅ screen-frame
-- ✅ sky-a
-- ✅ sky-b
-- ✅ skyline-far
-- ✅ skyline-mid
-- ✅ tower-a
-- ✅ tower-b
-- ✅ tower-c
-- ✅ tower-d
-- ✅ tower-e
-- ✅ tower-f
+- ✅ disc-d
+- ✅ tower-g
+- ✅ tower-h
+- ✅ tower-i

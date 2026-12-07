@@ -1,532 +1,529 @@
 {
- "note": "依頼主 2026-12-07（火星のショー：UFOチェイスのネオン摩天楼の峡谷・看板・円盤、空のドライブインシアターのデッキとスクリーン、光のレイヤー）。みんなで使い回す絵だけ（メンバーごとの絵は描かない）。火星の絵は上限約200円（質優先）。",
- "dir": "../../../design/cast/mars-show",
- "png": false,
- "always": "",
- "quality": "medium",
- "redo": [
-  "board-b",
-  "deck-front"
- ],
- "ledger": "design/cast/mars-show/costs.md",
- "maxYen": 40,
- "expectYen": 3.0,
- "items": [
-  {
-   "id": "sky-a",
-   "ja": "UFOチェイス：夜空と遠景の摩天楼（縦）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "A view straight down a deep NEON MEGACITY CANYON on Mars at night, camera flying in the middle of the canyon: the far end of the canyon shows a glowing horizon of countless distant towers and a huge red ringed planet low in the sky, a strong vanishing point in the centre, light haze. The left and right thirds are dark distant tower walls covered with tiny lit windows, the centre is open air. No vehicles, no discs, no billboards. Vertical 9:16. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
-  },
-  {
-   "id": "sky-b",
-   "ja": "UFOチェイス：夜空と遠景の摩天楼（横）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "A wide view straight down a deep NEON MEGACITY CANYON on Mars at night, camera flying in the middle: at the far end a glowing horizon of countless distant towers and a huge red ringed planet low in the sky, a strong vanishing point in the centre, light haze, the left and right edges are dark distant tower walls with tiny lit windows, the centre is open air. No vehicles, no discs, no billboards. Horizontal 16:9. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
-  },
-  {
-   "id": "skyline-far",
-   "ja": "遠景の街並み（横につながる・切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "A long far-away SKYLINE silhouette of a near-future Mars megacity: dozens of slender towers, needle spires and domes of different heights glowing with violet and cyan window lights, filling the lower 60% of the picture, tops at varied heights. Above the skyline the picture is plain flat light-grey (#C8C8C8). The left and right edges continue naturally so it can repeat sideways seamlessly. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "skyline-mid",
-   "ja": "中景の街並み（横につながる・切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "A nearer SKYLINE layer of a near-future Mars megacity: big blocky towers with neon trims, sky-bridges and glowing antennas, filling the lower 70% of the picture, varied heights, rich window lights in violet, pink and cyan. Above the skyline the picture is plain flat light-grey (#C8C8C8). The left and right edges continue naturally so it can repeat sideways seamlessly. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-a",
-   "ja": "峡谷のビル1（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a very tall slender skyscraper with vertical violet neon light strips, glass panels and small balconies, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-b",
-   "ja": "峡谷のビル2（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall stepped megatower with layered terraces, glowing cyan window bands and hanging gardens, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-c",
-   "ja": "峡谷のビル3（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall dark tower covered in vertical neon sign panels glowing magenta and cyan (abstract glowing shapes and stripes only, no letters), pipes and vents, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-d",
-   "ja": "峡谷のビル4（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall crystal spire tower, faceted glass glowing violet from inside, a sharp needle top, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-e",
-   "ja": "峡谷のビル5（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall industrial tower of dark red-brown metal with orange warning lights, landing pads sticking out and cables, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-f",
-   "ja": "峡谷のビル6（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall elegant tower with a ring-shaped halo of light around its top, white and pink neon edges, many lit windows, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-g",
-   "ja": "峡谷のビル7（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a wide boxy glass skyscraper glowing cool cyan and teal from inside, stacked offset blocks, sky gardens and a flat roof with antennas (not a spire), near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-h",
-   "ja": "峡谷のビル8（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a massive dark block tower with huge vertical holographic light panels in magenta and violet (abstract shapes only, no letters), bridges stubs and balconies, a flat crowned top (not a spire), near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "tower-i",
-   "ja": "峡谷のビル9（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a twisted futuristic tower with glowing orange and gold window bands spiralling up, a rounded top with a small landing pad, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "arch-holo",
-   "ja": "ホログラムのアーチ（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single holographic GATE ARCH seen from the front, spanning the whole width: a huge half-ring frame of glowing cyan and magenta light segments on dark metal pylons at the left and right, the inside of the arch is completely open (empty, plain grey). Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "bridge",
-   "ja": "空中の連絡橋（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single futuristic SKY BRIDGE seen from the front below, crossing the whole width horizontally in the upper third: a sleek dark metal tube bridge with glowing violet light strips and windows, thin support cables. Below and above it is empty plain grey. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "board-a",
-   "ja": "ホロ看板の枠A（切り抜き・画面はマゼンタ）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single giant floating HOLOGRAPHIC BILLBOARD seen from the front: a sleek dark metal frame with glowing cyan and violet neon edges, small lights, mounted on a short bracket; the SCREEN AREA inside the frame is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture, with nothing on it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "board-b",
-   "ja": "ホロ看板の枠B（正面・切り抜き・画面はマゼンタ）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single giant BILLBOARD FRAME seen perfectly STRAIGHT FROM THE FRONT (flat, no perspective, edges horizontal and vertical): a chunky angular frame of dark red metal with orange and pink neon trims, rivets, two little spotlights on top pointing at it, small support struts below; the SCREEN AREA inside the frame is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture, with nothing on it. No building, no city, no sky behind it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "board-c",
-   "ja": "ホロ看板の枠C（切り抜き・画面はマゼンタ）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single floating HOLOGRAPHIC SCREEN seen from the front: a rounded futuristic frame made of glowing white and cyan light rings and thin crystal fins, with tiny hovering emitters at the corners; the SCREEN AREA inside the frame is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture, with nothing on it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "disc-d",
-   "ja": "飛ぶ円盤D（細いレーサー・切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single empty slim racing flying DISC seen from behind and slightly above, flying away: a very thin sharp-edged dark disc with bright cyan neon rim lights, two small blue thruster glows at the back, little fins, nobody inside. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "arch-ring",
-   "ja": "ホログラムの輪のゲート（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single huge circular holographic RING GATE seen from the front, floating: a big ring of glowing magenta and cyan light segments with small dark metal clamps around it, thin light beams pointing inward, the inside of the ring completely open (plain grey). Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "disc-a",
-   "ja": "飛ぶ円盤A（後ろ・切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single small empty flying saucer DISC vehicle seen from behind and slightly above, flying away: a thin glossy dark disc with a glowing violet light ring around the rim and two cyan engine glows at the back, a small transparent dome, nobody inside. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "disc-b",
-   "ja": "飛ぶ円盤B（斜め・切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single empty sleek flying DISC vehicle seen from a three-quarter rear angle: a flat white-and-silver disc with pink neon rim lights, small fins and red tail lights, nobody inside. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "disc-c",
-   "ja": "飛ぶ円盤C（大型・切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single big flying cargo DISC seen from behind: a wide heavy dark-red metal saucer with orange running lights, cargo pods underneath and a bright cyan thruster ring, nobody visible. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "drivein",
-   "ja": "ドライブイン：夜空の駐車デッキ（縦）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "A SKY DRIVE-IN THEATER on Mars at night, seen from the back of a high floating PARKING DECK: a huge glass deck platform with glowing parking lines in violet and cyan fills the lower 40% in perspective, empty parking spots (no vehicles), little lamp posts, railing at the edges, the megacity glittering far below; the upper 60% is open starry red-violet night sky with a huge red ringed planet low on one side, left calm and empty (a giant floating screen will be placed there later). Vertical 9:16. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
-  },
-  {
-   "id": "drivein-wide",
-   "ja": "ドライブイン：夜空の駐車デッキ（横）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "A wide SKY DRIVE-IN THEATER on Mars at night, seen from the back of a high floating PARKING DECK: a huge glass deck platform with glowing parking lines fills the lower 40% in perspective, empty parking spots (no vehicles), lamp posts, the megacity glittering far below at the sides; the upper 60% is open starry red-violet night sky with a huge red ringed planet low on one side, left calm and empty for a giant floating screen to be placed later. Horizontal 16:9. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
-  },
-  {
-   "id": "screen-frame",
-   "ja": "ドライブイン：浮かぶ巨大スクリーン（切り抜き・画面はマゼンタ）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "ONE single GIANT FLOATING CINEMA SCREEN seen from the front, hovering in the air: an elegant wide frame of dark metal and crystal with glowing violet and cyan light lines, small hover thrusters glowing under its lower corners, thin light beams; the SCREEN AREA is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture (16:9-ish), with nothing on it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "deck-front",
-   "ja": "ドライブイン：手前の手すりとライト（切り抜き）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "A close-up foreground RAILING of a floating glass parking deck, seen from just behind it: a sleek low metal guard rail with a glowing violet and cyan light strip running along it, small lamp posts with soft glowing tops at regular intervals, the rail runs horizontally across the whole width along the very BOTTOM of the picture (the lowest 22%). NO city, NO buildings, NO sky, nothing else: everything above the railing is plain flat light-grey (#C8C8C8). Left and right edges continue naturally. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
-   "cut": true
-  },
-  {
-   "id": "beams",
-   "ja": "光の柱とサーチライト（光のレイヤー）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 864,
-   "h": 1536,
-   "size": [
-    864,
-    1536
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "Several tall searchlight BEAMS of soft violet, pink and cyan light rising from the bottom edge and fanning upward, with tiny sparkles and drifting light particles, on a pure black background. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
-  },
-  {
-   "id": "neon-haze",
-   "ja": "ネオンのもや（光のレイヤー）",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 864,
-   "size": [
-    1536,
-    864
-   ],
-   "quality": "medium",
-   "always": false,
-   "refs": [
-    "apps/web/public/planets/bg-mars.webp"
-   ],
-   "prompt": "Soft glowing NEON HAZE and bokeh: drifting mist lit in magenta, violet and cyan, scattered out-of-focus round light dots and thin light streaks like speeding traffic lights, on a pure black background. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
-  }
- ]
+  "note": "依頼主 2026-12-07（火星のショー：UFOチェイスのネオン摩天楼の峡谷・看板・円盤、空のドライブインシアターのデッキとスクリーン、光のレイヤー）。みんなで使い回す絵だけ（メンバーごとの絵は描かない）。火星の絵は上限約200円（質優先）。",
+  "dir": "../../../design/cast/mars-show",
+  "png": false,
+  "always": "",
+  "quality": "medium",
+  "redo": [],
+  "ledger": "design/cast/mars-show/costs.md",
+  "maxYen": 40,
+  "expectYen": 3,
+  "items": [
+    {
+      "id": "sky-a",
+      "ja": "UFOチェイス：夜空と遠景の摩天楼（縦）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "A view straight down a deep NEON MEGACITY CANYON on Mars at night, camera flying in the middle of the canyon: the far end of the canyon shows a glowing horizon of countless distant towers and a huge red ringed planet low in the sky, a strong vanishing point in the centre, light haze. The left and right thirds are dark distant tower walls covered with tiny lit windows, the centre is open air. No vehicles, no discs, no billboards. Vertical 9:16. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "sky-b",
+      "ja": "UFOチェイス：夜空と遠景の摩天楼（横）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "A wide view straight down a deep NEON MEGACITY CANYON on Mars at night, camera flying in the middle: at the far end a glowing horizon of countless distant towers and a huge red ringed planet low in the sky, a strong vanishing point in the centre, light haze, the left and right edges are dark distant tower walls with tiny lit windows, the centre is open air. No vehicles, no discs, no billboards. Horizontal 16:9. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "skyline-far",
+      "ja": "遠景の街並み（横につながる・切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "A long far-away SKYLINE silhouette of a near-future Mars megacity: dozens of slender towers, needle spires and domes of different heights glowing with violet and cyan window lights, filling the lower 60% of the picture, tops at varied heights. Above the skyline the picture is plain flat light-grey (#C8C8C8). The left and right edges continue naturally so it can repeat sideways seamlessly. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "skyline-mid",
+      "ja": "中景の街並み（横につながる・切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "A nearer SKYLINE layer of a near-future Mars megacity: big blocky towers with neon trims, sky-bridges and glowing antennas, filling the lower 70% of the picture, varied heights, rich window lights in violet, pink and cyan. Above the skyline the picture is plain flat light-grey (#C8C8C8). The left and right edges continue naturally so it can repeat sideways seamlessly. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-a",
+      "ja": "峡谷のビル1（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a very tall slender skyscraper with vertical violet neon light strips, glass panels and small balconies, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-b",
+      "ja": "峡谷のビル2（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall stepped megatower with layered terraces, glowing cyan window bands and hanging gardens, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-c",
+      "ja": "峡谷のビル3（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall dark tower covered in vertical neon sign panels glowing magenta and cyan (abstract glowing shapes and stripes only, no letters), pipes and vents, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-d",
+      "ja": "峡谷のビル4（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall crystal spire tower, faceted glass glowing violet from inside, a sharp needle top, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-e",
+      "ja": "峡谷のビル5（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall industrial tower of dark red-brown metal with orange warning lights, landing pads sticking out and cables, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-f",
+      "ja": "峡谷のビル6（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a tall elegant tower with a ring-shaped halo of light around its top, white and pink neon edges, many lit windows, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-g",
+      "ja": "峡谷のビル7（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a wide boxy glass skyscraper glowing cool cyan and teal from inside, stacked offset blocks, sky gardens and a flat roof with antennas (not a spire), near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-h",
+      "ja": "峡谷のビル8（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a massive dark block tower with huge vertical holographic light panels in magenta and violet (abstract shapes only, no letters), bridges stubs and balconies, a flat crowned top (not a spire), near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tower-i",
+      "ja": "峡谷のビル9（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single building seen from a low three-quarter angle, the whole building visible from the bottom edge to its top: a twisted futuristic tower with glowing orange and gold window bands spiralling up, a rounded top with a small landing pad, near-future Mars megacity style, highly detailed facade. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "arch-holo",
+      "ja": "ホログラムのアーチ（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single holographic GATE ARCH seen from the front, spanning the whole width: a huge half-ring frame of glowing cyan and magenta light segments on dark metal pylons at the left and right, the inside of the arch is completely open (empty, plain grey). Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "bridge",
+      "ja": "空中の連絡橋（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single futuristic SKY BRIDGE seen from the front below, crossing the whole width horizontally in the upper third: a sleek dark metal tube bridge with glowing violet light strips and windows, thin support cables. Below and above it is empty plain grey. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "board-a",
+      "ja": "ホロ看板の枠A（切り抜き・画面はマゼンタ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single giant floating HOLOGRAPHIC BILLBOARD seen from the front: a sleek dark metal frame with glowing cyan and violet neon edges, small lights, mounted on a short bracket; the SCREEN AREA inside the frame is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture, with nothing on it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "board-b",
+      "ja": "ホロ看板の枠B（正面・切り抜き・画面はマゼンタ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single giant BILLBOARD FRAME seen perfectly STRAIGHT FROM THE FRONT (flat, no perspective, edges horizontal and vertical): a chunky angular frame of dark red metal with orange and pink neon trims, rivets, two little spotlights on top pointing at it, small support struts below; the SCREEN AREA inside the frame is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture, with nothing on it. No building, no city, no sky behind it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "board-c",
+      "ja": "ホロ看板の枠C（切り抜き・画面はマゼンタ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single floating HOLOGRAPHIC SCREEN seen from the front: a rounded futuristic frame made of glowing white and cyan light rings and thin crystal fins, with tiny hovering emitters at the corners; the SCREEN AREA inside the frame is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture, with nothing on it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "disc-d",
+      "ja": "飛ぶ円盤D（細いレーサー・切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single empty slim racing flying DISC seen from behind and slightly above, flying away: a very thin sharp-edged dark disc with bright cyan neon rim lights, two small blue thruster glows at the back, little fins, nobody inside. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "arch-ring",
+      "ja": "ホログラムの輪のゲート（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single huge circular holographic RING GATE seen from the front, floating: a big ring of glowing magenta and cyan light segments with small dark metal clamps around it, thin light beams pointing inward, the inside of the ring completely open (plain grey). Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "disc-a",
+      "ja": "飛ぶ円盤A（後ろ・切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single small empty flying saucer DISC vehicle seen from behind and slightly above, flying away: a thin glossy dark disc with a glowing violet light ring around the rim and two cyan engine glows at the back, a small transparent dome, nobody inside. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "disc-b",
+      "ja": "飛ぶ円盤B（斜め・切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single empty sleek flying DISC vehicle seen from a three-quarter rear angle: a flat white-and-silver disc with pink neon rim lights, small fins and red tail lights, nobody inside. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "disc-c",
+      "ja": "飛ぶ円盤C（大型・切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single big flying cargo DISC seen from behind: a wide heavy dark-red metal saucer with orange running lights, cargo pods underneath and a bright cyan thruster ring, nobody visible. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Square. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "drivein",
+      "ja": "ドライブイン：夜空の駐車デッキ（縦）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "A SKY DRIVE-IN THEATER on Mars at night, seen from the back of a high floating PARKING DECK: a huge glass deck platform with glowing parking lines in violet and cyan fills the lower 40% in perspective, empty parking spots (no vehicles), little lamp posts, railing at the edges, the megacity glittering far below; the upper 60% is open starry red-violet night sky with a huge red ringed planet low on one side, left calm and empty (a giant floating screen will be placed there later). Vertical 9:16. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "drivein-wide",
+      "ja": "ドライブイン：夜空の駐車デッキ（横）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "A wide SKY DRIVE-IN THEATER on Mars at night, seen from the back of a high floating PARKING DECK: a huge glass deck platform with glowing parking lines fills the lower 40% in perspective, empty parking spots (no vehicles), lamp posts, the megacity glittering far below at the sides; the upper 60% is open starry red-violet night sky with a huge red ringed planet low on one side, left calm and empty for a giant floating screen to be placed later. Horizontal 16:9. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "screen-frame",
+      "ja": "ドライブイン：浮かぶ巨大スクリーン（切り抜き・画面はマゼンタ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE single GIANT FLOATING CINEMA SCREEN seen from the front, hovering in the air: an elegant wide frame of dark metal and crystal with glowing violet and cyan light lines, small hover thrusters glowing under its lower corners, thin light beams; the SCREEN AREA is one perfectly flat solid pure magenta (#FF00FF) rectangle filling most of the picture (16:9-ish), with nothing on it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "deck-front",
+      "ja": "ドライブイン：手前の手すりとライト（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "A close-up foreground RAILING of a floating glass parking deck, seen from just behind it: a sleek low metal guard rail with a glowing violet and cyan light strip running along it, small lamp posts with soft glowing tops at regular intervals, the rail runs horizontally across the whole width along the very BOTTOM of the picture (the lowest 22%). NO city, NO buildings, NO sky, nothing else: everything above the railing is plain flat light-grey (#C8C8C8). Left and right edges continue naturally. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "beams",
+      "ja": "光の柱とサーチライト（光のレイヤー）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "Several tall searchlight BEAMS of soft violet, pink and cyan light rising from the bottom edge and fanning upward, with tiny sparkles and drifting light particles, on a pure black background. Vertical. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "neon-haze",
+      "ja": "ネオンのもや（光のレイヤー）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "Soft glowing NEON HAZE and bokeh: drifting mist lit in magenta, violet and cyan, scattered out-of-focus round light dots and thin light streaks like speeding traffic lights, on a pure black background. Horizontal. STYLE: match the attached reference picture's art style exactly - polished semi-realistic anime key-art of a near-future megacity on Mars at night (dark red-violet sky with stars and crimson clouds, glowing violet, magenta-pink and cyan neon light lines, slender crystal spires, dark red rock), high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters, no animals. No text, no letters, no numbers, no logos, no watermark, no UI."
+    }
+  ]
 }
