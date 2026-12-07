@@ -38,7 +38,7 @@ export function loadClip(url: string): Promise<AudioBuffer | null> {
       ? bytesOf(url).then((b) => (b ? c.decodeAudioData(b).catch(() => null) : null))
       : Promise.resolve(null);
     cache.set(url, p);
-    if (cache.size > 40) cache.delete(cache.keys().next().value!);
+    if (cache.size > 80) cache.delete(cache.keys().next().value!);
   }
   return p;
 }

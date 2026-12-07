@@ -250,7 +250,7 @@ export class LineVoiceService implements OnModuleInit {
     };
     // M-R342: {bati}'s fixed Fish voice (its egg's), at 1.3×; where the voice service is off or fails, the Gemini
     // voice for the egg × personality below
-    const own = await this.batiVoice?.speak(userId, speakText(text)).catch((e) => (this.log.warn(`bati voice: ${String(e)}`), null));
+    const own = await this.batiVoice?.speak(userId, speakText(text), 'balanced').catch((e) => (this.log.warn(`bati voice: ${String(e)}`), null));
     if (own) return keep((await this.media.storeAudio(userId, 'audio/mpeg', own, origin)).url);
     const nl = await this.lines();
     const bati = nl && Object.values(nl.lines).find((l) => l.who === BATI);
