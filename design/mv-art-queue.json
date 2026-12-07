@@ -47361,14 +47361,47 @@
         "design/mv-art/out/mikiemv/d/ch-souta.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Classroom, morning. Over-the-shoulder shot from SOUTA's seat: the back of SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie)'s head and left shoulder big in the left foreground, seated at his desk. In the SAME ROW, to his RIGHT, across an aisle with ONE EMPTY DESK between them, YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) sits at her own desk facing the front like everyone; she turns only her head toward Souta, chin resting on her hand, teasing smile. Both desks face the same direction (toward the blackboard, which is off-frame to the left-front); the camera looks sideways along the row, so behind Yui we see the corridor-side wall with sliding door and the other classmates in rows beside them. Desks are clearly in a row side by side, not facing each other."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r03-hook",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r03-two-d.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Rooftop, bright summer sky with clouds and green chain-link fence behind (same place and style as the first reference). CLOSE-UP INSERT SHOT: in the right foreground, a polished chrome prosthetic HOOK (exactly like the hook in the gear reference) enters the frame from the right, attached to a gunmetal wrist cuff and a navy blazer sleeve — no hand, no fingers anywhere. A pair of ROUND BLACK SUNGLASSES hangs by one temple arm from the hook's tip, gently swinging, offered forward. Behind it, slightly out of focus in the left half, SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) sitting on the ledge looks at the dangling sunglasses, puzzled. Only Souta's face and the hook are in frame."
+    },
+    {
+      "id": "mikiemv/d/s1-d13-yui-pov-c",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d13-yui-pov-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image (same over-the-shoulder composition, same Yui pose and smile, same style): move the classroom WINDOWS out of the frame — the wall behind Yui must be the solid CORRIDOR-SIDE wall with frosted-glass sliding door and bulletin board, no windows behind her; soft window light comes from behind the camera. Keep the blackboard at the left-front. Add a little more space between Souta's desk and Yui's desk (an empty aisle between them)."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-05-r03-hook",
+    "mikiemv/d/s1-d13-yui-pov-c"
+  ],
   "only": [
-    "mikiemv/d/p1-05-r03-two-d",
-    "mikiemv/d/p1-05-r09-point-b",
-    "mikiemv/d/s1-d25-glasses-b",
-    "mikiemv/d/p1-06-yui-laugh-b",
-    "mikiemv/d/s1-d13-yui-pov-b"
+    "mikiemv/d/p1-05-r03-hook",
+    "mikiemv/d/s1-d13-yui-pov-c"
   ]
 }
