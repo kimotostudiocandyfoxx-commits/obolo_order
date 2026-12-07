@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, Ref } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react';
 import { LyricBurst } from '../LyricBurst';
 import { MAGIC_SERIF } from '../controls';
 
@@ -37,6 +37,28 @@ export function AnimeCutIn({
   style?: CSSProperties;
   testId?: string;
 }) {
+  // a long name shrinks to fit its room (down to 55%) before it is ever cut with "…"
+  const nameRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = nameRef.current;
+      if (!el) return;
+      el.style.fontSize = '';
+      const room = el.clientWidth;
+      const need = el.scrollWidth;
+      if (room > 0 && need > room) {
+        const px = parseFloat(getComputedStyle(el).fontSize) || 0;
+        if (px) el.style.fontSize = `${Math.max(px * 0.55, (px * room) / need - 0.5)}px`;
+      }
+    };
+    fit();
+    // the serif arrives late on a first visit and is wider than its fallback: fit again once it is in
+    let live = true;
+    document.fonts?.ready.then(() => live && fit());
+    return () => {
+      live = false;
+    };
+  }, [name, zoom]);
   return (
     <>
       <style>{CUT_CSS}</style>
@@ -46,7 +68,7 @@ export function AnimeCutIn({
         <div className="rcBody" style={{ zoom }}>
           <div className="rcFace">{face ? <img src={face} alt="" draggable={false} /> : <div className="rcNoFace" />}</div>
           <div className="rcText">
-            <div className="rcName" style={{ fontFamily: MAGIC_SERIF }}>{name}</div>
+            <div ref={nameRef} className="rcName" style={{ fontFamily: MAGIC_SERIF }}>{name}</div>
             <div ref={wordsRef} className="rcWords" style={{ ['--said' as string]: '0' } as CSSProperties}>
               <LyricBurst key={wordsKey} text={words} colour={colour} accent="#ffffff" />
             </div>

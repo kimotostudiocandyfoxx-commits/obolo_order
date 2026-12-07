@@ -205,31 +205,5 @@ export function approach(v: number, target: number, dt: number, tau: number): nu
   return target + (v - target) * Math.exp(-dt / Math.max(1e-3, tau));
 }
 
-/**
- * The pitch half of tilt steering (A flies up and down too), the same rule as the race's roll: the side of the screen
- * that goes DOWN is where you go — the top edge tilted down (away from you) flies up. In screen terms, whichever way
- * the phone is held:
- *  - portrait (0): the top edge down → beta falls → up = −beta
- *  - upside down (180): +beta
- *  - landscape, top to the left (90): the screen's top is the device's left → down = gamma falls → up = −gamma
- *  - landscape, top to the right (270): +gamma
- * Returns "up" degrees (positive = up).
- */
-export function tiltPitch(beta: number, gamma: number, angle: number): number {
-  const a = (((Math.round(angle / 90) * 90) % 360) + 360) % 360;
-  if (a === 0) return -beta;
-  if (a === 180) return beta;
-  if (a === 90) return -gamma;
-  return gamma;
-}
-
-/** −1 … 1 from a pitch change, with the race's full-turn and dead zone */
-export function pitchSteer(beta: number, gamma: number, angle: number, neutral: number, full = 20, dead = 0.1): number {
-  const v = (tiltPitch(beta, gamma, angle) - neutral) / full;
-  if (Math.abs(v) < dead) return 0;
-  const s = (Math.sign(v) * (Math.abs(v) - dead)) / (1 - dead);
-  return Math.max(-1, Math.min(1, s));
-}
-
 /** the canvas resolution: the race's ~2.4 MP budget (iPad Safari), lower on a big screen */
 export const showBudget = (W: number, H: number, dpr: number) => Math.max(1, Math.min(Math.min(2, dpr || 1), Math.sqrt(2.4e6 / Math.max(1, W * H)), Math.min(W, H) > 700 ? 1.5 : 2));

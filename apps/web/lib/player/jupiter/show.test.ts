@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JUPITER_BEATS, REVEAL_BARS, approach, barSeconds, catchRadius, caught, flyerAt, flyerGone, nextBar, pickWave, pitchSteer, reach, rng, showBudget, tiltPitch, wave, waveAt } from './show';
+import { JUPITER_BEATS, REVEAL_BARS, approach, barSeconds, catchRadius, caught, flyerAt, flyerGone, nextBar, pickWave, reach, rng, showBudget, wave, waveAt } from './show';
 
 const mode = JUPITER_BEATS[0].mode;
 const bar = barSeconds(mode.beat);
@@ -80,15 +80,6 @@ describe('Jupiter ショータイム: flying', () => {
       v = n;
     }
     expect(v).toBeGreaterThan(0.99);
-  });
-  it('tilt pitch: the screen side that goes down is where you go, every way the phone is held', () => {
-    // portrait: the top edge tilted down (away) lowers beta → up
-    expect(tiltPitch(20, 0, 0)).toBeGreaterThan(tiltPitch(30, 0, 0));
-    expect(pitchSteer(10, 0, 0, tiltPitch(30, 0, 0))).toBeGreaterThan(0);
-    expect(pitchSteer(50, 0, 180, tiltPitch(30, 0, 180))).toBeGreaterThan(0);
-    expect(pitchSteer(0, -20, 90, tiltPitch(0, 0, 90))).toBeGreaterThan(0);
-    expect(pitchSteer(0, 20, 270, tiltPitch(0, 0, 270))).toBeGreaterThan(0);
-    expect(pitchSteer(31, 0, 0, tiltPitch(30, 0, 0))).toBe(0);
   });
   it('the canvas budget stays near 2.4 MP on an iPad', () => {
     const k = showBudget(1024, 1366, 2);

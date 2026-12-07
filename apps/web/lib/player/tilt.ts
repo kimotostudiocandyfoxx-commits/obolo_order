@@ -45,6 +45,22 @@ export function screenTilt(beta: number, gamma: number, angle: number): number {
   return Math.asin(lateral) / RAD;
 }
 
+/**
+ * Degrees the screen's TOP edge is tipped down (negative = tipped back towards you), from gravity — the second axis for
+ * shows that fly up and down too (client 2026-12-07, Jupiter ショータイム A). The screen's up axis is its right axis turned
+ * a quarter (device frame): (x, y) → (−y, x). Same rule as the roll: the side that goes down is where you go.
+ */
+export function screenPitch(beta: number, gamma: number, angle: number): number {
+  const cb = Math.cos(beta * RAD);
+  const gx = cb * Math.sin(gamma * RAD);
+  const gy = -Math.sin(beta * RAD);
+  const [sx, sy] = screenRightInDevice(angle);
+  const along = gx * -sy + gy * sx;
+  // atan2 against the screen-normal component: smooth through an upright hold and past it (asin folds back there)
+  const gz = -cb * Math.cos(gamma * RAD);
+  return Math.atan2(along, -gz) / RAD;
+}
+
 /** degrees for a full turn, and the dead zone (a share of a full turn) */
 export const TILT_FULL = 20;
 export const TILT_DEAD = 0.08;
@@ -79,6 +95,9 @@ export class TiltSteer {
   private angle = NaN;
   private lastT = NaN;
 
+  /** 'roll' (default): left/right from the screen's right edge; 'pitch': up/down from its top edge (up positive) */
+  constructor(private axis: 'roll' | 'pitch' = 'roll') {}
+
   /** start over: the next CALIBRATE_S of readings set the neutral hold */
   recalibrate(): void {
     this.neutral = null;
@@ -98,7 +117,7 @@ export class TiltSteer {
       this.angle = a;
       this.recalibrate();
     }
-    const deg = screenTilt(beta, gamma, a);
+    const deg = this.axis === 'pitch' ? screenPitch(beta, gamma, a) : screenTilt(beta, gamma, a);
     const dt = Number.isFinite(this.lastT) ? Math.max(0, Math.min(0.25, t - this.lastT)) : 0;
     this.lastT = t;
     if (this.neutral == null) {

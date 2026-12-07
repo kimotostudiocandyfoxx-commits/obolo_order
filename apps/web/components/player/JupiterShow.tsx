@@ -19,13 +19,11 @@ import {
   flyerGone,
   JUPITER_BEATS,
   pickWave,
-  pitchSteer,
   reach,
   revealSeconds,
   rng,
   SHOW_MODES,
   showBudget,
-  tiltPitch,
   wave,
   waveAt,
   waveSeconds,
@@ -33,7 +31,7 @@ import {
   type JupiterBeat,
   type ShowModeId,
 } from '@/lib/player/jupiter/show';
-import { tiltAngle, tiltSteer } from '@/lib/player/race/track';
+import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
 import { artTitleOf } from '@/lib/planetTemplate/jupiter';
 import { lookOfMe } from '@/lib/planetTemplate/people';
@@ -96,7 +94,6 @@ const previewCount = () => {
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const screenAngle = () => (typeof window === 'undefined' ? 0 : (screen.orientation?.angle ?? (window as unknown as { orientation?: number }).orientation ?? 0));
 
 /** the beat on the shared audio clock: the intro once, then its loop, into the app's master limiter */
 class ShowBeat {
@@ -346,13 +343,14 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   };
   useEffect(() => {
     if (!tilt || phase !== 'play') return;
-    let neutral: { r: number; p: number; a: number } | null = null;
+    // the shared gravity-based steering (the race's), one per axis: the hold at the start is the neutral
+    const roll = new TiltSteer();
+    const pitch = new TiltSteer('pitch');
     const on = (e: DeviceOrientationEvent) => {
-      if (e.beta == null || e.gamma == null) return;
-      const a = screenAngle();
-      if (!neutral || neutral.a !== a) neutral = { r: tiltAngle(e.beta, e.gamma, a), p: tiltPitch(e.beta, e.gamma, a), a };
-      input.current.tiltX = tiltSteer(e.beta, e.gamma, a, neutral.r);
-      input.current.tiltY = pitchSteer(e.beta, e.gamma, a, neutral.p);
+      const t = performance.now() / 1000;
+      const a = screenAngleNow();
+      input.current.tiltX = roll.feed(t, e.beta, e.gamma, a);
+      input.current.tiltY = pitch.feed(t, e.beta, e.gamma, a);
     };
     window.addEventListener('deviceorientation', on);
     return () => {

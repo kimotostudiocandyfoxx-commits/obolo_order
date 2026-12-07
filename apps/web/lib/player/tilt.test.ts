@@ -98,3 +98,26 @@ describe('client 2026-12-07 (iPad 「ずっと左に寄る」): gravity-based ti
     expect(s.feed(0.1, 10, undefined, 0)).toBe(0);
   });
 });
+
+describe('client 2026-12-07 (Jupiter ショータイム A): the pitch axis — the top edge tipped down flies up', () => {
+  it('every way the phone is held, upright or flat', () => {
+    for (const a of [0, 90, 180, 270]) {
+      for (const base of [20, 60, 85]) {
+        const s = new TiltSteer('pitch');
+        const t = run(s, 0, 0.6, hold(base, 0, a), a);
+        run(s, t, 0.5, hold(base - 18, 0, a), a);
+        expect(s.value, `angle ${a} base ${base} down`).toBeGreaterThan(0.3);
+        const s2 = new TiltSteer('pitch');
+        const t2 = run(s2, 0, 0.6, hold(base, 0, a), a);
+        run(s2, t2, 0.5, hold(base + 18, 0, a), a);
+        expect(s2.value, `angle ${a} base ${base} back`).toBeLessThan(-0.3);
+      }
+    }
+  });
+  it('a turn like a wheel moves the roll, not the pitch', () => {
+    const s = new TiltSteer('pitch');
+    const t = run(s, 0, 0.6, hold(60, 0), 0);
+    run(s, t, 0.5, hold(60, 15), 0);
+    expect(Math.abs(s.value)).toBeLessThan(0.15);
+  });
+});
