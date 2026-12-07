@@ -47396,10 +47396,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image (same over-the-shoulder composition, same Yui pose and smile, same style): move the classroom WINDOWS out of the frame — the wall behind Yui must be the solid CORRIDOR-SIDE wall with frosted-glass sliding door and bulletin board, no windows behind her; soft window light comes from behind the camera. Keep the blackboard at the left-front. Add a little more space between Souta's desk and Yui's desk (an empty aisle between them)."
     }
   ],
-  "redo": [
-    "mikiemv/d/p1-05-r03-hook",
-    "mikiemv/d/s1-d13-yui-pov-c"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/p1-05-r03-hook",
     "mikiemv/d/s1-d13-yui-pov-c"
