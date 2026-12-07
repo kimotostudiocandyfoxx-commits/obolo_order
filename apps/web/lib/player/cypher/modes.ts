@@ -74,6 +74,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     speed: 1.08,
     phraseStep: 0.5,
     duckDb: -2.5,
+    // client 2026-12-07 (a stage per beat): the festival main stage on Saturn (design/cast/cypher/stage-ageage)
+    background: '/planets/saturn/cypher-ageage.webp',
+    stageY: 0.665,
     synth: 'four',
   },
   {
@@ -106,9 +109,10 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     speed: 1.15,
     phraseStep: 0.5,
     duckDb: -2.5,
-    // GPT-2.5 Sunburst, 2 candidates (design/cast/cypher/rapper-a / -b): A, the night cypher with spotlights
-    background: '/planets/saturn/cypher-rapper.webp',
-    stageY: 0.62,
+    // client 2026-12-07 (pick 6: a stage per beat): the night street / back alley (design/cast/cypher/stage-street),
+    // chosen over the earlier night club stage (cypher-rapper.webp) — it reads as "street" at a glance
+    background: '/planets/saturn/cypher-street.webp',
+    stageY: 0.6,
     synth: 'boombap',
   },
   {
@@ -121,6 +125,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     speed: 1.05,
     phraseStep: 1,
     duckDb: -2.5,
+    // client 2026-12-07 (a stage per beat): the rainy neon city (design/cast/cypher/stage-emo)
+    background: '/planets/saturn/cypher-emo.webp',
+    stageY: 0.595,
     synth: 'emotrap',
   },
   {
@@ -133,6 +140,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     speed: 1,
     phraseStep: 1,
     duckDb: -2,
+    // client 2026-12-07 (a stage per beat): the sunset rooftop (design/cast/cypher/stage-chill)
+    background: '/planets/saturn/cypher-chill.webp',
+    stageY: 0.62,
     synth: 'lofi',
   },
 ];

@@ -1,7 +1,9 @@
 'use client';
 
-import type { HomeWork } from '@obolo/shared';
+import { gachaColour, type HomeWork } from '@obolo/shared';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
+import { crowdBob, flashAt, kicksOf, lyricTokens, shotFor, type Shot } from '@/lib/player/cypher/stage';
+import { marsColourOfWork } from '@/lib/player/marsRoom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
@@ -68,8 +70,19 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const [streakN, setStreakN] = useState(0);
   const [confetti, setConfetti] = useState<Confetto[]>([]);
   const confettiId = useRef(0);
-  // the ring turns, faster as the round goes on (degrees, kept across frames)
-  const [spin, setSpin] = useState(0);
+  // the ring turns, faster as the round goes on (degrees, kept across frames; written to the screen as a CSS variable
+  // each frame — client 2026-12-07: smooth, no React update per frame)
+  const spinRef = useRef(0);
+  // the stage direction (client 2026-12-07 picks 1 & 2): the camera's shot (changes on bar lines only), and the
+  // elements whose CSS variables the frame loop writes (beat pulse, hops, the kick's flash, the crowd, words heard)
+  const [shot, setShot] = useState<Shot>(() => shotFor({ bar: 0, active: -1, turnBar: 0, count: 0, cut: false, reduced: true }));
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const lightsRef = useRef<HTMLDivElement | null>(null);
+  const crowdRef = useRef<HTMLDivElement | null>(null);
+  const lyricRef = useRef<HTMLDivElement | null>(null);
+  const reduced = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
+  // each singer's own colour (their member colour) — the big words light up in it
+  const accents = useMemo(() => singers.map((p) => gachaColour(marsColourOfWork(p.id, voiceOfPerson(p)))?.hex ?? null), [singers]);
   // the 15-second clip: recording (seconds left) / done (the file) / off
   const [rec, setRec] = useState<{ left: number } | null>(null);
   const [clip, setClip] = useState<{ blob: Blob; url: string } | null>(null);
@@ -91,15 +104,28 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   }, []);
   // a wide screen (a phone on its side, a computer): the ring on the left, who is on the mic on the right
   const side = vp.W > vp.H * 1.25;
+  // client 2026-12-07 (cypher 4): upright, the bottom is kept for the crowd and the big words, so the ring never sits
+  // under them — on a short phone the ring gets a little smaller instead
+  const crowdH = Math.max(56, Math.min(124, vp.H * 0.11));
+  const wordsH = side ? 0 : crowdH + Math.min(150, vp.H * 0.17);
+  const TOP = 74;
+  const ringPx = side ? Math.max(200, Math.min(0.86 * Math.min(vp.W, vp.H), 640, (vp.H - TOP - crowdH * 0.85) / 1.04)) : Math.max(220, Math.min(0.86 * Math.min(vp.W, vp.H), 640, (vp.H - TOP - wordsH) / 1.06));
   const ringTop = (() => {
-    if (!painted || mode.stageY == null) return '50%';
+    const half = ringPx / 2;
+    const lo = TOP + half * 1.03;
+    const hi = side ? vp.H - crowdH * 0.85 - half * 1.02 : vp.H - wordsH - half * 1.03;
+    if (!painted || mode.stageY == null) return `${Math.max(lo, Math.min(hi, side ? vp.H / 2 : (lo + hi) / 2))}px`;
     const ar = 864 / 1536;
     const W = Math.min(vp.W, vp.H * (16 / 9));
-    const s = Math.max(W / ar, vp.H); // the picture's drawn height
-    const y = (vp.H - s) / 2 + mode.stageY * s;
-    const half = Math.min(0.43 * Math.min(vp.W, vp.H), 320);
-    return `${Math.max(half + 70, Math.min(vp.H - half - 40, y))}px`;
+    // the picture's box is 116% × 112% of the stage, from −6% at the top (so a camera tilt never shows its edge)
+    const boxW = W * 1.16;
+    const boxH = vp.H * 1.12;
+    const s = Math.max(boxW / ar, boxH); // the picture's drawn height
+    const y = -vp.H * 0.06 + (boxH - s) / 2 + mode.stageY * s;
+    return `${Math.max(lo, Math.min(hi, y))}px`;
   })();
+  // how far the camera may zoom: on a wide or short screen a close-up would push the ring off the top, so less
+  const zoomRoom = side ? 0.4 : Math.max(0.35, Math.min(1, (vp.H - TOP - wordsH - ringPx) / (ringPx * 0.25)));
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -107,12 +133,19 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   useEffect(() => (phase === 'play' || phase === 'load' ? holdMusic(0) : undefined), [phase]);
   useEffect(() => () => engine.current?.stop(), []);
 
-  // follow the beat on the screen; the ring turns a little faster with every turn of the round
+  // follow the beat on the screen; the ring turns a little faster with every turn of the round.
+  // client 2026-12-07 (smooth): everything that moves every frame is a CSS variable written straight to its element;
+  // React only re-renders when something discrete changes (the beat number, who is on the mic, the phrase, the shot).
   useEffect(() => {
     if (phase !== 'play') return;
+    const pattern = kicksOf(mode);
+    const beatSec = 60 / mode.beat.bpm;
+    const bpb = mode.beat.beatsPerBar;
     let raf = 0;
-    let lastBeat = -1;
     let last = performance.now();
+    let prev: CypherState | null = null;
+    const turn = { active: -2, bar: 0 };
+    const seed = Math.floor(Math.random() * 4);
     const loop = () => {
       const e = engine.current;
       const now = performance.now();
@@ -121,17 +154,48 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       if (e) {
         const s = e.state();
         const progress = s.turnsTotal ? s.turnsDone / s.turnsTotal : 0;
-        setSpin((a) => (a + dt * (5 + 40 * progress)) % 360);
-        if (s.beat !== lastBeat || s.count) {
-          lastBeat = s.beat;
+        spinRef.current = (spinRef.current + dt * (5 + 40 * progress)) % 360;
+        const ph = Math.max(0, s.beatPhase);
+        const pulse = Math.pow(1 - ph, 3);
+        const hop = Math.sin(Math.PI * Math.min(1, ph * 1.6));
+        const even = ((s.beat % 2) + 2) % 2 === 0;
+        const sg = stageRef.current?.style;
+        if (sg) {
+          sg.setProperty('--spin', spinRef.current.toFixed(2));
+          sg.setProperty('--pulse', pulse.toFixed(3));
+          sg.setProperty('--hopE', (even ? hop : 0).toFixed(3));
+          sg.setProperty('--hopO', (even ? 0 : hop).toFixed(3));
+        }
+        const fl = flashAt({ beatInBar: ((s.beat % bpb) + bpb) % bpb, phase: ph, beatSec, pattern, reduced, cut: s.cut, count: s.count });
+        const ls = lightsRef.current?.style;
+        if (ls) {
+          ls.setProperty('--flash', fl.toFixed(3));
+          ls.setProperty('--flashOn', fl > 0.004 ? 'visible' : 'hidden');
+        }
+        const [ba, bb] = crowdBob(ph, reduced);
+        const cs = crowdRef.current?.style;
+        if (cs) {
+          cs.setProperty('--bobA', ba.toFixed(3));
+          cs.setProperty('--bobB', bb.toFixed(3));
+        }
+        lyricRef.current?.style.setProperty('--said', Math.max(0, Math.min(1, s.said)).toFixed(3));
+        if (!prev || prev.beat !== s.beat || prev.active !== s.active || prev.next !== s.next || prev.count !== s.count || prev.cut !== s.cut || prev.phraseIdx !== s.phraseIdx || prev.done !== s.done || prev.turnsDone !== s.turnsDone) {
+          prev = s;
           setSt(s);
-        } else setSt((p) => (p && p.active === s.active && p.cut === s.cut && Math.abs(p.beatPhase - s.beatPhase) < 0.08 && Math.abs(p.said - s.said) < 0.04 ? p : s));
+        }
+        // the camera: a hard cut to whoever takes the mic, then a new angle on each bar line
+        if (s.active !== turn.active) {
+          turn.active = s.active;
+          turn.bar = s.bar;
+        }
+        const next = shotFor({ bar: s.bar, active: s.active, turnBar: turn.bar, count: s.count, cut: s.cut, reduced, seed });
+        setShot((p) => (p.kind === next.kind && p.scale === next.scale && p.x === next.x && p.rot === next.rot ? p : next));
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [phase]);
+  }, [phase, mode, reduced]);
 
   // the pictures the clip draws (same-origin cast art; a member's picture that refuses CORS is simply left out)
   useEffect(() => {
@@ -258,9 +322,6 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       if (blob) setClip({ blob, url: URL.createObjectURL(blob) });
     });
   };
-  const spinRef = useRef(0);
-  spinRef.current = spin;
-
   /** the caption now: the post's words shared out over the take's phrases by how long each sounds */
   const captionNow = (e: CypherEngine, s: CypherState): { text: string; said: number } => {
     if (s.active < 0) return { text: '', said: 0 };
@@ -301,9 +362,17 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const next = st?.next ?? -1;
   const onMic = active >= 0 ? singers[active] : null;
   const cap = engine.current && st ? captionNow(engine.current, st) : { text: '', said: 0 };
-  const capChars = Array.from(cap.text);
-  const capSaid = Math.round(cap.said * capChars.length);
-  const beatPulse = st ? Math.pow(1 - st.beatPhase, 3) : 0;
+  // the camera turns about the ring's centre
+  const ringX = side ? '31%' : '50%';
+  const ringY = side ? '54%' : ringTop;
+  const camera = phase === 'play' ? shot : shotFor({ bar: 0, active: -1, turnBar: 0, count: 0, cut: false, reduced: true });
+  const barSec = (60 / mode.beat.bpm) * mode.beat.beatsPerBar;
+  const cameraStyle: CSSProperties = {
+    transformOrigin: `${ringX} ${ringY}`,
+    transform: `translate(${camera.x * 100 * zoomRoom}%, ${camera.y * 100 * zoomRoom}%) rotate(${camera.rot * zoomRoom}deg) scale(${1 + (camera.scale - 1) * zoomRoom})`,
+    transition: camera.cut ? 'none' : `transform ${Math.min(1.4, barSec * 0.45).toFixed(2)}s cubic-bezier(.22,.8,.2,1)`,
+    willChange: 'transform',
+  };
   const winner = (() => {
     if (!battle) return null;
     const [a, b] = battle;
@@ -323,14 +392,34 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       data-mode={mode.id}
     >
       {wide.back}
-      {back &&
-        (back === mode.background ? (
-          <img src={back} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90" draggable={false} data-testid="cypher-bg" />
-        ) : (
-          <img src={back} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 blur-[6px]" draggable={false} />
-        ))}
-      {back === mode.background && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 55% at 50% 50%, rgba(8,4,16,.15), rgba(8,4,16,.6))' }} />}
       <style>{CYPHER_CSS}</style>
+      {/* the camera (client 2026-12-07 pick 1: like a music video): the stage and the ring move together — a hard cut
+          to whoever takes the mic, then a slow push / tilt / low angle on each bar line, now and then wide again */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={cameraStyle}
+        data-testid="cypher-camera"
+        data-shot={camera.kind}
+      >
+        {/* the picture is a little bigger than the screen so a tilt never shows its edge */}
+        {back &&
+          (back === mode.background ? (
+            <img src={back} alt="" className="pointer-events-none absolute left-[-8%] top-[-6%] h-[112%] w-[116%] max-w-none object-cover opacity-90" draggable={false} data-testid="cypher-bg" />
+          ) : (
+            <img src={back} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 blur-[6px]" draggable={false} />
+          ))}
+        {back === mode.background && <div className="pointer-events-none absolute inset-[-8%]" style={{ background: 'radial-gradient(70% 55% at 50% 50%, rgba(8,4,16,.15), rgba(8,4,16,.6))' }} />}
+        {/* the lights: two beams sweeping on the bar, and a soft flash on the kick (never a strobe) */}
+        {(phase === 'play' || phase === 'end') && (
+          <div ref={lightsRef} className="pointer-events-none absolute inset-[-8%]" aria-hidden data-testid="cypher-lights">
+            <Beam side="L" colour={tint(mode.colour, 0.5)} dur={barSec * 2} />
+            <Beam side="R" colour={tint('#ffffff', 0.34)} dur={barSec * 2} />
+            {/* the kick's flash round the ring: only its opacity changes each frame (compositor-only, no blend mode);
+                hidden between kicks so it costs nothing then */}
+            <div className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: ringX, top: ringY, width: 'min(118vmin, 900px)', height: 'min(118vmin, 900px)', background: `radial-gradient(closest-side, ${tint(mode.colour, 0.85)}, transparent)`, opacity: 'var(--flash, 0)', visibility: 'var(--flashOn, hidden)' as CSSProperties['visibility'], willChange: 'opacity' }} />
+          </div>
+        )}
+      </div>
 
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 5 }}>
@@ -445,27 +534,28 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
 
       {(phase === 'play' || phase === 'end') && (
         <>
-          {/* the record under the ring, turning on the beat */}
-          <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: side ? '31%' : '50%', top: side ? '54%' : ringTop, width: 'min(86vmin, 640px)', height: 'min(86vmin, 640px)' }}>
+          {/* the record under the ring, turning on the beat — inside the same camera as the stage picture */}
+          <div className="pointer-events-none absolute inset-0" style={cameraStyle}>
+          <div ref={stageRef} className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2" style={{ left: ringX, top: ringY, width: `${ringPx}px`, height: `${ringPx}px` }}>
             {painted ? (
               // the painted record is the stage: only a beat glow over it
-              <div className="absolute inset-[6%] rounded-full" style={{ boxShadow: `0 0 ${24 + beatPulse * 40}px ${tint(mode.colour, 0.25 + beatPulse * 0.35)}, inset 0 0 ${20 + beatPulse * 30}px ${tint(mode.colour, 0.2 + beatPulse * 0.25)}` }} />
+              <div className="absolute inset-[6%] rounded-full" style={{ boxShadow: `0 0 48px ${tint(mode.colour, 0.45)}, inset 0 0 36px ${tint(mode.colour, 0.35)}`, opacity: 'calc(.45 + var(--pulse, 0) * .55)' }} />
             ) : (
-              <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s`, boxShadow: `0 0 ${30 + beatPulse * 40}px ${tint(mode.colour, 0.35 + beatPulse * 0.3)}` }} />
+              <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s`, boxShadow: `0 0 50px ${tint(mode.colour, 0.5)}` }} />
             )}
-            <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: `scale(${1 + beatPulse * 0.08})` }} />
+            <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: 'scale(calc(1 + var(--pulse, 0) * .08))' }} />
             {/* the ring turns (faster as the round goes on); each kororin turns back so it stays upright */}
-            <div className="absolute inset-0" style={{ transform: `rotate(${spin}deg)` }} data-testid="cypher-ring">
+            <div className="absolute inset-0" style={{ transform: battle ? undefined : 'rotate(calc(var(--spin, 0) * 1deg))' }} data-testid="cypher-ring">
             {singers.map((p, i) => {
               if (battle && !battle.includes(i)) return null;
               const on = i === active;
               // battle: the two face each other left and right; else everyone round the ring
-              const ang = battle ? (battle.indexOf(i) === 0 ? Math.PI : 0) - (spin * Math.PI) / 180 : (i / Math.max(1, ring)) * Math.PI * 2 - Math.PI / 2;
+              const ang = battle ? (battle.indexOf(i) === 0 ? Math.PI : 0) : (i / Math.max(1, ring)) * Math.PI * 2 - Math.PI / 2;
               const r = 40;
               const x = on ? 50 : 50 + Math.cos(ang) * r;
               const y = on ? 50 : 50 + Math.sin(ang) * r;
-              // every other kororin hops on each beat
-              const hop = st && !on ? (st.beat % 2 === i % 2 ? Math.sin(Math.PI * Math.min(1, st.beatPhase * 1.6)) : 0) : 0;
+              // every other kororin hops on each beat (the frame loop writes --hopE / --hopO)
+              const hopVar = i % 2 === 0 ? 'var(--hopE, 0)' : 'var(--hopO, 0)';
               const size = on ? 34 : 15;
               return (
                 <button
@@ -476,16 +566,20 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                     buzz('tap');
                   }}
                   className="absolute rounded-full"
-                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transform: `translate(-50%, -50%) rotate(${-spin}deg)`, transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
+                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transform: battle ? 'translate(-50%, -50%)' : 'translate(-50%, -50%) rotate(calc(var(--spin, 0) * -1deg))', transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
                   aria-label={`${p.name}にマイクを渡す`}
                   data-testid={`cypher-kororin-${i}`}
                   data-on={on ? '1' : undefined}
                 >
-                  <div style={{ transform: `translateY(${-hop * 18}%) scale(${on ? 1 + beatPulse * 0.06 : 1})` }}>
+                  {/* client 2026-12-07 (smooth): no filter shadows on the moving pictures (they cost the most per frame) —
+                      a soft painted shadow under each, and a plain glow disc behind whoever is up next */}
+                  <i className="pointer-events-none absolute left-1/2 top-[86%] block h-[16%] w-[70%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side, rgba(0,0,0,.42), transparent)' }} aria-hidden />
+                  {!on && i === next && <i className="pointer-events-none absolute inset-[-10%] block rounded-full" style={{ background: `radial-gradient(closest-side, ${tint(mode.colour, 0.55)}, transparent 75%)` }} aria-hidden />}
+                  <div className="relative" style={{ transform: on ? 'scale(calc(1 + var(--pulse, 0) * .06))' : `translateY(calc(${hopVar} * -18%))`, willChange: 'transform' }}>
                     {on && p.chibi ? (
-                      <img src={p.chibi} alt="" draggable={false} className="cyPop mx-auto w-full drop-shadow-[0_8px_18px_rgba(0,0,0,.5)]" />
+                      <img src={p.chibi} alt="" draggable={false} className="cyPop mx-auto w-full" />
                     ) : (
-                      <img src={p.figure ?? p.chibi ?? ''} alt="" draggable={false} className="mx-auto w-full drop-shadow-[0_6px_10px_rgba(0,0,0,.45)]" style={{ filter: i === next ? `drop-shadow(0 0 10px ${mode.colour})` : undefined }} />
+                      <img src={p.figure ?? p.chibi ?? ''} alt="" draggable={false} className="mx-auto w-full" />
                     )}
                   </div>
                   {!on && <div className="mt-0.5 truncate text-center text-[clamp(9px,2.4vmin,12px)] font-bold text-white/85">{p.name}</div>}
@@ -494,6 +588,13 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
             })}
             </div>
           </div>
+          </div>
+
+          {/* the crowd at the foot of the stage, bobbing on the beat (two rows half a beat apart); hands up on a streak */}
+          <div ref={crowdRef} className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: 'clamp(56px, 11vh, 124px)', zIndex: 3 }} aria-hidden data-testid="cypher-crowd">
+            <Crowd row={0} colour={mode.colour} hands={streakN >= 3} />
+            <Crowd row={1} colour={mode.colour} hands={streakN >= 3} />
+          </div>
 
           {/* who is on the mic, and their words */}
           <div
@@ -501,20 +602,19 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
             style={
               side
                 ? { left: '58%', right: 0, top: '50%', transform: 'translateY(-50%)', zIndex: 4 }
-                : { left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom) + 22px)', zIndex: 4 }
+                : { left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom) + clamp(56px, 11vh, 124px) + 4px)', zIndex: 4 }
             }
             data-testid="cypher-mic"
           >
             {onMic ? (
               <>
-                <div className="text-[clamp(14px,3.8vw,20px)] font-black tracking-wider" style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}` }}>
+                {/* client 2026-12-07 pick 2: the words pop onto the screen as they are heard, big, on the beat */}
+                <div ref={lyricRef} className="mx-auto max-w-[620px]" style={{ ['--said' as string]: '0' } as CSSProperties}>
+                  <LyricBurst key={`${active}-${st?.phraseIdx ?? 0}`} text={cap.text} colour={mode.colour} accent={accents[active] ?? mode.colour} />
+                </div>
+                <div className="mt-1 text-[clamp(12px,3.2vw,16px)] font-black tracking-wider" style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}, 0 2px 6px rgba(0,0,0,.7)` }}>
                   ON MIC ・ {onMic.name}
                   {mode.voices && engine.current && active >= 0 && <span className="ml-2 inline-block whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[0.7em] font-bold" style={{ borderColor: tint(mode.colour, 0.7) }} data-testid="cypher-voice">{PRESET_LABEL[engine.current.voices[active]]}</span>}
-                </div>
-                {/* the line being rapped now: the words shared out by how long each phrase sounds, lit as they are heard */}
-                <div key={`${active}-${st?.phraseIdx ?? 0}`} className="cyLine mx-auto mt-1 line-clamp-2 max-w-[560px] text-[clamp(15px,4.2vw,22px)] font-bold" style={{ fontFamily: MAGIC_SERIF, textShadow: `0 2px 10px rgba(0,0,0,.6), 0 0 14px ${tint(mode.colour, 0.5)}` }} data-testid="cypher-caption" data-said={capSaid}>
-                  <span className="text-white">{capChars.slice(0, capSaid).join('')}</span>
-                  <span className="text-white/45">{capChars.slice(capSaid).join('')}</span>
                 </div>
               </>
             ) : (
@@ -570,7 +670,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                 else startClip();
               }}
               className="absolute left-3 flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3 text-[12px] font-black tracking-wider backdrop-blur"
-              style={{ bottom: side ? 'calc(env(safe-area-inset-bottom) + 14px)' : 'calc(env(safe-area-inset-bottom) + 108px)', zIndex: 6 }}
+              style={{ bottom: 'calc(env(safe-area-inset-bottom) + 8px)', zIndex: 6 }}
               aria-label={rec ? '録画をとめる' : '15秒の動画をとる'}
               data-testid="cypher-rec"
             >
@@ -795,6 +895,74 @@ function Eq({ colour }: { colour: string }) {
   );
 }
 
+/** one light beam from the top, a soft triangle drawn once (only its rotation moves: compositor-only) */
+function Beam({ side, colour, dur }: { side: 'L' | 'R'; colour: string; dur: number }) {
+  const id = `cyBeamG${side}`;
+  return (
+    <svg className={`cyBeam cyBeam${side}`} viewBox="0 0 100 100" preserveAspectRatio="none" style={{ animationDuration: `${dur.toFixed(2)}s` }} aria-hidden>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={colour} />
+          <stop offset="0.6" stopColor={colour} stopOpacity="0.3" />
+          <stop offset="1" stopColor={colour} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points="46,0 54,0 100,100 0,100" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+/**
+ * The words being rapped now, popping in one piece at a time as they are heard (client 2026-12-07 pick 2): big rounded
+ * type with a dark outline, each piece scaling/tilting into place; the big pieces in the singer's own colour. Which
+ * pieces are in is pure CSS from the `--said` variable the frame loop writes on the parent (no React update per frame).
+ */
+function LyricBurst({ text, colour, accent }: { text: string; colour: string; accent: string }) {
+  const toks = useMemo(() => lyricTokens(text), [text]);
+  if (!toks.length) return null;
+  return (
+    <div className="cyLyric" style={{ ['--n' as string]: String(toks.length), fontFamily: MAGIC_ROUND } as CSSProperties} data-testid="cypher-caption" data-pieces={toks.length}>
+      {toks.map((t, i) => (
+        <span
+          key={i}
+          className={t.big ? 'cyTok cyBig' : 'cyTok'}
+          style={{ ['--i' as string]: String(i), ['--r' as string]: String(t.rot), color: t.big ? accent : '#ffffff', textShadow: `0 0 18px ${tint(t.big ? accent : colour, 0.75)}, 0 4px 0 rgba(10,4,20,.55)` } as CSSProperties}
+        >
+          {t.text}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** one row of the crowd: heads and shoulders as one drawn shape (cheap), a few hands up on a cheer streak */
+function Crowd({ row, colour, hands }: { row: 0 | 1; colour: string; hands: boolean }) {
+  const shape = useMemo(() => {
+    const n = row === 0 ? 11 : 13;
+    let d = '';
+    let arms = '';
+    for (let k = 0; k < n; k++) {
+      const x = ((k + (row === 0 ? 0.5 : 0)) / n) * 400 + (((k * 37) % 11) - 5);
+      const hy = row === 0 ? 16 + ((k * 13) % 7) : 24 + ((k * 17) % 6);
+      const r = row === 0 ? 9 : 11;
+      d += `M${x - r * 2.1},80 Q${x - r * 2},${hy + r * 1.6} ${x},${hy + r * 1.3} Q${x + r * 2},${hy + r * 1.6} ${x + r * 2.1},80 Z M${x + r},${hy} a${r},${r} 0 1,0 ${-2 * r},0 a${r},${r} 0 1,0 ${2 * r},0 Z `;
+      if (k % 3 === row) arms += `M${x + r * 1.2},${hy + r * 2} L${x + r * 2.4},${hy - r * 1.4} L${x + r * 3.2},${hy - r * 1.2} L${x + r * 2},${hy + r * 2.2} Z `;
+    }
+    return { d, arms };
+  }, [row]);
+  return (
+    <svg
+      viewBox="0 0 400 80"
+      preserveAspectRatio="none"
+      className="absolute inset-x-0 bottom-0 h-full w-full"
+      style={{ transform: `translateY(calc(var(${row === 0 ? '--bobA' : '--bobB'}, 0) * ${row === 0 ? -5 : -7}px))`, willChange: 'transform' }}
+    >
+      <path d={shape.d} fill={row === 0 ? '#1a0f2c' : '#07030d'} opacity={row === 0 ? 0.9 : 1} stroke={row === 0 ? tint(colour, 0.45) : 'none'} strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
+      {hands && <path d={shape.arms} fill={row === 0 ? '#1a0f2c' : '#07030d'} />}
+    </svg>
+  );
+}
+
 /** the part of a post being rapped now: the words cut into as many pieces as the voice has phrases */
 export function captionOf(words: string, phrase: number, phrases: number): string {
   const w = words.trim();
@@ -842,5 +1010,18 @@ const CYPHER_CSS = `
 .cyCard { transition: transform .15s; }
 .cyCard:active { transform: scale(.97); }
 @media (hover: hover) { .cyCard:hover { transform: translateY(-2px); } }
-@media (prefers-reduced-motion: reduce) { .cyRecord, .cyEq, .cyPop, .cyLine { animation: none; } .cyCallout { animation: cyCallFade 1.4s both; } @keyframes cyCallFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
+.cyLyric { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; line-height: 1.12; font-weight: 900; font-size: clamp(26px, 7.2vw, 54px); letter-spacing: .02em; max-height: 3.5em; overflow: hidden; animation: cyFade .18s ease-out both; }
+.cyTok {
+  display: inline-block; margin: 0 .1em; white-space: nowrap; -webkit-text-stroke: .1em rgba(10,4,20,.82); paint-order: stroke fill;
+  --p: clamp(0, calc((var(--said, 0) * var(--n, 1) - var(--i, 0)) * 2.4 + .3), 1);
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * .42em)) rotate(calc(var(--r, 0) * var(--p) * 1deg)) scale(calc(.82 + var(--p) * .18 + (1 - var(--p)) * var(--p) * .9));
+  will-change: transform, opacity;
+}
+.cyBig { font-size: 1.24em; }
+.cyBeam { position: absolute; top: -10%; width: 18%; height: 120%; opacity: .75; will-change: transform; animation: cySweep ease-in-out infinite alternate; }
+.cyBeamL { left: 6%; transform-origin: 50% 0%; }
+.cyBeamR { right: 6%; transform-origin: 50% 0%; animation-direction: alternate-reverse; }
+@keyframes cySweep { from { transform: rotate(-22deg); } to { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .cyRecord, .cyEq, .cyPop, .cyLine, .cyBeam { animation: none; } .cyTok { transform: none; } .cyCallout { animation: cyCallFade 1.4s both; } @keyframes cyCallFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
 `;
