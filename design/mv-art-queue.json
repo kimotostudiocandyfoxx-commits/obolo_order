@@ -59439,6 +59439,304 @@
         "design/mv-art/out/mikiemv/h/s7-27-soften.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 close-up, head and shoulders, in the cafe from the reference frames (warm pendant lights, wooden shelves, large windows with street light, soft bokeh): MIKIE (elegant woman of about fifty, wavy black shoulder-length hair, navy blazer over pink blouse, sparkling necklace) sitting at the table facing the camera, calm and serious. Her round black sunglasses fill the centre of the frame and BOTH lenses clearly show a small mirrored reflection of YUI (schoolgirl with brown ponytail, navy blazer) sitting across the table, with the bright cafe window behind Yui. Frame tight enough that her arms and gear are below the frame edge: no gatling, no hook, no hands visible. No classroom, no notice board. Exactly one person in the frame (Yui only as the tiny reflection). No text, no logos. Previous attempts failed; this time make sure: Keep the cafe and the twin mirrored reflections of Yui, but draw Mikie's face as a smooth-skinned, elegant actress of about fifty: high lifted cheeks, a clean tapered jaw, no nasolabial or marionette lines, no jowls, a smooth long neck and relaxed lowered shoulders. Keep the composition and Yui reflections but give Mikie a slim oval face with a narrow tapered chin, firm lifted cheeks, smooth skin with no nasolabial/marionette lines or frown wrinkles, like an elegant actress of about fifty. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wear"
+    },
+    {
+      "id": "mikiemv/hx/p1-03-deskdrop-f-r5a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-03-deskdrop-f.jpg",
+        "design/mv-art/out/mikiemv/plate/cls-back-full-v2-2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). 16:9 medium-wide shot from the front of the classroom (camera stands at the blackboard, so the blackboard is behind the camera and not visible), windows on the RIGHT as in the plate; the back wall shows only grey lockers and a plain cork board. All desks behind are in neat straight rows, every seat filled with 17-year-old students in navy uniforms facing the camera (the front), all different faces, flinching in surprise. Foreground: SOUTA (messy black hair, navy blazer, white shirt, red tie) at his desk on the LEFT and YUI (brown ponytail, navy blazer, beige cardigan, red ribbon) at her desk on the RIGHT, both jerking back in their chairs, eyes wide. Exactly in the gap between their desks, one extra school desk has just been slammed down upright, all four legs on the floor, with a burst of floor dust and sharp impact lines around its legs. Pressing down on that desk top from the TOP EDGE of the frame is only a black multi-barrel gatling gauntlet with four small seasoning bottles, attached to a navy blazer sleeve that enters from the top of the frame (Mikie herself is off-screen). Must NOT appear: Mikie's body or face, a hook, desks scattered or sideways, empty seats, text. Previous attempts failed; this time make sure: Crop above the desk line or lengthen the skirt to the knee with knees together. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 25 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, "
+    },
+    {
+      "id": "mikiemv/hx/p1-03-deskdrop-f-r5b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-03-deskdrop-f.jpg",
+        "design/mv-art/out/mikiemv/plate/cls-back-full-v2-2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). 16:9 medium-wide shot from the front of the classroom (camera stands at the blackboard, so the blackboard is behind the camera and not visible), windows on the RIGHT as in the plate; the back wall shows only grey lockers and a plain cork board. All desks behind are in neat straight rows, every seat filled with 17-year-old students in navy uniforms facing the camera (the front), all different faces, flinching in surprise. Foreground: SOUTA (messy black hair, navy blazer, white shirt, red tie) at his desk on the LEFT and YUI (brown ponytail, navy blazer, beige cardigan, red ribbon) at her desk on the RIGHT, both jerking back in their chairs, eyes wide. Exactly in the gap between their desks, one extra school desk has just been slammed down upright, all four legs on the floor, with a burst of floor dust and sharp impact lines around its legs. Pressing down on that desk top from the TOP EDGE of the frame is only a black multi-barrel gatling gauntlet with four small seasoning bottles, attached to a navy blazer sleeve that enters from the top of the frame (Mikie herself is off-screen). Must NOT appear: Mikie's body or face, a hook, desks scattered or sideways, empty seats, text. Previous attempts failed; this time make sure: Crop above the desk line or lengthen the skirt to the knee with knees together. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 25 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, "
+    },
+    {
+      "id": "mikiemv/hx/p1-03-three-r5a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-03-three.jpg",
+        "design/mv-art/out/mikiemv/plate/cls-back-full-v2-2.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 front view from the blackboard end of the classroom (camera stands at the blackboard, so no blackboard is visible behind the class); back wall shows only lockers and a plain cork board; windows on the RIGHT. Foreground: three desks pushed together side by side in one row. LEFT: SOUTA (messy black hair, navy blazer, red tie). MIDDLE, squeezed in: MIKIE (wavy black hair, round black sunglasses, navy blazer, pink blouse, necklace, floral skirt). RIGHT: YUI (brown ponytail, navy blazer, beige cardigan, red ribbon). All three sit stiff and deadpan facing the camera. Mikie has NO human hands: since she faces the camera, her RIGHT forearm (frame-LEFT, toward Souta) is a black multi-barrel gatling gauntlet coming out of her right sleeve and resting on the desk; her LEFT forearm (frame-RIGHT, toward Yui) is one chrome hook coming out of her left sleeve. Under the desk her RIGHT leg (frame-left) ends below the knee in one big stepped spiral steel drill, no shoe; her LEFT leg (frame-right) has a navy sock and ONE white sneaker. Behind them every desk in neat rows is filled with 17-year-old classmates facing the camera. Must NOT appear: human hands on Mikie, floating gatling or hook, a blackboard behind the class, empty seats, text. Previous attempts failed; this time make sure: Frame the three at CHEST height so the desk tops hide everything below the waist (no legs, no laps, no skirts visible at all); exactly ONE hook (her left arm) and ONE gatling (her right arm), nothing under the desks. Frame at desk height so desks hide laps, or lengthen skirts to the knee with knees together. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward "
+    },
+    {
+      "id": "mikiemv/hx/p1-03-three-r5b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-03-three.jpg",
+        "design/mv-art/out/mikiemv/plate/cls-back-full-v2-2.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 front view from the blackboard end of the classroom (camera stands at the blackboard, so no blackboard is visible behind the class); back wall shows only lockers and a plain cork board; windows on the RIGHT. Foreground: three desks pushed together side by side in one row. LEFT: SOUTA (messy black hair, navy blazer, red tie). MIDDLE, squeezed in: MIKIE (wavy black hair, round black sunglasses, navy blazer, pink blouse, necklace, floral skirt). RIGHT: YUI (brown ponytail, navy blazer, beige cardigan, red ribbon). All three sit stiff and deadpan facing the camera. Mikie has NO human hands: since she faces the camera, her RIGHT forearm (frame-LEFT, toward Souta) is a black multi-barrel gatling gauntlet coming out of her right sleeve and resting on the desk; her LEFT forearm (frame-RIGHT, toward Yui) is one chrome hook coming out of her left sleeve. Under the desk her RIGHT leg (frame-left) ends below the knee in one big stepped spiral steel drill, no shoe; her LEFT leg (frame-right) has a navy sock and ONE white sneaker. Behind them every desk in neat rows is filled with 17-year-old classmates facing the camera. Must NOT appear: human hands on Mikie, floating gatling or hook, a blackboard behind the class, empty seats, text. Previous attempts failed; this time make sure: Frame the three at CHEST height so the desk tops hide everything below the waist (no legs, no laps, no skirts visible at all); exactly ONE hook (her left arm) and ONE gatling (her right arm), nothing under the desks. Frame at desk height so desks hide laps, or lengthen skirts to the knee with knees together. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward "
+    },
+    {
+      "id": "mikiemv/hx/p1-05-04-sit-f-r5a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r01-ots.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 medium-wide shot on the sunny school rooftop at noon: green chain-link fence with low concrete base, stairwell hut, town, blue sky with white clouds. Exactly 2 people side by side on the low concrete fence base, facing the camera. On the frame-RIGHT, SOUTA (messy black hair, navy blazer, navy trousers, red tie) sits holding his phone, startled, leaning away slightly. On the frame-LEFT, MIKIE drops down heavily to sit right next to him (a little dust puff), deadpan: round black sunglasses, wavy black hair, navy blazer, pink blouse, necklace, floral skirt. Since she faces the camera, her RIGHT forearm (frame-LEFT) is a black multi-barrel gatling gauntlet with four seasoning bottles; her LEFT forearm (frame-RIGHT, next to Souta) is one chrome hook on a gunmetal cuff; both attached to her sleeves. Her RIGHT leg (frame-left) below the knee is entirely a big silver stepped spiral drill with its point on the floor, no shoe; her LEFT leg (frame-right) is normal with a navy sock and ONE white sneaker. Must NOT appear: swapped arms, a missing leg, human hands on Mikie, extra people, text. Previous attempts failed; this time make sure: Seat both directly on the narrow fence foundation with the chain-link touching their backs, Mikie upright with relaxed lowered shoulders and a smooth, lifted, youthful fifty-year-old face; keep b's correct arm/drill layout. Knees together, knee-length skirt, or crop above the lap. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 2 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone "
+    },
+    {
+      "id": "mikiemv/hx/p1-05-04-sit-f-r5b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r01-ots.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 medium-wide shot on the sunny school rooftop at noon: green chain-link fence with low concrete base, stairwell hut, town, blue sky with white clouds. Exactly 2 people side by side on the low concrete fence base, facing the camera. On the frame-RIGHT, SOUTA (messy black hair, navy blazer, navy trousers, red tie) sits holding his phone, startled, leaning away slightly. On the frame-LEFT, MIKIE drops down heavily to sit right next to him (a little dust puff), deadpan: round black sunglasses, wavy black hair, navy blazer, pink blouse, necklace, floral skirt. Since she faces the camera, her RIGHT forearm (frame-LEFT) is a black multi-barrel gatling gauntlet with four seasoning bottles; her LEFT forearm (frame-RIGHT, next to Souta) is one chrome hook on a gunmetal cuff; both attached to her sleeves. Her RIGHT leg (frame-left) below the knee is entirely a big silver stepped spiral drill with its point on the floor, no shoe; her LEFT leg (frame-right) is normal with a navy sock and ONE white sneaker. Must NOT appear: swapped arms, a missing leg, human hands on Mikie, extra people, text. Previous attempts failed; this time make sure: Seat both directly on the narrow fence foundation with the chain-link touching their backs, Mikie upright with relaxed lowered shoulders and a smooth, lifted, youthful fifty-year-old face; keep b's correct arm/drill layout. Knees together, knee-length skirt, or crop above the lap. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 2 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone "
+    },
+    {
+      "id": "mikiemv/hx/p1-05-12-mikie-front-f-r5a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-12-mikie-front-f.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r06-profile.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 full front shot on the sunny school rooftop at noon: concrete ledge in front of the green chain-link fence, town and blue sky with big white clouds behind. Exactly 1 person: MIKIE sits alone on the ledge facing the camera, deadpan: round black sunglasses, wavy black hair, navy blazer over pink blouse, sparkling necklace, floral skirt, relaxed lowered shoulders. She has NO human hands: since she faces the camera, her RIGHT forearm (frame-LEFT) IS a black multi-barrel gatling gauntlet with four small seasoning bottles, emerging from her right sleeve and resting on her thigh; her LEFT forearm (frame-RIGHT) IS one chrome hook on a gunmetal cuff emerging from her left sleeve, resting on her other knee. Her RIGHT leg (frame-left) ends below the knee in one big silver stepped spiral drill attached directly to the knee, point resting on the floor, no shin or foot inside it; her LEFT leg (frame-right) is normal with a navy sock and ONE white sneaker. Nothing lies on the ledge beside her. Must NOT appear: clasped human hands, a loose gatling, a separate drill beside a human leg, two sneakers, other people, text. Previous attempts failed; this time make sure: Knees together and skirt at knee length, or turn her 3/4 / side-on, or frame waist-up. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end"
+    },
+    {
+      "id": "mikiemv/hx/p1-05-12-mikie-front-f-r5b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-12-mikie-front-f.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r06-profile.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 full front shot on the sunny school rooftop at noon: concrete ledge in front of the green chain-link fence, town and blue sky with big white clouds behind. Exactly 1 person: MIKIE sits alone on the ledge facing the camera, deadpan: round black sunglasses, wavy black hair, navy blazer over pink blouse, sparkling necklace, floral skirt, relaxed lowered shoulders. She has NO human hands: since she faces the camera, her RIGHT forearm (frame-LEFT) IS a black multi-barrel gatling gauntlet with four small seasoning bottles, emerging from her right sleeve and resting on her thigh; her LEFT forearm (frame-RIGHT) IS one chrome hook on a gunmetal cuff emerging from her left sleeve, resting on her other knee. Her RIGHT leg (frame-left) ends below the knee in one big silver stepped spiral drill attached directly to the knee, point resting on the floor, no shin or foot inside it; her LEFT leg (frame-right) is normal with a navy sock and ONE white sneaker. Nothing lies on the ledge beside her. Must NOT appear: clasped human hands, a loose gatling, a separate drill beside a human leg, two sneakers, other people, text. Previous attempts failed; this time make sure: Knees together and skirt at knee length, or turn her 3/4 / side-on, or frame waist-up. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end"
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r04-pov-r5a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r04-pov.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r06-profile.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 full shot from the viewer's point of view on the sunny school rooftop at noon, normal clean frame with NO lens vignette or circular border. Exactly 1 person: MIKIE sits on the concrete ledge in front of the green chain-link fence facing the viewer, calmly explaining, no sunglasses (kind bare eyes), wavy black hair, navy blazer over pink blouse, sparkling necklace, floral knee-length skirt, relaxed lowered shoulders. Since she faces the viewer, her RIGHT forearm (frame-LEFT) is a black multi-barrel gatling gauntlet with four small seasoning bottles, attached to her right sleeve; her LEFT forearm (frame-RIGHT) is one chrome hook on a gunmetal cuff attached to her left sleeve. Her RIGHT leg (frame-left) ends below the knee in a big silver stepped spiral drill, point on the floor; her LEFT leg (frame-right) has a navy sock and ONE white sneaker. Behind her, beyond the fence, one continuous thick black smoky haze swirls and flows like a river low over the whole town, hovering above all roofs (not rising from chimneys, no fire). Must NOT appear: hook on her right arm, gatling on her left, separate smoke plumes, lens vignette, human hands, other people, text. Previous attempts failed; this time make sure: Facing the viewer, put the gatling on the frame-LEFT forearm directly above the drill leg and the hook on the frame-RIGHT forearm above the sneaker leg, and draw the haze as one flat continuous dark band floating above the roofs with no plumes rising from buildings. Knees together, knee-length skirt, camera at or above her eye level; or crop waist-up. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between t"
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r04-pov-r5b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r04-pov.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r06-profile.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 full shot from the viewer's point of view on the sunny school rooftop at noon, normal clean frame with NO lens vignette or circular border. Exactly 1 person: MIKIE sits on the concrete ledge in front of the green chain-link fence facing the viewer, calmly explaining, no sunglasses (kind bare eyes), wavy black hair, navy blazer over pink blouse, sparkling necklace, floral knee-length skirt, relaxed lowered shoulders. Since she faces the viewer, her RIGHT forearm (frame-LEFT) is a black multi-barrel gatling gauntlet with four small seasoning bottles, attached to her right sleeve; her LEFT forearm (frame-RIGHT) is one chrome hook on a gunmetal cuff attached to her left sleeve. Her RIGHT leg (frame-left) ends below the knee in a big silver stepped spiral drill, point on the floor; her LEFT leg (frame-right) has a navy sock and ONE white sneaker. Behind her, beyond the fence, one continuous thick black smoky haze swirls and flows like a river low over the whole town, hovering above all roofs (not rising from chimneys, no fire). Must NOT appear: hook on her right arm, gatling on her left, separate smoke plumes, lens vignette, human hands, other people, text. Previous attempts failed; this time make sure: Facing the viewer, put the gatling on the frame-LEFT forearm directly above the drill leg and the hook on the frame-RIGHT forearm above the sneaker leg, and draw the haze as one flat continuous dark band floating above the roofs with no plumes rising from buildings. Knees together, knee-length skirt, camera at or above her eye level; or crop waist-up. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between t"
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r09-point-b-r5a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r09-point-b.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r06-profile.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 medium close shot on the sunny school rooftop (green fence, town, blue sky with white clouds behind). Exactly 1 person: MIKIE sitting on the concrete ledge, facing the camera, leaning forward, round black sunglasses on, deadpan, wavy black hair, navy blazer over pink blouse, necklace, floral skirt. Since she faces the camera, her LEFT forearm is on the frame-RIGHT: she thrusts it straight toward the camera, a single chrome hook on a slim, normal-sized gunmetal cuff, the hook's sharp tip aimed directly at the viewer in strong foreshortening (pointing gesture 'that one'). Her RIGHT forearm (frame-LEFT) rests on her knee: a black multi-barrel gatling gauntlet with its four small seasoning bottles mounted on top of the gauntlet itself. Both attached to her sleeves. Must NOT appear: loose bottle racks or objects on the ledge, an oversized bulbous cuff, a hook curving sideways or downward, human hands, other people, text. Previous attempts failed; this time make sure: Draw the hook in strong foreshortening as a short chrome curve whose sharp point comes straight out at the lens (we see the point nearest us, the curve rising behind it, not a J hanging down), and make the gatling a single gauntlet resting flat on her knee with its one barrel cluster pointing to frame-left and the four bottles on its top. Knees together with skirt covering to the knee, or frame chest-up so the lap is out of shot. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly an"
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r09-point-b-r5b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r09-point-b.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r06-profile.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 medium close shot on the sunny school rooftop (green fence, town, blue sky with white clouds behind). Exactly 1 person: MIKIE sitting on the concrete ledge, facing the camera, leaning forward, round black sunglasses on, deadpan, wavy black hair, navy blazer over pink blouse, necklace, floral skirt. Since she faces the camera, her LEFT forearm is on the frame-RIGHT: she thrusts it straight toward the camera, a single chrome hook on a slim, normal-sized gunmetal cuff, the hook's sharp tip aimed directly at the viewer in strong foreshortening (pointing gesture 'that one'). Her RIGHT forearm (frame-LEFT) rests on her knee: a black multi-barrel gatling gauntlet with its four small seasoning bottles mounted on top of the gauntlet itself. Both attached to her sleeves. Must NOT appear: loose bottle racks or objects on the ledge, an oversized bulbous cuff, a hook curving sideways or downward, human hands, other people, text. Previous attempts failed; this time make sure: Draw the hook in strong foreshortening as a short chrome curve whose sharp point comes straight out at the lens (we see the point nearest us, the curve rising behind it, not a J hanging down), and make the gatling a single gauntlet resting flat on her knee with its one barrel cluster pointing to frame-left and the four bottles on its top. Knees together with skirt covering to the knee, or frame chest-up so the lap is out of shot. MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly an"
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r10-sky-r5a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r10-sky.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r06-profile.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 LOW-ANGLE medium shot from below on the sunny school rooftop: the camera low near the ledge looking up at MIKIE framed from the knees up against a big blue sky with white clouds, the top of the green fence at the bottom edge. Exactly 1 person: Mikie sits on the concrete ledge, head tilted back, looking up at the sky, calm and dreamy, round black sunglasses on with the white clouds clearly reflected in both lenses, wavy black hair lifting in the breeze, navy blazer, pink blouse, necklace, floral skirt, relaxed lowered shoulders. Since she faces toward the camera, her RIGHT forearm (frame-LEFT) is a black multi-barrel gatling gauntlet with four small seasoning bottles resting on her thigh; her LEFT forearm (frame-RIGHT) is one chrome hook on a gunmetal cuff resting on her other knee; both attached to her sleeves. Must NOT appear: swapped arms, eye-level full-body framing, human hands, other people, text. Previous attempts failed; this time make sure: Keep b's composition and cloud reflections but lower the head tilt and lift the camera slightly so her firm, lifted jawline and smooth long neck read cleanly with no neck creases or soft under-chin. Regenerate from eye level or above, knees together and skirt to the knee; or crop to waist-up (sky/face shot). MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts"
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r10-sky-r5b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r10-sky.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r06-profile.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 LOW-ANGLE medium shot from below on the sunny school rooftop: the camera low near the ledge looking up at MIKIE framed from the knees up against a big blue sky with white clouds, the top of the green fence at the bottom edge. Exactly 1 person: Mikie sits on the concrete ledge, head tilted back, looking up at the sky, calm and dreamy, round black sunglasses on with the white clouds clearly reflected in both lenses, wavy black hair lifting in the breeze, navy blazer, pink blouse, necklace, floral skirt, relaxed lowered shoulders. Since she faces toward the camera, her RIGHT forearm (frame-LEFT) is a black multi-barrel gatling gauntlet with four small seasoning bottles resting on her thigh; her LEFT forearm (frame-RIGHT) is one chrome hook on a gunmetal cuff resting on her other knee; both attached to her sleeves. Must NOT appear: swapped arms, eye-level full-body framing, human hands, other people, text. Previous attempts failed; this time make sure: Keep b's composition and cloud reflections but lower the head tilt and lift the camera slightly so her firm, lifted jawline and smooth long neck read cleanly with no neck creases or soft under-chin. Regenerate from eye level or above, knees together and skirt to the knee; or crop to waist-up (sky/face shot). MODESTY: she sits upright with knees and ankles TOGETHER, skirt covering the knees; camera at eye level, never a low angle toward the lap; nothing between the legs visible. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts"
+    },
+    {
+      "id": "mikiemv/hx/s1-d19-drill-r5a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d19-drill.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 low-angle close-up at floor level, slow motion, in a wooden classroom doorway with strong backlight from behind her: only MIKIE's lower body, framed from just above the knees down; the top edge of the frame cuts across the hem of her colourful FLORAL SKIRT (pink, yellow, teal flowers) - no arms, no hands, no blouse, no torso visible. She faces the camera: on the frame-LEFT (her RIGHT leg) a natural bare knee and shin that ends BELOW THE KNEE in a huge stepped conical gunmetal spiral drill, landing heavily so a small crack and dust burst from the floor; on the frame-RIGHT (her LEFT leg) a normal leg with a navy sock and a white high-top sneaker. Wooden door frame on both sides, bright corridor/classroom light behind her, warm rim light on the drill. Exactly one person. No text, no logos. Previous attempts failed; this time make sure: Raise camera to knee height looking level/down at the drill and shoe; crop so frame ends below the knee. Frame ONLY from the knees down (camera at floor level but the frame top cuts at mid-shin height; no skirt, no thighs visible). Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkl"
+    },
+    {
+      "id": "mikiemv/hx/s1-d19-drill-r5b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d19-drill.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference image only for the composition, action and emotion of the cut. Use the location plate reference for the exact room layout, desk rows, background extras and camera direction. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks), and the turnaround sheet for MIKIE's prosthetics (right arm gatling, left arm hook, right lower leg drill, left leg sneaker). 16:9 low-angle close-up at floor level, slow motion, in a wooden classroom doorway with strong backlight from behind her: only MIKIE's lower body, framed from just above the knees down; the top edge of the frame cuts across the hem of her colourful FLORAL SKIRT (pink, yellow, teal flowers) - no arms, no hands, no blouse, no torso visible. She faces the camera: on the frame-LEFT (her RIGHT leg) a natural bare knee and shin that ends BELOW THE KNEE in a huge stepped conical gunmetal spiral drill, landing heavily so a small crack and dust burst from the floor; on the frame-RIGHT (her LEFT leg) a normal leg with a navy sock and a white high-top sneaker. Wooden door frame on both sides, bright corridor/classroom light behind her, warm rim light on the drill. Exactly one person. No text, no logos. Previous attempts failed; this time make sure: Raise camera to knee height looking level/down at the drill and shoe; crop so frame ends below the knee. Frame ONLY from the knees down (camera at floor level but the frame top cuts at mid-shin height; no skirt, no thighs visible). Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkl"
     }
   ],
   "redo": [],
