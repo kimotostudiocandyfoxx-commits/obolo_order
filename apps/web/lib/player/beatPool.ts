@@ -81,3 +81,9 @@ export const PLUTO_METEOR_BEATS: readonly CypherBeat[] = [...CHILL_BEATS];
 
 /** 冥王星のショー（雪原のそり）: the bright Jupiter flight and the chill tracks, until its own beats come */
 export const PLUTO_SLED_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...CHILL_BEATS];
+
+/** 天王星のショー（ランウェイ）: the Jupiter party house tracks (a fashion show's four-on-the-floor), until its own beats come */
+export const URANUS_RUNWAY_BEATS: readonly CypherBeat[] = [...JUPITER_PARTY_BEATS];
+
+/** 天王星のショー（ガチャ）: the bright Jupiter flight and the chill tracks, until its own beats come */
+export const URANUS_GACHA_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...CHILL_BEATS];

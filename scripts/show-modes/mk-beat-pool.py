@@ -50,6 +50,8 @@ BORROWED = {
     'NEPTUNE_DIVE': ('海王星のショー（潜水艦ダイブ）: the liquid emo and the chill tracks (muffled deeper under water)', ['emo', 'chill']),
     'PLUTO_METEOR': ('冥王星のショー（本の流れ星）: the chill tracks', ['chill']),
     'PLUTO_SLED': ('冥王星のショー（雪原のそり）: the bright Jupiter flight and the chill tracks', ['jfly', 'chill']),
+    'URANUS_RUNWAY': ("天王星のショー（ランウェイ）: the Jupiter party house tracks (a fashion show's four-on-the-floor)", ['jparty']),
+    'URANUS_GACHA': ('天王星のショー（ガチャ）: the bright Jupiter flight and the chill tracks', ['jfly', 'chill']),
 }
 for name, (why, keys) in BORROWED.items():
     keys = [k for k in keys if k in tracks]

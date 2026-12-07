@@ -55,6 +55,7 @@ export function Place({
   onAirNow = false,
   playNow = false,
   readNow = false,
+  viewNow = false,
   onShow,
   onBack,
 }: {
@@ -81,6 +82,8 @@ export function Place({
   playNow?: boolean;
   /** client 2026-12-07 (冥王星のショー): a book tapped / read from the show — it opens at once over the whole screen, and closing it goes back to the show */
   readNow?: boolean;
+  /** client 2026-12-07 (天王星のショー): a goods tapped / opened from the show — it opens at once over the whole screen, and closing it goes back to the show */
+  viewNow?: boolean;
   /** client 2026-12-07: マイラジオ局's 〔ショー〕 (the planet's show); none: no pill */
   onShow?: () => void;
   onBack: () => void;
@@ -147,7 +150,7 @@ export function Place({
           {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} area={room?.area ?? null} onAirNow={onAirNow} onShow={onShow} autoStart={!onShow} />}
           {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} area={room?.area ?? null} playNow={playNow} onShow={onShow} />}
           {(def.kind === 'art' || def.kind === 'goods') && (
-            <GalleryPlace planet={def.kind === 'art' ? 'jupiter' : 'uranus'} list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} area={background ? null : (room?.area ?? null)} onBack={back} />
+            <GalleryPlace planet={def.kind === 'art' ? 'jupiter' : 'uranus'} list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} area={background ? null : (room?.area ?? null)} viewNow={viewNow} onShow={def.kind === 'goods' ? onShow : undefined} onBack={back} />
           )}
           {def.kind === 'book' && <PlutoLibrary list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} area={background ? null : (room?.area ?? null)} readNow={readNow} onShow={onShow} onBack={back} />}
           {/* client 2026-12-06 (H9): the place's name as a marquee at the top (as Mars's NOW SHOWING) — never a band over the content; it fades by itself */}

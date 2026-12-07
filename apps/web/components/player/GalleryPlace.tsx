@@ -123,6 +123,8 @@ export function GalleryPlace({
   figure,
   background = null,
   area = null,
+  viewNow = false,
+  onShow,
   onBack,
 }: {
   planet: GalleryPlanet;
@@ -135,6 +137,10 @@ export function GalleryPlace({
   background?: string | null;
   /** where that room picture has its own empty frame / case (planetRoomsRig.json) */
   area?: RoomArea | null;
+  /** client 2026-12-07 (天王星のショー): opened from the show — the goods over the whole screen at once, and closing it goes back to the show */
+  viewNow?: boolean;
+  /** client 2026-12-07: マイショップ's 〔ショー〕 (天王星のショー); none: no pill */
+  onShow?: () => void;
   onBack: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -152,7 +158,7 @@ export function GalleryPlace({
   }, []);
   const k = useStageScale();
   const [at, setAt] = useState(0);
-  const [mode, setMode] = useState<'room' | 'view'>('room');
+  const [mode, setMode] = useState<'room' | 'view'>(viewNow ? 'view' : 'room');
   const [end, setEnd] = useState(false);
   const now = list[Math.min(at, list.length - 1)];
   const title = (planet === 'jupiter' ? artTitleOf(now) : now.title || now.text) || (planet === 'jupiter' ? 'アート' : 'グッズ');
@@ -175,8 +181,10 @@ export function GalleryPlace({
   };
   const toRoom = useCallback(() => {
     setEnd(false);
+    // from the show: closing the goods is leaving the shop (back to the show, where it was)
+    if (viewNow) return onBack();
     setMode('room');
-  }, []);
+  }, [viewNow, onBack]);
   const go = (d: 1 | -1) => {
     if (end) {
       if (d === -1) setEnd(false);
@@ -324,6 +332,7 @@ export function GalleryPlace({
           >
             ← もどる
           </button>
+          {onShow && planet === 'uranus' && <GlowPill label="ショー" color={glow} compact icon={<PillGlyph kind="goods" size={18} />} onPress={onShow} testId="gallery-show" />}
           <div className={`min-w-0 flex-1 text-center ${planet === 'jupiter' ? '' : 'pr-14'}`}>
             <WhereChip planet={planet} label={name} glow={glow} testId="gallery-name" />
           </div>
