@@ -18,8 +18,9 @@ import type { HomePerson } from '@/lib/planetTemplate/people';
 export type MarsShowMode = 'chase' | 'drive';
 
 export const MARS_SHOW_MODES: readonly { id: MarsShowMode; label: string; sub: string; blurb: string }[] = [
-  { id: 'chase', label: 'UFOチェイス', sub: '動かして遊ぶ', blurb: 'じぶんの円盤でネオンの摩天楼を飛ぼう。看板をくぐると、その映像が大きく流れる' },
+  // audit 2026-12-07: every planet's picker reads the same — 見て楽しむ first (and chosen), then 動かして遊ぶ
   { id: 'drive', label: '空のドライブインシアター', sub: '見て楽しむ', blurb: '夜空に浮かぶ大スクリーン。みんなの映像の見どころが、ビートに乗って次々に' },
+  { id: 'chase', label: 'UFOチェイス', sub: '動かして遊ぶ', blurb: 'じぶんの円盤でネオンの摩天楼を飛ぼう。看板をくぐると、その映像が大きく流れる' },
 ];
 
 export const MARS_SHOW_DIR = '/planets/mars-show';

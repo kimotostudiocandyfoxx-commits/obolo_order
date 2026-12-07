@@ -31,8 +31,8 @@ describe('Jupiter 森の旅 (client 2026-12-07 after R55): one journey', () => {
     expect(depthTarget('floor', 0)).toBe(1);
   });
   it('the picker offers the journey (play) and the party (watch)', () => {
-    expect(SHOW_MODES.map((m) => m.id)).toEqual(['journey', 'party']);
-    expect(SHOW_MODES.map((m) => m.label)).toEqual(['森の旅', 'パーティー']);
+    expect(SHOW_MODES.map((m) => m.id)).toEqual(['party', 'journey']);
+    expect(SHOW_MODES.map((m) => m.label)).toEqual(['パーティー', '森の旅']);
   });
 });
 

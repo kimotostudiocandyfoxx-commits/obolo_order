@@ -92,7 +92,7 @@ describe('the films', () => {
     expect(out.map((f) => f.work.id)).toEqual(['a1', 'b1', 'a2']);
   });
   it('the modes', () => {
-    expect(MARS_SHOW_MODES.map((m) => m.id)).toEqual(['chase', 'drive']);
+    expect(MARS_SHOW_MODES.map((m) => m.id)).toEqual(['drive', 'chase']);
     expect(stepOf(0, -1, 4)).toBe(3);
     expect(stepOf(3, 1, 4)).toBe(0);
   });

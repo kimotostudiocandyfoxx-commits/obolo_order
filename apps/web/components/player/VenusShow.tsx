@@ -48,7 +48,7 @@ import {
   type VenusShowMode,
 } from '@/lib/player/venusShow';
 import type { HomePerson } from '@/lib/planetTemplate/people';
-import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
+import { holdMusic, playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { sfxGain } from '@/lib/sfxVolume';
 import { isSilhouette, ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
@@ -454,11 +454,12 @@ export function VenusShow({ people, own, onClose }: { people: HomePerson[]; own:
   }, []);
 
   useEffect(() => {
-    if (phase !== 'pick') return;
+    // audit 2026-12-07: Esc leaves the show from any screen, as ← does (not while a work is open over it: that closes first)
+    if (onAir) return;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && leave();
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [phase, leave]);
+  }, [onAir, leave]);
 
   if (!mounted) return null;
   const paused = !!onAir;
@@ -1016,7 +1017,7 @@ function DialRadio({
           {/* the waves of sound rising from the radio while a station plays */}
           {cur && [0, 1].map((i) => <i key={`${tuned.k}-${i}`} aria-hidden className="pointer-events-none absolute block rounded-full" style={{ left: '50%', top: `${(sy + sh / 2) * 100}%`, width: rw * 0.8, height: rw * 0.8, border: `3px solid ${tint(col, 0.75)}`, animation: `vsRing 3.2s ease-out ${i * 1.6}s infinite`, willChange: 'transform, opacity' }} />)}
           {/* the screen (behind the radio's see-through screen): the show's picture, the maker's figure, the snow */}
-          <button type="button" className="absolute overflow-hidden" style={{ left: `${sx * 100}%`, top: `${sy * 100}%`, width: `${sw * 100}%`, height: `${sh * 100}%`, background: `linear-gradient(180deg, ${tint(col, 0.5)}, #3a1630)` }} onClick={() => shown && onAir(shown)} aria-label="この番組を ON AIR で聴く" data-testid="dial-screen">
+          <button type="button" className="absolute overflow-hidden" style={{ left: `${sx * 100}%`, top: `${sy * 100}%`, width: `${sw * 100}%`, height: `${sh * 100}%`, background: `linear-gradient(180deg, ${tint(col, 0.5)}, #3a1630)` }} onClick={() => shown && onAir(shown)} aria-label="この番組を ON AIR で聴く" data-cut-focus="" data-testid="dial-screen">
             {pic && <img src={pic} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.55 }} draggable={false} />}
             <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 70%, ${tint(col, 0.35)}, transparent 70%), linear-gradient(180deg, rgba(58,22,48,.1), rgba(58,22,48,.55))` }} />
             {fig && cur && <img key={tuned.k} src={fig} alt="" className="absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2 object-contain" style={{ animation: 'vsFig .5s ease-out both' }} draggable={false} data-testid="dial-figure" />}
@@ -1488,7 +1489,10 @@ function CloudSurf({
         if (now - s.jumpAt > 0.7) {
           s.jumpAt = now;
           s.jumpNice = beat.near() >= TRICK_ON_BEAT;
-          playSample(s.jumpNice ? 'chime' : 'pop', s.jumpNice ? 0.6 : 0.45);
+          // audit 2026-12-07: a trick is a tap the rider makes as often as they like — never a 効果音ラボ recording there
+          // (docs/sfx/SOURCES.md: no ポン出し); the code-made chime on the beat, Kenney's pop off it
+          if (s.jumpNice) playSfx('chime', true);
+          else playSample('pop', 0.45);
           if (s.jumpNice) {
             buzz('bounce');
             setNice({ k: now, text: ['ナイス！', 'きれい！', 'いいね！'][Math.floor(Math.random() * 3)] });

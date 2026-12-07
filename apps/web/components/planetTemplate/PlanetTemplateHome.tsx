@@ -344,6 +344,47 @@ export function PlanetTemplateHome({
   // client 2026-12-07: Jupiter's ショータイム (fly and catch the butterflies carrying the art)
   const [showtime, setShowtime] = useState<ShowArtIn[] | null>(null);
   const [planetShow, setPlanetShow] = useState<HomePerson[] | null>(null);
+  /**
+   * client 2026-12-07 (ショー audit): on a planet with no ▶, 〔ショー〕 is measured into place — just left of your own
+   * place's pill, whatever its label's width (マイゲームセンター is long) — and, where that would touch the planet's
+   * name (a narrow phone), it drops to a second row under your own pill. Never over the name, never over a button.
+   */
+  const showPillRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const el = showPillRef.current;
+    if (!el || hasPlayShow(planet)) return;
+    const root = el.closest<HTMLElement>('[data-testid="planet-template"]');
+    if (!root) return;
+    const place = () => {
+      const mine = root.querySelector<HTMLElement>(`.${s.placeCorner}`);
+      const title = root.querySelector<HTMLElement>(`.${s.top}`);
+      el.style.removeProperty("right");
+      el.style.removeProperty("top");
+      if (!mine) return;
+      const rr = root.getBoundingClientRect();
+      const mr = mine.getBoundingClientRect();
+      const pr = el.getBoundingClientRect();
+      const gap = 8;
+      const right = rr.right - mr.left + gap;
+      const left = rr.right - right - pr.width;
+      const tr = title?.getBoundingClientRect();
+      if (tr && left < tr.right + 6) {
+        el.style.right = `${rr.right - mr.right}px`;
+        el.style.top = `${mr.bottom - rr.top + gap}px`;
+      } else {
+        el.style.right = `${right}px`;
+        el.style.top = `${mr.top - rr.top + (mr.height - pr.height) / 2}px`;
+      }
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(root);
+    const mine = root.querySelector<HTMLElement>(`.${s.placeCorner}`);
+    if (mine) ro.observe(mine);
+    // the fonts arriving change the pills' widths
+    void document.fonts?.ready.then(place);
+    return () => ro.disconnect();
+  }, [planet, firstVisit, story?.playOnly, playing]);
   const [profile, setProfile] = useState<string | null>(null);
   const [sky, setSky] = useState(false);
   // client 2026-12-07 (the {bati} button, fix): 「自分のラジオ局」「〇〇の図書館」 open that person's place (Place), and
@@ -1276,7 +1317,7 @@ export function PlanetTemplateHome({
         </button>
       )}
       {hooks.show && !firstVisit && !story?.playOnly && !playing && (
-        <button type="button" className={hasPlayShow(planet) ? s.cypher : `${s.cypher} ${s.showCorner}${planet === "neptune" ? ` ${s.showCornerWide}` : ""}`} onClick={() => setPlanetShow(playOrder())} aria-label="ショー" data-testid="planet-show-open">
+        <button ref={showPillRef} type="button" className={hasPlayShow(planet) ? s.cypher : `${s.cypher} ${s.showCorner}`} onClick={() => setPlanetShow(playOrder())} aria-label="ショー" data-testid="planet-show-open">
           <PillGlyph kind="record" size={20} />
           <span>ショー</span>
         </button>

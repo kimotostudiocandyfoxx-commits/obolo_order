@@ -1075,6 +1075,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
             aria-label={`${d.title}をみる`}
             className="absolute overflow-hidden"
             style={{ ...scr, zIndex: 1, background: 'radial-gradient(circle at 50% 40%, #fff1fb, #ffd3ee 55%, #d9c2ff)', borderRadius: Math.max(4, scr.width * 0.03) }}
+            data-cut-focus=""
             data-testid="runway-screen"
           >
             {!posing ? (
@@ -1105,7 +1106,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
 
           {/* the model's shadow on the catwalk and the model (their figure with balloons) */}
           <div ref={shadowEl} aria-hidden className="pointer-events-none absolute left-0 top-0 rounded-[50%]" style={{ width: nearPx * 0.55, height: nearPx * 0.09, zIndex: 2, background: 'radial-gradient(ellipse, rgba(60,20,80,.45), transparent 70%)', transform: 'translate3d(-999px,-999px,0)', willChange: 'transform' }} />
-          <div ref={modelEl} key={turn} className="pointer-events-none absolute left-0 top-0" style={{ height: nearPx, width: nearPx * 0.8, zIndex: 2, transformOrigin: '50% 100%', transform: 'translate3d(-999px,-999px,0)', willChange: 'transform', opacity: 0 }} data-testid="runway-model">
+          <div ref={modelEl} key={turn} className="pointer-events-none absolute left-0 top-0" style={{ height: nearPx, width: nearPx * 0.8, zIndex: 2, transformOrigin: '50% 100%', transform: 'translate3d(-999px,-999px,0)', willChange: 'transform', opacity: 0 }} data-cut-focus="" data-testid="runway-model">
             {d.figure ? (
               <img src={d.figure} alt="" className="absolute inset-0 h-full w-full object-contain object-bottom" draggable={false} />
             ) : (

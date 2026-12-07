@@ -79,6 +79,7 @@ export function TheaterRoom({
   arrive = false,
   leaving = false,
   onShow,
+  filmOnly = false,
 }: {
   personId: string;
   name: string;
@@ -104,6 +105,11 @@ export function TheaterRoom({
   leaving?: boolean;
   /** client 2026-12-07 (火星のショー): 〔ショー〕 in your own theater opens the planet's show */
   onShow?: () => void;
+  /**
+   * audit 2026-12-07 (every show alike): opened from the show for one film — closing the film (← / swipe down) goes
+   * straight back to the show, as a book / game / goods / radio opened from the other planets' shows does
+   */
+  filmOnly?: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
   const [size, setSize] = useState({ w: 390, h: 844 });
@@ -265,6 +271,7 @@ export function TheaterRoom({
     setEnd(null);
     chromeUi.hide();
     setBlocked(false);
+    if (filmOnly) return onBack();
     if (!now || stage === "out") return;
     setStage("out");
     if (outTimer.current) clearTimeout(outTimer.current);

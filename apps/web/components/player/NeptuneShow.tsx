@@ -52,7 +52,7 @@ import {
 import { popWords } from '@/lib/player/venusShow';
 import { castOfWork, castTapVoice } from '@/lib/planetTemplate/castWorks';
 import type { HomePerson } from '@/lib/planetTemplate/people';
-import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
+import { holdMusic, playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { sfxGain } from '@/lib/sfxVolume';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
@@ -401,11 +401,12 @@ export function NeptuneShow({ people, own, onClose }: { people: HomePerson[]; ow
   }, []);
 
   useEffect(() => {
-    if (phase !== 'pick') return;
+    // audit 2026-12-07: Esc leaves the show from any screen, as ← does (not while a work is open over it: that closes first)
+    if (playing) return;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && leave();
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [phase, leave]);
+  }, [playing, leave]);
 
   if (!mounted) return null;
   const paused = !!playing;
@@ -1246,7 +1247,7 @@ const FrontCabinet = ({
   const scr: CSSProperties = { left: sl * w, top: st * h, width: sw * w, height: sh * h };
   return (
     <div ref={ref} className="absolute left-0 top-0" style={{ width: w, height: h, zIndex: 5, willChange: 'transform', transformOrigin: `${(sl + sw / 2) * w}px ${(st + sh / 2) * h}px` }} data-testid="aqua-cabinet" data-work={c.work.id}>
-      <button type="button" className="absolute overflow-hidden bg-[#061232]" style={scr} onPointerDown={(e) => e.stopPropagation()} onClick={onTap} aria-label={`${titleOf(c)}であそぶ`} data-testid="aqua-screen">
+      <button type="button" className="absolute overflow-hidden bg-[#061232]" style={scr} onPointerDown={(e) => e.stopPropagation()} onClick={onTap} aria-label={`${titleOf(c)}であそぶ`} data-cut-focus="" data-testid="aqua-screen">
         {cover.kind === 'art' ? <img src={cover.src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <CoverCard id={c.work.id} title={c.work.title ?? ''} figure={cover.figure} size={sw * w} glow={colourOf(c.work)} />}
         {game && <DemoScreen game={game} w={sw * w} h={sh * h} testId="aqua-demo" />}
         <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 40%), repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px)' }} />
@@ -1686,7 +1687,9 @@ function Dive({
         s.zone = z;
         setZone(z);
         if (meterZone.current) meterZone.current.textContent = ZONE_LABEL[z];
-        playSample('chime', 0.3);
+        // audit 2026-12-07: the pilot can bob across a zone's edge as often as they like — the code-made chime there, not
+        // a 効果音ラボ recording (docs/sfx/SOURCES.md: no ポン出し)
+        playSfx('chime', true);
         if (z !== 'sunlit') setHint((h) => (h === 1 ? 0 : h));
       }
       if ((nowMs | 0) % 6 === 0) beat.depth(Math.min(1, sub.y / DIVE.floor));
@@ -1706,7 +1709,8 @@ function Dive({
         s.near = awake;
         setNear(awake);
         if (awake >= 0) {
-          playSample('pickup', 0.5);
+          // audit 2026-12-07: steered near as often as you like — the code-made chime, not a 効果音ラボ recording
+          playSfx('chime', true);
           buzz('tap');
           if (!s.met.has(awake)) {
             s.met.add(awake);

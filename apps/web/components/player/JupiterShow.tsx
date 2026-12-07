@@ -125,7 +125,7 @@ interface Spark {
 export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClose }: { arts: ShowArt[]; /** your chibi (seen from the side; on the throne) */ pilot: string | null; /** your back view (climbing: seen from behind) */ back: string | null; onClose: () => void }) {
   const arts = useMemo(() => allArts.filter((a) => galleryPic('jupiter', a.work)).slice(0, previewCount() ?? MAX_ARTS), [allArts]);
   const [phase, setPhase] = useState<Phase>('pick');
-  const [play, setPlay] = useState<ShowPlay>('journey');
+  const [play, setPlay] = useState<ShowPlay>('party');
   const [beatId, setBeatId] = useState<JupiterBeat['id']>('sunny');
   const baseBeat = JUPITER_BEATS.find((b) => b.id === beatId) ?? JUPITER_BEATS[0];
   // client 2026-12-07: each run takes one track of the beat's pool (picked in start(), kept for the whole run)

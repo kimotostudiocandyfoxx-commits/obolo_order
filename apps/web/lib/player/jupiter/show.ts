@@ -22,7 +22,7 @@ export type ShowModeId = 'sky' | 'tree';
 /**
  * Client 2026-12-07 (after R55): A and B felt too alike as two modes, so they are one controlled journey, and a second,
  * hands-free mode joins it (like Saturn's レース and サイファー):
- *  - 「森の旅」 (操作して遊ぶ): sky → dive into the forest → the forest floor → up the great tree → out into the sky → …
+ *  - 「森の旅」 (動かして遊ぶ): sky → dive into the forest → the forest floor → up the great tree → out into the sky → …
  *  - 「パーティー」 (見て楽しむ): you sit on a forest throne; the makers run up on the beat and flip their artwork open.
  */
 export type ShowPlay = 'journey' | 'party';
@@ -36,8 +36,9 @@ export interface ShowMode {
 }
 
 export const SHOW_MODES: readonly ShowMode[] = [
-  { id: 'journey', label: '森の旅', sub: '操作して遊ぶ', blurb: '空から森へ、地面を走って大樹をのぼる。アートを運ぶ蝶をつかまえよう' },
+  // audit 2026-12-07: every planet's picker reads the same — 見て楽しむ first (and chosen), then 動かして遊ぶ
   { id: 'party', label: 'パーティー', sub: '見て楽しむ', blurb: '森の玉座で待っていると、みんながアートを持ってやってくる' },
+  { id: 'journey', label: '森の旅', sub: '動かして遊ぶ', blurb: '空から森へ、地面を走って大樹をのぼる。アートを運ぶ蝶をつかまえよう' },
 ];
 
 /** the journey's stretches, in order (it loops) */

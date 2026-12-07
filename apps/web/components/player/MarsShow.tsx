@@ -338,7 +338,7 @@ const colourOf = (personId: string, w: HomeWork | null) => marsColourHex(marsCol
 export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomePerson[]; own: ProfilePerson | null; onOpenPerson?: (id: string) => void; onClose: () => void }) {
   const [mounted, setMounted] = useState(false);
   const [phase, setPhase] = useState<Phase>('pick');
-  const [mode, setMode] = useState<MarsShowMode>('chase');
+  const [mode, setMode] = useState<MarsShowMode>('drive');
   const [tilt, setTilt] = useState(false);
   const [theater, setTheater] = useState<ShowFilm | null>(null);
   /** a new number each time the digest screen comes back from the theater */
@@ -424,11 +424,13 @@ export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomeP
   }, []);
 
   useEffect(() => {
-    if (phase !== 'pick') return;
+    // audit 2026-12-07: Esc leaves the show from any screen, as ← does (not while a work is open over it: that closes first)
+    // (the drive-in has its own keys, Esc among them)
+    if (phase === 'drive' || theater) return;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && leave();
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [phase, leave]);
+  }, [phase, theater, leave]);
 
   if (!mounted) return null;
   const paused = !!theater;
@@ -527,6 +529,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose }: { people: HomeP
           colour={marsColourOfWork(theater.person.id, theater.work)}
           start={theater.work}
           pool={people}
+          filmOnly
           onBack={closeTheater}
           onVisit={
             onOpenPerson
@@ -1564,6 +1567,8 @@ function DriveIn({
   }, [card]);
 
   useEffect(() => {
+    // audit 2026-12-07: not while the theater is open over the drive-in (Esc there closed the whole show, not the film)
+    if (paused) return;
     const k = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') skip(1);
       else if (e.key === 'ArrowLeft') skip(-1);
@@ -1574,7 +1579,7 @@ function DriveIn({
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [skip, onLeave, onTheater, films]);
+  }, [skip, onLeave, onTheater, films, paused]);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const onDown = (e: RPointerEvent) => (swipe.current = { x: e.clientX, y: e.clientY });
   const onUp = (e: RPointerEvent) => {

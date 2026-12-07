@@ -63,10 +63,72 @@ export function AnimeCutIn({
       live = false;
     };
   }, [name, zoom]);
+  // audit 2026-12-07 (one rule for every show): the cut-in never sits on the thing the show is about — whatever the show
+  // marks with `data-cut-focus` (the open book, the cabinet's screen, the big screen and the posing figure, the radio's
+  // screen). It moves above or below it where there is room; where there is none (a phone held upright, the focus filling
+  // the screen) it shows its flash and name, then slides away after ~1.3 s instead of staying ~2.8 s.
+  const cutRef = useRef<HTMLDivElement>(null);
+  const [early, setEarly] = useState(false);
+  const [moveTop, setMoveTop] = useState<number | null>(null);
+  const [moveH, setMoveH] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    let away = 0;
+    const settle = () => {
+      const el = cutRef.current;
+      const host = el?.offsetParent as HTMLElement | null;
+      if (!el || !host) return;
+      const focus = [...document.querySelectorAll<HTMLElement>('[data-cut-focus]')]
+        .map((f) => f.getBoundingClientRect())
+        .filter((r) => r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight);
+      if (!focus.length) return;
+      const hr = host.getBoundingClientRect();
+      const h = el.offsetHeight;
+      const t0 = el.offsetTop;
+      const x0 = el.offsetLeft;
+      const x1 = x0 + el.offsetWidth;
+      // only what shares the band's columns counts (a wide screen sets the band beside the focus: nothing to move)
+      const rs = focus
+        .map((r) => ({ top: r.top - hr.top, bottom: r.bottom - hr.top, left: r.left - hr.left, right: r.right - hr.left }))
+        .filter((r) => r.left < x1 - 6 && r.right > x0 + 6);
+      if (!rs.length) return;
+      const f = { top: Math.min(...rs.map((r) => r.top)), bottom: Math.max(...rs.map((r) => r.bottom)) };
+      const hits = (t: number) => t < f.bottom - 6 && t + h > f.top + 6;
+      if (!hits(t0)) return;
+      const minTop = 52;
+      const maxTop = hr.height - h - 64;
+      const tries = [f.top - h - 8, f.bottom + 8].filter((t) => t >= minTop && t <= maxTop && !hits(t));
+      // no room at full height: a slimmer band (never under 140 px) in the larger gap above or below
+      const above = f.top - 8 - minTop;
+      const below = hr.height - 64 - (f.bottom + 8);
+      const slim = Math.min(h, Math.max(above, below));
+      if (tries.length) {
+        tries.sort((a, b) => Math.abs(a - t0) - Math.abs(b - t0));
+        setMoveTop(tries[0]);
+      } else if (slim >= 140) {
+        setMoveH(slim);
+        setMoveTop(above >= below ? f.top - 8 - slim : f.bottom + 8);
+      } else if (!away) {
+        away = window.setTimeout(() => setEarly(true), 1300);
+      }
+    };
+    settle();
+    // the focus may still be flying in: look once more when it has landed
+    const again = window.setTimeout(settle, 450);
+    return () => {
+      window.clearTimeout(again);
+      window.clearTimeout(away);
+    };
+  }, [zoom]);
   return (
     <>
       <style>{CUT_CSS}</style>
-      <div className={out ? 'rcCut rcOut' : 'rcCut'} style={{ ...style, ['--c' as string]: colour } as CSSProperties} data-testid={testId} aria-live="polite">
+      <div
+        ref={cutRef}
+        className={out || early ? 'rcCut rcOut' : 'rcCut'}
+        style={{ ...style, ...(moveTop != null ? { top: moveTop } : {}), ...(moveH != null ? { height: moveH } : {}), ['--c' as string]: colour } as CSSProperties}
+        data-testid={testId}
+        aria-live="polite"
+      >
         <div className="rcFlash" aria-hidden />
         <div className="rcBand" aria-hidden />
         <div className="rcBody" style={{ zoom }}>
@@ -108,7 +170,7 @@ export function isOpaqueCorner(img: HTMLImageElement): boolean {
 // audit 2026-12-07 (金星のショー, 4× CPU): the zooming face (its drop-shadow) and the band each on their own layer, so
 // their filter and gradient are drawn once and only moved — they were re-drawn every frame of the 3 s zoom
 const CUT_CSS = `
-.rcCut{position:absolute;right:0;height:clamp(150px,30vh,300px);pointer-events:none;animation:rcIn .32s cubic-bezier(.2,1.25,.35,1) both}
+.rcCut{position:absolute;right:0;height:clamp(150px,30vh,300px);pointer-events:none;transition:top .3s cubic-bezier(.3,0,.2,1);animation:rcIn .32s cubic-bezier(.2,1.25,.35,1) both}
 .rcCut.rcOut{animation:rcAway .36s cubic-bezier(.6,0,.8,.4) both}
 @keyframes rcIn{from{transform:translateX(-112%)}to{transform:none}}
 @keyframes rcAway{from{transform:none;opacity:1}to{transform:translateX(112%);opacity:.6}}

@@ -424,11 +424,12 @@ export function PlutoShow({ people, own, onClose }: { people: HomePerson[]; own:
   }, []);
 
   useEffect(() => {
-    if (phase !== 'pick') return;
+    // audit 2026-12-07: Esc leaves the show from any screen, as ← does (not while a work is open over it: that closes first)
+    if (reading) return;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && leave();
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [phase, leave]);
+  }, [reading, leave]);
 
   if (!mounted) return null;
   const paused = !!reading;
@@ -1110,6 +1111,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
             onClick={() => onRead(b)}
             className="absolute left-0 top-0 cursor-pointer"
             style={{ width: L.w, height: L.h, zIndex: 3, willChange: 'transform', transform: 'translate3d(-999px,-999px,0)' }}
+            data-cut-focus=""
             data-testid="meteor-book"
           >
             <div ref={openEl} className="absolute inset-0" style={{ opacity: 0, transformOrigin: '50% 50%' }}>
@@ -1192,6 +1194,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
                 className="pointer-events-none absolute object-contain"
                 style={{ left: `${(ob.right[0] + ob.right[2] * 0.72) * 100}%`, bottom: `${100 - ob.right[1] * 100 - 3}%`, height: L.pageH * 0.78, maxWidth: L.pageW * 0.62, translate: '-50% 0', opacity: 0, transformOrigin: '50% 100%', animation: 'psFig 3.2s ease-in-out infinite' }}
                 draggable={false}
+                data-cut-focus=""
                 data-testid="meteor-figure"
               />
             )}
@@ -1672,7 +1675,9 @@ function SnowSled({
             const p = sledProject(po.x, 0, dz, camX, W, H);
             if (!p || !spr) return;
             const fade = fadeOf(dz) * (dz < 1 ? Math.max(0, dz) : 1);
-            const h = 1.25 * p.s;
+            // audit 2026-12-07: a far post was a speck until close — far ones are drawn up to ~1.8× (a gentle cheat on the
+            // perspective; near ones stay true), so the next book is seen coming from a way off
+            const h = 1.25 * p.s * (1 + 0.8 * Math.min(1, Math.max(0, (dz - 3) / 18)));
             const w = h * (spr.width / spr.height);
             if (p.sx + w * 2 < 0 || p.sx - w * 2 > W) return;
             // its warm lantern light on the snow and around it

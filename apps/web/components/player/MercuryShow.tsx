@@ -42,7 +42,7 @@ import { miniLookOf, type MiniLook } from '@/lib/player/ship';
 import { SongDeck } from '@/lib/player/songDeck';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import type { HomePerson } from '@/lib/planetTemplate/people';
-import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
+import { holdMusic, playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, Warp, useStageScale, warpFromEl, type WarpFrom } from './stage';
@@ -169,7 +169,9 @@ export function MercuryShow({
   };
 
   useEffect(() => {
-    if (phase !== 'pick') return;
+    // audit 2026-12-07: Esc leaves the show from any screen, as ← does (not while a work is open over it: that closes first)
+    // (the parade has its own keys, Esc among them)
+    if (phase === 'parade') return;
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape') leave();
     };
@@ -982,7 +984,9 @@ function IslandHop({
         if (id !== a.nearId) {
           a.nearId = id;
           setNear(id ? { isle: nr.isle, title: '' } : null);
-          if (id) playSample('chime', 0.4);
+          // audit 2026-12-07: steering in and out of an island's reach is as often as you like — the code-made chime
+          // there, not a 効果音ラボ recording (docs/sfx/SOURCES.md: no ポン出し)
+          if (id) playSfx('chime', true);
         }
         const [ix, iy] = toS(nr.isle.x, nr.isle.y);
         if (ix < 0 || ix > W || iy < 0 || iy > H) {
