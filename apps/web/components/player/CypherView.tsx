@@ -134,7 +134,11 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
       onClose: () => (phase === 'pick' ? leave() : phase === 'play' || phase === 'end' ? (engine.current?.stop(), setPhase('pick')) : undefined),
       onNext: () => pass(1),
       onPrev: () => pass(-1),
-      onCheer: () => buzz('tap'),
+      // a cheer: the air horn and the crowd (client: もっとエンタメ)
+      onCheer: () => {
+        engine.current?.cheer();
+        buzz('tap');
+      },
     },
     {},
   );
@@ -144,6 +148,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const active = st?.active ?? -1;
   const next = st?.next ?? -1;
   const onMic = active >= 0 ? singers[active] : null;
+  const caption = onMic ? captionOf(wordsOf(voiceOfPerson(onMic)), st?.phrase ?? 0, st?.phrases ?? 1) : '';
   const beatPulse = st ? Math.pow(1 - st.beatPhase, 3) : 0;
 
   return createPortal(
@@ -274,14 +279,24 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
                   ON MIC ・ {onMic.name}
                   {mode.voices && engine.current && active >= 0 && <span className="ml-2 inline-block whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[0.7em] font-bold" style={{ borderColor: tint(mode.colour, 0.7) }} data-testid="cypher-voice">{PRESET_LABEL[engine.current.voices[active]]}</span>}
                 </div>
-                <div className="mx-auto mt-1 line-clamp-2 max-w-[560px] text-[clamp(13px,3.6vw,18px)] text-white/90" style={{ fontFamily: MAGIC_SERIF }}>
-                  {wordsOf(voiceOfPerson(onMic))}
+                {/* the line being rapped now (the words cut to the phrases, the current one big) */}
+                <div key={`${active}-${st?.phrase ?? 0}`} className="cyLine mx-auto mt-1 line-clamp-2 max-w-[560px] text-[clamp(15px,4.2vw,22px)] font-bold text-white" style={{ fontFamily: MAGIC_SERIF, textShadow: `0 2px 10px rgba(0,0,0,.6), 0 0 14px ${tint(mode.colour, 0.5)}` }} data-testid="cypher-caption">
+                  {caption}
                 </div>
               </>
             ) : (
               phase === 'play' && <div className="text-[clamp(12px,3.4vw,16px)] text-white/70">{next >= 0 ? `次は ${singers[next]?.name}` : ''}</div>
             )}
           </div>
+          {/* the name call-out when someone takes the mic */}
+          {onMic && (
+            <div key={`callout-${active}`} className="cyCallout pointer-events-none absolute left-1/2 -translate-x-1/2 text-center" style={{ top: side ? '14%' : 'calc(env(safe-area-inset-top) + 74px)', zIndex: 5 }} data-testid="cypher-callout">
+              <div className="text-[11px] font-bold tracking-[0.4em] text-white/80">MIC CHECK</div>
+              <div className="whitespace-nowrap text-[clamp(26px,8vw,48px)] font-black tracking-wider" style={{ color: '#fff', textShadow: `0 0 18px ${mode.colour}, 0 4px 0 ${tint(mode.colour, 0.9)}`, fontFamily: MAGIC_SERIF }}>
+                {onMic.name}
+              </div>
+            </div>
+          )}
           {phase === 'play' && <GestureHint id="saturn-cypher" text="コロリンをタップでマイクを渡す・左右で次の人へ・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />}
         </>
       )}
@@ -320,7 +335,32 @@ function Eq({ colour }: { colour: string }) {
   );
 }
 
+/** the part of a post being rapped now: the words cut into as many pieces as the voice has phrases */
+export function captionOf(words: string, phrase: number, phrases: number): string {
+  const w = words.trim();
+  if (!w || phrases <= 1) return w;
+  // cut at the natural breaks first (。！？、 and spaces), then share them out over the phrases by length
+  const bits = w.split(/(?<=[。！？!?、,\s])/).filter((x) => x.trim());
+  if (bits.length < phrases) {
+    const per = Math.ceil(w.length / phrases);
+    return w.slice(phrase * per, (phrase + 1) * per) || w.slice(-per);
+  }
+  const total = w.length;
+  const out: string[] = Array.from({ length: phrases }, () => '');
+  let acc = 0;
+  for (const b of bits) {
+    const k = Math.min(phrases - 1, Math.floor((acc / total) * phrases));
+    out[k] += b;
+    acc += b.length;
+  }
+  return (out[Math.min(phrase, phrases - 1)] || w).trim();
+}
+
 const CYPHER_CSS = `
+.cyCallout { animation: cyCall 1.4s cubic-bezier(.2,1.2,.3,1) both; }
+@keyframes cyCall { 0% { opacity: 0; transform: translate(-50%, 0) scale(1.6); } 14% { opacity: 1; transform: translate(-50%, 0) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px) scale(.96); } }
+.cyLine { animation: cyLineIn .22s ease-out both; }
+@keyframes cyLineIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .cyRecord { background: repeating-radial-gradient(circle at 50% 50%, #151018 0 2px, #0c080f 2px 5px); animation: cyTurn linear infinite; }
 .cyRecord::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 20%, rgba(255,255,255,.08) 25%, transparent 30% 70%, rgba(255,255,255,.06) 75%, transparent 80%); }
 @keyframes cyTurn { to { transform: rotate(360deg); } }
@@ -332,5 +372,5 @@ const CYPHER_CSS = `
 .cyCard { transition: transform .15s; }
 .cyCard:active { transform: scale(.97); }
 @media (hover: hover) { .cyCard:hover { transform: translateY(-2px); } }
-@media (prefers-reduced-motion: reduce) { .cyRecord, .cyEq, .cyPop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cyRecord, .cyEq, .cyPop, .cyLine { animation: none; } .cyCallout { animation: cyCallFade 1.4s both; } @keyframes cyCallFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
 `;

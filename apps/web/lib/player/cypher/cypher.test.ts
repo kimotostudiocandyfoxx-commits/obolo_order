@@ -4,6 +4,8 @@ import { synthBeat } from './beats';
 import { CYPHER_MODES, barSeconds, beatSeconds, dealVoices, downbeatOf, loopOf, modeOf, rootHz } from './modes';
 import type { VoicePreset } from './dsp';
 import { envelope, MAX_STRETCH, nextGrid, phrasesOf, placePerson, planRound } from './plan';
+import { processTake } from './fx';
+import { captionOf } from '@/components/player/CypherView';
 
 const SR = 44100;
 
@@ -161,11 +163,69 @@ describe('client 2026-12-07 (土星のサイファー): on the beat', () => {
     expect(end).toBeGreaterThan(placed[2].at);
   });
 
-  it('the next person starts on the bar after the last one finished, with a beat of space', () => {
-    const turns = planRound([[{ from: 0, to: 2.2 }], [{ from: 0, to: 1.0 }], []], beat, bar);
-    expect(turns).toHaveLength(2);
+  it('demo 1: the next person comes in on the next beat after a short breath — no waiting for the next bar', () => {
+    const turns = planRound([[{ from: 0, to: 2.2 }], [{ from: 0, to: 1.0 }], [{ from: 0, to: 1.7 }], []], beat, bar);
+    expect(turns).toHaveLength(3);
     expect(turns[0].start).toBeCloseTo(bar, 6);
-    expect(turns[1].start).toBeCloseTo(nextGrid(turns[0].end + b1, bar), 6);
-    expect(turns[1].start - turns[0].end).toBeGreaterThanOrEqual(b1 - 1e-6);
+    for (let i = 1; i < turns.length; i++) {
+      expect(turns[i].start).toBeCloseTo(nextGrid(turns[i - 1].end + b1 / 2, b1), 6);
+      const gap = turns[i].start - turns[i - 1].end;
+      expect(gap).toBeGreaterThanOrEqual(b1 / 2 - 1e-6);
+      expect(gap).toBeLessThan(b1 * 1.5 + 1e-6);
+      expect(Math.abs(turns[i].start / b1 - Math.round(turns[i].start / b1))).toBeLessThan(1e-6);
+    }
+  });
+
+  it('the fast modes lay a person\'s phrases on eighths (tighter), still never overlapping', () => {
+    const ph = [{ from: 0, to: 0.9 }, { from: 1.1, to: 1.8 }, { from: 2.0, to: 2.6 }];
+    const tight = placePerson(ph, beat, 0, { entry: 'bar', phraseStep: 0.5 });
+    const loose = placePerson(ph, beat, 0, { entry: 'bar', phraseStep: 1 });
+    expect(tight.end).toBeLessThanOrEqual(loose.end + 1e-6);
+    for (let i = 1; i < tight.placed.length; i++) {
+      const k = tight.placed[i].at / (b1 / 2);
+      expect(Math.abs(k - Math.round(k))).toBeLessThan(1e-6);
+      const prevEnd = tight.placed[i - 1].at + (tight.placed[i - 1].to - tight.placed[i - 1].from) * tight.placed[i - 1].stretch;
+      expect(tight.placed[i].at).toBeGreaterThanOrEqual(prevEnd - 1e-6);
+    }
+  });
+});
+
+describe('client 2026-12-07 (土星のサイファー, demo 1): faster, clearer', () => {
+  it('the robot is out of the rapper pool (MIKIE⭐︎DRILL\'s turn could not be understood)', () => {
+    expect(modeOf('hiphop').voices).not.toContain('robot');
+  });
+
+  it('ラッパー raps faster: the take is time-compressed by the mode speed, pitch kept', () => {
+    const m = modeOf('hiphop');
+    expect(m.speed).toBeGreaterThanOrEqual(1.15);
+    expect(m.speed).toBeLessThanOrEqual(1.3);
+    expect(modeOf('chill').speed).toBeLessThan(m.speed);
+    const x = buzz(2, () => 200, [[0.8, 1.25]]);
+    const r = processTake({ x, sr: SR, preset: 'dry', rootHz: rootHz('D'), scale: SCALES.minor, speed: m.speed, maxPhraseS: 0.9 });
+    expect(Math.abs(r.L.length - Math.round(x.length / m.speed)) / x.length).toBeLessThan(0.1);
+    expect(Math.abs(12 * Math.log2(median(pitchTrack(r.L, SR).f0) / 200))).toBeLessThan(0.5);
+    expect(r.phrases.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('every voice keeps the words: the preset stays close to the dry voice\'s loudness shape', () => {
+    // the envelope of the effected voice follows the dry one (words = the rises and falls of loudness)
+    const x = buzz(2, () => 170, [[0.3, 0.45], [0.8, 0.95], [1.3, 1.5]]);
+    const ex = envelope(x, SR, 0.02);
+    for (const p of modeOf('hiphop').voices ?? []) {
+      const [l] = applyPreset(x, SR, p, { rootHz: rootHz('D'), scale: SCALES.minor });
+      const el = envelope(l.subarray(0, x.length), SR, 0.02);
+      let sxy = 0, sxx = 0, syy = 0, mx = 0, my = 0;
+      const n = Math.min(ex.length, el.length);
+      for (let k = 0; k < n; k++) { mx += ex[k] / n; my += el[k] / n; }
+      for (let k = 0; k < n; k++) { const a = ex[k] - mx, b = el[k] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+      expect(sxy / Math.sqrt(sxx * syy), p).toBeGreaterThan(0.7);
+    }
+  });
+
+  it('the caption follows the phrase being rapped', () => {
+    expect(captionOf('こんにちは、元気？今日もやるよ！', 0, 2)).toContain('こんにちは');
+    expect(captionOf('こんにちは、元気？今日もやるよ！', 1, 2)).toContain('やるよ');
+    expect(captionOf('ひとこと', 0, 1)).toBe('ひとこと');
+    expect(captionOf('', 0, 3)).toBe('');
   });
 });

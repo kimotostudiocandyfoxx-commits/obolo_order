@@ -5,10 +5,11 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyPreset, SCALES, stretch, type Stereo, type VoicePreset } from '../../apps/web/lib/player/cypher/dsp';
+import { SCALES, stretch, type Stereo, type VoicePreset } from '../../apps/web/lib/player/cypher/dsp';
+import { processTake } from '../../apps/web/lib/player/cypher/fx';
 import { synthBeat } from '../../apps/web/lib/player/cypher/beats';
 import { barSeconds, dealVoices, downbeatOf, loopOf, rootHz, type CypherMode } from '../../apps/web/lib/player/cypher/modes';
-import { envelope, phrasesOf, planRound, type Turn } from '../../apps/web/lib/player/cypher/plan';
+import { planRound, type Turn } from '../../apps/web/lib/player/cypher/plan';
 
 export const SR = 44100;
 
@@ -73,9 +74,10 @@ export function mixCypher(mode: CypherMode, takes: Float32Array[], o: { seed?: n
   const bar = barSeconds(mode.beat);
   const loop = loopOf(mode.beat);
   const voices = dealVoices(mode, takes.length, seeded(o.seed ?? 7));
-  const fx = takes.map((x, i) => applyPreset(x, SR, voices[i], { rootHz: rootHz(mode.beat.key.root), scale: SCALES[mode.beat.key.scale] }));
-  const phrases = takes.map((x) => phrasesOf(envelope(x, SR), 0.01, bar * 1.05));
-  const turns = planRound(phrases, mode.beat, downbeatOf(mode.beat));
+  // the same step as the app's worker: sped up to the mode's tempo, through the voice, cut into phrases
+  const ready = takes.map((x, i) => processTake({ x, sr: SR, preset: voices[i], rootHz: rootHz(mode.beat.key.root), scale: SCALES[mode.beat.key.scale], speed: mode.speed, maxPhraseS: bar * 1.05 }));
+  const fx: Stereo[] = ready.map((r) => [r.L, r.R]);
+  const turns = planRound(ready.map((r) => r.phrases), mode.beat, downbeatOf(mode.beat), { phraseStep: mode.phraseStep });
   const end = (turns[turns.length - 1]?.end ?? downbeatOf(mode.beat)) + bar * (o.tailBars ?? 2);
   const n = Math.round(end * SR);
   const L = new Float32Array(n);
@@ -88,6 +90,40 @@ export function mixCypher(mode: CypherMode, takes: Float32Array[], o: { seed?: n
     L[k] = (bl[src] ?? 0) * g;
     R[k] = (br[src] ?? 0) * g;
   }
+  // the beat dips under each voice (as the engine's beat gain does), back up after
+  const duck = Math.pow(10, mode.duckDb / 20);
+  const env = new Float32Array(n).fill(1);
+  for (const turn of turns) {
+    const a0 = Math.round((turn.start - 0.05) * SR);
+    const a1 = Math.round((turn.end + 0.1) * SR);
+    const ramp = Math.round(0.08 * SR);
+    for (let k = Math.max(0, a0 - ramp); k < Math.min(n, a1 + ramp * 3); k++) {
+      const into = Math.min(1, Math.max(0, (k - (a0 - ramp)) / ramp));
+      const out = k > a1 ? Math.max(0, 1 - (k - a1) / (ramp * 3)) : 1;
+      env[k] = Math.min(env[k], 1 - (1 - duck) * into * out);
+    }
+  }
+  for (let k = 0; k < n; k++) {
+    L[k] *= env[k];
+    R[k] *= env[k];
+  }
+  // the DJ scratch just before each hand-over (the same sound as the app's: a swept tone with grit)
+  const scratch = new Float32Array(Math.round(0.32 * SR));
+  let ph = 0;
+  for (let k = 0; k < scratch.length; k++) {
+    const t = k / SR;
+    const sweep = Math.sin(t * Math.PI * 2 * 6.2);
+    ph += (260 + 900 * Math.abs(sweep)) / SR;
+    const e = Math.sin(Math.PI * Math.min(1, t / 0.32)) * (0.55 + 0.45 * Math.abs(sweep));
+    scratch[k] = ((Math.sin(2 * Math.PI * ph) + 0.35 * Math.sin(4 * Math.PI * ph)) * 0.5 + (Math.random() * 2 - 1) * 0.35 * Math.abs(sweep)) * e * 0.55 * 0.55;
+  }
+  turns.slice(1).forEach((turn) => {
+    const at = Math.round((turn.start - 0.3) * SR);
+    for (let k = 0; k < scratch.length && at + k < n; k++) if (at + k >= 0) {
+      L[at + k] += scratch[k];
+      R[at + k] += scratch[k];
+    }
+  });
   for (const turn of turns) {
     const s = fx[turn.who];
     turn.placed.forEach((p, i) => {
@@ -96,7 +132,7 @@ export function mixCypher(mode: CypherMode, takes: Float32Array[], o: { seed?: n
       const to = Math.min(s[0].length, Math.round((p.to + tailS) * SR));
       let segL: Float32Array = s[0].slice(from, to);
       let segR: Float32Array = s[1].slice(from, to);
-      if (p.stretch !== 1) {
+      if (Math.abs(p.stretch - 1) > 0.02) {
         segL = stretch(segL, SR, p.stretch);
         segR = stretch(segR, SR, p.stretch);
       }

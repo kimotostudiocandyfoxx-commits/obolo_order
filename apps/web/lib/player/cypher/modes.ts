@@ -50,6 +50,15 @@ export interface CypherMode {
   background?: string;
   /** where the background's own stage (its record) sits: centre height as a share of the picture (the ring goes there) */
   stageY?: number;
+  /**
+   * how fast the kororins rap: their takes are time-compressed by this factor, pitch kept (client 2026-12-07, demo 1:
+   * 「ビートが速いので喋る人もテンポを早めに」). 1 = as recorded.
+   */
+  speed: number;
+  /** the step between one person's phrases, as a share of a beat (0.5 = on eighths: tighter, for the fast modes) */
+  phraseStep: number;
+  /** how far the beat dips under a voice, dB (the words on top) */
+  duckDb: number;
   /** the placeholder groove (ignored once `beat.src` is set) */
   synth: 'four' | 'boombap' | 'emotrap' | 'lofi';
 }
@@ -62,6 +71,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     colour: '#ff5fa2',
     beat: { src: null, bpm: 128, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'A', scale: 'minor' }, gainDb: -3 },
     voice: 'hype',
+    speed: 1.12,
+    phraseStep: 0.5,
+    duckDb: -4,
     synth: 'four',
   },
   {
@@ -79,12 +91,18 @@ export const CYPHER_MODES: readonly CypherMode[] = [
       introBars: 1,
       loopBars: 40,
       key: { root: 'D', scale: 'minor' },
-      gainDb: -2,
+      // demo 1 (client): the voices were not on top of the beat — the beat down a little and dipped under each voice
+      gainDb: -5,
       downbeat: 4.084,
       loop: { from: 4.084, to: 4.084 + 40 * (240 / 89) },
     },
     voice: 'rapper',
-    voices: ['rapper', 'deep', 'anon', 'phone', 'grit', 'slap', 'robot'],
+    // demo 1 (client 2026-12-07): the 2nd voice (MIKIE⭐︎DRILL on 'robot') could not be understood — the robot is out of
+    // the pool and every other voice keeps the words clear (milder pitch moves, light grit, the dry voice mixed in)
+    voices: ['rapper', 'deep', 'anon', 'phone', 'grit', 'slap'],
+    speed: 1.22,
+    phraseStep: 0.5,
+    duckDb: -5,
     // GPT-2.5 Sunburst, 2 candidates (design/cast/cypher/rapper-a / -b): A, the night cypher with spotlights
     background: '/planets/saturn/cypher-rapper.webp',
     stageY: 0.62,
@@ -97,6 +115,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     colour: '#8f7bff',
     beat: { src: null, bpm: 140, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'F#', scale: 'minor' }, gainDb: -4 },
     voice: 'emo',
+    speed: 1.05,
+    phraseStep: 1,
+    duckDb: -4,
     synth: 'emotrap',
   },
   {
@@ -106,6 +127,9 @@ export const CYPHER_MODES: readonly CypherMode[] = [
     colour: '#5fd3c6',
     beat: { src: null, bpm: 82, beatsPerBar: 4, introBars: 1, loopBars: 4, key: { root: 'C', scale: 'major' }, gainDb: -4 },
     voice: 'chill',
+    speed: 1,
+    phraseStep: 1,
+    duckDb: -3,
     synth: 'lofi',
   },
 ];

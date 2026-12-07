@@ -6,11 +6,20 @@ import { barSeconds, beatSeconds, downbeatOf, type CypherBeat } from './modes';
  *
  *  1. a take is cut into phrases at its pauses (silence ≥ MIN_GAP_S), short bits merged so each phrase is at most
  *     about a bar long (a long post becomes several phrases)
- *  2. a person's first phrase starts on a bar line; each next phrase starts on the next beat after the last one ended
- *     (a breath of at least one eighth); a phrase that would end just past a beat is stretched a little (±8 %) to
- *     land on it instead of waiting a whole extra beat
- *  3. the next person starts on the bar line after the last one finished (and at least a beat of space)
+ *  2. the round's first phrase starts on a bar line; each next phrase starts on the next grid line (a beat, or half a
+ *     beat in the fast modes) after the last one ended, with a short breath; a phrase that would end just past a beat
+ *     is stretched a little (±8 %) to land on it instead of waiting a whole extra beat
+ *  3. the next person comes in on the next BEAT after the last one finished (client 2026-12-07, demo 1: 「人と人の
+ *     あいだが空く」 — waiting for the next bar left ~2.4 s gaps), after a breath of half a beat
  */
+
+/** how a person's phrases and the hand-offs sit on the beat */
+export interface Grid {
+  /** the first phrase of this person: on a bar line (the round's first) or on the next beat */
+  entry?: 'bar' | 'beat';
+  /** the step between a person's own phrases, as a share of a beat (1 = on beats, 0.5 = on eighths) */
+  phraseStep?: number;
+}
 
 export interface Phrase {
   /** start / end in the take, seconds */
@@ -102,16 +111,17 @@ export const nextGrid = (t: number, step: number, origin = 0) => origin + Math.c
  * Lays one person's phrases on the beat, starting at or after `from` (beat time). Returns the placed phrases and the
  * time their last phrase ends.
  */
-export function placePerson(phrases: Phrase[], beat: CypherBeat, from: number): { placed: Placed[]; end: number } {
+export function placePerson(phrases: Phrase[], beat: CypherBeat, from: number, grid: Grid = {}): { placed: Placed[]; end: number } {
   const bar = barSeconds(beat);
   const b1 = beatSeconds(beat);
+  const step = b1 * (grid.phraseStep ?? 1);
   const placed: Placed[] = [];
   const origin = downbeatOf(beat);
-  let t = nextGrid(from, bar, origin);
+  let t = nextGrid(from, (grid.entry ?? 'bar') === 'bar' ? bar : b1, origin);
   let end = t;
   phrases.forEach((p, i) => {
     const len = p.to - p.from;
-    const at = i === 0 ? t : nextGrid(end + b1 / 2, b1, origin);
+    const at = i === 0 ? t : nextGrid(end + Math.min(step, b1) / 2, step, origin);
     let stretch = 1;
     // landing: the phrase ends just past a beat → squeeze it onto that beat (and just short → stretch onto it)
     const natural = at + len;
@@ -135,19 +145,21 @@ export interface Turn {
   end: number;
 }
 
+/** the breath between one person's last word and the next person's first (beat time, before snapping to the beat) */
+export const handoffFrom = (end: number, beat: CypherBeat) => end + beatSeconds(beat) / 2;
+
 /**
- * A whole round: everyone in order, each starting on the bar line after the last one finished (with at least a beat
- * of space). `startAt` is the first voice's earliest time (the intro's end).
+ * A whole round: everyone in order — the first on the bar line at or after `startAt` (the beat's drop), each next one
+ * on the beat after the last one finished (half a beat of breath). `phraseStep` as in Grid.
  */
-export function planRound(takes: Phrase[][], beat: CypherBeat, startAt: number): Turn[] {
-  const b1 = beatSeconds(beat);
+export function planRound(takes: Phrase[][], beat: CypherBeat, startAt: number, o: { phraseStep?: number } = {}): Turn[] {
   const turns: Turn[] = [];
   let t = startAt;
   takes.forEach((phrases, who) => {
     if (!phrases.length) return;
-    const { placed, end } = placePerson(phrases, beat, t);
+    const { placed, end } = placePerson(phrases, beat, t, { entry: turns.length ? 'beat' : 'bar', phraseStep: o.phraseStep });
     turns.push({ who, placed, start: placed[0].at, end });
-    t = end + b1;
+    t = handoffFrom(end, beat);
   });
   return turns;
 }
