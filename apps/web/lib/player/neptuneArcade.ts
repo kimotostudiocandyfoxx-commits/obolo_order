@@ -65,3 +65,7 @@ export function cardColours(id: string): { a: string; b: string } {
 export const overWord = (won: boolean) => (won ? 'CLEAR!' : 'GAME OVER');
 /** how long the game's own result shows before the end card comes (the harness waits 0.6 s before a tap restarts) */
 export const OVER_CARD_MS = 1400;
+
+/** client 2026-12-07 (idea 2): attract mode — after this long with no touch, the cabinet goes to the next game every ATTRACT_EVERY_MS */
+export const ATTRACT_IDLE_MS = 9000;
+export const ATTRACT_EVERY_MS = 4200;

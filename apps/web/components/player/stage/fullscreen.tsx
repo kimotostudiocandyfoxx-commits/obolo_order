@@ -105,8 +105,33 @@ export function useChrome() {
  * plays inside that tap), and the controls at the bottom. Mars's test ids by default (theater-chrome, theater-full-back,
  * theater-full-play).
  */
-export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, children, playLabel = "再生する", testId = "theater" }: { title: string; maker: string; glow: string; blocked: boolean; onBack: () => void; onPlay: () => void; children: ReactNode; playLabel?: string; testId?: string }) {
+/** one item of the "next up" strip (a computer, under the fullscreen controls) */
+export interface UpNextItem {
+  key: string;
+  pic: string | null;
+  title: string;
+  current?: boolean;
+  onPick: () => void;
+}
+
+/** whether a mouse is the pointer (a computer): only then the strip and the hover previews show */
+export function useFinePointer(): boolean {
+  const [fine, setFine] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia?.("(hover: hover) and (pointer: fine)");
+    if (!m) return;
+    const on = () => setFine(m.matches);
+    on();
+    m.addEventListener?.("change", on);
+    return () => m.removeEventListener?.("change", on);
+  }, []);
+  return fine;
+}
+
+export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, children, playLabel = "再生する", testId = "theater", upNext }: { title: string; maker: string; glow: string; blocked: boolean; onBack: () => void; onPlay: () => void; children: ReactNode; playLabel?: string; testId?: string; upNext?: UpNextItem[] }) {
   const k = useStageScale();
+  const fine = useFinePointer();
+  const strip = fine && upNext && upNext.length > 1 ? upNext : null;
   return (
     <div className="pointer-events-none absolute inset-0 z-[70]" style={{ animation: "theaterFade .25s both" }} data-testid={`${testId}-chrome`}>
       <div className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-8" style={{ background: "linear-gradient(rgba(5,2,12,.7), transparent)" }} onPointerDown={(e) => e.stopPropagation()}>
@@ -136,7 +161,30 @@ export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, 
         </button>
       ) : null}
       <div className="pointer-events-auto absolute inset-x-0 bottom-0 flex justify-center px-6 pt-10 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(transparent, rgba(5,2,12,.75) 50%)" }} onPointerDown={(e) => e.stopPropagation()}>
-        <div className="flex w-full justify-center" style={k > 1 ?{ transform: `scale(${k})`, transformOrigin: "50% 100%" } : undefined}>{children}</div>
+        <div className="flex w-full flex-col items-center gap-3" style={k > 1 ? { transform: `scale(${k})`, transformOrigin: "50% 100%" } : undefined}>
+          {/* client 2026-12-07 (idea 3, a computer): what comes next, as a strip of pictures over the controls — a click plays it */}
+          {strip && (
+            <div className="flex max-w-[min(92vw,820px)] gap-2 overflow-x-auto px-1 pt-1 pb-1" style={{ maskImage: "linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent)" }} data-testid={`${testId}-upnext`}>
+              {strip.map((it) => (
+                <button
+                  key={it.key}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    it.onPick();
+                  }}
+                  className="stage-thumb relative block h-[54px] w-[54px] shrink-0 overflow-hidden rounded-lg bg-white/10 bg-cover bg-center"
+                  style={{ backgroundImage: it.pic ? `url(${it.pic})` : undefined, border: `2px solid ${it.current ? glow : "rgba(255,255,255,.3)"}`, boxShadow: it.current ? `0 0 12px ${tint(glow, 0.7)}` : undefined }}
+                  aria-label={it.title || "作品"}
+                  aria-current={it.current ? "true" : undefined}
+                  data-preview={it.title || undefined}
+                  data-testid={`${testId}-upnext-item`}
+                />
+              ))}
+            </div>
+          )}
+          <div className="flex w-full justify-center">{children}</div>
+        </div>
       </div>
     </div>
   );

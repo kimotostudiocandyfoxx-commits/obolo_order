@@ -597,6 +597,7 @@ export function TheaterRoom({
           maker={now.maker}
           glow={glowHex}
           blocked={blocked}
+          upNext={films.map((w) => ({ key: w.id, pic: theaterOf(w, name).pic ?? w.thumbUrl ?? null, title: w.title ?? "", current: w.id === now.work.id, onPick: () => playFilm({ work: w, makerId: personId, maker: name }) }))}
           onBack={stop}
           onPlay={() => {
             // inside the tap itself, so the browser lets the sound play
@@ -622,6 +623,7 @@ export function TheaterRoom({
           glow={glowHex}
           onAgain={() => playFilm(end.cur)}
           onNext={end.next ? () => playFilm(end.next!) : null}
+          nextPic={end.next ? (theaterOf(end.next.work, end.next.maker).pic ?? end.next.work.thumbUrl ?? null) : null}
           onVisit={visit && end.cur.makerId !== personId ? () => (stop(), visit(end.cur.makerId)) : null}
           onBack={stop}
         />
@@ -637,6 +639,8 @@ export function TheaterRoom({
         {!land && (
           <span className={`flex min-w-0 flex-1 flex-col items-center ${heart ? "" : "pr-10"}`}>
             <b className="max-w-full truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 2px 10px #000, 0 0 18px ${tint(GLOW, 0.7)}` }} data-testid="theater-title">
+              {/* client 2026-12-07 (idea 6): where am I — the planet's icon before whose theater this is */}
+              <img src="/planets/icon-mars.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${GLOW}` }} data-testid="where-chip" data-planet="mars" />{" "}
               {title}
             </b>
             {roomName && (
@@ -723,6 +727,8 @@ export function TheaterRoom({
 <div className="flex flex-col gap-3" style={{ zoom: panelK }} data-testid="theater-panel-zoom">
           <span>
             <b className="block truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 14px ${tint(GLOW, 0.6)}` }} data-testid="theater-title">
+              {/* client 2026-12-07 (idea 6): where am I — the planet's icon before whose theater this is */}
+              <img src="/planets/icon-mars.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${GLOW}` }} data-testid="where-chip" data-planet="mars" />{" "}
               {title}
             </b>
             {roomName && <span className="text-[11px] text-white/70" style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.14em" }}>{roomName}</span>}

@@ -128,7 +128,7 @@ export function Place({
       {phase === 'trip' && warp ? (
         <Warp dir="in" ms={ms} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="trip" onSkip={() => land.current()} testId={planet} />
       ) : phase === 'trip' ? (
-        <Trip planet={planet} ms={ms} figure={figure ?? null} onSkip={() => land.current()} />
+        <Trip planet={planet} ms={ms} figure={figure ?? null} glow={glow} onSkip={() => land.current()} />
       ) : (
         <>
           {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="leave" testId={planet} />}
@@ -184,8 +184,9 @@ const PLACE_CSS = `
 /** a few fixed positions so nothing jumps between renders */
 const dots = (n: number, seed: number) => Array.from({ length: n }, (_, i) => ({ x: (i * 37 + seed * 13) % 100, d: ((i * 53 + seed) % 60) / 100, s: 6 + ((i * 29) % 18) }));
 
-function Trip({ planet, ms, figure, onSkip }: { planet: PlacePlanet; ms: number; figure: string | null; onSkip: () => void }) {
-  const def = PLACES[planet];
+function Trip({ planet, ms, figure, onSkip, glow }: { planet: PlacePlanet; ms: number; figure: string | null; onSkip: () => void; glow?: string }) {
+  // client 2026-12-07 (idea 1): the maker's member colour from the first frame
+  const def = { ...PLACES[planet], glow: glow || PLACES[planet].glow };
   const t = `${ms}ms`;
   let scene: ReactNode;
   if (def.trip === 'tower')

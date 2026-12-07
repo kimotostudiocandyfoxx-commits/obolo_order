@@ -7,10 +7,10 @@ import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { FitText } from './controls/FitText';
 import { GlowPill, PillGlyph } from './controls/GlowPill';
 import { GestureHint, useGestures } from './useGestures';
-import { EndCard, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea } from './stage';
+import { EndCard, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea, WhereChip } from './stage';
 import { PLACES } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
-import { arcadeLayout, cardColours, coverOf, OVER_CARD_MS, overWord } from '@/lib/player/neptuneArcade';
+import { arcadeLayout, ATTRACT_EVERY_MS, ATTRACT_IDLE_MS, cardColours, coverOf, OVER_CARD_MS, overWord } from '@/lib/player/neptuneArcade';
 
 const ARCADE_CSS = `
 @keyframes arcadeIn { from { opacity: 0; transform: scale(1.04) } to { opacity: 1; transform: none } }
@@ -145,6 +145,18 @@ export function NeptuneArcade({
     setMode('play');
   };
   const next = at + 1 < list.length ? () => start(at + 1) : null;
+  // client 2026-12-07 (idea 2): attract mode — left alone in front of the cabinet for a while, it goes through the maker's
+  // games by itself (cover after cover, like an arcade's demo); any touch stops it for a while
+  const touched = useRef(0);
+  useEffect(() => {
+    if (mode !== 'arcade' || list.length < 2) return;
+    touched.current = performance.now();
+    const id = setInterval(() => {
+      if (performance.now() - touched.current < ATTRACT_IDLE_MS) return;
+      setAt((a) => (a + 1) % list.length);
+    }, ATTRACT_EVERY_MS);
+    return () => clearInterval(id);
+  }, [mode, list.length]);
   // a run ended: the game's own result shows for a moment, then the end card
   const overTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (overTimer.current && clearTimeout(overTimer.current)), []);
@@ -184,8 +196,9 @@ export function NeptuneArcade({
               e.stopPropagation();
               setAt(i);
             }}
-            className="flex w-[72px] shrink-0 flex-col items-center gap-1"
+            className="stage-thumb flex w-[72px] shrink-0 flex-col items-center gap-1"
             aria-label={w.title ?? 'ゲーム'}
+            data-preview={w.title || undefined}
             data-testid="arcade-game"
           >
             <span className="relative block h-[84px] w-[64px] overflow-hidden rounded-lg bg-cover bg-center" style={{ backgroundImage: c.kind === 'art' ? `url(${c.src})` : `radial-gradient(circle at 30% 20%, ${col.a}, ${col.b} 72%)`, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
@@ -200,7 +213,7 @@ export function NeptuneArcade({
   );
 
   return (
-    <div ref={root} className="absolute inset-0 overflow-hidden text-white" data-testid="game-center" data-mode={mode} data-orient={L.orient}>
+    <div ref={root} className="absolute inset-0 overflow-hidden text-white" data-testid="game-center" data-mode={mode} data-orient={L.orient} onPointerDownCapture={() => (touched.current = performance.now())} onKeyDownCapture={() => (touched.current = performance.now())}>
       <style>{ARCADE_CSS}</style>
       {/* ---- the arcade ---- */}
       <div className="absolute inset-0 touch-manipulation" {...arcadeG.bind}>
@@ -220,7 +233,7 @@ export function NeptuneArcade({
             ← もどる
           </button>
           <div className="min-w-0 flex-1 pr-14 text-center">
-            <FitText text={name} max={16} min={11} className="block text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glow}, 0 1px 4px #000` }} />
+            <WhereChip planet="neptune" label={name} glow={glow} />
           </div>
         </div>
         {/* the cabinet: the marquee (the name, never cut), the screen (the attract), a control deck */}
@@ -317,6 +330,10 @@ export function NeptuneArcade({
               glow={glow}
               onAgain={() => start()}
               onNext={next}
+              nextPic={(() => {
+                const n = at + 1 < list.length ? coverOf(list[at + 1]) : null;
+                return n && n.kind === 'art' ? n.src : null;
+              })()}
               onVisit={null}
               onBack={toArcade}
             />

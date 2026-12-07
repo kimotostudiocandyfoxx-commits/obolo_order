@@ -6,10 +6,10 @@ import { MAGIC_ROUND, MAGIC_SERIF, NextIcon, tint } from './controls';
 import { FitText } from './controls/FitText';
 import { GlowPill, PillGlyph } from './controls/GlowPill';
 import { GestureHint, useGestures } from './useGestures';
-import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale } from './stage';
+import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, WhereChip } from './stage';
 import { PLACES } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
-import { galleryLayout, galleryPic, hasPaintedFrame, isCastGoods, showBox, step, type GalleryPlanet } from '@/lib/player/galleryPlace';
+import { galleryLayout, galleryPic, isCastGoods, showBox, step, type GalleryPlanet } from '@/lib/player/galleryPlace';
 import type { RoomArea } from '@/lib/player/planetRooms';
 import { goodsKindOfWork } from '@/lib/planetTemplate/five';
 import { goodsPriceText } from '@/lib/planetTemplate/goodsShow';
@@ -24,6 +24,7 @@ const GALLERY_CSS = `
 @keyframes galTwinkle { 0%,100% { opacity: .15; transform: scale(.6) } 50% { opacity: 1; transform: scale(1) } }
 @keyframes galTurn { 0%,100% { transform: rotateY(-14deg) translateY(0) } 50% { transform: rotateY(14deg) translateY(-4px) } }
 @keyframes galShow { 0% { opacity: 0; transform: translateY(24px) scale(.92) } 100% { opacity: 1; transform: none } }
+@keyframes galSwing { 0%,100% { transform: translateX(-50%) rotate(-5deg) } 50% { transform: translateX(-50%) rotate(5deg) } }
 @keyframes galShine { 0% { transform: translateX(-120%) skewX(-18deg) } 60%,100% { transform: translateX(220%) skewX(-18deg) } }
 `;
 
@@ -63,7 +64,7 @@ export function FramedArt({ work, w, h, glow }: { work: HomeWork; w: number; h: 
   return (
     <span className="flex h-full w-full items-center justify-center" data-testid="gallery-art">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={pic} alt="" draggable={false} className="block rounded-[3px] object-contain" style={{ maxWidth: w, maxHeight: h, boxShadow: hasPaintedFrame('jupiter', work) ? `0 0 40px ${tint(glow, 0.45)}, 0 18px 40px rgba(0,0,0,.5)` : `0 0 0 4px #3a260c, 0 0 0 6px ${GOLD}, 0 0 40px ${tint(glow, 0.45)}, 0 18px 40px rgba(0,0,0,.5)` }} />
+      <img src={pic} alt="" draggable={false} className="block rounded-[3px] object-contain" style={{ maxWidth: w, maxHeight: h, boxShadow: `0 0 0 4px #3a260c, 0 0 0 6px ${GOLD}, 0 0 40px ${tint(glow, 0.45)}, 0 18px 40px rgba(0,0,0,.5)` }} />
     </span>
   );
 }
@@ -87,8 +88,8 @@ export function GalleryItem({ planet, work, w, h, turning = false }: { planet: G
   const size = Math.min(w, h);
   return (
     <span className="relative flex h-full w-full items-center justify-center [perspective:900px]" data-testid="gallery-goods">
-      {/* a member's goods on its mock-up turn slowly; a resident's painted photo stays still (turning it would skew it) */}
-      <span className="block" style={{ animation: turning && !isCastGoods(work) ? 'galTurn 5.5s ease-in-out infinite' : undefined, filter: 'drop-shadow(0 14px 22px rgba(0,0,0,.45))' }}>
+      {/* a member's goods on its mock-up turn slowly; client 2026-12-07: a resident's goods, cut out of its photo, turn too */}
+      <span className="block" style={{ animation: turning ? 'galTurn 5.5s ease-in-out infinite' : undefined, filter: 'drop-shadow(0 14px 22px rgba(0,0,0,.45))' }}>
         {isCastGoods(work) || !pic ? (
           // eslint-disable-next-line @next/next/no-img-element
           pic ? <img src={pic} alt="" draggable={false} className="block object-contain" style={{ width: size * 0.86, height: size * 0.86 }} /> : <span className="block" style={{ width: size * 0.6, height: size * 0.6 }} />
@@ -209,8 +210,9 @@ export function GalleryPlace({
               e.stopPropagation();
               setAt(i);
             }}
-            className="flex w-[70px] shrink-0 flex-col items-center gap-1"
+            className="stage-thumb flex w-[70px] shrink-0 flex-col items-center gap-1"
             aria-label={t}
+            data-preview={t || undefined}
             data-testid="gallery-thumb"
           >
             <span
@@ -248,7 +250,7 @@ export function GalleryPlace({
         <button
           type="button"
           className="absolute overflow-hidden rounded-[6px]"
-          style={{ left: S.x, top: S.y, width: S.w, height: S.h, boxShadow: hasPaintedFrame(planet, now) ? `0 0 ${S.w * 0.14}px ${tint(glow, 0.55)}, 0 22px 44px rgba(0,0,0,.55)` : `0 0 0 ${Math.max(6, S.w * 0.035)}px #3a260c, 0 0 0 ${Math.max(9, S.w * 0.05)}px ${GOLD}, 0 0 ${S.w * 0.14}px ${tint(glow, 0.55)}, 0 22px 44px rgba(0,0,0,.55)`, animation: 'galIn .5s both', background: '#1b120a' }}
+          style={{ left: S.x, top: S.y, width: S.w, height: S.h, boxShadow: `0 0 0 ${Math.max(6, S.w * 0.035)}px #3a260c, 0 0 0 ${Math.max(9, S.w * 0.05)}px ${GOLD}, 0 0 ${S.w * 0.14}px ${tint(glow, 0.55)}, 0 22px 44px rgba(0,0,0,.55)`, animation: 'galIn .5s both', background: '#1b120a' }}
           onClick={(e) => {
             e.stopPropagation();
             open();
@@ -320,14 +322,15 @@ export function GalleryPlace({
             ← もどる
           </button>
           <div className="min-w-0 flex-1 pr-14 text-center">
-            <FitText text={name} max={16} min={11} className="block text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glow}, 0 1px 4px #000` }} testId="gallery-name" />
+            <WhereChip planet={planet} label={name} glow={glow} testId="gallery-name" />
           </div>
         </div>
         {display}
         {/* the marquee on the display: ON VIEW / NEW ARRIVAL */}
         <span
-          className="pointer-events-none absolute z-[6] -translate-x-1/2 rounded-full px-3 py-0.5 text-[10px] tracking-[0.32em] text-white"
-          style={{ left: S.x + S.w / 2, top: Math.max(58, S.y - 14), fontFamily: MAGIC_ROUND, fontWeight: 900, background: 'rgba(12,8,28,.6)', border: `1px solid ${tint(glow, 0.7)}`, boxShadow: `0 0 12px ${tint(glow, 0.45)}`, textShadow: `0 0 8px ${glow}` }}
+          className="pointer-events-none absolute z-[6] rounded-full px-3 py-0.5 text-[10px] tracking-[0.32em] text-white"
+          // client 2026-12-07 (idea 2): the shop's sign swings a little on its hook (the atelier's hangs still)
+          style={{ left: S.x + S.w / 2, top: Math.max(58, S.y - 14), transform: 'translateX(-50%)', transformOrigin: '50% -10px', animation: planet === 'uranus' ? 'galSwing 3.8s ease-in-out infinite' : undefined, fontFamily: MAGIC_ROUND, fontWeight: 900, background: 'rgba(12,8,28,.6)', border: `1px solid ${tint(glow, 0.7)}`, boxShadow: `0 0 12px ${tint(glow, 0.45)}`, textShadow: `0 0 8px ${glow}` }}
           data-testid="gallery-kicker"
         >
           {look.kicker}
@@ -386,7 +389,7 @@ export function GalleryPlace({
           )}
           {viewG.hearts}
           {chrome.shown && !end && (
-            <FullscreenChrome title={title} maker={maker} glow={glow} blocked={false} onBack={toRoom} onPlay={() => undefined} testId="gallery">
+            <FullscreenChrome title={title} maker={maker} glow={glow} blocked={false} onBack={toRoom} onPlay={() => undefined} testId="gallery" upNext={list.map((w, i) => ({ key: w.id, pic: galleryPic(planet, w), title: (planet === 'jupiter' ? artTitleOf(w) : w.title || w.text) || '', current: i === at, onPick: () => (setEnd(false), setAt(i)) }))}>
               <div className="flex items-center gap-5" data-testid="gallery-controls">
                 <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 disabled:opacity-30" disabled={at === 0} onClick={() => go(-1)} aria-label={`前の${what}`} data-testid="gallery-prev">
                   <span className="block rotate-180">

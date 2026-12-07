@@ -188,6 +188,24 @@ export function beatHop(st: FloorState, i: number, t: number, beat: number): boo
   return true;
 }
 
+/**
+ * client 2026-12-07 (idea 2, Saturn): a tap on the floor near a kororin (or the mouse passing close) — it hops up and
+ * a little away from the finger. `dx, dy`: from the finger to the kororin in px; only within `reach`, only one on the
+ * floor (not one already in the air). Returns whether it hopped.
+ */
+export function nudge(st: FloorState, dx: number, dy: number, reach: number, soft = false): boolean {
+  const d = Math.hypot(dx, dy);
+  if (d > reach || st.h > 0.5) return false;
+  const k = 1 - d / reach;
+  const ux = d > 0 ? dx / d : 0;
+  const uz = d > 0 ? dy / d : 0;
+  st.vh = Math.max(st.vh, (soft ? 150 : 260) + (soft ? 110 : 230) * k);
+  st.vgx = clamp(st.vgx + ux * (soft ? 0.18 : 0.42) * k, -1.2, 1.2);
+  st.vgz = clamp(st.vgz + uz * (soft ? 0.14 : 0.32) * k, -1.2, 1.2);
+  st.wv -= soft ? 1.4 : 2.6;
+  return true;
+}
+
 /** one kororin's step on the floor (t: its own clock after this step) */
 export function floorStep(st: FloorState, i: number, t: number, dt: number, f: Floor): void {
   st.hs = hopScale(f);

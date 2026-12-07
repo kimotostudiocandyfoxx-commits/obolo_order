@@ -410,6 +410,7 @@ export function IslandRoom({
           style={{ top: "calc(max(12px, env(safe-area-inset-top)) + 46px)", fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 2px 10px #000, 0 0 18px ${tint(glow, 0.7)}` }}
           data-testid="island-title"
         >
+          <img src="/planets/icon-mercury.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${glow}` }} data-testid="where-chip" data-planet="mercury" />{" "}
           {title}
         </b>
       )}
@@ -483,6 +484,7 @@ export function IslandRoom({
         >
 <div className="flex flex-col gap-3" style={{ zoom: panelK }} data-testid="island-panel-zoom">
           <b className="truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 14px ${tint(glow, 0.6)}` }} data-testid="island-title">
+            <img src="/planets/icon-mercury.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${glow}` }} data-testid="where-chip" data-planet="mercury" />{" "}
             {title}
           </b>
           {q ? (

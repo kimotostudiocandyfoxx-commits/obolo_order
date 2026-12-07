@@ -6,14 +6,20 @@ import { MAGIC_ROUND, MAGIC_SERIF, NextIcon, tint } from './controls';
 import { FitText } from './controls/FitText';
 import { GlowPill, PillGlyph } from './controls/GlowPill';
 import { GestureHint, useGestures } from './useGestures';
-import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea } from './stage';
+import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea, WhereChip } from './stage';
 import { bookOf, PLACES } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
 import { BOOK_TEXT_SIZES, bookTextStep } from '@/lib/player/gestures';
 import { coverOfBook, libraryLayout, OPEN_FIRST_MS, pageBox, readingSize, spreadOfPage, spreadsOf, turn, type Side } from '@/lib/player/plutoLibrary';
 import { PooledMedia } from './PooledMedia';
 
+/** client 2026-12-07 (idea 2): dust in the lectern's lamp light (fixed, so every render draws the same) */
+const DUST = Array.from({ length: 9 }, (_, i) => ({ x: 34 + ((i * 29) % 32), y: 18 + ((i * 41) % 64), s: 1.5 + (i % 3) * 0.7, d: 4 + (i % 4) * 1.3, delay: -((i * 0.9) % 5) }));
+
 const LIBRARY_CSS = `
+@keyframes libLamp { 0%,100% { opacity: .85 } 50% { opacity: 1 } }
+@keyframes libDust { 0% { transform: translate3d(0,0,0); opacity: 0 } 20% { opacity: .9 } 80% { opacity: .6 } 100% { transform: translate3d(10px,-26px,0); opacity: 0 } }
+@keyframes libCorner { 0%,70%,100% { transform: scale(.35) rotate(0deg); opacity: 0 } 78% { transform: scale(1) rotate(-6deg); opacity: 1 } 88% { transform: scale(.7) rotate(-2deg); opacity: .8 } }
 @keyframes libIn { from { opacity: 0; transform: scale(1.03) } to { opacity: 1; transform: none } }
 @keyframes libRing { 0% { opacity: .9; transform: scale(1) } 100% { opacity: 0; transform: scale(1.08) } }
 @keyframes libSnow { from { transform: translate3d(0,-10vh,0) } to { transform: translate3d(-24px,110vh,0) } }
@@ -189,8 +195,9 @@ export function PlutoLibrary({
               setAt(i);
               setPage(0);
             }}
-            className="flex w-[66px] shrink-0 flex-col items-center gap-1"
+            className="stage-thumb flex w-[66px] shrink-0 flex-col items-center gap-1"
             aria-label={b.title || w.title || '本'}
+            data-preview={b.title || w.title || undefined}
             data-testid="library-book"
           >
             <span className="relative block h-[84px] w-[60px] overflow-hidden rounded-[4px] bg-[#1e2a5a] bg-cover bg-center" style={{ backgroundImage: c ? `url(${c})` : undefined, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : '0 2px 6px rgba(0,0,0,.4)' }}>
@@ -241,7 +248,7 @@ export function PlutoLibrary({
             ← もどる
           </button>
           <div className="min-w-0 flex-1 pr-14 text-center">
-            <FitText text={name} max={16} min={11} className="block text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glow}, 0 1px 4px #000` }} testId="library-name" />
+            <WhereChip planet="pluto" label={name} glow={glow} testId="library-name" />
           </div>
         </div>
         {/* the lectern: the book glowing in its gold frame (never black) */}
@@ -257,6 +264,13 @@ export function PlutoLibrary({
           data-testid="library-stand"
         >
           <IdleScreen size={d} jacket={cover} title={title} glow={glow} planet="pluto" beam={false} testId="library" />
+          {/* client 2026-12-07 (idea 2): the lamp over the lectern — a cone of warm light with dust drifting in it, and the
+              corner of the book's page lifting now and then, as if a draught turned it */}
+          <i aria-hidden className="pointer-events-none absolute inset-0 block" style={{ background: 'linear-gradient(170deg, rgba(255,226,160,.28), rgba(255,226,160,.06) 55%, transparent 75%)', clipPath: 'polygon(38% 0, 62% 0, 96% 100%, 4% 100%)', mixBlendMode: 'screen', animation: 'libLamp 5.5s ease-in-out infinite' }} />
+          {DUST.map((m, i) => (
+            <i key={i} aria-hidden className="pointer-events-none absolute block rounded-full" style={{ left: `${m.x}%`, top: `${m.y}%`, width: m.s, height: m.s, background: 'rgba(255,236,190,.9)', boxShadow: '0 0 4px rgba(255,220,150,.9)', animation: `libDust ${m.d}s ${m.delay}s ease-in-out infinite` }} />
+          ))}
+          <i aria-hidden className="pointer-events-none absolute right-0 bottom-0 block" style={{ width: d * 0.16, height: d * 0.16, background: 'linear-gradient(225deg, rgba(10,16,40,.0) 48%, #f3e6c8 50%, #d9c79f 100%)', boxShadow: '-3px -3px 8px rgba(0,0,0,.35)', transformOrigin: '100% 100%', animation: 'libCorner 7s ease-in-out infinite' }} data-testid="library-corner" />
           {auto && <i className="pointer-events-none absolute inset-0 block rounded-[inherit]" style={{ border: `3px solid ${glow}`, animation: 'libRing 1.1s ease-out infinite' }} />}
         </button>
         {/* the panel: upright under the lectern; sideways beside it */}
@@ -366,6 +380,7 @@ export function PlutoLibrary({
                 setEnd(false);
               }}
               onNext={next}
+              nextPic={at + 1 < list.length ? coverOfBook(bookOf(list[at + 1]).pages, list[at + 1].thumbUrl) : null}
               onVisit={null}
               onBack={toLibrary}
             />

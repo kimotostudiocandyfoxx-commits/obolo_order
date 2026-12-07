@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { buzz } from "@/lib/player/haptics";
 import { warpPath, type WarpShape } from "@/lib/player/stage";
+import { tint } from "../controls";
 
 /** where the tapped figure was on the page (the warp starts and ends there) */
 export interface WarpFrom {
@@ -73,6 +75,12 @@ export function Warp({
 }) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => setSize({ w: window.innerWidth, h: window.innerHeight }), []);
+  // client 2026-12-07 (idea 5): a light tap of the phone as the warp lands in the place
+  useEffect(() => {
+    if (dir !== "in") return;
+    const t = setTimeout(() => buzz("land"), ms * 0.92);
+    return () => clearTimeout(t);
+  }, [dir, ms]);
   if (!size) return null;
   const p = warpPath(from, anchor, size.w, size.h);
   const look = lightOf(shape, glow);
@@ -86,7 +94,8 @@ export function Warp({
 @keyframes warpRings{from{transform:translate(-50%,-50%) scale(.15);opacity:0}30%{opacity:.85}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
 `}</style>
       <div className="absolute inset-0 overflow-hidden" onClick={() => dir === "in" && onSkip?.()} data-testid={`${testId}-warp`} data-ms={ms}>
-        <div aria-hidden className="absolute inset-0 bg-[#07030f]" style={{ opacity: 0.8, animation: `warpDim ${ms * 0.5}ms ease-out ${reverse} both` }} />
+        {/* client 2026-12-07 (idea 1): the maker's member colour from the very first frame — the dark is tinted with it */}
+        <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 55%, ${tint(glow, 0.32)}, #07030f 72%)`, opacity: 0.85, animation: `warpDim ${ms * 0.5}ms ease-out ${reverse} both` }} />
         {/* the place's light spreading from where the figure goes until it is everything */}
         <div aria-hidden className="absolute rounded-full" style={{ left: p.cx, top: p.cy, width: p.light, height: p.light, background: look.bg, animation: `warpLight ${ms}ms cubic-bezier(.7,0,.9,.5) ${reverse} both` }} />
         {[0, 1, 2].map((i) => (

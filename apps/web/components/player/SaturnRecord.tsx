@@ -14,6 +14,7 @@ import {
   depthScale,
   floorStart,
   floorStep,
+  nudge,
   POP,
   pushApart,
   RADIUS_BASE,
@@ -28,6 +29,7 @@ import {
   type Floor,
 } from '@/lib/planetTemplate/saturn';
 import { holdMusic, soundScope } from '@/lib/planetTemplate/sfx';
+import { buzz } from '@/lib/player/haptics';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { SCREEN_KEYFRAMES, usePlaceAmbience, Warp, type WarpFrom } from './stage';
 import { GestureHint, useGestures } from './useGestures';
@@ -131,6 +133,7 @@ export function RecordFloor({ person, works: given, load, glow, onBusy }: { pers
   const poppedRef = useRef<number | null>(null);
   poppedRef.current = popped?.j ?? null;
   const talkRef = useRef(false);
+  const hoverAt = useRef(new Map<number, number>());
 
   useEffect(() => {
     if (H < 100) return;
@@ -231,6 +234,7 @@ export function RecordFloor({ person, works: given, load, glow, onBusy }: { pers
     if (!b) return;
     if (poppedRef.current != null) stopVoice(balls.current.find((x) => x.j === poppedRef.current)?.w);
     soundScope().cue('saturn', 'profileWork');
+    buzz('tap');
     startVoice(b.w);
     setPopped((p) => ({ j, n: (p?.n ?? 0) + 1 }));
   };
@@ -302,7 +306,32 @@ export function RecordFloor({ person, works: given, load, glow, onBusy }: { pers
   const at = pb ? { x: Math.min(Math.max(pb.x, 72), W - 72), y: pb.y } : null;
   const chibiH = Math.min(240, H * (W > H ? 0.42 : 0.27));
   return (
-    <div ref={ref} className="absolute inset-0 overflow-hidden touch-none select-none" style={{ background: 'linear-gradient(180deg,#f6c9e8 0%,#c9b6ff 45%,#8f7ad8 100%)' }} data-testid="record-floor" data-room={`saturn-${room.room}`}>
+    <div
+      ref={ref}
+      className="absolute inset-0 overflow-hidden touch-none select-none"
+      style={{ background: 'linear-gradient(180deg,#f6c9e8 0%,#c9b6ff 45%,#8f7ad8 100%)' }}
+      data-testid="record-floor"
+      data-room={`saturn-${room.room}`}
+      // client 2026-12-07 (idea 2): the kororins notice you — a tap on the floor makes the ones near it hop away from the
+      // finger (a light buzz on a phone); the mouse passing close makes them hop a little (once a moment each)
+      onPointerDown={(e) => {
+        const r = ref.current?.getBoundingClientRect();
+        if (!r) return;
+        let any = false;
+        for (const b of balls.current) if (!b.drag && nudge(b.st, b.x - (e.clientX - r.left), b.y - (e.clientY - r.top), Math.max(90, W * 0.22))) any = true;
+        if (any) buzz('bounce');
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse' || down.current) return;
+        const r = ref.current?.getBoundingClientRect();
+        if (!r) return;
+        const now = performance.now();
+        for (const b of balls.current) {
+          if (b.drag || now - (hoverAt.current.get(b.j) ?? 0) < 900) continue;
+          if (nudge(b.st, b.x - (e.clientX - r.left), b.y - (e.clientY - r.top), Math.max(46, b.st.R * b.s * 1.6), true)) hoverAt.current.set(b.j, now);
+        }
+      }}
+    >
       <style>{RECORD_CSS}</style>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -513,6 +542,7 @@ export function SaturnRecordPlace({
               }}
               data-testid="record-name"
             >
+              <img src="/planets/icon-saturn.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${glow}` }} data-testid="where-chip" data-planet="saturn" />{" "}
               {name}
             </div>
           </div>

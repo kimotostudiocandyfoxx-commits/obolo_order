@@ -6,7 +6,7 @@ import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons,
 import { FitText } from './controls/FitText';
 import { GlowPill, PillGlyph } from './controls/GlowPill';
 import { GestureHint, useGestures } from './useGestures';
-import { BlurFill, EndCard, FullscreenChrome, IdleScreen, PooledMedia, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea } from './stage';
+import { BlurFill, EndCard, FullscreenChrome, IdleScreen, PooledMedia, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea, WhereChip } from './stage';
 import { PLACES, radioOf } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
 import { installMediaPrimer } from '@/lib/player/mediaPool';
@@ -251,13 +251,13 @@ export function VenusRadio({
             ← もどる
           </button>
           <div className="min-w-0 flex-1 pr-14 text-center">
-            <FitText text={name} max={16} min={11} className="block text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.08em', textShadow: `0 0 12px ${glow}, 0 1px 4px #000` }} />
+            <WhereChip planet="venus" label={name} glow={glow} />
           </div>
         </div>
         <div className={`absolute flex ${portrait ? 'flex-col items-center' : 'flex-row items-center'} gap-5`} style={stationCol}>
           {/* the monitor: the show in front, never plain */}
           <div className="relative shrink-0 overflow-hidden" style={{ width: mon, height: mon, borderRadius: mon * 0.06, border: `2px solid ${tint(glow, 0.75)}`, boxShadow: `0 0 ${mon * 0.12}px ${tint(glow, 0.45)}, inset 0 0 20px rgba(0,0,0,.6)`, animation: 'venusIn .5s both' }} data-testid="radio-monitor">
-            <IdleScreen size={mon} jacket={src.pic} title={src.title} glow={glow} planet="venus" beam={false} testId="radio" />
+            <IdleScreen size={mon} jacket={src.pic} title={src.title} glow={glow} planet="venus" beam={false} lamp testId="radio" />
             {auto && <i className="pointer-events-none absolute inset-0 block rounded-[inherit]" style={{ border: `3px solid ${glow}`, animation: 'venusRing 1.1s ease-out infinite' }} />}
           </div>
           <div className={`flex min-w-0 flex-col items-center gap-3 ${portrait ? 'w-full' : 'flex-1'}`}>
@@ -275,8 +275,9 @@ export function VenusRadio({
                         e.stopPropagation();
                         onAir(i);
                       }}
-                      className="flex w-[76px] shrink-0 flex-col items-center gap-1"
+                      className="stage-thumb flex w-[76px] shrink-0 flex-col items-center gap-1"
                       aria-label={s.title || '番組'}
+                      data-preview={s.title || undefined}
                       data-testid="radio-show"
                     >
                       <span className="block h-[64px] w-[64px] overflow-hidden rounded-xl bg-[#3a1830] bg-cover bg-center" style={{ backgroundImage: s.pic ? `url(${s.pic})` : undefined, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : undefined }} />
@@ -352,7 +353,7 @@ export function VenusRadio({
             />
           )}
           {(chrome.shown || blocked) && !ended && (
-            <FullscreenChrome title={src.title} maker={maker} glow={glow} blocked={blocked} onBack={toStation} onPlay={toggle} playLabel="放送を聴く" testId="radio">
+            <FullscreenChrome title={src.title} maker={maker} glow={glow} blocked={blocked} onBack={toStation} onPlay={toggle} playLabel="放送を聴く" testId="radio" upNext={list.map((w, i) => ({ key: w.id, pic: radioOf(w).pic, title: radioOf(w).title, current: i === at, onPick: () => go(i) }))}>
               <div className="flex w-[min(86vw,420px)] flex-col gap-2">
                 <TransportButtons playing={playing} color={glow} onPrev={prev ?? undefined} onToggle={toggle} onNext={next ?? undefined} testIds={{ prev: 'radio-prev', toggle: 'radio-toggle', next: 'radio-next' }} />
                 {duration ? <SeekBar sec={sec} duration={duration} color={glow} onSeek={src.audio ? seek : undefined} playing={playing} testId="radio-progress" /> : null}
@@ -374,6 +375,7 @@ export function VenusRadio({
               glow={glow}
               onAgain={() => go(at)}
               onNext={next}
+              nextPic={at + 1 < list.length ? radioOf(list[at + 1]).pic : null}
               onVisit={null}
               onBack={toStation}
             />

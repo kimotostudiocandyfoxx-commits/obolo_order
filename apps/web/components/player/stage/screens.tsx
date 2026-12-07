@@ -47,6 +47,7 @@ export function IdleScreen({
   planet = "mars",
   motes,
   beam = true,
+  lamp = false,
   testId = "theater",
 }: {
   size: number;
@@ -57,6 +58,8 @@ export function IdleScreen({
   motes?: Motes;
   /** the projector's beam (Mars); a planet without one: only the glow */
   beam?: boolean;
+  /** client 2026-12-07 (idea 2, Venus): a red studio lamp in the marquee, blinking on standby */
+  lamp?: boolean;
   /** the test id prefix (Mars: theater-idle, theater-marquee, theater-idle-title) */
   testId?: string;
 }) {
@@ -91,6 +94,7 @@ export function IdleScreen({
       ))}
       {/* the marquee */}
       <span className="absolute top-[5%] left-1/2 -translate-x-1/2 rounded-full px-[0.9em] py-[0.25em] whitespace-nowrap" style={{ fontSize: fs * 0.8, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.32em", color: "#ffe7a8", background: "rgba(10,4,24,.55)", border: `1px solid ${tint("#ffe7a8", 0.45)}`, boxShadow: `0 0 ${fs}px ${tint(glow, 0.45)}` }} data-testid={`${testId}-marquee`}>
+        {lamp && <i className="mr-[0.5em] inline-block rounded-full align-middle" style={{ width: fs * 0.55, height: fs * 0.55, background: "#ff3b5c", animation: "idleLamp 2.2s ease-in-out infinite" }} data-testid={`${testId}-lamp`} />}
         {jacket ? look.kicker : look.emptyKicker}
       </span>
       <span className="absolute inset-x-[6%] bottom-[6%] flex flex-col items-center text-center" style={{ textShadow: `0 1px 4px #000, 0 0 ${fs}px ${tint(glow, 0.7)}` }}>
@@ -144,6 +148,7 @@ export function EndCard({
   testId = "theater-end",
   auto = true,
   kicker = "THE END",
+  nextPic = null,
 }: {
   icon: string | null;
   maker: string;
@@ -161,6 +166,8 @@ export function EndCard({
   auto?: boolean;
   /** the word over the card (THE END; a game: GAME OVER / CLEAR!) */
   kicker?: string;
+  /** client 2026-12-07 (idea 4): the next item's picture, shown on 〔次の…〕 with the countdown as a ring round it */
+  nextPic?: string | null;
 }) {
   const [left, setLeft] = useState(Math.round(END_NEXT_MS / 1000));
   // client 2026-12-06 (iPad): the card a size bigger on a large screen (1 on every phone)
@@ -201,7 +208,11 @@ export function EndCard({
         )}
       </div>
       <div className="relative mt-3 flex flex-col items-center gap-2.5">
-        {onNext && <GlowPill label={auto && left > 0 ? `${STAGE[planet].next} ${left}` : STAGE[planet].next} color={glow} onPress={onNext} testId={`${testId}-next`} />}
+        {onNext && nextPic ? (
+          <NextUp pic={nextPic} label={auto && left > 0 ? `${STAGE[planet].next} ${left}` : STAGE[planet].next} glow={glow} ring={auto} onPress={onNext} testId={`${testId}-next`} />
+        ) : onNext ? (
+          <GlowPill label={auto && left > 0 ? `${STAGE[planet].next} ${left}` : STAGE[planet].next} color={glow} onPress={onNext} testId={`${testId}-next`} />
+        ) : null}
         <div className="flex flex-wrap justify-center gap-2.5">
           <GlowPill label="もう一度" color={glow} ghost onPress={onAgain} testId={`${testId}-again`} />
           {onVisit && <GlowPill label={visitLabel(planet)} color={glow} ghost onPress={onVisit} testId={`${testId}-visit`} />}
@@ -210,6 +221,37 @@ export function EndCard({
       </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * 〔次の…〕 with the next item on it (client 2026-12-07, idea 4): its picture in a round window, the countdown drawn as
+ * a ring that closes round it in END_NEXT_MS, the words beside it. One button (≥ 52 px tall), the member colour.
+ */
+function NextUp({ pic, label, glow, ring, onPress, testId }: { pic: string; label: string; glow: string; ring: boolean; onPress: () => void; testId: string }) {
+  const R = 22;
+  const C = 2 * Math.PI * R;
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onPress();
+      }}
+      className="flex items-center gap-3 rounded-full py-1.5 pr-5 pl-1.5 text-white active:scale-95"
+      style={{ minHeight: 52, background: `linear-gradient(135deg, ${tint(glow, 0.55)}, ${tint(glow, 0.28)})`, border: `1px solid ${tint(glow, 0.9)}`, boxShadow: `0 0 22px ${tint(glow, 0.5)}, inset 0 1px 0 rgba(255,255,255,.35)`, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.06em" }}
+      data-testid={testId}
+    >
+      <style>{"@keyframes endRing{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:0}}"}</style>
+      <span className="relative block h-[48px] w-[48px] shrink-0">
+        <img src={pic} alt="" draggable={false} className="absolute inset-[4px] h-[40px] w-[40px] rounded-full object-cover" />
+        <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+          <circle cx="24" cy="24" r={R} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="3" />
+          {ring && <circle cx="24" cy="24" r={R} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} style={{ animation: `endRing ${END_NEXT_MS}ms linear both`, ["--c" as string]: `${C}` }} data-testid={`${testId}-ring`} />}
+        </svg>
+      </span>
+      <span className="text-[15px]">{label}</span>
+    </button>
   );
 }
 
@@ -234,6 +276,7 @@ export function PlaceholderPoster({ d, glow, planet = "mars", testId = "theater-
 export const SCREEN_KEYFRAMES = `
 @keyframes idleDrift { from { transform: scale(1.25) translate3d(-2%, -1%, 0) } to { transform: scale(1.32) translate3d(2%, 1%, 0) } }
 @keyframes idleBreath { 0%,100% { opacity: .82; filter: brightness(1) } 50% { opacity: 1; filter: brightness(1.12) } }
+@keyframes idleLamp { 0%,55%,100% { opacity: .35; box-shadow: none } 65%,85% { opacity: 1; box-shadow: 0 0 8px #ff3b5c, 0 0 2px #fff } }
 @keyframes idleBeam { 0%,100% { opacity: .75 } 50% { opacity: 1 } }
 @keyframes idleDust { 0% { transform: translate3d(0, 0, 0); opacity: 0 } 15% { opacity: .55 } 85% { opacity: .4 } 100% { transform: translate3d(14px, -40px, 0); opacity: 0 } }
 @keyframes idleBubble { 0% { transform: translate3d(0, 0, 0); opacity: 0 } 15% { opacity: .8 } 100% { transform: translate3d(6px, -70px, 0); opacity: 0 } }
@@ -243,5 +286,6 @@ export const SCREEN_KEYFRAMES = `
 @keyframes leaderHand { from { transform: translate(-50%,-100%) rotate(0deg) } to { transform: translate(-50%,-100%) rotate(360deg) } }
 @keyframes leaderNum { 0% { opacity: 1 } 92% { opacity: 1 } 100% { opacity: 0 } }
 @keyframes theaterArrive { from { opacity: 0; transform: scale(1.14); filter: brightness(1.8) } to { opacity: 1; transform: none; filter: none } }
+@keyframes endRing { from { stroke-dashoffset: var(--c) } to { stroke-dashoffset: 0 } }
 @keyframes theaterFade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 `;

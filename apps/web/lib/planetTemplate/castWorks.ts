@@ -80,6 +80,9 @@ export function castOfWork(w: Pick<HomeWork, 'id'> | null | undefined): { cast: 
 }
 
 /** the picture a cast member's work shows on `planet` */
+/** client 2026-12-07: a resident's Uranus goods cut out of its photo (transparent), to turn on the shop's pedestal */
+export const castGoodsCut = (c: CastWorks): string => castAsset(c.key, 'goods-cut.webp');
+
 export function castPicture(c: CastWorks, planet: HomePlanet): string | null {
   switch (planet) {
     case 'saturn':

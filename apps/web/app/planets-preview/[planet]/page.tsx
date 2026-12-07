@@ -46,7 +46,7 @@ function StagePreview({ part, shape, planet }: { part: string; shape: WarpShape;
   return (
     <main className="fixed inset-0 bg-black">
       <style>{SCREEN_KEYFRAMES}</style>
-      <EndCard planet={planet} icon={fig} maker="ガリみ♡" title="ガリガリ・ラブ" jacket="/planets/cast/gari/jacket.webp" glow="#ffb36b" onAgain={() => undefined} onNext={() => undefined} onVisit={() => undefined} onBack={() => undefined} testId="stage-end" />
+      <EndCard planet={planet} icon={fig} maker="ガリみ♡" title="ガリガリ・ラブ" jacket="/planets/cast/gari/jacket.webp" glow="#ffb36b" onAgain={() => undefined} onNext={() => undefined} nextPic="/planets/cast/ebi/jacket.webp" onVisit={() => undefined} onBack={() => undefined} testId="stage-end" />
     </main>
   );
 }

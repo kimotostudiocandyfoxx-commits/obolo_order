@@ -1,5 +1,5 @@
 import type { HomeWork } from '@obolo/shared';
-import { castOfWork, castPicture } from '../planetTemplate/castWorks';
+import { castGoodsCut, castOfWork } from '../planetTemplate/castWorks';
 import type { RoomArea } from './planetRooms';
 
 /**
@@ -58,7 +58,8 @@ export function galleryLayout(planet: GalleryPlanet, w: number, h: number, row: 
 export function galleryPic(planet: GalleryPlanet, w: HomeWork): string | null {
   if (planet === 'uranus') {
     const cast = castOfWork(w)?.cast;
-    if (cast) return castPicture(cast, 'uranus');
+    // client 2026-12-07: a resident's goods cut out of its photo (design/cast/polish3), so it turns on the pedestal
+    if (cast) return castGoodsCut(cast);
     return w.thumbUrl ?? w.url ?? null;
   }
   return w.url || w.thumbUrl || null;
@@ -66,11 +67,6 @@ export function galleryPic(planet: GalleryPlanet, w: HomeWork): string | null {
 
 /** a resident's goods are their own painted picture (no mock-up round it); a member's sit on their goods' mock-up */
 export const isCastGoods = (w: HomeWork) => !!castOfWork(w)?.cast;
-/**
- * audit H4: a resident's Jupiter art already has a frame painted round it — ours is left off (no frame inside a frame);
- * a member's art gets our gold frame
- */
-export const hasPaintedFrame = (planet: GalleryPlanet, w: HomeWork) => planet === 'jupiter' && !!castOfWork(w)?.cast;
 
 /** ▶ (the whole home, one work after another): how long each stays before the next comes by itself */
 export const SHOW_HOLD_MS: Record<GalleryPlanet, number> = { jupiter: 5200, uranus: 4200 };

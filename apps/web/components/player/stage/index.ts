@@ -9,8 +9,9 @@
  * The kept media elements that iPhone unlocks with the first tap: ../PooledMedia and lib/player/mediaPool.
  */
 export { Warp, warpFromEl, type WarpFrom } from "./Warp";
-export { BlurFill, FullscreenChrome, FullscreenLine, stageScale, useChrome, useFullscreen, useStageScale } from "./fullscreen";
+export { BlurFill, FullscreenChrome, FullscreenLine, stageScale, useChrome, useFinePointer, useFullscreen, useStageScale, type UpNextItem } from "./fullscreen";
 export { EndCard, END_NEXT_MS, IdleScreen, Leader, LEADER_MS, PlaceholderPoster, SCREEN_KEYFRAMES } from "./screens";
 export { Preload, usePlaceAmbience } from "./media";
 export { RoomBackdrop, coverBox, areaInCover, type BackdropArea } from "./RoomBackdrop";
 export { PooledMedia } from "../PooledMedia";
+export { WhereChip, type WherePlanet } from "./WhereChip";

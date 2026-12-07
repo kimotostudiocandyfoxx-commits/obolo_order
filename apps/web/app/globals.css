@@ -1119,3 +1119,18 @@ body {
 .book-open { transform-origin: left center; animation: bookOpen 0.8s ease-in both; }
 .book-in { animation: bookIn 0.5s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .book-leaf, .book-open, .book-in { animation-duration: 1ms; } }
+
+/* client 2026-12-07 (idea 3, a computer): a shelf thumbnail grows into a little preview card under the mouse, its title
+   over it, so a work can be looked at before it is opened. Touch screens are untouched. */
+@media (hover: hover) and (pointer: fine) {
+  .stage-thumb { position: relative; transition: transform .18s ease, filter .18s ease; transform-origin: 50% 85%; }
+  .stage-thumb:hover, .stage-thumb:focus-visible { transform: scale(1.1); z-index: 6; filter: brightness(1.12) drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+  /* inside the thumbnail (a shelf row scrolls sideways, so nothing may hang outside it) */
+  .stage-thumb[data-preview]:hover::after, .stage-thumb[data-preview]:focus-visible::after {
+    content: attr(data-preview);
+    position: absolute; left: 50%; top: 4px; transform: translateX(-50%);
+    max-width: 94%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 4px 10px; border-radius: 999px; font: 800 12px/1.3 system-ui, sans-serif; color: #fff;
+    background: rgba(12, 6, 24, .82); border: 1px solid rgba(255, 255, 255, .25); pointer-events: none;
+  }
+}

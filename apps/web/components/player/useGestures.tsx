@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type WheelEvent as ReactWheelEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { buzz } from '@/lib/player/haptics';
 import { CHEER_HEARTS, cheerHeart, DOUBLE_TAP_MS, DoubleTap, strokeOf } from '@/lib/player/gestures';
 import { PinchTracker, type Pinch } from '@/lib/planetTemplate/pinch';
 
@@ -102,11 +103,7 @@ export function useGestures(h: GestureHandlers, opts: { off?: boolean } = {}) {
     const py = y ?? (typeof window !== 'undefined' ? window.innerHeight / 2 : 422);
     setBursts((b) => [...b.slice(-3), { id, x: px, y: py }]);
     setTimeout(() => setBursts((b) => b.filter((q) => q.id !== id)), 1300);
-    try {
-      navigator.vibrate?.(12);
-    } catch {
-      // no buzz on this device
-    }
+    buzz('cheer');
     hand.current.onCheer?.();
   }, []);
 
