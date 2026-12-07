@@ -250,5 +250,89 @@
     "yen": 2.07,
     "ms": 13455,
     "file": "design/beats/ace/jparty-p1/track.mp3"
+  },
+  {
+    "id": "ageage-t2",
+    "mode": "アゲアゲ",
+    "round": 2,
+    "bpmAsked": 145,
+    "key": "F minor",
+    "seed": 1723931310,
+    "cost": 0.01335,
+    "yen": 2.07,
+    "ms": 14579,
+    "file": "design/beats/ace/ageage-t2/track.mp3"
+  },
+  {
+    "id": "rapper-p2",
+    "mode": "ラッパー",
+    "round": 2,
+    "bpmAsked": 140,
+    "key": "G minor",
+    "seed": 712710393,
+    "cost": 0.01335,
+    "yen": 2.07,
+    "ms": 16592,
+    "file": "design/beats/ace/rapper-p2/track.mp3"
+  },
+  {
+    "id": "emo-p2",
+    "mode": "エモ",
+    "round": 2,
+    "bpmAsked": 172,
+    "key": "C# minor",
+    "seed": 1456376089,
+    "cost": 0.01335,
+    "yen": 2.07,
+    "ms": 14105,
+    "file": "design/beats/ace/emo-p2/track.mp3"
+  },
+  {
+    "id": "chill-p2",
+    "mode": "チル",
+    "round": 2,
+    "bpmAsked": 124,
+    "key": "A minor",
+    "seed": 1321121789,
+    "cost": 0.01335,
+    "yen": 2.07,
+    "ms": 17911,
+    "file": "design/beats/ace/chill-p2/track.mp3"
+  },
+  {
+    "id": "race-p2",
+    "mode": "レース",
+    "round": 2,
+    "bpmAsked": 148,
+    "key": "A minor",
+    "seed": 238518512,
+    "cost": 0.01335,
+    "yen": 2.07,
+    "ms": 14908,
+    "file": "design/beats/ace/race-p2/track.mp3"
+  },
+  {
+    "id": "jfly-d2",
+    "mode": "木星・森の旅",
+    "round": 2,
+    "bpmAsked": 130,
+    "key": "E major",
+    "seed": 1877087686,
+    "cost": 0.01335,
+    "yen": 2.07,
+    "ms": 14135,
+    "file": "design/beats/ace/jfly-d2/track.mp3"
+  },
+  {
+    "id": "jparty-p2",
+    "mode": "木星・パーティー",
+    "round": 2,
+    "bpmAsked": 128,
+    "key": "B minor",
+    "seed": 125263751,
+    "cost": 0.01335,
+    "yen": 2.07,
+    "ms": 14159,
+    "file": "design/beats/ace/jparty-p2/track.mp3"
   }
 ]
