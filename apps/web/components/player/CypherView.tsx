@@ -1,0 +1,293 @@
+'use client';
+
+import type { HomeWork } from '@obolo/shared';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
+import { CYPHER_MODES, type CypherMode } from '@/lib/player/cypher/modes';
+import { holdMusic } from '@/lib/planetTemplate/sfx';
+import { buzz } from '@/lib/player/haptics';
+import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
+import { GestureHint, useGestures } from './useGestures';
+import { useWideStage } from './stage/wide';
+
+/**
+ * Saturn サイファーモード (client 2026-12-07: 「もっとワクワクするエンタメ的な感じ」). Press サイファー → pick the
+ * groove (アゲアゲ / ヒップホップ / エモ / チル) → the beat starts, the kororins gather in a ring on the record and take
+ * turns at the mic in the middle: each one's voice on the beat, through the mode's voice (lower for rap, up and
+ * auto-tuned for emo, doubled for アゲアゲ, soft lo-fi for チル). The others bob on the beat. Tap a kororin to hand it the
+ * mic; ←/→ (swipe or keys) pass it on; ↓ / Esc leaves. After everyone: one more round, another groove, or back.
+ * The audio is lib/player/cypher (engine / plan / dsp / beats); the beats are placeholders until the client's own.
+ */
+export interface CypherPerson {
+  id: string;
+  name: string;
+  /** their kororin ball */
+  figure: string | null;
+  /** what pops out on the mic */
+  chibi?: string | null;
+  works: HomeWork[];
+}
+
+type Phase = 'pick' | 'load' | 'play' | 'end';
+
+const voiceOfPerson = (p: CypherPerson) => p.works.find((w) => w.url && !w.url.startsWith('tts:')) ?? null;
+const wordsOf = (w: HomeWork | null) => (w?.text || w?.title || '').trim();
+
+export function CypherView({ people, onClose, picture }: { people: CypherPerson[]; onClose: () => void; /** the room / record picture behind */ picture?: string | null }) {
+  const singers = useMemo(() => people.filter((p) => voiceOfPerson(p)).slice(0, 12), [people]);
+  const [phase, setPhase] = useState<Phase>('pick');
+  const [mode, setMode] = useState<CypherMode>(CYPHER_MODES[0]);
+  const [st, setSt] = useState<CypherState | null>(null);
+  const engine = useRef<CypherEngine | null>(null);
+  const wide = useWideStage(picture ?? null, 1001);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  // the home's music steps aside while the cypher plays
+  useEffect(() => (phase === 'play' || phase === 'load' ? holdMusic(0) : undefined), [phase]);
+  useEffect(() => () => engine.current?.stop(), []);
+
+  // follow the beat on the screen
+  useEffect(() => {
+    if (phase !== 'play') return;
+    let raf = 0;
+    let lastBeat = -1;
+    const loop = () => {
+      const e = engine.current;
+      if (e) {
+        const s = e.state();
+        if (s.beat !== lastBeat) {
+          lastBeat = s.beat;
+          setSt(s);
+        } else setSt((p) => (p && p.active === s.active && Math.abs(p.beatPhase - s.beatPhase) < 0.08 ? p : s));
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [phase]);
+
+  const begin = (m: CypherMode, from?: number) => {
+    // inside the tap: open the sound (iPhone)
+    CypherEngine.unlock();
+    engine.current?.stop();
+    setMode(m);
+    setPhase('load');
+    setSt(null);
+    const e = new CypherEngine(
+      m,
+      singers.map((p) => ({ id: p.id, name: p.name, url: voiceOfPerson(p)?.url ?? null })),
+      { roundEnd: () => setPhase((p) => (p === 'play' ? 'end' : p)) },
+    );
+    engine.current = e;
+    void e.prepare().then((ok) => {
+      if (engine.current !== e) return;
+      if (!ok) {
+        setPhase('pick');
+        return;
+      }
+      const order = singers.map((_, i) => i);
+      e.start(from != null ? [...order.slice(from), ...order.slice(0, from)] : order);
+      setPhase('play');
+    });
+  };
+
+  const leave = () => {
+    engine.current?.stop();
+    engine.current = null;
+    onClose();
+  };
+  const pass = (d: 1 | -1) => {
+    const e = engine.current;
+    if (!e || phase !== 'play') return;
+    const s = e.state();
+    const cur = s.active >= 0 ? s.active : s.next >= 0 ? s.next : 0;
+    e.jumpTo((cur + d + singers.length) % singers.length);
+    buzz('tap');
+  };
+  const g = useGestures(
+    {
+      onClose: () => (phase === 'pick' ? leave() : phase === 'play' || phase === 'end' ? (engine.current?.stop(), setPhase('pick')) : undefined),
+      onNext: () => pass(1),
+      onPrev: () => pass(-1),
+      onCheer: () => buzz('tap'),
+    },
+    {},
+  );
+
+  if (!mounted) return null;
+  const ring = singers.length;
+  const active = st?.active ?? -1;
+  const next = st?.next ?? -1;
+  const onMic = active >= 0 ? singers[active] : null;
+  const beatPulse = st ? Math.pow(1 - st.beatPhase, 3) : 0;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[1001] overflow-hidden text-white touch-manipulation select-none"
+      style={{ ...wide.style, background: `radial-gradient(120% 90% at 50% 40%, ${tint(mode.colour, 0.28)} 0%, #12081f 55%, #07030d 100%), #0b0612`, fontFamily: MAGIC_ROUND }}
+      {...g.bind}
+      onClick={(e) => e.stopPropagation()}
+      data-testid="cypher"
+      data-phase={phase}
+      data-mode={mode.id}
+    >
+      {wide.back}
+      {picture && <img src={picture} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 blur-[6px]" draggable={false} />}
+      <style>{CYPHER_CSS}</style>
+
+      {/* top bar */}
+      <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 5 }}>
+        <button type="button" onClick={phase === 'pick' ? leave : () => (engine.current?.stop(), setPhase('pick'))} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/40 px-4 text-sm font-bold backdrop-blur" data-testid="cypher-back">
+          ←
+        </button>
+        <div className="rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(mode.colour, 0.7), background: tint(mode.colour, 0.18), fontFamily: MAGIC_SERIF }}>
+          SATURN CYPHER{phase !== 'pick' ? ` ・ ${mode.label}` : ''}
+        </div>
+        <div className="w-[44px]" />
+      </div>
+
+      {phase === 'pick' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4" data-testid="cypher-pick">
+          <div className="text-center" style={{ fontFamily: MAGIC_SERIF }}>
+            <div className="text-[clamp(22px,6vw,40px)] font-bold tracking-[0.2em]">サイファーモード</div>
+            <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/75">どのビートで回す？</div>
+          </div>
+          <div className="grid w-full max-w-[560px] grid-cols-2 gap-3">
+            {CYPHER_MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => begin(m)}
+                className="cyCard relative min-h-[112px] overflow-hidden rounded-2xl border p-3 text-left"
+                style={{ borderColor: tint(m.colour, 0.75), background: `linear-gradient(150deg, ${tint(m.colour, 0.38)}, ${tint(m.colour, 0.08)})`, boxShadow: `0 0 22px ${tint(m.colour, 0.35)}` } as CSSProperties}
+                data-testid={`cypher-mode-${m.id}`}
+              >
+                <Eq colour={m.colour} />
+                <div className="text-[clamp(17px,4.6vw,24px)] font-black tracking-wider">{m.label}</div>
+                <div className="mt-1 text-[clamp(11px,3vw,13px)] leading-snug text-white/80">{m.blurb}</div>
+                <div className="mt-2 text-[11px] font-bold tracking-widest text-white/60">{m.beat.bpm} BPM</div>
+              </button>
+            ))}
+          </div>
+          <div className="text-[12px] text-white/60">{ring}人のコロリンが順番にマイクを回すよ</div>
+        </div>
+      )}
+
+      {phase === 'load' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" data-testid="cypher-load">
+          <div className="cySpin h-14 w-14 rounded-full border-4" style={{ borderColor: tint(mode.colour, 0.25), borderTopColor: mode.colour }} />
+          <div className="text-sm text-white/80">{mode.label}のビートを準備中…</div>
+        </div>
+      )}
+
+      {(phase === 'play' || phase === 'end') && (
+        <>
+          {/* the record under the ring, turning on the beat */}
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: 'min(86vmin, 640px)', height: 'min(86vmin, 640px)' }}>
+            <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s`, boxShadow: `0 0 ${30 + beatPulse * 40}px ${tint(mode.colour, 0.35 + beatPulse * 0.3)}` }} />
+            <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: `scale(${1 + beatPulse * 0.08})` }} />
+            {singers.map((p, i) => {
+              const on = i === active;
+              const ang = (i / Math.max(1, ring)) * Math.PI * 2 - Math.PI / 2;
+              const r = 40;
+              const x = on ? 50 : 50 + Math.cos(ang) * r;
+              const y = on ? 50 : 50 + Math.sin(ang) * r;
+              // every other kororin hops on each beat
+              const hop = st && !on ? (st.beat % 2 === i % 2 ? Math.sin(Math.PI * Math.min(1, st.beatPhase * 1.6)) : 0) : 0;
+              const size = on ? 34 : 15;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    engine.current?.jumpTo(i);
+                    buzz('tap');
+                  }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
+                  aria-label={`${p.name}にマイクを渡す`}
+                  data-testid={`cypher-kororin-${i}`}
+                  data-on={on ? '1' : undefined}
+                >
+                  <div style={{ transform: `translateY(${-hop * 18}%) scale(${on ? 1 + beatPulse * 0.06 : 1})` }}>
+                    {on && p.chibi ? (
+                      <img src={p.chibi} alt="" draggable={false} className="cyPop mx-auto w-full drop-shadow-[0_8px_18px_rgba(0,0,0,.5)]" />
+                    ) : (
+                      <img src={p.figure ?? p.chibi ?? ''} alt="" draggable={false} className="mx-auto w-full drop-shadow-[0_6px_10px_rgba(0,0,0,.45)]" style={{ filter: i === next ? `drop-shadow(0 0 10px ${mode.colour})` : undefined }} />
+                    )}
+                  </div>
+                  {!on && <div className="mt-0.5 truncate text-center text-[clamp(9px,2.4vmin,12px)] font-bold text-white/85">{p.name}</div>}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* who is on the mic, and their words */}
+          <div className="pointer-events-none absolute left-0 right-0 px-5 text-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 22px)', zIndex: 4 }}>
+            {onMic ? (
+              <>
+                <div className="text-[clamp(14px,3.8vw,20px)] font-black tracking-wider" style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}` }}>
+                  ON MIC ・ {onMic.name}
+                </div>
+                <div className="mx-auto mt-1 line-clamp-2 max-w-[560px] text-[clamp(13px,3.6vw,18px)] text-white/90" style={{ fontFamily: MAGIC_SERIF }}>
+                  {wordsOf(voiceOfPerson(onMic))}
+                </div>
+              </>
+            ) : (
+              phase === 'play' && <div className="text-[clamp(12px,3.4vw,16px)] text-white/70">{next >= 0 ? `次は ${singers[next]?.name}` : ''}</div>
+            )}
+          </div>
+          {phase === 'play' && <GestureHint id="saturn-cypher" text="コロリンをタップでマイクを渡す・左右で次の人へ・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />}
+        </>
+      )}
+
+      {phase === 'end' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-6 backdrop-blur-sm" style={{ zIndex: 6 }} data-testid="cypher-end">
+          <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
+            ALL MIC'D UP
+          </div>
+          <div className="text-sm text-white/80">みんなマイクを回したよ</div>
+          <button type="button" onClick={() => begin(mode)} className="min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="cypher-again">
+            もう1周
+          </button>
+          <button type="button" onClick={() => (engine.current?.stop(), setPhase('pick'))} className="min-h-[46px] w-full max-w-[320px] rounded-full border border-white/40 bg-white/10 font-bold" data-testid="cypher-modes">
+            ほかのビートで
+          </button>
+          <button type="button" onClick={leave} className="min-h-[44px] w-full max-w-[320px] rounded-full font-bold text-white/75">
+            もどる
+          </button>
+        </div>
+      )}
+      {g.hearts}
+    </div>,
+    document.body,
+  );
+}
+
+/** a little equaliser on the mode card */
+function Eq({ colour }: { colour: string }) {
+  return (
+    <div className="absolute right-3 top-3 flex h-6 items-end gap-[3px]" aria-hidden>
+      {[0, 1, 2, 3].map((k) => (
+        <i key={k} className="cyEq block w-[4px] rounded-sm" style={{ background: colour, animationDelay: `${k * 0.13}s` }} />
+      ))}
+    </div>
+  );
+}
+
+const CYPHER_CSS = `
+.cyRecord { background: repeating-radial-gradient(circle at 50% 50%, #151018 0 2px, #0c080f 2px 5px); animation: cyTurn linear infinite; }
+.cyRecord::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 20%, rgba(255,255,255,.08) 25%, transparent 30% 70%, rgba(255,255,255,.06) 75%, transparent 80%); }
+@keyframes cyTurn { to { transform: rotate(360deg); } }
+.cyPop { animation: cyPopIn .35s cubic-bezier(.2,1.4,.4,1); }
+@keyframes cyPopIn { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.cySpin { animation: cyTurn .9s linear infinite; }
+.cyEq { height: 30%; animation: cyEqA .7s ease-in-out infinite alternate; }
+@keyframes cyEqA { from { height: 20%; } to { height: 100%; } }
+.cyCard { transition: transform .15s; }
+.cyCard:active { transform: scale(.97); }
+@media (hover: hover) { .cyCard:hover { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .cyRecord, .cyEq, .cyPop { animation: none; } }
+`;

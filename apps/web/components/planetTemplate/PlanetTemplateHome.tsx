@@ -64,6 +64,8 @@ import {
 } from "@/lib/planetTemplate/castChoices";
 import { Shades } from "./saturn/Shades";
 import { TopBar } from "./TopBar";
+import { CypherView } from "@/components/player/CypherView";
+import { MicGlyph } from "@/components/player/controls/MicGlyph";
 import { defaultOpener, type FigureSlot, type WorkOpener } from "./WorkView";
 import s from "./PlanetTemplate.module.css";
 
@@ -320,6 +322,8 @@ export function PlanetTemplateHome({
     from: { x: number; y: number; size: number; flip: boolean } | null;
   } | null>(null);
   const [playing, setPlaying] = useState<HomePerson[] | null>(null);
+  // client 2026-12-07 (サイファーモード): Saturn's kororins pass the mic round on a beat the visitor picks
+  const [cypher, setCypher] = useState<HomePerson[] | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
   const [sky, setSky] = useState(false);
   const [toastText, setToastText] = useState<{ t: string; n: number } | null>(
@@ -1098,6 +1102,13 @@ export function PlanetTemplateHome({
       </button>
       )}
 
+      {planet === "saturn" && !firstVisit && !story?.playOnly && !playing && (
+        <button type="button" className={s.cypher} onClick={() => setCypher(playOrder())} aria-label="サイファーモード" data-testid="cypher-open">
+          <MicGlyph size={20} />
+          <span>サイファー</span>
+        </button>
+      )}
+      {cypher && <CypherView people={cypher} onClose={() => setCypher(null)} />}
       {/* client 2026-12-04 (M-R412): Uranus's ▶ is a goods show — one item at a time from the shelf; a tap opens it */}
       {playing && planet === "uranus" && (
         <GoodsShow
