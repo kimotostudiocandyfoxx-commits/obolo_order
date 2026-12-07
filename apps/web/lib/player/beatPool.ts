@@ -69,3 +69,10 @@ export const MARS_BEATS: readonly CypherBeat[] = [...RACE_BEATS, ...AGEAGE_BEATS
 
 /** 金星のショー（ダイヤルを回す・雲のサーフィン）: the chill and the bright Jupiter flight tracks, until its own beats come */
 export const VENUS_BEATS: readonly CypherBeat[] = [...CHILL_BEATS, ...JUPITER_FLY_BEATS];
+
+/** 海王星のショー（深海の水族館）: the chill tracks, until its own beats come */
+export const NEPTUNE_AQUA_BEATS: readonly CypherBeat[] = [...CHILL_BEATS];
+
+/** 海王星のショー（潜水艦ダイブ）: the liquid emo and the chill tracks (muffled deeper under water), until its own beats come */
+export const NEPTUNE_DIVE_BEATS: readonly CypherBeat[] = [...EMO_BEATS, ...CHILL_BEATS];
+

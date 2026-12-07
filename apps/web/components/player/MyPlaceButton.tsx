@@ -71,8 +71,8 @@ export function MyPlaceButton({ planet, personId, name, mine = false, works, cla
       {list && (() => {
         // client 2026-12-06: the place glows in its owner's member colour
         const c = memberColourOfWork(list[0]);
-        // client 2026-12-07 (金星のショー): your own radio station has 〔ショー〕 while the Venus home (its show) is up
-        const opener = mine && planet === 'venus' ? showOpener(planet) : null;
+        // client 2026-12-07 (金星・海王星のショー): your own radio station / game center has 〔ショー〕 while that planet's home (its show) is up
+        const opener = mine && (planet === 'venus' || planet === 'neptune') ? showOpener(planet) : null;
         const onShow = opener
           ? () => {
               setList(null);

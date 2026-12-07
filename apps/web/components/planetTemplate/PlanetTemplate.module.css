@@ -573,6 +573,10 @@
   transform: none;
   transform-origin: right top;
 }
+.cypher.showCorner.showCornerWide {
+  /* client 2026-12-07 (海王星のショー): 〔マイゲームセンター〕 is the widest of the top row's own-place pills */
+  right: calc(env(safe-area-inset-right, 0px) + 12px + 172px * var(--ui, 1));
+}
 .skyUp .cypher,
 .opened .cypher {
   visibility: hidden;

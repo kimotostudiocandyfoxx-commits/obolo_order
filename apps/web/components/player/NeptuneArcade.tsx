@@ -78,6 +78,8 @@ export function NeptuneArcade({
   onBack,
   bg = PLACES.neptune.bg,
   area = null,
+  playNow = false,
+  onShow,
 }: {
   list: HomeWork[];
   maker: string;
@@ -90,6 +92,10 @@ export function NeptuneArcade({
   bg?: string;
   /** where the room picture's own display is (planetRoomsRig.json): it shows the game now picked, never blank */
   area?: BackdropArea | null;
+  /** client 2026-12-07 (海王星のショー): opened from the show — the game starts at once, and leaving it goes back to the show */
+  playNow?: boolean;
+  /** client 2026-12-07: マイゲームセンター's 〔ショー〕 (海王星のショー); none: no pill */
+  onShow?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const play = useRef<HTMLDivElement>(null);
@@ -105,7 +111,7 @@ export function NeptuneArcade({
   }, []);
   const k = useStageScale();
   const [at, setAt] = useState(0);
-  const [mode, setMode] = useState<'arcade' | 'play'>('arcade');
+  const [mode, setMode] = useState<'arcade' | 'play'>(playNow ? 'play' : 'arcade');
   const [run, setRun] = useState(0);
   const [over, setOver] = useState<GameOver | null>(null);
   const now = list[Math.min(at, list.length - 1)];
@@ -136,8 +142,10 @@ export function NeptuneArcade({
 
   const toArcade = useCallback(() => {
     setOver(null);
+    // from the show: leaving the game is leaving the game center (back to the show, where it was)
+    if (playNow) return onBack();
     setMode('arcade');
-  }, []);
+  }, [playNow, onBack]);
   const start = (i?: number) => {
     if (i !== undefined) setAt(i);
     setOver(null);
@@ -232,6 +240,7 @@ export function NeptuneArcade({
           >
             ← もどる
           </button>
+          {onShow && <GlowPill label="ショー" color={glow} compact icon={<PillGlyph kind="game" size={18} />} onPress={onShow} testId="arcade-show" />}
           <div className="min-w-0 flex-1 pr-14 text-center">
             <WhereChip planet="neptune" label={name} glow={glow} />
           </div>

@@ -1276,7 +1276,7 @@ export function PlanetTemplateHome({
         </button>
       )}
       {hooks.show && !firstVisit && !story?.playOnly && !playing && (
-        <button type="button" className={hasPlayShow(planet) ? s.cypher : `${s.cypher} ${s.showCorner}`} onClick={() => setPlanetShow(playOrder())} aria-label="ショー" data-testid="planet-show-open">
+        <button type="button" className={hasPlayShow(planet) ? s.cypher : `${s.cypher} ${s.showCorner}${planet === "neptune" ? ` ${s.showCornerWide}` : ""}`} onClick={() => setPlanetShow(playOrder())} aria-label="ショー" data-testid="planet-show-open">
           <PillGlyph kind="record" size={20} />
           <span>ショー</span>
         </button>

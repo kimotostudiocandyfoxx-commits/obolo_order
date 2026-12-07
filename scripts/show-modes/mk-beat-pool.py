@@ -46,6 +46,8 @@ for key, ts in tracks.items():
 BORROWED = {
     'MARS': ('火星のショー（UFOチェイス）: the race and age-age tracks', ['race', 'ageage']),
     'VENUS': ('金星のショー（ダイヤルを回す・雲のサーフィン）: the chill and the bright Jupiter flight tracks', ['chill', 'jfly']),
+    'NEPTUNE_AQUA': ('海王星のショー（深海の水族館）: the chill tracks', ['chill']),
+    'NEPTUNE_DIVE': ('海王星のショー（潜水艦ダイブ）: the liquid emo and the chill tracks (muffled deeper under water)', ['emo', 'chill']),
 }
 for name, (why, keys) in BORROWED.items():
     keys = [k for k in keys if k in tracks]

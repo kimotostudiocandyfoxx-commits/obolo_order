@@ -53,6 +53,7 @@ export function Place({
   from = null,
   background = null,
   onAirNow = false,
+  playNow = false,
   onShow,
   onBack,
 }: {
@@ -75,6 +76,8 @@ export function Place({
   background?: string | null;
   /** client 2026-12-07 (金星のショー): a digest tapped — the radio's show goes ON AIR at once */
   onAirNow?: boolean;
+  /** client 2026-12-07 (海王星のショー): a cabinet tapped / docked — the game starts at once over the whole screen */
+  playNow?: boolean;
   /** client 2026-12-07: マイラジオ局's 〔ショー〕 (the planet's show); none: no pill */
   onShow?: () => void;
   onBack: () => void;
@@ -139,7 +142,7 @@ export function Place({
         <>
           {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={figure ?? null} glow={glow} shape={STAGE[planet].shape} anchor={0.6} phase="leave" testId={planet} />}
           {def.kind === 'radio' && <VenusRadio list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} area={room?.area ?? null} onAirNow={onAirNow} onShow={onShow} autoStart={!onShow} />}
-          {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} area={room?.area ?? null} />}
+          {def.kind === 'game' && <NeptuneArcade list={list} maker={maker} name={name} game={game ?? placeGame} glow={glow} figure={figure ?? null} onBack={back} bg={roomBg} area={room?.area ?? null} playNow={playNow} onShow={onShow} />}
           {(def.kind === 'art' || def.kind === 'goods') && (
             <GalleryPlace planet={def.kind === 'art' ? 'jupiter' : 'uranus'} list={list} maker={maker} name={name} glow={glow} figure={figure ?? null} background={background ?? roomBg ?? null} area={background ? null : (room?.area ?? null)} onBack={back} />
           )}
