@@ -1,6 +1,8 @@
-# UI art — 2026-12-07T01:54:39.588Z
+# UI art — 2026-12-07T04:25:00.272Z
 
-Seedream 5.0 Pro / 2枚 / 約4円
+Seedream 5.0 Pro / 4枚 / 約9円
 
-- ✅ rapper-a
-- ✅ rapper-b
+- ✅ stage-ageage
+- ✅ stage-chill
+- ✅ stage-emo
+- ✅ stage-street
