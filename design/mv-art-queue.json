@@ -51132,10 +51132,295 @@
         "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Close-up of ONE MIKIE's face with round black sunglasses, keep it like the first reference; extend the plain cafe wall/window. NO floating hook, no floating drill or gauntlet parts, no other objects around her. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/plate/cls-front-full-1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-03-teacher.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d08-sit.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from the BACK of the room looking toward the blackboard: a Japanese high-school classroom in soft morning daylight, pale teal walls, wooden desks with grey steel frames in NEAT straight rows (6 columns x 6 rows), large windows along the LEFT wall when facing the blackboard, the corridor wall with sliding doors on the RIGHT, grey lockers and a notice board on the back wall, a dark green blackboard and a teacher's lectern at the front. about 34 ordinary students in navy blazer uniforms (boys: red tie, girls: red ribbon) sitting at EVERY desk, all facing the blackboard, calm, natural varied poses, no main characters, seen from behind. Every seat is filled. No text, no letters, no logos, no writing on the blackboard."
+    },
+    {
+      "id": "mikiemv/plate/cls-front-full-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-03-teacher.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d08-sit.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from the BACK of the room looking toward the blackboard: a Japanese high-school classroom in soft morning daylight, pale teal walls, wooden desks with grey steel frames in NEAT straight rows (6 columns x 6 rows), large windows along the LEFT wall when facing the blackboard, the corridor wall with sliding doors on the RIGHT, grey lockers and a notice board on the back wall, a dark green blackboard and a teacher's lectern at the front. about 34 ordinary students in navy blazer uniforms (boys: red tie, girls: red ribbon) sitting at EVERY desk, all facing the blackboard, calm, natural varied poses, no main characters, seen from behind. Every seat is filled. No text, no letters, no logos, no writing on the blackboard. Slightly different composition variant."
+    },
+    {
+      "id": "mikiemv/plate/cls-front-empty-1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-03-teacher.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d08-sit.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from the BACK of the room looking toward the blackboard: a Japanese high-school classroom in soft morning daylight, pale teal walls, wooden desks with grey steel frames in NEAT straight rows (6 columns x 6 rows), large windows along the LEFT wall when facing the blackboard, the corridor wall with sliding doors on the RIGHT, grey lockers and a notice board on the back wall, a dark green blackboard and a teacher's lectern at the front. The room is EMPTY, no people, chairs tucked in, every desk in its exact row. No text, no letters, no logos, no writing on the blackboard."
+    },
+    {
+      "id": "mikiemv/plate/cls-front-empty-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-03-teacher.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d08-sit.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from the BACK of the room looking toward the blackboard: a Japanese high-school classroom in soft morning daylight, pale teal walls, wooden desks with grey steel frames in NEAT straight rows (6 columns x 6 rows), large windows along the LEFT wall when facing the blackboard, the corridor wall with sliding doors on the RIGHT, grey lockers and a notice board on the back wall, a dark green blackboard and a teacher's lectern at the front. The room is EMPTY, no people, chairs tucked in, every desk in its exact row. No text, no letters, no logos, no writing on the blackboard. Slightly different composition variant."
+    },
+    {
+      "id": "mikiemv/plate/cls-back-full-1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s1-d20-faces.jpg",
+        "design/mv-art/out/mikiemv/h/p1-03-three.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from the FRONT corner near the blackboard looking toward the back of the room: a Japanese high-school classroom in soft morning daylight, pale teal walls, wooden desks with grey steel frames in NEAT straight rows (6 columns x 6 rows), large windows along the LEFT wall when facing the blackboard, the corridor wall with sliding doors on the RIGHT, grey lockers and a notice board on the back wall, a dark green blackboard and a teacher's lectern at the front (so here the windows are on the RIGHT side of the frame and the lockers on the far back wall). about 34 ordinary students in navy blazer uniforms (boys: red tie, girls: red ribbon) sitting at EVERY desk, all facing the blackboard, calm, natural varied poses, no main characters, facing the camera direction (toward the blackboard). Every seat is filled. No text, no letters, no logos, no writing on the blackboard."
+    },
+    {
+      "id": "mikiemv/plate/cls-back-full-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s1-d20-faces.jpg",
+        "design/mv-art/out/mikiemv/h/p1-03-three.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from the FRONT corner near the blackboard looking toward the back of the room: a Japanese high-school classroom in soft morning daylight, pale teal walls, wooden desks with grey steel frames in NEAT straight rows (6 columns x 6 rows), large windows along the LEFT wall when facing the blackboard, the corridor wall with sliding doors on the RIGHT, grey lockers and a notice board on the back wall, a dark green blackboard and a teacher's lectern at the front (so here the windows are on the RIGHT side of the frame and the lockers on the far back wall). about 34 ordinary students in navy blazer uniforms (boys: red tie, girls: red ribbon) sitting at EVERY desk, all facing the blackboard, calm, natural varied poses, no main characters, facing the camera direction (toward the blackboard). Every seat is filled. No text, no letters, no logos, no writing on the blackboard. Slightly different composition variant."
+    },
+    {
+      "id": "mikiemv/plate/cls-three-desks-1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-03-three.jpg",
+        "design/mv-art/out/mikiemv/h/p1-04-pan.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, medium-wide 16:9 shot from the front of the room at seated eye level: in the centre of the frame THREE desks pushed together side by side in one row (left desk, middle desk, right desk) with THREE EMPTY chairs, in the window-side area of a Japanese high-school classroom in soft morning daylight, pale teal walls, wooden desks with grey steel frames in NEAT straight rows (6 columns x 6 rows), large windows along the LEFT wall when facing the blackboard, the corridor wall with sliding doors on the RIGHT, grey lockers and a notice board on the back wall, a dark green blackboard and a teacher's lectern at the front. Behind them the following rows are full: about 34 ordinary students in navy blazer uniforms (boys: red tie, girls: red ribbon) sitting at EVERY desk, all facing the blackboard, calm, natural varied poses, no main characters. Windows on the LEFT of the frame. No text, no letters, no logos, no writing on the blackboard."
+    },
+    {
+      "id": "mikiemv/plate/cls-three-desks-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-03-three.jpg",
+        "design/mv-art/out/mikiemv/h/p1-04-pan.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, medium-wide 16:9 shot from the front of the room at seated eye level: in the centre of the frame THREE desks pushed together side by side in one row (left desk, middle desk, right desk) with THREE EMPTY chairs, in the window-side area of a Japanese high-school classroom in soft morning daylight, pale teal walls, wooden desks with grey steel frames in NEAT straight rows (6 columns x 6 rows), large windows along the LEFT wall when facing the blackboard, the corridor wall with sliding doors on the RIGHT, grey lockers and a notice board on the back wall, a dark green blackboard and a teacher's lectern at the front. Behind them the following rows are full: about 34 ordinary students in navy blazer uniforms (boys: red tie, girls: red ribbon) sitting at EVERY desk, all facing the blackboard, calm, natural varied poses, no main characters. Windows on the LEFT of the frame. No text, no letters, no logos, no writing on the blackboard. Slightly different composition variant."
+    },
+    {
+      "id": "mikiemv/plate/aud-judges-front-1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-13-06-judgec-v4.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from the stage toward the judges' table in a dark TV audition studio: a round glossy black stage with a bright white spotlight circle, tall curved LED walls glowing blue and magenta behind it, moving spotlight beams, and ONE long black judges' table facing the stage. The rest of the studio floor is DARK and completely EMPTY: NO audience, no spectators, no crowd, no filled seats, no other people. The three judges sit side by side at the long table: seen from the stage, JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). Behind the judges only the dark empty studio."
+    },
+    {
+      "id": "mikiemv/plate/aud-judges-front-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-13-06-judgec-v4.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from the stage toward the judges' table in a dark TV audition studio: a round glossy black stage with a bright white spotlight circle, tall curved LED walls glowing blue and magenta behind it, moving spotlight beams, and ONE long black judges' table facing the stage. The rest of the studio floor is DARK and completely EMPTY: NO audience, no spectators, no crowd, no filled seats, no other people. The three judges sit side by side at the long table: seen from the stage, JUDGE B on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT. JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). Behind the judges only the dark empty studio. Slightly different composition variant."
+    },
+    {
+      "id": "mikiemv/plate/aud-from-judges-1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-10-01-wide.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from just BEHIND the judges' table looking at the stage in a dark TV audition studio: a round glossy black stage with a bright white spotlight circle, tall curved LED walls glowing blue and magenta behind it, moving spotlight beams, and ONE long black judges' table facing the stage. The rest of the studio floor is DARK and completely EMPTY: NO audience, no spectators, no crowd, no filled seats, no other people. The three judges are seen from behind (backs and heads only): from this view JUDGE C on the LEFT, JUDGE A in the CENTER, JUDGE B on the RIGHT. The stage is empty with the spotlight circle."
+    },
+    {
+      "id": "mikiemv/plate/aud-from-judges-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-10-01-wide.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, wide 16:9 shot from just BEHIND the judges' table looking at the stage in a dark TV audition studio: a round glossy black stage with a bright white spotlight circle, tall curved LED walls glowing blue and magenta behind it, moving spotlight beams, and ONE long black judges' table facing the stage. The rest of the studio floor is DARK and completely EMPTY: NO audience, no spectators, no crowd, no filled seats, no other people. The three judges are seen from behind (backs and heads only): from this view JUDGE C on the LEFT, JUDGE A in the CENTER, JUDGE B on the RIGHT. The stage is empty with the spotlight circle. Slightly different composition variant."
+    },
+    {
+      "id": "mikiemv/plate/aud-wide-empty-1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-10-01-wide.jpg",
+        "design/mv-art/out/mikiemv/h/p2-12-03-center.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, very wide 16:9 high-angle establishing shot of a dark TV audition studio: a round glossy black stage with a bright white spotlight circle, tall curved LED walls glowing blue and magenta behind it, moving spotlight beams, and ONE long black judges' table facing the stage. The rest of the studio floor is DARK and completely EMPTY: NO audience, no spectators, no crowd, no filled seats, no other people, seen from the side so both the stage and the long judges' table are visible; the judges' table is empty with three chairs. Absolutely no people anywhere."
+    },
+    {
+      "id": "mikiemv/plate/aud-wide-empty-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-10-01-wide.jpg",
+        "design/mv-art/out/mikiemv/h/p2-12-03-center.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MASTER REFERENCE PLATE, very wide 16:9 high-angle establishing shot of a dark TV audition studio: a round glossy black stage with a bright white spotlight circle, tall curved LED walls glowing blue and magenta behind it, moving spotlight beams, and ONE long black judges' table facing the stage. The rest of the studio floor is DARK and completely EMPTY: NO audience, no spectators, no crowd, no filled seats, no other people, seen from the side so both the stage and the long judges' table are visible; the judges' table is empty with three chairs. Absolutely no people anywhere. Slightly different composition variant."
+    },
+    {
+      "id": "mikiemv/plate/mikie-turnaround-1",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d21-doorway.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-02-door.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER TURNAROUND SHEET on a plain light grey background, 16:9, the same woman shown three times full body standing: FRONT view, SIDE view, BACK view, evenly spaced, no labels. MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). She wears a colourful floral knee-length skirt. Her RIGHT forearm is the gatling gauntlet attached at the end of her right blazer sleeve, her LEFT forearm ends in the chrome hook attached at the end of her left sleeve; NO human hands at all. Her RIGHT leg below the knee is a big spiral steel DRILL pointing down; her LEFT leg is a normal leg with a navy sock and white sneaker. Identical design in all three views. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/plate/mikie-turnaround-2",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d21-doorway.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-02-door.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CHARACTER TURNAROUND SHEET on a plain light grey background, 16:9, the same woman shown three times full body standing: FRONT view, SIDE view, BACK view, evenly spaced, no labels. MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). She wears a colourful floral knee-length skirt. Her RIGHT forearm is the gatling gauntlet attached at the end of her right blazer sleeve, her LEFT forearm ends in the chrome hook attached at the end of her left sleeve; NO human hands at all. Her RIGHT leg below the knee is a big spiral steel DRILL pointing down; her LEFT leg is a normal leg with a navy sock and white sneaker. Identical design in all three views. Slightly different composition variant. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/plate/cls-front-full-1",
+    "mikiemv/plate/cls-front-full-2",
+    "mikiemv/plate/cls-front-empty-1",
+    "mikiemv/plate/cls-front-empty-2",
+    "mikiemv/plate/cls-back-full-1",
+    "mikiemv/plate/cls-back-full-2",
+    "mikiemv/plate/cls-three-desks-1",
+    "mikiemv/plate/cls-three-desks-2",
+    "mikiemv/plate/aud-judges-front-1",
+    "mikiemv/plate/aud-judges-front-2",
+    "mikiemv/plate/aud-from-judges-1",
+    "mikiemv/plate/aud-from-judges-2",
+    "mikiemv/plate/aud-wide-empty-1",
+    "mikiemv/plate/aud-wide-empty-2",
+    "mikiemv/plate/mikie-turnaround-1",
+    "mikiemv/plate/mikie-turnaround-2"
+  ],
   "only": [
-    "mikiemv/h/"
+    "mikiemv/plate/"
   ]
 }
