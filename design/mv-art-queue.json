@@ -46656,11 +46656,7 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT of a Japanese high school classroom, camera in the back-left corner looking diagonally toward the FRONT-RIGHT corner: the green blackboard on the front wall; at the right end of the front of the room, in the right-hand (corridor-side) wall, a wooden classroom SLIDING DOOR is sliding open, bright corridor light pouring in, the doorway empty. Windows are on the LEFT wall only. Seated students in navy blazers fill the room seen from behind, ALL of them turning their heads and shoulders toward the opening door on the right. The door is clearly visible and large in frame. No hooks, no drills. No logos, no brand names, no letters on any bottle or object."
     }
   ],
-  "redo": [
-    "mikiemv/d/s1-d13-whisper-h",
-    "mikiemv/d/s1-d09-girl-h",
-    "mikiemv/d/p1-01-door-h"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/d/s1-d13-whisper-h",
     "mikiemv/d/s1-d09-girl-h",
