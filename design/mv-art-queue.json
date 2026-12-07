@@ -48183,21 +48183,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters:  Scene notes: Edit the reference (same classroom, same camera, same style). Changes: (1) the wooden sliding door at the FRONT-RIGHT, next to the blackboard, is now slid WIDE OPEN, bright white corridor light pouring through the empty doorway onto the floor; (2) there are NO windows on the right wall, only the plain corridor-side wall with the door (windows stay on the left); (3) every seated student has turned their head toward that open door on the right, some leaning to look. No hooks, no drills. No logos, no brand names, no letters on any bottle or object."
     },
     {
-      "id": "mikiemv/h/s1-d19-drill",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/s1-d19-drill.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters:  Scene notes: LOW-ANGLE CLOSE-UP at floor level, slow motion: stepping over the threshold of a wooden classroom door onto the floor: a HUGE stepped conical gunmetal drill as her right foot (natural leg above the ankle, exactly as her reference sheet) landing heavily, a tiny crack and dust bursting from the floor, and beside it a white high-top sneaker with a navy sock; the hem of a floral skirt at the top of the frame; strong backlight from the corridor. No weapons, no guns, no hooks, no drills, no mechanical limbs anywhere in the picture; everyone has normal hands and feet."
-    },
-    {
       "id": "mikiemv/h/s1-d21-doorway",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2560,
@@ -48457,21 +48442,6 @@
         "design/mv-art/out/mikiemv/d/p1-04-mayo.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters:  Scene notes: EXTREME CLOSE-UP from above: the muzzle of a gunmetal multi-barrel gatling gauntlet hovering over an open bento box (rice, rolled egg, broccoli), one barrel slowly squeezing out a thick glossy squiggle of creamy white MAYONNAISE that coils down onto the rice. Comic, deadpan. Midday light. No logos, no brand names, no letters on any bottle or object."
-    },
-    {
-      "id": "mikiemv/h/p1-04-soy",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/p1-04-soy.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters:  Scene notes: EXTREME CLOSE-UP from the side: a gunmetal multi-barrel gatling gauntlet blasting a big GUSH of dark brown SOY SAUCE onto an open bento box already topped with white mayonnaise, splashing everywhere, droplets frozen in the air, the rice soaking dark. Comic action shot. Midday light. No logos, no brand names, no letters on any bottle or object."
     },
     {
       "id": "mikiemv/h/p1-04-yui-stop",
@@ -48892,23 +48862,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie). Scene notes: CLOSE-UP on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) alone, turned slightly to the side, looking at someone off-screen with a small, soft, accepting smile, relaxed. NOBODY else in the frame. No sunglasses."
     },
     {
-      "id": "mikiemv/h/p1-05-r02-ecu",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/p1-05-r02-ecu.jpg",
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. Scene notes: EXTREME CLOSE-UP on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: only the eyes and upper face of MIKIE (the woman in the reference drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, NO sunglasses (her bare kind eyes are visible), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on the concrete ledge, wearing a floral knee-length skirt; her RIGHT leg below the knee is a silver spiral drill, her left foot wears one white sneaker, gentle but serious gaze, sunlight on her eyelashes, blue sky blurred behind. No sunglasses. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
-    },
-    {
       "id": "mikiemv/h/p1-05-r08-souta-cu",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2560,
@@ -48953,37 +48906,6 @@
         "design/mv-art/out/mikiemv/d/p1-05-13-glasses-crop-g.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters:  Scene notes: Edit the reference. Keep the round black sunglasses, the rooftop and the blurred background. Add ONLY a shiny CHROME HOOK (like the hook in the reference) entering from the top-right edge, its curved tip hooked through the sunglasses' bridge, so the hook is holding the glasses up and offering them toward the camera. Behind the hook only a bit of navy blazer sleeve at the very edge. No human hand, no face, no person."
-    },
-    {
-      "id": "mikiemv/h/p1-05-14-city-fog",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/p1-05-14-city-fog.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters:  Scene notes: POV THROUGH DARK ROUND SUNGLASSES (dark vignette, lens rim visible at the edges): the town seen from the school rooftop at noon, and above every roof, street and tiny person, thick black smoky fog writhing and flowing like a river, ominous. No close people. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/h/p1-05-15-souta-shock",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/p1-05-15-souta-shock.jpg",
-        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie). Scene notes: CLOSE-UP: SOUTA (17-year-old boy, messy black hair, in school uniform: navy blazer, white shirt, red tie; exactly as his reference sheet) wearing round black sunglasses, mouth open in shock, leaning back from the fence, dark smoky reflections in the lenses, bright noon sunlight, blue sky with white clouds, short crisp shadows. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
       "id": "mikiemv/h/p1-05-r04-pov",
@@ -49339,23 +49261,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon). Scene notes: CLOSE-UP: YUI (17-year-old girl, brown ponytail, in school uniform: navy blazer, beige cardigan, white shirt, red ribbon; exactly as her reference sheet) with a bitter little smile, eyes glistening, trying to sound casual. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
-      "id": "mikiemv/h/c6-r08-mikie-backcu",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/c6-r08-mikie-backcu.jpg",
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. Scene notes: CLOSE-UP in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: MIKIE (the woman in the reference drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), looking back over the tall shared booth backrest from the next booth, only her head and shoulders above the backrest, sunglasses on, matter-of-fact. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
-    },
-    {
       "id": "mikiemv/h/c6-r06-yui-cup",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2560,
@@ -49421,23 +49326,6 @@
         "design/mv-art/out/mikiemv/d/ch-yui.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon). Scene notes: CLOSE-UP: YUI (17-year-old girl, brown ponytail, in school uniform: navy blazer, beige cardigan, white shirt, red ribbon; exactly as her reference sheet) listening, her face slowly softening, eyes wide and wet, lips parted. Leave clear space above her head. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
-    },
-    {
-      "id": "mikiemv/h/s7-26-lenses",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/s7-26-lenses.jpg",
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. Scene notes: EXTREME CLOSE-UP of the round black sunglasses of MIKIE (65-year-old Japanese woman, face exactly as the woman in the reference but drawn flattering: slim oval face tapering to a delicate chin, clean sharp jawline, high smooth tight cheekbones, absolutely no jowls, no marionette lines, no heavy lower face, looks about fifty, elegant and cool like an admired actress, never mannish, shoulder-length wavy black hair, round black sunglasses, open navy school blazer over a pink blouse and sparkling necklace, floral skirt; she has NO hands: her RIGHT forearm ends in one chrome hook and her LEFT forearm is one gatling gauntlet with four unlabeled seasoning bottles; her RIGHT foot is one huge stepped conical gunmetal drill, her left foot a white high-top sneaker; exactly as her reference sheet); in the lenses, the small reflection of the girl across the table and the window. Only MIKIE has the hook, gatling and drill; nobody else has them. Only the people named here appear. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
     },
     {
       "id": "mikiemv/h/c6-r01-ots-yui",
@@ -49557,24 +49445,6 @@
         "design/mv-art/out/mikiemv/d/ch-yui.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon). Scene notes: Edit the reference (same cafe, same girl, same framing, same style): YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) laughs happily with eyes squeezed shut, her right hand lightly covering her mouth with the back of the hand, fingers together and relaxed (a natural, anatomically correct hand with five fingers, nothing in her mouth), other forearm resting on the table."
-    },
-    {
-      "id": "mikiemv/h/c6-r05-lens-reflect",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/c6-r05-lens-reflect.jpg",
-        "/tmp/mv-mikie-1.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon). Scene notes: EXTREME CLOSE-UP in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: one round black sunglasses lens of MIKIE fills most of the frame, part of her cheek and wavy black hair at the edge; in the glossy lens, a small clear reflection of YUI (brown ponytail, navy blazer) smiling softly. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
     },
     {
       "id": "mikiemv/h/c6-r03-mikie-profile",
@@ -50672,22 +50542,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: RINA (the 20-year-old contestant of her reference). Scene notes: MEDIUM SHOT in the waiting area: RINA (a 20-year-old Japanese woman, same face as her reference sheet: dark brown high ponytail, white cropped practice top, open grey zip hoodie, black cargo pants, white sneakers, a blank white contestant badge) on a folding chair glancing at the EMPTY folding chair beside her, where nobody sits any more. No text, no letters, no numbers, no logos."
     },
     {
-      "id": "mikiemv/h/p2-17-06-monitor",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/p2-17-06-monitor.jpg",
-        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs. Scene notes: CLOSE-UP in a dark room: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) staring frozen at a glowing screen just below the camera, the cold blue screen light on his face, jaw slack, glasses reflecting the light. No text, no letters, no numbers, no logos."
-    },
-    {
       "id": "mikiemv/h/p2-17-08-judgeb-no-v2",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2560,
@@ -50994,22 +50848,6 @@
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters:  Scene notes: OBJECT SHOT at night: a thin, flat, silver paper envelope with a dark wax seal falling flat into a small round wastebasket next to a desk with crumpled papers inside, cold blue light; only a boy's hand at the top edge letting go. No face. No weapons, no hooks, no drills anywhere; everyone has normal hands and feet. Only the people named here appear."
     },
     {
-      "id": "mikiemv/h/p2-19-05-souta-leave",
-      "model": "bytedance:seedream@5.0-flash",
-      "w": 2560,
-      "h": 1440,
-      "size": [
-        1920,
-        1080
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/p2-19-05-souta-leave.jpg",
-        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
-      ],
-      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie). Scene notes: WIDE SHOT of a dark boy's bedroom at night: in the foreground, a metal trash bin with a silver envelope sealed with a dark wax seal sticking out of the crumpled paper; in the background, SOUTA (the boy from the reference: messy black hair, wearing a grey T-shirt at home) seen from behind, walking out through the open bedroom door into a dim hallway, shoulders slumped. No logos, no brand names, no letters on any bottle or object."
-    },
-    {
       "id": "mikiemv/h/p2-19-06-trash-glow",
       "model": "bytedance:seedream@5.0-flash",
       "w": 2560,
@@ -51131,9 +50969,183 @@
         "design/mv-art/out/mikiemv/d/p2-17-07-phone.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame for a broadcast anime drama. Keep the SAME scene, the same characters, the same poses, expressions, costumes, camera angle, lighting and color mood; extend the scene naturally to the left and right; do not add or remove main characters and keep every main character fully inside the frame. Finished high-end anime key visual quality: clean line art, refined shading, rich detailed background, anatomically correct hands and bodies. No text, no letters, no logos. Characters:  Scene notes: OBJECT SHOT: a young person's hands holding a smartphone in portrait orientation, the screen glowing plain bright white and completely blank, a dark cosy bedroom at night blurred behind. No text on the screen. No text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "mikiemv/h/c6-r05-lens-reflect",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/c6-r05-lens-reflect.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Extreme close-up of MIKIE's face only; Yui appears ONLY as a tiny reflection inside the sunglasses lens. Extend only the blurred cafe wall/window behind her head. NO other people anywhere, no standing girls. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/h/c6-r08-mikie-backcu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/c6-r08-mikie-backcu.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Only ONE MIKIE in the whole frame, leaning over the booth back in the foreground. Extend the empty cafe booth and window. NO second Mikie, no other people. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/h/p1-04-soy",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-04-soy.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. There are NO people in this frame. Insert shot: only the gatling gauntlet barrel pouring soy sauce into the lunch box on the desk. NO human hands, no arms, no people at all. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. "
+    },
+    {
+      "id": "mikiemv/h/p1-05-14-city-fog",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-14-city-fog.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. There are NO people in this frame. View through a round binocular-like vignette of the town with black smoke rising from roofs. Pure cityscape: NO people at all in the frame. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. "
+    },
+    {
+      "id": "mikiemv/h/p1-05-15-souta-shock",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-15-souta-shock.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Only ONE boy (SOUTA) in the frame, wearing the round sunglasses, mouth open in shock. Extend the rooftop fence and sky. NO second boy, no duplicates. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. "
+    },
+    {
+      "id": "mikiemv/h/p1-05-r02-ecu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-05-r02-ecu.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Tight close-up of ONE MIKIE's face and shoulders (no sunglasses, gentle smile) against the rooftop fence and sky. Only one person. No full body, no duplicate. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/h/p2-17-06-monitor",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-17-06-monitor.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Only ONE man: JUDGE A alone in the dark, his face lit blue by a monitor below frame. Extend dark studio darkness. NO other judges, no duplicates. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. "
+    },
+    {
+      "id": "mikiemv/h/p2-19-05-souta-leave",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p2-19-05-souta-leave.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Only ONE person: SOUTA in a grey T-shirt seen from behind walking out of the open door; the glowing envelope sits on top of the trash can in the foreground. NO other boys, no duplicates. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. "
+    },
+    {
+      "id": "mikiemv/h/s1-d19-drill",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s1-d19-drill.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Low shot of MIKIE's legs stepping into the classroom: her RIGHT leg below the knee is a big spiral steel DRILL whose tip cracks the floor (exactly like the first reference image), her LEFT leg is normal with a navy sock and white sneaker. Keep the drill clearly visible; never a human right leg. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/h/s7-26-lenses",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s7-26-lenses.jpg",
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Recompose the FIRST reference image as a WIDE horizontal 16:9 cinematic frame. Keep the same subject, pose, angle, lighting and mood; extend ONLY the background/environment to the left and right. Do NOT add any person, any duplicate of a character, or any floating object. Exactly 1 person in the frame. Close-up of ONE MIKIE's face with round black sunglasses, keep it like the first reference; extend the plain cafe wall/window. NO floating hook, no floating drill or gauntlet parts, no other objects around her. Finished high-end anime key visual quality, anatomically correct. No text, no letters, no logos. MIKIE (the woman in the real reference PHOTO drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES (only if she wears them in the first reference image), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference). MIKIE has NO human hands at all. If her legs are visible: her RIGHT leg below the knee is a big spiral steel DRILL (as in the gear reference), her LEFT leg is normal with a navy sock and white sneaker.. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/h/c6-r05-lens-reflect",
+    "mikiemv/h/c6-r08-mikie-backcu",
+    "mikiemv/h/p1-04-soy",
+    "mikiemv/h/p1-05-14-city-fog",
+    "mikiemv/h/p1-05-15-souta-shock",
+    "mikiemv/h/p1-05-r02-ecu",
+    "mikiemv/h/p2-17-06-monitor",
+    "mikiemv/h/p2-19-05-souta-leave",
+    "mikiemv/h/s1-d19-drill",
+    "mikiemv/h/s7-26-lenses"
+  ],
   "only": [
     "mikiemv/h/"
   ]
