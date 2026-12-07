@@ -1,8 +1,8 @@
-# UI art — 2026-12-07T07:22:53.951Z
+# UI art — 2026-12-07T07:26:11.990Z
 
-bytedance:seedream@5.0-pro / 4枚 / 約62円
+openai:gpt-image@2.5-sunburst / 4枚 / 約25円
 
-- ✅ mikiemv/test/pro/a-mikie-close-h
-- ✅ mikiemv/test/pro/a-mikie-close-v
-- ✅ mikiemv/test/pro/c-hook-point-h
-- ✅ mikiemv/test/pro/c-hook-point-v
+- ✅ mikiemv/test/gpt/a-mikie-close-h
+- ✅ mikiemv/test/gpt/a-mikie-close-v
+- ✅ mikiemv/test/gpt/c-hook-point-h
+- ✅ mikiemv/test/gpt/c-hook-point-v
