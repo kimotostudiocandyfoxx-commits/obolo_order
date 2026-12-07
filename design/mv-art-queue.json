@@ -46313,15 +46313,94 @@
         "design/mv-art/out/mikiemv/d/p2-18-01-exit.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at night outside a modern glass building entrance, wet pavement reflecting neon: RINA (20-year-old Japanese woman, dark brown high ponytail, white cropped top, open grey zip hoodie, black cargo pants, white sneakers, a bag on her shoulder) STANDING STILL, frozen mid-step, her head turned toward a stone pillar beside her, eyes wide, lips parted: '...agent?'. Only her."
+    },
+    {
+      "id": "mikiemv/d/p1-04-haze-side",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/p1-04-haze-watch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at lunch break in a classroom, two neighbouring desks SIDE BY SIDE in the same row: on the left desk, SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) slumped, scrolling his glowing smartphone with a dull, glazed face, a thick dark grey smoky HAZE swelling and swirling above his head. At the desk RIGHT NEXT TO HIM on the right, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) sitting at her own desk, body facing forward, only her eyes turned sideways, glancing at the haze above his head through her sunglasses, deadpan. Both seated. Other students blurred in the background.  MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-04-haze-side-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/p1-04-haze-watch.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at lunch break in a classroom, two neighbouring desks SIDE BY SIDE in the same row: on the left desk, SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) slumped, scrolling his glowing smartphone with a dull, glazed face, a thick dark grey smoky HAZE swelling and swirling above his head. At the desk RIGHT NEXT TO HIM on the right, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) sitting at her own desk, body facing forward, only her eyes turned sideways, glancing at the haze above his head through her sunglasses, deadpan. Both seated. Other students blurred in the background.  MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense. Camera slightly lower, from the front of the two desks. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/s1-d22c-backs",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/s1-d12-teacher.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER SHOT from behind two seated students in a Japanese high school classroom, morning light: in the LEFT foreground, the back of the head and shoulders of YUI (brown high ponytail, navy blazer), seated at her desk; in the RIGHT foreground, the back of the head and shoulders of SOUTA (messy black hair, navy blazer), seated at his desk. Both seen only from behind, slightly out of focus. Between them, in sharp focus at the front of the room, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) standing behind the wooden teacher's lectern on the platform in front of the green chalkboard, hands on the lectern, facing the class, sunglasses on, imposing and calm, as the new transfer student. Rows of other students between.  MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/s1-d22c-backs-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/s1-d12-teacher.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER SHOT from behind two seated students in a Japanese high school classroom, morning light: in the LEFT foreground, the back of the head and shoulders of YUI (brown high ponytail, navy blazer), seated at her desk; in the RIGHT foreground, the back of the head and shoulders of SOUTA (messy black hair, navy blazer), seated at his desk. Both seen only from behind, slightly out of focus. Between them, in sharp focus at the front of the room, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference) standing behind the wooden teacher's lectern on the platform in front of the green chalkboard, hands on the lectern, facing the class, sunglasses on, imposing and calm, as the new transfer student. Rows of other students between.  MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense. Slightly wider, more of the classroom visible. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-04-haze-side",
+    "mikiemv/d/p1-04-haze-side-b",
+    "mikiemv/d/s1-d22c-backs",
+    "mikiemv/d/s1-d22c-backs-b"
+  ],
   "only": [
-    "mikiemv/d/p1-05-r06-profile",
-    "mikiemv/d/p1-05-r09-point",
-    "mikiemv/d/p1-05-r11-souta-smile",
-    "mikiemv/d/c6-r09-mikie-med-side",
-    "mikiemv/d/p2-r08-host-stand",
-    "mikiemv/d/p2-r10-rina-stand"
+    "mikiemv/d/p1-04-haze-side",
+    "mikiemv/d/p1-04-haze-side-b",
+    "mikiemv/d/s1-d22c-backs",
+    "mikiemv/d/s1-d22c-backs-b"
   ]
 }
