@@ -461,21 +461,27 @@ const SFX: Record<Sfx, (c: AudioContext, out: AudioNode) => void> = { chime, pop
  * public/sfx/, loaded once after the first tap and played on the effects bus. The code-made sounds stay as the fallback
  * (a file not loaded yet, a failed fetch, no decode).
  */
-export type Sample = 'tap' | 'pop' | 'confirm' | 'warp' | 'riser' | 'pickup' | 'power' | 'fanfare' | 'engine';
+export type Sample = 'tap' | 'pop' | 'confirm' | 'warp' | 'riser' | 'pickup' | 'power' | 'fanfare' | 'engine' | 'chime';
+/**
+ * Client 2026-12-07 (効果音のクオリティ): where 効果音ラボ (soundeffect-lab.info, docs/sfx/SOURCES.md) had a clearly
+ * fuller recording (wider band, cleaner tail) it replaced the Kenney file — public/sfx/lab/. tap, pop and riser stay
+ * Kenney (nothing clearly better there).
+ */
 export const SAMPLE_URLS: Record<Sample, string> = {
   tap: '/sfx/ui/tap.mp3',
   pop: '/sfx/ui/pop.mp3',
-  confirm: '/sfx/ui/confirm.mp3',
-  warp: '/sfx/warp/whoosh.mp3',
+  confirm: '/sfx/lab/confirm.mp3',
+  warp: '/sfx/lab/whoosh.mp3',
   riser: '/sfx/transition/riser.mp3',
-  pickup: '/sfx/pickup/sparkle.mp3',
-  power: '/sfx/pickup/power.mp3',
-  fanfare: '/sfx/endcard/fanfare.mp3',
-  engine: '/sfx/race/engine-loop.mp3',
+  pickup: '/sfx/lab/sparkle.mp3',
+  power: '/sfx/lab/power.mp3',
+  fanfare: '/sfx/lab/fanfare.mp3',
+  engine: '/sfx/lab/engine-loop.mp3',
+  chime: '/sfx/lab/chime.mp3',
 };
 /** the code-made effect that stands in while a sample is not there */
 const SAMPLE_FOR: Partial<Record<Sfx, Sample>> = { tick: 'tap', pop: 'pop', chime: 'confirm', whoosh: 'warp' };
-const FALLBACK: Partial<Record<Sample, Sfx>> = { tap: 'tick', pop: 'pop', confirm: 'chime', warp: 'whoosh', riser: 'whoosh', pickup: 'chime', power: 'chime', fanfare: 'chime' };
+const FALLBACK: Partial<Record<Sample, Sfx>> = { tap: 'tick', pop: 'pop', confirm: 'chime', warp: 'whoosh', riser: 'whoosh', pickup: 'chime', power: 'chime', fanfare: 'chime', chime: 'chime' };
 const sampleBufs = new Map<Sample, AudioBuffer>();
 let loading: Promise<void> | null = null;
 

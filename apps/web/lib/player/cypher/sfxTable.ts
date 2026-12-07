@@ -27,8 +27,8 @@ export const CYPHER_SFX: Record<CypherSfx, readonly string[]> = {
   aww: ['/sfx/cypher/crowd-aww.mp3'],
   // the rise into the drop and back in after the beat cut (Kenney CC0)
   riser: ['/sfx/transition/riser.mp3'],
-  // a cheer streak milestone (Kenney CC0)
-  sparkle: ['/sfx/pickup/sparkle.mp3'],
+  // a cheer streak milestone (効果音ラボ, docs/sfx/SOURCES.md)
+  sparkle: ['/sfx/lab/sparkle.mp3'],
 };
 
 export type CypherSfx = 'scratch' | 'horn' | 'crowd' | 'applause' | 'shocked' | 'aww' | 'riser' | 'sparkle';

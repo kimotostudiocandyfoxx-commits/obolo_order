@@ -7,14 +7,36 @@
 |---|---|---|---|---|
 | apps/web/public/sfx/ui/tap.mp3 | select_002.ogg | Interface Sounds — https://kenney.nl/assets/interface-sounds | Kenney (kenney.nl) | CC0 1.0 |
 | apps/web/public/sfx/ui/pop.mp3 | drop_002.ogg | Interface Sounds — https://kenney.nl/assets/interface-sounds | Kenney | CC0 1.0 |
-| apps/web/public/sfx/ui/confirm.mp3 | confirmation_002.ogg | Interface Sounds — https://kenney.nl/assets/interface-sounds | Kenney | CC0 1.0 |
-| apps/web/public/sfx/pickup/sparkle.mp3 | powerUp2.ogg | Digital Audio — https://kenney.nl/assets/digital-audio | Kenney | CC0 1.0 |
-| apps/web/public/sfx/pickup/power.mp3 | powerUp7.ogg | Digital Audio — https://kenney.nl/assets/digital-audio | Kenney | CC0 1.0 |
 | apps/web/public/sfx/transition/riser.mp3 | phaserUp3.ogg | Digital Audio — https://kenney.nl/assets/digital-audio | Kenney | CC0 1.0 |
-| apps/web/public/sfx/warp/whoosh.mp3 | forceField_000.ogg | Sci-fi Sounds — https://kenney.nl/assets/sci-fi-sounds | Kenney | CC0 1.0 |
-| apps/web/public/sfx/race/engine-loop.mp3 | spaceEngineSmall_000.ogg | Sci-fi Sounds — https://kenney.nl/assets/sci-fi-sounds | Kenney | CC0 1.0 |
-| apps/web/public/sfx/endcard/fanfare.mp3 | Steel jingles/jingles_STEEL02.ogg | Music Jingles — https://kenney.nl/assets/music-jingles | Kenney | CC0 1.0 |
 | apps/web/public/sfx/endcard/fanfare-sax.mp3 | Sax jingles/jingles_SAX03.ogg | Music Jingles — https://kenney.nl/assets/music-jingles | Kenney | CC0 1.0 |
+
+## 効果音ラボの音（2026-12-07 から優先して使う）
+
+効果音ラボ（https://soundeffect-lab.info/ ）の利用規約（https://soundeffect-lab.info/agreement/ 、2026-12-07 に確認）より：
+
+> 使用にあたっての報告、リンク、クレジット表記不要（禁止ではなく任意）
+> 個人、法人、公的機関問わず無料で使用可能（商用利用無料）
+> 再配布禁止 … 効果音を改変して利用することは問題ないが、改変したものを再配布することは禁止
+> 効果音ファイルへの直リンク禁止 / AI学習用のデータとして利用することは禁止
+> 再配布でないケース 例1）アプリに操作音として効果音を組み込む（音源ファイルむき出しでも可）
+> 再配布に該当するケース 例1）効果音を自由に鳴らせるアプリを作る（ポン出しサンプラー的なもの）
+
+アプリの操作音・演出音として組み込むのはOK、クレジット不要。ファイルはアプリの中に置いて（直リンクしない）、音だけを配ること・AI学習には使いません。
+**ユーザーが好きなだけ鳴らせる音（応援タップのエアホーンや歓声など）には使いません**（「効果音を自由に鳴らせるアプリ」に当たるおそれがあるため。そこは Pixabay の音のまま）。
+
+加工: 先頭の無音を削除、短く切ってフェードアウト、モノラル、ラウドネスを調整（ワンショット −16〜−17 LUFS、エンジンは −27 LUFS のくり返し）、MP3 160 kbps（エンジンは 128 kbps）。元の音は 44.1/48 kHz・約 194 kbps のステレオで、置き換えた Kenney の音（帯域が 0.5〜6 kHz までしかなかったもの）よりはっきり広い帯域があるものだけを選びました。
+
+| アプリ内のファイル | 効果音ラボの音（タイトル） | ページ | 使いどころ | ライセンス |
+|---|---|---|---|---|
+| apps/web/public/sfx/lab/sparkle.mp3 | キラッ1 | https://soundeffect-lab.info/sound/anime/ | レースでコロリンを取ったとき・サイファーの応援の節目 | 効果音ラボ 利用規約 |
+| apps/web/public/sfx/lab/power.mp3 | アイテムを入手1 | https://soundeffect-lab.info/sound/anime/ | レースの「ジャスト！」 | 効果音ラボ 利用規約 |
+| apps/web/public/sfx/lab/chime.mp3 | キラッ2 | https://soundeffect-lab.info/sound/anime/ | レースの輪のゲート | 効果音ラボ 利用規約 |
+| apps/web/public/sfx/lab/fanfare.mp3 | ジャジャーン | https://soundeffect-lab.info/sound/anime/ | 終わりのカード | 効果音ラボ 利用規約 |
+| apps/web/public/sfx/lab/whoosh.mp3 | 超高速ダッシュ | https://soundeffect-lab.info/sound/anime/ | ワープ | 効果音ラボ 利用規約 |
+| apps/web/public/sfx/lab/confirm.mp3 | 決定ボタンを押す44 | https://soundeffect-lab.info/sound/button/ | 決定の音・ビートの頭でゲートをくぐったとき | 効果音ラボ 利用規約 |
+| apps/web/public/sfx/lab/engine-loop.mp3 | 車のアイドリング（12〜19 秒をつないだ 5 秒のくり返し） | https://soundeffect-lab.info/sound/machine/machine2.html | レースのカートのエンジン音 | 効果音ラボ 利用規約 |
+
+置き換えて消した Kenney の音: ui/confirm、pickup/sparkle、pickup/power、warp/whoosh、race/engine-loop、endcard/fanfare。
 
 ## Pixabay の音（土星のサイファー）
 

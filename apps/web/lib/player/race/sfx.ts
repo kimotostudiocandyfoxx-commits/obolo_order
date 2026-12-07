@@ -14,7 +14,7 @@ export const RACE_SFX: Record<RaceSfx, { sample: Sample; level: number } | { cod
   start: { sample: 'riser', level: 0.6 },
   pickup: { sample: 'pickup', level: 0.75 },
   just: { sample: 'power', level: 0.85 },
-  gate: { code: 'chime' },
+  gate: { sample: 'chime', level: 0.5 },
   gateBeat: { sample: 'confirm', level: 0.55 },
 };
 /** the kart's hum under the beat (a recorded loop) and its level at cruising speed */

@@ -173,7 +173,7 @@ export function EndCard({
   const [left, setLeft] = useState(Math.round(END_NEXT_MS / 1000));
   // client 2026-12-06 (iPad): the card a size bigger on a large screen (1 on every phone)
   const k = useStageScale();
-  // client 2026-12-07: a short recorded fanfare as the end card comes up (Kenney CC0, public/sfx/endcard)
+  // client 2026-12-07: a short recorded fanfare as the end card comes up (効果音ラボ, public/sfx/lab)
   useEffect(() => playSample("fanfare", 0.6), []);
   useEffect(() => {
     if (!onNext || !auto) return;
