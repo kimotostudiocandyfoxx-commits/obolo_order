@@ -1,0 +1,60 @@
+name: Beat pilot
+
+# Show-mode beats (client 2026-12-07): the same mode briefs made by each Runware music model
+# (scripts/show-modes/beat-pilot.mjs), saved to design/beats/pilot/ to compare by ear. Run by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      max_yen:
+        description: 'stop before the run would pass this many yen'
+        required: false
+        default: '100'
+      briefs:
+        description: 'brief ids, space separated (empty = all)'
+        required: false
+        default: ''
+
+concurrency:
+  group: beat-pilot-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the beats
+        env:
+          MAX_YEN: ${{ github.event.inputs.max_yen }}
+          BRIEFS: ${{ github.event.inputs.briefs }}
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          case "${BRIEFS:-}" in *[!a-z0-9\ -]*) echo "bad briefs"; exit 1 ;; esac
+          node scripts/show-modes/beat-pilot.mjs design/beats/pilot $BRIEFS
+      - name: Save the beats to the branch
+        if: always()
+        run: |
+          git config user.name "beat-pilot"
+          git config user.email "beat-pilot@users.noreply.github.com"
+          [ -d design/beats/pilot ] && git add -f design/beats/pilot
+          git diff --cached --quiet && exit 0
+          git commit -m "Beat pilot: new beats [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
