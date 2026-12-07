@@ -17,7 +17,7 @@ import { artTitleOf } from '@/lib/planetTemplate/jupiter';
 import { tapVoice } from '@/lib/planetTemplate/castAudio';
 import { GoodsMock } from '@/components/planetTemplate/five/GoodsMock';
 import { JupiterShow } from './JupiterShow';
-import { makerFace } from '@/lib/player/jupiter/showArts';
+import { makerFace, makerFigure } from '@/lib/player/jupiter/showArts';
 
 const GALLERY_CSS = `
 @keyframes galIn { from { opacity: 0; transform: scale(1.03) } to { opacity: 1; transform: none } }
@@ -344,7 +344,7 @@ export function GalleryPlace({
             </button>
           )}
         </div>
-        {show && <JupiterShow arts={list.map((w) => ({ id: w.author?.id ?? maker, name: maker, face: makerFace(null, w), work: w }))} pilot={null} back={null} onClose={() => setShow(false)} />}
+        {show && <JupiterShow arts={list.map((w) => ({ id: w.author?.id ?? maker, name: maker, face: makerFace(null, w), figure: makerFigure(null, w), work: w }))} pilot={null} back={null} onClose={() => setShow(false)} />}
         {display}
         {/* the marquee on the display: ON VIEW / NEW ARRIVAL */}
         <span

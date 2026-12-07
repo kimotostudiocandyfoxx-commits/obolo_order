@@ -37,7 +37,7 @@ export function AnimeCutIn({
   style?: CSSProperties;
   testId?: string;
 }) {
-  // a long name shrinks to fit its room (down to 55%) before it is ever cut with "…"
+  // a long name shrinks to fit its room (down to 60%, never under 20 px) before it is ever cut with "…"
   const nameRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const fit = () => {
@@ -48,7 +48,8 @@ export function AnimeCutIn({
       const need = el.scrollWidth;
       if (room > 0 && need > room) {
         const px = parseFloat(getComputedStyle(el).fontSize) || 0;
-        if (px) el.style.fontSize = `${Math.max(px * 0.55, (px * room) / need - 0.5)}px`;
+        // never below ~20 px before the strip's scale, so a phone keeps the name ≥ 16 px when the band narrows
+        if (px) el.style.fontSize = `${Math.max(px * 0.6, 20, (px * room) / need - 0.5)}px`;
       }
     };
     fit();
@@ -101,9 +102,15 @@ const CUT_CSS = `
 @keyframes rcZoom{from{transform:scale(1.12)}to{transform:scale(1.3)}}
 .rcNoFace{width:100%;height:100%;border-radius:50%;background:#ffd7ef}
 .rcText{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:.2em}
-.rcName{font-weight:900;color:#fff;font-size:clamp(24px,7vw,52px);line-height:1.05;letter-spacing:.04em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+.rcName{font-weight:900;color:#fff;font-size:clamp(26px,7vw,52px);line-height:1.05;letter-spacing:.04em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
  -webkit-text-stroke:.08em color-mix(in srgb,var(--c) 85%,#000);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.45)}
 .rcWords{width:100%}
-.rcWords .cyLyric{justify-content:flex-start;max-width:100%;font-size:calc(clamp(20px,5.4vw,40px) * var(--fit,1))}
+.rcWords .cyLyric{justify-content:flex-start;max-width:100%;font-size:max(18px,calc(clamp(20px,5.4vw,40px) * var(--fit,1)))}
+/* client 2026-12-07 (phone: the name and title got tiny once the band narrowed): a narrow screen narrows less, so the
+   name stays ≥ 16 px and the words ≥ 14 px on screen */
+@media (max-width: 600px){.rcBand{animation:rcShake .3s steps(6) both,rcStripP .42s .8s cubic-bezier(.4,0,.2,1) forwards}.rcBody{animation:rcBodyStripP .42s .8s cubic-bezier(.4,0,.2,1) forwards}}
+@keyframes rcStripP{to{transform:skewY(-6deg) scaleY(.78)}}
+@keyframes rcBodyStripP{to{transform:scale(.8)}}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce){.rcBand{animation:rcStripP .01s .8s forwards}}
 @media (prefers-reduced-motion: reduce){.rcFlash{display:none}.rcBand{animation:rcStrip .01s .8s forwards}.rcFace img{animation:none}}
 `;

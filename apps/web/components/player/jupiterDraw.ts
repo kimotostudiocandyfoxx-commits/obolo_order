@@ -48,6 +48,69 @@ export function vStrip(img: HTMLImageElement, w: number): HTMLCanvasElement {
   return c;
 }
 
+/**
+ * Mode B on a wide screen (client 2026-12-07: the trunk was a centre column with hard edges against the sky): the
+ * trunk strip widened to `W` device px — the trunk in the middle, its picture mirrored outward on both sides (a mirror
+ * continues every edge pixel, so there is no seam), then a soft leafy haze that deepens toward the sides so the real
+ * trunk stays the centre of attention. Still seamless top to bottom (every column comes from the seamless strip).
+ */
+export function wideTrunk(strip: HTMLCanvasElement, W: number): HTMLCanvasElement {
+  const tw = strip.width;
+  if (W <= tw + 2) return strip;
+  const H = strip.height;
+  const x0 = Math.round((W - tw) / 2);
+  // 1) the sides: the trunk mirrored outward (no seam at any edge), then softened like far, out-of-focus forest —
+  //    drawn small and scaled back up (a cheap blur, done once), so the mirror never reads as a kaleidoscope
+  const sides = mk(W, H);
+  const sg = sides.getContext('2d')!;
+  for (let k = 0; x0 - k * tw > -tw || x0 + k * tw < W; k++) {
+    const flip = k % 2 === 1;
+    for (const x of k === 0 ? [x0] : [x0 - k * tw, x0 + k * tw]) {
+      if (x + tw < 0 || x > W) continue;
+      if (flip) {
+        sg.save();
+        sg.translate(x + tw, 0);
+        sg.scale(-1, 1);
+        sg.drawImage(strip, 0, 0);
+        sg.restore();
+      } else sg.drawImage(strip, x, 0);
+    }
+  }
+  const f = 0.07;
+  const small = mk(W * f, H * f);
+  const smg = small.getContext('2d')!;
+  smg.imageSmoothingQuality = 'high';
+  smg.drawImage(sides, 0, 0, small.width, small.height);
+  const c = mk(W, H);
+  const g = c.getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(small, 0, 0, W, H);
+  // the leafy haze over the soft sides
+  const e = x0 / W;
+  const haze = g.createLinearGradient(0, 0, W, 0);
+  haze.addColorStop(0, 'rgba(60,92,36,.55)');
+  haze.addColorStop(Math.max(0, e), 'rgba(120,150,70,.25)');
+  haze.addColorStop(0.5, 'rgba(255,240,190,0)');
+  haze.addColorStop(Math.min(1, 1 - e), 'rgba(120,150,70,.25)');
+  haze.addColorStop(1, 'rgba(60,92,36,.55)');
+  g.fillStyle = haze;
+  g.fillRect(0, 0, W, H);
+  // 2) the real trunk, sharp, its two edges feathered into the soft forest (no hard vertical line)
+  const sharp = mk(tw, H);
+  const shg = sharp.getContext('2d')!;
+  shg.drawImage(strip, 0, 0);
+  shg.globalCompositeOperation = 'destination-in';
+  const m = shg.createLinearGradient(0, 0, tw, 0);
+  m.addColorStop(0, 'rgba(0,0,0,0)');
+  m.addColorStop(0.14, 'rgba(0,0,0,1)');
+  m.addColorStop(0.86, 'rgba(0,0,0,1)');
+  m.addColorStop(1, 'rgba(0,0,0,0)');
+  shg.fillStyle = m;
+  shg.fillRect(0, 0, tw, H);
+  g.drawImage(sharp, x0, 0);
+  return c;
+}
+
 /** blit a seamless horizontal strip scrolled by `x` device px, its top at `y` */
 export function blitH(g: CanvasRenderingContext2D, strip: HTMLCanvasElement, x: number, y: number, W: number) {
   const p = strip.width;
@@ -145,6 +208,8 @@ export function planeSprite(plane: HTMLImageElement, pilot: HTMLImageElement | n
 
 export interface FlyerSprite {
   wings: HTMLCanvasElement;
+  /** the maker's own butterfly figure (a whole character): a gentler flap, so they are never squashed flat */
+  maker?: boolean;
   /** the framed artwork it carries (null: still loading) */
   art: HTMLCanvasElement | null;
 }
@@ -153,6 +218,19 @@ export interface FlyerSprite {
 export function wingSprite(img: HTMLImageElement, size: number): HTMLCanvasElement {
   const c = mk(size, size);
   c.getContext('2d')!.drawImage(img, 0, 0, size, size);
+  return c;
+}
+
+/**
+ * The maker's own Jupiter butterfly figure (client 2026-12-07: the butterflies are the makers themselves), fitted whole
+ * into a `size` device px square (figures are not all square), centred, its bottom at the square's bottom.
+ */
+export function makerSprite(img: HTMLImageElement, size: number): HTMLCanvasElement {
+  const a = iw(img) / Math.max(1, ih(img));
+  const w = a >= 1 ? size : size * a;
+  const h = a >= 1 ? size / a : size;
+  const c = mk(size, size);
+  c.getContext('2d')!.drawImage(img, (size - w) / 2, size - h, w, h);
   return c;
 }
 
@@ -188,7 +266,7 @@ export function drawFlyer(g: CanvasRenderingContext2D, s: FlyerSprite, x: number
   if (s.art) {
     const aw = s.art.width;
     const ah = s.art.height;
-    const ty = y + h * 0.3;
+    const ty = y + h * (s.maker ? 0.42 : 0.3);
     g.strokeStyle = 'rgba(255,240,200,.85)';
     g.lineWidth = Math.max(1, w * 0.012);
     g.beginPath();
@@ -197,7 +275,9 @@ export function drawFlyer(g: CanvasRenderingContext2D, s: FlyerSprite, x: number
     g.stroke();
     g.drawImage(s.art, x - aw / 2 + Math.sin(bob) * aw * 0.06, ty, aw, ah);
   }
-  const sx = 0.42 + 0.58 * flap;
+  // a maker's figure flaps gently (0.84…1, with a small lift); a plain butterfly beats its wings fully
+  const sx = s.maker ? 0.84 + 0.16 * flap : 0.42 + 0.58 * flap;
+  if (s.maker) y -= h * 0.03 * flap;
   g.drawImage(s.wings, 0, 0, w, h, x - (w * sx) / 2, y - h / 2, w * sx, h);
   g.globalAlpha = 1;
 }
