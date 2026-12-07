@@ -59,6 +59,11 @@ export interface TtsOptions {
    * ([singing]) is never cut, nor are its words changed.
    */
   pauses?: 'cut' | 'keep';
+  /**
+   * client 2026-12-07: 'balanced' for {bati}'s chat answers — measured (tts-latency.yml, {bati}'s voice at 1.3×): a
+   * whole sentence ~1.5 s instead of ~1.8 s, first sound ~0.2 s instead of ~1.6 s. Default 'normal' (the story's lines).
+   */
+  latency?: 'normal' | 'balanced';
 }
 
 /**
@@ -78,7 +83,7 @@ async function fishTts(key: string, model: string, o: TtsOptions): Promise<Buffe
     reference_id: o.referenceId,
     format: 'mp3',
     mp3_bitrate: 128,
-    latency: 'normal',
+    latency: o.latency ?? 'normal',
     normalize: true,
     // a whole song is longer than one reading: let it run past the default 1024 tokens
     ...(o.text.length > 200 ? { chunk_length: 300, max_new_tokens: 4096 } : {}),

@@ -1,0 +1,70 @@
+name: Bati quick voices
+
+# {bati}'s quick lines (client 2026-12-07): apps/web/lib/voice/batiQuickLines.ts changed → the changed lines recorded in
+# {bati}'s fixed Fish voice (apps/web/scripts/bati-quick-voices.ts), saved to apps/web/public/bati/quick/.
+on:
+  workflow_dispatch:
+    inputs:
+      max_yen:
+        description: 'stop before spending more than this (yen)'
+        required: false
+        default: '40'
+  push:
+    branches: ['claude/**', main]
+    paths: ['apps/web/lib/voice/batiQuickLines.ts', 'apps/web/scripts/bati-quick-voices.ts']
+
+concurrency:
+  group: bati-quick-voices-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Voices
+        env:
+          MAX_YEN: ${{ github.event.inputs.max_yen || '40' }}
+        run: |
+          export FISH_API_KEY="$(gcloud secrets versions access latest --secret=obolo-fish-api-key)"
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          npx --yes tsx@4.19.2 apps/web/scripts/bati-quick-voices.ts
+      - name: Save to the branch
+        if: always()
+        run: |
+          OUT="$(mktemp -d)"
+          for p in apps/web/public/bati/quick design/bati-quick; do
+            [ -e "$p" ] && mkdir -p "$OUT/$(dirname "$p")" && cp -r "$p" "$OUT/$(dirname "$p")/"
+          done
+          git config user.name "bati-quick-voices"
+          git config user.email "bati-quick-voices@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard "origin/${GITHUB_REF_NAME}"
+            cp -r "$OUT"/. .
+            for p in apps/web/public/bati/quick design/bati-quick; do
+              [ -e "$p" ] && git add -f "$p"
+            done
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Bati quick voices: new takes [skip ci]"
+            git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

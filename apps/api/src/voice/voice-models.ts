@@ -12,7 +12,7 @@ export interface VoiceModels {
   readonly enabled: boolean;
   create(o: { title: string; audio: Buffer; filename: string; mime: string; text?: string }): Promise<string>;
   remove(id: string): Promise<void>;
-  speak(id: string, text: string, speed?: number): Promise<Buffer>;
+  speak(id: string, text: string, speed?: number, latency?: 'normal' | 'balanced'): Promise<Buffer>;
 }
 
 export const VOICE_MODELS = Symbol('VOICE_MODELS');
@@ -26,7 +26,7 @@ export function fishVoiceModels(cfg: Pick<AppConfig, 'FISH_API_KEY' | 'FISH_MODE
     enabled: !!cfg.FISH_API_KEY,
     create: (o) => createVoiceModel(key(), o),
     remove: (id) => deleteVoiceModel(key(), id),
-    speak: (id, text, speed) => textToSpeech(key(), cfg.FISH_MODEL, { text, referenceId: id, ...(speed && speed !== 1 ? { prosody: { speed, volume: 0 } } : {}) }),
+    speak: (id, text, speed, latency) => textToSpeech(key(), cfg.FISH_MODEL, { text, referenceId: id, ...(speed && speed !== 1 ? { prosody: { speed, volume: 0 } } : {}), ...(latency ? { latency } : {}) }),
   };
 }
 
