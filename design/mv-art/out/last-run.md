@@ -1,44 +1,8 @@
-# UI art — 2026-12-07T12:11:35.986Z
+# UI art — 2026-12-07T12:15:05.344Z
 
-openai:gpt-image@2.5-sunburst / 40枚 / 約448円
+openai:gpt-image@2.5-sunburst / 4枚 / 約41円
 
-- ✅ mikiemv/hx/p1-05-13-glasses-crop-g-r3a
-- ✅ mikiemv/hx/p1-05-13-glasses-crop-g-r3b
-- ✅ mikiemv/hx/p1-05-14-city-fog-r3a
-- ✅ mikiemv/hx/p1-05-14-city-fog-r3b
-- ✅ mikiemv/hx/p1-05-16-envelope-r3a
-- ✅ mikiemv/hx/p1-05-16-envelope-r3b
-- ✅ mikiemv/hx/p1-05-17-leave-r3a
-- ✅ mikiemv/hx/p1-05-17-leave-r3b
-- ✅ mikiemv/hx/p1-05-r04-pov-r3a
-- ✅ mikiemv/hx/p1-05-r04-pov-r3b
-- ✅ mikiemv/hx/p1-05-r05-backwide-r3a
-- ✅ mikiemv/hx/p1-05-r05-backwide-r3b
-- ✅ mikiemv/hx/p1-05-r09-point-b-r3a
-- ✅ mikiemv/hx/p1-05-r09-point-b-r3b
-- ✅ mikiemv/hx/p1-05-r10-sky-r3a
-- ✅ mikiemv/hx/p1-05-r10-sky-r3b
-- ✅ mikiemv/hx/p1-06-hook-point-b-r3a
-- ✅ mikiemv/hx/p1-06-hook-point-b-r3b
-- ✅ mikiemv/hx/p1-06-mazu-r3a
-- ✅ mikiemv/hx/p1-06-mazu-r3b
-- ✅ mikiemv/hx/p2-11-01-wait-r3a
-- ✅ mikiemv/hx/p2-11-01-wait-r3b
-- ✅ mikiemv/hx/p2-11-05-door-r3a
-- ✅ mikiemv/hx/p2-11-05-door-r3b
-- ✅ mikiemv/hx/p2-13-08a-judgea-v3-r3a
-- ✅ mikiemv/hx/p2-13-08a-judgea-v3-r3b
-- ✅ mikiemv/hx/s1-d13-yui-pov-c-r3a
-- ✅ mikiemv/hx/s1-d13-yui-pov-c-r3b
-- ✅ mikiemv/hx/s1-d21-doorway-r3a
-- ✅ mikiemv/hx/s1-d21-doorway-r3b
-- ✅ mikiemv/hx/s1-d22c-backs-r3a
-- ✅ mikiemv/hx/s1-d22c-backs-r3b
-- ✅ mikiemv/hx/s1-d23-walk-r3a
-- ✅ mikiemv/hx/s1-d23-walk-r3b
-- ✅ mikiemv/hx/s1-d25-glasses-b-r3a
-- ✅ mikiemv/hx/s1-d25-glasses-b-r3b
-- ✅ mikiemv/hx/s7-24-mikiefront-r3a
-- ✅ mikiemv/hx/s7-24-mikiefront-r3b
-- ✅ mikiemv/hx/s7-26-lenses-r3a
-- ✅ mikiemv/hx/s7-26-lenses-r3b
+- ✅ mikiemv/hx/s8-09-earpiece-r3a
+- ✅ mikiemv/hx/s8-09-earpiece-r3b
+- ✅ mikiemv/hx/s8-12-mikieclose-r3a
+- ✅ mikiemv/hx/s8-12-mikieclose-r3b
