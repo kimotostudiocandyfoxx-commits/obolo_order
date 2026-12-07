@@ -1,6 +1,7 @@
 import type { SongLyricLine, WorkTags } from '@obolo/shared';
 import { clamp, lerpPts, type AllowedArea } from './layout';
 import { makeBody, type FigureMotion } from './motion';
+import { liftForBati } from './viewport';
 
 /**
  * 水星（handoff docs/handoff/planets-02-mercury.md; prototype design/home/template.html setupMer / makeSh / popSh / playM /
@@ -158,9 +159,47 @@ const MINI_W = FIG_W * HARBOUR_MINI_SCALE;
 export const harbourScale = (W: number, H: number): number => (wide(W, H) ? clamp(Math.min(H / 460, W / 990), 0.5, H >= 1200 ? 2.75 : H >= 700 ? 2.4 : 1.9) : clamp(Math.min(W / 390, H / 844), 0.5, 1.75));
 /** a spot's body (centre y in px) for its boat's bottom: the mini's bottom sits 68 px under the centre, scaled about y + 8 */
 export function harbourPlace(slot: number, W: number, H: number): { x: number; y: number; size: number; row: 0 | 1 | 2 } {
-  const [x, bottom, size0, row] = spotsOf(W, H)[((slot % HARBOUR_MAX) + HARBOUR_MAX) % HARBOUR_MAX];
+  const all = spotsOf(W, H);
+  const [x0, bottom0, size0, row] = all[((slot % HARBOUR_MAX) + HARBOUR_MAX) % HARBOUR_MAX];
+  const { lift, squeeze } = harbourFit(all, W, H);
   const size = size0 * harbourScale(W, H);
-  return { x: x * W, y: bottom * H - 8 - 60 * size, size, row };
+  return { x: squeezeX(x0, squeeze) * W, y: bottom0 * H - lift - 8 - 60 * size, size, row };
+}
+
+/**
+ * client 2026-12-07: the boats (and the name tag on their hull) kept clear of the {bati} button's corner
+ * (viewport.ts batiBox) — all moved up together (never a back boat under the header), then the right part drawn in
+ */
+const SQUEEZE_FROM = 0.4;
+const squeezeX = (x: number, q: number) => (x <= SQUEEZE_FROM ? x : SQUEEZE_FROM + (x - SQUEEZE_FROM) * q);
+const fitCache = new Map<string, { lift: number; squeeze: number }>();
+function harbourFit(all: readonly HarbourSpot[], W: number, H: number): { lift: number; squeeze: number } {
+  const key = `${W}x${H}`;
+  const hit = fitCache.get(key);
+  if (hit) return hit;
+  const boxOf = ([x0, bottom, size0]: HarbourSpot, lift: number, q: number) => {
+    const w = MINI_W * size0 * harbourScale(W, H);
+    const cx = squeezeX(x0, q) * W;
+    const b = bottom * H - lift;
+    return { l: cx - w * 0.425 - HARBOUR_DRIFT_PX, r: cx + w * 0.425 + HARBOUR_DRIFT_PX, bottom: b + 6, top: b - w * 0.92 };
+  };
+  let need = 0;
+  let room = Infinity;
+  for (const s of all) {
+    const b = boxOf(s, 0, 1);
+    need = Math.max(need, liftForBati(b.l, b.r, b.bottom, W, H));
+    room = Math.min(room, b.top - H * 0.125);
+  }
+  const lift = Math.max(0, Math.min(need, Math.floor(room)));
+  let squeeze = 1;
+  for (let i = 0; i < 80 && squeeze > 0.6; i++) {
+    if (all.every((s) => { const b = boxOf(s, lift, squeeze); return liftForBati(b.l, b.r, b.bottom, W, H) === 0; })) break;
+    squeeze -= 0.005;
+  }
+  const fit = { lift, squeeze };
+  if (fitCache.size > 64) fitCache.clear();
+  fitCache.set(key, fit);
+  return fit;
 }
 /** a boat's visible box at a place (px), for the no-overlap test */
 export function harbourBox(slot: number, W: number, H: number): { l: number; r: number; t: number; b: number } {

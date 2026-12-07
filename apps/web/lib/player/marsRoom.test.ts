@@ -61,8 +61,9 @@ describe('client 2026-12-06: the Mars home — eight riders in the open sky', ()
     // big: the near ones about half the phone's width (they were 114 px), the far ones still clearly smaller
     const near = marsSpotBox(6, 390, 844);
     const far = marsSpotBox(0, 390, 844);
-    expect((near.r - near.l) * 390).toBeGreaterThan(140);
-    expect((near.r - near.l) / (far.r - far.l)).toBeGreaterThan(1.7);
+    // (client 2026-12-07: on a phone the near pair gives a little room to the {bati} button's corner — still big)
+    expect((near.r - near.l) * 390).toBeGreaterThan(125);
+    expect((near.r - near.l) / (far.r - far.l)).toBeGreaterThan(1.55);
   });
   it('a rider dropped above the top bar or under the screen is moved into the sky', () => {
     expect(marsSky(0.5, 0.02).y).toBeGreaterThanOrEqual(0.2);
@@ -73,8 +74,10 @@ describe('client 2026-12-06: the Mars home — eight riders in the open sky', ()
     const b = m.spawn(2, 0, W, H);
     expect(b.x).toBeGreaterThan(W);
     for (let k = 0; k < 400; k++) m.step(b, 1 / 30, W, H);
-    expect(Math.abs(b.x - MARS_SPOTS[2][0] * W)).toBeLessThan(14);
-    expect(Math.abs(b.y - MARS_SPOTS[2][1] * H)).toBeLessThan(12);
+    // its spot on this screen (client 2026-12-07: the layout may be moved up clear of the {bati} button)
+    expect(Math.abs(b.x - b.cx * W)).toBeLessThan(14);
+    expect(Math.abs(b.y - b.cy * H)).toBeLessThan(12);
+    expect(Math.abs(b.cx - MARS_SPOTS[2][0])).toBeLessThan(0.08);
   });
 });
 

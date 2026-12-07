@@ -339,3 +339,38 @@
     animation: none !important;
   }
 }
+
+/*
+ * client 2026-12-07: a phone turned sideways (under 440 px tall) has no room for the full button in its corner — a slim
+ * one at the right edge, {bati} over the keyboard (lib/planetTemplate/viewport.ts BATI_BTN_SHORT: 44 × 92; the homes
+ * keep their figures and names out of it)
+ */
+@media (orientation: landscape) and (max-height: 439px) {
+  .row {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 6px;
+  }
+  .bati {
+    width: 44px;
+    height: 52px;
+  }
+  .figure {
+    width: 42px;
+    height: 46px;
+    bottom: 5px;
+  }
+  .base {
+    width: 40px;
+    height: 12px;
+    bottom: 1px;
+  }
+  .face {
+    inset: 4px 0 2px;
+  }
+  .keys {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 0;
+  }
+}

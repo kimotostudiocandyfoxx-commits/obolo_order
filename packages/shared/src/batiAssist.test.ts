@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BatiAssistBody, lineOf, matchPerson, nameKey, planetOnly, resolveCall, ruleAct, type AssistCtx, type AssistPersonIn } from './batiAssist';
+import { BatiAssistBody, callNamesPerson, lineOf, matchPerson, nameKey, planetOnly, resolveCall, ruleAct, type AssistCtx, type AssistPersonIn } from './batiAssist';
 
 const P = (id: string, name: string, rel: AssistPersonIn['rel'] = 'cast', reading?: string): AssistPersonIn => ({ id, name, rel, ...(reading ? { reading } : {}) });
 const people: AssistPersonIn[] = [
@@ -96,5 +96,46 @@ describe('the model pick → what the app does', () => {
     const b = BatiAssistBody.parse({ text: '水星行きたい' });
     expect(b.via).toBe('voice');
     expect(b.here.planet).toBeNull();
+  });
+});
+
+describe('client 2026-12-07 (fix): our own rules for the eval misses', () => {
+  it('「ホーム」 alone asks which home: this planet\'s or the Moon (all eight from the Moon)', () => {
+    const a = ruleAct('ホーム', { here: 'jupiter', people });
+    expect(a?.kind).toBe('ask');
+    if (a?.kind !== 'ask') return;
+    expect(a.choices.map((c) => c.act)).toEqual([
+      { kind: 'go', planet: 'jupiter', place: 'home' },
+      { kind: 'go', planet: 'moon', place: 'home' },
+    ]);
+    expect(ruleAct('ホームに戻りたい', { here: 'mars' })?.kind).toBe('ask');
+    const fromMoon = ruleAct('ほーむ', { here: 'moon' });
+    expect(fromMoon?.kind === 'ask' && fromMoon.choices.length).toBe(9);
+  });
+  it('wanting goods → how to buy (never buying); 「グッズ買って」 is not this rule', () => {
+    expect(ruleAct('グッズ買いたい')).toEqual({ kind: 'help', topic: 'goods_buy' });
+    expect(ruleAct('グッズほしい')).toEqual({ kind: 'help', topic: 'goods_buy' });
+    expect(ruleAct('グッズの買い方教えて')).toEqual({ kind: 'help', topic: 'goods_buy' });
+    expect(ruleAct('グッズ買って')).toBeNull();
+  });
+  it('a request trailing off at a place word asks whose: your own, the people known best, or someone by name', () => {
+    const a = ruleAct('えっと…あの…水星の…島…', { here: 'mars', people });
+    expect(a?.kind).toBe('ask');
+    if (a?.kind !== 'ask') return;
+    expect(a.choices[0]).toEqual({ label: 'じぶんの島', act: { kind: 'go', planet: 'mercury', place: 'my' } });
+    // ダチ first
+    expect(a.choices[1].act).toMatchObject({ kind: 'go', planet: 'mercury', place: 'person', person: { id: 'c-kimorin' } });
+    expect(a.choices.at(-1)?.act).toEqual({ kind: 'ask', choices: [], topic: 'who' });
+    expect(ruleAct('あの…冥王星の図書館…')?.kind).toBe('ask');
+    expect(ruleAct('えーと、ゲーセン…')?.kind).toBe('ask');
+    // a name was said: not this rule (the model finds the person)
+    expect(ruleAct('えっと…MIKIEの島')).toBeNull();
+    expect(ruleAct('えびすけのラジオ局いきたいんだけどさー')).toBeNull();
+  });
+  it('a pick that names a person makes the server look through the member\'s dachi and 推し', () => {
+    expect(callNamesPerson({ name: 'go', input: { planet: 'mercury', place: 'person', person: 'みきえ' } })).toBe(true);
+    expect(callNamesPerson({ name: 'open_profile', input: { person: 'はな' } })).toBe(true);
+    expect(callNamesPerson({ name: 'go', input: { planet: 'mars' } })).toBe(false);
+    expect(callNamesPerson(null)).toBe(false);
   });
 });

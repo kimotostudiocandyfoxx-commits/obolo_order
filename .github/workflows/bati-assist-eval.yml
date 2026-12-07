@@ -1,9 +1,9 @@
 name: Bati assist eval
 
 # Client 2026-12-07 (バティに話すだけで, phase 1): the {bati} button's accuracy on the phase-1 requests of
-# docs/bati-assistant/intents.json with the real model (Claude Haiku 5.5, exactly as the API asks it), timed and capped
-# (max_yen, default ¥10; about ¥0.03 a request) — or, while the Claude key is not stored, with the ordinary chain
-# (Gemini) the API then uses. apps/api/scripts/bati-assist-eval.ts saves the picks (docs/bati-assistant/fixtures.json,
+# docs/bati-assistant/intents.json with the real model (Gemini, the ordinary chain — exactly as the API asks it), timed and capped
+# (max_yen, default ¥10; about ¥0.03 a request; Claude Haiku 5.5 only with vars.BATI_ASSIST_MODEL=claude and its key).
+# apps/api/scripts/bati-assist-eval.ts saves the picks (docs/bati-assistant/fixtures.json,
 # replayed by CI) and the report (docs/bati-assistant/eval-report.md) on this branch.
 on:
   workflow_dispatch:
@@ -54,12 +54,12 @@ jobs:
       - name: Ask the model
         working-directory: apps/api
         run: |
-          # the Claude key is stored only once CLAUDE_BATI is switched on (deploy-api.yml); until then the API picks with
-          # the ordinary chain (Gemini), and so does this run
-          if gcloud secrets versions access latest --secret=obolo-anthropic-api-key > /dev/null 2>&1; then
+          # client 2026-12-07: Gemini (the ordinary chain) is Bati's model, so this run asks Gemini — exactly what the API
+          # does (BATI_ASSIST_MODEL=gemini); Claude only when the variable says claude and its key is stored
+          export GEMINI_API_KEY="$(gcloud secrets versions access latest --secret=obolo-gemini-api-key)"
+          if [ "${{ vars.BATI_ASSIST_MODEL }}" = "claude" ] && gcloud secrets versions access latest --secret=obolo-anthropic-api-key > /dev/null 2>&1; then
+            export BATI_ASSIST_MODEL=claude
             export ANTHROPIC_API_KEY="$(gcloud secrets versions access latest --secret=obolo-anthropic-api-key)"
-          else
-            export GEMINI_API_KEY="$(gcloud secrets versions access latest --secret=obolo-gemini-api-key)"
           fi
           npx --yes tsx@4.19.2 scripts/bati-assist-eval.ts live "${{ inputs.max_yen || '10' }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save to the branch

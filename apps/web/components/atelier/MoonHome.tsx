@@ -3,6 +3,7 @@
 import { DachiThread } from '@/components/dachi/DachiThread';
 import { useDachiThreads } from '@/lib/dachi/useDachiThreads';
 import { MoonAtelier } from './MoonAtelier';
+import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
 
 /**
  * The Moon home: {bati}'s chat and the great hall of the ダチ (M-R212: the ダチ threads under {bati} in the left drawer,
@@ -12,6 +13,9 @@ import { MoonAtelier } from './MoonAtelier';
 export function MoonHome() {
   const { threads, list, reload, markRead } = useDachiThreads();
   return (
+    <>
+    {/* client 2026-12-07: the {bati} button here too (once {bati} is born): 「〇〇の島に行きたい」 flies from the Moon */}
+    <MoonBatiButton />
     <MoonAtelier
       threads={threads}
       renderThread={(id, ctx) => (
@@ -32,5 +36,6 @@ export function MoonHome() {
         />
       )}
     />
+    </>
   );
 }

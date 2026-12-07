@@ -19,7 +19,7 @@ import { ctxOf, phase1, runEval, type Fixture, type Utterance } from '../src/bud
 const YEN_PER_USD = 160;
 const docs = join(__dirname, '../../../docs/bati-assistant');
 // the Claude key when it is at hand; else the ordinary chain (Gemini), as the API does without it
-const model = process.env.ANTHROPIC_API_KEY ? process.env.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL : `chain:${process.env.GEMINI_MODEL || 'gemini-flash-lite-latest'}`;
+const model = process.env.ANTHROPIC_API_KEY && process.env.BATI_ASSIST_MODEL === 'claude' ? process.env.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL : `chain:${process.env.GEMINI_MODEL || 'gemini-flash-lite-latest'}`;
 const all = (JSON.parse(readFileSync(join(docs, 'intents.json'), 'utf8')) as { utterances: Utterance[] }).utterances;
 
 function report(res: Awaited<ReturnType<typeof runEval>>, yen: number, maxYen: number | null) {
@@ -54,7 +54,7 @@ async function save(fixtures: Fixture[], yen: number, maxYen: number | null) {
 async function main() {
   const [mode, arg] = process.argv.slice(2);
   if (mode === 'prepare') {
-    const cases = phase1(all).filter((u) => !ruleAct(u.said));
+    const cases = phase1(all).filter((u) => { const c = ctxOf(u); return !ruleAct(u.said, { here: c.here.planet, people: c.people }); });
     const template = assistParams(model, { text: '', here: null, viewing: false, playing: false }) as unknown as Record<string, unknown>;
     delete template.messages;
     const items = cases.map((u) => {
@@ -85,11 +85,12 @@ async function main() {
   const maxYen = Number(arg ?? 10);
   let yen = 0;
   setCostSink((e) => void (yen += (e.usd ?? 0) * YEN_PER_USD));
-  const brain: AssistBrain = key ? new ClaudeAssistBrain(key, model) : new LlmAssistBrain(createLlm({ geminiApiKey: gemini, geminiModel: process.env.GEMINI_MODEL }));
+  // client 2026-12-07: Gemini is Bati's model (BATI_ASSIST_MODEL=claude asks for Claude, with its key)
+  const brain: AssistBrain = key && process.env.BATI_ASSIST_MODEL === 'claude' ? new ClaudeAssistBrain(key, model) : new LlmAssistBrain(createLlm({ geminiApiKey: gemini, geminiModel: process.env.GEMINI_MODEL }));
   const fixtures: Fixture[] = [];
   for (const u of phase1(all)) {
-    if (ruleAct(u.said) || yen >= maxYen) continue;
     const c = ctxOf(u);
+    if (ruleAct(u.said, { here: c.here.planet, people: c.people }) || yen >= maxYen) continue;
     const p = await brain.pick({ text: u.said, here: c.here.planet, viewing: !!c.here.viewing, playing: !!c.here.nowPlaying });
     fixtures.push({ said: u.said, call: p.call, ms: p.ms });
   }

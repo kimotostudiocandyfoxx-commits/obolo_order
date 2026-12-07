@@ -1,5 +1,5 @@
 import { clamp, HOME_MAX, lerpPts, swayAt, type AllowedArea } from './layout';
-import { BOTTOM_SAFE_PX, TOP_BAR_PX, uiScale } from './viewport';
+import { BOTTOM_SAFE_PX, liftForBati, TOP_BAR_PX, uiScale } from './viewport';
 
 /**
  * Client 2026-12-06 (惑星の UI を火星の水準に): the drifting homes (Jupiter, Venus, Uranus, Pluto, Neptune) get Mars's
@@ -55,8 +55,52 @@ export const spotX = (x: number, k: number, W: number): number => {
 };
 export const rowSpot = (slot: number, W = 390, H = 844): RowSpot => {
   const all = spotsFor(W, H);
-  return all[((slot % all.length) + all.length) % all.length];
+  const s = all[((slot % all.length) + all.length) % all.length];
+  const { lift, squeeze } = layoutFit(all, W, H);
+  return lift || squeeze !== 1 ? [squeezeX(s[0], squeeze), s[1] - lift / H, s[2], s[3]] : s;
 };
+
+/**
+ * client 2026-12-07: the whole layout kept clear of the {bati} button's corner (bottom right). First it moves up — all
+ * rows together, so the gaps between them (the no-cover rules) stay as they are — but never so far that a far face goes
+ * under the top bar; when that is not enough (a phone turned sideways), the layout is drawn in from the right (every
+ * right part's x drawn in toward the middle, the left part as it is) so the right column passes left of the button.
+ */
+/** the left part stays where it is; the right part is drawn in toward it (q: 1 = as is) */
+const SQUEEZE_FROM = 0.4;
+const squeezeX = (x: number, q: number) => (x <= SQUEEZE_FROM ? x : SQUEEZE_FROM + (x - SQUEEZE_FROM) * q);
+const fitCache = new Map<string, { lift: number; squeeze: number }>();
+function layoutFit(all: readonly RowSpot[], W: number, H: number): { lift: number; squeeze: number } {
+  const key = `${W}x${H}`;
+  const hit = fitCache.get(key);
+  if (hit) return hit;
+  const boxOf = ([x0, feet, size, r]: RowSpot, lift: number, squeeze: number) => {
+    const k = size * figScale(W, H);
+    const cx = spotX(squeezeX(x0, squeeze), k, W) * W;
+    const f = feet * H - lift;
+    const n = nameBox(cx, f + 2, nameFontPx(r, W, H));
+    const half = (FIG_PX / 2) * k;
+    return { cx, half, l: Math.min(cx - half, n.l) - DRIFT_X, r: Math.max(cx + half, n.r) + DRIFT_X, bottom: n.b + DRIFT_X, faceTop: f - FIG_PX * k + FIG_PX * k * FILL.t };
+  };
+  let need = 0;
+  let room = Infinity;
+  for (const s of all) {
+    const b = boxOf(s, 0, 1);
+    need = Math.max(need, liftForBati(b.l, b.r, b.bottom, W, H));
+    room = Math.min(room, b.faceTop - DRIFT_X - 1 - TOP_BAR_PX * uiScale(W, H));
+  }
+  const lift = Math.max(0, Math.min(need, Math.floor(room)));
+  let squeeze = 1;
+  // still reaching the corner: draw the right part in until every spot is clear (at most to 60%)
+  for (let i = 0; i < 80 && squeeze > 0.6; i++) {
+    if (all.every((s) => { const b = boxOf(s, lift, squeeze); return liftForBati(b.l, b.r, b.bottom, W, H) === 0; })) break;
+    squeeze -= 0.005;
+  }
+  const fit = { lift, squeeze };
+  if (fitCache.size > 64) fitCache.clear();
+  fitCache.set(key, fit);
+  return fit;
+}
 
 /** the centre y (px) of a figure of scale k whose feet are at `feet` (px) */
 export const centreForFeet = (feet: number, k: number) => feet - 8 - 44 * k;
@@ -82,6 +126,7 @@ export function rowBox(slot: number, W: number, H: number) {
   const [x0, feet, size, row] = rowSpot(slot, W, H);
   const k = size * figScale(W, H);
   const x = spotX(x0, k, W);
+  // (rowSpot already lifts a row clear of the {bati} button)
   const cx = x * W;
   const fb = feet * H;
   const top = fb - FIG_PX * k;

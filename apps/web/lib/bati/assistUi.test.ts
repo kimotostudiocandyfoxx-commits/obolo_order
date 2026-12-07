@@ -51,7 +51,7 @@ describe('the {bati} button: after hearing', () => {
 describe('the {bati} button: moving', () => {
   it('a command for a home not open yet waits; the back stack', () => {
     expect(sendNav('pluto', { kind: 'home' })).toBe(false);
-    expect(cmdOfGo({ kind: 'go', planet: 'mercury', place: 'person', person: { id: 'x', name: 'X' } })).toEqual({ kind: 'profile', personId: 'x' });
+    expect(cmdOfGo({ kind: 'go', planet: 'mercury', place: 'person', person: { id: 'x', name: 'X' } })).toEqual({ kind: 'place', personId: 'x', name: 'X' });
     pushBack({ planet: 'mars', cmd: { kind: 'home' } });
     expect(popBack()).toEqual({ planet: 'mars', cmd: { kind: 'home' } });
     expect(popBack()).toBeNull();

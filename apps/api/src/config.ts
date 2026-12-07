@@ -119,6 +119,11 @@ const Env = z.object({
   /** a fixed model id (never an alias); default claude-haiku-5-5 */
   ANTHROPIC_MODEL: z.string().optional(),
   /**
+   * client 2026-12-07: the model behind the {bati} button's ears. `gemini` (the default) = the app's ordinary chain
+   * answering as JSON — the chosen model, not a stand-in; `claude` = Claude's tool use, only with ANTHROPIC_API_KEY.
+   */
+  BATI_ASSIST_MODEL: z.enum(['gemini', 'claude']).default('gemini'),
+  /**
    * client 2026-11-25: the models a book's chapters and a game's code are written with — a chain of provider:model
    * (packages/ai task.ts; gemini / claude / openai), the next tried on a timeout or quota. Claude later = change these.
    */

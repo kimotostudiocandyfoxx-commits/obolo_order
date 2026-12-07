@@ -9,7 +9,12 @@ import type { AssistPersonIn, AssistPlanet, BatiAct, HomePlanet } from '@obolo/s
  * takes it when it opens (within NAV_WAIT_MS). Every move Bati makes is remembered, so 「戻って」 can go back.
  */
 
-export type NavCmd = { kind: 'home' } | { kind: 'sky' } | { kind: 'my' } | { kind: 'profile'; personId: string } | { kind: 'close' };
+/**
+ * client 2026-12-07 (fix): `my` = your own マイ〇〇 place; `place` = someone's place (「〇〇の図書館」: their Place on the
+ * five place planets, their theater / island / マイレコード elsewhere); `profile` = their profile. A person Bati found
+ * beyond this screen comes with their name (the home loads them).
+ */
+export type NavCmd = { kind: 'home' } | { kind: 'sky' } | { kind: 'my' } | { kind: 'place'; personId: string; name: string } | { kind: 'profile'; personId: string; name?: string } | { kind: 'close' };
 
 const NAV_WAIT_MS = 15_000;
 const listeners = new Map<string, (c: NavCmd) => void>();
@@ -50,7 +55,7 @@ export function useBatiNav(planet: HomePlanet, handler: (c: NavCmd) => void, rea
 export function cmdOfGo(act: Extract<BatiAct, { kind: 'go' }>): NavCmd {
   if (act.place === 'sky') return { kind: 'sky' };
   if (act.place === 'my') return { kind: 'my' };
-  if (act.place === 'person' && act.person) return { kind: 'profile', personId: act.person.id };
+  if (act.place === 'person' && act.person) return { kind: 'place', personId: act.person.id, name: act.person.name };
   return { kind: 'home' };
 }
 

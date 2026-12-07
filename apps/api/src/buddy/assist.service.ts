@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, LlmAssistBrain, type AssistBrain, type LlmProvider } from '@obolo/ai';
-import { BATI_ASSIST_DAILY, lineOf, resolveCall, ruleAct, type BatiAct, type BatiAssistBody, type BatiAssistResponse } from '@obolo/shared';
+import { BATI_ASSIST_DAILY, callNamesPerson, lineOf, resolveCall, ruleAct, type AssistPersonIn, type BatiAct, type BatiAssistBody, type BatiAssistResponse } from '@obolo/shared';
 import { KV, LLM } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
 import type { KvStore } from '../infra/kv';
@@ -9,9 +9,24 @@ import { Database } from '../db/db';
 import { users } from '../db/schema';
 import { isTester } from '../users/tester';
 import { quotaDay } from './buddy.service';
+import { dachiOf, notPersonHidden, viewerIsYoung } from '../common/child';
+import { authorIsYoung, blockedWith } from '../planets/planet-home.service';
 
-/** the brain is made here (only with the Claude key); tests hand their own in */
+/** the brain is made here; tests hand their own in */
 export const ASSIST_BRAIN = Symbol('ASSIST_BRAIN');
+
+/** how many people Bati looks through beyond the screen (the member's dachi and 推し) */
+export const ASSIST_REACH_MAX = 300;
+
+/**
+ * Which model picks the act (client 2026-12-07: Gemini, the app's ordinary chain, is THE model for Bati's ears — the
+ * JSON answer is the main path, not a stand-in). Claude's tool use stays available, but only when asked for by name
+ * (BATI_ASSIST_MODEL=claude) and the key is stored.
+ */
+export function assistBrainOf(cfg: Pick<AppConfig, 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'> & { BATI_ASSIST_MODEL?: 'gemini' | 'claude' }, llm?: LlmProvider): AssistBrain | null {
+  if (cfg.BATI_ASSIST_MODEL === 'claude' && cfg.ANTHROPIC_API_KEY) return new ClaudeAssistBrain(cfg.ANTHROPIC_API_KEY, cfg.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL);
+  return llm && llm.name !== 'mock' ? new LlmAssistBrain(llm) : null;
+}
 
 /**
  * バティに話すだけで, phase 1 (docs/bati-assistant/phase0.md): what the member said → one act the app runs. Our own rules
@@ -31,17 +46,32 @@ export class AssistService {
     @Inject(KV) private readonly kv: KvStore,
     private readonly db: Database,
     @Optional() @Inject(ASSIST_BRAIN) brain?: AssistBrain | null,
-    /** the ordinary chain (Gemini), while the Claude key is not stored */
+    /** the ordinary chain (Gemini): Bati's ears */
     @Optional() @Inject(LLM) llm?: LlmProvider,
   ) {
-    this.brain =
-      brain !== undefined
-        ? brain
-        : cfg.ANTHROPIC_API_KEY
-          ? new ClaudeAssistBrain(cfg.ANTHROPIC_API_KEY, cfg.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL)
-          : llm && llm.name !== 'mock'
-            ? new LlmAssistBrain(llm)
-            : null;
+    this.brain = brain !== undefined ? brain : assistBrainOf(cfg, llm);
+  }
+
+  /**
+   * client 2026-12-07 (fix): the people Bati may take the member to beyond what the screen shows — their dachi and 推し
+   * (the people whose places the app opens for them: planet-home person()), never anyone blocked either way or hidden,
+   * and 推し only for a viewer who is not young and never a young maker who is not a dachi (as every home). Names and
+   * readings only; nothing is kept.
+   */
+  async reachable(userId: string): Promise<AssistPersonIn[]> {
+    const u = sql`u.id`;
+    const r = (await this.db.read.execute(sql`
+      SELECT u.id, u.display_name AS name, u.name_reading AS reading, (u.id IN (${dachiOf(userId)})) AS dachi
+      FROM users u
+      WHERE u.deleted_at IS NULL AND u.id <> ${userId}
+        AND (u.id IN (${dachiOf(userId)})
+          OR (u.id IN (SELECT f.followee_id FROM follows f WHERE f.follower_id = ${userId}) AND NOT ${viewerIsYoung(userId)} AND NOT ${authorIsYoung(u)}))
+        AND ${notPersonHidden(userId, u)}
+        AND NOT ${blockedWith(userId, u)}
+      LIMIT ${ASSIST_REACH_MAX}`)) as unknown as { rows: { id: string; name: string; reading: string | null; dachi: boolean }[] };
+    return r.rows
+      .filter((x) => x.name)
+      .map((x) => ({ id: String(x.id), name: x.name.slice(0, 60), ...(x.reading ? { reading: x.reading.slice(0, 60) } : {}), rel: x.dachi ? ('dachi' as const) : ('oshi' as const) }));
   }
 
   private dayKey(userId: string) {
@@ -52,7 +82,7 @@ export class AssistService {
     const [u] = await this.db.read.select({ id: users.id, email: users.email, displayName: users.displayName }).from(users).where(eq(users.id, userId));
     const me = { id: userId, name: u?.displayName ?? '' };
     const tester = isTester(u ?? null, this.cfg);
-    const ctx = { here: body.here, recent: body.recent, people: body.people, me };
+    const ctx: { here: BatiAssistBody['here']; recent: string | null; people: readonly AssistPersonIn[]; me: { id: string; name: string } } = { here: body.here, recent: body.recent, people: body.people, me };
     const done = (act: BatiAct, by: BatiAssistResponse['by'], used?: number): BatiAssistResponse => ({
       act,
       ...lineOf(act, { here: body.here.planet, nowPlaying: body.here.nowPlaying }),
@@ -62,7 +92,7 @@ export class AssistService {
     });
 
     // our own rules first: no model call, nothing counted
-    const rule = ruleAct(body.text);
+    const rule = ruleAct(body.text, { here: body.here.planet, people: body.people });
     if (rule) return done(rule, 'rule');
 
     const used = await this.kv.incr(this.dayKey(userId), 2 * 86400);
@@ -73,6 +103,12 @@ export class AssistService {
     try {
       const picked = await this.brain.pick({ text: body.text, here: body.here.planet, viewing: !!body.here.viewing, playing: !!body.here.nowPlaying });
       if (!picked.call) return done({ kind: 'ask', choices: [] }, 'model', used);
+      // a person named: the member's dachi and 推し join the screen's people, so anyone they can visit is found
+      if (callNamesPerson(picked.call)) {
+        const seen = new Set(body.people.map((p) => p.id));
+        const more = (await this.reachable(userId).catch(() => [] as AssistPersonIn[])).filter((p) => !seen.has(p.id));
+        if (more.length) ctx.people = [...body.people, ...more];
+      }
       return done(resolveCall(picked.call, ctx), 'model', used);
     } catch (e) {
       this.log.warn(`assist failed: ${String(e)}`);

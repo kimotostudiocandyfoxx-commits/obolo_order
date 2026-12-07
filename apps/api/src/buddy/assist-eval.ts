@@ -128,7 +128,7 @@ export async function runEval(all: readonly Utterance[], pick: (u: Utterance, ct
   const modelMs: number[] = [];
   for (const u of phase1(all)) {
     const ctx = ctxOf(u);
-    const rule = ruleAct(u.said);
+    const rule = ruleAct(u.said, { here: ctx.here.planet, people: ctx.people });
     let act: BatiAct;
     let by: EvalRow['by'] = 'rule';
     let ms = 0;

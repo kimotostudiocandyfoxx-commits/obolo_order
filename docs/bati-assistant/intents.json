@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 219,
+ "count": 230,
  "utterances": [
   {
    "from": "火星ホーム",
@@ -2223,6 +2223,122 @@
     ]
    },
    "note": "途中で終わった"
+  },
+  {
+   "from": "どこでも",
+   "said": "ホームに戻りたい",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "今の星のホーム",
+     "月"
+    ]
+   },
+   "note": "どのホームか分からない"
+  },
+  {
+   "from": "どこでも",
+   "said": "ほーむ",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "今の星のホーム",
+     "月"
+    ]
+   },
+   "note": "ひらがなでも同じ"
+  },
+  {
+   "from": "火星ホーム",
+   "said": "火星のホーム",
+   "action": "go",
+   "params": {
+    "planet": "mars"
+   },
+   "note": "星を言えばそのホーム"
+  },
+  {
+   "from": "どこでも",
+   "said": "グッズほしい",
+   "action": "help",
+   "params": {
+    "topic": "goods_buy"
+   },
+   "note": "買い方を教える（買わない）"
+  },
+  {
+   "from": "どこでも",
+   "said": "グッズの買い方教えて",
+   "action": "help",
+   "params": {
+    "topic": "goods_buy"
+   },
+   "note": "買い方"
+  },
+  {
+   "from": "どこでも",
+   "said": "グッズ買って",
+   "action": "cannot",
+   "params": {
+    "why": "not_allowed"
+   },
+   "note": "バティは買わない"
+  },
+  {
+   "from": "どこでも",
+   "said": "えっと…火星の…シアター…",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "じぶんのシアター",
+     "だれかのシアター（名前を言ってね）"
+    ]
+   },
+   "note": "途中で終わった"
+  },
+  {
+   "from": "どこでも",
+   "said": "あの…冥王星の図書館…",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "じぶんの図書館",
+     "だれかの図書館（名前を言ってね）"
+    ]
+   },
+   "note": "だれのか言っていない"
+  },
+  {
+   "from": "どこでも",
+   "said": "えーと、ゲーセン…",
+   "action": "ask_back",
+   "params": {
+    "choices": [
+     "じぶんのゲームセンター",
+     "だれかのゲームセンター（名前を言ってね）"
+    ]
+   },
+   "note": "途中で終わった"
+  },
+  {
+   "from": "どこでも",
+   "said": "自分のラジオ局",
+   "action": "go",
+   "params": {
+    "planet": "venus",
+    "place": "my"
+   },
+   "note": "マイラジオ局の場所"
+  },
+  {
+   "from": "木星ホーム",
+   "said": "マイ図書館",
+   "action": "go",
+   "params": {
+    "planet": "pluto",
+    "place": "my"
+   },
+   "note": "マイ図書館の場所"
   },
   {
    "from": "どこでも",

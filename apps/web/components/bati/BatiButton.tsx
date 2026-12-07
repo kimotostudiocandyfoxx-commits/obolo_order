@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { PLANET_JA, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet } from '@obolo/shared';
+import { lineOf, PLANET_JA, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { hear, type Hearing } from '@/lib/mic/hear';
 import { micAdvice, nextMisses, offerTyping, type MicFault } from '@/lib/mic/core';
@@ -42,7 +42,11 @@ export const BatiAssistContext = createContext<BatiAssistSetup | null>(null);
 type Mode = 'idle' | 'listening' | 'thinking' | 'answer' | 'typing';
 const BARS = 9;
 
-export function BatiButton({ planet }: { planet: HomePlanet }) {
+/**
+ * `planet`: where the button is (a planet's home, or the Moon — client 2026-12-07); `fixed` + `lift`: on a screen with
+ * its own bottom bar (the Moon's chat composer) the button sits fixed to the screen, `lift` px higher
+ */
+export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: AssistPlanet; fixed?: boolean; lift?: number }) {
   const setup = useContext(BatiAssistContext);
   const router = useRouter();
   const fullscreen = useAnyFullscreen();
@@ -133,10 +137,11 @@ export function BatiButton({ planet }: { planet: HomePlanet }) {
           return go(act.planet, cmdOfGo(act));
         case 'travel':
           pushBack(here);
-          return go(act.planet ?? planet, { kind: 'sky' });
+          // from the Moon: the first planet of the trip
+          return go(act.planet ?? (planet === 'moon' ? 'saturn' : planet), { kind: 'sky' });
         case 'profile':
           pushBack(here);
-          return void sendNav(planet, { kind: 'profile', personId: act.person.id });
+          return void sendNav(planet, { kind: 'profile', personId: act.person.id, name: act.person.name });
         case 'back': {
           const b = popBack();
           return b ? go(b.planet, b.cmd) : void sendNav(planet, { kind: 'close' });
@@ -322,7 +327,14 @@ export function BatiButton({ planet }: { planet: HomePlanet }) {
 
   const choice = (c: BatiChoice) => {
     setMode('idle');
-    if (c.act) {
+    if (c.act?.kind === 'ask' || c.act?.kind === 'help') {
+      // a choice that is itself a question (「ほかの人の島（名前で言ってね）」) or help: Bati says it
+      const line = lineOf(c.act, { here: planet });
+      setAnswer({ act: c.act, ...line, heard: c.label, by: 'rule' });
+      setMode('answer');
+      const my = ++talk.current;
+      void speakChain({ egg: setup?.bati.egg, intent: quickIntentOf(line.quick), reply: line.say, said: c.label, parts: voiceParts(line.say).map((w) => batiVoiceUrl(w)), alive: () => my === talk.current });
+    } else if (c.act) {
       const res = { act: c.act, say: '', quick: 'go' as const, heard: c.label, by: 'rule' as const };
       setAnswer(res);
       run(c.act);
@@ -330,7 +342,7 @@ export function BatiButton({ planet }: { planet: HomePlanet }) {
   };
 
   return (
-    <div className={s.root} style={vars} data-testid="bati-assist">
+    <div className={s.root} style={fixed ? { ...vars, position: 'fixed', bottom: `calc(${14 + lift}px + env(safe-area-inset-bottom))` } : vars} data-testid="bati-assist">
       {warp &&
         typeof document !== 'undefined' &&
         createPortal(<Warp dir="in" ms={650} from={warp.from} picture={setup.bati.image} glow={colour} shape={warp.shape} anchor={0.95} testId="bati-warp" />, document.body)}
@@ -474,7 +486,7 @@ export function BatiButton({ planet }: { planet: HomePlanet }) {
 
 type Spot = { planet: AssistPlanet; cmd: NavCmd };
 
-function TypingBar({ planet, initial, onSend, onMic }: { planet: HomePlanet; initial: string; onSend: (t: string) => void; onMic: () => void }) {
+function TypingBar({ planet, initial, onSend, onMic }: { planet: AssistPlanet; initial: string; onSend: (t: string) => void; onMic: () => void }) {
   const [v, setV] = useState(initial);
   const ref = useRef<HTMLInputElement | null>(null);
   useEffect(() => ref.current?.focus(), []);

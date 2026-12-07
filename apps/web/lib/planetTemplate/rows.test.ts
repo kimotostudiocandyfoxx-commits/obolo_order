@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clearArea, figScale, ROW_SPOTS, ROW_SPOTS_LAND, rowBox, rowSizeAt } from './rows';
-import { ALL_SCREENS, stageSize, uiScale } from './viewport';
+import { ALL_SCREENS, batiBox, stageSize, uiScale } from './viewport';
 
 type Box = { l: number; r: number; t: number; b: number };
 /** how far a figure drifts and bobs on its spot (px) — the boxes are grown by it */
@@ -42,6 +42,10 @@ describe('client 2026-12-06: the drifting homes on every phone shape (Mars rules
         expect(a.face.r, `${i} face right`).toBeLessThanOrEqual(W);
         expect(a.name.l, `${i} name left`).toBeGreaterThanOrEqual(2);
         expect(a.name.r, `${i} name right`).toBeLessThanOrEqual(W - 2);
+        // client 2026-12-07: the {bati} button's corner is kept clear of every figure and name
+        const bati = batiBox(W, H);
+        expect(hits(grow(a), bati), `${i} figure under the bati button`).toBe(false);
+        expect(hits(grow(a.name, 2), bati), `${i} name under the bati button`).toBe(false);
         for (const [j, b] of boxes.entries()) {
           if (i === j) continue;
           // the names are on their own top layer: one never covers another's face, nor another name

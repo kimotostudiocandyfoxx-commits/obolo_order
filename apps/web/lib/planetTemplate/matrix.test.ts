@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { marsSkyMotion, marsSpotBox } from './marsSky';
 import { driftMotion, ROW_DRIFT_PX } from './motion';
 import { harbourBox } from './mercury';
-import { ALL_SCREENS, stageSize, TOP_BAR_PX, uiScale } from './viewport';
+import { ALL_SCREENS, batiBox, stageSize, TOP_BAR_PX, uiScale } from './viewport';
 
 type Box = { l: number; r: number; t: number; b: number };
 const hits = (a: Box, b: Box, m = 0) => a.l - m < b.r && b.l - m < a.r && a.t - m < b.b && b.t - m < a.b;
@@ -23,6 +23,9 @@ describe('Mars and Mercury homes across every phone shape', () => {
         const k = uiScale(W, H);
         if (a.face.l < 150 * k || a.face.r > W - 170 * k) expect(a.face.t, `${i} face under the bar`).toBeGreaterThanOrEqual(TOP_BAR_PX * k * 0.8);
         expect(a.name.b, `${i} name on screen`).toBeLessThanOrEqual(H);
+        // client 2026-12-07: the {bati} button's corner stays clear of every rider and name (with the bob and drift)
+        expect(hits(a.all, batiBox(W, H), 8), `${i} rider under the bati button`).toBe(false);
+        expect(hits(a.name, batiBox(W, H), 8), `${i} name under the bati button`).toBe(false);
         for (const [j, b] of px.entries())
           if (i !== j && a.row > b.row) {
             expect(hits(a.all, b.face, 2), `${i} over face ${j}`).toBe(false);
@@ -36,6 +39,8 @@ describe('Mars and Mercury homes across every phone shape', () => {
         expect(b.l, `${i} left`).toBeGreaterThanOrEqual(-4);
         expect(b.r, `${i} right`).toBeLessThanOrEqual(W + 4);
         expect(b.b, `${i} bottom`).toBeLessThanOrEqual(H);
+        // client 2026-12-07: and clear of the {bati} button's corner (the name tag on the hull too)
+        expect(hits({ ...b, b: b.b + 6 }, batiBox(W, H), 7), `${i} boat under the bati button`).toBe(false);
       }
     });
   }

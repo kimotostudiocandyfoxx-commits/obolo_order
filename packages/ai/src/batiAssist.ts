@@ -133,7 +133,11 @@ export const ASSIST_SYSTEM = `あなたは、アプリ「OBOLO ORDER」の相棒
 - 「ここ何？」→ help {topic: planet}
 - 「ドライブ向けのアゲアゲな曲」→ cannot {why: not_yet}
 - 「YouTube開いて」→ cannot {why: outside}
-- 「マナ買って」→ cannot {why: not_allowed}`;
+- 「マナ買って」→ cannot {why: not_allowed}
+- 「ホーム」「ホームに戻りたい」（星を言っていない）→ ask_back {about: planet, choices: [今の星のホーム, 月]}
+- 「グッズ買いたい」「グッズほしい」→ help {topic: goods_buy}（買い方を教えるだけ。「グッズ買って」は cannot）
+- 「えっと…水星の…島…」（だれの島か言っていない）→ ask_back {about: person}
+- 「自分のラジオ局」→ go {planet: venus, place: my}`;
 
 /** the per-request words: where the member is and what they said */
 export function assistUserText(o: { text: string; here: AssistPlanet | null; viewing: boolean; playing: boolean }): string {

@@ -271,13 +271,70 @@ export function planetOnly(text: string): AssistPlanet | null {
   return null;
 }
 
-/** what our own rules can answer without asking the model (back, a planet alone), else null */
-export function ruleAct(text: string): BatiAct | null {
+/** 「ホーム」 alone (which home is not said) */
+const HOME_ONLY = /^(ホーム|ほーむ|ホーム画面|ほーむがめん)(に|へ)?(戻る|もどる|戻りたい|もどりたい|戻って|もどって|行きたい|いきたい|行く|いく|帰る|かえる|帰りたい|かえりたい)?(よ|ね|ー|！|!)*$/u;
+/** wanting goods (how to buy — never buying): 「グッズ買いたい」「グッズほしい」「グッズの買い方」; 「グッズ買って」 is Bati buying: not this */
+const GOODS_WANT = /(グッズ|ぐっず).*(買いたい|かいたい|買い方|かいかた|買える|かえる|ほしい|欲しい)/u;
+/** a request that trails off: 「えっと…」「あの…」, 「…」 */
+const TRAILING = /(^(えっと|えーと|えと|あの|あのー|うーん|んー)|…|\.\.\.)/u;
+/** each planet's place word as said (「〇〇の島」…) */
+const PLACE_WORDS: ReadonlyArray<[HomePlanet, RegExp]> = [
+  ['mercury', /島|アイランド/u],
+  ['mars', /シアター|映画館/u],
+  ['pluto', /図書館/u],
+  ['neptune', /ゲーセン|ゲームセンター/u],
+  ['venus', /ラジオ局|放送局/u],
+  ['uranus', /ショップ|お店/u],
+  ['jupiter', /アトリエ/u],
+  ['saturn', /レコード/u],
+];
+
+/** the choices for 「whose 〇〇?」: your own, the people the screen knows best (ダチ / 推し first), or someone else by name */
+function whoseChoices(planet: HomePlanet, people: readonly AssistPersonIn[]): BatiChoice[] {
+  const rank = (p: AssistPersonIn) => (p.rel === 'dachi' ? 0 : p.rel === 'oshi' ? 1 : p.rel === 'cast' ? 3 : 2);
+  const known = [...people].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
+  return [
+    { label: `じぶんの${PLACE_OF[planet].theirs}`, act: { kind: 'go', planet, place: 'my' } },
+    ...known.map((p) => ({ label: `${p.name}の${PLACE_OF[planet].theirs}`, act: { kind: 'go', planet, place: 'person', person: person(p) } as BatiAct })),
+    { label: `ほかの人の${PLACE_OF[planet].theirs}（名前で言ってね）`, act: { kind: 'ask', choices: [], topic: 'who' } },
+  ];
+}
+
+/**
+ * what our own rules can answer without asking the model, else null: back, a planet alone, 「ホーム」 alone (which one?),
+ * wanting goods (how to buy), and a request that trails off at a place word (「えっと…水星の…島…」: whose?)
+ */
+export function ruleAct(text: string, ctx?: { here?: AssistPlanet | null; people?: readonly AssistPersonIn[] }): BatiAct | null {
   const t = text.normalize('NFKC').trim();
-  if (BACK_WORDS.test(t.replace(/\s/g, ''))) return { kind: 'back' };
+  const flat = t.replace(/[\s、。]/g, '');
+  if (BACK_WORDS.test(flat)) return { kind: 'back' };
   const p = planetOnly(t);
   if (p) return { kind: 'go', planet: p, place: 'home' };
+  if (HOME_ONLY.test(flat)) {
+    const here = homePlanet(ctx?.here);
+    const planets = here ? [here] : HOME_PLANETS;
+    return { kind: 'ask', choices: [...planets.map((q) => ({ label: here ? `今の星（${PLANET_JA[q]}）のホーム` : `${PLANET_JA[q]}のホーム`, act: { kind: 'go', planet: q, place: 'home' } as BatiAct })), { label: '月', act: { kind: 'go', planet: 'moon', place: 'home' } }] };
+  }
+  if (GOODS_WANT.test(flat)) return { kind: 'help', topic: 'goods_buy' };
+  if (TRAILING.test(t)) {
+    // only a planet and a place word are left once the hesitation is taken away: nobody's name was said
+    const bare = flat.replace(/^(えーと|えっと|えと|あのー|あの|うーん|んー)ー*/u, '').replace(/[…．.〜~]/g, '').replace(/(あの|えっと|の|に|へ|行きたい|いきたい)/gu, '');
+    const word = PLACE_WORDS.find(([, re]) => re.test(bare));
+    if (word) {
+      const rest = bare.replace(word[1], '').replace(new RegExp(PLANET_WORDS.flatMap(([, ws]) => ws).join('|'), 'u'), '');
+      const said = PLANET_WORDS.find(([, ws]) => ws.some((w) => bare.includes(w)))?.[0];
+      const planet = homePlanet(said) ?? word[0];
+      if (!rest) return { kind: 'ask', choices: whoseChoices(planet, ctx?.people ?? []) };
+    }
+  }
   return null;
+}
+
+/** does the model's pick name a person (then the member's dachi and 推し are looked through too) */
+export function callNamesPerson(raw: { name: string; input: unknown } | null): boolean {
+  if (!raw) return false;
+  const i = (raw.input ?? {}) as { person?: unknown; about?: unknown };
+  return (raw.name === 'go' && typeof i.person === 'string' && !!i.person) || raw.name === 'open_profile' || (raw.name === 'ask_back' && i.about === 'person');
 }
 
 // --- the model's pick → what the app does --------------------------------------------------------------------------

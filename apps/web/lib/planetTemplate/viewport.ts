@@ -67,3 +67,30 @@ export function stageSize(W: number, H: number): { W: number; H: number; x: numb
 export const TOP_BAR_PX = 74;
 /** the bottom kept clear for the home indicator (px) */
 export const BOTTOM_SAFE_PX = 22;
+
+/**
+ * client 2026-12-07 (the {bati} button, fix): the button's corner (BatiButton.module.css .root: 12 px from the right,
+ * 14 px from the bottom; the keyboard 44 + gap 8 + {bati} 74 wide, 84 tall). Every home keeps its figures and names
+ * out of it: a row whose figure or name would reach the corner is lifted (rows.ts, marsSky.ts, mercury.ts).
+ */
+export const BATI_BTN = { right: 12, bottom: 14, w: 126, h: 84 } as const;
+/** the air kept round the button (px) */
+export const BATI_PAD = 8;
+/**
+ * a short sideways phone (under 440 px tall: every phone turned) has no room for the full button in its corner: a slim
+ * one at the right edge (BatiButton.module.css, the same media query) — {bati} 44 wide and 52 tall over the keyboard
+ * (34), one above the other
+ */
+export const BATI_SHORT_H = 440;
+export const BATI_BTN_SHORT = { w: 44, h: 92 } as const;
+export const batiShort = (W: number, H: number) => W > H && H < BATI_SHORT_H;
+export const batiBox = (W: number, H: number) => {
+  const d = batiShort(W, H) ? BATI_BTN_SHORT : BATI_BTN;
+  return { l: W - BATI_BTN.right - d.w, r: W - BATI_BTN.right, t: H - BATI_BTN.bottom - d.h, b: H - BATI_BTN.bottom };
+};
+/** how far up (px) a thing spanning [l, r] whose lowest point is `bottom` must move to clear the button (0: it is clear) */
+export function liftForBati(l: number, r: number, bottom: number, W: number, H: number): number {
+  const B = batiBox(W, H);
+  if (r <= B.l - BATI_PAD || l >= B.r + BATI_PAD) return 0;
+  return Math.max(0, bottom - (B.t - BATI_PAD));
+}

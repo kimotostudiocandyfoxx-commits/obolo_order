@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { templateConfig } from './config';
 import type { FloorState } from './motion';
+import { BATI_PAD, batiBox } from './viewport';
 import {
   BUBBLE,
   bubbleX,
@@ -138,6 +139,15 @@ describe('04 §1 the record floor (startSim3D, M-R308)', () => {
     const sx = f.cx + s.gx * f.rx;
     expect(sx).toBeLessThanOrEqual(W * 0.95);
     expect(sx).toBeGreaterThanOrEqual(W * 0.05);
+  });
+  it('client 2026-12-07: never into the {bati} button corner (put back left of it)', () => {
+    const s = st({ gx: 0.85, gz: 0.85, vgx: 1, vgz: 0 });
+    keepInside(s, f);
+    const B = batiBox(f.W, f.H);
+    const sx = f.cx + s.gx * f.rx;
+    const sy = f.cy + s.gz * f.ry * 0.86;
+    const half = s.R * depthScale(s.gz) * (f.k ?? 1);
+    expect(sy + half > B.t - BATI_PAD && sx + half > B.l - BATI_PAD).toBe(false);
   });
   it('client 2026-12-06 (M7, H1, H2): bigger kororins, by the screen; sideways the floor is the screen\'s lower part (all eight on screen)', () => {
     expect(kororinScale(390, 844)).toBeCloseTo(1.25, 2);

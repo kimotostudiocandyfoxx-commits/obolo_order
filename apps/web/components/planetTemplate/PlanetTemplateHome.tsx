@@ -70,7 +70,11 @@ import { defaultOpener, type FigureSlot, type WorkOpener } from "./WorkView";
 import s from "./PlanetTemplate.module.css";
 import { BatiButton } from "@/components/bati/BatiButton";
 import { setAssistScreen, useBatiNav } from "@/lib/bati/assistNav";
-import type { AssistPersonIn } from "@obolo/shared";
+import { marsColourHex, type AssistPersonIn } from "@obolo/shared";
+import { getApi } from "@/lib/api";
+import { isPlacePlanet } from "@/lib/player/places";
+import { memberColourOfWork } from "@/lib/player/marsRoom";
+import { Place } from "@/components/player/Place";
 
 /** you, on this planet: your name, your riding figure (figureFor), your back (GET /me lookBack, or the stand-in) and you dancing */
 export interface TemplateMe {
@@ -329,6 +333,10 @@ export function PlanetTemplateHome({
   const [cypher, setCypher] = useState<HomePerson[] | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
   const [sky, setSky] = useState(false);
+  // client 2026-12-07 (the {bati} button, fix): 「自分のラジオ局」「〇〇の図書館」 open that person's place (Place), and
+  // someone Bati found who is not on this home joins the profile's list
+  const [batiPlace, setBatiPlace] = useState<{ personId: string; name: string; works: readonly HomeWork[] } | null>(null);
+  const [batiPeople, setBatiPeople] = useState<ProfilePerson[]>([]);
   const [toastText, setToastText] = useState<{ t: string; n: number } | null>(
     null,
   );
@@ -734,6 +742,11 @@ export function PlanetTemplateHome({
   if (profile && !profilePeople.some((p) => p.id === profile)) {
     const f = friends.find((p) => p.id === profile);
     if (f) profilePeople.push({ id: f.id, name: f.name, figure: f.figure ?? cfg.standIn?.(f.id) ?? null, chibi: f.chibi ?? null, works: f.works });
+    else {
+      // found by Bati's search (GET /planet-home/:planet/person/:id): not on this home at all
+      const b = batiPeople.find((p) => p.id === profile);
+      if (b) profilePeople.push(b);
+    }
   }
   // client 2026-11-28: a resident's ♡ on their profile — off: they leave the home (still on the row); on again: back
   const heart = cast
@@ -774,6 +787,41 @@ export function PlanetTemplateHome({
     setOpened(null);
     setProfile(null);
   }, []);
+  // client 2026-12-07 (fix): a person's place opened by Bati — their works as known here, else loaded
+  const openBatiPlace = async (personId: string, name: string, works: readonly HomeWork[] | null) => {
+    let ws: readonly HomeWork[] = works && works.length ? works : [];
+    if (!ws.length) {
+      try {
+        ws = (await getApi().planetPerson(planet, personId)).works;
+      } catch {
+        ws = [];
+      }
+    }
+    if (!ws.length) {
+      toast(personId === own.id ? "まだ、ここに並べる作品がないみたい" : `${name}の作品は、まだここにないみたい`);
+      return;
+    }
+    setOpened(null);
+    setPlaying(null);
+    setProfile(null);
+    setBatiPlace({ personId, name, works: ws });
+  };
+  // someone Bati found who is not on this home: their works on this planet loaded, then their profile (= their place
+  // on Mars, Mercury and Saturn)
+  const openFound = async (personId: string, name: string) => {
+    try {
+      const v = await getApi().planetPerson(planet, personId);
+      if (!v.person) {
+        toast(`${name}の作品は、まだここにないみたい`);
+        return;
+      }
+      const p: ProfilePerson = { id: v.person.id, name: v.person.name, figure: v.person.figure ?? cfg.standIn?.(v.person.id) ?? null, chibi: null, works: v.works };
+      setBatiPeople((o) => [...o.filter((x) => x.id !== p.id), p]);
+      openProfile(p.id);
+    } catch {
+      toast(`${name}は、今は見つからなかったみたい`);
+    }
+  };
   // client 2026-12-07 (the {bati} button, phase 1): Bati's commands for this planet, and what the screen shows for 「この人」
   const batiOn = !firstVisit && !story;
   useBatiNav(
@@ -789,11 +837,23 @@ export function PlanetTemplateHome({
         if (skyOn) openSky();
       } else if (c.kind === "my") {
         setSky(false);
-        openProfile(own.id);
+        // client 2026-12-07 (fix): your own マイ〇〇 place — the radio station, game center, library, atelier, shop; on
+        // Mars, Mercury and Saturn your profile IS your place (theater, island, マイレコード)
+        if (isPlacePlanet(planet)) void openBatiPlace(own.id, own.name, own.works);
+        else openProfile(own.id);
+      } else if (c.kind === "place") {
+        setSky(false);
+        const known = profilePeople.find((p) => p.id === c.personId) ?? friends.find((p) => p.id === c.personId);
+        if (isPlacePlanet(planet)) void openBatiPlace(c.personId, known?.name ?? c.name, known?.works ?? null);
+        else if (known) openProfile(c.personId);
+        else void openFound(c.personId, c.name);
       } else if (c.kind === "profile") {
         setSky(false);
-        openProfile(c.personId);
-      } else if (profile) closeProfile();
+        const known = profilePeople.some((p) => p.id === c.personId) || friends.some((p) => p.id === c.personId);
+        if (known) openProfile(c.personId);
+        else void openFound(c.personId, c.name ?? "");
+      } else if (batiPlace) setBatiPlace(null);
+      else if (profile) closeProfile();
       else if (sky) setSky(false);
       else {
         setOpened(null);
@@ -813,11 +873,21 @@ export function PlanetTemplateHome({
     };
     for (const p of profilePeople) add(p.id, p.name, p.id.startsWith("cast-") ? "cast" : "member");
     for (const p of friends) add(p.id, p.name, p.rel === "dachi" ? "dachi" : p.rel === "oshi" ? "oshi" : p.id.startsWith("cast-") ? "cast" : "member");
-    const viewing = profile && profile !== own.id ? profile : opened?.person.id ?? null;
+    const viewing = batiPlace && batiPlace.personId !== own.id ? batiPlace.personId : profile && profile !== own.id ? profile : opened?.person.id ?? null;
     setAssistScreen({
       planet,
       viewing,
-      spot: profile ? (profile === own.id ? { kind: "my" } : { kind: "profile", personId: profile }) : sky ? { kind: "sky" } : { kind: "home" },
+      spot: batiPlace
+        ? batiPlace.personId === own.id
+          ? { kind: "my" }
+          : { kind: "place", personId: batiPlace.personId, name: batiPlace.name }
+        : profile
+          ? profile === own.id
+            ? { kind: "my" }
+            : { kind: "profile", personId: profile }
+          : sky
+            ? { kind: "sky" }
+            : { kind: "home" },
       people: ppl,
       nowPlaying: opened ? { title: opened.work.title ?? "", maker: opened.person.name } : null,
     });
@@ -1223,6 +1293,20 @@ export function PlanetTemplateHome({
         return who
           ? hooks.profileRoom({ person: who, people: profilePeople, onPick: setProfile, onBack: closeProfile, heart: heart?.(who) ?? null })
           : null;
+      })()}
+      {batiPlace && isPlacePlanet(planet) && (() => {
+        const c = memberColourOfWork(batiPlace.works[0]);
+        return (
+          <Place
+            planet={planet}
+            work={null}
+            maker={batiPlace.name}
+            more={batiPlace.works}
+            trip={false}
+            accent={c ? marsColourHex(c) : null}
+            onBack={() => setBatiPlace(null)}
+          />
+        );
       })()}
       {profile && !hooks.profileRoom && (
         <Profile

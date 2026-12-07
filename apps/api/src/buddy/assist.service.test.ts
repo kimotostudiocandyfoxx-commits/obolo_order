@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { callOfJson, LlmAssistBrain, type AssistBrain } from '@obolo/ai';
+import { callOfJson, ClaudeAssistBrain, LlmAssistBrain, type AssistBrain } from '@obolo/ai';
 import { BatiAssistBody } from '@obolo/shared';
-import { AssistService } from './assist.service';
+import { AssistService, assistBrainOf } from './assist.service';
 
 const kvOf = () => {
   const m = new Map<string, number>();
@@ -63,5 +63,42 @@ describe('AssistService (phase 1)', () => {
     const llm = { name: 'gemini', chat: async () => '{"name":"open_profile","input":{"person":"三木家ドリル"}}' } as never;
     const s = new AssistService(cfg, kvOf(), dbOf(), new LlmAssistBrain(llm));
     expect((await s.assist('u1', body('三木家ドリルのプロフ'))).act).toEqual({ kind: 'profile', person: { id: 'c-mikie', name: 'MIKIE⭐︎DRILL' } });
+  });
+
+  it('client 2026-12-07: Gemini (the ordinary chain) is the model — Claude only when asked for by name, with its key', () => {
+    const llm = { name: 'gemini', chat: async () => '' } as never;
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_MODEL: undefined, BATI_ASSIST_MODEL: 'gemini' }, llm)).toBeInstanceOf(LlmAssistBrain);
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_MODEL: undefined }, llm)).toBeInstanceOf(LlmAssistBrain);
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_MODEL: undefined, BATI_ASSIST_MODEL: 'claude' }, llm)).toBeInstanceOf(ClaudeAssistBrain);
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: undefined, ANTHROPIC_MODEL: undefined, BATI_ASSIST_MODEL: 'claude' }, llm)).toBeInstanceOf(LlmAssistBrain);
+  });
+
+  it('client 2026-12-07: someone named who is not on the screen is found among the member\'s dachi and 推し', async () => {
+    const sqls: string[] = [];
+    const db = {
+      read: {
+        select: () => ({ from: () => ({ where: async () => [{ id: 'u1', email: 'member@example.com', displayName: 'ミナト' }] }) }),
+        execute: async (q: { queryChunks?: unknown[] }) => (sqls.push(JSON.stringify(q.queryChunks ?? '')), { rows: [{ id: 'u-hana', name: 'はな', reading: 'ハナ', dachi: true }] }),
+      },
+    } as never;
+    const s = new AssistService(cfg, kvOf(), db, brainOf({ name: 'go', input: { planet: 'pluto', place: 'person', person: 'はな' } }));
+    expect((await s.assist('u1', body('はなの図書館'))).act).toEqual({ kind: 'go', planet: 'pluto', place: 'person', person: { id: 'u-hana', name: 'はな' } });
+    // blocked either way, hidden, and the young rules are in the query
+    expect(sqls.join(' ')).toMatch(/user_blocks/);
+    expect(sqls.join(' ')).toMatch(/person_hides/);
+    // a pick without a person never looks
+    sqls.length = 0;
+    await new AssistService(cfg, kvOf(), db, brainOf({ name: 'travel', input: {} })).assist('u1', body('どっか連れてって'));
+    expect(sqls).toHaveLength(0);
+  });
+
+  it('client 2026-12-07: the three eval misses are our own rules now (no model call)', async () => {
+    const calls: string[] = [];
+    const s = new AssistService(cfg, kvOf(), dbOf(), brainOf(null, calls));
+    expect((await s.assist('u1', body('ホーム'))).act.kind).toBe('ask');
+    expect((await s.assist('u1', body('グッズ買いたい'))).act).toEqual({ kind: 'help', topic: 'goods_buy' });
+    const whose = (await s.assist('u1', body('えっと…あの…水星の…島…'))).act;
+    expect(whose.kind === 'ask' && whose.choices.map((c) => c.label)).toEqual(['じぶんの島', 'MIKIE⭐︎DRILLの島', 'ほかの人の島（名前で言ってね）']);
+    expect(calls).toHaveLength(0);
   });
 });

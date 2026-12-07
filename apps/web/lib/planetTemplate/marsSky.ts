@@ -1,5 +1,6 @@
 import { HOME_MAX, clamp, type AllowedArea } from './layout';
 import { harbourScale } from './mercury';
+import { liftForBati, TOP_BAR_PX, uiScale } from './viewport';
 import { makeBody, type FigureMotion } from './motion';
 
 /**
@@ -48,10 +49,79 @@ export const MARS_SPOTS_LAND: readonly MarsSpot[] = [
 /** a rider's scale on this screen: a phone's (harbourScale) in portrait; in landscape by the height (a phone turned: ≈ 0.8) */
 export const riderScale = (W: number, H: number): number => (W > H ? clamp(Math.min(H / 480, W / 1000), 0.6, 1.9) : harbourScale(W, H));
 
-const spot = (slot: number, W = 390, H = 844) => {
+const spot = (slot: number, W = 390, H = 844): MarsSpot => {
   const all = W > H ? MARS_SPOTS_LAND : MARS_SPOTS;
-  return all[((slot % all.length) + all.length) % all.length];
+  const s = all[((slot % all.length) + all.length) % all.length];
+  const { lift, near, nearSize, squeeze } = marsFit(all, W, H);
+  const up = lift + (s[3] === 2 ? near : 0);
+  return up || squeeze !== 1 || nearSize !== 1 ? [squeezeX(s[0], squeeze), s[1] - up / H, s[3] === 2 ? s[2] * nearSize : s[2], s[3]] : s;
 };
+
+/**
+ * client 2026-12-07: the riders kept clear of the {bati} button's corner (viewport.ts batiBox) — all of them moved up
+ * together (never a far face under the top bar); a small phone has no more room above, so the near row (in front, may
+ * overlap the farther riders' discs) moves up the rest; only then the right part drawn in toward the middle
+ */
+const SQUEEZE_FROM = 0.4;
+const squeezeX = (x: number, q: number) => (x <= SQUEEZE_FROM ? x : SQUEEZE_FROM + (x - SQUEEZE_FROM) * q);
+type MarsFit = { lift: number; near: number; nearSize: number; squeeze: number };
+const fitCache = new Map<string, MarsFit>();
+function marsFit(all: readonly MarsSpot[], W: number, H: number): MarsFit {
+  const key = `${W}x${H}`;
+  const hit = fitCache.get(key);
+  if (hit) return hit;
+  const boxOf = ([x0, y, size, row]: MarsSpot, lift: number, q: number, near = 0, nearSize = 1) => {
+    const k = size * (row === 2 ? nearSize : 1) * riderScale(W, H);
+    const cx = squeezeX(x0, q) * W;
+    const half = (MARS_RIDER_PX * RIDER_FILL * k) / 2;
+    const bottom = y * H - lift - (row === 2 ? near : 0) + (FIG_H / 2) * k;
+    const top = bottom - MARS_RIDER_PX * MARS_RIDER_ASPECT * k;
+    return { cx, half, l: cx - half - MARS_DRIFT_PX, r: cx + half + MARS_DRIFT_PX, bottom: bottom + NAME_H * k + MARS_BOB_PX, top };
+  };
+  // the top bar is the 火星 logo (left) and the pill (right); the top middle is open sky (matrix.test.ts)
+  const ui = uiScale(W, H);
+  const roomOf = (b: ReturnType<typeof boxOf>) => {
+    const faceL = b.cx - b.half * 0.6;
+    const faceR = b.cx + b.half * 0.6;
+    return faceL < 150 * ui || faceR > W - 170 * ui ? b.top - MARS_BOB_PX - TOP_BAR_PX * 0.8 * ui : b.top - MARS_BOB_PX - 0.08 * H;
+  };
+  let need = 0;
+  let room = Infinity;
+  for (const s of all) {
+    const b = boxOf(s, 0, 1);
+    need = Math.max(need, liftForBati(b.l, b.r, b.bottom, W, H));
+    room = Math.min(room, roomOf(b));
+  }
+  const lift = Math.max(0, Math.min(need, Math.floor(room)));
+  // the near pair (in front: it may overlap a farther rider's disc) moves up the rest — never over a middle rider's
+  // name; a small phone: the pair a little smaller too (still clearly bigger than the middle row)
+  const nearFor = (ns: number) => {
+    let up = 0;
+    for (const s of all) if (s[3] === 2) { const b = boxOf(s, lift, 1, 0, ns); up = Math.max(up, liftForBati(b.l, b.r, b.bottom, W, H)); }
+    for (const n of all)
+      for (const m of all) {
+        if (n[3] !== 2 || m[3] !== 1) continue;
+        const a = boxOf(n, lift, 1, 0, ns);
+        const b = boxOf(m, lift, 1);
+        if (a.r - MARS_DRIFT_PX <= b.l + MARS_DRIFT_PX || b.r - MARS_DRIFT_PX <= a.l + MARS_DRIFT_PX) continue;
+        up = Math.min(up, Math.max(0, Math.floor(a.top - b.bottom - 2)));
+      }
+    return up;
+  };
+  const clear = (q: number, up: number, ns: number) => all.every((s) => { const b = boxOf(s, lift, q, up, ns); return liftForBati(b.l, b.r, b.bottom, W, H) === 0; });
+  let nearSize = 1;
+  let near = nearFor(1);
+  while (!clear(1, near, nearSize) && nearSize > 0.8) {
+    nearSize -= 0.01;
+    near = nearFor(nearSize);
+  }
+  let squeeze = 1;
+  for (let i = 0; i < 80 && squeeze > 0.6 && !clear(squeeze, near, nearSize); i++) squeeze -= 0.005;
+  const fit = { lift, near, nearSize, squeeze };
+  if (fitCache.size > 64) fitCache.clear();
+  fitCache.set(key, fit);
+  return fit;
+}
 
 /** the home's figure box (px, PlanetTemplate .fig): the rider's disc stands on its bottom, its name under it */
 const FIG_H = 120;

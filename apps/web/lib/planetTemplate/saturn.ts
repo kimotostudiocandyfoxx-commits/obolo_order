@@ -1,6 +1,7 @@
 import type { HomeWork } from '@obolo/shared';
 import { clamp, HOME_MAX, nextWork, type Heard } from './layout';
 import { makeBody, type Body, type FigureMotion, type FloorState } from './motion';
+import { BATI_PAD, batiBox } from './viewport';
 
 /** the pop's bubble (the prototype's .bub): at most 62% of the screen wide, its middle kept within 24%–76% of the screen */
 export const BUBBLE = { maxW: 0.62, from: 0.24, to: 0.76, edge: 6 } as const;
@@ -168,6 +169,14 @@ export function keepInside(st: FloorState, f: Floor): void {
   }
   if (sx > hi) {
     st.gx = (hi - f.cx) / f.rx;
+    st.vgx = -Math.abs(st.vgx) * 0.4;
+  }
+  // client 2026-12-07: never into the {bati} button's corner (bottom right) — put back left of it, bouncing off
+  const B = batiBox(f.W, f.H);
+  const sy = f.cy + st.gz * f.ry * FLOOR_SQUEEZE;
+  const sx2 = f.cx + st.gx * f.rx;
+  if (sy + half > B.t - BATI_PAD && sx2 + half > B.l - BATI_PAD) {
+    st.gx = (B.l - BATI_PAD - half - f.cx) / f.rx;
     st.vgx = -Math.abs(st.vgx) * 0.4;
   }
 }
