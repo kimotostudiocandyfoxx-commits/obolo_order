@@ -11,6 +11,7 @@ import { buzz } from '@/lib/player/haptics';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { GestureHint, useGestures } from './useGestures';
 import { useWideStage } from './stage/wide';
+import { RaceView } from './RaceView';
 
 /**
  * Saturn サイファーモード (client 2026-12-07: 「もっとワクワクするエンタメ的な感じ」). Press サイファー → pick the
@@ -40,6 +41,9 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const [phase, setPhase] = useState<Phase>('pick');
   const [mode, setMode] = useState<CypherMode>(CYPHER_MODES[0]);
   const [st, setSt] = useState<CypherState | null>(null);
+  // client 2026-12-07: 「レース」 next to the ring — the record race (RaceView) with the same beats and voices
+  const [kind, setKind] = useState<'ring' | 'race'>('ring');
+  const [race, setRace] = useState<CypherMode | null>(null);
   const engine = useRef<CypherEngine | null>(null);
   // the mode's own background once a groove is picked (ラッパー: the hip-hop night on Saturn), else the room
   const back = phase !== 'pick' && mode.background ? mode.background : picture ?? null;
@@ -94,6 +98,11 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   const begin = (m: CypherMode, from?: number) => {
     // inside the tap: open the sound (iPhone)
     CypherEngine.unlock();
+    if (kind === 'race' && from == null) {
+      setMode(m);
+      setRace(m);
+      return;
+    }
     engine.current?.stop();
     setMode(m);
     setPhase('load');
@@ -140,6 +149,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   );
 
   if (!mounted) return null;
+  if (race) return <RaceView people={singers} mode={race} onClose={() => setRace(null)} />;
   const ring = singers.length;
   const active = st?.active ?? -1;
   const next = st?.next ?? -1;
@@ -183,6 +193,22 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
             <div className="text-[clamp(22px,6vw,40px)] font-bold tracking-[0.2em]">サイファーモード</div>
             <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/75">どのビートで回す？</div>
           </div>
+          <div className="flex rounded-full border border-white/25 bg-black/35 p-1" role="tablist" data-testid="cypher-kind">
+            {([['ring', 'サイファー'], ['race', 'レース']] as const).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={kind === k}
+                onClick={() => setKind(k)}
+                className="min-h-[40px] min-w-[120px] rounded-full px-4 text-sm font-black tracking-wider transition-colors"
+                style={kind === k ? { background: mode.colour, color: '#1a0c24' } : { color: 'rgba(255,255,255,.8)' }}
+                data-testid={`cypher-kind-${k}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="grid w-full max-w-[560px] grid-cols-2 gap-3">
             {CYPHER_MODES.map((m) => (
               <button
@@ -200,7 +226,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
               </button>
             ))}
           </div>
-          <div className="text-[12px] text-white/60">{ring}人のコロリンが順番にマイクを回すよ</div>
+          <div className="text-[12px] text-white/60">{kind === 'race' ? 'レコードのコースを走って、コロリンにぶつかるとマイクが回るよ' : `${ring}人のコロリンが順番にマイクを回すよ`}</div>
         </div>
       )}
 

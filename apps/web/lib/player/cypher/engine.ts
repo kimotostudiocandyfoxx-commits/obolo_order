@@ -130,7 +130,8 @@ export class CypherEngine {
   constructor(
     readonly mode: CypherMode,
     readonly singers: CypherSinger[],
-    private readonly on: { roundEnd?: () => void } = {},
+    /** manual: nobody is laid on their own; `enqueue` lays a singer on the next bar (the record race's pickups) */
+    private readonly on: { roundEnd?: () => void; manual?: boolean } = {},
   ) {
     this.voices = dealVoices(mode, singers.length);
   }
@@ -246,7 +247,7 @@ export class CypherEngine {
     const last = this.turns[this.turns.length - 1];
     if (!this.queue.length && (!last || t > last.end + barSeconds(this.mode.beat))) {
       this.clearTimer();
-      this.on.roundEnd?.();
+      if (!this.on.manual) this.on.roundEnd?.();
     }
   }
 
@@ -285,6 +286,23 @@ export class CypherEngine {
     });
     this.turns.push({ who, placed, start: placed[0]?.at ?? from, end, sources });
     this.cursor = end + beatSeconds(this.mode.beat);
+  }
+
+  /**
+   * the record race (manual): this singer goes on after whoever is on the mic, on the next bar line (never cutting
+   * anyone off). Picked twice before their turn = once. Their voice is made now if it isn't yet.
+   */
+  enqueue(who: number): void {
+    if (!this.ctx || this.stopped || this.failed.has(who) || this.queue.includes(who)) return;
+    this.queue.push(who);
+    void this.readyOf(who);
+    if (!this.timer) this.timer = setInterval(() => this.tick(), TICK_MS);
+    this.tick();
+  }
+
+  /** load a singer's voice ahead (the race calls it as their kororin comes into view) */
+  warm(who: number): void {
+    void this.readyOf(who);
   }
 
   /** jump to a singer now: what was laid ahead is cancelled, they come in on the next bar */
