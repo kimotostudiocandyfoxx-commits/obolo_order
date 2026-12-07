@@ -45782,11 +45782,600 @@
         "design/mv-art/out/mikiemv/d/ch-judge-c.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first reference image. Keep the stage, the LED wall, the lights, the spotlight circle and RINA singing and dancing exactly. Change ONLY the blurred foreground: the backs of the heads and shoulders of THREE MEN sitting at the judges' table — on the left a man wearing a black cap backwards and a black blazer, in the middle a man with slicked-back SILVER hair in a black suit, on the right a man with short neatly parted black hair in a navy suit. No long hair, no women in the foreground. Their microphones and papers on the table."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r10-sky",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-12-mikie-front-f.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE MEDIUM SHOT on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on the concrete ledge, wearing a floral knee-length skirt; her RIGHT leg below the knee is a silver spiral drill, her left foot wears one white sneaker, seen from slightly below, she looks up at the sky, calm and dreamy, sunglasses reflecting the clouds. Only her. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r09-point",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-12-mikie-front-f.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. DRAMATIC CLOSE SHOT on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on the concrete ledge, wearing a floral knee-length skirt; her RIGHT leg below the knee is a silver spiral drill, her left foot wears one white sneaker, leaning toward the camera and pointing her chrome HOOK straight at the viewer (at Souta), deadpan and cool, sunglasses on; the hook in sharp focus in the foreground. Only her. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r07-souta-side",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) sitting on the ledge, seen from the side, scratching the back of his head awkwardly and glancing sideways, a little embarrassed. Only him."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r01-ots",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER SHOT on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: in the blurred foreground the back of Souta's head and shoulder (messy black hair, navy blazer); facing him, in focus, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, NO sunglasses (her bare kind eyes are visible), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on the concrete ledge, wearing a floral knee-length skirt; her RIGHT leg below the knee is a silver spiral drill, her left foot wears one white sneaker, looking straight at him, serious, wind in her hair. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r02-ecu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: only the eyes and upper face of MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, NO sunglasses (her bare kind eyes are visible), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on the concrete ledge, wearing a floral knee-length skirt; her RIGHT leg below the knee is a silver spiral drill, her left foot wears one white sneaker, gentle but serious gaze, sunlight on her eyelashes, blue sky blurred behind. No sunglasses. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r03-two",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SIDE-VIEW TWO-SHOT on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) and MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, NO sunglasses (her bare kind eyes are visible), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on the concrete ledge, wearing a floral knee-length skirt; her RIGHT leg below the knee is a silver spiral drill, her left foot wears one white sneaker sitting side by side on the ledge, seen from the side; she holds out a pair of ROUND BLACK SUNGLASSES to him with her chrome hook, he looks at them, puzzled. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r04-pov",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-14-city-fog.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. POINT-OF-VIEW SHOT through dark sunglasses (slightly tinted, the round rims faintly visible at the edges) on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, NO sunglasses (her bare kind eyes are visible), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on the concrete ledge, wearing a floral knee-length skirt; her RIGHT leg below the knee is a silver spiral drill, her left foot wears one white sneaker sits in front of the viewer, calmly explaining; behind her, over the whole town, thick black smoky haze swirls and flows like a river. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r05-backwide",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-14-city-fog.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT FROM BEHIND on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: the backs of SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) (now wearing round black sunglasses) and MIKIE (wavy shoulder-length black hair, navy blazer, gatling gauntlet on her right arm) sitting side by side on the ledge, small in the frame, looking out over the town where black smoky haze drifts over the rooftops. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r06-profile",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-04-sit-f.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PROFILE CLOSE-UP on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, NO sunglasses (her bare kind eyes are visible), open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on the concrete ledge, wearing a floral knee-length skirt; her RIGHT leg below the knee is a silver spiral drill, her left foot wears one white sneaker in side view, looking at Souta (off-screen) with a quiet, warm, determined expression, wind moving her hair, bright sky behind. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r08-souta-cu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie), wide-eyed and blinking, mouth slightly open, '...agent?', confused. Only him. No sunglasses."
+    },
+    {
+      "id": "mikiemv/d/p1-05-r11-souta-smile",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/d/bg-rooftop-noon-fence.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP on the sunny school rooftop at noon: green chain-link fence, concrete ledge, blue sky with big white clouds, the town beyond: SOUTA (the boy from the reference: messy black hair, navy blazer, white shirt, red tie) looking at the woman beside him (off-screen) with a small, soft, accepting smile, relaxed, as if he half expected it. Only him. No sunglasses."
+    },
+    {
+      "id": "mikiemv/d/c6-r01-ots-yui",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/s7-24-mikiefront.jpg",
+        "design/mv-art/out/mikiemv/d/c6-sit-side.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER SHOT in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: the blurred back of Yui's head and ponytail in the foreground; facing her across the table, in focus, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on a wooden chair across the table, speaking firmly but kindly. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-r02-two-window",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/s7-24-mikiefront.jpg",
+        "design/mv-art/out/mikiemv/d/c6-sit-side.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SIDE TWO-SHOT from the window side in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) on the booth seat and MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on a wooden chair across the table, facing each other across the table, a tall clear cup of pink-to-purple-to-blue layered frappe between them; Mikie asks gently, Yui looks up. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-r03-mikie-profile",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/s7-24-mikiefront.jpg",
+        "design/mv-art/out/mikiemv/d/c6-sit-side.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. PROFILE CLOSE-UP in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on a wooden chair across the table, side view against the bright window, a faint mysterious smile, sunglasses on. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-r04-low-drink",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/s7-24-mikiefront.jpg",
+        "design/mv-art/out/mikiemv/d/c6-sit-side.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW ANGLE from table level in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: a tall clear cup of pink-to-purple-to-blue layered frappe large and blurred in the foreground; behind it, in focus, MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on a wooden chair across the table, speaking calmly. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-r05-lens-reflect",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/s7-26-lenses.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: one round black sunglasses lens of MIKIE fills most of the frame, part of her cheek and wavy black hair at the edge; in the glossy lens, a small clear reflection of YUI (brown ponytail, navy blazer) smiling softly. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-r06-yui-cup",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/s7-27-soften.jpg",
+        "design/mv-art/out/mikiemv/d/c6-sit-side.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE SHOT in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) looking down at a tall clear cup of pink-to-purple-to-blue layered frappe held in both hands, lips pressed, a little sulky and lonely."
+    },
+    {
+      "id": "mikiemv/d/c6-r07-ots-mikie",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/s7-27-soften.jpg",
+        "design/mv-art/out/mikiemv/d/c6-sit-side.jpg",
+        "/tmp/mv-mikie-1.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. OVER-THE-SHOULDER SHOT in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: in the blurred foreground the shoulder and wavy black hair of Mikie (navy blazer, a gunmetal gatling gauntlet resting on the table); facing her, in focus, YUI (the girl from the reference: brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) on the booth seat, head tilted, puzzled. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-r08-mikie-backcu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/c6-mikie-turn.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), looking back over the tall shared booth backrest from the next booth, only her head and shoulders above the backrest, sunglasses on, matter-of-fact. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/c6-r09-mikie-med-side",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-mikie-1.jpg",
+        "design/mv-art/out/mikiemv/d/s7-24-mikiefront.jpg",
+        "design/mv-art/out/mikiemv/d/c6-sit-side.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. THREE-QUARTER MEDIUM SHOT in the same warm cafe as the references: booth seats, wooden table, big street windows, late-afternoon light: MIKIE (the woman in the FIRST reference photo drawn flattering like an elegant actress of about fifty, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome hook, as in the gear reference), sitting on a wooden chair across the table, leaning slightly forward over the table, her chrome hook resting on the table, talking earnestly, the window light behind. MIKIE's shoulders are relaxed and naturally lowered, with a long elegant neck — never raised, shrugged, hunched or tense."
+    },
+    {
+      "id": "mikiemv/d/p2-r01-overjudges",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/p2-12-04-close-st.jpg",
+        "design/mv-art/out/mikiemv/d/p2-10-01-wide.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. WIDE SHOT from behind the judges' table: the backs of three men's heads in the dark foreground (a backwards black cap on the left, slicked-back silver hair in the middle, neat black hair on the right); far ahead on the glossy K-pop audition stage: black glossy floor, curved LED wall glowing deep blue and magenta, moving head lights, haze, MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool), both hands deep in her coat pockets stands small and alone in a white spotlight, speaking."
+    },
+    {
+      "id": "mikiemv/d/p2-r02-walk-profile",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/p2-12-04-close-st.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. SIDE-VIEW FULL SHOT on the glossy K-pop audition stage: black glossy floor, curved LED wall glowing deep blue and magenta, moving head lights, haze: MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool), both hands deep in her coat pockets walks slowly across the stage in profile, chin up, the long coat swaying, light beams crossing behind her. Only ONE woman."
+    },
+    {
+      "id": "mikiemv/d/p2-r03-lens",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/p2-12-04-close-st.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. EXTREME CLOSE-UP: one black cat-eye sunglasses lens of MISAKO fills the frame, a bit of her silver-streaked hair and pearl necklace at the edge; in the glossy lens, a tiny reflection of three men at a long judges' table under stage lights."
+    },
+    {
+      "id": "mikiemv/d/p2-r04-high",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/p2-12-04-close-st.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. HIGH-ANGLE SHOT from the lighting rig looking straight down onto the glossy K-pop audition stage: black glossy floor, curved LED wall glowing deep blue and magenta, moving head lights, haze: MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool), both hands deep in her coat pockets, tiny, alone in a white spotlight circle on the huge black glossy floor, looking up toward the camera, light beams fanning around her. Only ONE woman."
+    },
+    {
+      "id": "mikiemv/d/p2-r05-lookback",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/p2-12-04-close-st.jpg",
+        "design/mv-art/out/mikiemv/d/p2-15-03-back-pk.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT FROM BEHIND on the glossy K-pop audition stage: black glossy floor, curved LED wall glowing deep blue and magenta, moving head lights, haze: MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool), both hands deep in her coat pockets seen from the back, the wine-red coat and high bun, turning her head over her shoulder to look back at the camera with a cool, knowing look. Only ONE woman."
+    },
+    {
+      "id": "mikiemv/d/p2-r06-cheeky",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/p2-12-04-close-st.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. THREE-QUARTER CLOSE-UP on the glossy K-pop audition stage: black glossy floor, curved LED wall glowing deep blue and magenta, moving head lights, haze: MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top, long layered pearl necklaces, a small gold trumpet brooch; slim and small, upright, cool), both hands deep in her coat pockets with a cheeky little smile, head tilted down slightly, peering over the top of her sunglasses, pearls glinting. Only ONE woman."
+    },
+    {
+      "id": "mikiemv/d/p2-r07-judgea-slam",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/p2-14-10-judgea-rant.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. LOW-ANGLE MEDIUM SHOT at the judges' table under stage lights: JUDGE A (a stern East Asian man in his early 70s, slicked-back silver hair, tinted brown glasses, black double-breasted suit, gold watch) has risen half out of his chair and slams both palms on the table, shouting furiously, papers jumping. Only him."
+    },
+    {
+      "id": "mikiemv/d/p2-r08-host-stand",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
+        "design/mv-art/out/mikiemv/d/p2-16-01-host.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at the judges' table under stage lights: JUDGE C (an East Asian man in his mid-40s, neatly parted black hair, navy suit, bright yellow tie) jumps up from his chair, flustered, holding a microphone and blank cue cards, sweat on his forehead, calling out. Only him."
+    },
+    {
+      "id": "mikiemv/d/p2-r09-rina-cu",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/p2-17-05-resolve-st2.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. CLOSE-UP, three-quarter side angle on the glossy K-pop audition stage: black glossy floor, curved LED wall glowing deep blue and magenta, moving head lights, haze: RINA (20-year-old Japanese woman, dark brown high ponytail, white cropped top, open grey zip hoodie, blank white contestant badge), eyes glistening with tears but determined, speaking honestly into the camera. Only her."
+    },
+    {
+      "id": "mikiemv/d/p2-r10-rina-stand",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2048,
+      "h": 2048,
+      "size": [
+        1440,
+        1440
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/d/p2-18-04s-rina.jpg",
+        "design/mv-art/out/mikiemv/d/p2-18-01-exit.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph, no photorealism. Serious, grounded expressions, no cartoon gag faces, no blank white eyes. Square 1:1 frame. No text, no letters, no numbers, no logos, no watermark, no border. MEDIUM SHOT at night outside a modern glass building entrance, wet pavement reflecting neon: RINA (20-year-old Japanese woman, dark brown high ponytail, white cropped top, open grey zip hoodie, black cargo pants, white sneakers, a bag on her shoulder) standing, turning toward a stone pillar, startled and wide-eyed. Only her."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/d/p1-05-r10-sky",
+    "mikiemv/d/p1-05-r09-point",
+    "mikiemv/d/p1-05-r07-souta-side",
+    "mikiemv/d/p1-05-r01-ots",
+    "mikiemv/d/p1-05-r02-ecu",
+    "mikiemv/d/p1-05-r03-two",
+    "mikiemv/d/p1-05-r04-pov",
+    "mikiemv/d/p1-05-r05-backwide",
+    "mikiemv/d/p1-05-r06-profile",
+    "mikiemv/d/p1-05-r08-souta-cu",
+    "mikiemv/d/p1-05-r11-souta-smile",
+    "mikiemv/d/c6-r01-ots-yui",
+    "mikiemv/d/c6-r02-two-window",
+    "mikiemv/d/c6-r03-mikie-profile",
+    "mikiemv/d/c6-r04-low-drink",
+    "mikiemv/d/c6-r05-lens-reflect",
+    "mikiemv/d/c6-r06-yui-cup",
+    "mikiemv/d/c6-r07-ots-mikie",
+    "mikiemv/d/c6-r08-mikie-backcu",
+    "mikiemv/d/c6-r09-mikie-med-side",
+    "mikiemv/d/p2-r01-overjudges",
+    "mikiemv/d/p2-r02-walk-profile",
+    "mikiemv/d/p2-r03-lens",
+    "mikiemv/d/p2-r04-high",
+    "mikiemv/d/p2-r05-lookback",
+    "mikiemv/d/p2-r06-cheeky",
+    "mikiemv/d/p2-r07-judgea-slam",
+    "mikiemv/d/p2-r08-host-stand",
+    "mikiemv/d/p2-r09-rina-cu",
+    "mikiemv/d/p2-r10-rina-stand"
+  ],
   "only": [
-    "mikiemv/d/c6-leave-g",
-    "mikiemv/d/p2-10-01-wide"
+    "mikiemv/d/p1-05-r10-sky",
+    "mikiemv/d/p1-05-r09-point",
+    "mikiemv/d/p1-05-r07-souta-side",
+    "mikiemv/d/p1-05-r01-ots",
+    "mikiemv/d/p1-05-r02-ecu",
+    "mikiemv/d/p1-05-r03-two",
+    "mikiemv/d/p1-05-r04-pov",
+    "mikiemv/d/p1-05-r05-backwide",
+    "mikiemv/d/p1-05-r06-profile",
+    "mikiemv/d/p1-05-r08-souta-cu",
+    "mikiemv/d/p1-05-r11-souta-smile",
+    "mikiemv/d/c6-r01-ots-yui",
+    "mikiemv/d/c6-r02-two-window",
+    "mikiemv/d/c6-r03-mikie-profile",
+    "mikiemv/d/c6-r04-low-drink",
+    "mikiemv/d/c6-r05-lens-reflect",
+    "mikiemv/d/c6-r06-yui-cup",
+    "mikiemv/d/c6-r07-ots-mikie",
+    "mikiemv/d/c6-r08-mikie-backcu",
+    "mikiemv/d/c6-r09-mikie-med-side",
+    "mikiemv/d/p2-r01-overjudges",
+    "mikiemv/d/p2-r02-walk-profile",
+    "mikiemv/d/p2-r03-lens",
+    "mikiemv/d/p2-r04-high",
+    "mikiemv/d/p2-r05-lookback",
+    "mikiemv/d/p2-r06-cheeky",
+    "mikiemv/d/p2-r07-judgea-slam",
+    "mikiemv/d/p2-r08-host-stand",
+    "mikiemv/d/p2-r09-rina-cu",
+    "mikiemv/d/p2-r10-rina-stand"
   ]
 }
