@@ -16,6 +16,7 @@ import {
   BOARD_W,
   CHASE,
   MARS_SHOW_MODES,
+  MARS_SCREENS,
   MARS_SHOW_PIC,
   barsFor,
   boardAhead,
@@ -34,7 +35,6 @@ import {
   xScale,
   type Flyer,
   type MarsShowMode,
-  type ScreenBox,
   type ShowFilm,
 } from '@/lib/player/marsShow';
 import { borrow, primeMedia, release } from '@/lib/player/mediaPool';
@@ -72,16 +72,6 @@ const MARS = '#d98bff';
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
-/**
- * where each frame picture's screen is (left, top, width, height as fractions of the picture), measured from the
- * magenta screen area when the pictures were exported (scripts/show-modes/mars-show-export.py → mars-show/screens.json)
- */
-export const MARS_SCREENS: Readonly<Record<string, ScreenBox>> = {
-  'board-a': [0.105, 0.135, 0.79, 0.69],
-  'board-b': [0.115, 0.15, 0.77, 0.66],
-  'board-c': [0.14, 0.17, 0.72, 0.62],
-  'screen-frame': [0.095, 0.11, 0.81, 0.71],
-};
 const FRAME_KEYS = ['board-a', 'board-b', 'board-c'] as const;
 
 // ═══ the digest on a screen ════════════════════════════════════════════════════════════════════════════════════════
@@ -515,6 +505,20 @@ function shrink(img: HTMLImageElement | null, max: number): HTMLCanvasElement | 
   return c;
 }
 
+/** the lower `share` of a cut-out fading away (a tower's foot, a skyline's bottom: no hard edge on the city below) */
+function fadeFoot(c: HTMLCanvasElement | null, share: number): HTMLCanvasElement | null {
+  if (!c) return c;
+  const x = c.getContext('2d')!;
+  const g = x.createLinearGradient(0, c.height * (1 - share), 0, c.height);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,1)');
+  x.globalCompositeOperation = 'destination-out';
+  x.fillStyle = g;
+  x.fillRect(0, c.height * (1 - share), c.width, c.height * share);
+  x.globalCompositeOperation = 'source-over';
+  return c;
+}
+
 /** a strip mirrored side by side, so it repeats with no seam */
 function mirrorStrip(img: HTMLImageElement | null, maxH: number): HTMLCanvasElement | null {
   if (!img) return null;
@@ -674,14 +678,14 @@ function UfoChase({
       const nd = P.discs.length;
       A.sky = sky;
       A.skyWide = skyWide;
-      A.far = mirrorStrip(far, 480);
-      A.mid = mirrorStrip(mid, 560);
+      A.far = fadeFoot(mirrorStrip(far, 480), 0.35);
+      A.mid = fadeFoot(mirrorStrip(mid, 560), 0.4);
       A.haze = haze;
       A.arch = shrink(arch, 1200);
       A.ring = shrink(ring, 1200);
       A.bridge = shrink(bridge, 1200);
       A.rider = me;
-      A.towers = rest.slice(0, nt).map((t) => shrink(t, 900));
+      A.towers = rest.slice(0, nt).map((t) => fadeFoot(shrink(t, 900), 0.22));
       A.frames = rest.slice(nt, nt + nb).map((t) => shrink(t, 900));
       A.discs = rest.slice(nt + nb, nt + nb + nd).map((t) => shrink(t, 360));
       A.posters = films.map((f, i) => posterOf(f, rest[nt + nb + nd + i] ?? null, colourOf(f.person.id, f.work)));
@@ -1347,7 +1351,7 @@ function DriveIn({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 transition-[background] duration-1000" style={{ height: '55%', background: `radial-gradient(ellipse 60% 55% at 50% 15%, ${tint(fc, 0.3)} 0%, transparent 70%)` }} aria-hidden />
 
       {/* the floating screen */}
-      <div className="mdFloat absolute left-1/2" style={{ top: wide ? '9%' : '13%', width: frameW, transform: 'translateX(-50%)', zIndex: 2 }}>
+      <div className="mdFloat absolute left-1/2" style={{ top: wide ? '8%' : '13%', width: frameW, transform: 'translateX(-50%)', zIndex: 4 }}>
         <div className="relative w-full" style={{ aspectRatio: '1536 / 864' }}>
           <button
             type="button"
@@ -1377,7 +1381,7 @@ function DriveIn({
       </div>
 
       {/* the parked discs: everyone's riders, yours front and centre */}
-      <div className="pointer-events-none absolute inset-0" style={{ zIndex: 3 }}>
+      <div className="pointer-events-none absolute inset-0">
         {[...lot].reverse().map((p) => {
           const person = byId.get(p.id);
           const src = p.mine ? ownRider : marsRiderPicture(p.id, person?.works[0] ?? null);
@@ -1389,7 +1393,7 @@ function DriveIn({
               key={p.id}
               type="button"
               className="mdPark pointer-events-auto absolute"
-              style={{ left: `calc(${p.x * 100}% - ${size} / 2)`, top: `calc(${(0.5 + 0.47 * p.y) * 100}% - ${size} * 1.5)`, width: size, aspectRatio: '2 / 3', animationDelay: `${-(p.x * 7 + p.y * 3) % 5}s` }}
+              style={{ left: `calc(${p.x * 100}% - ${size} / 2)`, top: `calc(${(0.47 + 0.41 * p.y) * 100}% - ${size} * 1.5)`, width: size, aspectRatio: '2 / 3', animationDelay: `${-(p.x * 7 + p.y * 3) % 5}s`, zIndex: p.mine ? 6 : 3 }}
               onClick={() => {
                 const i = films.findIndex((x) => x.person.id === p.id);
                 if (i >= 0) show(i);
@@ -1404,7 +1408,7 @@ function DriveIn({
           );
         })}
       </div>
-      <img src={MARS_SHOW_PIC.deckFront} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-x-0 bottom-0 w-full" style={{ zIndex: 4 }} />
+      <img src={MARS_SHOW_PIC.deckFront} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-x-0 bottom-0 w-full object-cover object-top" style={{ zIndex: 5, maxHeight: '17vh' }} />
 
       {card && (
         <AnimeCutIn
@@ -1417,13 +1421,13 @@ function DriveIn({
           wordsKey={String(card.k)}
           wordsRef={wordsRef}
           zoom={ov}
-          style={{ top: wide ? 'calc(env(safe-area-inset-top) + 64px)' : 'auto', bottom: wide ? 'auto' : 'calc(env(safe-area-inset-bottom) + 86px)', left: 0, zIndex: 5 }}
+          style={{ bottom: 'calc(env(safe-area-inset-bottom) + 86px)', left: 0, zIndex: 7 }}
           testId="drive-card"
         />
       )}
 
       {/* the controls */}
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)', zIndex: 6 }}>
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)', zIndex: 8 }}>
         <div className="h-[3px] w-full max-w-[520px] overflow-hidden rounded-full bg-white/15">
           <div ref={barRef} className="h-full w-full origin-left" style={{ background: fc, transform: 'scaleX(0)' }} />
         </div>

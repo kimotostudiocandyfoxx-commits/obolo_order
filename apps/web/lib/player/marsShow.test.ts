@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { HomeWork } from '@obolo/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HomePerson } from '@/lib/planetTemplate/people';
@@ -7,7 +9,9 @@ import {
   BOARD_H,
   BOARD_W,
   CHASE,
+  MARS_SCREENS,
   MARS_SHOW_MODES,
+  TOWER_KINDS,
   barsFor,
   boardAhead,
   boardsIn,
@@ -94,6 +98,13 @@ describe('the films', () => {
   });
 });
 
+describe('the pictures', () => {
+  it('the frames\' screens are the ones measured when they were exported', () => {
+    const measured = JSON.parse(readFileSync(join(__dirname, '../../public/planets/mars-show/screens.json'), 'utf8'));
+    expect(MARS_SCREENS).toEqual(measured);
+  });
+});
+
 describe('UFOチェイス', () => {
   it('the walls hold the disc; it keeps flying ahead', () => {
     let f = { x: 0, y: 0, vx: 0, vy: 0, z: 0 };
@@ -122,7 +133,7 @@ describe('UFOチェイス', () => {
     const t1 = towersIn(10, 40);
     expect(towersIn(10, 40)).toEqual(t1);
     expect(t1.some((t) => t.side < 0) && t1.some((t) => t.side > 0)).toBe(true);
-    expect(t1.every((t) => t.z >= 10 && t.z < 40 && t.out > 0 && t.pic >= 0 && t.pic < 6)).toBe(true);
+    expect(t1.every((t) => t.z >= 10 && t.z < 40 && t.out > 0 && t.pic >= 0 && t.pic < TOWER_KINDS)).toBe(true);
   });
   it('billboards inside the canyon, the films in turn; spans keep clear of them', () => {
     const b = boardsIn(0, CHASE.boardGap * 5, 3);
