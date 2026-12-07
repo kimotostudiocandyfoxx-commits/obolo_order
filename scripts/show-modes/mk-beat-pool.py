@@ -42,5 +42,14 @@ for key, ts in tracks.items():
         out.append(f"  ace('{t['file']}', {t['bpm']}, '{root}', '{scale}', {t['downbeat']}, {t['loop'][0]}, {t['loop'][1]}),")
     out.append('];')
     out.append('')
+# pools with no tracks of their own yet: they borrow others' until their real beats come (client 2026-12-07)
+BORROWED = {'MARS': ('火星のショー（UFOチェイス）: the race and age-age tracks', ['race', 'ageage'])}
+for name, (why, keys) in BORROWED.items():
+    keys = [k for k in keys if k in tracks]
+    if not keys:
+        continue
+    out.append(f'/** {why}, until its own beats come */')
+    out.append(f'export const {name}_BEATS: readonly CypherBeat[] = [{", ".join("..." + NAMES[k] + "_BEATS" for k in keys)}];')
+    out.append('')
 open('apps/web/lib/player/beatPool.ts', 'w').write('\n'.join(out))
 print('ok', sum(len(v) for v in tracks.values()), 'beats')

@@ -63,3 +63,6 @@ export const JUPITER_PARTY_BEATS: readonly CypherBeat[] = [
   ace('jparty-2.mp3', 128.0, 'B', 'minor', 0.82, 8.32, 87.07),
   ace('jparty-3.mp3', 126.05, 'B', 'minor', 0.585, 8.201, 88.169),
 ];
+
+/** 火星のショー（UFOチェイス）: the race and age-age tracks, until its own beats come */
+export const MARS_BEATS: readonly CypherBeat[] = [...RACE_BEATS, ...AGEAGE_BEATS];
