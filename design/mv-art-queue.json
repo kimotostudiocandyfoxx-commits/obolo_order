@@ -70167,9 +70167,208 @@
         "design/mv-art/out/mikiemv/h/s1-d13-yui-pov-c.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Create a NEW wide 16:9 cinematic frame. Use the references for the classroom, uniforms and characters. Match the rich painterly rendering, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content). Wide shot from the front of the classroom: the WHOLE class frozen in comic shock at once - every student with wide eyes and open mouths, some leaning back, one dropping a pencil, Souta (messy black hair, red tie) and Yui (brown ponytail) among them; varied individual faces. Morning light, windows on the left wall. Make every background classmate a DIFFERENT individual: varied face shapes, eye shapes, hairstyles (short, long, bob, ponytail, buzz, wavy, bangs, glasses on some), varied heights and builds, varied natural expressions; no two extras with the same face. Keep the main characters exactly as they are. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters, numbers or writing anywhere. THIS IS AN EMPTY INSERT SHOT WITH ZERO PEOPLE: do not draw any person, face, hand, arm or silhouette, not even blurred in the background. No text, no letters, no logos."
+    },
+    {
+      "id": "mikiemv/hx/op9-c-field-r27a",
+      "model": "bytedance:seedream@5.0-pro",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/op-op9-c-field.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: fix ONLY the hands of the running schoolboys, especially the boy at the far left front: each hand is an anatomically correct relaxed running fist with a visible thumb and four fingers, normal size, attached naturally to the wrist. Keep everything else exactly as in the first image: same composition, characters, faces, clothes, background, lighting and painting style. The woman with round sunglasses keeps her gear exactly: her RIGHT forearm is a gunmetal gatling gauntlet, her LEFT forearm a chrome hook; her shoulders are relaxed and lowered. Her right lower leg is the big gunmetal drill."
+    },
+    {
+      "id": "mikiemv/hx/p1-01-door-i-r27a",
+      "model": "bytedance:seedream@5.0-pro",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-01-door-i.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d22c-backs.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: the desks are packed with no gaps. Rearrange the classroom into a correct Japanese classroom: separate single desks in straight columns facing the blackboard, with a clear empty walking aisle between EVERY column of desks (visible floor between columns, like the second image), about six columns and five rows, students seen from behind in navy blazers sitting at their desks. Keep the room exactly: windows on the left wall, green blackboard at the front, wooden lectern, the open wooden sliding door at the front right, warm morning light, same painting style."
+    },
+    {
+      "id": "mikiemv/hx/p1-06-yui-forced-r27a",
+      "model": "bytedance:seedream@5.0-pro",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-06-oishii-w.jpg",
+        "design/mv-art/out/mikiemv/h/p1-06-yui-forced.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: keep the scene exactly (the girl seated on the teal booth sofa behind the wooden cafe table, holding the pink-to-blue layered drink with both hands, window on the right), but change ONLY her facial expression to the one in the second image: an awkward forced smile, eyebrows tilted up, lips pressed, pretending to agree."
+    },
+    {
+      "id": "mikiemv/hx/p1-06-here-r27a",
+      "model": "bytedance:seedream@5.0-pro",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-06-here.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: fix ONLY her hands. She hugs a closed beige sketchbook against her chest; her fingers wrap around the outer side edges of the book; NO finger is on the top edge or between the pages; the top edge of the book is clean. Anatomically correct hands with five fingers. Keep everything else exactly as in the first image: same composition, characters, faces, clothes, background, lighting and painting style."
+    },
+    {
+      "id": "mikiemv/hx/p1-04-panic-r27a",
+      "model": "bytedance:seedream@5.0-pro",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s4-09-boy.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image into the next moment: the boy's smartphone has suddenly started playing a voice out loud. He panics, eyes wide, sweat drop on his temple, hunching over and covering the phone's speaker with both hands, cheeks flushed with embarrassment. Beside him the woman with round sunglasses turns her head slightly toward him, calm and deadpan. The classmates in the background start to look over at him. Keep everything else exactly as in the first image: same seats, characters, faces, clothes, background, lighting and painting style. The woman with round sunglasses keeps her gear exactly: her RIGHT forearm is a gunmetal gatling gauntlet, her LEFT forearm a chrome hook; her shoulders are relaxed and lowered."
+    },
+    {
+      "id": "mikiemv/hx/p1-04-whisper-r27a",
+      "model": "bytedance:seedream@5.0-pro",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-04-sigh.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d22c-backs.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 frame in the same lunchtime classroom as the first image (bento boxes on desks, windows on the right, lockers and cork board at the back): seen from the boy's seat, several classmates at nearby desks have turned around in their chairs to look toward the camera, whispering to each other behind their hands, some smirking, some raising eyebrows, one girl giggling. Desks in separate columns with walking aisles between them. Every classmate is a different individual in navy blazer uniform (boys red tie, girls red ribbon). Nobody wears sunglasses, nobody has any gear. Normal hands."
+    },
+    {
+      "id": "mikiemv/hx/op9-c-field-r27b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/op-op9-c-field.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: fix ONLY the hands of the running schoolboys, especially the boy at the far left front: each hand is an anatomically correct relaxed running fist with a visible thumb and four fingers, normal size, attached naturally to the wrist. Keep everything else exactly as in the first image: same composition, characters, faces, clothes, background, lighting and painting style. The woman with round sunglasses keeps her gear exactly: her RIGHT forearm is a gunmetal gatling gauntlet, her LEFT forearm a chrome hook; her shoulders are relaxed and lowered. Her right lower leg is the big gunmetal drill."
+    },
+    {
+      "id": "mikiemv/hx/p1-01-door-i-r27b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-01-door-i.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d22c-backs.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: the desks are packed with no gaps. Rearrange the classroom into a correct Japanese classroom: separate single desks in straight columns facing the blackboard, with a clear empty walking aisle between EVERY column of desks (visible floor between columns, like the second image), about six columns and five rows, students seen from behind in navy blazers sitting at their desks. Keep the room exactly: windows on the left wall, green blackboard at the front, wooden lectern, the open wooden sliding door at the front right, warm morning light, same painting style."
+    },
+    {
+      "id": "mikiemv/hx/p1-06-yui-forced-r27b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-06-oishii-w.jpg",
+        "design/mv-art/out/mikiemv/h/p1-06-yui-forced.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: keep the scene exactly (the girl seated on the teal booth sofa behind the wooden cafe table, holding the pink-to-blue layered drink with both hands, window on the right), but change ONLY her facial expression to the one in the second image: an awkward forced smile, eyebrows tilted up, lips pressed, pretending to agree."
+    },
+    {
+      "id": "mikiemv/hx/p1-06-here-r27b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-06-here.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: fix ONLY her hands. She hugs a closed beige sketchbook against her chest; her fingers wrap around the outer side edges of the book; NO finger is on the top edge or between the pages; the top edge of the book is clean. Anatomically correct hands with five fingers. Keep everything else exactly as in the first image: same composition, characters, faces, clothes, background, lighting and painting style."
+    },
+    {
+      "id": "mikiemv/hx/p1-04-panic-r27b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s4-09-boy.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image into the next moment: the boy's smartphone has suddenly started playing a voice out loud. He panics, eyes wide, sweat drop on his temple, hunching over and covering the phone's speaker with both hands, cheeks flushed with embarrassment. Beside him the woman with round sunglasses turns her head slightly toward him, calm and deadpan. The classmates in the background start to look over at him. Keep everything else exactly as in the first image: same seats, characters, faces, clothes, background, lighting and painting style. The woman with round sunglasses keeps her gear exactly: her RIGHT forearm is a gunmetal gatling gauntlet, her LEFT forearm a chrome hook; her shoulders are relaxed and lowered."
+    },
+    {
+      "id": "mikiemv/hx/p1-04-whisper-r27b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1920,
+        1080
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-04-sigh.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d22c-backs.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 frame in the same lunchtime classroom as the first image (bento boxes on desks, windows on the right, lockers and cork board at the back): seen from the boy's seat, several classmates at nearby desks have turned around in their chairs to look toward the camera, whispering to each other behind their hands, some smirking, some raising eyebrows, one girl giggling. Desks in separate columns with walking aisles between them. Every classmate is a different individual in navy blazer uniform (boys red tie, girls red ribbon). Nobody wears sunglasses, nobody has any gear. Normal hands."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/hx/op9-c-field-r27a",
+    "mikiemv/hx/p1-01-door-i-r27a",
+    "mikiemv/hx/p1-06-yui-forced-r27a",
+    "mikiemv/hx/p1-06-here-r27a",
+    "mikiemv/hx/p1-04-panic-r27a",
+    "mikiemv/hx/p1-04-whisper-r27a",
+    "mikiemv/hx/op9-c-field-r27b",
+    "mikiemv/hx/p1-01-door-i-r27b",
+    "mikiemv/hx/p1-06-yui-forced-r27b",
+    "mikiemv/hx/p1-06-here-r27b",
+    "mikiemv/hx/p1-04-panic-r27b",
+    "mikiemv/hx/p1-04-whisper-r27b"
+  ],
   "only": [
     "mikiemv/hx/"
   ]
