@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { kimorinName, kimorinStarOfMe } from '@/lib/story/kimorinStar';
 
 /** the faces of the story characters' threads */
-export const CHARACTER_AVATAR: Record<string, string> = { kimorin: '/story/avatars/kimorin.webp', mikie: '/onboarding/mikie.webp' };
+export const CHARACTER_AVATAR: Record<string, string> = { kimorin: '/story/avatars/kimorin.webp', mikie: '/onboarding/mikie.webp', misako: '/onboarding/misako.webp' };
 
 /** one row of the atelier's conversation list (components/atelier/threads.ts ThreadInfo, kept structurally the same) */
 export type DachiThreadInfo = { id: string; name: string; avatar?: string; unread?: number; /** R9: the full figure */ stand?: string; recent?: number; lastAt?: string | null };

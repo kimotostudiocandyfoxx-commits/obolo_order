@@ -1,6 +1,6 @@
 import { INVITER_WELCOME_TEXT, MIKIE_ORDER_LINE_ID, DACHI_TEXT_MAX, SendDachiMessageBody as SendBody, KIMORIN_PER_WAIT, KIMORIN_WAIT_LINES, kimorinDue, kimorinSchedule, MIKIE_WELCOME, type SendDachiMessageBody } from '@obolo/shared';
 import { describe, expect, it } from 'vitest';
-import { DachiVoiceService, mikieOrderRow, mikieThreadShown, reachable, welcomeRow } from './dachi-voice.service';
+import { DachiVoiceService, mikieOrderRow, mikieThreadShown, misakoThreadShown, reachable, welcomeRow } from './dachi-voice.service';
 
 /** the API error's code ({ error: { code } }) */
 const code = (e: unknown) => ((e as { getResponse?: () => { error?: { code?: string } } }).getResponse?.().error?.code ?? null);
@@ -486,5 +486,14 @@ describe("Bluena's 📎: a file into a ダチ talk", () => {
     const m = await w.s.send(A, 'kimorin', file(A), { reply: true });
     expect(m.kind).toBe('file');
     expect(said.some((t) => t.includes('写真「umi.jpg」'))).toBe(true);
+  });
+});
+
+describe('MISAKO⭐︎ becomes a ダチ at the eclipse (M-R417)', () => {
+  it('her thread shows after f_misako_dachi, or for members who passed the eclipse before (f_mikie_reveal)', () => {
+    expect(misakoThreadShown({ f_misako_dachi: 'true' })).toBe(true);
+    expect(misakoThreadShown({ f_mikie_reveal: 'true' })).toBe(true);
+    expect(misakoThreadShown({})).toBe(false);
+    expect(misakoThreadShown(null)).toBe(false);
   });
 });

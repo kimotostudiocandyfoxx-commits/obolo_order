@@ -35,9 +35,9 @@ export const DACHI_SEND_PER_HOUR = 30;
 export const DACHI_SEND_PER_DAY = 1000;
 
 /** The story characters who have a thread (no account behind them) */
-export const DACHI_CHARACTERS = ['kimorin', 'mikie'] as const;
+export const DACHI_CHARACTERS = ['kimorin', 'mikie', 'misako'] as const;
 export type DachiCharacter = (typeof DACHI_CHARACTERS)[number];
-export const DACHI_CHARACTER_NAMES: Record<DachiCharacter, string> = { kimorin: 'KIMORIN⭐︎', mikie: 'MIKIE⭐︎DRILL' };
+export const DACHI_CHARACTER_NAMES: Record<DachiCharacter, string> = { kimorin: 'KIMORIN⭐︎', mikie: 'MIKIE⭐︎DRILL', misako: 'MISAKO⭐︎' };
 
 /** A line a character says in a thread. `voice` = the generated voice file under the web app (null until made). */
 export interface DachiLine {

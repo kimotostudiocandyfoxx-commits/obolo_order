@@ -42,9 +42,6 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   // client 2026-12-02: the Moon plaza after the first chat
   no('あれは、、、{name}を招待した、{inviter}だ。'), // 「招待した」 without whom does not stand
   yes('{name}、、、手紙をもらったお返しに、一言、送ってみよう。', '手紙をもらったお返しに、一言、送ってみよう。'),
-  // the eggs grew (SYS-S003)
-  yes('、、、{name}。たまごが、育った。', 'たまごが、育った。'),
-  no('、、、最後のたまごは、、、{name}の言葉で、かえる。'), // 「、、、言葉で、かえる。」: whose words is lost
   // day 3 (D04-S002, D04-S002b)
   // M-R360 addendum: the mana explanation and Obolo Neo (the only place the name is said)
   yes('{name}たちは、まだ、体からマナを生成できない。', 'まだ、体からマナを生成できない。'), // M-R385: the rest of the line cut
@@ -55,15 +52,12 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   no('、、、飛ばしたアートを見たくなったら、いつでも木星に行け。{name}の木も、もう、生えている。'), // 「木も」 alone loses whose
   yes('、、、{name}が作った物も、もう、入っている。', '、、、作った物も、もう、入っている。'),
   no('、、、飛ばした曲を聴きたくなったら、いつでも水星に行け。{name}の島も、もう、浮かんでいる。'), // 「島も」 alone loses whose
-  // day 11 (D08-S002 … D08-S007) — 「、、、消えない。…」 also in SYS-S002 (Obolo Order early, from the settings)
-  yes('、、、消えない。{name}たちは、もう、住人だ。作ったものも、届けたものも、そのままだ。', '消えない。もう、住人だ。作ったものも、届けたものも、そのままだ。'),
+  // day 11 (D08-S002 … D08-S007) (Obolo Order early, from the settings)
   no('、、、決めるのは、{name}だ。'),
   yes('、、、{name}。1日目、宇宙に行きたいか、\n聞いたな。', '、、、1日目、宇宙に行きたいか、\n聞いたな。'), // M-R403
   yes('、、、{name}は、もう、八つの星を、渡ってきた。', 'もう、八つの星を、渡ってきた。'),
   // Obolo Order early, from the settings (SYS-S002; M-R360: OBOLON says what MONBAN said on Bluena's screen)
-  yes('、、、{name}。旅の途中で、Obolo Orderに、なりたいのか。', '旅の途中で、Obolo Orderに、なりたいのか。'),
-  yes('、、、Obolo Orderになると、{name}の体から、マナが湧くようになる。毎月、また、作れる。', '、、、Obolo Orderになると、体から、マナが湧くようになる。毎月、また、作れる。'), // M-R403
-  yes('、、、決めるのは、{name}だ。11日目まで、待っても、いい。', '11日目まで、待っても、いい。'),
+  yes('、、、そうだ。Obolo Orderになると、毎月、{name}の体から、マナが湧く。{bati}と、ずっと、作れる。', '、、、そうだ。Obolo Orderになると、毎月、体から、マナが湧く。'), // M-R416: the short SYS-S002
   // the invitation (SYS-S004)
   no('、、、{name}のマナジェムも、、、誰かが、贈ったものだ。'), // 「マナジェムも、、、」: whose gem is lost
   // after the journey (M-END-S001)

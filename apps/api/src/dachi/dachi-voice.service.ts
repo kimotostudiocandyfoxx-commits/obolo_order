@@ -104,6 +104,15 @@ export function mikieOrderRow(userId: string, at: Date): NewRow {
  * there once the member has ダチ at all (`dachi`: dachiAt, set at that plaza), even before anything is in it. Her welcome
  * still comes with the Order (M-R342). An Obolo Order, or an account of before that wrote to her, keep it as before.
  */
+/**
+ * M-R417 (client 2026-12-08): MISAKO⭐︎ becomes a ダチ at the eclipse (D08-S011, f_misako_dachi). Members who passed the
+ * eclipse before that scene existed have f_mikie_reveal (set in the same scene), so they see her thread too.
+ */
+export function misakoThreadShown(flags: Record<string, unknown> | null | undefined): boolean {
+  const f = flags ?? {};
+  return f.f_misako_dachi === 'true' || f.f_mikie_reveal === 'true';
+}
+
 export function mikieThreadShown(o: { ordered: boolean; wroteToHer: boolean; dachi?: boolean }): boolean {
   return !!o.dachi || o.ordered || o.wroteToHer;
 }
@@ -144,7 +153,7 @@ export class DachiVoiceService {
 
   protected async journey(userId: string) {
     const [u] = await this.db.read
-      .select({ journeyDay: users.journeyDay, journeyCompletedAt: users.journeyCompletedAt, dachiAt: users.dachiAt, displayName: users.displayName, nameReading: users.nameReading, orderedAt: users.orderedAt })
+      .select({ journeyDay: users.journeyDay, journeyCompletedAt: users.journeyCompletedAt, dachiAt: users.dachiAt, displayName: users.displayName, nameReading: users.nameReading, orderedAt: users.orderedAt, flags: users.onboardingJson })
       .from(users)
       .where(eq(users.id, userId));
     return u ?? null;
@@ -294,6 +303,7 @@ export class DachiVoiceService {
     if (inviter) out.push(view(inviter.id, 'dachi', inviter.displayName, inviter.pic));
     // M-R407: hers from day 2 (the member has ダチ: dachiAt), even while nothing is in it yet
     if (mikieThreadShown({ ordered: !!u.orderedAt, wroteToHer: recent.some((r) => r.senderId === userId && r.character === 'mikie'), dachi: !!u.dachiAt })) out.push(view('mikie', 'mikie', DACHI_CHARACTER_NAMES.mikie, null));
+    if (misakoThreadShown(u.flags as Record<string, unknown> | null)) out.push(view('misako', 'misako', DACHI_CHARACTER_NAMES.misako, null));
     out.push(view('kimorin', 'kimorin', DACHI_CHARACTER_NAMES.kimorin, null));
     const others = friends.filter((f) => f !== inviter).map((f) => view(f.id, 'dachi', f.displayName, f.pic));
     // R9: ranked by the last 7 days' messages (ties: the most recent), for the Moon temple's great hall and plain
@@ -324,6 +334,11 @@ export class DachiVoiceService {
       if (thread === 'kimorin') return;
       const u = await this.journey(userId);
       if (!u?.dachiAt) throw apiError(HttpStatus.FORBIDDEN, 'NOT_DACHI', 'Not yet');
+      // M-R417: MISAKO⭐︎'s, once she became a ダチ at the eclipse
+      if (thread === 'misako') {
+        if (!misakoThreadShown(u.flags as Record<string, unknown> | null)) throw apiError(HttpStatus.FORBIDDEN, 'NOT_DACHI', 'Not yet');
+        return;
+      }
       // M-R407: MIKIE⭐︎DRILL is a ダチ from day 2 (dachiAt is set at the Moon plaza, checked just above)
       if (!mikieThreadShown({ ordered: !!u.orderedAt, wroteToHer: (await this.mikieThread(userId)).mine, dachi: !!u.dachiAt })) throw apiError(HttpStatus.FORBIDDEN, 'NOT_DACHI', 'Not yet');
       return;

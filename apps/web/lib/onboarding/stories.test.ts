@@ -10,7 +10,6 @@ import { DEFAULT_SKIP_LABEL, PREVIEW_ONLY, STORIES, STORIES_NEW_HOMES } from './
 import { MAKE_TOLD } from './workshop';
 import { DAY3_BEFORE } from './day3';
 import { DAY7_BEFORE_MR403 } from './day7';
-import { TIME_UP_WORDS } from '@/components/onboarding/StoryExtras';
 
 const all = { ...STORIES, ...PREVIEW_ONLY };
 const kinds = (steps: Step[]) => steps.map((s) => s.t);
@@ -390,11 +389,8 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
     expect(clocks[1].i).toBeLessThan(t.indexOf('atelier'));
     // D04-S005c on the workshop's wall (Bluena's screen with Saturn), then the Moon plaza (D04-S007)
     expect(steps.slice(scene('D04-S005c'), scene('D04-S007')).some((s) => s.t === 'screen' && s.open && !!s.image)).toBe(true)
-    // ⑥ (31e9f357): the 88 minutes' screen on day 3 and the one after the 88 minutes both say the day's new work waits
-    const rule = '月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日';
-    expect(steps.some((s) => s.t === 'notice' && s.text.endsWith(rule))).toBe(true);
-    // M-R401 review: the words after the 88 minutes no longer mention the workshop or Bluena
-    expect(TIME_UP_WORDS.some((w) => w.includes('工房') || w.includes('Bluena'))).toBe(false);
+    // M-R419 (client 2026-12-08): the 88-minute limit is gone — no notice of it on day 3 any more
+    expect(steps.some((s) => s.t === 'notice' && /88分/.test(s.text))).toBe(false);
     expect(steps.filter((s) => s.t === 'set' && s.key === 'f_send_scope_d04').map((s) => s.t === 'set' && s.value)).toEqual(['planet', 'dachi', 'mine']);
     // D04-S007: the inviter's 「やぁ！」 (text only), the telop, then the dachi talk — the オボロカード unlock point
     const dv = t.indexOf('dachivoice');
