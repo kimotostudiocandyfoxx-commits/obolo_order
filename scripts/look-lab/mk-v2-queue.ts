@@ -29,14 +29,14 @@ const [w, h] = LOOK_GACHA_SIZE;
 const add = (id: string, ja: string, prompt: string, person: P) =>
   items.push({ id, ja, model: LOOK_GACHA_MODEL, w, h, size: [w, h], always: false, refs: [`design/style-samples/human/ref-${person}.jpg`], prompt });
 
-function v2Set(person: P, combo: C, likeness: LookLikeness = 'just', only?: string[]) {
+function v2Set(person: P, combo: C, likeness: LookLikeness = 'just', only?: string[], round?: 'fix') {
   const [colour, planet] = COMBOS[combo];
   const p = PEOPLE[person];
   const lean = leanOf(undefined, p.guess);
   gachaV2ArchetypesOf(planet).forEach((a, i) => {
     if (only && !only.some((o) => a.id.endsWith(o))) return;
     const { prompt } = lookGachaPromptV2({ archetype: a.id, colour, photo: true, lean, caption: p.caption, likeness, variant: i });
-    const tag = likeness === 'just' ? '' : `-${likeness}`;
+    const tag = round ? `-${round}` : likeness === 'just' ? '' : `-${likeness}`;
     add(`v2-${person}-${combo}${tag}-${String(i + 1).padStart(2, '0')}`, `v2 ${p.ja} ${colour}/${planet} ${a.ja}${tag}`, prompt, person);
   });
 }
@@ -62,6 +62,9 @@ v1Set('e', 'c4');
 // 似せ度: one person, four designs at ふんわり and そっくり (ちょうど is in her v2 set)
 v2Set('c', 'c3', 'soft', ['agent', 'idol', 'beast', 'scholar']);
 v2Set('c', 'c3', 'close', ['agent', 'idol', 'beast', 'scholar']);
+// review round 2: the weakest set (blue on Neptune read as one colour) again, after the palette fix (no navy base under
+// a blue key; the planet theme in shapes, not extra colour). Earlier items keep their painted pictures (paint.mjs skips them).
+v2Set('b', 'c2', 'just', undefined, 'fix');
 
 writeFileSync(
   'design/look-v2-samples-queue.json',

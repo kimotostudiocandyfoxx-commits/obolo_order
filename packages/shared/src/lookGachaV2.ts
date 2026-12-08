@@ -239,10 +239,13 @@ export function gachaPaletteOf(colourId: string, keyOn: string, variant: number,
   // white and black keys get a contrasting base
   if (s < 0.12 && l > 0.85) base = ['charcoal grey', 'deep navy', 'camel', 'black'][k];
   if (s < 0.12 && l < 0.2) base = ['ivory', 'stone grey', 'camel', 'off-white'][k];
+  // a blue key on a navy base reads as one colour (sample review 2026-12-08): blue keys get a warm sand instead
+  if (s >= 0.12 && h >= 200 && h < 260 && base === 'deep navy') base = 'warm sand';
   const second = secondFor(h, s);
   const metal = warm || (s < 0.12 && l < 0.2) ? 'gold' : 'silver';
   const line =
     `Colour design (a stylist's palette, NEVER head-to-toe one colour): the KEY colour ${c.words} (${c.hex}) on ${keyOn}, covering about a third of the outfit; ` +
-    `a ${base} base for the rest; ${second} as a small second colour; ${metal} hardware and trims; mixed materials and textures.`;
+    `a ${base} base for the rest; ${second} as a small but clearly visible second colour; ${metal} hardware and trims; mixed materials and textures. ` +
+    `The planet theme shows in shapes, trims and materials, never as extra colour.`;
   return { key: c.words, base, second, metal, line };
 }
