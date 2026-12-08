@@ -1,3 +1,4 @@
+import zlib from 'node:zlib';
 // Every Gemini service on Runware (client 2026-12-08: Google AI Studio's prepaid credit ran out). One tiny call per
 // kind the app now sends to Runware: text on each Gemini tier (Flash-Lite, Flash, Pro), JSON with a schema, a picture
 // in, a YouTube link in, a search, Gemini's image model (Nano Banana, with a reference picture) and Gemini TTS.
@@ -42,11 +43,34 @@ async function task(t) {
 }
 
 const SYSTEM = 'あなたは「バティ」。日本語で1文だけ。';
-const pic = Buffer.from(await (await fetch('https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/280px-PNG_transparency_demonstration_1.png')).arrayBuffer()).toString('base64');
+// a real picture made here (a 256×256 PNG: a red circle on blue), so the test does not depend on another site
+function png(w, h, px) {
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++) { raw[y * (w * 3 + 1)] = 0; for (let x = 0; x < w; x++) { const [r, g, b] = px(x, y); const o = y * (w * 3 + 1) + 1 + x * 3; raw[o] = r; raw[o + 1] = g; raw[o + 2] = b; } }
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+const pic = png(256, 256, (x, y) => ((x - 128) ** 2 + (y - 128) ** 2 < 70 ** 2 ? [220, 30, 40] : [40, 80, 200])).toString('base64');
 
 for (const model of ['google:gemini@3.5-flash-lite', 'google:gemini@3.8-flash', 'google:gemini@3.1-pro']) {
   await timed(`text ${model}`, () => chat({ model, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: '火星ってどんな星？' }], max_tokens: 200 }));
 }
+for (const effort of ['none', 'low']) {
+  await timed(`text 3.8-flash reasoning_effort=${effort}`, () => chat({ model: 'google:gemini@3.8-flash', reasoning_effort: effort, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: '火星ってどんな星？' }], max_tokens: 200 }));
+}
+await timed('text 3.1-pro reasoning_effort=low max 2000', () => chat({ model: 'google:gemini@3.1-pro', reasoning_effort: 'low', messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: '火星ってどんな星？' }], max_tokens: 2000 }));
+await timed('json+schema 3.8-flash reasoning none', () =>
+  chat({
+    model: 'google:gemini@3.8-flash',
+    reasoning_effort: 'none',
+    messages: [{ role: 'system', content: 'Reply with JSON only, matching this schema (Gemini schema notation):\n{"type":"OBJECT","properties":{"title":{"type":"STRING"},"lines":{"type":"ARRAY","items":{"type":"STRING"}}},"required":["title","lines"]}' }, { role: 'user', content: '夜のドライブの短い歌詞を2行' }],
+    response_format: { type: 'json_object' },
+    max_tokens: 400,
+  }),
+);
 await timed('json+schema (lyrics-like) 3.8-flash', () =>
   chat({
     model: 'google:gemini@3.8-flash',
@@ -63,6 +87,9 @@ await timed('picture in, flash-lite', () =>
 );
 await timed('youtube in (compass) 3.8-flash', () =>
   chat({ model: 'google:gemini@3.8-flash', messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' } }, { type: 'text', text: 'Genre and mood of this song in 5 words.' }] }], max_tokens: 120 }),
+);
+await timed('youtube in 3.8-flash reasoning none', () =>
+  chat({ model: 'google:gemini@3.8-flash', reasoning_effort: 'none', messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' } }, { type: 'text', text: 'Genre and mood of this song in 5 words.' }] }], max_tokens: 120 }),
 );
 await timed('search 3.8-flash', () => chat({ model: 'google:gemini@3.8-flash', messages: [{ role: 'user', content: '今日の東京の天気は？一文で' }], web_search_options: {}, max_tokens: 200 }));
 
