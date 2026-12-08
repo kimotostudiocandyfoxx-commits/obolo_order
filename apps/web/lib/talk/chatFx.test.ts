@@ -66,12 +66,13 @@ describe('chat 演出 / ギャグ rules', () => {
     expect(fxPlan(long, ctx({ show: 'calm' })).drama).toBe(false);
   });
 
-  it('the settings: ふつう/ふつう by default, a chat’s own over the global, a group a step lighter, reduced motion caps 演出', () => {
-    expect(fxSettingsOf(null, null)).toEqual({ gag: 'normal', show: 'normal' });
-    expect(fxSettingsOf(null, null, { group: true })).toEqual({ gag: 'calm', show: 'calm' });
-    expect(fxSettingsOf('{"gag":"strong"}', '{"show":"strong"}')).toEqual({ gag: 'strong', show: 'strong' });
+  it('the settings: つよめ/つよめ by default (client 2026-12-09, groups too), a chosen one stays, a chat’s own over the global, reduced motion caps 演出', () => {
+    expect(fxSettingsOf(null, null)).toEqual({ gag: 'strong', show: 'strong' });
+    expect(fxSettingsOf(null, null, { group: true })).toEqual({ gag: 'strong', show: 'strong' });
+    expect(fxSettingsOf(null, '{"gag":"calm","show":"normal"}')).toEqual({ gag: 'calm', show: 'normal' });
+    expect(fxSettingsOf('{"gag":"normal"}', '{"show":"calm"}')).toEqual({ gag: 'normal', show: 'calm' });
     expect(fxSettingsOf(null, '{"show":"strong"}', { reduced: true }).show).toBe('calm');
-    expect(fxSettingsOf('nope', '{"gag":"bogus"}')).toEqual({ gag: 'normal', show: 'normal' });
+    expect(fxSettingsOf('nope', '{"gag":"bogus"}')).toEqual({ gag: 'strong', show: 'strong' });
   });
 
   it('{bati} changes them by voice', () => {

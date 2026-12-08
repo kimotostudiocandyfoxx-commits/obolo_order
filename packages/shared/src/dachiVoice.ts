@@ -6,6 +6,7 @@ import type { ClipFile } from './clip';
 import { VOICE_SOUNDS, type VoiceSound } from './voiceSound';
 import type { CuteVoiceMiss } from './cuteVoice';
 import type { VoiceCleanInfo, VoiceVersion } from './voiceVersion';
+import { MiniVoiceSpec } from './miniVoice';
 
 /**
  * ダチの声のメッセージ (client decision M-R212). After {name} becomes dachi with {inviter} on Saturn (day 3,
@@ -284,6 +285,11 @@ export interface DachiMessageView {
   face?: TalkFace | null;
   /** M-R238: the words' expressions, sentence by sentence (a character's line, a message with words) */
   faces?: TalkBeat[];
+  /**
+   * client 2026-12-09 (miniVoice.ts): the words were spoken — sounded on each phone in the sender's mini voice (no
+   * recording; `kind` stays 'text', so an older page shows the words)
+   */
+  mini?: MiniVoiceSpec | null;
   /** M-R239: heard already (yours always are): opening the thread plays the last heard one and every unheard one */
   read?: boolean;
   createdAt: string;
@@ -330,6 +336,8 @@ export const SendDachiMessageBody = z.union([
     soft: z.boolean().optional(),
     drop: z.string().uuid().optional(),
     stage: SendStage,
+    // client 2026-12-09 (miniVoice.ts): the words were spoken — each phone sounds them in the sender's mini voice
+    mini: MiniVoiceSpec.optional(),
   }),
   // M-R360 〔Bluenaから送る〕: someone else's work kept in Bluena (the server builds its card and checks who may see it)
   z.object({ kept: KeptWorkRef, face: SendFace }),
@@ -387,11 +395,11 @@ export function liveWordsOf(raw: unknown): string {
   return [...raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, DACHI_LIVE_WORDS_MAX).join('');
 }
 /**
- * Whether a voice message still sends the recording (today: yes). The "mini voice" being evaluated (2026-12-09) would
- * send the words only — then no recorder runs while speaking, and iPhone / iPad can use their free recogniser alone
- * (apps/web lib/mic/liveWords.ts liveWordsPlan). A seam only: flipping it is not enough to ship the mini voice.
+ * Whether an ordinary voice message sends the recording. No since the client chose the mini voice (2026-12-09,
+ * miniVoice.ts): only the words go, with the sender's voice spec — no recorder runs while speaking, so iPhone / iPad
+ * use their free recogniser too (apps/web lib/mic/liveWords.ts liveWordsPlan) and nothing is paid for the words.
  */
-export const DACHI_VOICE_SENDS_RECORDING = true;
+export const DACHI_VOICE_SENDS_RECORDING = false;
 /** POST /dachi/voice/preview (〔▶ きいてみる〕): the 「そのまま」 draft with the sound chosen now ('none': the voice alone) */
 export const VoicePreviewBody = z.object({ mediaId: z.string().uuid(), sound: z.enum(VOICE_SOUNDS), soft: z.boolean().optional() });
 export type VoicePreviewBody = z.infer<typeof VoicePreviewBody>;

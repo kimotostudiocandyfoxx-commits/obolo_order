@@ -14,7 +14,7 @@
  *  ギャグ (gag) — the comic side: manga symbols (a sweat drop, an anger mark, shock lines), ガーン / ずこー words, a
  *    bouncy SFX, the comic cut-in variant. ひかえめ: only a line that is itself a gag (ガーン, ずこー); ふつう: the comic
  *    moods; つよめ: laughter and surprise too, and the cut-in turns comic.
- *  Defaults ふつう / ふつう; reduced motion caps 演出 at ひかえめ; a group starts a step lighter.
+ *  Defaults つよめ / つよめ (client 2026-12-09, groups too); reduced motion caps 演出 at ひかえめ.
  */
 
 import { DACHI_STAGES_PER_DAY } from '@obolo/shared';
@@ -23,7 +23,12 @@ export type FxLevel = 'strong' | 'normal' | 'calm';
 export const FX_LEVELS: readonly FxLevel[] = ['strong', 'normal', 'calm'];
 export const FX_LEVEL_LABEL: Record<FxLevel, string> = { strong: 'つよめ', normal: 'ふつう', calm: 'ひかえめ' };
 export type FxSettings = { gag: FxLevel; show: FxLevel };
-export const FX_DEFAULT: FxSettings = { gag: 'normal', show: 'normal' };
+/**
+ * client 2026-12-09: つよめ / つよめ for everyone (new and existing members) unless they chose otherwise — a chosen
+ * setting is the only thing ever saved, so it stays. Groups too (the step lighter for groups is gone: the lyric words
+ * sit by each speaker there). A one-time hint says it can be quieter (FxQuietHint).
+ */
+export const FX_DEFAULT: FxSettings = { gag: 'strong', show: 'strong' };
 /** localStorage: the global default, and each chat's own */
 export const FX_KEY = 'obolo.chatFx';
 export const fxChatKey = (chat: string) => `${FX_KEY}.${chat}`;
@@ -237,8 +242,7 @@ export function fxSettingsOf(own: string | null | undefined, global: string | nu
     }
   };
   const g = { ...FX_DEFAULT, ...parse(global) };
-  const base = opts.group ? { gag: step(g.gag, 1), show: step(g.show, 1) } : g;
-  const out = { ...base, ...parse(own) };
+  const out = { ...g, ...parse(own) };
   return opts.reduced ? { ...out, show: 'calm' } : out;
 }
 

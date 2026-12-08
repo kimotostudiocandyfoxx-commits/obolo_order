@@ -2201,6 +2201,478 @@
   {
    "name": "tako-sister-talk",
    "src": "apps/web/public/onboarding/s/takoyaki-sister-x-talk.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-bedhair--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-bedhair--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-bedhair--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-bedhair--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-bigkey--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-bigkey--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-bigkey--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-bigkey--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-books--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-books--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-books--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-books--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-crystal--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-crystal--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-crystal--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-crystal--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-futoncape--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-futoncape--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-futoncape--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-futoncape--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-gamer--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-gamer--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-gamer--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-gamer--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-goldcone--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-goldcone--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-goldcone--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-goldcone--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-initiate--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-initiate--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-initiate--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-initiate--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-merchant--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-merchant--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-merchant--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-merchant--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-priestess--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-priestess--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-priestess--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-priestess--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-sneeze--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-sneeze--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-sneeze--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-sneeze--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-tea--c-white",
+   "src": "design/cast/look-v1plus/earth-p-f-tea--c-white.jpg"
+  },
+  {
+   "name": "v1p-earth-p-f-tea--e-green",
+   "src": "design/cast/look-v1plus/earth-p-f-tea--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-bedhair--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-bedhair--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-bedhair--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-bedhair--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-bigkey--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-bigkey--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-bigkey--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-bigkey--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-bonsai--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-bonsai--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-bonsai--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-bonsai--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-gamer--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-gamer--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-gamer--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-gamer--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-gatekeeper--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-gatekeeper--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-gatekeeper--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-gatekeeper--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-homebody--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-homebody--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-homebody--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-homebody--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-initiate--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-initiate--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-initiate--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-initiate--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-merchant--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-merchant--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-merchant--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-merchant--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-onigiri--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-onigiri--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-onigiri--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-onigiri--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-pocketwatch--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-pocketwatch--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-pocketwatch--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-pocketwatch--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-priest--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-priest--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-priest--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-priest--e-green.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-sunrays--b-blue",
+   "src": "design/cast/look-v1plus/earth-p-m-sunrays--b-blue.jpg"
+  },
+  {
+   "name": "v1p-earth-p-m-sunrays--e-green",
+   "src": "design/cast/look-v1plus/earth-p-m-sunrays--e-green.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-belting--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-belting--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-belting--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-belting--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-bubblegum--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-bubblegum--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-bubblegum--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-bubblegum--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-cassette--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-cassette--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-cassette--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-cassette--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-keytar--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-keytar--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-keytar--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-keytar--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-littledemon--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-littledemon--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-littledemon--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-littledemon--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-penlight--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-penlight--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-penlight--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-penlight--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-ringphones--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-ringphones--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-ringphones--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-ringphones--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-ringskirt--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-ringskirt--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-ringskirt--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-ringskirt--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-roller--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-roller--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-roller--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-roller--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-sequinjacket--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-sequinjacket--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-sequinjacket--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-sequinjacket--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-sleepy--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-sleepy--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-sleepy--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-sleepy--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-tambourine--c-pink",
+   "src": "design/cast/look-v1plus/saturn-p-f-tambourine--c-pink.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-f-tambourine--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-f-tambourine--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-bigphones--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-bigphones--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-bigphones--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-bigphones--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-bouncer--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-bouncer--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-bouncer--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-bouncer--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-cassette--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-cassette--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-cassette--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-cassette--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-firsttrain--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-firsttrain--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-firsttrain--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-firsttrain--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-maou--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-maou--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-maou--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-maou--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-medallion--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-medallion--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-medallion--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-medallion--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-producer--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-producer--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-producer--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-producer--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-ringfreeze--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-ringfreeze--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-ringfreeze--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-ringfreeze--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-roller--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-roller--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-roller--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-roller--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-sax--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-sax--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-sax--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-sax--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-sequin--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-sequin--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-sequin--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-sequin--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-vinylcoat--b-red",
+   "src": "design/cast/look-v1plus/saturn-p-m-vinylcoat--b-red.jpg"
+  },
+  {
+   "name": "v1p-saturn-p-m-vinylcoat--e-yellow",
+   "src": "design/cast/look-v1plus/saturn-p-m-vinylcoat--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-f-initiate--c-white",
+   "src": "design/cast/look-v1plus/r2-earth-p-f-initiate--c-white.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-f-initiate--e-green",
+   "src": "design/cast/look-v1plus/r2-earth-p-f-initiate--e-green.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-f-tea--c-white",
+   "src": "design/cast/look-v1plus/r2-earth-p-f-tea--c-white.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-f-tea--e-green",
+   "src": "design/cast/look-v1plus/r2-earth-p-f-tea--e-green.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-m-bedhair--b-blue",
+   "src": "design/cast/look-v1plus/r2-earth-p-m-bedhair--b-blue.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-m-bedhair--e-green",
+   "src": "design/cast/look-v1plus/r2-earth-p-m-bedhair--e-green.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-m-gatekeeper--b-blue",
+   "src": "design/cast/look-v1plus/r2-earth-p-m-gatekeeper--b-blue.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-m-gatekeeper--e-green",
+   "src": "design/cast/look-v1plus/r2-earth-p-m-gatekeeper--e-green.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-m-homebody--b-blue",
+   "src": "design/cast/look-v1plus/r2-earth-p-m-homebody--b-blue.jpg"
+  },
+  {
+   "name": "v1p-r2-earth-p-m-homebody--e-green",
+   "src": "design/cast/look-v1plus/r2-earth-p-m-homebody--e-green.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-f-penlight--c-pink",
+   "src": "design/cast/look-v1plus/r2-saturn-p-f-penlight--c-pink.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-f-penlight--e-yellow",
+   "src": "design/cast/look-v1plus/r2-saturn-p-f-penlight--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-f-ringphones--c-pink",
+   "src": "design/cast/look-v1plus/r2-saturn-p-f-ringphones--c-pink.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-f-ringphones--e-yellow",
+   "src": "design/cast/look-v1plus/r2-saturn-p-f-ringphones--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-m-bigphones--b-red",
+   "src": "design/cast/look-v1plus/r2-saturn-p-m-bigphones--b-red.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-m-bigphones--e-yellow",
+   "src": "design/cast/look-v1plus/r2-saturn-p-m-bigphones--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-m-firsttrain--b-red",
+   "src": "design/cast/look-v1plus/r2-saturn-p-m-firsttrain--b-red.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-m-firsttrain--e-yellow",
+   "src": "design/cast/look-v1plus/r2-saturn-p-m-firsttrain--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-m-sax--b-red",
+   "src": "design/cast/look-v1plus/r2-saturn-p-m-sax--b-red.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-m-sax--e-yellow",
+   "src": "design/cast/look-v1plus/r2-saturn-p-m-sax--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-m-sequin--b-red",
+   "src": "design/cast/look-v1plus/r2-saturn-p-m-sequin--b-red.jpg"
+  },
+  {
+   "name": "v1p-r2-saturn-p-m-sequin--e-yellow",
+   "src": "design/cast/look-v1plus/r2-saturn-p-m-sequin--e-yellow.jpg"
   }
  ]
 }

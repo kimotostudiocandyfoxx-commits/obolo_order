@@ -6,6 +6,7 @@ import { pickVariant, type Variant } from '@/lib/talk/variety';
 import type { ChatMood } from '@/lib/talk/chatFx';
 import { sfxGain } from '@/lib/sfxVolume';
 import { usePartner } from '@/lib/partner';
+import { MiniVoiceSettings } from './MiniVoiceSettings';
 import { FX_CHANGED, FX_LEVEL_LABEL, FX_LEVELS, MOOD_COLOUR, MOOD_SHOUT, fullPlan, fxPlan, readFxSettings, saveFxSettings, type FxLevel, type FxMessage, type FxPlan, type FxSettings } from '@/lib/talk/chatFx';
 
 /**
@@ -284,6 +285,45 @@ const FX_CSS = `
 @keyframes dfx-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes dfx-punch{0%{transform:translateX(-50%) scale(1)}30%{transform:translateX(-50%) scale(1.04)}36%{transform:translateX(-50%) scale(1.16)}100%{transform:translateX(-50%) scale(1.2)}}
 `;
+
+/**
+ * client 2026-12-09: the talk's settings as a sheet — ギャグ / 演出 and your mini voice — opened through {bati}
+ * (「ミニ声をえらぶ」) or the one-time quiet hint (the talk keeps no buttons of its own)
+ */
+export function ChatSettingsSheet({ chat, settings, onClose }: { chat: string; settings: FxSettings; onClose: () => void }) {
+  const row = (k: keyof FxSettings, label: string) => (
+    <div className="mb-2">
+      <p className="mb-1 px-1 text-[12.5px] font-bold tracking-[0.1em] text-amber-100/90">{label}</p>
+      <div className="flex gap-1">
+        {FX_LEVELS.map((l: FxLevel) => (
+          <button
+            key={l}
+            onClick={() => saveFxSettings(chat, { [k]: l })}
+            aria-pressed={settings[k] === l}
+            className={`min-h-[44px] flex-1 rounded-xl px-2 text-[14px] font-bold ${settings[k] === l ? 'bg-[linear-gradient(180deg,#fff3cf,#e2c27a)] text-[#2a1d05]' : 'border border-[rgba(240,215,150,.25)] bg-white/[.05] text-[#f4f1ff]'}`}
+            data-testid={`fx-${k}-${l}`}
+          >
+            {FX_LEVEL_LABEL[l]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center" data-testid="chat-settings">
+      <button aria-label="とじる" onClick={onClose} className="absolute inset-0 cursor-default bg-black/40" />
+      <div className="pb-safe relative mb-0 max-h-[80vh] w-full max-w-md overflow-y-auto rounded-t-[26px] border border-[rgba(240,215,150,.3)] bg-[rgba(12,17,52,.97)] p-4 shadow-[0_-12px_32px_rgba(0,0,0,.5)] backdrop-blur-xl">
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[rgba(240,215,150,.35)]" />
+        {row('show', '演出')}
+        {row('gag', 'ギャグ')}
+        <MiniVoiceSettings />
+        <button onClick={onClose} className="mt-1 min-h-[44px] w-full rounded-xl border border-[rgba(240,215,150,.3)] text-[14px] font-bold text-[#f1dfae]">
+          できた
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /** the rune dial in the talk's header: ギャグ and 演出, each つよめ / ふつう / ひかえめ (yours only; for this chat) */
 export function FxDial({ chat, settings }: { chat: string; settings: FxSettings }) {

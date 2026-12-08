@@ -222,6 +222,7 @@ import {
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
+import { MINI_ANIMALS, MINI_PITCHES, miniSeedOf } from '@obolo/shared';
 import type { LookGen } from '@obolo/shared';
 import type { DachiGroupView } from '@obolo/shared';
 import { ruleBluenaQuery } from '@obolo/shared';
@@ -2460,7 +2461,7 @@ export class DemoApi implements Api {
             // the price it would cost
             { id: uid(), fromMe: true, character: null, kind: 'voice', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, createdAt: now(), cute: { mana: cuteVoiceMana(body.text) } }
         : 'text' in body
-          ? { id: uid(), fromMe: true, character: null, kind: 'text', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, ...(body.stage ? { stage: body.stage } : {}), createdAt: now() }
+          ? { id: uid(), fromMe: true, character: null, kind: 'text', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, ...(body.stage ? { stage: body.stage } : {}), ...(body.mini ? { mini: body.mini, faces: ruleBeats(body.text) } : {}), createdAt: now() }
           : 'fileId' in body
           ? { id: uid(), fromMe: true, character: null, kind: 'file', audioUrl: null, seconds: null, text: null, work: null, file: (this.s.clips ?? []).find((f) => f.id === body.fileId) ?? null, face: body.face ?? null, createdAt: now() }
           : 'kept' in body
@@ -2480,7 +2481,11 @@ export class DemoApi implements Api {
       if (who) {
         const lines = ['わかる〜！それめっちゃいい', 'え、まって、すごくない？', 'こんど一緒にやろうよ', 'それな…！', 'ふふ、きいたよ'];
         setTimeout(() => {
-          (this.s.dachiMsgs ??= []).push({ id: uid(), fromMe: false, senderId: who, character: null, kind: 'text', audioUrl: null, seconds: null, text: lines[this.s.dachiMsgs.length % lines.length], work: null, createdAt: now(), read: false, thread });
+          const text = lines[(this.s.dachiMsgs?.length ?? 0) % lines.length];
+          // client 2026-12-09: each of them speaks in their own mini voice (an animal and a step from their id)
+          const seed = miniSeedOf(who);
+          const mini = { animal: MINI_ANIMALS[seed % MINI_ANIMALS.length], pitch: MINI_PITCHES[(seed >>> 3) % MINI_PITCHES.length], seed };
+          (this.s.dachiMsgs ??= []).push({ id: uid(), fromMe: false, senderId: who, character: null, kind: 'text', audioUrl: null, seconds: null, text, work: null, createdAt: now(), read: false, thread, mini, faces: ruleBeats(text) });
           this.save();
         }, 1800);
       }
