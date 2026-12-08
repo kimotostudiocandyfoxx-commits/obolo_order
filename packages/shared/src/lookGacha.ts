@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { GACHA_PALETTE, GACHA_PLANETS } from './lookGachaData';
+import { GACHA_V2_PLANETS, LOOK_LEANS } from './lookGachaV2';
 
 /**
  * Client 2026-11-30 / 12-01 (prototype design/look-lab/, sheets design/refs/2026-11-30-look-gacha/ and
@@ -74,7 +75,8 @@ export const OMAKASE = 'omakase';
 export const gachaPlanet = (id: string): GachaPlanet | undefined => GACHA_PLANETS.find((p) => p.id === id);
 export const gachaColour = (id: string): GachaColour | undefined => GACHA_PALETTE.find((c) => c.id === id);
 export function gachaArchetype(id: string): (GachaArchetype & { planet: string }) | undefined {
-  for (const p of GACHA_PLANETS) {
+  // client 2026-12-08: the v2 archetypes (lookGachaV2.ts) are found the same way
+  for (const p of [...GACHA_PLANETS, ...GACHA_V2_PLANETS]) {
     const a = p.archetypes.find((x) => x.id === id);
     if (a) return { ...a, planet: p.id };
   }
@@ -119,6 +121,10 @@ export const LookGachaBody = z.object({
   via: z.enum(['folder', 'camera']).optional(),
   colour: z.enum(GACHA_COLOUR_IDS),
   planet: z.enum(GACHA_PLANET_IDS),
+  /** client 2026-12-08 (v2): the member's own lean after a pull (〔かっこいい寄り〕〔かわいい寄り〕〔ミックス〕); missing: guessed privately */
+  lean: z.enum(LOOK_LEANS as unknown as [string, ...string[]]).optional(),
+  /** client 2026-12-08 (v2): 似せ度 — ふんわり soft / ちょうど just (default) / そっくり close */
+  likeness: z.enum(['soft', 'just', 'close']).optional(),
 });
 export type LookGachaBody = z.infer<typeof LookGachaBody>;
 
@@ -134,6 +140,8 @@ export interface LookGachaResult {
   candidates: LookGachaCandidate[];
   /** the pulls so far, this one included */
   pulls: number;
+  /** client 2026-12-08: which generation painted it ('v2': the screen may offer the lean chips) */
+  gen?: 'v1' | 'v2';
 }
 
 /** the pulls counted on the account (onboardingJson[LOOK_GACHA_KEY]) */

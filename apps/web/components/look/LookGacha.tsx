@@ -1,6 +1,6 @@
 'use client';
 
-import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate } from '@obolo/shared';
+import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate, type LookLean } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { SwipeCarousel } from '@/components/SwipeCarousel';
@@ -107,6 +107,7 @@ export function LookGacha({
   const [spent, setSpent] = useState(false);
   const [picked, setPicked] = useState<LookGachaCandidate | null>(null);
   const [run, setRun] = useState(0);
+  const [gen, setGen] = useState<'v1' | 'v2'>('v1');
   const ended = useRef(false);
   const fixing = useRef<Promise<unknown> | null>(null);
   const pullId = useRef(0);
@@ -118,9 +119,9 @@ export function LookGacha({
     onDone(url, { ...flags(), ...extra });
   };
 
-  const pull = async () => {
+  const pull = async (lean?: LookLean) => {
     if (!colour) return;
-    const body: LookGachaBody = { colour, planet, ...(photo ? { photo, via: 'camera' as const } : { wish: wish.trim() }) };
+    const body: LookGachaBody = { colour, planet, ...(lean ? { lean } : {}), ...(photo ? { photo, via: 'camera' as const } : { wish: wish.trim() }) };
     const me = ++pullId.current;
     const mine = () => me === pullId.current;
     setErr(null);
@@ -154,6 +155,7 @@ export function LookGacha({
         return setPhase('failed');
       }
       if (r.pulls) setPulls(r.pulls);
+      setGen(r.gen ?? 'v1');
       // whatever the stream missed (a proxy that buffered it): the final list
       setCands((cs) => [...cs, ...r.candidates.filter((c) => !cs.some((x) => x.id === c.id))]);
       setAllDone(true);
@@ -275,6 +277,22 @@ export function LookGacha({
           )}
           {phase === 'planet' && <PlanetCarousel line={lines.planet} planet={planet} onPlanet={setPlanet} onPull={() => void pull()} />}
           {phase === 'ritual' && <Ritual key={run} bowl={bowl} spell={lines.spell} pick={lines.pick} err={err} cands={cands} allDone={allDone} waited={waited} picked={picked} onChoose={choose} />}
+          {/* client 2026-12-08 (v2): the guess of the style was off? one tap paints the 8 again in another lean (a pull) */}
+          {phase === 'ritual' && gen === 'v2' && allDone && !spent && !picked && (
+            <div data-testid="look-gacha-lean" className="absolute inset-x-0 top-3 z-30 flex justify-center gap-2 px-4" style={{ fontFamily: SERIF }}>
+              {(
+                [
+                  ['cool', 'かっこいい寄り'],
+                  ['cute', 'かわいい寄り'],
+                  ['mix', 'ミックス'],
+                ] as const
+              ).map(([l, ja]) => (
+                <button key={l} type="button" onClick={() => void pull(l)} className="min-h-[44px] rounded-full border border-amber-200/70 bg-black/55 px-3.5 text-[13px] tracking-wider text-amber-50 backdrop-blur-sm">
+                  {ja}
+                </button>
+              ))}
+            </div>
+          )}
           {phase === 'failed' && (
             <>
               <Bubble line={{ name: 'OBOLON', text: err || AGAIN }} />

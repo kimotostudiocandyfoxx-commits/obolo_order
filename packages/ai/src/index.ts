@@ -28,6 +28,7 @@ export * from './meter';
 export * from './prompts/planetFigures';
 export * from './prompts/lookSteps';
 export * from './prompts/lookGacha';
+export * from './prompts/lookGachaV2';
 export * from './prompts/batiForms';
 export * from './batiAssist';
 export * from './runwareGemini';

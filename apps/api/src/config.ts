@@ -108,6 +108,8 @@ const Env = z.object({
    * YuNet face → skin mask → guided smoothing; ~0.6–0.9 s a look on the API's CPU). 'off' turns it off
    */
   LOOK_SKIN_FILTER: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['on', 'off']).default('on')),
+  /** client 2026-12-08: the own-look gacha's generation — v1 (the 2026-12-01 archetypes) until the client approves v2 (shared lookGachaV2.ts) */
+  LOOK_GEN: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['v1', 'v2']).default('v1')),
   /** where its face detector (YuNet 2023mar ONNX, 230 KB) is fetched from once per instance; a local path works too */
   LOOK_SKIN_MODEL_URL: z.string().optional(),
   PLANET_CHIBI_MODEL: z.string().default('alibaba:qwen-image@2.1-turbo'),
