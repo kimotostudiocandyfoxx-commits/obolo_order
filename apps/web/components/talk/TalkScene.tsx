@@ -18,6 +18,7 @@ import type { HaloSpec } from '@/components/story/Halo';
 import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
+import { ChatLyric } from './ChatLyric';
 import { BARGE_FADE_MS, onBargeIn } from '@/lib/voice/barge';
 import { setSoundOff, SOUND_PREF_WORDS, useSoundOff, voiceUrlFor } from '@/lib/voice/soundPref';
 import { OTS_BACK } from './SelfBack';
@@ -110,6 +111,8 @@ export type TalkItem = {
    * `dial`: this viewer's 演出 (ひかえめ softer and shorter).
    */
   mini?: { spec: MiniVoiceSpec; dial: MiniDial };
+  /** client 2026-12-09: 演出つよめ in an ordinary talk — no bubble, the words land like lyrics (ChatLyric); the log stays plain */
+  lyric?: boolean;
   chips?: { label: string; onPick: () => void; disabled?: boolean }[];
   /** under the words: the pages looked up, a map, a note */
   extra?: ReactNode;
@@ -1540,6 +1543,15 @@ export function TalkScene({
           const live = speech?.id === it.id && outNow != null;
           // one utterance: its name over the first bubble, its card, choices, ★ on the last
           const view: TalkItem = { ...it, text: u.text, ...(u.first ? {} : { name: undefined }), ...(u.last ? {} : { card: undefined, chips: undefined, extra: undefined, mark: undefined, voice: undefined, relics: undefined }) };
+          // client 2026-12-09: 演出つよめ — no bubble, the words land like the cypher's lyrics (components/talk/ChatLyric.tsx)
+          if (it.lyric && !past) {
+            const x = spots.get(it.who)?.x ?? 0.5;
+            return (
+              <div key={u.key} className="pointer-events-auto w-full" onClick={() => (speech?.id === it.id && it.mini ? finish() : say(it))}>
+                <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} />
+              </div>
+            );
+          }
           return (
             <Bubble
               key={u.key}

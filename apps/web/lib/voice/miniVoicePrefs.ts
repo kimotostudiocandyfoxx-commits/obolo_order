@@ -74,13 +74,23 @@ export function medianF0(samples: Float32Array, sr: number): number | null {
     let energy = 0;
     for (let i = 0; i < frame; i++) energy += samples[s + i] * samples[s + i];
     if (energy / frame < 1e-4) continue;
+    const cs = new Float64Array(maxLag + 1);
     let best = 0;
-    let bestLag = 0;
     for (let lag = minLag; lag <= maxLag; lag++) {
       let c = 0;
       for (let i = 0; i < frame; i++) c += samples[s + i] * samples[s + i + lag];
-      if (c > best) (best = c), (bestLag = lag);
+      cs[lag] = c;
+      if (c > best) best = c;
     }
+    // the shortest period near the best (two periods correlate as well: never an octave too low)
+    let bestLag = 0;
+    for (let lag = minLag + 1; lag < maxLag; lag++) {
+      if (cs[lag] >= 0.9 * best && cs[lag] >= cs[lag - 1] && cs[lag] >= cs[lag + 1]) {
+        bestLag = lag;
+        break;
+      }
+    }
+    best = bestLag ? cs[bestLag] : 0;
     // a clear period only (voiced, not noise)
     if (bestLag && best / energy > 0.55) found.push(sr / bestLag);
   }

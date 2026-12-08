@@ -94,7 +94,7 @@ const PLANET_WHAT: Record<HomePlanet, string> = {
  * the next / previous work, open the one on screen, more from its maker, the show's sound, and — in the sky — find
  * places. A show says which of these it has (`here.show.can`); anything else is a kind "can't".
  */
-export const SHOW_DOS = ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite'] as const;
+export const SHOW_DOS = ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite', 'voice'] as const;
 export type ShowDo = (typeof SHOW_DOS)[number];
 export const SHOW_MOODS = ['up', 'chill'] as const;
 export type ShowMood = (typeof SHOW_MOODS)[number];
@@ -121,7 +121,9 @@ export type ShowCmd =
   | { do: 'profile' }
   | { do: 'bluena' }
   | { do: 'members' }
-  | { do: 'invite' };
+  | { do: 'invite' }
+  // client 2026-12-09: the talk's settings sheet (your mini voice, the dials)
+  | { do: 'voice' };
 
 export const AssistShowIn = z.object({
   kind: z.enum(['watch', 'play', 'sky', 'chat']),
@@ -145,6 +147,7 @@ const SHOW_RULES: ReadonlyArray<[RegExp, (m: RegExpExecArray) => ShowCmd]> = [
   [/ブルーナ|ぶるーな|作品を(送|おく)|さくひんをおく/u, () => ({ do: 'bluena' })],
   [/招待|しょうたい|(ダチ|だち|友だち|友達)を(誘|さそ|追加|ついか|入れ|いれ)/u, () => ({ do: 'invite' })],
   [/メンバー|めんばー|(だれ|誰)が(いる|いた)/u, () => ({ do: 'members' })],
+  [/ミニ声|みにごえ|(自分|じぶん)の声(を)?(かえ|変え|えら|選)|声の(高さ|どうぶつ|動物)/u, () => ({ do: 'voice' })],
   // the sound first (「音あげて」 is the sound, not the mood)
   [/(音|おと|音量|ボリューム).*(消して|けして|オフ|なし|止めて|とめて)|ミュート|消音/u, () => ({ do: 'volume', level: 'off' })],
   [/(音|おと|音量|ボリューム).*(小さく|ちいさく|下げ|さげ|しずか|静か|控えめ)|うるさい/u, () => ({ do: 'volume', level: 'small' })],
@@ -212,6 +215,8 @@ export function showLine(cmd: ShowCmd, o: { here?: AssistPlanet | null; nowPlayi
       return 'メンバーを見せるね。';
     case 'invite':
       return '招待するダチをえらんでね！';
+    case 'voice':
+      return 'ミニ声と演出のせっていを開くね！';
   }
 }
 

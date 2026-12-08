@@ -26,11 +26,11 @@ import { TalkComposer } from '@/components/talk/TalkComposer';
 import { HandOverReceive, HandOverSend } from './HandOver';
 import { BLUENA_ORB } from '@/lib/bluena/orb';
 import { BluenaClip } from '@/components/atelier/BluenaClip';
-import { ChatFxLayer, useChatFx } from './ChatFx';
+import { ChatFxLayer, ChatSettingsSheet, useChatFx } from './ChatFx';
 import { BeatBackdrop, BeatLayer, useBeat } from './BeatLayer';
 import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
 import { useShowBati } from '@/lib/bati/showBati';
-import { BatiHint } from './BatiHint';
+import { BatiHint, countStrongMoment, FxQuietHint } from './BatiHint';
 import { stagesLeft, useStage, type ChatTextFx, type FxMessage, type GagFx } from '@/lib/talk/chatFx';
 import { viewsOf } from '@/lib/story/views';
 import { markOf, setMark } from '@/lib/finds/marks';
@@ -103,6 +103,19 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // client 2026-12-08: the viewer's ギャグ / 演出 for this talk (components/dachi/ChatFx.tsx) — for each NEW line only
   const chatFx = useChatFx(day ? null : id, { group: isGroupThread(id) });
   const miniPrefs = useMiniPrefs();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [quietHint, setQuietHint] = useState(false);
+  const endQuietHint = useCallback(() => setQuietHint(false), []);
+  // prefers-reduced-motion: 演出つよめ's lyrics become the calm bubble
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!q) return;
+    setReduced(q.matches);
+    const on = () => setReduced(q.matches);
+    q.addEventListener?.('change', on);
+    return () => q.removeEventListener?.('change', on);
+  }, []);
   const fxSeen = useRef<Set<string> | null>(null);
   // client 2026-12-08: a strong moment on the stage (the beat recipe's layers; components/dachi/BeatLayer)
   const beat = useBeat();
@@ -492,6 +505,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       ...voicePartOf(m),
       // client 2026-12-09: spoken words sound in the sender's mini voice, made on this phone (this viewer's 演出)
       ...(m.mini ? { mini: { spec: m.mini, dial: chatFx.settings.show } } : {}),
+      // client 2026-12-09: 演出つよめ — words only (no voice file, no relic): no bubble, they land like lyrics; reduced
+      // motion keeps the bubble
+      ...(!day && chatFx.settings.show === 'strong' && !reduced && words && m.kind !== 'voice' && !relics.length ? { lyric: true } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
       ...(directions.get(m.id) ? { direction: directions.get(m.id) } : {}),
       // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)
@@ -512,6 +528,20 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     };
   });
 
+  // client 2026-12-09: つよめ is the default — after the first few strong moments (a new lyric line or effect), once,
+  // {bati}'s note that it can be quieter (components/dachi/BatiHint.tsx)
+  const strongSeen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (day || !msgs) return;
+    const strong = chatFx.settings.show === 'strong' || chatFx.settings.gag === 'strong';
+    const ids = items.filter((i) => i.lyric || i.fx || i.gag).map((i) => i.id);
+    if (!strongSeen.current) return void (strongSeen.current = new Set(ids));
+    for (const i of ids) {
+      if (strongSeen.current.has(i)) continue;
+      strongSeen.current.add(i);
+      if (strong && countStrongMoment()) setQuietHint(true);
+    }
+  });
   // client 2026-12-08 (バティにたのむ): {bati} knows this talk — its chips and its words act here (lib/bati/showBati)
   useShowBati(
     day
@@ -529,6 +559,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
             invite: isGroup && group ? () => setGroupSheet('invite') : undefined,
             bluena: onDevice ?? (() => void openWorks()),
             fx: () => chatFx.settings,
+            voice: () => setSettingsOpen(true),
           },
         },
   );
@@ -634,6 +665,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       {/* client 2026-12-08: {bati} in the corner of the talk — anything you want done here, ask {bati} */}
       {!day && <MoonBatiButton />}
       {!day && <BatiHint />}
+      {quietHint && <FxQuietHint onOpen={() => setSettingsOpen(true)} onDone={endQuietHint} />}
+      {settingsOpen && <ChatSettingsSheet chat={id} settings={chatFx.settings} onClose={() => setSettingsOpen(false)} />}
       <BeatLayer beat={beat.now} onDone={beat.clear} />
       <ChatFxLayer shot={chatFx.shot} onDone={chatFx.clear} />
       {handSend && <HandOverSend title={handSend} onDone={() => setHandSend(null)} />}

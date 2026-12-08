@@ -328,7 +328,7 @@ describe('client 2026-11-24: text messages in the ダチ talk', () => {
     const m = await w.s.send(A, B, { text: 'え、ほんとに？すごいじゃん', mini });
     expect(m).toMatchObject({ kind: 'text', audioUrl: null, mini });
     expect(m.faces?.length).toBeGreaterThan(0);
-    expect((w.rows.at(-1) as { workJson: { mini: unknown; faces: unknown[] } }).workJson).toMatchObject({ mini });
+    expect((w.rows.at(-1) as unknown as { workJson: { mini: unknown; faces: unknown[] } }).workJson).toMatchObject({ mini });
     expect(w.s.toView(B, w.rows.at(-1) as never)).toMatchObject({ fromMe: false, mini, text: 'え、ほんとに？すごいじゃん' });
     // a typed message has none
     expect((await w.s.send(A, B, { text: 'やあ' })).mini).toBeUndefined();

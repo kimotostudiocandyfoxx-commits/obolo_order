@@ -69,6 +69,8 @@ export interface ShowReg {
     bluena?: () => void;
     members?: () => void;
     invite?: () => void;
+    /** client 2026-12-09: the talk's settings sheet — your mini voice (animal, pitch) and the dials */
+    voice?: () => void;
     /** the talk's own dials now (the chips offer the other way) */
     fx?: () => { gag: 'strong' | 'normal' | 'calm'; show: 'strong' | 'normal' | 'calm' };
   };
@@ -114,6 +116,7 @@ export function canOf(r: ShowReg): ShowDo[] {
     if (r.chat?.bluena) can.push('bluena');
     if (r.chat?.members) can.push('members');
     if (r.chat?.invite) can.push('invite');
+    if (r.chat?.voice) can.push('voice');
     return can;
   }
   const can: ShowDo[] = ['mood', 'time', 'volume'];
@@ -268,6 +271,7 @@ export function runShowCmd(cmd: ShowCmd): boolean {
     case 'bluena':
     case 'members':
     case 'invite':
+    case 'voice':
       return false;
   }
 }
@@ -293,6 +297,8 @@ function runChatCmd(r: ShowReg, cmd: ShowCmd): boolean {
       return c.members ? (c.members(), true) : false;
     case 'invite':
       return c.invite ? (c.invite(), true) : false;
+    case 'voice':
+      return c.voice ? (c.voice(), true) : false;
     default:
       return false;
   }
@@ -316,6 +322,7 @@ export function chatChips(r: ShowReg): ShowChip[] {
     if (c.members) out.push({ label: 'メンバーを見る', cmd: { do: 'members' } });
     if (c.invite) out.push({ label: '招待する', cmd: { do: 'invite' } });
   } else if (c.profile) out.push({ label: 'この人のプロフィール', cmd: { do: 'profile' } });
+  if (c.voice) out.push({ label: 'ミニ声をえらぶ', cmd: { do: 'voice' } });
   if (!muted && !isTalkPlaying()) out.push({ label: '音を消す', cmd: { do: 'volume', level: 'off' } });
   return out.slice(0, 7);
 }
