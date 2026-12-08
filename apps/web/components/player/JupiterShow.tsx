@@ -481,7 +481,8 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       far = p.far ? hStrip(p.far, DH) : null;
       mid = p.mid ? hStrip(p.mid, Math.round(DH * (wide ? 0.62 : 0.5))) : null;
       front = p.front ? hStrip(p.front, Math.round(DH * (wide ? 0.42 : 0.34))) : null;
-      planeW = Math.round(Math.min(DW * (wide ? 0.3 : 0.64), DH * (wide ? 0.38 : 0.4)));
+      // the home's biplane fills its square more than the old plane did: a touch smaller, so the butterflies have room
+      planeW = Math.round(Math.min(DW * (wide ? 0.27 : 0.56), DH * (wide ? 0.34 : 0.35)));
       planeSide = p.side ? planeSprite(p.side, p.pilot ?? null, 'side', planeW) : null;
       built = { trunk: false, rear: false, floorBack: false, floorFront: false };
       buildLate();
