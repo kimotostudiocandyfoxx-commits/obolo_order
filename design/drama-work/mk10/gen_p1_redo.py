@@ -1,0 +1,7 @@
+exec(open('/tmp/claude-0/-home-user-obolo-order/ac69fdb9-576b-5981-be84-46c5c21bbc54/scratchpad/mk10/gen_p1_cuts.py').read().split("# 4 classroom")[0])
+NOON = "bright noon sunlight, blue sky with white clouds"
+add('p1-05-09-curry', "OBJECT SHOT, imagination: ONE round white plate of Japanese curry rice (white rice on one side, thick brown curry sauce with potato and carrot chunks on the other side), steam rising, on a plain surface in a soft glowing white void, many thin glowing arrows from all directions pointing at the plate. No lunch box, no container, no people, no hands.", [])
+add('p1-05-13b-eyes', f"EXTREME CLOSE-UP of the face only, FRONT VIEW, head filling the frame: MIKIE (65-year-old Japanese woman, face exactly as the woman in the reference photo, drawn flattering and elegant, shoulder-length wavy black hair) with NO SUNGLASSES: her bare eyes fully visible, calm, warm, piercing dark eyes looking straight into the camera. Nothing covers her eyes. Blue sky behind, {NOON}. Nobody else in the frame.", [P, D + 'bg-rooftop-noon-fence.jpg'])
+add('p1-05-13-glasses', f"CLOSE-UP: {S} sitting still with his hands down in his lap, blinking in surprise, while round black sunglasses are being slid onto his face by a chrome hook that reaches in from the RIGHT edge of the frame (the hook belongs to someone off-screen; the boy does not touch it). {NOON}.", SO + [D + 'ch-mikie-gear.jpg'] + RF)
+q['only'] = ids; q['redo'] = ids
+open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(ids)
