@@ -10,13 +10,19 @@ import { BlurFill, EndCard, FullscreenChrome, IdleScreen, Preload, useChrome, us
 import { bookOf, PLACES } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
 import { BOOK_TEXT_SIZES, bookTextStep } from '@/lib/player/gestures';
-import { coverOfBook, libraryLayout, OPEN_FIRST_MS, pageBox, readingSize, spreadOfPage, spreadsOf, turn, type Side } from '@/lib/player/plutoLibrary';
+import { coverOfBook, libraryLayout, tapZoneOf, OPEN_FIRST_MS, pageBox, readingSize, spreadOfPage, spreadsOf, turn, type Side } from '@/lib/player/plutoLibrary';
 import { PooledMedia } from './PooledMedia';
 
 /** client 2026-12-07 (idea 2): dust in the lectern's lamp light (fixed, so every render draws the same) */
 const DUST = Array.from({ length: 9 }, (_, i) => ({ x: 34 + ((i * 29) % 32), y: 18 + ((i * 41) % 64), s: 1.5 + (i % 3) * 0.7, d: 4 + (i % 4) * 1.3, delay: -((i * 0.9) % 5) }));
 
 const LIBRARY_CSS = `
+.lib-turn{display:none}
+@media (hover:none),(pointer:coarse){
+.lib-turn{display:grid;place-items:center;position:absolute;top:50%;z-index:6;width:48px;height:48px;margin-top:-24px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,40,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+.lib-turn:active{transform:scale(.92);background:rgba(10,14,40,.8)}
+.lib-turn-l{left:calc(env(safe-area-inset-left,0px) + 4px)}
+.lib-turn-r{right:calc(env(safe-area-inset-right,0px) + 4px)}}
 @keyframes libLamp { 0%,100% { opacity: .85 } 50% { opacity: 1 } }
 @keyframes libDust { 0% { transform: translate3d(0,0,0); opacity: 0 } 20% { opacity: .9 } 80% { opacity: .6 } 100% { transform: translate3d(10px,-26px,0); opacity: 0 } }
 @keyframes libCorner { 0%,70%,100% { transform: scale(.35) rotate(0deg); opacity: 0 } 78% { transform: scale(1) rotate(-6deg); opacity: 1 } 88% { transform: scale(.7) rotate(-2deg); opacity: .8 } }
@@ -53,8 +59,10 @@ function PageText({ text, size }: { text: string; size: number }) {
     return () => ro.disconnect();
   }, [text, size]);
   return (
-    // audit 3: words that fit sit in the middle of the page (a cast book's one line no longer hangs at the top)
-    <div ref={ref} className={`min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap px-[6%] py-[5%] leading-[1.9] ${scrolls ? '' : 'flex flex-col justify-center'}`} style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: size, color: INK }} data-testid="book-text" data-size={size} data-scrolls={scrolls ? '1' : '0'} {...(scrolls ? { 'data-gesture-skip': '' } : {})}>
+    // audit 3: words that fit sit in the middle of the page (a cast book's one line no longer hangs at the top).
+    // touch-action (client 2026-12-08, iPad 「次のページに行けなかった」): the text box can scroll, so it is a touch area of
+    // its own — a sideways swipe on the words was taken as a pan and the pointer cancelled, so the page never turned
+    <div ref={ref} className={`min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap px-[6%] py-[5%] leading-[1.9] ${scrolls ? '' : 'flex flex-col justify-center'}`} style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: size, color: INK, touchAction: scrolls ? 'pan-y' : 'none' }} data-testid="book-text" data-size={size} data-scrolls={scrolls ? '1' : '0'} {...(scrolls ? { 'data-gesture-skip': '' } : {})}>
       {text}
     </div>
   );
@@ -178,7 +186,16 @@ export function PlutoLibrary({
 
   useFullscreen(reader, mode === 'read', toLibrary);
   const chrome = useChrome();
-  const readG = useGestures({ onTap: chrome.show, onNext: () => go(1), onPrev: () => go(-1), onClose: toLibrary, onCheer: () => undefined, onZoom: (z) => setTextAt((i) => bookTextStep(i, z)) }, { off: mode !== 'read' || end });
+  // client 2026-12-08 (iPad: 「次のページに行けなかった」): a tap on the left / right third of the page turns it, the
+  // middle shows the controls; the finger's x is kept from the pointer that just came up
+  const tapX = useRef(0.5);
+  const onReaderTap = () => {
+    const z = tapZoneOf(tapX.current);
+    if (z === 'next') go(1);
+    else if (z === 'prev') go(-1);
+    else chrome.show();
+  };
+  const readG = useGestures({ onTap: onReaderTap, onNext: () => go(1), onPrev: () => go(-1), onClose: toLibrary, onCheer: () => undefined, onZoom: (z) => setTextAt((i) => bookTextStep(i, z)) }, { off: mode !== 'read' || end });
   const libG = useGestures({ onClose: onBack, onNext: at + 1 < list.length ? () => setAt(at + 1) : undefined, onPrev: at > 0 ? () => setAt(at - 1) : undefined, onCheer: () => undefined }, { off: mode === 'read' });
   usePlaceAmbience(STAGE.pluto.ambience, mode === 'library' || end, null);
 
@@ -302,7 +319,16 @@ export function PlutoLibrary({
 
       {/* ---- the book over the whole screen ---- */}
       {mode === 'read' && (
-        <div ref={reader} className="absolute inset-0 z-[40] touch-manipulation overflow-hidden bg-[#0a1430]" style={{ animation: 'libIn .35s both' }} {...readG.bind} data-testid="book-reader" data-page={page + 1} data-pages={book.pages.length} data-spread={spreads ? 'two' : 'one'}>
+        <div
+          ref={reader}
+          className="absolute inset-0 z-[40] overflow-hidden bg-[#0a1430]"
+          // touch-action none: iPad Safari took a sideways swipe for its own pan and cancelled the pointer, so the page never turned
+          style={{ animation: 'libIn .35s both', touchAction: 'none' }}
+          onPointerUpCapture={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            tapX.current = r.width > 0 ? (e.clientX - r.left) / r.width : 0.5;
+          }}
+          {...readG.bind} data-testid="book-reader" data-page={page + 1} data-pages={book.pages.length} data-spread={spreads ? 'two' : 'one'}>
           <BlurFill src={cover || bg} />
           <i aria-hidden className="absolute inset-0 block" style={{ background: `radial-gradient(circle at 50% 50%, ${tint(glow, 0.18)}, rgba(6,10,32,.82) 75%)` }} />
           <div
@@ -347,6 +373,20 @@ export function PlutoLibrary({
               {pageLabel}
             </span>
           </div>
+          {/* ‹ › always there on a touch screen (a mouse has the shared edge arrows) */}
+          {!end && (
+            <>
+              {/* turned on the finger’s lift (a click after a swipe can be swallowed by the browser) — the lift still reaches the gesture tracker, which keeps count of fingers down; the click is for a keyboard */}
+              <button type="button" className="lib-turn lib-turn-l" style={{ visibility: page === 0 ? 'hidden' : 'visible' }} onPointerUp={() => go(-1)} onClick={(e) => (e.stopPropagation(), e.detail === 0 && go(-1))} aria-label="前のページ" data-testid="book-turn-prev">
+                <span className="block rotate-180">
+                  <NextIcon size={18} />
+                </span>
+              </button>
+              <button type="button" className="lib-turn lib-turn-r" onPointerUp={() => go(1)} onClick={(e) => (e.stopPropagation(), e.detail === 0 && go(1))} aria-label="次のページ" data-testid="book-turn-next">
+                <NextIcon size={18} />
+              </button>
+            </>
+          )}
           {/* a cast member reads their own book aloud, page by page */}
           {p.voice && !end && <PooledMedia key={`voice-${now.id}-${page}`} kind="audio" src={p.voice} autoPlay />}
           {readG.hearts}
@@ -381,7 +421,7 @@ export function PlutoLibrary({
               </div>
             </FullscreenChrome>
           )}
-          <GestureHint id="pluto-read" text="左右でページをめくる・タップで操作・2本指で文字の大きさ" compact />
+          <GestureHint id="pluto-read" text="‹ › か左右のはしをタップでページをめくる・まん中をタップで操作" compact />
           {end && (
             <EndCard
               planet="pluto"

@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import type { CypherEngine, CypherState } from '@/lib/player/cypher/engine';
 import { splitWords } from '@/lib/player/cypher/plan';
-import { lyricTokens } from '@/lib/player/cypher/stage';
+import { lyricTokens, titleTokens } from '@/lib/player/cypher/stage';
 import { MAGIC_ROUND, tint } from './controls';
 
 /**
@@ -46,8 +46,8 @@ export function captionOf(words: string, phrase: number, phrases: number): strin
  * type with a dark outline, each piece scaling/tilting into place; the big pieces in the singer's own colour. Which
  * pieces are in is pure CSS from the `--said` variable the frame loop writes on the parent (no React update per frame).
  */
-export function LyricBurst({ text, colour, accent }: { text: string; colour: string; accent: string }) {
-  const toks = useMemo(() => lyricTokens(text), [text]);
+export function LyricBurst({ text, colour, accent, title = false, lines = 3 }: { text: string; colour: string; accent: string; /** a work's title: broken only at its own breaks (titleTokens) */ title?: boolean; /** it must fit in this many lines (the size steps down until it does) */ lines?: number }) {
+  const toks = useMemo(() => (title ? titleTokens(text) : lyricTokens(text)), [text, title]);
   const box = useRef<HTMLDivElement | null>(null);
   // audit (R54): words ran off the right edge / broke mid-word on phones — whole words wrap, and the size steps down
   // until the piece fits in three lines inside the box (measured once per piece, never per frame)
@@ -56,15 +56,16 @@ export function LyricBurst({ text, colour, accent }: { text: string; colour: str
     if (!el) return;
     let fit = 1;
     el.style.setProperty('--fit', '1');
-    for (let k = 0; k < 8; k++) {
+    const floor = title ? 0.4 : 0.5;
+    for (let k = 0; k < 12; k++) {
       const fs = parseFloat(getComputedStyle(el).fontSize) || 30;
       const tooWide = Array.from(el.children).some((c) => (c as HTMLElement).offsetWidth > el.clientWidth + 2);
-      if (!tooWide && el.scrollHeight <= fs * 1.12 * 3.2) break;
-      fit = Math.max(0.5, fit - 0.08);
+      if (!tooWide && el.scrollHeight <= fs * 1.12 * (lines + 0.2)) break;
+      fit = Math.max(floor, fit - 0.08);
       el.style.setProperty('--fit', String(fit));
-      if (fit <= 0.5) break;
+      if (fit <= floor) break;
     }
-  }, [toks]);
+  }, [toks, lines, title]);
   if (!toks.length) return null;
   return (
     <>

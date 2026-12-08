@@ -105,3 +105,15 @@ export const coverOfBook = (pages: readonly Pick<BookPage, 'pic'>[], thumb: stri
 
 /** how long the library shows the first book before it opens by itself (only the book tapped on the home) */
 export const OPEN_FIRST_MS = 1600;
+
+/**
+ * client 2026-12-08 (iPad: the page wouldn't turn): where a tap on the open book lands, as a fraction of the reader's
+ * width — the left 30% turns back, the right 30% turns on, the middle shows the controls.
+ */
+export const TAP_TURN_EDGE = 0.3;
+export function tapZoneOf(x: number): 'prev' | 'next' | 'controls' {
+  if (!Number.isFinite(x)) return 'controls';
+  if (x < TAP_TURN_EDGE) return 'prev';
+  if (x > 1 - TAP_TURN_EDGE) return 'next';
+  return 'controls';
+}

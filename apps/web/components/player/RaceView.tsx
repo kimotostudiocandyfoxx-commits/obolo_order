@@ -1103,6 +1103,7 @@ export function RaceView({ people, mode: picked, onClose }: { people: CypherPers
             wordsRef={lyricRef}
             zoom={ov}
             testId="race-cutin"
+            rap
             style={{ top: side ? 'calc(env(safe-area-inset-top) + 58px)' : 'calc(env(safe-area-inset-top) + 184px)', left: side ? 'min(30%, 300px)' : 0, height: side ? 'max(104px, 25vh)' : undefined, zIndex: 3 }}
           />
         );

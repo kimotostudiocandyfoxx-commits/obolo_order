@@ -180,6 +180,29 @@ describe('a game playing its own attract demo', () => {
   it('it never reports a run ending, starts by itself and again after a run', () => {
     expect(DEMO_JS).toContain('if(t!=="over")');
     expect(DEMO_JS).toContain('G.state==="title"');
-    expect(DEMO_JS).toContain('G.state==="over"||G.state==="won"');
+  });
+  it('a run that ends starts again at once: no 「ゲームオーバー／スコア」 screen, nothing sent (client 2026-12-08)', () => {
+    const sent: string[] = [];
+    const later: (() => void)[] = [];
+    const G: { state: string; W: number; H: number; over?: (t?: string) => void; win?: (t?: string) => void } = { state: 'play', W: 300, H: 400 };
+    let starts = 0;
+    const start = () => {
+      starts++;
+      G.state = 'play';
+    };
+    // the harness's own over / win, as craft.ts defines them before the pretend player goes in
+    G.over = () => {
+      if (G.state === 'play') G.state = 'over';
+    };
+    const run = new Function('G', 'I', 'send', 'start', 'setInterval', 'setTimeout', DEMO_JS);
+    run(G, {}, (t: string) => sent.push(t), start, () => 0, (f: () => void) => later.push(f));
+    G.over!('ゲームオーバー');
+    expect(G.state).not.toBe('over');
+    later.forEach((f) => f());
+    expect(starts).toBe(1);
+    expect(G.state).toBe('play');
+    G.win!('クリア！');
+    expect(G.state).not.toBe('won');
+    expect(sent).toEqual([]);
   });
 });

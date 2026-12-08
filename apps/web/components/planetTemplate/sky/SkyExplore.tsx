@@ -8,7 +8,7 @@ import { clamp, isDrag } from '@/lib/planetTemplate/layout';
 import type { Body } from '@/lib/planetTemplate/motion';
 import { PinchTracker, WheelPinch, type Pinch } from '@/lib/planetTemplate/pinch';
 import { soundScope, type SoundScope } from '@/lib/planetTemplate/sfx';
-import { countLine, SEARCH_PLACEHOLDER, SKY_ART_ONLY, SKY_ME, SKY_SLOTS, TRIP_SLOTS, type LandWork, type SkySource } from '@/lib/planetTemplate/sky';
+import { countLine, SKY_ART_ONLY, SKY_PLACE, skySearchLabel, skySearchPlaceholder, SKY_ME, SKY_SLOTS, TRIP_SLOTS, type LandWork, type SkySource } from '@/lib/planetTemplate/sky';
 import { hitSlot, LAND_MAX, landMotionOf, landNameSize, SKY_PLANETS, type ShorePoint } from '@/lib/planetTemplate/skyPlanets';
 import type { SkyKit } from './skyKits';
 import x from './Sky.module.css';
@@ -262,7 +262,7 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
                 <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
                 <path d="M15.5 15.5l5 5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
               </svg>
-              <span>大陸をさがす</span>
+              <span>{skySearchLabel(planet)}</span>
             </button>
             <button type="button" className={x.trip} onClick={travel} aria-label="旅に出る" data-testid="sky-travel">
               <svg viewBox="0 0 24 24" aria-hidden>
@@ -380,7 +380,7 @@ function SearchSheet({
   return (
     <div className={x.esheet} data-testid="sky-sheet">
       <div className={x.eshead}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={SEARCH_PLACEHOLDER} autoComplete="off" aria-label="大陸をさがす" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={skySearchPlaceholder(planet)} autoComplete="off" aria-label={skySearchLabel(planet)} />
         <button type="button" onClick={onClose} aria-label="とじる">
           ✕
         </button>
@@ -393,7 +393,7 @@ function SearchSheet({
         ))}
       </div>
       <div className={x.eslist}>
-        <div className={x.cap}>{q || tag ? `${rows?.length ?? 0}件` : '大陸いちらん'}</div>
+        <div className={x.cap}>{q || tag ? `${rows?.length ?? 0}件` : `${SKY_PLACE[planet]}いちらん`}</div>
         {rows && !rows.length && <div className={x.cap}>見つからなかった… 別のことばで探してみて</div>}
         {rows?.map((c) => {
           const fav = favs.includes(c.key);
@@ -472,7 +472,7 @@ function Landed({
         setRiders(ws.map((w, i) => ({ w, n: i, b: motion.spawn(i, i, W, H) })));
         void source.visit(c.key);
       })
-      .catch(() => toast('この大陸に降りられなかった…'));
+      .catch(() => toast(`この${SKY_PLACE[planet]}に降りられなかった…`));
     return () => {
       live = false;
     };

@@ -67,6 +67,7 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
   const misses = useRef(0);
   const talk = useRef(0);
   const btn = useRef<HTMLButtonElement | null>(null);
+  const rootEl = useRef<HTMLDivElement | null>(null);
   const textRef = useRef('');
   textRef.current = `${finals}${interim}`.trim();
   const colour = setup?.colour ?? '#9fd8ff';
@@ -205,6 +206,39 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
     [],
   );
 
+  /**
+   * Put Bati away (client 2026-12-08: opened by mistake, there was no way to tell how to close it): the panel's ×, a
+   * tap outside, Esc, or a tap on Bati while a panel is open. A listening mic is stopped and nothing is sent.
+   */
+  const close = useCallback(() => {
+    if (hearing.current) finish(false);
+    talk.current++;
+    setMode('idle');
+    setTip(null);
+    setTyped('');
+  }, [finish]);
+
+  // Esc or a tap anywhere outside Bati and its panel puts the panel away
+  useEffect(() => {
+    if (mode === 'idle' || mode === 'thinking' || setup?.preview) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      close();
+    };
+    const onTap = (e: PointerEvent) => {
+      const root = rootEl.current;
+      if (root && e.target instanceof Node && root.contains(e.target)) return;
+      close();
+    };
+    window.addEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', onTap, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', onTap, true);
+    };
+  }, [mode, close, setup?.preview]);
+
   const start = useCallback(() => {
     if (hearing.current) return;
     talk.current++;
@@ -276,6 +310,11 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
   }, [autoSendOn, quietTick, finish]);
 
   const onDown = (e: RPointerEvent<HTMLButtonElement>) => {
+    if (mode === 'typing' || mode === 'answer') {
+      // a panel is open: Bati puts it away (the typing bar has its own mic)
+      close();
+      return;
+    }
     if (mode === 'listening') {
       // tap mode / hands free: a tap sends
       finish(true);
@@ -342,7 +381,7 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
   };
 
   return (
-    <div className={s.root} style={fixed ? { ...vars, position: 'fixed', bottom: `calc(${14 + lift}px + env(safe-area-inset-bottom))` } : vars} data-testid="bati-assist">
+    <div ref={rootEl} className={s.root} style={fixed ? { ...vars, position: 'fixed', bottom: `calc(${14 + lift}px + env(safe-area-inset-bottom))` } : vars} data-testid="bati-assist">
       {warp &&
         typeof document !== 'undefined' &&
         createPortal(<Warp dir="in" ms={650} from={warp.from} picture={setup.bati.image} glow={colour} shape={warp.shape} anchor={0.95} testId="bati-warp" />, document.body)}
@@ -399,7 +438,8 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
       )}
 
       {mode === 'answer' && (answer || tip) && (
-        <div className={s.panel} data-testid="bati-answer">
+        <div className={`${s.panel} ${s.closable}`} data-testid="bati-answer">
+          <CloseX onClose={close} />
           {answer && (
             <div className={s.heard}>
               <button type="button" onClick={() => (setTyped(answer.heard), setMode('typing'))} aria-label="言ったことを直す">
@@ -443,6 +483,7 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
             void ask(t, 'text');
           }}
           onMic={() => setMode('idle')}
+          onClose={close}
         />
       )}
 
@@ -486,7 +527,18 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
 
 type Spot = { planet: AssistPlanet; cmd: NavCmd };
 
-function TypingBar({ planet, initial, onSend, onMic }: { planet: AssistPlanet; initial: string; onSend: (t: string) => void; onMic: () => void }) {
+/** the panel's ×: 30 px to see, 44 px to tap */
+function CloseX({ onClose }: { onClose: () => void }) {
+  return (
+    <button type="button" className={s.close} aria-label="とじる" onClick={onClose} data-testid="bati-close">
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+}
+
+function TypingBar({ planet, initial, onSend, onMic, onClose }: { planet: AssistPlanet; initial: string; onSend: (t: string) => void; onMic: () => void; onClose: () => void }) {
   const [v, setV] = useState(initial);
   const ref = useRef<HTMLInputElement | null>(null);
   useEffect(() => ref.current?.focus(), []);
@@ -494,7 +546,8 @@ function TypingBar({ planet, initial, onSend, onMic }: { planet: AssistPlanet; i
   const chips = screenChips(planet, !!scr.viewing);
   const recent = recentAsks().filter((r) => !chips.includes(r)).slice(0, 3);
   return (
-    <div className={s.panel} style={{ width: 'min(330px, calc(100vw - 32px))' }} data-testid="bati-typing">
+    <div className={`${s.panel} ${s.closable}`} style={{ width: 'min(330px, calc(100vw - 32px))' }} data-testid="bati-typing">
+      <CloseX onClose={onClose} />
       <form
         className={s.bar}
         onSubmit={(e) => {

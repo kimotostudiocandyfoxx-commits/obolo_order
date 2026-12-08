@@ -746,12 +746,15 @@ function posterOf(f: ShowFilm, pic: HTMLImageElement | null, colour: string): HT
   return c;
 }
 
-/** the big digest in the chase: below the cut-in once it narrowed to its strip (its top 64 px + ~66 % of its height) … */
-const DIGEST_TOP = 'calc(env(safe-area-inset-top) + 64px + clamp(150px, 30vh, 300px) * 0.68)';
-/** … and above 〔シアターで観る〕: 16:9 as wide as that room allows (centred in it) */
-const DIGEST_BOTTOM = 'calc(env(safe-area-inset-bottom) + 80px)';
-const DIGEST_ROOM = `(100dvh - ${DIGEST_TOP} - ${DIGEST_BOTTOM})`;
-const DIGEST_W = `min(94vw, ${DIGEST_ROOM} * 16 / 9)`;
+/**
+ * client 2026-12-08 (iPad: 「動くサムネによりコースが隠れてしまう」): the digest you flew through plays as a picture in the
+ * top right corner, over the sky — the course (the horizon at 46 % and your disc near the bottom) stays in view. The
+ * cut-in sits beside it on the left, in the same strip of sky.
+ */
+const PIP_TOP = 'calc(env(safe-area-inset-top) + 60px)';
+/** upright: under half the width; sideways: a third of the width, and never more than ~38 % of the height */
+const PIP_W = 'min(46vw, 340px, 38vh * 16 / 9)';
+const PIP_W_WIDE = 'min(32vw, 420px, 34vh * 16 / 9)';
 
 interface Burst {
   k: number;
@@ -1349,6 +1352,8 @@ function UfoChase({
 
   const bf = burst ? films[burst.film] : null;
   const bColour = bf ? colourOf(bf.person.id, bf.work) : colour;
+  const wideScreen = typeof window !== 'undefined' && window.innerWidth > window.innerHeight;
+  const pipW = wideScreen ? PIP_W_WIDE : PIP_W;
   return (
     <div className="absolute inset-0" data-testid="show-chase" data-films={n} data-passed={passed}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => (input.current.drag = null)} onPointerCancel={() => (input.current.drag = null)} data-testid="chase-canvas" />
@@ -1357,7 +1362,7 @@ function UfoChase({
         className="pointer-events-none absolute overflow-hidden rounded-2xl transition-all duration-500"
         style={
           burst && !burst.out
-            ? { left: '50%', top: `calc(${DIGEST_TOP} + max(0px, (${DIGEST_ROOM} - ${DIGEST_W} * 9 / 16) / 2))`, width: DIGEST_W, aspectRatio: '16 / 9', transform: 'translateX(-50%)', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: `0 0 34px ${tint(bColour, 0.55)}`, background: '#000' }
+            ? { right: 'calc(env(safe-area-inset-right) + 10px)', top: PIP_TOP, width: pipW, aspectRatio: '16 / 9', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: `0 0 24px ${tint(bColour, 0.55)}`, background: '#000' }
             : { left: 0, bottom: 0, width: 4, height: 4, opacity: 0.01, zIndex: 0 }
         }
         data-cut-focus=""
@@ -1392,7 +1397,8 @@ function UfoChase({
           wordsKey={String(burst.k)}
           wordsRef={wordsRef}
           zoom={ov}
-          style={{ top: 'calc(env(safe-area-inset-top) + 64px)', left: 0, zIndex: 6 }}
+          // a little lower than the picture: the close-up's head rises above the band and would sit on ←
+          style={{ top: 'calc(env(safe-area-inset-top) + 84px)', left: 0, right: `calc(env(safe-area-inset-right) + 22px + ${pipW})`, height: wideScreen ? 'clamp(84px, 22vh, 150px)' : 'clamp(96px, 15vh, 170px)', zIndex: 6 }}
           testId="chase-card"
         />
       )}
@@ -1657,6 +1663,8 @@ function DriveIn({
                 if (i >= 0) show(i);
               }}
               aria-label={person?.name ?? 'あなた'}
+              // client 2026-12-08: the riders are the stars too — the cut-in keeps off them as it keeps off the screen
+              data-cut-focus=""
               data-testid="drive-disc"
               data-mine={p.mine ? '1' : undefined}
             >
@@ -1679,7 +1687,13 @@ function DriveIn({
           wordsKey={String(card.k)}
           wordsRef={wordsRef}
           zoom={ov * 0.78}
-          style={{ top: `calc(${screenTop} + ${frameW} * ${(1 / SKY_SCREEN_ASPECT).toFixed(4)} - 2vh)`, left: `calc(50% - ${frameW} / 2)`, right: `calc(50% - ${frameW} / 2)`, height: 'clamp(104px, 19vh, 180px)', zIndex: 7 }}
+          // client 2026-12-08 (it hid the riders): a wide screen has sky beside the screen — the band sits there, left of
+          // it; upright, under the screen, and the shared rule moves it into the sky above or the gap over the riders
+          style={
+            wide
+              ? { top: `max(calc(${screenTop} + 2vh), calc(env(safe-area-inset-top) + 58px))`, left: 0, right: `calc(50% + ${frameW} / 2 + 1vw)`, height: `clamp(96px, calc(${frameW} * ${(1 / SKY_SCREEN_ASPECT).toFixed(4)} * 0.7), 220px)`, zIndex: 7 }
+              : { top: `calc(${screenTop} + ${frameW} * ${(1 / SKY_SCREEN_ASPECT).toFixed(4)} - 2vh)`, left: `calc(50% - ${frameW} / 2)`, right: `calc(50% - ${frameW} / 2)`, height: 'clamp(104px, 19vh, 180px)', zIndex: 7 }
+          }
           testId="drive-card"
         />
       )}

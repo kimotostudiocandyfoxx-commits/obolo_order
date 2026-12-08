@@ -138,6 +138,50 @@ export function lyricTokens(text: string): LyricToken[] {
   }));
 }
 
+/**
+ * A work's title cut into pieces for the cut-in (client 2026-12-08: まめち｜しき, はつめ｜いか, 灯り｜じゃ — the word
+ * splitter cuts kana words in the middle). A title breaks only where it has its own breaks: spaces, 、。！？ and ・ (a
+ * ・ or ー stays on the piece before it). Only a run longer than 10 characters is cut further, at the splitter's word
+ * edges, into pieces of 4–8 characters, and never just before a small kana, ー or a mark.
+ */
+export function titleTokens(text: string): LyricToken[] {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (!t) return [];
+  const runs = t.split(/(?<=[、。！？!?,・･\s])/).map((x) => x.trim()).filter(Boolean);
+  const glued: string[] = [];
+  for (const r of runs) {
+    const last = glued[glued.length - 1];
+    if (last !== undefined && (Array.from(r).length <= 1 || /^[・･ー〜…!?！？、。]+$/.test(r))) glued[glued.length - 1] = last + r;
+    else glued.push(r);
+  }
+  const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: { granularity: 'word' }) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter;
+  const pieces = glued.flatMap((run) => {
+    const chars = Array.from(run);
+    if (chars.length <= 10) return [run];
+    const segs = Seg ? Array.from(new Seg('ja', { granularity: 'word' }).segment(run), (x) => x.segment) : chars;
+    const out: string[] = [];
+    let cur = '';
+    for (const sg of segs) {
+      const n = Array.from(cur).length;
+      const startsSmall = /^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮーー・･、。！？!?]/.test(sg);
+      if (n >= 4 && n + Array.from(sg).length > 8 && !startsSmall) {
+        out.push(cur);
+        cur = sg;
+      } else cur += sg;
+    }
+    if (cur) {
+      if (out.length && Array.from(cur).length < 3) out[out.length - 1] += cur;
+      else out.push(cur);
+    }
+    return out;
+  });
+  let longest = 0;
+  pieces.forEach((p, i) => {
+    if (Array.from(p).length > Array.from(pieces[longest]).length) longest = i;
+  });
+  return pieces.map((p, i) => ({ text: p, big: pieces.length > 1 && i === longest, rot: ((hash(p + i) % 9) - 4) * 1.2 }));
+}
+
 function hash(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;

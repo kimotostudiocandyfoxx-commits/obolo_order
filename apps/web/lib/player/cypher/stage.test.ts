@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crowdBob, flashAt, FLASH_MAX, kicksOf, lyricTokens, shotFor } from './stage';
+import { crowdBob, flashAt, FLASH_MAX, kicksOf, lyricTokens, shotFor, titleTokens } from './stage';
 import { CYPHER_MODES } from './modes';
 
 describe('client 2026-12-07 (土星のサイファー・MVのような演出): the camera', () => {
@@ -67,4 +67,32 @@ describe('client 2026-12-07 pick 2: the words pop in piece by piece', () => {
     expect(lyricTokens('  ')).toEqual([]);
     expect(lyricTokens('ラップで勝負だ')).toEqual(lyricTokens('ラップで勝負だ'));
   });
+});
+
+describe('a title in the cut-in breaks only at its own breaks (client 2026-12-08)', () => {
+  const txt = (t: string) => titleTokens(t).map((x) => x.text);
+  it('never cuts a kana word in the middle', () => {
+    expect(txt('まめちしき')).toEqual(['まめちしき']);
+    expect(txt('はつめいか')).toEqual(['はつめいか']);
+    expect(txt('灯りじゃ')).toEqual(['灯りじゃ']);
+  });
+  it('breaks after ・ and spaces, keeping ・ on the piece before', () => {
+    expect(txt('オニ・ゲーム・ブギ')).toEqual(['オニ・', 'ゲーム・', 'ブギ']);
+    expect(txt('ゲート・オブ・ザ・ナイト')).toEqual(['ゲート・', 'オブ・', 'ザ・', 'ナイト']);
+    expect(txt('サーぽんの オレンジいろ')).toEqual(['サーぽんの', 'オレンジいろ']);
+  });
+  it('the whole title is always there', () => {
+    for (const t of ['マダム・ワルツ', 'ゲート・オブ・ザ・ナイト', 'ながいながいおはなしのはじまりはじまり', '夜空のドライブ！']) {
+      expect(txt(t).join('').replace(/\s/g, '')).toBe(t.replace(/\s/g, ''));
+    }
+  });
+  it('a long run is cut into pieces of a readable size, never before a small kana or ー', () => {
+    const p = txt('ながいながいおはなしのはじまりはじまり');
+    expect(p.length).toBeGreaterThan(1);
+    for (const x of p) {
+      expect(Array.from(x).length).toBeLessThanOrEqual(12);
+      expect(/^[ぁぃぅぇぉっゃゅょーァィゥェォッャュョ]/.test(x)).toBe(false);
+    }
+  });
+  it('empty: nothing', () => expect(titleTokens('  ')).toEqual([]));
 });

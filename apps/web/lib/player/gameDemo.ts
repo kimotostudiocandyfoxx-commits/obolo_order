@@ -4,7 +4,8 @@ import { gameDocument, type GameView } from '@obolo/shared';
  * Client 2026-12-07 (海王星のショー): a game's attract demo — the game playing by itself, silent and untouchable, on a
  * cabinet's screen in the show (the arcade's own demo loop). The fixed harness (gameDocument) is used as it is; a little
  * pretend player is slipped in before the game's code: it starts the game at once, moves (keys and a wandering pointer)
- * and taps now and then, starts again a moment after a run ends, and never reports a run ending (no end card, no score).
+ * and taps now and then, starts again at once when a run ends (no 「ゲームオーバー／スコア」 screen, client 2026-12-08), and
+ * never reports a run ending (no end card, no score).
  * The harness has no sound, so the demo is silent by itself.
  */
 export const DEMO_MARK = 'var game=null;';
@@ -17,7 +18,9 @@ export const DEMO_JS =
   'I.x=G.W*(0.5+0.38*Math.sin(_dt*0.9+Math.sin(_dt*0.37)*2));I.y=G.H*(0.55+0.3*Math.sin(_dt*0.63+1));' +
   'if(Math.random()<0.35){I.tapped=true;I.pressed=true;}else I.pressed=Math.random()<0.15;' +
   'if(G.state==="title")I.tapped=true;' +
-  'if((G.state==="over"||G.state==="won")&&G.wait<-0.15)I.tapped=true;},250);';
+  '},250);' +
+  // client 2026-12-08: a demo never shows 「ゲームオーバー／スコア」 — a run that ends starts again straight away
+  'G.over=G.win=function(){if(G.state!=="play")return;G.state="demo";setTimeout(function(){if(G.state==="demo")start();},0);};';
 
 /** the game's page with the pretend player in it; null when the harness has changed so it cannot be slipped in */
 export function demoDocument(g: Pick<GameView, 'code' | 'title' | 'howTo' | 'tags'>): string | null {
