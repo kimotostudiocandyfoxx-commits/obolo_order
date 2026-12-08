@@ -161,7 +161,7 @@ def master(root, ids_path, out):
                   f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.4f}', '-t', f'{length:.4f}', '-i', src,
                             '-af', chain + ',' + ln + ',alimiter=limit=0.89:level=false',
-                            '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '320k', dst], check=True)
+                            '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', os.environ.get('ACE_BITRATE', '320k'), dst], check=True)
             dbs = round(m['downbeat'] - start, 3)
             loop_from = round(dbs + bar * 4, 3)  # loop from bar 5 (after the opening), to the last whole bar
             loop_to = round(dbs + int((length - dbs) // bar) * bar, 3)

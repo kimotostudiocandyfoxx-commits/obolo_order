@@ -1,0 +1,66 @@
+name: Ride BGM
+
+# Trial ride BGMs (client 2026-12-08: fast modern four-on-the-floor per ride): scripts/show-modes/ride-bgm.mjs makes one
+# ACE-Step and one MiniMax take per ride from scripts/show-modes/ride-bgm-queue.json, ride-bgm-tools.py measures and
+# masters them. Raw takes → design/beats/ride/, masters + tracks.json → apps/web/public/planets/beats/ride/. Run by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      max_yen:
+        description: 'stop before the whole ledger would pass this many yen'
+        required: false
+        default: '400'
+
+concurrency:
+  group: ride-bgm-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts
+            design/beats/ride
+            apps/web/public/planets/beats
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install --quiet numpy
+      - name: Make the takes
+        env:
+          MAX_YEN: ${{ github.event.inputs.max_yen }}
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          node scripts/show-modes/ride-bgm.mjs scripts/show-modes/ride-bgm-queue.json design/beats/ride
+      - name: Measure and master
+        run: python3 scripts/show-modes/ride-bgm-tools.py design/beats/ride apps/web/public/planets/beats/ride 160k
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "ride-bgm"
+          git config user.email "ride-bgm@users.noreply.github.com"
+          [ -d design/beats/ride ] && git add -f design/beats/ride
+          [ -d apps/web/public/planets/beats/ride ] && git add -f apps/web/public/planets/beats/ride
+          git diff --cached --quiet && exit 0
+          git commit -m "Ride BGM: trial takes [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
