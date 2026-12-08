@@ -1,0 +1,1119 @@
+{
+  "note": "依頼主 2026-12-08：自分の姿のガチャ v2 第2回。架空の人物（合成）だけ。r2 = 本番の Seedream 5.0 Flash、bo = モデル比べ（GPT-Image-2.5 Sunburst / Seedream 5.0 Pro）、tm/te = テンプレ＋部分編集の実験。",
+  "dir": "../../../design/cast/look-v2-round2",
+  "png": false,
+  "always": "",
+  "redo": [],
+  "ledger": "design/cast/look-v2-round2/costs.md",
+  "budgetYen": 345,
+  "expectYen": 0,
+  "items": [
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gpt-b-blue-neptune-02",
+      "ja": "16歳・男の子 blue/neptune 深海の秘密結社のエージェント",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "cut": true,
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a cream base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gpt-b-blue-neptune-03",
+      "ja": "16歳・男の子 blue/neptune 深海の月の魔法使い",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "cut": true,
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the capelet and the hat band, about a third of the outfit; a camel base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gpt-b-blue-neptune-04",
+      "ja": "16歳・男の子 blue/neptune 深海のけもみみストリート",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "cut": true,
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gptlow-b-blue-neptune-02",
+      "ja": "16歳・男の子 blue/neptune 深海の秘密結社のエージェント",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "low",
+      "cut": true,
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a cream base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-pro-b-blue-neptune-02",
+      "ja": "16歳・男の子 blue/neptune 深海の秘密結社のエージェント",
+      "model": "bytedance:seedream@5.0-pro",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a cream base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-pro-b-blue-neptune-03",
+      "ja": "16歳・男の子 blue/neptune 深海の月の魔法使い",
+      "model": "bytedance:seedream@5.0-pro",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the capelet and the hat band, about a third of the outfit; a camel base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-pro-b-blue-neptune-04",
+      "ja": "16歳・男の子 blue/neptune 深海のけもみみストリート",
+      "model": "bytedance:seedream@5.0-pro",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-flash-b-blue-neptune-02",
+      "ja": "16歳・男の子 blue/neptune 深海の秘密結社のエージェント",
+      "model": "bytedance:seedream@5.0-flash",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a cream base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-flash-b-blue-neptune-03",
+      "ja": "16歳・男の子 blue/neptune 深海の月の魔法使い",
+      "model": "bytedance:seedream@5.0-flash",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the capelet and the hat band, about a third of the outfit; a camel base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-flash-b-blue-neptune-04",
+      "ja": "16歳・男の子 blue/neptune 深海のけもみみストリート",
+      "model": "bytedance:seedream@5.0-flash",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1920,
+        1280
+      ],
+      "id": "bo-sheet-b-blue-neptune",
+      "ja": "16歳・男の子 blue/neptune 8体を1枚",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 1920,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "A character sheet: the SAME person drawn 8 times in a 4×2 grid, 8 different outfits, each FULL BODY head to shoes, evenly spaced, not overlapping; modest, no text, letters or logos, original designs. Flat solid magenta background edge to edge, nothing on the characters that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator so friends say \"that's them\": hairstyle, hair colour, glasses, skin tone (never lightened), face shape, eyes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Planet world: a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver. The 8 outfits, each with a bold signature readable at phone size: 1) a big star-shaped hair ornament, the short structured stage cape and the glowing star mic; 2) the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses; 3) a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand; 4) BIG, clearly visible animal ears on the hood and a big fluffy tail; 5) bright glowing rune-circuit lines all over the jacket, the visor, and the floating holographic spell card; 6) the long constellation-printed scarf and a LARGE brass astrolabe on a chain; 7) a sweeping cape with a vivid nebula lining, sculpted shoulder armour and the crystal sword hilt over the shoulder; 8) the round bubble helmet under the arm, aviator goggles on the head and the planet balloon. Cool cut: sharp, trousers, boots. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the main piece, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. High-end Japanese anime character art, stylish 4.5–5 heads tall, clean lines, cel shading, confident poses."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gpt-c-white-earth-02",
+      "ja": "18歳・女の子 white/earth 神殿の秘密結社のエージェント",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "cut": true,
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a camel base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gpt-c-white-earth-03",
+      "ja": "18歳・女の子 white/earth 神殿の月の魔法使い",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "cut": true,
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the capelet and the hat band, about a third of the outfit; a espresso brown base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gpt-c-white-earth-04",
+      "ja": "18歳・女の子 white/earth 神殿のけもみみストリート",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "cut": true,
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gptlow-c-white-earth-02",
+      "ja": "18歳・女の子 white/earth 神殿の秘密結社のエージェント",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "low",
+      "cut": true,
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a camel base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-pro-c-white-earth-02",
+      "ja": "18歳・女の子 white/earth 神殿の秘密結社のエージェント",
+      "model": "bytedance:seedream@5.0-pro",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a camel base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-pro-c-white-earth-03",
+      "ja": "18歳・女の子 white/earth 神殿の月の魔法使い",
+      "model": "bytedance:seedream@5.0-pro",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the capelet and the hat band, about a third of the outfit; a espresso brown base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-pro-c-white-earth-04",
+      "ja": "18歳・女の子 white/earth 神殿のけもみみストリート",
+      "model": "bytedance:seedream@5.0-pro",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-flash-c-white-earth-02",
+      "ja": "18歳・女の子 white/earth 神殿の秘密結社のエージェント",
+      "model": "bytedance:seedream@5.0-flash",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a camel base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-flash-c-white-earth-03",
+      "ja": "18歳・女の子 white/earth 神殿の月の魔法使い",
+      "model": "bytedance:seedream@5.0-flash",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the capelet and the hat band, about a third of the outfit; a espresso brown base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "bo-flash-c-white-earth-04",
+      "ja": "18歳・女の子 white/earth 神殿のけもみみストリート",
+      "model": "bytedance:seedream@5.0-flash",
+      "cut": true,
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1920,
+        1280
+      ],
+      "id": "bo-sheet-c-white-earth",
+      "ja": "18歳・女の子 white/earth 8体を1枚",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 1920,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "A character sheet: the SAME person drawn 8 times in a 4×2 grid, 8 different outfits, each FULL BODY head to shoes, evenly spaced, not overlapping; modest, no text, letters or logos, original designs. Flat solid magenta background edge to edge, nothing on the characters that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator so friends say \"that's them\": hairstyle, hair colour, glasses, skin tone (never lightened), face shape, eyes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Planet world: the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold. The 8 outfits, each with a bold signature readable at phone size: 1) a big star-shaped hair ornament, the short structured stage cape and the glowing star mic; 2) the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses; 3) a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand; 4) BIG, clearly visible animal ears on the hood and a big fluffy tail; 5) bright glowing rune-circuit lines all over the jacket, the visor, and the floating holographic spell card; 6) the long constellation-printed scarf and a LARGE brass astrolabe on a chain; 7) a sweeping cape with a vivid nebula lining, sculpted shoulder armour and the crystal sword hilt over the shoulder; 8) the round bubble helmet under the arm, aviator goggles on the head and the planet balloon. Cute cut: skirts or short dresses, frills, bows. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the main piece, about a third of the outfit; a warm cream base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. High-end Japanese anime character art, stylish 4.5–5 heads tall, clean lines, cel shading, confident poses."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "bo-gptalpha-b-blue-neptune-02",
+      "ja": "16歳・男の子 blue/neptune 深海の秘密結社のエージェント",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "background": "transparent",
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a cream base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "tm-gpt-neptune-v2-agent-cool",
+      "ja": "マスター neptune-v2-agent cool",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 960,
+      "h": 1280,
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw an original person as they describe themselves: \"a young adult, plain neutral face, simple short dark hair; the head and hair kept clear of hats, hoods and props\" — their own age and build as described (otherwise a friendly young person). Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "tm-gpt-neptune-v2-witch-cute",
+      "ja": "マスター neptune-v2-witch cute",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 960,
+      "h": 1280,
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw an original person as they describe themselves: \"a young adult, plain neutral face, simple short dark hair; the head and hair kept clear of hats, hoods and props\" — their own age and build as described (otherwise a friendly young person). Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the capelet and the hat band, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "tm-gpt-neptune-v2-beast-mix",
+      "ja": "マスター neptune-v2-beast mix",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 960,
+      "h": 1280,
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw an original person as they describe themselves: \"a young adult, plain neutral face, simple short dark hair; the head and hair kept clear of hats, hoods and props\" — their own age and build as described (otherwise a friendly young person). Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the bomber jacket and the inner ear lining, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "tm-flash-neptune-v2-agent-cool",
+      "ja": "マスター neptune-v2-agent cool",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw an original person as they describe themselves: \"a young adult, plain neutral face, simple short dark hair; the head and hair kept clear of hats, hoods and props\" — their own age and build as described (otherwise a friendly young person). Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "tm-flash-neptune-v2-witch-cute",
+      "ja": "マスター neptune-v2-witch cute",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw an original person as they describe themselves: \"a young adult, plain neutral face, simple short dark hair; the head and hair kept clear of hats, hoods and props\" — their own age and build as described (otherwise a friendly young person). Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the capelet and the hat band, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "tm-flash-neptune-v2-beast-mix",
+      "ja": "マスター neptune-v2-beast mix",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw an original person as they describe themselves: \"a young adult, plain neutral face, simple short dark hair; the head and hair kept clear of hats, hoods and props\" — their own age and build as described (otherwise a friendly young person). Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the bomber jacket and the inner ear lining, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-b-blue-neptune-01",
+      "ja": "16歳・男の子 blue/neptune 深海の宇宙アイドル",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a cosmic stage idol: a cropped stage jacket with star-shaped studs and a short structured cape, a layered top, small star earrings, a hand mic that glows softly, sparkle make-up kept natural; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a big star-shaped hair ornament, the short structured stage cape and the glowing star mic. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the stage jacket, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-b-blue-neptune-02",
+      "ja": "16歳・男の子 blue/neptune 深海の秘密結社のエージェント",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a cream base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-b-blue-neptune-03",
+      "ja": "16歳・男の子 blue/neptune 深海の月の魔法使い",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the capelet and the hat band, about a third of the outfit; a camel base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-b-blue-neptune-04",
+      "ja": "16歳・男の子 blue/neptune 深海のけもみみストリート",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-b-blue-neptune-05",
+      "ja": "16歳・男の子 blue/neptune 深海の未来テックの魔導士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a future techwear mage: a technical shell jacket with glowing rune circuitry lines, harness straps, a translucent visor pushed up on the head, a floating holographic spell card beside one hand, utility pants, sleek trainers; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: bright glowing rune-circuit lines all over the jacket, the visor, and the floating holographic spell card. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the glowing circuit lines and the straps, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-b-blue-neptune-06",
+      "ja": "16歳・男の子 blue/neptune 深海の星図の学者",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a star-chart scholar: an oversized knit cardigan over a collared shirt, a long scarf printed with constellation lines, round reading glasses or none (keep their own if they wear glasses), a small brass astrolabe on a chain, a satchel of rolled star maps; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the long constellation-printed scarf and a LARGE brass astrolabe on a chain. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the cardigan, about a third of the outfit; a cream base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-b-blue-neptune-07",
+      "ja": "16歳・男の子 blue/neptune 深海の星雲の騎士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a nebula knight in modern clothes: light, elegant shoulder and arm armour over a turtleneck and wide trousers, a long cape whose inside shows a soft nebula pattern, a slim crystal sword on the back; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a sweeping cape with a vivid nebula lining, sculpted shoulder armour and the crystal sword hilt over the shoulder. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the cape (the nebula inside) and small armour accents, about a third of the outfit; a camel base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-b-blue-neptune-08",
+      "ja": "16歳・男の子 blue/neptune 深海のレトロフューチャーの宇宙飛行士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: short dark brown messy hair, black rectangular glasses, a slim face. Design, unique yet attractive, the nuance bold: a retro-future space pilot with a playful charm: a cropped flight jacket with mission patches (blank), high-waist flight trousers, a round bubble helmet tucked under one arm, goggles on the head, a tiny planet-shaped balloon tied to the wrist — fun, but genuinely stylish and wearable; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). Playful touch: a little jellyfish lantern. SIGNATURE, big and readable even as a small phone thumbnail: the round bubble helmet under the arm, aviator goggles on the head and the planet balloon. Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the flight jacket, about a third of the outfit; a oatmeal base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-white-earth-01",
+      "ja": "18歳・女の子 white/earth 神殿の宇宙アイドル",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a cosmic stage idol: a cropped stage jacket with star-shaped studs and a short structured cape, a layered top, small star earrings, a hand mic that glows softly, sparkle make-up kept natural; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: a big star-shaped hair ornament, the short structured stage cape and the glowing star mic. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the stage jacket, about a third of the outfit; a warm cream base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-white-earth-02",
+      "ja": "18歳・女の子 white/earth 神殿の秘密結社のエージェント",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a camel base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-white-earth-03",
+      "ja": "18歳・女の子 white/earth 神殿の月の魔法使い",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the capelet and the hat band, about a third of the outfit; a espresso brown base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-white-earth-04",
+      "ja": "18歳・女の子 white/earth 神殿のけもみみストリート",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-white-earth-05",
+      "ja": "18歳・女の子 white/earth 神殿の未来テックの魔導士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a future techwear mage: a technical shell jacket with glowing rune circuitry lines, harness straps, a translucent visor pushed up on the head, a floating holographic spell card beside one hand, utility pants, sleek trainers; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: bright glowing rune-circuit lines all over the jacket, the visor, and the floating holographic spell card. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the glowing circuit lines and the straps, about a third of the outfit; a warm cream base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-white-earth-06",
+      "ja": "18歳・女の子 white/earth 神殿の星図の学者",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a star-chart scholar: an oversized knit cardigan over a collared shirt, a long scarf printed with constellation lines, round reading glasses or none (keep their own if they wear glasses), a small brass astrolabe on a chain, a satchel of rolled star maps; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: the long constellation-printed scarf and a LARGE brass astrolabe on a chain. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the cardigan, about a third of the outfit; a camel base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-white-earth-07",
+      "ja": "18歳・女の子 white/earth 神殿の星雲の騎士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a nebula knight in modern clothes: light, elegant shoulder and arm armour over a turtleneck and wide trousers, a long cape whose inside shows a soft nebula pattern, a slim crystal sword on the back; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). SIGNATURE, big and readable even as a small phone thumbnail: a sweeping cape with a vivid nebula lining, sculpted shoulder armour and the crystal sword hilt over the shoulder. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the cape (the nebula inside) and small armour accents, about a third of the outfit; a espresso brown base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-white-earth-08",
+      "ja": "18歳・女の子 white/earth 神殿のレトロフューチャーの宇宙飛行士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a retro-future space pilot with a playful charm: a cropped flight jacket with mission patches (blank), high-waist flight trousers, a round bubble helmet tucked under one arm, goggles on the head, a tiny planet-shaped balloon tied to the wrist — fun, but genuinely stylish and wearable; in this planet's world (the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold). Playful touch: a small lantern charm. SIGNATURE, big and readable even as a small phone thumbnail: the round bubble helmet under the arm, aviator goggles on the head and the planet balloon. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the flight jacket, about a third of the outfit; a oatmeal base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-e-green-pluto-01",
+      "ja": "20歳・中性的 green/pluto 雪夜の宇宙アイドル",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Design, unique yet attractive, the nuance bold: a cosmic stage idol: a cropped stage jacket with star-shaped studs and a short structured cape, a layered top, small star earrings, a hand mic that glows softly, sparkle make-up kept natural; in this planet's world (a snowy night library: book charms, snowflake knit patterns, lantern glow; chunky knit, tweed, leather). SIGNATURE, big and readable even as a small phone thumbnail: a big star-shaped hair ornament, the short structured stage cape and the glowing star mic. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour fresh leaf green (#3FA65B) on the stage jacket, about a third of the outfit; a off-white base for the rest; a warm terracotta as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-e-green-pluto-02",
+      "ja": "20歳・中性的 green/pluto 雪夜の秘密結社のエージェント",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a snowy night library: book charms, snowflake knit patterns, lantern glow; chunky knit, tweed, leather). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour fresh leaf green (#3FA65B) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a charcoal grey base for the rest; a warm terracotta as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-e-green-pluto-03",
+      "ja": "20歳・中性的 green/pluto 雪夜の月の魔法使い",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (a snowy night library: book charms, snowflake knit patterns, lantern glow; chunky knit, tweed, leather). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour fresh leaf green (#3FA65B) on the capelet and the hat band, about a third of the outfit; a deep navy base for the rest; a warm terracotta as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-e-green-pluto-04",
+      "ja": "20歳・中性的 green/pluto 雪夜のけもみみストリート",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (a snowy night library: book charms, snowflake knit patterns, lantern glow; chunky knit, tweed, leather). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour fresh leaf green (#3FA65B) on the bomber jacket and the inner ear lining, about a third of the outfit; a soft stone grey base for the rest; a warm terracotta as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-e-green-pluto-05",
+      "ja": "20歳・中性的 green/pluto 雪夜の未来テックの魔導士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Design, unique yet attractive, the nuance bold: a future techwear mage: a technical shell jacket with glowing rune circuitry lines, harness straps, a translucent visor pushed up on the head, a floating holographic spell card beside one hand, utility pants, sleek trainers; in this planet's world (a snowy night library: book charms, snowflake knit patterns, lantern glow; chunky knit, tweed, leather). SIGNATURE, big and readable even as a small phone thumbnail: bright glowing rune-circuit lines all over the jacket, the visor, and the floating holographic spell card. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour fresh leaf green (#3FA65B) on the glowing circuit lines and the straps, about a third of the outfit; a off-white base for the rest; a warm terracotta as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-e-green-pluto-06",
+      "ja": "20歳・中性的 green/pluto 雪夜の星図の学者",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Design, unique yet attractive, the nuance bold: a star-chart scholar: an oversized knit cardigan over a collared shirt, a long scarf printed with constellation lines, round reading glasses or none (keep their own if they wear glasses), a small brass astrolabe on a chain, a satchel of rolled star maps; in this planet's world (a snowy night library: book charms, snowflake knit patterns, lantern glow; chunky knit, tweed, leather). SIGNATURE, big and readable even as a small phone thumbnail: the long constellation-printed scarf and a LARGE brass astrolabe on a chain. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour fresh leaf green (#3FA65B) on the cardigan, about a third of the outfit; a charcoal grey base for the rest; a warm terracotta as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-e-green-pluto-07",
+      "ja": "20歳・中性的 green/pluto 雪夜の星雲の騎士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Design, unique yet attractive, the nuance bold: a nebula knight in modern clothes: light, elegant shoulder and arm armour over a turtleneck and wide trousers, a long cape whose inside shows a soft nebula pattern, a slim crystal sword on the back; in this planet's world (a snowy night library: book charms, snowflake knit patterns, lantern glow; chunky knit, tweed, leather). SIGNATURE, big and readable even as a small phone thumbnail: a sweeping cape with a vivid nebula lining, sculpted shoulder armour and the crystal sword hilt over the shoulder. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour fresh leaf green (#3FA65B) on the cape (the nebula inside) and small armour accents, about a third of the outfit; a deep navy base for the rest; a warm terracotta as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-e-green-pluto-08",
+      "ja": "20歳・中性的 green/pluto 雪夜のレトロフューチャーの宇宙飛行士",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Design, unique yet attractive, the nuance bold: a retro-future space pilot with a playful charm: a cropped flight jacket with mission patches (blank), high-waist flight trousers, a round bubble helmet tucked under one arm, goggles on the head, a tiny planet-shaped balloon tied to the wrist — fun, but genuinely stylish and wearable; in this planet's world (a snowy night library: book charms, snowflake knit patterns, lantern glow; chunky knit, tweed, leather). Playful touch: a book-shaped pouch. SIGNATURE, big and readable even as a small phone thumbnail: the round bubble helmet under the arm, aviator goggles on the head and the planet balloon. Cut unisex: relaxed, oversized, gender-neutral, works on anyone. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour fresh leaf green (#3FA65B) on the flight jacket, about a third of the outfit; a soft stone grey base for the rest; a warm terracotta as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-blue-neptune-01",
+      "ja": "18歳・女の子 blue/neptune 深海の宇宙アイドル",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a cosmic stage idol: a cropped stage jacket with star-shaped studs and a short structured cape, a layered top, small star earrings, a hand mic that glows softly, sparkle make-up kept natural; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a big star-shaped hair ornament, the short structured stage cape and the glowing star mic. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the stage jacket, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-blue-neptune-02",
+      "ja": "18歳・女の子 blue/neptune 深海の秘密結社のエージェント",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the lining of the coat and the hood, plus the tie or scarf, about a third of the outfit; a cream base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume loo"
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-blue-neptune-03",
+      "ja": "18歳・女の子 blue/neptune 深海の月の魔法使い",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the capelet and the hat band, about a third of the outfit; a camel base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "r2-c-blue-neptune-04",
+      "ja": "18歳・女の子 blue/neptune 深海のけもみみストリート",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest, nothing sexual; no text, letters or logos; an original design copying no character, costume or brand; no real weapons, nothing scary. ONE character, FULL BODY head to shoes with space above and below, centred, front three-quarter view. Background: flat solid pure magenta (#FF00FF) edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator, so friends say \"that's them\" at a glance, through their signature cues: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face and eyebrow shape; eye shape and colour (stylised). Stylise the rest; never change ethnicity or age; not their clothes or background. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Design, unique yet attractive, the nuance bold: beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag; in this planet's world (a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver). SIGNATURE, big and readable even as a small phone thumbnail: BIG, clearly visible animal ears on the hood and a big fluffy tail. Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the bomber jacket and the inner ear lining, about a third of the outfit; a oatmeal base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. Art: high-end Japanese anime character art, a STYLISH figure about 4.5–5 heads tall (rhythm-game card), never babyish, realistic, 3D or photo; clean lines, cel shading, glossy eyes, warm key and cool rim light; a confident pose. Avoid: a one-colour outfit, a cheap cosplay or party-costume look, clownish clothes, clutter."
+    },
+    {
+      "always": false,
+      "size": [
+        2880,
+        1920
+      ],
+      "id": "bo-sheetxl-b-blue-neptune",
+      "ja": "16歳・男の子 blue/neptune 8体を1枚",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 2880,
+      "h": 1920,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "A character sheet: the SAME person drawn 8 times in a 4×2 grid, 8 different outfits, each FULL BODY head to shoes, evenly spaced, not overlapping; modest, no text, letters or logos, original designs. Flat solid magenta background edge to edge, nothing on the characters that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator so friends say \"that's them\": hairstyle, hair colour, glasses, skin tone (never lightened), face shape, eyes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Planet world: a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm; matte technical nylon, frosted acrylic beads, soft knit, brushed silver. The 8 outfits, each with a bold signature readable at phone size: 1) a big star-shaped hair ornament, the short structured stage cape and the glowing star mic; 2) the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses; 3) a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand; 4) BIG, clearly visible animal ears on the hood and a big fluffy tail; 5) bright glowing rune-circuit lines all over the jacket, the visor, and the floating holographic spell card; 6) the long constellation-printed scarf and a LARGE brass astrolabe on a chain; 7) a sweeping cape with a vivid nebula lining, sculpted shoulder armour and the crystal sword hilt over the shoulder; 8) the round bubble helmet under the arm, aviator goggles on the head and the planet balloon. Cool cut: sharp, trousers, boots. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour deep royal blue (#2F5BD3) on the main piece, about a third of the outfit; a warm sand base for the rest; a pale butter yellow as a small clear second colour; silver trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other blue, navy or violet elsewhere; the planet shows in shapes and materials, never as extra colour. High-end Japanese anime character art, stylish 4.5–5 heads tall, clean lines, cel shading, confident poses."
+    },
+    {
+      "always": false,
+      "size": [
+        2880,
+        1920
+      ],
+      "id": "bo-sheetxl-c-white-earth",
+      "ja": "18歳・女の子 white/earth 8体を1枚",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 2880,
+      "h": 1920,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "A character sheet: the SAME person drawn 8 times in a 4×2 grid, 8 different outfits, each FULL BODY head to shoes, evenly spaced, not overlapping; modest, no text, letters or logos, original designs. Flat solid magenta background edge to edge, nothing on the characters that colour. Draw (never photograph) the person in the attached photo like a skilled caricature illustrator so friends say \"that's them\": hairstyle, hair colour, glasses, skin tone (never lightened), face shape, eyes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Planet world: the secret society temple: gold geometric embroidery, sun-disc emblems, candle-light tones; heavy wool, velvet, brushed gold. The 8 outfits, each with a bold signature readable at phone size: 1) a big star-shaped hair ornament, the short structured stage cape and the glowing star mic; 2) the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses; 3) a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand; 4) BIG, clearly visible animal ears on the hood and a big fluffy tail; 5) bright glowing rune-circuit lines all over the jacket, the visor, and the floating holographic spell card; 6) the long constellation-printed scarf and a LARGE brass astrolabe on a chain; 7) a sweeping cape with a vivid nebula lining, sculpted shoulder armour and the crystal sword hilt over the shoulder; 8) the round bubble helmet under the arm, aviator goggles on the head and the planet balloon. Cute cut: skirts or short dresses, frills, bows. Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour pure snowy white (#F5F2EA) on the main piece, about a third of the outfit; a warm cream base for the rest; a deep teal as a small clear second colour; gold trims; mixed textures. The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other shade of it elsewhere; the planet shows in shapes and materials, never as extra colour. High-end Japanese anime character art, stylish 4.5–5 heads tall, clean lines, cel shading, confident poses."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "te-gpt-neptune-v2-agent-b",
+      "ja": "顔の差し替え GPT neptune-v2-agent 16歳・男の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/cast/look-v2-round2/tm-gpt-neptune-v2-agent-cool.jpg",
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "mask": "design/cast/look-v2-round2/mask-gpt-neptune-v2-agent-cool.png",
+      "prompt": "Edit ONLY the head: replace the face and hair with the person in the second picture, drawn in exactly the same anime art style, line weight, cel shading and lighting as the rest of the picture; keep the body, outfit, hat or hood, pose, colours and background exactly as they are. Likeness through their signature cues: short dark brown messy hair, black rectangular glasses, a slim face; skin tone faithful, never lightened. Still an illustration, never a photo."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "te-flash-neptune-v2-agent-b",
+      "ja": "顔の差し替え Flash neptune-v2-agent 16歳・男の子",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/cast/look-v2-round2/tm-flash-neptune-v2-agent-cool.jpg",
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Edit the first reference picture, ONLY the head: replace the face and hair with the person in the second reference picture, drawn in exactly the same anime art style, line weight, cel shading and lighting as the rest of the picture; keep the body, outfit, hat or hood, pose, colours and background exactly as they are. Likeness through their signature cues: short dark brown messy hair, black rectangular glasses, a slim face; skin tone faithful, never lightened. Still an illustration, never a photo."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "te-gpt-neptune-v2-beast-b",
+      "ja": "顔の差し替え GPT neptune-v2-beast 16歳・男の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/cast/look-v2-round2/tm-gpt-neptune-v2-beast-mix.jpg",
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "mask": "design/cast/look-v2-round2/mask-gpt-neptune-v2-beast-mix.png",
+      "prompt": "Edit ONLY the head: replace the face and hair with the person in the second picture, drawn in exactly the same anime art style, line weight, cel shading and lighting as the rest of the picture; keep the body, outfit, hat or hood, pose, colours and background exactly as they are. Likeness through their signature cues: short dark brown messy hair, black rectangular glasses, a slim face; skin tone faithful, never lightened. Still an illustration, never a photo."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "te-flash-neptune-v2-beast-b",
+      "ja": "顔の差し替え Flash neptune-v2-beast 16歳・男の子",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/cast/look-v2-round2/tm-flash-neptune-v2-beast-mix.jpg",
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Edit the first reference picture, ONLY the head: replace the face and hair with the person in the second reference picture, drawn in exactly the same anime art style, line weight, cel shading and lighting as the rest of the picture; keep the body, outfit, hat or hood, pose, colours and background exactly as they are. Likeness through their signature cues: short dark brown messy hair, black rectangular glasses, a slim face; skin tone faithful, never lightened. Still an illustration, never a photo."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "te-gpt-neptune-v2-witch-c",
+      "ja": "顔の差し替え GPT neptune-v2-witch 18歳・女の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/cast/look-v2-round2/tm-gpt-neptune-v2-witch-cute.jpg",
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "mask": "design/cast/look-v2-round2/mask-gpt-neptune-v2-witch-cute.png",
+      "prompt": "Edit ONLY the head: replace the face and hair with the person in the second picture, drawn in exactly the same anime art style, line weight, cel shading and lighting as the rest of the picture; keep the body, outfit, hat or hood, pose, colours and background exactly as they are. Likeness through their signature cues: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face; skin tone faithful, never lightened. Still an illustration, never a photo."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "te-flash-neptune-v2-witch-c",
+      "ja": "顔の差し替え Flash neptune-v2-witch 18歳・女の子",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/cast/look-v2-round2/tm-flash-neptune-v2-witch-cute.jpg",
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Edit the first reference picture, ONLY the head: replace the face and hair with the person in the second reference picture, drawn in exactly the same anime art style, line weight, cel shading and lighting as the rest of the picture; keep the body, outfit, hat or hood, pose, colours and background exactly as they are. Likeness through their signature cues: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face; skin tone faithful, never lightened. Still an illustration, never a photo."
+    },
+    {
+      "always": false,
+      "size": [
+        960,
+        1280
+      ],
+      "id": "te-gpt-neptune-v2-beast-c",
+      "ja": "顔の差し替え GPT neptune-v2-beast 18歳・女の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 960,
+      "h": 1280,
+      "refs": [
+        "design/cast/look-v2-round2/tm-gpt-neptune-v2-beast-mix.jpg",
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "mask": "design/cast/look-v2-round2/mask-gpt-neptune-v2-beast-mix.png",
+      "prompt": "Edit ONLY the head: replace the face and hair with the person in the second picture, drawn in exactly the same anime art style, line weight, cel shading and lighting as the rest of the picture; keep the body, outfit, hat or hood, pose, colours and background exactly as they are. Likeness through their signature cues: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face; skin tone faithful, never lightened. Still an illustration, never a photo."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "te-flash-neptune-v2-beast-c",
+      "ja": "顔の差し替え Flash neptune-v2-beast 18歳・女の子",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/cast/look-v2-round2/tm-flash-neptune-v2-beast-mix.jpg",
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Edit the first reference picture, ONLY the head: replace the face and hair with the person in the second reference picture, drawn in exactly the same anime art style, line weight, cel shading and lighting as the rest of the picture; keep the body, outfit, hat or hood, pose, colours and background exactly as they are. Likeness through their signature cues: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face; skin tone faithful, never lightened. Still an illustration, never a photo."
+    }
+  ]
+}

@@ -38,13 +38,16 @@ export interface GachaTemplate {
   design: string;
   /** where the key colour goes in this design */
   keyOn: string;
+  /** the bold signature elements that must read at a glance at phone size (client 2026-12-08, round 2: "not timid") */
+  signature: string;
   /** the lean cuts (unisex designs use `mix` for every lean) */
   cut: Record<LookLean, string>;
 }
 
-const CUT_COOL = 'Styled the cool way: sharper, straighter silhouette, trousers, boots or sneakers.';
-const CUT_CUTE = 'Styled the cute way: softer silhouette, playful details (a layered hem over shorts or tights, or wide trousers), cute accessories.';
-const CUT_MIX = 'Styled unisex: relaxed oversized gender-neutral silhouette that works on anyone.';
+const CUT_COOL = 'Cut the cool way: sharp, straight silhouette, trousers, boots or sneakers.';
+const CUT_CUTE =
+  'Cut the cute way, clearly CUTE: a skirt, skort or short dress (pleated or layered hem), frills or puff sleeves, knee socks or tights, Mary Janes or platform boots, bows; still wearable, not a costume.';
+const CUT_MIX = 'Cut unisex: relaxed, oversized, gender-neutral, works on anyone.';
 
 export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
   {
@@ -54,6 +57,7 @@ export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
     tone: 'cute',
     design: 'a cosmic stage idol: a cropped stage jacket with star-shaped studs and a short structured cape, a layered top, small star earrings, a hand mic that glows softly, sparkle make-up kept natural',
     keyOn: 'the stage jacket',
+    signature: 'a big star-shaped hair ornament, the short structured stage cape and the glowing star mic',
     cut: { cool: CUT_COOL, cute: CUT_CUTE, mix: CUT_MIX },
   },
   {
@@ -63,6 +67,7 @@ export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
     tone: 'cool',
     design: 'a secret-society agent: a sharp long coat with a deep hood worn down on the shoulders, a gold sigil pin, thin gold-rimmed round sunglasses (worn, or pushed up on the head), gloves, a sealed envelope with a gold wax seal in hand',
     keyOn: 'the lining of the coat and the hood, plus the tie or scarf',
+    signature: 'the deep hood resting on the shoulders, a LARGE gold all-seeing-eye sigil emblem on the chest, the round sunglasses',
     cut: { cool: CUT_COOL, cute: CUT_CUTE, mix: CUT_MIX },
   },
   {
@@ -72,6 +77,7 @@ export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
     tone: 'mix',
     design: 'a modern moon witch / wizard: a short hooded capelet over a smart casual outfit, a soft wide-brim pointed hat with a crescent charm, a slim wand with a glowing crescent tip, a tiny familiar (a small star-cat) peeking from a pocket',
     keyOn: 'the capelet and the hat band',
+    signature: 'a TALL pointed witch hat with a big crescent charm, the hooded capelet and the glowing crescent wand',
     cut: { cool: CUT_COOL, cute: CUT_CUTE, mix: CUT_MIX },
   },
   {
@@ -81,6 +87,7 @@ export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
     tone: 'mix',
     design: 'beast-ear streetwear: an oversized hoodie with soft animal ears on the hood (fox, cat, rabbit or bear — pick the one that suits them), a cropped bomber jacket over it, wide cargo pants, chunky sneakers, a small fluffy tail charm on the bag',
     keyOn: 'the bomber jacket and the inner ear lining',
+    signature: 'BIG, clearly visible animal ears on the hood and a big fluffy tail',
     cut: { cool: CUT_COOL, cute: CUT_CUTE, mix: CUT_MIX },
   },
   {
@@ -90,6 +97,7 @@ export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
     tone: 'cool',
     design: 'a future techwear mage: a technical shell jacket with glowing rune circuitry lines, harness straps, a translucent visor pushed up on the head, a floating holographic spell card beside one hand, utility pants, sleek trainers',
     keyOn: 'the glowing circuit lines and the straps',
+    signature: 'bright glowing rune-circuit lines all over the jacket, the visor, and the floating holographic spell card',
     cut: { cool: CUT_COOL, cute: CUT_CUTE, mix: CUT_MIX },
   },
   {
@@ -100,6 +108,7 @@ export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
     unisex: true,
     design: 'a star-chart scholar: an oversized knit cardigan over a collared shirt, a long scarf printed with constellation lines, round reading glasses or none (keep their own if they wear glasses), a small brass astrolabe on a chain, a satchel of rolled star maps',
     keyOn: 'the cardigan',
+    signature: 'the long constellation-printed scarf and a LARGE brass astrolabe on a chain',
     cut: { cool: CUT_MIX, cute: CUT_MIX, mix: CUT_MIX },
   },
   {
@@ -110,6 +119,7 @@ export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
     unisex: true,
     design: 'a nebula knight in modern clothes: light, elegant shoulder and arm armour over a turtleneck and wide trousers, a long cape whose inside shows a soft nebula pattern, a slim crystal sword on the back',
     keyOn: 'the cape (the nebula inside) and small armour accents',
+    signature: 'a sweeping cape with a vivid nebula lining, sculpted shoulder armour and the crystal sword hilt over the shoulder',
     cut: { cool: CUT_MIX, cute: CUT_MIX, mix: CUT_MIX },
   },
   {
@@ -120,6 +130,7 @@ export const GACHA_TEMPLATES: readonly GachaTemplate[] = [
     playful: true,
     design: 'a retro-future space pilot with a playful charm: a cropped flight jacket with mission patches (blank), high-waist flight trousers, a round bubble helmet tucked under one arm, goggles on the head, a tiny planet-shaped balloon tied to the wrist — fun, but genuinely stylish and wearable',
     keyOn: 'the flight jacket',
+    signature: 'the round bubble helmet under the arm, aviator goggles on the head and the planet balloon',
     cut: { cool: CUT_COOL, cute: CUT_CUTE, mix: CUT_MIX },
   },
 ];
@@ -146,7 +157,7 @@ export const PLANET_FLAVOURS: Record<string, PlanetFlavour> = {
   saturn: { ja: 'レコードの', motif: 'a pastel record world: vinyl-record discs as buttons and badges, ring shapes, rainbow sheen', materials: 'vinyl, holographic film, soft knit', own: 'pink, mint and lavender', prop: 'a record-shaped bag' },
   uranus: { ja: 'ポップな', motif: 'a pop fashion street: candy colours, balloon charms, heart and star patches', materials: 'glossy PVC, faux fur, denim', own: 'candy pink, sky blue and lemon', prop: 'a small bunch of balloons' },
   pluto: { ja: '雪夜の', motif: 'a snowy night library: book charms, snowflake knit patterns, lantern glow', materials: 'chunky knit, tweed, leather', own: 'indigo, snow white and lamp orange', prop: 'a book-shaped pouch' },
-  neptune: { ja: '深海の', motif: 'a glowing deep sea (magical, not scary): bioluminescent piping, bubble beads, fin-shaped trims', materials: 'iridescent nylon, mesh, pearlescent plastic', own: 'deep blue, teal and violet', prop: 'a little jellyfish lantern' },
+  neptune: { ja: '深海の', motif: 'a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm', materials: 'matte technical nylon, frosted acrylic beads, soft knit, brushed silver', own: 'deep blue, sand and coral', prop: 'a little jellyfish lantern' },
 };
 
 /** the v2 archetypes of every planet (ids `<planet>-v2-<template>`), in the template order */
@@ -209,6 +220,8 @@ function hsl(hex: string): { h: number; s: number; l: number } {
 
 const WARM_BASES = ['warm cream', 'camel', 'espresso brown', 'oatmeal'];
 const COOL_BASES = ['off-white', 'charcoal grey', 'deep navy', 'soft stone grey'];
+/** blue keys (round 2): warm or neutral bases only, so blue stays the one accent */
+const BLUE_BASES = ['warm sand', 'cream', 'camel', 'oatmeal'];
 /** the second colour, picked from the key's hue: a muted partner that suits it */
 function secondFor(h: number, s: number): string {
   if (s < 0.12) return 'a soft muted teal';
@@ -239,13 +252,15 @@ export function gachaPaletteOf(colourId: string, keyOn: string, variant: number,
   // white and black keys get a contrasting base
   if (s < 0.12 && l > 0.85) base = ['charcoal grey', 'deep navy', 'camel', 'black'][k];
   if (s < 0.12 && l < 0.2) base = ['ivory', 'stone grey', 'camel', 'off-white'][k];
-  // a blue key on a navy base reads as one colour (sample review 2026-12-08): blue keys get a warm sand instead
-  if (s >= 0.12 && h >= 200 && h < 260 && base === 'deep navy') base = 'warm sand';
+  // a blue key on a cool base reads as one colour (sample reviews 2026-12-08): blue keys always sit on a warm neutral
+  const blue = s >= 0.12 && h >= 190 && h < 265;
+  if (blue) base = BLUE_BASES[k];
   const second = secondFor(h, s);
   const metal = warm || (s < 0.12 && l < 0.2) ? 'gold' : 'silver';
   const line =
-    `Colour design (a stylist's palette, NEVER head-to-toe one colour): the KEY colour ${c.words} (${c.hex}) on ${keyOn}, covering about a third of the outfit; ` +
-    `a ${base} base for the rest; ${second} as a small but clearly visible second colour; ${metal} hardware and trims; mixed materials and textures. ` +
-    `The planet theme shows in shapes, trims and materials, never as extra colour.`;
+    `Colour (a stylist's palette, NEVER head-to-toe one colour): KEY colour ${c.words} (${c.hex}) on ${keyOn}, about a third of the outfit; ` +
+    `a ${base} base for the rest; ${second} as a small clear second colour; ${metal} trims; mixed textures. ` +
+    `The key colour ONLY there (plus one tiny accessory at most), no glow or iridescence in it, no other ${blue ? 'blue, navy or violet' : 'shade of it'} elsewhere; ` +
+    `the planet shows in shapes and materials, never as extra colour.`;
   return { key: c.words, base, second, metal, line };
 }

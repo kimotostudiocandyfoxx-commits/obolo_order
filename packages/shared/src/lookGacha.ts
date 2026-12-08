@@ -123,8 +123,6 @@ export const LookGachaBody = z.object({
   planet: z.enum(GACHA_PLANET_IDS),
   /** client 2026-12-08 (v2): the member's own lean after a pull (〔かっこいい寄り〕〔かわいい寄り〕〔ミックス〕); missing: guessed privately */
   lean: z.enum(LOOK_LEANS as unknown as [string, ...string[]]).optional(),
-  /** client 2026-12-08 (v2): 似せ度 — ふんわり soft / ちょうど just (default) / そっくり close */
-  likeness: z.enum(['soft', 'just', 'close']).optional(),
 });
 export type LookGachaBody = z.infer<typeof LookGachaBody>;
 
