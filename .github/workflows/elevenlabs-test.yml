@@ -57,16 +57,3 @@ jobs:
           name: elevenlabs-test
           path: out/
           retention-days: 14
-      # the coordinating session can read job logs but not artifact storage: print each take as base64 lines
-      # (@@B64 <file> <part>) so it can rebuild the files for the user; nothing is committed
-      - name: Print the takes for the log reader
-        if: always()
-        run: |
-          cd out
-          for f in *; do
-            [ -f "$f" ] || continue
-            sz=$(stat -c %s "$f")
-            if [ "$sz" -gt 4000000 ]; then echo "@@SKIP $f $sz"; continue; fi
-            base64 -w 0 "$f" | fold -w 6000 | awk -v n="$f" '{print "@@B64 " n " " NR " " $0}'
-            echo "@@END $f $(sha256sum "$f" | cut -c1-16)"
-          done
