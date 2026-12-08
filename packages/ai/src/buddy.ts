@@ -237,8 +237,11 @@ async function searched(llm: LlmProvider, ctx: BuddyContext, history: ChatTurn[]
   if (!llm.search) return null;
   try {
     const r = await llm.search({ system: `${buildBuddySystemPrompt(ctx)}\n\n${BATI_SEARCH[ctx.locale]}`, history, temperature: 0.3, maxOutputTokens: 400 });
-    const text = tidyAnswer(r.text);
-    return text ? { text, kind: 'normal', sources: r.sources, searches: r.searches } : null;
+    // the search call reads the same system prompt, so it too may open with the beats and the kind
+    // ([{"e":"thinking","m":"tilt"}][normal]): never shown as words (client 2026-12-09 saw the JSON in a bubble)
+    const tagged = parseTagged(r.text);
+    const text = tidyAnswer(tagged.body);
+    return text ? { text, kind: 'normal', sources: r.sources, searches: r.searches, ...(tagged.faces ? { faces: tagged.faces.slice(0, 1) } : {}) } : null;
   } catch (err) {
     if (err instanceof LlmRefusalError) return { text: fallbackAnswer('danger', ctx.locale), kind: 'danger' };
     return null;
