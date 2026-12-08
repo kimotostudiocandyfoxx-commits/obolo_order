@@ -70419,12 +70419,7 @@
       "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: keep the classroom, the desks with walking aisles, the seated students, the camera angle and the light exactly the same. Add only the homeroom teacher from the second image (grey-haired Japanese man in his fifties, beige knit vest, brown tie, white shirt, grey trousers, holding a green attendance book) standing at the front right beside the blackboard, turned toward the open door and gesturing toward it with an open hand, calling someone in."
     }
   ],
-  "redo": [
-    "mikiemv/hx/s1-d11-teacher-in-r28a",
-    "mikiemv/hx/s1-d12b-teacher-call-r28a",
-    "mikiemv/hx/s1-d11-teacher-in-r28b",
-    "mikiemv/hx/s1-d12b-teacher-call-r28b"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/hx/"
   ]
