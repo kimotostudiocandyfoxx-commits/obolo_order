@@ -53,7 +53,7 @@ import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
 import { Motes, beatPulse } from './stage/Motes';
 import { useSkyJump } from './stage/SkyJump';
-import { carried, isHandoff } from '@/lib/player/skyJump';
+import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 import { EmptyState } from './stage/EmptyState';
@@ -285,9 +285,15 @@ class MarsBeat {
     this.to(0, 0.12);
     await new Promise((r) => setTimeout(r, 380));
     this.beat = next;
+    this.stop();
     if (was) await this.start();
   }
   async start(): Promise<boolean> {
+    // already playing (a sky jump's landing mounts the chase again): only fade back up, never from the top
+    if (this.on && this.src) {
+      this.to(1, 0.4);
+      return true;
+    }
     const c = unlockAudio();
     if (!c || !this.beat.src) return false;
     try {
@@ -339,6 +345,7 @@ class MarsBeat {
     this.out?.disconnect();
     this.src = null;
     this.out = null;
+    this.on = false;
   }
 }
 
@@ -954,6 +961,9 @@ function UfoChase({
 
   useEffect(() => {
     void beat.start();
+    saveOnHandoff(carry?.current, 'marsChase', () => {
+      if (carry) carry.current.marsChase = { x: st.current.f.x, y: st.current.f.y };
+    });
     const id = setTimeout(() => setHint(false), 5200);
     return () => {
       clearTimeout(id);

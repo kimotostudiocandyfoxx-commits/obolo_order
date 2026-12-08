@@ -40,7 +40,7 @@ import { SCENE_FADE_S, sceneIndex, scenesFor } from '@/lib/player/race/scenery';
 import { captionFor } from './LyricBurst';
 import { useStageScale } from './stage';
 import { countAsked, countDone } from '@/lib/player/loadCount';
-import { carried, isHandoff } from '@/lib/player/skyJump';
+import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 import type { CypherPerson } from './CypherView';
 
 /**
@@ -365,6 +365,17 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
   modeRef.current = mode;
   const seedRef = useRef(seed);
   seedRef.current = seed;
+  // the landing reads the race back while the next mount renders (before this one's clean-up): saved by a saver
+  useEffect(() => {
+    saveOnHandoff(carry?.current, 'saturnRace', () => {
+      if (!carry) return;
+      if (phaseRef.current === 'play' && engine.current) {
+        const kp: RaceKept = { engine: engine.current, hum: hum.current, singers: singersRef.current, mode: modeRef.current, seed: seedRef.current, ...progress.current };
+        carry.current.saturnRace = kp;
+      } else delete carry.current.saturnRace;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(
     () => () => {
       if (carry && isHandoff(carry.current) && phaseRef.current === 'play' && engine.current) {

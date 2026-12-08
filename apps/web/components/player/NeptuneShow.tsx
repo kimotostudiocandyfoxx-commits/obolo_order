@@ -68,7 +68,7 @@ import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
 import { EmptyState } from './stage/EmptyState';
-import { carried, isHandoff, keepMarked } from '@/lib/player/skyJump';
+import { carried, isHandoff, keepMarked, saveOnHandoff } from '@/lib/player/skyJump';
 
 /**
  * Neptune's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Neptune home and in マイゲームセンター:
@@ -1586,6 +1586,10 @@ function Dive({
 
   useEffect(() => {
     void beat.start(1);
+    saveOnHandoff(carry?.current, 'neptuneDive', () => {
+      const s = st.current;
+      if (carry) carry.current.neptuneDive = { y: s.sub.y, face: s.sub.face, played: [...s.played].map((i) => cabinets[i]?.work.id).filter(Boolean) };
+    });
     return () => {
       // a sky jump's landing hands the dive over to its next mount: the beat plays on (and where you were is saved)
       if (carry) {

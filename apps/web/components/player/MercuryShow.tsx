@@ -1156,11 +1156,14 @@ function IslandHop({
     const wake: { x: number; y: number; t: number }[] = [];
     let wakeT = 0;
     const gulls: Gull[] = Array.from({ length: 6 }, (_, i) => ({ cx: LIGHTHOUSE.x + Math.cos(i * 2.1) * 500, cy: LIGHTHOUSE.y + Math.sin(i * 2.1) * 400, r: 160 + i * 40, speed: 0.25 + (i % 3) * 0.08, phase: i * 1.7 }));
+    // a slow device (frames over ~24 ms for 1.5 s): the canvas drops to fewer pixels once
+    let lowQ = 1;
+    let slowFor = 0;
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
       // the pixel budget: never more than ~2.4 M pixels a frame (an iPad Pro at full ratio would be 5.6 M)
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (W * H)));
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (W * H))) * lowQ);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       // an island about 46 % of the shorter side, never tiny on a big screen
@@ -1177,6 +1180,13 @@ function IslandHop({
       }
       const dt = Math.min(0.05, (nowMs - last) / 1000);
       last = nowMs;
+      if (lowQ > 0.6 && !document.hidden) {
+        slowFor = dt > 0.024 ? slowFor + dt : Math.max(0, slowFor - dt * 0.5);
+        if (slowFor > 1.5 && view.current.dpr > 1) {
+          lowQ = 0.6;
+          fit();
+        }
+      }
       const t = (nowMs - t0) / 1000;
       const { W, H, dpr, k } = view.current;
       const inp = input.current;

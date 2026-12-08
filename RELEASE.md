@@ -60,3 +60,4 @@
 - R56 2026-12-07T10:10Z 60f149e6 — Jupiter 森の旅 (one journey through sky, forest, floor and tree) and パーティー (makers flip their art for you on the beat), voices on catch, clean cut-out cut-in, race scenery that changes every two picks, rotating placeholder beats per mode
 - R57 2026-12-07T12:20Z abdd5756 — Mercury show (船のパレード, 島めぐり) and Jupiter butterflies that flap only their wings like the home
 - R58 2026-12-08T01:13Z d0f1592a — 火星・金星・海王星・冥王星・天王星のショー（見て楽しむ／動かして遊ぶ）、全惑星チェック2回分の直し
+- R59 2026-12-08T07:39Z 86ac362a — 新しいホーム（いす・乗り物・自分の場所、時間帯の背景）、天王星の風船さんぽ、どこでもBati、上空ジャンプ、水星パレードv2、乗り物・タイトルロゴ・表紙などのクオリティアップ、本番で見つけた5つの直し

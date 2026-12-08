@@ -63,7 +63,7 @@ import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
 import { EmptyState } from './stage/EmptyState';
-import { carried, isHandoff } from '@/lib/player/skyJump';
+import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 
 /**
  * Venus's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Venus home and in マイラジオ局:
@@ -1463,6 +1463,9 @@ function CloudSurf({
 
   useEffect(() => {
     void beat.start(1);
+    saveOnHandoff(carry?.current, 'venusSurf', () => {
+      if (carry) carry.current.venusSurf = { x: st.current.s.x, h: st.current.s.h };
+    });
     const id = setTimeout(() => setHint(false), 6500);
     return () => {
       clearTimeout(id);
