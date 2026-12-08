@@ -79,7 +79,7 @@
         1664
       ],
       "id": "saturn-p-m-medallion--b-red",
-      "ja": "16歳・男の子 red 土星メダルのラッパー",
+      "ja": "16歳・男の子 red 土星メダル",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -95,7 +95,7 @@
         1664
       ],
       "id": "saturn-p-m-medallion--e-yellow",
-      "ja": "20歳・中性的 yellow 土星メダルのラッパー",
+      "ja": "20歳・中性的 yellow 土星メダル",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -111,7 +111,7 @@
         1664
       ],
       "id": "saturn-p-m-ringfreeze--b-red",
-      "ja": "16歳・男の子 red 輪っかのダンサー",
+      "ja": "16歳・男の子 red 土星の輪でフリーズ",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -127,7 +127,7 @@
         1664
       ],
       "id": "saturn-p-m-ringfreeze--e-yellow",
-      "ja": "20歳・中性的 yellow 輪っかのダンサー",
+      "ja": "20歳・中性的 yellow 土星の輪でフリーズ",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -175,7 +175,7 @@
         1664
       ],
       "id": "saturn-p-m-maou--b-red",
-      "ja": "16歳・男の子 red 入場を断られた魔王",
+      "ja": "16歳・男の子 red 角とロングコート",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -191,7 +191,7 @@
         1664
       ],
       "id": "saturn-p-m-maou--e-yellow",
-      "ja": "20歳・中性的 yellow 入場を断られた魔王",
+      "ja": "20歳・中性的 yellow 角とロングコート",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -239,7 +239,7 @@
         1664
       ],
       "id": "saturn-p-m-bouncer--b-red",
-      "ja": "16歳・男の子 red スリッパの用心棒",
+      "ja": "16歳・男の子 red 黒スーツとスリッパ",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -255,7 +255,7 @@
         1664
       ],
       "id": "saturn-p-m-bouncer--e-yellow",
-      "ja": "20歳・中性的 yellow スリッパの用心棒",
+      "ja": "20歳・中性的 yellow 黒スーツとスリッパ",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -271,7 +271,7 @@
         1664
       ],
       "id": "saturn-p-m-producer--b-red",
-      "ja": "16歳・男の子 red サンプラーの職人",
+      "ja": "16歳・男の子 red サンプラーに全集中",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -287,7 +287,7 @@
         1664
       ],
       "id": "saturn-p-m-producer--e-yellow",
-      "ja": "20歳・中性的 yellow サンプラーの職人",
+      "ja": "20歳・中性的 yellow サンプラーに全集中",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -431,7 +431,7 @@
         1664
       ],
       "id": "saturn-p-f-penlight--c-pink",
-      "ja": "18歳・女の子 pink 推しへの涙",
+      "ja": "18歳・女の子 pink 尊すぎて涙",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -447,7 +447,7 @@
         1664
       ],
       "id": "saturn-p-f-penlight--e-yellow",
-      "ja": "20歳・中性的 yellow 推しへの涙",
+      "ja": "20歳・中性的 yellow 尊すぎて涙",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -591,7 +591,7 @@
         1664
       ],
       "id": "saturn-p-f-littledemon--c-pink",
-      "ja": "18歳・女の子 pink 年齢確認される小悪魔",
+      "ja": "18歳・女の子 pink 小さな角のゴシック",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -607,7 +607,7 @@
         1664
       ],
       "id": "saturn-p-f-littledemon--e-yellow",
-      "ja": "20歳・中性的 yellow 年齢確認される小悪魔",
+      "ja": "20歳・中性的 yellow 小さな角のゴシック",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -783,7 +783,7 @@
         1664
       ],
       "id": "earth-p-m-gatekeeper--b-blue",
-      "ja": "16歳・男の子 blue 鍵をなくした門番",
+      "ja": "16歳・男の子 blue 黄金の鍵をさがす",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -799,7 +799,7 @@
         1664
       ],
       "id": "earth-p-m-gatekeeper--e-green",
-      "ja": "20歳・中性的 green 鍵をなくした門番",
+      "ja": "20歳・中性的 green 黄金の鍵をさがす",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -815,7 +815,7 @@
         1664
       ],
       "id": "earth-p-m-priest--b-blue",
-      "ja": "16歳・男の子 blue スリッパの大神官",
+      "ja": "16歳・男の子 blue 金のローブとスリッパ",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -831,7 +831,7 @@
         1664
       ],
       "id": "earth-p-m-priest--e-green",
-      "ja": "20歳・中性的 green スリッパの大神官",
+      "ja": "20歳・中性的 green 金のローブとスリッパ",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -847,7 +847,7 @@
         1664
       ],
       "id": "earth-p-m-gamer--b-blue",
-      "ja": "16歳・男の子 blue 徹夜のゲーマー",
+      "ja": "16歳・男の子 blue 徹夜明けのブランケット",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -863,7 +863,7 @@
         1664
       ],
       "id": "earth-p-m-gamer--e-green",
-      "ja": "20歳・中性的 green 徹夜のゲーマー",
+      "ja": "20歳・中性的 green 徹夜明けのブランケット",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -879,7 +879,7 @@
         1664
       ],
       "id": "earth-p-m-homebody--b-blue",
-      "ja": "16歳・男の子 blue おうちの勇者",
+      "ja": "16歳・男の子 blue ポテチと金の鎖",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -895,7 +895,7 @@
         1664
       ],
       "id": "earth-p-m-homebody--e-green",
-      "ja": "20歳・中性的 green おうちの勇者",
+      "ja": "20歳・中性的 green ポテチと金の鎖",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -911,7 +911,7 @@
         1664
       ],
       "id": "earth-p-m-initiate--b-blue",
-      "ja": "16歳・男の子 blue 入会したての新人",
+      "ja": "16歳・男の子 blue さかさまの規則の本",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -927,7 +927,7 @@
         1664
       ],
       "id": "earth-p-m-initiate--e-green",
-      "ja": "20歳・中性的 green 入会したての新人",
+      "ja": "20歳・中性的 green さかさまの規則の本",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -943,7 +943,7 @@
         1664
       ],
       "id": "earth-p-m-pocketwatch--b-blue",
-      "ja": "16歳・男の子 blue 遅刻の執事",
+      "ja": "16歳・男の子 blue 巨大な懐中時計",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -959,7 +959,7 @@
         1664
       ],
       "id": "earth-p-m-pocketwatch--e-green",
-      "ja": "20歳・中性的 green 遅刻の執事",
+      "ja": "20歳・中性的 green 巨大な懐中時計",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -975,7 +975,7 @@
         1664
       ],
       "id": "earth-p-m-bedhair--b-blue",
-      "ja": "16歳・男の子 blue 寝ぐせの勇者",
+      "ja": "16歳・男の子 blue 寝ぐせの塔",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -991,7 +991,7 @@
         1664
       ],
       "id": "earth-p-m-bedhair--e-green",
-      "ja": "20歳・中性的 green 寝ぐせの勇者",
+      "ja": "20歳・中性的 green 寝ぐせの塔",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1103,7 +1103,7 @@
         1664
       ],
       "id": "earth-p-m-bonsai--b-blue",
-      "ja": "16歳・男の子 blue 神殿の庭師",
+      "ja": "16歳・男の子 blue 小さな盆栽",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1119,7 +1119,7 @@
         1664
       ],
       "id": "earth-p-m-bonsai--e-green",
-      "ja": "20歳・中性的 green 神殿の庭師",
+      "ja": "20歳・中性的 green 小さな盆栽",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1199,7 +1199,7 @@
         1664
       ],
       "id": "earth-p-f-priestess--c-white",
-      "ja": "18歳・女の子 white スリッパの巫女長",
+      "ja": "18歳・女の子 white 金の刺しゅうとスリッパ",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1215,7 +1215,7 @@
         1664
       ],
       "id": "earth-p-f-priestess--e-green",
-      "ja": "20歳・中性的 green スリッパの巫女長",
+      "ja": "20歳・中性的 green 金の刺しゅうとスリッパ",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1263,7 +1263,7 @@
         1664
       ],
       "id": "earth-p-f-gamer--c-white",
-      "ja": "18歳・女の子 white 徹夜のゲーマー",
+      "ja": "18歳・女の子 white 徹夜明けのマント",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1279,7 +1279,7 @@
         1664
       ],
       "id": "earth-p-f-gamer--e-green",
-      "ja": "20歳・中性的 green 徹夜のゲーマー",
+      "ja": "20歳・中性的 green 徹夜明けのマント",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1295,7 +1295,7 @@
         1664
       ],
       "id": "earth-p-f-merchant--c-white",
-      "ja": "18歳・女の子 white 特売の勝者",
+      "ja": "18歳・女の子 white 特売の勝利",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1311,7 +1311,7 @@
         1664
       ],
       "id": "earth-p-f-merchant--e-green",
-      "ja": "20歳・中性的 green 特売の勝者",
+      "ja": "20歳・中性的 green 特売の勝利",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1327,7 +1327,7 @@
         1664
       ],
       "id": "earth-p-f-initiate--c-white",
-      "ja": "18歳・女の子 white 入会したての新人",
+      "ja": "18歳・女の子 white さかさまの規則の本",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1343,7 +1343,7 @@
         1664
       ],
       "id": "earth-p-f-initiate--e-green",
-      "ja": "20歳・中性的 green 入会したての新人",
+      "ja": "20歳・中性的 green さかさまの規則の本",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1711,7 +1711,7 @@
         1664
       ],
       "id": "r2-saturn-p-f-penlight--c-pink",
-      "ja": "18歳・女の子 pink 推しへの涙",
+      "ja": "18歳・女の子 pink 尊すぎて涙",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1727,7 +1727,7 @@
         1664
       ],
       "id": "r2-saturn-p-f-penlight--e-yellow",
-      "ja": "20歳・中性的 yellow 推しへの涙",
+      "ja": "20歳・中性的 yellow 尊すぎて涙",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1743,7 +1743,7 @@
         1664
       ],
       "id": "r2-earth-p-m-gatekeeper--b-blue",
-      "ja": "16歳・男の子 blue 鍵をなくした門番",
+      "ja": "16歳・男の子 blue 黄金の鍵をさがす",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1759,7 +1759,7 @@
         1664
       ],
       "id": "r2-earth-p-m-gatekeeper--e-green",
-      "ja": "20歳・中性的 green 鍵をなくした門番",
+      "ja": "20歳・中性的 green 黄金の鍵をさがす",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1775,7 +1775,7 @@
         1664
       ],
       "id": "r2-earth-p-m-bedhair--b-blue",
-      "ja": "16歳・男の子 blue 寝ぐせの勇者",
+      "ja": "16歳・男の子 blue 寝ぐせの塔",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1791,7 +1791,7 @@
         1664
       ],
       "id": "r2-earth-p-m-bedhair--e-green",
-      "ja": "20歳・中性的 green 寝ぐせの勇者",
+      "ja": "20歳・中性的 green 寝ぐせの塔",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1807,7 +1807,7 @@
         1664
       ],
       "id": "r2-earth-p-m-homebody--b-blue",
-      "ja": "16歳・男の子 blue おうちの勇者",
+      "ja": "16歳・男の子 blue ポテチと金の鎖",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1823,7 +1823,7 @@
         1664
       ],
       "id": "r2-earth-p-m-homebody--e-green",
-      "ja": "20歳・中性的 green おうちの勇者",
+      "ja": "20歳・中性的 green ポテチと金の鎖",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1871,7 +1871,7 @@
         1664
       ],
       "id": "r2-earth-p-f-initiate--c-white",
-      "ja": "18歳・女の子 white 入会したての新人",
+      "ja": "18歳・女の子 white さかさまの規則の本",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,
@@ -1887,7 +1887,7 @@
         1664
       ],
       "id": "r2-earth-p-f-initiate--e-green",
-      "ja": "20歳・中性的 green 入会したての新人",
+      "ja": "20歳・中性的 green さかさまの規則の本",
       "model": "bytedance:seedream@5.0-flash",
       "w": 1248,
       "h": 1664,

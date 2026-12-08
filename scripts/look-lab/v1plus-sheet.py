@@ -22,7 +22,7 @@ hr = __import__("head-ratio")
 D = "design/cast/look-v1plus"
 TW, TH = 168, 250
 LABEL = 132
-FONTS = ["/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"]
+FONTS = ["/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"]
 
 
 def font(n):

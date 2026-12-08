@@ -21,8 +21,10 @@ describe('own-look gacha v1plus (client 2026-12-09)', () => {
     expect(m.filter((a) => a.id.includes('-p-m-'))).toHaveLength(4);
     expect(gachaV1plusArchetypesOf('mars', 'cool').every((a) => !a.id.includes('-p-'))).toBe(true);
   });
-  it('a design never shares its key with a costume colour it holds', () => {
+  it('no role name is shown (the name and the line), and a design never shares its key with a costume colour it holds', () => {
+    const roles = /魔王|門番|神官|執事|巫女|ゲーマー|勇者|新人|職人|用心棒|ラッパー|ダンサー|庭師|騎士|学者|アイドル/;
     for (const d of GACHA_V1PLUS_DESIGNS) {
+      expect(roles.test(d.ja) || roles.test(d.desc), d.id).toBe(false);
       expect(d.desc.length).toBeGreaterThan(4);
       expect(d.avoidKeys ?? []).not.toContain(d.key);
     }
