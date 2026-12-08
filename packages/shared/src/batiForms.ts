@@ -217,3 +217,67 @@ export const BATI_PRESET_FORMS: readonly BatiPresetFood[] = [
     ],
   },
 ];
+
+/**
+ * Client 2026-12-08 (Bati v2, BATI_GEN=v2): a {bati} is still born from the food (the food IS the body), but every form
+ * also speaks one shared "moon familiar" design language (2 heads, softly glowing eyes, a tiny crescent rune mark, one
+ * small moon-temple accessory) so it plainly belongs to this world. Bati has no gender: the four forms of a birth are four
+ * VIBES instead — かわいい / かっこいい / ふしぎ / いたずら — each still lovable.
+ */
+export const BATI_VIBES = [
+  {
+    id: 'kawaii',
+    ja: 'かわいい',
+    en: 'its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf',
+  },
+  {
+    id: 'kakkoii',
+    ja: 'かっこいい',
+    en: 'its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp',
+  },
+  {
+    id: 'fushigi',
+    ja: 'ふしぎ',
+    en: 'its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it',
+  },
+  {
+    id: 'itazura',
+    ja: 'いたずら',
+    en: 'its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it',
+  },
+] as const;
+export type BatiVibe = (typeof BATI_VIBES)[number]['id'];
+export const batiVibe = (id: string) => BATI_VIBES.find((v) => v.id === id);
+
+/** which vibe a shape carries best (earlier = better); shapes not listed fit any */
+const VIBE_AFFINITY: Record<BatiVibe, readonly string[]> = {
+  kawaii: ['hamster', 'chick', 'slime', 'bear', 'rabbit', 'sparrow', 'penguin', 'dog'],
+  kakkoii: ['dragon', 'knight', 'fox', 'ryu', 'ninja', 'owl', 'whale'],
+  fushigi: ['ghost', 'fairy', 'whale', 'owl', 'ryu', 'turtle'],
+  itazura: ['cat', 'octopus', 'hedgehog', 'ninja', 'fox', 'penguin'],
+};
+
+/**
+ * One vibe per form, all different: shapes that fit the fewest vibes choose first, each takes the free vibe it fits
+ * best — so a birth of four shows かわいい / かっこいい / ふしぎ / いたずら once each, whatever the shapes.
+ */
+export function assignBatiVibes(shapes: readonly string[]): BatiVibe[] {
+  const ids = BATI_VIBES.map((v) => v.id) as BatiVibe[];
+  const score = (shape: string, v: BatiVibe) => {
+    const i = VIBE_AFFINITY[v].indexOf(shape);
+    return i < 0 ? 99 : i;
+  };
+  const fits = (shape: string) => ids.filter((v) => score(shape, v) < 99).length || 99;
+  const order = shapes.map((_, i) => i).sort((a, b) => fits(shapes[a]) - fits(shapes[b]));
+  const out: (BatiVibe | undefined)[] = shapes.map(() => undefined);
+  const free = new Set(ids);
+  for (const i of order) {
+    const best = [...free].sort((a, b) => score(shapes[i], a) - score(shapes[i], b))[0];
+    if (best) {
+      out[i] = best;
+      free.delete(best);
+    }
+  }
+  // more than four shapes (never in a birth): the extra ones repeat the list
+  return out.map((v, i) => v ?? ids[i % ids.length]);
+}
