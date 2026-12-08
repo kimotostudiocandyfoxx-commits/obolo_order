@@ -29,10 +29,10 @@ const work = (id: string): HomeWork => ({ id, kind: 'goods', title: id, author: 
 const person = (id: string, n: number): HomePerson => ({ id, name: id, rel: 'other', figure: null, sprite: '', face: null, works: Array.from({ length: n }, (_, i) => work(`${id}-${i}`)) }) as unknown as HomePerson;
 
 describe('天王星のショー', () => {
-  it('has the two modes: ランウェイ to watch, ガチャ to play', () => {
+  it('has the two modes: ランウェイ to watch, 風船さんぽ to play (the gacha lives in the shops)', () => {
     expect(URANUS_SHOW_MODES.map((m) => [m.id, m.label, m.sub])).toEqual([
       ['runway', 'ランウェイ', '見て楽しむ'],
-      ['gacha', 'ガチャ', '動かして遊ぶ'],
+      ['walk', '風船さんぽ', '動かして遊ぶ'],
     ]);
   });
 

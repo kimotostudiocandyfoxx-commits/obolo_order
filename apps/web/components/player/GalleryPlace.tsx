@@ -2,6 +2,7 @@
 
 import type { HomeWork } from '@obolo/shared';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { MAGIC_ROUND, MAGIC_SERIF, NextIcon, tint } from './controls';
 import { FitText } from './controls/FitText';
 import { GlowPill, PillGlyph } from './controls/GlowPill';
@@ -18,6 +19,9 @@ import { tapVoice } from '@/lib/planetTemplate/castAudio';
 import { GoodsMock } from '@/components/planetTemplate/five/GoodsMock';
 import { JupiterShow } from './JupiterShow';
 import { makerFace, makerFigure, makerWings } from '@/lib/player/jupiter/showArts';
+
+/** client 2026-12-08: the shop's gacha corner (天王星のショー's gacha, moved out of the show's picker into the shops) */
+const UranusShow = dynamic(() => import('./UranusShow').then((m) => m.UranusShow), { ssr: false });
 
 const GAL_TURN_CSS = '@keyframes galTurn { 0%,100% { transform: rotateY(-14deg) translateY(0) } 50% { transform: rotateY(14deg) translateY(-4px) } }';
 
@@ -157,6 +161,7 @@ export function GalleryPlace({
   const root = useRef<HTMLDivElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(false);
+  const [gacha, setGacha] = useState(false);
   const [size, setSize] = useState({ w: 390, h: 844 });
   useLayoutEffect(() => {
     const el = root.current;
@@ -364,6 +369,15 @@ export function GalleryPlace({
             </button>
           )}
         </div>
+        {gacha && (
+          <UranusShow
+            people={[{ id: list[0]?.author?.id ?? maker, name: maker, rel: 'stranger', figure, sprite: '', face: null, chibi: null, works: list }]}
+            own={null}
+            start="gacha"
+            per={14}
+            onClose={() => setGacha(false)}
+          />
+        )}
         {show && <JupiterShow arts={list.map((w) => ({ id: w.author?.id ?? maker, name: maker, face: makerFace(null, w), figure: makerFigure(null, w), wings: makerWings(null, w, makerFigure(null, w)), work: w }))} pilot={null} back={null} onClose={() => setShow(false)} />}
         {display}
         {/* the marquee on the display: ON VIEW / NEW ARRIVAL */}
@@ -387,6 +401,8 @@ export function GalleryPlace({
             </span>
           )}
           <GlowPill label="大きく見る" color={glow} icon={<PillGlyph kind={planet === 'jupiter' ? 'art' : 'goods'} />} onPress={() => open()} testId="gallery-open" />
+          {/* client 2026-12-08: the shop's little gacha corner — turn the knob, a capsule with one of this shop's goods */}
+          {planet === 'uranus' && list.length >= 2 && <GlowPill label="ガチャをまわす" color={glow} ghost onPress={() => setGacha(true)} testId="gallery-gacha" />}
           {!portrait && shelf}
         </div>
         {roomG.hearts}

@@ -20,12 +20,22 @@
 import type { HomeWork } from '@obolo/shared';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 
-export type UranusShowMode = 'runway' | 'gacha';
+/**
+ * client 2026-12-08: Uranus is the one planet you go round on foot — its 動かして遊ぶ is 風船さんぽ ('walk', the walk:
+ * lib/player/uranusWalk.ts), and the gacha moved into the shops (opened there with `start="gacha"`, not in the picker).
+ */
+export type UranusShowMode = 'runway' | 'walk' | 'gacha';
 
+/** the picker's two: 見て楽しむ first */
 export const URANUS_SHOW_MODES: readonly { id: UranusShowMode; label: string; sub: string; blurb: string }[] = [
   { id: 'runway', label: 'ランウェイ', sub: '見て楽しむ', blurb: 'みんながランウェイを歩いてポーズ。うしろの大きな画面に、その人のグッズが映る' },
-  { id: 'gacha', label: 'ガチャ', sub: '動かして遊ぶ', blurb: 'ハンドルをぐるっと回すと、カプセルがころん。あけると、だれかのグッズが出てくる' },
+  { id: 'walk', label: '風船さんぽ', sub: '動かして遊ぶ', blurb: '風船を持って、ファッション通りをおさんぽ。ブースに近づくと、だれかのグッズが動き出す' },
 ];
+/** every mode's name (the gacha too, opened from a shop) */
+export const URANUS_MODE_LABEL: Record<UranusShowMode, string> = { runway: 'ランウェイ', walk: '風船さんぽ', gacha: 'ガチャ' };
+
+/** what the home's objects ask for (the seat: watch, the balloons: play), or a mode by name → the mode */
+export const uranusStartMode = (start: 'watch' | 'play' | UranusShowMode): UranusShowMode => (start === 'watch' ? 'runway' : start === 'play' ? 'walk' : start);
 
 export const URANUS_SHOW_DIR = '/planets/uranus-show';
 const P = (n: string) => `${URANUS_SHOW_DIR}/${n}.webp`;
@@ -38,6 +48,8 @@ export const URANUS_SHOW_PIC = {
   knob: P('knob'),
   cardRunway: P('card-runway'),
   cardGacha: P('card-gacha'),
+  /** 風船さんぽ's card (its pictures are public/planets/uranus-walk) */
+  cardWalk: '/planets/uranus-walk/card-walk.webp',
   /** the warm sparkle at a camera flash / a capsule popping (shared with Pluto's shooting stars) */
   star: '/planets/pluto-show/star.webp',
 } as const;

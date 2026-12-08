@@ -87,3 +87,6 @@ export const URANUS_RUNWAY_BEATS: readonly CypherBeat[] = [...JUPITER_PARTY_BEAT
 
 /** 天王星のショー（ガチャ）: the bright Jupiter flight and the chill tracks, until its own beats come */
 export const URANUS_GACHA_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...CHILL_BEATS];
+
+/** 天王星のショー（風船さんぽ）: the bright Jupiter flight and party tracks (a happy stroll down the fashion street), until its own beats come */
+export const URANUS_WALK_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...JUPITER_PARTY_BEATS];

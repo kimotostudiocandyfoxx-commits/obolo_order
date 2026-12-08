@@ -4,10 +4,11 @@ import type { HomeWork } from '@obolo/shared';
 import { marsColourHex } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
+import dynamic from 'next/dynamic';
 import type { ProfilePerson } from '@/components/planetTemplate/Profile';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
-import { URANUS_GACHA_BEATS, URANUS_RUNWAY_BEATS } from '@/lib/player/beatPool';
+import { URANUS_GACHA_BEATS, URANUS_RUNWAY_BEATS, URANUS_WALK_BEATS } from '@/lib/player/beatPool';
 import { barSeconds, downbeatOf, type CypherBeat } from '@/lib/player/cypher/modes';
 import { galleryPic } from '@/lib/player/galleryPlace';
 import { buzz } from '@/lib/player/haptics';
@@ -17,6 +18,7 @@ import {
   KNOB,
   RUNWAY,
   URANUS_BOXES,
+  URANUS_MODE_LABEL,
   URANUS_SHOW_MODES,
   URANUS_SHOW_PIC,
   capsuleColours,
@@ -37,6 +39,7 @@ import {
   stepKnob,
   stepOf,
   sweep,
+  uranusStartMode,
   walkAt,
   type Capsule,
   type Knob,
@@ -57,6 +60,10 @@ import { Place } from './Place';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
+
+/** 風船さんぽ (client 2026-12-08): its own module, loaded when it is chosen (it borrows this one's sounds and sprites) */
+const UranusWalk = dynamic(() => import('./UranusWalk').then((m) => m.UranusWalk), { ssr: false });
+const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 
 /**
  * Uranus's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Uranus home and in マイショップ:
@@ -81,19 +88,19 @@ import { LoadProgress } from './stage/LoadProgress';
 
 type Phase = 'pick' | UranusShowMode;
 
-const URANUS = '#ff9ad5';
-const INK = '#2a1236';
-const isFine = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+export const URANUS = '#ff9ad5';
+export const INK = '#2a1236';
+export const isFine = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
-const colourOf = (w: HomeWork | null | undefined) => {
+export const colourOf = (w: HomeWork | null | undefined) => {
   const c = memberColourOfWork(w ?? null);
   return c ? marsColourHex(c) : URANUS;
 };
 /** a maker's face in the show: their Uranus figure (them with balloons), else their chibi, else their face */
-const figureOf = (p: HomePerson) => p.figure ?? p.chibi ?? p.face ?? null;
+export const figureOf = (p: HomePerson) => p.figure ?? p.chibi ?? p.face ?? null;
 
 /** what the show needs of a goods, worked out once */
-interface Digest {
+export interface Digest {
   title: string;
   pic: string | null;
   price: string | null;
@@ -102,7 +109,7 @@ interface Digest {
   colour: string;
   figure: string | null;
 }
-function digestOf(g: ShowGoods): Digest {
+export function digestOf(g: ShowGoods): Digest {
   const cast = castOfWork(g.work);
   return {
     title: g.work.title || g.work.text || 'グッズ',
@@ -131,7 +138,7 @@ function loadBoxes(): Promise<UranusBoxes> {
 // ═══ sound ═════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 /** one of the Uranus beats (borrowed tracks until its own come), looping; it knows where its beats fall */
-class ShowBeat {
+export class ShowBeat {
   private src: AudioBufferSourceNode | null = null;
   private out: GainNode | null = null;
   readonly beat: CypherBeat;
@@ -210,7 +217,7 @@ class ShowBeat {
 }
 
 /** a resident's goods saying its own name; the beat dips under it */
-class GoodsVoice {
+export class GoodsVoice {
   private a: HTMLAudioElement;
   constructor() {
     this.a = borrow('audio') as HTMLAudioElement;
@@ -246,10 +253,10 @@ class GoodsVoice {
 }
 
 /** the effects' level for a code-made sound (the 小 / 中 / オフ setting) */
-const fxK = () => Math.min(1.4, sfxGain() / 0.35);
+export const fxK = () => Math.min(1.4, sfxGain() / 0.35);
 
 /** a short burst of filtered noise (a click, a shutter blade, a thud's body) */
-function noiseHit(c: AudioContext, t: number, dur: number, type: BiquadFilterType, freq: number, level: number, q = 0.7) {
+export function noiseHit(c: AudioContext, t: number, dur: number, type: BiquadFilterType, freq: number, level: number, q = 0.7) {
   const n = Math.max(1, Math.round(c.sampleRate * dur));
   const buf = c.createBuffer(1, n, c.sampleRate);
   const d = buf.getChannelData(0);
@@ -274,7 +281,7 @@ function noiseHit(c: AudioContext, t: number, dur: number, type: BiquadFilterTyp
 }
 
 /** a short sine (a tick, a tock, a bell partial), from f0 gliding to f1 */
-function tone(c: AudioContext, t: number, f0: number, f1: number, dur: number, level: number, type: OscillatorType = 'sine') {
+export function tone(c: AudioContext, t: number, f0: number, f1: number, dur: number, level: number, type: OscillatorType = 'sine') {
   const o = c.createOscillator();
   o.type = type;
   o.frequency.setValueAtTime(f0, t);
@@ -354,7 +361,7 @@ function tock(strength: number) {
 }
 
 /** made in code: a glittering shimmer as a capsule opens (a quick rising run of bell tones) — longer when the shelf is full */
-function shimmer(long = false) {
+export function shimmer(long = false) {
   const c = audioCtx();
   const k = fxK();
   if (!c || k <= 0) return;
@@ -372,7 +379,7 @@ function shimmer(long = false) {
 
 /** the crowd (recorded: Pixabay, docs/sfx/LICENSES.md), at the effects' volume */
 const crowdBufs = new Map<string, AudioBuffer | null>();
-function crowd(url: string, level = 0.4) {
+export function crowd(url: string, level = 0.4) {
   const c = audioCtx();
   const k = fxK();
   if (!c || k <= 0) return;
@@ -405,8 +412,8 @@ function crowd(url: string, level = 0.4) {
     })
     .catch(() => undefined);
 }
-const APPLAUSE = '/sfx/cypher/crowd-applause.mp3';
-const CHEER = '/sfx/cypher/crowd-cheer.mp3';
+export const APPLAUSE = '/sfx/cypher/crowd-applause.mp3';
+export const CHEER = '/sfx/cypher/crowd-cheer.mp3';
 /** fetch the crowd once, early (inside the start tap) */
 const primeCrowd = () => {
   crowd(APPLAUSE, 0);
@@ -415,10 +422,29 @@ const primeCrowd = () => {
 
 // ═══ the show ══════════════════════════════════════════════════════════════════════════════════════════════════════
 
-export function UranusShow({ people, own, onClose }: { people: HomePerson[]; own: ProfilePerson | null; onOpenPerson?: (id: string) => void; onClose: () => void }) {
+export function UranusShow({
+  people,
+  own,
+  start: startAt,
+  per = 1,
+  onClose,
+}: {
+  people: HomePerson[];
+  own: ProfilePerson | null;
+  onOpenPerson?: (id: string) => void;
+  /**
+   * client 2026-12-08: straight into a mode, no picker (the home's objects: 'watch' the seat → ランウェイ, 'play' the
+   * balloons → 風船さんぽ; a shop's gacha corner: 'gacha'); ← then leaves the show
+   */
+  start?: 'watch' | 'play' | UranusShowMode;
+  /** how many goods each person brings (a shop's gacha: all of that maker's) */
+  per?: number;
+  onClose: () => void;
+}) {
   const [mounted, setMounted] = useState(false);
   const [phase, setPhase] = useState<Phase>('pick');
-  const [mode, setMode] = useState<UranusShowMode>('runway');
+  const [mode, setMode] = useState<UranusShowMode>(startAt ? uranusStartMode(startAt) : 'runway');
+  const [tilt, setTilt] = useState(false);
   const [viewing, setViewing] = useState<ShowGoods | null>(null);
   const [gen, setGen] = useState(0);
   const voice = useRef<GoodsVoice | null>(null);
@@ -427,8 +453,8 @@ export function UranusShow({ people, own, onClose }: { people: HomePerson[]; own
     const list: HomePerson[] = [...people];
     // your own goods too (the show opened from マイショップ), after everyone else's
     if (own && own.works.length && !people.some((p) => p.id === own.id)) list.push({ id: own.id, name: own.name, rel: 'own', figure: own.figure, sprite: '', face: null, chibi: own.chibi ?? null, works: own.works });
-    return showGoods(list);
-  }, [people, own]);
+    return showGoods(list, per, 14);
+  }, [people, own, per]);
   const digests = useMemo(() => goods.map(digestOf), [goods]);
   const ownColour = colourOf(own?.works[0]);
   const stageK = useStageScale();
@@ -453,17 +479,37 @@ export function UranusShow({ people, own, onClose }: { people: HomePerson[]; own
     onClose();
   }, [onClose]);
 
-  const start = () => {
+  const start = (m: UranusShowMode = mode) => {
     // inside the tap: the kept media elements and the audio clock are unlocked here, so the voices may sound later
     primeMedia();
     unlockAudio();
     primeCrowd();
     voice.current ??= new GoodsVoice();
     beat.current?.stop();
-    beat.current = new ShowBeat(mode === 'gacha' ? URANUS_GACHA_BEATS : URANUS_RUNWAY_BEATS);
+    beat.current = new ShowBeat(m === 'gacha' ? URANUS_GACHA_BEATS : m === 'walk' ? URANUS_WALK_BEATS : URANUS_RUNWAY_BEATS);
     playSample('pop');
-    setPhase(mode);
+    setPhase(m);
   };
+  // opened straight into a mode (the tap on the home's object / the shop's gacha just happened): no picker
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!mounted || !startAt || autoStarted.current) return;
+    autoStarted.current = true;
+    start(uranusStartMode(startAt));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, startAt]);
+
+  const askTilt = async () => {
+    if (tilt) return setTilt(false);
+    const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
+    try {
+      if (DOE?.requestPermission && (await DOE.requestPermission()) !== 'granted') return;
+      setTilt(true);
+    } catch {
+      /* refused: the finger and the keys still work */
+    }
+  };
+  const tiltOffer = isDeviceOrientation() && !isFine();
 
   // the goods over the whole screen in its maker's shop; back from it, the show goes on where it was
   const openGoods = useCallback((g: ShowGoods) => {
@@ -497,8 +543,14 @@ export function UranusShow({ people, own, onClose }: { people: HomePerson[]; own
           style={{ fontFamily: MAGIC_ROUND, touchAction: 'none', visibility: paused ? 'hidden' : undefined, background: '#2a1640' }}
           data-testid="uranus-show"
           data-phase={phase}
+          onPointerDownCapture={() => {
+            // opened straight into a mode, the voices' media are unlocked on the first touch inside
+            primeMedia();
+            unlockAudio();
+          }}
         >
           {phase === 'runway' && voice.current && beat.current && <Runway goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused} ov={ov} onOpen={openGoods} />}
+          {phase === 'walk' && voice.current && beat.current && <UranusWalk goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused} ov={ov} tilt={tilt} ownColour={ownColour} ownFigure={own?.figure ?? null} onOpen={openGoods} />}
           {phase === 'gacha' && voice.current && beat.current && <Gacha goods={goods} digests={digests} voice={voice.current} beat={beat.current} paused={paused} ov={ov} onOpen={openGoods} />}
 
           {/* top bar */}
@@ -508,12 +560,19 @@ export function UranusShow({ people, own, onClose }: { people: HomePerson[]; own
             </button>
             <div className={`min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest ${phase === 'runway' ? '[@media(max-height:520px)]:invisible' : ''}`} style={{ borderColor: tint(URANUS, 0.7), background: 'rgba(40,18,60,.5)', fontFamily: MAGIC_SERIF }}>
               <span className="hidden sm:inline">天王星のショー ・ </span>
-              {phase === 'pick' ? 'ショー' : URANUS_SHOW_MODES.find((m) => m.id === phase)?.label}
+              {phase === 'pick' ? 'ショー' : URANUS_MODE_LABEL[phase]}
             </div>
-            <SfxVolumeButton />
+            <div className="flex items-center gap-2">
+              {phase === 'walk' && tiltOffer && (
+                <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 bg-black/30 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
+                  {tilt ? 'かたむけ：オン' : 'かたむけ'}
+                </button>
+              )}
+              <SfxVolumeButton />
+            </div>
           </div>
 
-          {phase === 'pick' && (
+          {phase === 'pick' && !startAt && (
             <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+64px)] text-center" style={{ zIndex: 6 }} data-testid="show-pick">
               <img src={URANUS_SHOW_PIC.roomWide} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80" draggable={false} />
               <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 40%, rgba(40,18,60,.15) 0%, rgba(34,14,52,.86) 82%)' }} />
@@ -535,7 +594,7 @@ export function UranusShow({ people, own, onClose }: { people: HomePerson[]; own
                       data-testid={`show-mode-${m.id}`}
                     >
                       <div className="relative aspect-[16/9] max-h-[clamp(64px,22vh,150px)] w-full overflow-hidden [@media(max-height:480px)]:max-h-[60px]">
-                        <img src={m.id === 'runway' ? URANUS_SHOW_PIC.cardRunway : URANUS_SHOW_PIC.cardGacha} alt="" aria-hidden className="h-full w-full object-cover" draggable={false} />
+                        <img src={m.id === 'runway' ? URANUS_SHOW_PIC.cardRunway : m.id === 'walk' ? URANUS_SHOW_PIC.cardWalk : URANUS_SHOW_PIC.cardGacha} alt="" aria-hidden className="h-full w-full object-cover" draggable={false} />
                       </div>
                       <div className="p-2.5 sm:p-3">
                         <div className="text-base font-black leading-tight">{m.label}</div>
@@ -545,10 +604,15 @@ export function UranusShow({ people, own, onClose }: { people: HomePerson[]; own
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={start} disabled={!goods.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.6)}` }} data-testid="show-go">
+                <button type="button" onClick={() => start()} disabled={!goods.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.6)}` }} data-testid="show-go">
                   スタート
                 </button>
                 {!goods.length && <div className="text-xs text-white/70">まだグッズがないみたい</div>}
+                {mode === 'walk' && tiltOffer && (
+                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
+                    {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -563,7 +627,7 @@ export function UranusShow({ people, own, onClose }: { people: HomePerson[]; own
 // ═══ shared bits ═══════════════════════════════════════════════════════════════════════════════════════════════════
 
 /** a picture drawn once at most `max` px on its longer side */
-function shrink(img: HTMLImageElement | null, max: number): HTMLCanvasElement | null {
+export function shrink(img: HTMLImageElement | null, max: number): HTMLCanvasElement | null {
   if (!img) return null;
   const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement('canvas');
@@ -574,7 +638,7 @@ function shrink(img: HTMLImageElement | null, max: number): HTMLCanvasElement | 
 }
 
 /** a soft round light in a colour */
-function glowSprite(colour: string, size = 128, core = 0.7): HTMLCanvasElement {
+export function glowSprite(colour: string, size = 128, core = 0.7): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const x = c.getContext('2d')!;
@@ -619,7 +683,7 @@ function beamSprite(colour: string): HTMLCanvasElement {
 }
 
 /** the window's size (re-read on resize and rotation) */
-function useViewport() {
+export function useViewport() {
   const [v, setV] = useState({ w: 390, h: 844 });
   useEffect(() => {
     const on = () => setV({ w: window.innerWidth, h: window.innerHeight });
@@ -631,10 +695,10 @@ function useViewport() {
 }
 
 const CONFETTI = ['#ff9ad5', '#9be7ff', '#fff3a8', '#c9b6ff', '#a8ffd8', '#ffffff'];
-type Bit = { x: number; y: number; vx: number; vy: number; r: number; rot: number; vr: number; life: number; max: number; c: string; kind: 0 | 1 };
+export type Bit = { x: number; y: number; vx: number; vy: number; r: number; rot: number; vr: number; life: number; max: number; c: string; kind: 0 | 1 };
 
 /** confetti and sparkles shared by both modes: drawn, moved, dropped when spent */
-function drawBits(ctx: CanvasRenderingContext2D, bits: Bit[], dt: number, star: HTMLCanvasElement | null, glow: HTMLCanvasElement | null) {
+export function drawBits(ctx: CanvasRenderingContext2D, bits: Bit[], dt: number, star: HTMLCanvasElement | null, glow: HTMLCanvasElement | null) {
   for (const b of bits) {
     b.life += dt;
     b.x += b.vx * dt;
@@ -666,7 +730,7 @@ function drawBits(ctx: CanvasRenderingContext2D, bits: Bit[], dt: number, star: 
 }
 
 /** a burst of confetti (kind 0) and sparkles (kind 1) from a point */
-function burst(bits: Bit[], x: number, y: number, n: number, power: number, sparkles: number, size = 1) {
+export function burst(bits: Bit[], x: number, y: number, n: number, power: number, sparkles: number, size = 1) {
   for (let i = 0; i < n; i++) {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
     const v = power * (0.45 + Math.random() * 0.75);
@@ -680,7 +744,7 @@ function burst(bits: Bit[], x: number, y: number, n: number, power: number, spar
 }
 
 /** the frame-time watcher: drops the canvas's pixel budget when frames run slow, lets it grow back when they are easy */
-function pixelBudget(start = 1.8e6) {
+export function pixelBudget(start = 1.8e6) {
   let budget = start;
   let cap = start;
   let easy = 0;
@@ -763,7 +827,7 @@ function runwayFrame(W: number, H: number, box: RunwayBox, m: { x: number; y: nu
 
 /** audit 2: the viewer asked for less motion (no camera-flash bursts, no white flash as they stop) */
 let calmQuery: MediaQueryList | null = null;
-function calmMotion(): boolean {
+export function calmMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
   calmQuery ??= window.matchMedia('(prefers-reduced-motion: reduce)');
   return calmQuery.matches;
