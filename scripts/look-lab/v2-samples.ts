@@ -59,7 +59,7 @@ async function main() {
         const idx = all.findIndex((x) => x.id === a.id);
         const { prompt, key } =
           it.gen === 'v2'
-            ? lookGachaPromptV2({ archetype: a.id, colour: it.colour, photo: true, lean, caption: cap?.caption, likeness: it.likeness, variant: idx })
+            ? lookGachaPromptV2({ archetype: a.id, colour: it.colour, photo: true, lean, caption: cap?.caption, variant: idx })
             : lookGachaPrompt({ archetype: a.id, colour: it.colour, photo: true });
         try {
           const img = await painter.generate(prompt, i, [{ data: photo, mime: 'image/jpeg' }]);

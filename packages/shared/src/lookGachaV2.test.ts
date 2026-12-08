@@ -31,14 +31,14 @@ describe('own-look gacha v2 (client 2026-12-08)', () => {
     expect(p.base).toMatch(/cream|camel|espresso|oatmeal/); // warm key → warm neutral
     expect(p.metal).toBe('gold');
     const b = gachaPaletteOf('blue', 'the jacket', 1, 'navy');
-    expect(b.base).toMatch(/off-white|charcoal|navy|stone/);
+    expect(b.base).toMatch(/sand|cream|camel|oatmeal/); // round 2: blue keys on warm neutrals only
     expect(b.metal).toBe('silver');
     // the base rotates across the pull
     expect(new Set([0, 1, 2, 3].map((v) => gachaPaletteOf('red', 'x', v, '').base)).size).toBe(4);
     // a blue key never sits on a navy base (it read as one colour in the samples); other cool keys may
     expect([0, 1, 2, 3].map((v) => gachaPaletteOf('blue', 'x', v, '').base)).not.toContain('deep navy');
     expect(gachaPaletteOf('green', 'x', 2, '').base).toBe('deep navy');
-    expect(p.line).toMatch(/shapes, trims and materials, never as extra colour/);
+    expect(p.line).toMatch(/shapes and materials, never as extra colour/);
     // white / black keys get a contrasting base
     expect(gachaPaletteOf('white', 'x', 0, '').base).not.toMatch(/white|ivory/);
     expect(gachaPaletteOf('black', 'x', 0, '').base).not.toMatch(/black|charcoal/);
@@ -53,9 +53,22 @@ describe('own-look gacha v2 (client 2026-12-08)', () => {
     expect(leanOf(undefined, null)).toBe('mix');
   });
 
-  it('the body takes the lean and 似せ度 as optional fields (v1 clients unchanged)', () => {
+  it('blue keys sit on warm neutrals only and are kept to the one accent (round 2)', () => {
+    for (const v of [0, 1, 2, 3]) expect(gachaPaletteOf('blue', 'x', v, '').base).toMatch(/sand|cream|camel|oatmeal/);
+    expect(gachaPaletteOf('blue', 'x', 0, '').line).toMatch(/no other blue, navy or violet/);
+    expect(gachaPaletteOf('red', 'x', 0, '').line).toMatch(/ONLY there/);
+    expect(PLANET_FLAVOURS.neptune.materials).not.toMatch(/iridescent|pearlescent/);
+  });
+
+  it('every design names bold signature elements; the cute cut offers skirts and frills', () => {
+    for (const t of GACHA_TEMPLATES) expect(t.signature.length).toBeGreaterThan(20);
+    expect(GACHA_TEMPLATES.find((t) => t.id === 'idol')?.cut.cute).toMatch(/skirt/);
+  });
+
+  it('the body takes the lean as an optional field (v1 clients unchanged); 似せ度 is gone', () => {
     expect(LookGachaBody.safeParse({ colour: 'red', planet: 'saturn', wish: 'x' }).success).toBe(true);
-    expect(LookGachaBody.safeParse({ colour: 'red', planet: 'saturn', wish: 'x', lean: 'mix', likeness: 'close' }).success).toBe(true);
+    expect(LookGachaBody.safeParse({ colour: 'red', planet: 'saturn', wish: 'x', lean: 'mix' }).success).toBe(true);
+    expect('likeness' in (LookGachaBody.parse({ colour: 'red', planet: 'saturn', wish: 'x', likeness: 'close' }) as object)).toBe(false);
     expect(LookGachaBody.safeParse({ colour: 'red', planet: 'saturn', wish: 'x', lean: 'boy' }).success).toBe(false);
   });
 });

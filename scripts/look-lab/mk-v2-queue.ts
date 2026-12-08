@@ -10,7 +10,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { lookGachaPrompt } from '../../packages/ai/src/prompts/lookGacha';
-import { lookGachaPromptV2, type LookLikeness } from '../../packages/ai/src/prompts/lookGachaV2';
+import { lookGachaPromptV2 } from '../../packages/ai/src/prompts/lookGachaV2';
 import { gachaArchetypesOf, LOOK_GACHA_MODEL, LOOK_GACHA_SIZE } from '../../packages/shared/src/lookGacha';
 import { gachaV2ArchetypesOf, leanOf } from '../../packages/shared/src/lookGachaV2';
 
@@ -29,13 +29,13 @@ const [w, h] = LOOK_GACHA_SIZE;
 const add = (id: string, ja: string, prompt: string, person: P) =>
   items.push({ id, ja, model: LOOK_GACHA_MODEL, w, h, size: [w, h], always: false, refs: [`design/style-samples/human/ref-${person}.jpg`], prompt });
 
-function v2Set(person: P, combo: C, likeness: LookLikeness = 'just', only?: string[], round?: 'fix') {
+function v2Set(person: P, combo: C, likeness: 'just' | 'soft' | 'close' = 'just', only?: string[], round?: 'fix') {
   const [colour, planet] = COMBOS[combo];
   const p = PEOPLE[person];
   const lean = leanOf(undefined, p.guess);
   gachaV2ArchetypesOf(planet).forEach((a, i) => {
     if (only && !only.some((o) => a.id.endsWith(o))) return;
-    const { prompt } = lookGachaPromptV2({ archetype: a.id, colour, photo: true, lean, caption: p.caption, likeness, variant: i });
+    const { prompt } = lookGachaPromptV2({ archetype: a.id, colour, photo: true, lean, caption: p.caption, variant: i });
     const tag = round ? `-${round}` : likeness === 'just' ? '' : `-${likeness}`;
     add(`v2-${person}-${combo}${tag}-${String(i + 1).padStart(2, '0')}`, `v2 ${p.ja} ${colour}/${planet} ${a.ja}${tag}`, prompt, person);
   });

@@ -261,7 +261,7 @@ export class LookStepsService {
     const refs: GeneratedImage[] = body.photo ? [{ data: Buffer.from(body.photo.data, 'base64'), mime: body.photo.mime }] : [];
     const painter = this.gachaPainter ?? this.painter;
     // client 2026-12-08 (LOOK_GEN=v2): the 8 nuance designs, a short identity caption written from the photo and a private
-    // style guess (only picks the lean; never shown, never stored), the member's own lean and 似せ度 when they chose them
+    // style guess (only picks the lean; never shown, never stored) and the member's own lean when they chose one
     const v2 = this.cfg?.LOOK_GEN === 'v2';
     let caption = '';
     let guess: 'masc' | 'fem' | 'neutral' = 'neutral';
@@ -281,7 +281,7 @@ export class LookStepsService {
     const sec = (t: number) => ((t - t0) / 1000).toFixed(1);
     const one = async (archetype: string, i: number, attempt: number): Promise<LookGachaCandidate | null> => {
       const { prompt, key } = v2
-        ? lookGachaPromptV2({ archetype, colour: body.colour, photo: refs.length > 0, wish, lean, caption, likeness: body.likeness, variant: i })
+        ? lookGachaPromptV2({ archetype, colour: body.colour, photo: refs.length > 0, wish, lean, caption, variant: i })
         : lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
       const painted0 = await pool.run(() => painter.generate(prompt, i + attempt * 10, refs));
       // client 2026-12-02: a background that is not the flat key (a glow, a gradient) is painted flat before the cut
