@@ -1,13 +1,13 @@
 {
-  "note": "依頼主 2026-12-08（バティ v2 の表情シート：選んだ2体 × 6表情）",
+  "note": "依頼主 2026-12-08（バティ v2 第2回の表情シート：月の卵と太陽の卵から1体ずつ × 6表情）",
   "dir": "../../../design/cast/bati-v2",
   "png": false,
   "always": "",
   "redo": [],
   "ledger": "design/cast/bati-v2/costs.md",
-  "budgetYen": 300,
-  "maxYen": 80,
-  "expectYen": 5,
+  "budgetYen": 250,
+  "maxYen": 55,
+  "expectYen": 3,
   "items": [
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -19,11 +19,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-melonpan-a-kawaii.jpg"
+        "design/cast/bati-v2/v3-melonpan-moon-a-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-melonpan-a-kawaii-smile",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a big happy smile, eyes curved with joy. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-melonpan-moon-a-kakkoii-smile",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a big happy smile, eyes curved with joy. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -35,11 +35,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-melonpan-a-kawaii.jpg"
+        "design/cast/bati-v2/v3-melonpan-moon-a-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-melonpan-a-kawaii-sparkle",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to wide open eyes with big star-shaped highlights, cheeks glowing, excited and curious, leaning forward a little. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-melonpan-moon-a-kakkoii-sparkle",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to wide open eyes with big star-shaped highlights, cheeks glowing, excited and curious, leaning forward a little. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -51,11 +51,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-melonpan-a-kawaii.jpg"
+        "design/cast/bati-v2/v3-melonpan-moon-a-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-melonpan-a-kawaii-surprise",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a surprised face, eyes wide and round, mouth a small open \"o\". A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-melonpan-moon-a-kakkoii-surprise",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a surprised face, eyes wide and round, mouth a small open \"o\". A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -67,11 +67,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-melonpan-a-kawaii.jpg"
+        "design/cast/bati-v2/v3-melonpan-moon-a-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-melonpan-a-kawaii-think",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to eyes gently closed, thinking hard, a tiny paw or hand near its chin. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-melonpan-moon-a-kakkoii-think",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to eyes gently closed, thinking hard, a tiny paw or hand near its chin. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -83,11 +83,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-melonpan-a-kawaii.jpg"
+        "design/cast/bati-v2/v3-melonpan-moon-a-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-melonpan-a-kawaii-shy",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a shy, bashful face: cheeks blushing pink, eyes looking a little aside, a small embarrassed smile, both little paws held together in front of its chest. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-melonpan-moon-a-kakkoii-shy",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a shy, bashful face: cheeks blushing pink, eyes looking a little aside, a small embarrassed smile, both little paws held together in front of its chest. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -99,11 +99,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-melonpan-a-kawaii.jpg"
+        "design/cast/bati-v2/v3-melonpan-moon-a-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-melonpan-a-kawaii-talk",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to talking happily: mouth open in a friendly \"ah\" shape mid-word, eyes bright. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-melonpan-moon-a-kakkoii-talk",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to talking happily: mouth open in a friendly \"ah\" shape mid-word, eyes bright. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -115,11 +115,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-daifuku-a-kakkoii.jpg"
+        "design/cast/bati-v2/v3-takoyaki-sun-b-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-daifuku-a-kakkoii-smile",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a big happy smile, eyes curved with joy. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-takoyaki-sun-b-kakkoii-smile",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a big happy smile, eyes curved with joy. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -131,11 +131,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-daifuku-a-kakkoii.jpg"
+        "design/cast/bati-v2/v3-takoyaki-sun-b-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-daifuku-a-kakkoii-sparkle",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to wide open eyes with big star-shaped highlights, cheeks glowing, excited and curious, leaning forward a little. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-takoyaki-sun-b-kakkoii-sparkle",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to wide open eyes with big star-shaped highlights, cheeks glowing, excited and curious, leaning forward a little. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -147,11 +147,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-daifuku-a-kakkoii.jpg"
+        "design/cast/bati-v2/v3-takoyaki-sun-b-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-daifuku-a-kakkoii-surprise",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a surprised face, eyes wide and round, mouth a small open \"o\". A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-takoyaki-sun-b-kakkoii-surprise",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a surprised face, eyes wide and round, mouth a small open \"o\". A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -163,11 +163,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-daifuku-a-kakkoii.jpg"
+        "design/cast/bati-v2/v3-takoyaki-sun-b-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-daifuku-a-kakkoii-think",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to eyes gently closed, thinking hard, a tiny paw or hand near its chin. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-takoyaki-sun-b-kakkoii-think",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to eyes gently closed, thinking hard, a tiny paw or hand near its chin. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -179,11 +179,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-daifuku-a-kakkoii.jpg"
+        "design/cast/bati-v2/v3-takoyaki-sun-b-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-daifuku-a-kakkoii-shy",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a shy, bashful face: cheeks blushing pink, eyes looking a little aside, a small embarrassed smile, both little paws held together in front of its chest. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-takoyaki-sun-b-kakkoii-shy",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to a shy, bashful face: cheeks blushing pink, eyes looking a little aside, a small embarrassed smile, both little paws held together in front of its chest. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     },
     {
       "model": "bytedance:seedream@5.0-flash",
@@ -195,11 +195,11 @@
       ],
       "always": false,
       "refs": [
-        "design/cast/bati-v2/v2-daifuku-a-kakkoii.jpg"
+        "design/cast/bati-v2/v3-takoyaki-sun-b-kakkoii.jpg"
       ],
       "cut": true,
-      "id": "sheet-v2-daifuku-a-kakkoii-talk",
-      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to talking happily: mouth open in a friendly \"ah\" shape mid-word, eyes bright. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
+      "id": "sheet-v3-takoyaki-sun-b-kakkoii-talk",
+      "prompt": "Edit the first picture: keep the same creature exactly — the same body, colours, materials, accessory, crest, marks, size, framing and light, on a perfectly flat solid background of the same colour as the first picture's background — and change only its expression to talking happily: mouth open in a friendly \"ah\" shape mid-word, eyes bright. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters."
     }
   ]
 }
